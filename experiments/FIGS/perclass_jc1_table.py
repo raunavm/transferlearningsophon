@@ -48,19 +48,18 @@ def main() -> int:
         cells = []
         for _h, rows, _e in blocks:
             _, mb, sb, ma, sa, dl, sg = rows[k]
-            cells += [MT.fmt_pm(mb, sb), MT.fmt_pm(ma, sa), f"{dl / sg:+.1f}".replace("-", "$-$")]
+            cells += [MT.fmt_pm(mb, sb), MT.fmt_pm(ma, sa)]       # ledger 36 B5: no Delta/sigma columns
         body.append(NAMES[c] + " & " + " & ".join(cells) + r" \\")
     tex = "\n".join([
         "% written by experiments/FIGS/perclass_jc1_table.py (ledger 33, 2(a)); values from experiments/FIGS/data/v2/perclass_recall",
         r"\begin{table}[t]\centering",
         r"\caption{Recall of each JetClass class for the 188- and the 17-class models, with frozen features (linear probe) "
-        r"and fine-tuned, both on $10^6$ training jets: mean $\pm$ standard deviation over three runs, and the difference "
-        r"$17-188$ over its $\sigma$ (run spreads and the paired test-jet bootstrap).}\label{tab:perclass_jc1}",
+        r"and fine-tuned, both on $10^6$ training jets: mean $\pm$ standard deviation over three runs.}\label{tab:perclass_jc1}",
         r"\fontsize{8}{9.4}\selectfont\setlength{\tabcolsep}{3pt}",
-        r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
-        r" & \multicolumn{3}{c}{frozen features} & \multicolumn{3}{c}{fine-tuned} \\",
-        r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
-        r"Class & 188 classes & 17 classes & $\Delta/\sigma$ & 188 classes & 17 classes & $\Delta/\sigma$ \\", r"\midrule",
+        r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
+        r" & \multicolumn{2}{c}{frozen features} & \multicolumn{2}{c}{fine-tuned} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+        r"Class & 188 classes & 17 classes & 188 classes & 17 classes \\", r"\midrule",
         *body, r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(tex)

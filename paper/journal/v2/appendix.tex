@@ -12,12 +12,34 @@ three of the \VRandWord{} and no two pairs had the same or complementary pattern
 Counting the pairs of resonant classes that the \Kcoarse-class set merges, the \VRandWord{} groupings merge
 \RevPoolOverlapLoPct--\RevPoolOverlapHiPct\% of them as well, between the \RevPoolPctileLo th and the
 \RevPoolPctileHi nd percentile of the pool, whose median is \RevPoolOverlapMedianPct\%.
-The flavor-boundary groupings are described in section~\ref{sec:labelsets}, and their probes and fine-tuned results
-are in table~\ref{tab:flavor}.
-The definition of the separation $S$ (equation~(\ref{eq:separation})) was fixed before it was computed for any label
-set.
+
+Three further \Kcoarse-class groupings, pretrained \RandFlavRuns{} times each, differ in where they place one flavor
+boundary.
+The grouping with no flavor boundary assigns whole families of decays that differ only in flavor to groups at random,
+so its groups mix decays of different structure and no group boundary separates two flavors of one family.
+The $b$-quark boundary grouping moves the four-quark decays that contain a bottom quark out of their family's group,
+and the random flavor boundary grouping moves as many four-quark decays chosen at random.
+A linear probe on the pretraining classes places the \Kcoarse-class model below the grouping with no flavor boundary,
+that grouping below the two with a boundary, and these below the random groupings (table~\ref{tab:flavor}).
+
+To compare label sets of the same size, we measure how much of the \Kfull-class probe's confusion a label set keeps
+apart.
+With $P_{ij}$ the probability that the frozen linear probe of the \Kfull-class model, averaged over its runs, assigns a
+test jet of class $i$ to class $j$, the separation of a label set $L$ is
+\begin{equation}
+  S(L) = \frac{\sum_{i<j,\; L(i)\neq L(j)} \left(P_{ij}+P_{ji}\right)}{\sum_{i<j} \left(P_{ij}+P_{ji}\right)} ,
+  \label{eq:separation}
+\end{equation}
+the share of the confusion that falls between classes the label set keeps apart.
+Over the \VSepNWord{} pretrained label sets the frozen accuracy rises with $S$, with a Spearman correlation of
+\RevSepRho{} (figure~\ref{fig:separation}), and the \Kmid-class set lies below the trend.
 
 \input{tables/table_classmap}
+\input{tables/table_flavor}
+\vfig{fig_separation}{Frozen-feature accuracy against the separation $S$ (equation~(\ref{eq:separation})) of each
+pretrained label set, on the \Kfull{} JetClass-II classes. Points are means over runs with their standard deviations;
+each random grouping is a single run.}{fig:separation}
+\FloatBarrier
 
 % no float barrier here: the preceding section's floats may follow this heading
 {\let\FloatBarrier\relax \section{Data, training and evaluation}\label{app:training}}
@@ -50,7 +72,7 @@ All pretraining runs together took \MlstComputeTotalGpuHours{} GPU hours.
 
 The binary probes on pairs of classes are tested on up to \JcBalPairTestPerSide{} jets of each class of a pair,
 from the JetClass-II test files, and the pair $X\to gg$ against $X\to q\bar q$ on \VGgTestPerClass{} jets of each
-class; a rejection curve (figures~\ref{fig:otherpairs} and~\ref{fig:qcdpairs}) is drawn where at least
+class; a rejection curve (figure~\ref{fig:pairs}) is drawn where at least
 \MlstMinBkgPass{} background jets pass the \Kfull-class model.
 
 For the resonance benchmark the transfer network has a hidden layer of \DesignHeadHidden{} units and two outputs.
@@ -60,21 +82,8 @@ The network without pretraining is trained with \MlstXbxScratchSeedsWord{} seeds
 The QCD jets are held out from pretraining, and signal and background are both counted in the soft-drop mass
 window.
 
-Fine-tuning on JetClass-II comes close to the frozen \Kfull-class ceiling but, with our recipe, not past it.
-In one run of the \Kfull-class model, which reaches \VCsFtOneAcc\% fine-tuned against \VCsLpOneAcc\% for its probe,
-keeping the pretrained output layer or training the new one at the backbone's learning rate gives \VCsHeadKeptAcc\%
-and \VCsHeadRateAcc\%.
+Table~\ref{tab:inputs} lists the per-particle inputs and which of them the two binary benchmarks provide.
 
-The pretrained output layer of the \Kfull-class model already predicts the \Kfull{} classes, but on the
-class-balanced test jets it reaches only \VHeadAcc\%, below the linear probe, because it was trained on the natural
-mix of classes; refitting only its class biases on the balanced training jets raises it to \VHeadRefit\%, which
-closes \VHeadClosed\% of the distance.
-
-Table~\ref{tab:inputs} lists the per-particle inputs and which of them the two binary benchmarks provide, and
-table~\ref{tab:differences} the differences between models that the text quotes, with the combined uncertainty of
-section~\ref{sec:uncertainties}.
-
-\input{tables/table_differences}
 \input{tables/table_inputs}
 
 \section{Additional results}\label{app:results}
@@ -82,34 +91,14 @@ The tables and figures of this appendix follow the order in which they are cited
 
 \input{tables/table_pairs}
 \input{tables/table_groups}
-\vfig{figA1}{Recall of each JetClass-II class under a linear probe on the frozen features of the (a) \Kres-, (b)
-\Kmid- and (c) \Kcoarse-class model, against its recall for the \Kfull-class model, colored by what the label set
-merges the class with; faded points differ from equal recall by less than three times the combined uncertainty. Points are means
-over runs with bars combining run spread and test-sample uncertainty.}{fig:recall}
-\vfig{figA2}{Background rejection against signal efficiency for three pairs of resonance classes, from binary linear
-probes on the frozen features, for the four label sets and the random groupings that merge the pair or keep it apart.
-Every curve is drawn from the signal efficiency below which fewer than \MlstMinBkgPass{} background jets pass the
-\Kfull-class model. Lower panels give the ratio to the \Kfull-class model; bands are standard deviations over
-runs.}{fig:otherpairs}
-\vfig{figA6}{Background rejection against signal efficiency for three pairs of QCD classes, as in
-figure~\ref{fig:otherpairs}. Every random grouping merges these pairs.}{fig:qcdpairs}
-\input{tables/table_flavor}
+\vfig{figA_pairs}{Background rejection against signal efficiency for six pairs of classes, from binary linear probes
+on the frozen features: three pairs of resonance classes (a--c) and three of QCD classes (d--f), for the four label sets
+and the random groupings that merge the pair or keep it apart. Lower panels give the ratio to the \Kfull-class
+model.}{fig:pairs}
 \input{tables/table_resonance}
 \input{tables/perclass_jc1}
 \input{tables/table_size}
-\vfig{figA3}{Linear probes on the frozen features against the number of training jets: accuracy on JetClass-II (a)
-and JetClass (b), background rejection Rej$_{30\%}$ on top tagging (c) and quark--gluon discrimination (d). Lower
-panels give the difference to the \Kfull-class model in percentage points (a, b) or the ratio to it (c, d). Lines and
-bands are means and standard deviations over runs.}{fig:probesize}
-\vfig{figA7}{Background rejection Rej$_{30\%}$ of fine-tuned models on top tagging (a) and quark--gluon
-discrimination (b) against the number of training jets, as in figure~\ref{fig:size}. Lower panels give the ratio to
-the \Kfull-class model.}{fig:ftbinary}
 \input{tables/table_herwig}
-\input{tables/table_mlp}
-\vfig{figA4}{Jet mass estimated by the models pretrained with mass regression, beside the soft-drop mass: median
-response (a, b) and resolution (c, d) against jet $p_{\mathrm T}$ and against generator-level mass. Lower panels give
-the distance of the median from one and the ratio of the resolution to that of the soft-drop mass. Bars combine run
-spread and test-sample uncertainty.}{fig:masspt}
 \vfig{figA5}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so levels
 compare only between models with the same number of classes. Lines are the mean over runs and bands the standard
 deviation; the shading marks the last ten epochs, among which each run's checkpoint is the one of highest validation

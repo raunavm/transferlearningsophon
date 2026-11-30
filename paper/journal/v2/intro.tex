@@ -29,29 +29,33 @@ be told apart.
 The answer decides how much generator-level detail future pretraining datasets must record as labels, and whether
 analyses can read signals that are not among the classes from frozen features.
 
-We pretrain Sophon's network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres, \Kmid{} and
-\Kcoarse{} classes (table~\ref{tab:sets}).
-In the coarsest, for example, a decay to two bottom quarks and a decay to two charm quarks both become a decay to two
-quarks or gluons.
-We also pretrain on random groupings into \Kcoarse{} classes of the same sizes, which cut across this hierarchy, on
-groupings that differ from the \Kcoarse-class set in a single flavor boundary, and with an auxiliary regression of the
-jet mass.
-Each nested label set is pretrained \VRunsWord{} times from different seeds.
+Here we change the labels and nothing else.
+We pretrain Sophon's network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres,
+\Kmid{} and \Kcoarse{} classes (table~\ref{tab:sets}); in the coarsest, for example, a decay to two bottom quarks and
+a decay to two charm quarks both become a decay to two quarks or gluons.
+We also pretrain on random groupings into \Kcoarse{} classes of the same sizes, which cut across this hierarchy, and
+with an auxiliary regression of the jet mass.
+Each nested label set is pretrained \VRunsWord{} times from different seeds (table~\ref{tab:sets}).
 
-We use each pretrained model in two ways.
-With the network frozen, we train a linear classifier on its features (a linear probe)~\cite{alain}, for the
-\Kfull{} pretraining classes and for pairs of classes that differ in a single flavor, and a small classifier for the
-benchmark with which Sophon was introduced, the tagging of a hypothetical heavy particle $X$ that decays to
-$b\bar b$ or to $bs$.
-With the network fine-tuned, we measure the accuracy on the pretraining classes, on the ten classes of
-JetClass~\cite{part}, which come from a different simulation, and on two public binary benchmarks, the identification
-of jets from top quarks (top tagging)~\cite{toptag} and the discrimination of quark jets from gluon
-jets~\cite{efn,qgpythia,qgherwig}.
+We evaluate each pretrained model in the two ways such a model is used.
+With the network frozen, a linear classifier trained on its features (a linear probe)~\cite{alain} measures
+what the representation holds, both for the \Kfull{} pretraining classes and for pairs of classes that
+differ in a single flavor.
+With the network fine-tuned, we measure what survives adaptation: on the pretraining classes, on
+the ten classes of JetClass~\cite{part}, which come from a different simulation, and on two public
+binary benchmarks, the identification of jets from top quarks (top tagging)~\cite{toptag} and the
+discrimination of quark jets from gluon jets~\cite{efn,qgpythia,qgherwig}.
+We also repeat the benchmark with which Sophon was introduced, the tagging of a hypothetical heavy
+particle $X$ that decays to $b\bar b$ or to $bs$, with a small classifier trained on the frozen
+features.
 
-The frozen features lose much of what the labels merge: classes that share a coarse label are identified less
-accurately, pairs of such classes are separated less well, and a resonance search loses signal efficiency.
-How much is lost depends more on which classes are merged than on how many, and a single measure of the confusable
-classes a label set keeps apart tracks the accuracy of the label sets we study.
-Fine-tuning on a limited labeled sample recovers most of the loss but not all of it.
-After fine-tuning, the binary benchmarks, whose inputs carry little flavor information, show no dependence on the
-label set, and the mass regression sharpens the mass resolution of the frozen features at a small cost in fine-tuned accuracy.
+We find that the frozen representation loses part of what the labels no longer distinguish: the
+\Kfull{} classes are identified less accurately, pairs of classes that a label set merges are separated
+less well, and the resonance benchmark loses signal efficiency.
+The number of classes does not by itself set this loss, since groupings of the same size that cut
+across the hierarchy retain most of the accuracy.
+Fine-tuning recovers part of the loss but not all of it, on the pretraining classes and on
+JetClass, while the two binary benchmarks, whose inputs carry little flavor information, show no
+dependence on the label set.
+The mass regression, finally, improves the mass resolution of the frozen features at a small cost
+in accuracy.

@@ -57,26 +57,14 @@ Because the sampling groups do not depend on the label set, models pretrained wi
 jets in the same order, and they start from the same weights in every layer except the last, whose width is the
 number of classes.
 \input{tables/table1}%
-\vfig{fig1_design}{The four nested label sets and how each pretrained model is used. (a) One group of the
-\Kcoarse-class set, a resonance $X$ decaying to two quarks or gluons: its ten classes and the classes they fall in at
-\Kfull, \Kres, \Kmid{} and \Kcoarse{} classes. (b) A Particle Transformer is pretrained on JetClass-II with one label
-set; a classifier is trained on its frozen features (a linear probe, or for $X\to b\bar b$ and $X\to bs$ a small
-network), or the network is fine-tuned.}{fig:design}
+\vfig{fig1_design}{The study design. (a) Ten classes of one \Kcoarse-class group, decays of $X$ to two quarks or gluons, drawn as jets,
+with the class each falls in at \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes; below, all \Kfull{} classes as cells,
+a bar being one class of a label set. (b) Each pretrained network is used with frozen features or fine-tuned.}{fig:design}
 
-The random groupings separate the number of classes from their content.
-Each assigns the \LitJetClassTwoNResonantClasses{} resonant classes at random to \RandVtwoNResGroups{} groups whose
-shares of the training jets match those of the \Kcoarse-class set's groups to within \RandVtwoShareTol, and keeps the
-QCD jets as one class.
-The \VRandWord{} groupings were drawn so that each of seven pairs of classes probed in section~\ref{sec:pairs} is merged
-in some of them and kept apart in others (appendix~\ref{app:flavor}); like typical draws, they share
-\RevPoolOverlapLoPct--\RevPoolOverlapHiPct\% of the \Kcoarse-class set's merges of resonant classes (pool median
-\RevPoolOverlapMedianPct\%).
-Three further \Kcoarse-class groupings, pretrained \RandFlavRuns{} times each, ask whether a single flavor boundary,
-placed within one family of decays, restores the flavor information lost at \Kcoarse{} classes.
-The grouping with no flavor boundary assigns whole families of decays that differ only in flavor to groups at random,
-so its groups mix decays of different structure and no group boundary separates two flavors of one family.
-The $b$-quark boundary grouping moves the four-quark decays that contain a bottom quark out of their family's group,
-and the random flavor boundary grouping moves as many four-quark decays chosen at random.
+Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes at random to \RandVtwoNResGroups{}
+groups and keeps the QCD jets as one class.
+The \VRandWord{} groupings are random draws among those that match the share of the training jets of every group of the
+\Kcoarse-class set to within \RandVtwoShareTol{} (appendix~\ref{app:flavor}).
 
 Mass regression, used in CMS taggers to improve the jet mass scale and resolution over the soft-drop
 mass~\cite{cmsmassreg,glopartdp}, adds a target that no label set contains.
@@ -101,25 +89,14 @@ Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$
 We also probe two references: an untrained network, with its input normalization computed on training jets, and the
 checkpoint released with Sophon~\cite{sophon}.
 
-To compare label sets of the same size, we measure how much of the \Kfull-class probe's confusion a label set keeps
-apart.
-With $P_{ij}$ the probability that the frozen linear probe of the \Kfull-class model, averaged over its runs, assigns a
-test jet of class $i$ to class $j$, the separation of a label set $L$ is
-\begin{equation}
-  S(L) = \frac{\sum_{i<j,\; L(i)\neq L(j)} \left(P_{ij}+P_{ji}\right)}{\sum_{i<j} \left(P_{ij}+P_{ji}\right)} ,
-  \label{eq:separation}
-\end{equation}
-the share of the confusion that falls between classes the label set keeps apart.
-$S$ is one for the \Kfull-class set and zero for a single class, and it uses only the confusion of the \Kfull-class
-probe, not the accuracies of the other models.
-
 In fine-tuning every weight adapts, and the pretrained output layer is replaced by a new one of the same shape with
 random weights.
 The reference is the same network trained from random weights on the downstream task alone, with \VScratchRunsWord{}
 seeds.
 On JetClass-II and JetClass we fine-tune on \FtSizeESix{} approximately class-balanced jets, and on \FtSizeEFour{} and
-\FtSizeEFive{} jets for the scaling study; all pretrained models share one learning rate per task and training size
-(appendix~\ref{app:training}).
+\FtSizeEFive{} jets for the scaling study; all pretrained models share one learning rate per task and training size, \MlstFtLr{} for
+the pretrained weights and \MlstFtHeadMult{} times more for the new output layer, the ratio used in fine-tuning the
+Particle Transformer~\cite{part} (appendix~\ref{app:training}).
 On top tagging and quark--gluon discrimination we fine-tune on the full training sets with the published recipe of the
 Particle Transformer~\cite{part}, and on smaller sets with one fixed schedule (appendix~\ref{app:training}).
 
@@ -175,11 +152,7 @@ backgrounds, so our efficiencies are not comparable with the numbers of the Soph
 
 \subsection{Uncertainties}\label{sec:uncertainties}
 Uncertainties are the standard deviation over independently pretrained models, each followed by one probe or one
-fine-tuning (run counts in table~\ref{tab:sets}).
-For quantities that rest on few test jets, such as the background rejection, we also give the statistical uncertainty
+fine-tuning: \VRunsWord{} models for each nested label set, \VMassRunsWord{} for each model with mass regression, and
+one for each of \VRandWord{} random groupings.
+For quantities that rest on few test jets, such as the background rejection, we also quote the statistical uncertainty
 of the test sample, estimated by bootstrap~\cite{efron}.
-We call a difference between two models resolved when it exceeds three times its combined uncertainty, which adds both
-sides' run spreads and the paired bootstrap over the shared test jets.
-With two or three runs per side this spread is itself uncertain, so near the threshold we quote the difference
-and its uncertainty.
-The differences the text quotes are listed in table~\ref{tab:differences}.

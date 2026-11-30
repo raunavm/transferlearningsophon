@@ -44,8 +44,8 @@ def test_table1_rows():
     rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and ln.split(" & ")[0].endswith(("classes", "grouping", "groupings", "regression"))]
     assert [ln.split(" & ")[0] for ln in rows] == [
         "188 classes", "162 classes", "43 classes", "17 classes", "17 classes, random grouping",
-        "17 classes, flavor-boundary groupings", "162 classes + mass regression", "17 classes + mass regression"]
-    assert "5 groupings, 1 each" in tex and "3 groupings, 2 each" in tex and "(resonant + QCD)" in tex
+        "162 classes + mass regression", "17 classes + mass regression"]   # ledger 36 B1: no flavor-boundary row
+    assert "5 groupings, 1 each" in tex and "flavor-boundary" not in tex and "(resonant + QCD)" in tex
     assert "Class containing" in tex and "two-parton" not in tex   # the caption no longer repeats section 3.3 (editor, 25)
 
 
