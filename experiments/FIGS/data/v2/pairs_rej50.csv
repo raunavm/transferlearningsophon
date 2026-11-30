@@ -1,0 +1,50 @@
+# Rej50 = 1 / (background efficiency) at 50% signal efficiency of the binary linear probe on the frozen
+# features, class-balanced JetClass-II test jets; signal = the pair's first-named side, background = its
+# second (e.g. bb_vs_cc: signal X->bb, background X->cc). Mean and SD over runs; random_merged / random_apart:
+# the random groupings that merge the pair / keep it apart, one run each. rej50_n_below_min: runs with fewer
+# than 20 background jets through the cut, whose Rej50 is only known to exceed rej50_floor (background count / 20);
+# where it is not 0, rej50_mean and rej50_sd are not measurements (use the floor). Written by the v2 build
+# (experiments/FIGS/v2_rev35.py pairs_rej50), PI 2026-11-30 (LEDGER 36).
+pair,label_set,rej50_mean,rej50_sd,n_runs,rej50_n_below_min,rej50_floor,auc_mean,auc_sd
+bb_vs_cc,L188,200000,0,3,3,10000,0.99768,1.16301e-05
+bb_vs_cc,L162,200000,0,3,3,10000,0.997646,5.05843e-05
+bb_vs_cc,R42_Q1,200000,0,3,3,10000,0.997442,2.58457e-05
+bb_vs_cc,R16_Q1,1577.86,222.822,3,0,10000,0.990206,0.000693612
+bb_vs_cc,RAND_MERGED,102222,85721.3,3,3,10000,0.996346,0.000218863
+bb_vs_cc,RAND_APART,200000,0,2,2,10000,0.996595,0.000280295
+bc_vs_bq_cs,L188,544.904,19.1013,3,0,10000,0.940869,0.000256028
+bc_vs_bq_cs,L162,523.598,5.48301,3,0,10000,0.94097,0.000176295
+bc_vs_bq_cs,R42_Q1,317.045,18.7513,3,0,10000,0.931944,0.0014128
+bc_vs_bq_cs,R16_Q1,53.1764,3.20661,3,0,10000,0.884543,0.00386567
+bc_vs_bq_cs,RAND_MERGED,264.315,43.3742,2,0,10000,0.928861,0.00322177
+bc_vs_bq_cs,RAND_APART,376.616,45.795,2,0,10000,0.9365,0.000523046
+bbqq_vs_ccqq,L188,52222.2,13471.5,3,3,10000,0.993927,3.86302e-05
+bbqq_vs_ccqq,L162,38888.9,9622.5,3,3,10000,0.993897,0.000160574
+bbqq_vs_ccqq,R42_Q1,26296.3,12188.5,3,3,10000,0.993216,9.64167e-06
+bbqq_vs_ccqq,R16_Q1,480.682,146.84,3,0,10000,0.971588,0.0033022
+bbqq_vs_ccqq,RAND_MERGED,14761.9,7407.79,2,1,10000,0.991368,1.45647e-05
+bbqq_vs_ccqq,RAND_APART,10761.6,3755.78,3,2,10000,0.99133,0.00051835
+gg_vs_qq,L188,58.2366,2.87303,3,0,250,0.946386,0.000797307
+gg_vs_qq,L162,55.588,1.65803,3,0,250,0.946523,0.000722479
+gg_vs_qq,R42_Q1,54.9582,1.03468,3,0,250,0.943347,0.000747875
+gg_vs_qq,R16_Q1,46.8759,0.254519,3,0,250,0.93892,0.00179536
+gg_vs_qq,RAND_MERGED,53.1915,,1,0,250,0.943083,
+gg_vs_qq,RAND_APART,55.2815,3.68872,4,0,250,0.94554,0.000367346
+qcd_bb_vs_cc,L188,21746,6141.44,3,3,10000,0.986723,0.000127427
+qcd_bb_vs_cc,L162,13879.1,5308.88,3,3,10000,0.984766,0.000363601
+qcd_bb_vs_cc,R42_Q1,9130.43,753.066,3,0,10000,0.984562,0.000134021
+qcd_bb_vs_cc,R16_Q1,289.221,38.9501,3,0,10000,0.956266,0.000291054
+qcd_bb_vs_cc,RAND_MERGED,3446.78,390.894,5,0,10000,0.979614,0.000935273
+qcd_bb_vs_cc,RAND_APART,,,0,0,10000,,
+qcd_b_vs_light,L188,23838.4,8272.97,3,3,10000,0.988022,7.44567e-05
+qcd_b_vs_light,L162,14444.4,5091.75,3,2,10000,0.987008,8.99035e-05
+qcd_b_vs_light,R42_Q1,12383.1,2745.06,3,2,10000,0.987048,6.75978e-05
+qcd_b_vs_light,R16_Q1,3007.01,412.309,3,0,10000,0.981504,0.000749863
+qcd_b_vs_light,RAND_MERGED,10743.6,5259.85,5,1,10000,0.985655,0.000216124
+qcd_b_vs_light,RAND_APART,,,0,0,10000,,
+qcd_c_vs_light,L188,1807.46,25.0578,3,0,10000,0.932377,0.000261508
+qcd_c_vs_light,L162,772.201,48.1597,3,0,10000,0.928242,0.00010917
+qcd_c_vs_light,R42_Q1,971.947,61.4174,3,0,10000,0.927483,0.000292252
+qcd_c_vs_light,R16_Q1,109.016,2.65931,3,0,10000,0.904831,0.0010346
+qcd_c_vs_light,RAND_MERGED,374.43,26.0866,5,0,10000,0.922423,0.00111726
+qcd_c_vs_light,RAND_APART,,,0,0,10000,,
