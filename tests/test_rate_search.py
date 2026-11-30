@@ -347,3 +347,20 @@ def test_the_cs15_checks_change_one_thing_each_and_touch_no_paper_cell():
     assert "KEEPHEAD" not in plain and "smoke_checks.py load-log --log" in plain
     import yaml
     assert yaml.safe_load(text)["spec"]["completions"] == 2
+
+
+def test_part_e_is_the_head_rate_cell_on_five_other_runs():
+    """PI 2026-11-30 (LEDGER 36, Part E): CS-15's head1x cell with only the pretrained run changed; retries 1."""
+    ref = B.cs15_cells()[1]
+    cells = B.part_e_cells()
+    assert [c["init"] for c in cells] == ["l188-s2", "l188-s3", "r16q1-s1", "r16q1-s2", "r16q1-s3"]
+    for c in cells:
+        assert {k: v for k, v in c.items() if k not in ("init", "run_dir", "out")} == \
+            {k: v for k, v in ref.items() if k not in ("init", "run_dir", "out")}
+        assert c["mult"] == "1.0" and c["lr"] == "1e-4" and "keephead" not in c
+        assert c["out"] == f"{B.CS15_ROOT}/leg_jc2b/{c['init']}_head1x/N1000000/s1"
+    paper = {c["out"] for c in B.paper_fixed_cells()}
+    assert not {c["out"] for c in cells} & paper
+    text = B.spec("ft-budget-fixed-cs15-e-raunav", cells, "mtx-s9.99", 5, "58Gi", retries=B.PART_E_RETRIES)
+    assert "backoffLimitPerIndex: 1\n" in text and "completions: 5\n" in text and "KEEPHEAD" not in text
+    assert "backoffLimitPerIndex: 3\n" in B.spec("x-raunav", cells[:1], "mtx-s9.99", 1, "58Gi")

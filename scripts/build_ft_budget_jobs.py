@@ -688,6 +688,24 @@ def cs15_cells(smoke: bool = False) -> list:
     return list(cells.values())
 
 
+# PI 2026-11-30 (LEDGER 36, Part E): the head-rate recipe of CS-15 (the new output layer at the backbone's rate) on the
+# other 188-class runs and the three 17-class runs, so that the fine-tuned 188 - 17 gap is measured under both recipes;
+# 188 run 1 is CS-15's head1x cell. Same tree and naming as cs15_cells; one Indexed job, retries 1 a cell.
+PART_E_INITS = ("l188-s2", "l188-s3", "r16q1-s1", "r16q1-s2", "r16q1-s3")
+PART_E_RETRIES = 1
+
+
+def part_e_cells() -> list:
+    """The five Part E cells: cs15_cells' head1x cell with only the pretrained run changed."""
+    ref = cs15_cells()[1]
+    out = []
+    for init in PART_E_INITS:
+        c = {**fixed_cell("jc2b", init, 1_000_000, 1, ref["lr"], CS15_ROOT), "mult": ref["mult"]}
+        c["out"] = c["out"].replace(f"/{init}/", f"/{init}_head1x/")
+        out.append(c)
+    return out
+
+
 def fixed_sweep_jc2b_cells() -> list:
     return [c for r in ("l188-s1", "r16q1-s1")
             for c in fixed_sweep_cells(FIXED_SWEEP_JC2B, (), r, 1_000_000, ("jc2b",))]
@@ -1038,7 +1056,7 @@ GPU_POOLS = ("gpu", "a100")     # nvidia.com/<pool>: NRP's A100s are their own r
 
 
 def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: int = 4,
-         line: int = storage_line.GENERAL, pool: str = "gpu", product: str = "") -> str:
+         line: int = storage_line.GENERAL, pool: str = "gpu", product: str = "", retries: int = 3) -> str:
     if pool not in GPU_POOLS:
         raise SystemExit(f"FATAL: GPU pool {pool}: one of {GPU_POOLS}")
     launch = _launch()
@@ -1074,7 +1092,7 @@ spec:
   completionMode: Indexed
   completions: {len(cells)}
   parallelism: {parallelism}
-  backoffLimitPerIndex: 3
+  backoffLimitPerIndex: {retries}
   podFailurePolicy:
     rules:
     - action: FailIndex
@@ -1150,7 +1168,7 @@ def main(argv=None) -> int:
     ap.add_argument("kinds", nargs="+", choices=("lrsweep", "bench", "jc1", "jc2b", "kin", "fillcheck", "long-jc2b", "long-jc1", "long-jc2b-ctrl", "long-jc2b-rest",
                                                  "long-scratch-full", "scratch-full", "pre-full", "pre-full-rerun",
                                                  "readout-pre-full", "fixed-1e5", "fixed-1e6", "fixed-rest", "fixed-bench", "fixed-sweep",
-                                                 "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
+                                                 "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
                                                  "fixed-sweep-1e4", "fixed-sweep-edge3", "fixed-sweep-edge4", "fixed-sweep-edge5", "fixed-sweep-edge6", "fixed-sweep-edge7", "fixed-sweep-edge8", "fixed-sweep-edge9", "fixed-sweep-edge10", "fixed-sweep-edge11", "fixed-sweep-edge12", "fixed-sweep-edge13", "fixed-sweep-edge14", "fixed-sweep-edge15", "fixed-sweep-edge16", "fixed-sweep-edge17", "fixed-sweep-edge18", "fixed-sweep-edge19", "fixed-sweep-edge20", "fixed-smoke-diverge", "fixed-sweep-17", "fixed-smoke-1e3",
                                                  "fixed-1e4", "fixed-1e3"))
     a = ap.parse_args(argv)
@@ -1185,6 +1203,7 @@ def main(argv=None) -> int:
                      "fixed-sweep-rows": fixed_sweep_rows_cells,
                      "fixed-head-jc2b": fixed_head_jc2b_cells,
                      "fixed-cs15": cs15_cells, "fixed-cs15-smoke": lambda: cs15_cells(smoke=True),
+                     "fixed-cs15-e": part_e_cells,
                      "fixed-sweep-all": fixed_sweep_all_cells,
                      "fixed-rate": fixed_rate_cells,
                      "fixed-sweep-edge": fixed_sweep_edge_cells,
@@ -1244,7 +1263,8 @@ def main(argv=None) -> int:
         if a.name_suffix:
             name = name.replace("-raunav", f"-{a.name_suffix}-raunav")
         p = OUT_DIR / f"job-{name}.yaml"
-        p.write_text(spec(name, cells, a.tag, a.parallelism, mem, a.cpu, a.storage_line, a.gpu_pool, a.gpu_product))
+        p.write_text(spec(name, cells, a.tag, a.parallelism, mem, a.cpu, a.storage_line, a.gpu_pool, a.gpu_product,
+                          retries=PART_E_RETRIES if kind == "fixed-cs15-e" else 3))
         print(p, len(cells), "cells")
     return 0
 
