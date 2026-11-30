@@ -685,6 +685,12 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
         if v >= 0:
             raise SystemExit(f"FATAL: the recall of {w} classes does not fall ({v})")
         out[f"VRecallLoss{w}"] = f"{-v:.1f}"
+    # ledger 36 A3.5: Rej50 of the bbqq/ccqq pair in prose, the mean only (the bb/cc pair is a lower bound at 188)
+    for w in ("Full", "Coarse"):
+        k = f"VRejFiftyBbqq{w}"
+        if k not in out:
+            raise SystemExit(f"FATAL: {k} not in the build")
+        out[f"{k}Mean"] = str(out[k]).split(r"\,$\pm$")[0]
     out["VDLpTopAccRandCoarse"] = f"{100 * (mean(lp, 'top accuracy', 'R16_Q1') - mean(lp, 'top accuracy', RAND)):.1f}"
     for head, w in ((r.acc, "LpJcTwo"), (r.jc2_six, "FtJcTwo"), (r.jc1_six, "FtJcOne")):
         for a, b, aw in (("L162_MASS", "L162", "Res"), ("R16_Q1_MASS", "R16_Q1", "Coarse")):
