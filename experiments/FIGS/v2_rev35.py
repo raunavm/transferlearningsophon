@@ -228,6 +228,7 @@ REJ50_SETS = (("L188", "Full"), ("L162", "Res"), ("R42_Q1", "Mid"), ("R16_Q1", "
               ("RAND_APART", "RandApart"))
 REJ50_FILE = {"gg_vs_qq": "bootstrap/l3_bs3/probe_jc2bal_pairs_gg_vs_qq.json"}
 GG_EXPORT = "stats/ledger33_exports.json"
+MIN_BKG_PASS = 20       # the curve families' min_bkg_pass: fewer background jets through the cut give a lower bound only
 
 
 def _fmt(v: list) -> str:
@@ -238,8 +239,9 @@ def _fmt(v: list) -> str:
 def pairs_rej50(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, str, list]:
     """(macros, the CSV for the figures, report lines) of Rej50 and AUC for each pair of Fig. 3(c) and label set: the
     four nested sets' runs, and the random groupings that merge the pair or keep it apart (mlst_results.merge_status;
-    X->gg vs X->qq: the export's status), a grouping that merges part of a pair in neither. A Rej50 equal to the
-    pair's background count is a bound (no background jet passes): counted in rej50_n_bound."""
+    X->gg vs X->qq: the export's status), a grouping that merges part of a pair in neither. A run with fewer than
+    MIN_BKG_PASS background jets through its cut (background count / Rej50) gives only Rej50 > background count /
+    MIN_BKG_PASS; a cell with such a run prints that bound, and the CSV counts them (rej50_n_below_min)."""
     status = R.merge_status(root)
     gg = json.loads((data / GG_EXPORT).read_text())["gg_vs_qq"]["random_groupings"]
     out, rows, lines = {}, [], []
@@ -251,8 +253,10 @@ def pairs_rej50(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[
     out["VRejFiftyEff"] = f"{100 * pb.EPS_S_R50:g}"
     for pair, pw in REJ50_PAIRS:
         doc = json.loads((data / REJ50_FILE.get(pair, f"bootstrap/l3_fixed/pairs_rej50_{pair}.json")).read_text())
-        nb = int(min(doc["class_counts"].values())) if len(doc["class_counts"]) == 2 else None
-        bkg = int(doc["class_counts"][str(max(int(k) for k in doc["class_counts"]))]) if nb else None
+        if sorted(doc["class_counts"]) != ["0", "1"]:
+            raise SystemExit(f"FATAL: {pair}: not a binary task {doc['class_counts']}")
+        bkg = int(doc["class_counts"]["0"])      # paired_bootstrap scores y == 1 as signal: the background is label 0
+        floor = bkg / MIN_BKG_PASS
         st = {a: (gg[a]["status"] if pair == "gg_vs_qq" else status[a][pair]) for a in R.RAND}
         for net, sw in REJ50_SETS:
             if net.startswith("RAND_"):
@@ -261,30 +265,32 @@ def pairs_rej50(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[
             else:
                 ms = list(runs[net])
             if not ms:
-                rows.append((pair, net, None, None, 0, 0, None, None))
+                rows.append((pair, net, None, None, 0, 0, None, None, floor))
                 continue
             miss = [m for m in ms if m not in doc["models"]]
             if miss:
                 raise SystemExit(f"FATAL: {pair}: no Rej50 of {miss}")
             r50 = [doc["models"][m]["r50"]["value"] for m in ms]
             auc = [1 - doc["models"][m]["auc"]["one_minus_auc"] for m in ms]
-            bound = sum(1 for v in r50 if bkg and v >= bkg)
-            out[f"VRejFifty{pw}{sw}"] = _fmt(r50)
+            bound = sum(1 for v in r50 if bkg / v < MIN_BKG_PASS - 0.5)
+            import make_tables as MT
+            out[f"VRejFifty{pw}{sw}"] = f"$>${MT.fmt_int(round(floor))}" if bound else _fmt(r50)
             out[f"VRejFifty{pw}{sw}N"] = str(len(ms))
             rows.append((pair, net, float(np.mean(r50)), float(np.std(r50, ddof=1)) if len(r50) > 1 else None, len(ms),
-                         bound, float(np.mean(auc)), float(np.std(auc, ddof=1)) if len(auc) > 1 else None))
+                         bound, float(np.mean(auc)), float(np.std(auc, ddof=1)) if len(auc) > 1 else None, floor))
             lines.append(f"{pair} | {net}: Rej50 {np.mean(r50):.1f} (runs {', '.join(f'{v:.1f}' for v in r50)}), "
-                         f"AUC {np.mean(auc):.5f}, {len(ms)} runs, {bound} bounded")
+                         f"AUC {np.mean(auc):.5f}, {len(ms)} runs, {bound} with fewer than {MIN_BKG_PASS} background jets through the cut")
     fmt = lambda x: "" if x is None else f"{x:.6g}"  # noqa: E731
     csv_text = ("# Rej50 = 1 / (background efficiency) at 50% signal efficiency of the binary linear probe on the frozen\n"
                 "# features, class-balanced JetClass-II test jets; signal = the pair's first-named side, background = its\n"
                 "# second (e.g. bb_vs_cc: signal X->bb, background X->cc). Mean and SD over runs; random_merged / random_apart:\n"
-                "# the random groupings that merge the pair / keep it apart, one run each. rej50_n_bound: runs where no\n"
-                "# background jet passed (the value is then the background count, a lower bound). Written by the v2 build\n"
+                "# the random groupings that merge the pair / keep it apart, one run each. rej50_n_below_min: runs with fewer\n"
+                "# than 20 background jets through the cut, whose Rej50 is only known to exceed rej50_floor (background count / 20);\n"
+                "# where it is not 0, rej50_mean and rej50_sd are not measurements (use the floor). Written by the v2 build\n"
                 "# (experiments/FIGS/v2_rev35.py pairs_rej50), PI 2026-11-30 (LEDGER 36).\n"
-                "pair,label_set,rej50_mean,rej50_sd,n_runs,rej50_n_bound,auc_mean,auc_sd\n"
-                + "".join(f"{p},{n},{fmt(a)},{fmt(b)},{c},{d},{fmt(e)},{fmt(f)}\n"
-                          for p, n, a, b, c, d, e, f in rows))
+                "pair,label_set,rej50_mean,rej50_sd,n_runs,rej50_n_below_min,rej50_floor,auc_mean,auc_sd\n"
+                + "".join(f"{p},{n},{fmt(a)},{fmt(b)},{c},{d},{fmt(g)},{fmt(e)},{fmt(f)}\n"
+                          for p, n, a, b, c, d, e, f, g in rows))
     return out, csv_text, lines
 
 
