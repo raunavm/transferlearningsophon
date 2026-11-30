@@ -1,21 +1,21 @@
-% The abstract: the PI's text of 2026-11-26 (pi_prose_1126.tex, LEDGER 34), as written; numbers are build macros.
+% The abstract of 8f73f2d1 (PI 2026-11-26), cut to 210 words under ledger 36 B7 by deletions only.
 When a model is pretrained by supervised classification, its classes determine which distinctions
-the network must learn, yet how fine they need to be remains an open question.
-Jets, the collimated sprays of particles produced in high-energy collisions, offer a clean test,
+the network must learn, yet how fine they need to be is open.
+Jets offer a clean test,
 because each simulated jet carries an exact label that can be coarsened without changing the
-training data.
+data.
 We pretrain the Sophon jet-tagging network on the same simulated jets under four nested label
 sets, from \Kfull{} classes down to \Kcoarse, each merging classes that differ only in the type of particle
-produced, such as bottom and charm quarks.
+produced.
 As the labels coarsen, the frozen representation retains less of what they no longer distinguish:
-a linear classifier trained on it identifies the \Kfull{} classes with \VAccFullPct\% accuracy for the
+a linear classifier on it identifies the \Kfull{} classes with \VAccFullPct\% accuracy for the
 finest labels but \VAccCoarsePct\% for the coarsest.
-Groupings into \Kcoarse{} classes that cut across this hierarchy still reach \VAccRandPct\%, so the loss
+Groupings into \Kcoarse{} classes that cut across this hierarchy reach \VAccRandPct\%, so the loss
 depends on which classes are merged and not only on how many.
-Fine-tuning narrows the gap to about \VDFtJcTwoCoarseRound{} percentage points without closing it, while two
+Fine-tuning narrows the gap to about \VDFtJcTwoCoarseRound{} percentage points, while two
 binary benchmarks whose inputs carry little flavor information show no dependence on the label
 set.
-Fine labels therefore matter most for tasks that rely on the distinctions they preserve, and when
-the pretrained model is used without fine-tuning.
-An auxiliary regression of the jet mass adds what no label carries, sharpening the mass
+Fine labels matter most for tasks that rely on the distinctions they preserve, and when
+the model is used without fine-tuning.
+An auxiliary regression of the jet mass sharpens the mass
 resolution of the frozen representation at little cost in accuracy.
