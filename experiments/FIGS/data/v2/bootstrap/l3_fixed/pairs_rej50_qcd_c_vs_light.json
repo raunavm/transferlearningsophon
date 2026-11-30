@@ -1,0 +1,340 @@
+{
+ "script": "experiments/STATS/paired_bootstrap.py",
+ "script_sha256": "9975b2880435cda4783ce18976a8f0ba6008254c251280eb4098b1268a72ee52",
+ "task": "npz",
+ "b": 200,
+ "seed": 20261029,
+ "resampling": "test jets, with replacement within each class",
+ "n_jets": 400000,
+ "class_counts": {
+  "0": 200000,
+  "1": 200000
+ },
+ "jets_sha256": "46411da11fe5d8590ecf54560727a24001dbe50d0b91c6867fa349fcbeb6aa5b",
+ "models": {
+  "mtx-l188-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l188-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.06747372542499996,
+    "sd": 0.00038692215095535634
+   },
+   "r50": {
+    "value": 1801.8018018018017,
+    "sd": 173.9695739880553
+   },
+   "r30": {
+    "value": 8695.652173913044,
+    "sd": 2058.873298094761
+   },
+   "accuracy": {
+    "value": 0.8699825,
+    "sd": 0.0005224510915473779
+   }
+  },
+  "mtx-l188-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l188-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.06792486258749997,
+    "sd": 0.0003824225272934263
+   },
+   "r50": {
+    "value": 1834.8623853211009,
+    "sd": 190.68976378272814
+   },
+   "r30": {
+    "value": 8695.652173913044,
+    "sd": 2178.924578676871
+   },
+   "accuracy": {
+    "value": 0.8692425,
+    "sd": 0.0005230549390084207
+   }
+  },
+  "mtx-l188-s3": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l188-s3/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.06747013079999997,
+    "sd": 0.00037399104685663435
+   },
+   "r50": {
+    "value": 1785.7142857142858,
+    "sd": 187.74774713189495
+   },
+   "r30": {
+    "value": 10000.0,
+    "sd": 2760.783718519153
+   },
+   "accuracy": {
+    "value": 0.869835,
+    "sd": 0.0005262878073409835
+   }
+  },
+  "mtx-l162-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l162-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07179257419999996,
+    "sd": 0.0003886774238032009
+   },
+   "r50": {
+    "value": 766.2835249042146,
+    "sd": 51.866171695081576
+   },
+   "r30": {
+    "value": 3508.7719298245615,
+    "sd": 598.6595820449048
+   },
+   "accuracy": {
+    "value": 0.8656025,
+    "sd": 0.0005619816986773149
+   }
+  },
+  "mtx-l162-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l162-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.0716351784375,
+    "sd": 0.00040769903054290146
+   },
+   "r50": {
+    "value": 823.0452674897119,
+    "sd": 56.927567885649964
+   },
+   "r30": {
+    "value": 4347.826086956522,
+    "sd": 767.0142581635816
+   },
+   "accuracy": {
+    "value": 0.86636,
+    "sd": 0.0005537483163534835
+   }
+  },
+  "mtx-l162-s3": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l162-s3/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07184492629999994,
+    "sd": 0.0003971446171080018
+   },
+   "r50": {
+    "value": 727.2727272727274,
+    "sd": 47.82850034398998
+   },
+   "r30": {
+    "value": 3124.9999999999995,
+    "sd": 478.798586177083
+   },
+   "accuracy": {
+    "value": 0.865695,
+    "sd": 0.0005421648454964677
+   }
+  },
+  "mtx-r42q1-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r42q1-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07284524751249999,
+    "sd": 0.00040492721271712947
+   },
+   "r50": {
+    "value": 985.2216748768473,
+    "sd": 78.16363367073332
+   },
+   "r30": {
+    "value": 3571.4285714285716,
+    "sd": 522.4265357435365
+   },
+   "accuracy": {
+    "value": 0.8642575,
+    "sd": 0.000536444112470275
+   }
+  },
+  "mtx-r42q1-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r42q1-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07228438186249997,
+    "sd": 0.0004026409987135782
+   },
+   "r50": {
+    "value": 904.9773755656108,
+    "sd": 66.00965621859628
+   },
+   "r30": {
+    "value": 5714.285714285715,
+    "sd": 1029.7367447486208
+   },
+   "accuracy": {
+    "value": 0.8652225,
+    "sd": 0.0005522134763486416
+   }
+  },
+  "mtx-r42q1-s3": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r42q1-s3/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07242231806249999,
+    "sd": 0.0004173526169981765
+   },
+   "r50": {
+    "value": 1025.6410256410256,
+    "sd": 76.15696517173394
+   },
+   "r30": {
+    "value": 4878.048780487805,
+    "sd": 915.5874814774293
+   },
+   "accuracy": {
+    "value": 0.86519,
+    "sd": 0.0005396326126420486
+   }
+  },
+  "mtx-r16q1-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r16q1-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.0958542764,
+    "sd": 0.0004771844090098203
+   },
+   "r50": {
+    "value": 109.82976386600768,
+    "sd": 2.725152580565657
+   },
+   "r30": {
+    "value": 312.98904538341156,
+    "sd": 12.640449467820815
+   },
+   "accuracy": {
+    "value": 0.83906,
+    "sd": 0.000558537193463791
+   }
+  },
+  "mtx-r16q1-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r16q1-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.09397933550000004,
+    "sd": 0.00047487311699813997
+   },
+   "r50": {
+    "value": 106.04453870625663,
+    "sd": 2.5867945147509883
+   },
+   "r30": {
+    "value": 290.69767441860466,
+    "sd": 10.586193460932904
+   },
+   "accuracy": {
+    "value": 0.84146,
+    "sd": 0.0005616718940653113
+   }
+  },
+  "mtx-r16q1-s3": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r16q1-s3/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.09567487345000003,
+    "sd": 0.000471995224652906
+   },
+   "r50": {
+    "value": 111.17287381878822,
+    "sd": 2.5198250233361197
+   },
+   "r30": {
+    "value": 305.34351145038164,
+    "sd": 12.020279778151025
+   },
+   "accuracy": {
+    "value": 0.84079,
+    "sd": 0.0005591769655206181
+   }
+  },
+  "mtx-rand2p1-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-rand2p1-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07807785010000001,
+    "sd": 0.0004074049625078079
+   },
+   "r50": {
+    "value": 397.61431411530816,
+    "sd": 18.86479103372916
+   },
+   "r30": {
+    "value": 1818.181818181818,
+    "sd": 186.82078505446685
+   },
+   "accuracy": {
+    "value": 0.85837,
+    "sd": 0.0005244783505551066
+   }
+  },
+  "mtx-rand2p2-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-rand2p2-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07899445552499995,
+    "sd": 0.00043344335296848115
+   },
+   "r50": {
+    "value": 351.493848857645,
+    "sd": 15.766153812805888
+   },
+   "r30": {
+    "value": 1379.3103448275863,
+    "sd": 120.94969740592367
+   },
+   "accuracy": {
+    "value": 0.85813,
+    "sd": 0.0005557277043724188
+   }
+  },
+  "mtx-rand2p3-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-rand2p3-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07709787333749996,
+    "sd": 0.00042553430619998993
+   },
+   "r50": {
+    "value": 368.3241252302026,
+    "sd": 17.064948315646244
+   },
+   "r30": {
+    "value": 1449.2753623188407,
+    "sd": 135.74811523290134
+   },
+   "accuracy": {
+    "value": 0.8603075,
+    "sd": 0.0005545168094474663
+   }
+  },
+  "mtx-rand2p4-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-rand2p4-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07600052722499995,
+    "sd": 0.0004099816779755454
+   },
+   "r50": {
+    "value": 405.67951318458415,
+    "sd": 20.492755509193856
+   },
+   "r30": {
+    "value": 1680.672268907563,
+    "sd": 178.8551412280009
+   },
+   "accuracy": {
+    "value": 0.8612725,
+    "sd": 0.0005256641585954905
+   }
+  },
+  "mtx-rand2p5-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-rand2p5-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "auc": {
+    "one_minus_auc": 0.07771209188749995,
+    "sd": 0.0004221255505381105
+   },
+   "r50": {
+    "value": 349.04013961605585,
+    "sd": 14.596948152924712
+   },
+   "r30": {
+    "value": 1418.4397163120568,
+    "sd": 121.40255745765555
+   },
+   "accuracy": {
+    "value": 0.8590325,
+    "sd": 0.0005698770138632085
+   }
+  }
+ },
+ "pairs": {}
+}

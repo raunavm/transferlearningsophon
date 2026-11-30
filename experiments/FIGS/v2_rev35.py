@@ -220,6 +220,74 @@ def label_only(root: pathlib.Path, maps: dict, counts: list) -> tuple[dict, list
     return out, lines
 
 
+# PI 2026-11-30 (LEDGER 36): Rej50 of the pairs of Fig. 3(c), in its row order, signal = the pair's first-named side,
+# background = its second (paired_bootstrap's r50 of the binary linear probe on the class-balanced test jets)
+REJ50_PAIRS = (("bb_vs_cc", "Bb"), ("bc_vs_bq_cs", "Bc"), ("bbqq_vs_ccqq", "Bbqq"), ("gg_vs_qq", "Gg"),
+               ("qcd_bb_vs_cc", "QcdBb"), ("qcd_b_vs_light", "QcdB"), ("qcd_c_vs_light", "QcdC"))
+REJ50_SETS = (("L188", "Full"), ("L162", "Res"), ("R42_Q1", "Mid"), ("R16_Q1", "Coarse"), ("RAND_MERGED", "RandMerged"),
+              ("RAND_APART", "RandApart"))
+REJ50_FILE = {"gg_vs_qq": "bootstrap/l3_bs3/probe_jc2bal_pairs_gg_vs_qq.json"}
+GG_EXPORT = "stats/ledger33_exports.json"
+
+
+def _fmt(v: list) -> str:
+    import make_tables as MT
+    return MT.fmt_pm(float(np.mean(v)), float(np.std(v, ddof=1))) if len(v) > 1 else MT.fmt_one(float(v[0]))
+
+
+def pairs_rej50(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, str, list]:
+    """(macros, the CSV for the figures, report lines) of Rej50 and AUC for each pair of Fig. 3(c) and label set: the
+    four nested sets' runs, and the random groupings that merge the pair or keep it apart (mlst_results.merge_status;
+    X->gg vs X->qq: the export's status), a grouping that merges part of a pair in neither. A Rej50 equal to the
+    pair's background count is a bound (no background jet passes): counted in rej50_n_bound."""
+    status = R.merge_status(root)
+    gg = json.loads((data / GG_EXPORT).read_text())["gg_vs_qq"]["random_groupings"]
+    out, rows, lines = {}, [], []
+    # the working point, paired_bootstrap.EPS_S_R50 (the scorer of every value below), in percent
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("paired_bootstrap", root / "experiments/STATS/paired_bootstrap.py")
+    pb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pb)
+    out["VRejFiftyEff"] = f"{100 * pb.EPS_S_R50:g}"
+    for pair, pw in REJ50_PAIRS:
+        doc = json.loads((data / REJ50_FILE.get(pair, f"bootstrap/l3_fixed/pairs_rej50_{pair}.json")).read_text())
+        nb = int(min(doc["class_counts"].values())) if len(doc["class_counts"]) == 2 else None
+        bkg = int(doc["class_counts"][str(max(int(k) for k in doc["class_counts"]))]) if nb else None
+        st = {a: (gg[a]["status"] if pair == "gg_vs_qq" else status[a][pair]) for a in R.RAND}
+        for net, sw in REJ50_SETS:
+            if net.startswith("RAND_"):
+                want = "merged" if net == "RAND_MERGED" else "apart"
+                ms = [m for a in R.RAND if st[a] == want for m in runs[a]]
+            else:
+                ms = list(runs[net])
+            if not ms:
+                rows.append((pair, net, None, None, 0, 0, None, None))
+                continue
+            miss = [m for m in ms if m not in doc["models"]]
+            if miss:
+                raise SystemExit(f"FATAL: {pair}: no Rej50 of {miss}")
+            r50 = [doc["models"][m]["r50"]["value"] for m in ms]
+            auc = [1 - doc["models"][m]["auc"]["one_minus_auc"] for m in ms]
+            bound = sum(1 for v in r50 if bkg and v >= bkg)
+            out[f"VRejFifty{pw}{sw}"] = _fmt(r50)
+            out[f"VRejFifty{pw}{sw}N"] = str(len(ms))
+            rows.append((pair, net, float(np.mean(r50)), float(np.std(r50, ddof=1)) if len(r50) > 1 else None, len(ms),
+                         bound, float(np.mean(auc)), float(np.std(auc, ddof=1)) if len(auc) > 1 else None))
+            lines.append(f"{pair} | {net}: Rej50 {np.mean(r50):.1f} (runs {', '.join(f'{v:.1f}' for v in r50)}), "
+                         f"AUC {np.mean(auc):.5f}, {len(ms)} runs, {bound} bounded")
+    fmt = lambda x: "" if x is None else f"{x:.6g}"  # noqa: E731
+    csv_text = ("# Rej50 = 1 / (background efficiency) at 50% signal efficiency of the binary linear probe on the frozen\n"
+                "# features, class-balanced JetClass-II test jets; signal = the pair's first-named side, background = its\n"
+                "# second (e.g. bb_vs_cc: signal X->bb, background X->cc). Mean and SD over runs; random_merged / random_apart:\n"
+                "# the random groupings that merge the pair / keep it apart, one run each. rej50_n_bound: runs where no\n"
+                "# background jet passed (the value is then the background count, a lower bound). Written by the v2 build\n"
+                "# (experiments/FIGS/v2_rev35.py pairs_rej50), PI 2026-11-30 (LEDGER 36).\n"
+                "pair,label_set,rej50_mean,rej50_sd,n_runs,rej50_n_bound,auc_mean,auc_sd\n"
+                + "".join(f"{p},{n},{fmt(a)},{fmt(b)},{c},{d},{fmt(e)},{fmt(f)}\n"
+                          for p, n, a, b, c, d, e, f in rows))
+    return out, csv_text, lines
+
+
 def check_names(out: dict) -> dict:
     """Every macro name a TeX command name: letters only."""
     bad = [k for k in out if not k.isalpha()]
@@ -247,4 +315,6 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## per-class recall by merge"] + ln
     o, ln = label_only(root, maps, docs["lp"]["class_counts"])
     out.update(o); lines += ["## label-only reference"] + ln
+    o, got["rej50_csv"], ln = pairs_rej50(R, root, data, runs)
+    out.update(o); lines += ["## Rej50 of the Fig. 3(c) pairs"] + ln
     return check_names(out), lines

@@ -160,7 +160,16 @@ def table1(maps: dict, runs: dict) -> str:
     n_res = len([k for k in maps["L188"] if not k.startswith("QCD")])
     b.append(f"{name(maps, RAND)} & {res} + {qcd} & the {n_res} resonant classes into {res} random groups, "
              f"the QCD classes into one & differs between groupings & {n_runs[RAND]}" + r" \\")
-    # ledger 36 B1: no flavor-boundary row (the groupings are described in appendix A.1)
+    # LEDGER 34 (editor, mark 77): the flavor-boundary groupings of appendix A.1
+    flav = {counts(maps[c]) for c in FLAV}
+    n_flav = {len(runs[c]) for c in FLAV}
+    if len(flav) != 1 or len(n_flav) != 1:
+        raise SystemExit(f"FATAL: the flavor-boundary groupings differ in classes {flav} or runs {n_flav}")
+    fr, fq = flav.pop()
+    b.append(f"{fr + fq} classes, flavor-boundary groupings & {fr} + {fq} & the resonant classes into {fr} groups that "
+             f"keep or break one flavor boundary (appendix~\\ref{{app:flavor}}) & differs between groupings & "
+             f"{len(FLAV)} groupings, "
+             f"{n_flav.pop()} each" + r" \\")
     for mass, base in MASS:
         m = maps[base]
         b.append(f"{name(maps, mass)} & {cls(m)} & as {name(maps, base)} & {bb_class(m)} & {n_runs[mass]}" + r" \\")
@@ -679,13 +688,6 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
     import v2_rev35
     o, got["rev35"] = v2_rev35.macros(got, maps, runs, lambda col, a: vals(lp, col, a), lambda col, a: vals(ft, col, a), REPO)
     out.update(o)
-    # ledger 36 A3.2, A3.7 (PI 2026-11-30): recall losses as positive numbers, and frozen top tagging random - 17
-    for w in ("MidLepton", "MidNeither", "CoarseBoth"):
-        v = float(out[f"VRecall{w}"])
-        if v >= 0:
-            raise SystemExit(f"FATAL: the recall of {w} classes does not fall ({v})")
-        out[f"VRecallLoss{w}"] = f"{-v:.1f}"
-    out["VDLpTopAccRandCoarse"] = f"{100 * (mean(lp, 'top accuracy', 'R16_Q1') - mean(lp, 'top accuracy', RAND)):.1f}"
     for head, w in ((r.acc, "LpJcTwo"), (r.jc2_six, "FtJcTwo"), (r.jc1_six, "FtJcOne")):
         for a, b, aw in (("L162_MASS", "L162", "Res"), ("R16_Q1_MASS", "R16_Q1", "Coarse")):
             v = r.get(head, a, b)
@@ -821,28 +823,6 @@ def cell_macros(out: dict) -> str:
         for a, lab in (("Full", r"\Kfull{} classes"), ("Coarse", r"\Kcoarse{} classes")):
             v[f"VGroups{w}{a}"] = f"{float(table_cell(grp, 0, head, lab, 1, False)):.1f}"
     return "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in v.items())
-
-
-def two_decimals(tex: str, col: int) -> str:
-    """Ledger 36 B5: column `col` of a reused table (accuracy in percent) at two decimals, mean and spread rounded
-    half-even from the printed values; a spread that rounds to zero prints as a bound."""
-    from decimal import Decimal, ROUND_HALF_EVEN
-    q = Decimal("0.01")
-    out = []
-    for ln in tex.split("\n"):
-        cells = ln.split("&")
-        if len(cells) > col and ln.rstrip().endswith("\\\\") and r"\multicolumn" not in ln:
-            m = CELL.match(cells[col].strip().removesuffix("\\\\").strip())
-            if m:
-                mean = Decimal(m["m"]).quantize(q, ROUND_HALF_EVEN)
-                txt = f"{mean}"
-                if m["s"]:
-                    sd = Decimal(m["s"]).quantize(q, ROUND_HALF_EVEN)
-                    txt += r"\,$\pm$\," + (f"{sd}" if sd else r"$<$0.01")
-                cells[col] = f" {txt} "
-                ln = "&".join(cells)
-        out.append(ln)
-    return "\n".join(out)
 
 
 def one_value(xs: set):
@@ -1300,13 +1280,14 @@ def main() -> int:
            "table_published.tex": reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION, "tab:published",
                                         r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo()),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
-           "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
+           "table_groups.tex": reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups")}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out)
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()
     out.update(rv_files)
     out["numbers.tex"] += rv_macros
     out["rev35.txt"] = "\n".join(got["rev35"]) + "\n"
+    out["pairs_rej50.csv"] = got["rej50_csv"]
     for f, text in out.items():
         (d / f).write_text(text)
     print("V2 TABLES COMPLETE")
