@@ -690,7 +690,8 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
         k = f"VRejFiftyBbqq{w}"
         if k not in out:
             raise SystemExit(f"FATAL: {k} not in the build")
-        out[f"{k}Mean"] = str(out[k]).split(r"\,$\pm$")[0]
+        m = str(out[k]).split(r"\,$\pm$")[0]
+        out[f"{k}Mean"] = ("more than " + m.removeprefix("$>$")) if m.startswith("$>$") else m   # a bound in words
     out["VDLpTopAccRandCoarse"] = f"{100 * (mean(lp, 'top accuracy', 'R16_Q1') - mean(lp, 'top accuracy', RAND)):.1f}"
     for head, w in ((r.acc, "LpJcTwo"), (r.jc2_six, "FtJcTwo"), (r.jc1_six, "FtJcOne")):
         for a, b, aw in (("L162_MASS", "L162", "Res"), ("R16_Q1_MASS", "R16_Q1", "Coarse")):
