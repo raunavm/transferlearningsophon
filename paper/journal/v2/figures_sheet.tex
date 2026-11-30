@@ -1,62 +1,40 @@
-% The rewrite's main and appendix figures at their printed widths, each with its draft caption (PI 2026-11-24, LEDGER RW-3,
-% RW-8, GO-10), for looking at; the paper's text places them. The figures are drawn by
-% experiments/FIGS/figstyle/v2_main.py into figures/. Build: scripts/build_render_job.py --v2figs.
+% The paper's main and appendix figures at their printed widths, each with its draft caption (PI 2026-11-30, ledger 36,
+% part C), for looking at; the paper's text places them. The figures are drawn by experiments/FIGS/figstyle/v2_main.py
+% into figures/. Build: scripts/build_render_job.py --v2figs.
 \documentclass[12pt]{article}
 \usepackage[a4paper,textwidth=15cm,top=2.5cm,bottom=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage[font=small,labelsep=period]{caption}
-% the separation statistics are build macros (tables/numbers.tex); placeholders in this sheet
-\providecommand{\RevSepRho}{[\rho]}\providecommand{\RevSepP}{[p]}\providecommand{\RevSepUntrainedRho}{[\rho]}
+% the separation statistic is a build macro (tables/numbers.tex); a placeholder in this sheet
+\providecommand{\RevSepRho}{[\rho]}
 \newcommand{\mainfig}[3]{\begin{figure}[p]\centering\includegraphics[width=#1]{figures/#2.pdf}\caption{#3}\end{figure}\clearpage}
 \begin{document}
-\mainfig{15cm}{fig1_design}{The four nested label sets and how each pretrained model is used. (a) One group of the 17-class set, a
-resonance $X$ decaying to two quarks or gluons: its ten classes and their classes at 188, 162, 43 and 17 classes.
-(b) A Particle Transformer is pretrained on JetClass-II with one label set; a classifier is trained on its frozen
-features (a linear probe, or for $X\to b\bar b$ and $X\to bs$ a small network), or the network is fine-tuned.}
-\mainfig{15cm}{fig2_accuracy}{Accuracy of every pretrained label set on the 188 JetClass-II classes (a) and on JetClass (b). The
-upper parts give linear probes on the frozen features (open markers), the lower parts models fine-tuned on $10^6$ jets
-(filled), each part with its own range. Markers and bars are means and standard deviations over runs, faint dots the
-single runs and, for the random groupings, the five draws. The dashed line and band are the network trained from
-scratch.}
-\mainfig{15cm}{fig_separation}{Frozen-feature accuracy rises with the separation a label set keeps between confusable
-classes. Each point is a pretrained label set: its confusion-weighted separation $S$ against the linear-probe accuracy
-on the 188 JetClass-II classes, the mean and standard deviation over runs. Over the twelve label sets the Spearman
-correlation is $\rho=\RevSepRho$ ($p=\RevSepP$); weighting by the confusion of an untrained network instead gives
-$\rho=\RevSepUntrainedRho$.}
-\mainfig{15cm}{fig3_classes}{Where the frozen-feature accuracy is lost. (a) Mean change of per-class recall under a linear probe
-against the 188-class model, by what the label set merges a class with; bars are standard deviations over runs.
-(b) One minus the AUC of a binary linear probe for pairs of classes, relative to the 188-class model (value in brackets);
-open where the labels merge the pair, half-filled where partly. $X\to gg$ vs $q\bar q$: 5,000 test jets per class.}
-\mainfig{15cm}{fig5_resonance}{Sophon's resonance benchmark for $X\to b\bar b$ (a) and $X\to bs$ (b): QCD rejection against signal
-efficiency in the mass window. Solid lines are a classifier trained on the frozen features of each label set and, in
-grey, Sophon's network trained from scratch on the same jets; dash-dotted lines use the output scores where the label
-set keeps $X\to b\bar b$. Bands: standard deviations over runs; dotted line: 1\% background efficiency.
-Lower panels: ratio to 188 classes.}
-\mainfig{15cm}{fig4_training_size}{Fine-tuned accuracy on JetClass-II (a) and JetClass (b) against the number of training jets, for
-each label set and for the network trained from scratch. Lines and bands are means and standard deviations over runs
-(Table D4). Lower panels give each label set's difference to the 188-class model in percentage points, with both run
-spreads combined.}
-\mainfig{15cm}{figA1}{Recall of each JetClass-II class under a linear probe on the frozen features of the (a) 162-, (b) 43-
-and (c) 17-class model, against its recall for the 188-class model, colored by what the label set merges the class
-with; faded points lie within three standard deviations of equal recall. Points are means over runs with bars
-combining run spread and test-sample uncertainty.}
-\mainfig{15cm}{figA2}{Background rejection against signal efficiency for three pairs of resonance classes, from binary linear
-probes on the frozen features, for the four label sets and the random groupings that merge the pair or keep it apart.
-Every curve is drawn from the signal efficiency below which fewer than 20 background jets pass the 188-class model.
-Lower panels give the ratio to the 188-class model; bands are standard deviations over runs.}
-\mainfig{15cm}{figA6}{As figure A2, for three pairs of QCD classes. Every random grouping merges these pairs.}
-\mainfig{15cm}{figA3}{Linear probes on the frozen features against the number of training jets: accuracy on JetClass-II
-(a) and JetClass (b), background rejection Rej$_{30\%}$ on top tagging (c) and quark/gluon discrimination (d). Lower
-panels give the difference to the 188-class model in percentage points (a, b) or the ratio to it (c, d). Lines and
-bands are means and standard deviations over runs.}
-\mainfig{15cm}{figA7}{As figure 5, for top tagging (a) and quark/gluon discrimination (b): background rejection
-Rej$_{30\%}$ of fine-tuned models against the number of training jets. Lower panels give the ratio to the 188-class
-model.}
-\mainfig{15cm}{figA4}{Jet mass estimated by the models pretrained with mass regression, beside the soft-drop mass:
-median response (a, b) and resolution (c, d) against jet $p_{\mathrm T}$ and against generator-level mass. Lower
-panels give the distance of the median from one and the ratio of the resolution to that of the soft-drop mass. Bars
-combine run spread and test-sample uncertainty.}
+\mainfig{15cm}{fig1_design}{The label sets and how each pretrained network is used. (a) Six JetClass-II classes at 188 and at 17
+classes, and all 188 classes as cells grouped by each nested label set. (b) A Particle Transformer is pretrained on one
+label set; a classifier is trained on its frozen features, or the network is fine-tuned, for each task (squares).}
+\mainfig{15cm}{fig2_accuracy}{Accuracy of each pretrained label set on JetClass-II (a) and JetClass (b). Open markers: linear probe on
+the frozen features; filled: fine-tuned on $10^6$ jets; dashed line and band: trained from scratch. Markers and bars are
+means and standard deviations over runs. In (b) the axis is broken between the linear probe and the fine-tuned models.}
+\mainfig{15cm}{fig3_classes}{Per-class recall and pair separation of linear probes on frozen features. (a, b) Recall of each
+JetClass-II class for the 43- and 17-class models against the 188-class model (dotted: equal), colored by what the label
+set merges. (c) Rejection at 50\% signal efficiency for pairs of classes; grey: where the nested sets merge the pair;
+arrows: beyond the test-set reach.}
+\mainfig{15cm}{fig5_resonance}{Signal efficiency against background efficiency for $X\to b\bar b$ (a) and $X\to bs$ (b) in Sophon's
+resonance benchmark, from a classifier trained on the frozen features of each label set. Bands are standard deviations
+over runs; the dotted line marks 1\% background efficiency. Lower panels: ratio to the 188-class model.}
+\mainfig{15cm}{fig4_training_size}{Fine-tuned accuracy on JetClass-II (a) and JetClass (b) against the number of training jets.
+Numbers at the line ends give the classes of the pretraining label set; the dashed grey line is the network trained from
+scratch. Lines and bands are means and standard deviations over runs. Lower panels: difference to the 188-class model in
+percentage points.}
+\mainfig{15cm}{fig_separation}{Frozen-feature accuracy against the separation a label set keeps between confusable classes. Each
+point is a pretrained label set: its confusion-weighted separation $S$ against the linear-probe accuracy on the 188
+JetClass-II classes, the mean and standard deviation over runs. Over the twelve label sets the Spearman correlation is
+$\rho=\RevSepRho$.}
+\mainfig{15cm}{figA_pairs}{Background rejection against signal efficiency for six pairs of classes, from binary linear probes on the
+frozen features of each label set and of the random groupings that merge the pair or keep it apart. Curves start where
+fewer than 20 background jets pass the 188-class model. Lower panels: ratio to the 188-class model; bands: standard
+deviations over runs.}
 \mainfig{15cm}{figA5}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so levels
 compare only between models with the same number of classes. Lines are the mean over runs and bands the standard
 deviation; the shading marks the last ten epochs, among which each run's checkpoint is the one of highest validation

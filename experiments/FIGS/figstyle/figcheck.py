@@ -55,6 +55,7 @@ POINTS_ONLY = ("F2", "F2-ft", "F2a", "F2b", "PC-jc2", "PC-jc1", "PC-jc2-part", "
 MIN_PANEL_CM, MIN_PANEL_CM_OF = 6.1, {**{k: 4.5 for k in POINTS_ONLY}, "UMAP": 4.5}
 MIN_PT, ASPECT, PAD_IN, DPI = 8.0, (0.7, 1.3), 0.1, 300
 ASPECT_OF = {}
+DIRECT = "direct label"     # a text that labels a line or marker beside it (ledger 36: direct labels)
 # make_results_book.MAX_H_CM: a full-width figure taller than this is set at this height, so narrower than 15 cm
 BOOK_MAX_H_CM = 18.5
 
@@ -209,8 +210,8 @@ def classify(fig, r) -> tuple[list, dict]:
         b = boxes[ax]
         if hasattr(ax, "_colorbar") or ax.get_label() == "<colorbar>":
             continue
-        if not ax.axison or ax.get_label() == "<break>":     # the part of a panel beyond an axis break
-            continue
+        if not ax.axison or ax.get_label() in ("<break>", "<ratio>"):     # the part of a panel beyond an axis break,
+            continue                                    # or a lower panel taller than 0.55 of its panel (ledger 36)
         above = [o for o in axes if o is not ax and boxes[o].x0 < b.x1 - 1 and boxes[o].x1 > b.x0 + 1
                  and boxes[o].y0 >= b.y1 - 2 and b.height < 0.55 * boxes[o].height]
         if above:
@@ -320,7 +321,7 @@ def check(fig, name: str, print_cm: float, min_panel: float) -> dict:
             found["title"].append(f"figure heading {t.get_text()[:40]!r}")
         if kind == "title" and ":" in plain(t.get_text()):
             found["title"].append(f"colon in the panel title {t.get_text()[:40]!r}")
-        if kind == "text" and ax is not None and ax.axison:
+        if kind == "text" and ax is not None and ax.axison and t.get_gid() != DIRECT:
             found["title"].append(f"text inside the panel {ax.get_title()[:30]!r}: {t.get_text()[:30]!r}")
     if len(main) > 1:
         order = sorted(main, key=lambda a: (-round(a.get_window_extent(r).y1 / 20), a.get_window_extent(r).x0))
