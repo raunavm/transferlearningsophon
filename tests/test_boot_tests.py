@@ -254,3 +254,14 @@ def test_the_cs15_readout_pairs_the_two_checks_with_run_one_and_the_probes():
     text = b.cs15_spec("mtx-s9.99", "8Gi")
     assert "name: boot-cs15-raunav\n" in text and f"[ -e {b.CS15_OUT} ] ||" in text and "--headline-only" in text
     assert "nvidia.com/gpu" not in text and "completions: 1\n" in text
+
+
+def test_the_rej50_job_scores_every_nested_and_random_run_of_six_pairs():
+    """PI 2026-11-30 (LEDGER 36): Rej50 of the Fig. 3(c) pairs from stored scores, one new file a pair."""
+    b = _load("build_boot_tests_jobs_t", "scripts/build_boot_tests_jobs.py")
+    text = b.rej50_spec("mtx-s9.99", "4Gi")
+    assert "name: boot-rej50-raunav\n" in text and "nvidia.com/gpu" not in text and text.count("--headline") == 6
+    for pair in b.REJ50_PAIRS:
+        assert text.count(f"[ -e {b.rej50_out(pair)} ] ||") == 1
+        assert text.count(f"/best70/jc2bal_pairs_{pair}.npz") >= 17
+    assert len({m for a in b.REJ50_ARMS for m in b.models(a)}) == 17

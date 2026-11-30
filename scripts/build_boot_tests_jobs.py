@@ -533,6 +533,32 @@ def cs15_spec(tag: str, mem: str) -> str:
                  "CS-15 read-out: the two checks against run 1's fine-tuned cell and probe, JetClass-II 1e6 accuracy")
 
 
+# ------------------------------------------------------------------ Rej50 of the pairs of Fig. 3(c) (PI 2026-11-30, LEDGER 36)
+# Background rejection at 50% signal efficiency (paired_bootstrap --headline's r50, RejScorer, signal = the pair's first
+# side) of the binary linear probes of the six JetClass-II pairs whose stored per-jet scores are fits_v5_probs', for every
+# run of the four nested label sets and the five random groupings; X->gg vs X->qq has its file already
+# (l3_bs3/probe_jc2bal_pairs_gg_vs_qq.json, the same 17 models). One file a pair in L3_FIXED.
+REJ50_PAIRS = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "qcd_bb_vs_cc", "qcd_b_vs_light", "qcd_c_vs_light")
+REJ50_ARMS = ("l188", "l162", "r42q1", "r16q1", "rand")
+
+
+def rej50_out(pair: str) -> str:
+    return f"{L3_FIXED}/pairs_rej50_{pair}.json"
+
+
+def rej50_spec(tag: str, mem: str) -> str:
+    """boot-rej50-raunav: one pod, the six pairs one after the other (CPU, stored scores only)."""
+    lines, ins = [], []
+    for pair in REJ50_PAIRS:
+        d = {m: pair_path(pair, m) for a in REJ50_ARMS for m in models(a)}
+        ins += list(d.values())
+        cmd = pb(rej50_out(pair), [f"--model {m}={p}" for m, p in d.items()], "--headline")
+        lines.append(" || ".join((lambda a, b: (a, peak(b)))(*cmd.split(" || ", 1))))
+    row = "\n  ".join([check_inputs(ins), f"mkdir -p {L3_FIXED}"] + lines)
+    return _spec(tag, "boot-rej50-raunav", [row], 1, mem,
+                 "Rej50 of the binary pair probes of Fig. 3(c), every nested and random run (PI 2026-11-30)")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tag", required=True, help="the pushed tag the pods clone")
@@ -542,6 +568,7 @@ def main(argv=None) -> int:
     ap.add_argument("--node", help="one node of CPU_MODEL's (R5.CPU_NODES) instead of all of them")
     ap.add_argument("--review", choices=("smoke", "a", "b"), help="the review rows: the smoke, or job a or b")
     ap.add_argument("--review2", choices=("smoke", "job"), help="the second review's rows from the cache")
+    ap.add_argument("--rej50", action="store_true", help="boot-rej50-raunav, Rej50 of the Fig. 3(c) pairs")
     ap.add_argument("--cs15", action="store_true", help="boot-cs15-raunav, the CS-15 read-out")
     ap.add_argument("--ftfix", choices=("smoke", "job", "bench"), help="the fine-tuned rows on the fixed-schedule rerun cells")
     ap.add_argument("--mem", default="16Gi", help="memory request and limit of every pod")
@@ -553,6 +580,7 @@ def main(argv=None) -> int:
     name, text = (("boot-review2-smoke-raunav" if a.review2 == "smoke" else "boot-review2-raunav",
                    review2_spec(a.tag, a.mem, a.review2 == "smoke")) if a.review2
                   else ("boot-cs15-raunav", cs15_spec(a.tag, a.mem)) if a.cs15
+                  else ("boot-rej50-raunav", rej50_spec(a.tag, a.mem)) if a.rej50
                   else ({"smoke": "boot-ftfix-smoke-acc-raunav", "job": "boot-ftfix-raunav",
                          "bench": "boot-ftfix-bench-raunav"}[a.ftfix],
                         ftfix_spec(a.tag, a.mem, a.ftfix == "smoke", a.ftfix == "bench")) if a.ftfix
