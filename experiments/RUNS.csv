@@ -2907,3 +2907,10 @@ ft-budget-fixed-cs15-e-raunav,2026-11-30T23:10:30Z,note,"All five pods Pending f
 pull-host-raunav,2026-11-30T23:10:39Z,deleted,"Read-out agent's pull host (created 22:44:52Z) deleted by name after the copies.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
 mtx2-tests-w36-a211a36-raunav,2026-11-30T23:13:32Z,launched,"Writer (GT-8 gate) at a211a367. CPU only.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w36-a211a36-raunav.yaml
 render-checkpoint-a211a36-raunav,2026-11-30T23:16:42Z,launched,"Writer: the draft for the PI at a211a367 (third cold read, statistics fold-in, figA2). CPU only. GT-8: mtx2-tests-w36-a211a36 passed.",experiments/FIGS/k8s/job-render-checkpoint-a211a36-raunav.yaml
+pull-host-raunav,2026-11-30T23:19:58Z,launched,"Writer (ledger 36): pull host again (deleted by another agent) to copy render a211a36.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+render-checkpoint-a211a36-raunav,2026-11-30T23:20:29Z,complete,"Writer: ledger 36 text, 32 pages; figures are still the 06b9474 ones (Part C pending).",experiments/FIGS/k8s/
+mtx2-tests-w36-f959db0-raunav,2026-11-30T23:20:29Z,launched,"Writer (GT-8 gate) at f959db04. CPU only.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w36-f959db0-raunav.yaml
+render-checkpoint-f959db0-raunav,2026-11-30T23:23:36Z,launched,"Writer: the draft for the PI at f959db04 (third cold read, statistics fold-in, figA2). CPU only. GT-8: mtx2-tests-w36-f959db0 passed.",experiments/FIGS/k8s/job-render-checkpoint-f959db0-raunav.yaml
+mtx2-tests-w36-f959db0-raunav,2026-11-30T23:29:49Z,complete,"GT-8 gate at f959db04: 130 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w36-f959db0-raunav.yaml
+render-checkpoint-f959db0-raunav,2026-11-30T23:29:49Z,complete,"Writer: ledger 36 text with the Rej50 bound in words; 32 pages, sha256 ce0657f5; figures still the 06b9474 ones (Part C pending).",experiments/FIGS/k8s/
+pull-host-raunav,2026-11-30T23:29:49Z,deleted,"Writer's pull host, deleted after copying the f959db0 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
