@@ -666,6 +666,7 @@ def draw_fig5(path: pathlib.Path) -> None:
 # ------------------------------------------------------------------ Fig. 5: against training size
 SIZE_LOWER_Y = "Difference to\n188 classes (points)"      # ledger 36
 SIZE_X_END = 1.3             # ledger 37, part 3: the x axis ends just past the largest training set
+SIZE_LEGEND_ROOM = 0.22      # (a)'s y range widened downward by this share of it: the legend under the dashed line
 
 
 def _dashed_scratch(maker):
@@ -718,6 +719,9 @@ def draw_fig4(path: pathlib.Path) -> None:
                       line=look)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
         S.data_ylim(ax)
+        if k == 0:                           # the legend's room in (a)'s lower right, under trained from scratch
+            lo_, hi_ = ax.get_ylim()
+            ax.set_ylim(lo_ - SIZE_LEGEND_ROOM * (hi_ - lo_), hi_)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
         S.data_ylim(rx, pad=0.12)
         lo_, hi_ = rx.get_ylim()
@@ -725,7 +729,7 @@ def draw_fig4(path: pathlib.Path) -> None:
         rx.set_ylim(min(lo_, -0.1 * span), max(hi_, 0.1 * span))      # the 188-class line inside
         rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=3, steps=[1, 2, 2.5, 5, 10]))
         S.clear_edge_labels(rx, high=True)
-    S.legend(axes[0], handles=[handles[n] for n in SIZE_NETS], loc="lower right", handlelength=2.2)
+    S.legend(axes[0], handles=[handles[n] for n in SIZE_NETS], loc="lower right", handlelength=2.0)
     S.letter_panels(axes)
     S.save(fig, path)
 
