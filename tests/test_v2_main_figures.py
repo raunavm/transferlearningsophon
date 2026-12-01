@@ -146,13 +146,15 @@ def test_fig3_recall_solid_with_the_merge_kinds_and_the_pairs_in_rej50(figures):
     for ax in (a, b):
         assert all(ln.get_alpha() in (None, 1.0) for ln in ax.lines if len(ln.get_xdata()) == 1)     # none faded
     import gallery_perclass as PC
-    assert set(t.get_text() for t in a.get_legend().get_texts()) <= set(PC.MERGE_LABEL.values())
-    assert b.get_legend() is None
+    assert set(t.get_text() for t in b.get_legend().get_texts()) <= set(PC.MERGE_LABEL.values())
+    assert a.get_legend() is None
     assert c.get_xscale() == "log" and c.get_xlabel() == "Rejection at 50% signal efficiency"
     assert list(c.yaxis.get_major_formatter().seq) == [V._pair_title(k) for k in V.PAIRS_C]
     # one filled marker a label set at its Rej50 (a bound at its floor, with an arrow); none open or half-filled
     marks = [ln for ln in c.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None)]
     assert all(ln.get_fillstyle() == "full" and ln.get_markerfacecolor() != "white" for ln in marks)
+    rand = {ln.get_markeredgecolor() for ln in marks if ln.get_marker() in (S.MARKERS["RAND_MERGED"], S.MARKERS["RAND"])}
+    assert rand == {S.SERIES["RAND"]}                                       # one colour for the random groupings
     rows = {}
     with V.PAIRS_CSV.open() as f:
         for r in csv.DictReader(line for line in f if not line.startswith("#")):

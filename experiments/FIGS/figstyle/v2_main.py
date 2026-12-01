@@ -201,6 +201,7 @@ ACC_STACKED = ("jc1",)      # the linear probe and the fine-tuned models far apa
 ACC_MODES = {"ft": ("fine-tuned", "#000000", True), "probe": ("linear probe", "#888888", False)}
 ACC_W, ACC_LEFT, ACC_WGAP, ACC_GAP = 6.1, 1.35, 1.45, 0.25     # cm; ACC_GAP between the parts of a broken axis
 ACC_DOT = 7.0                                                  # pt (ledger 36)
+ACC_LEGEND_ROOM = 0.34                                         # the share of (a)'s height under its lowest point
 
 
 def accuracy_values(key: str, n: int, ds: str) -> dict:
@@ -285,8 +286,11 @@ def draw_fig2(path: pathlib.Path) -> None:
             upper.yaxis.set_label_coords(-0.14, -ACC_GAP / 2 / hp)
         else:
             main = S.axes_cm(fig, x, top, ACC_W, h)
-            _ylim(main, _acc_mode(main, vals["ft"], "ft") + _acc_mode(main, vals["probe"], "probe")
-                  + _scratch_line(main, vals["scratch"]))
+            ends = (_acc_mode(main, vals["ft"], "ft") + _acc_mode(main, vals["probe"], "probe")
+                    + _scratch_line(main, vals["scratch"]))
+            _ylim(main, ends)
+            lo, hi = main.get_ylim()           # the legend's room: the lowest third of the panel free of points
+            main.set_ylim(min(lo, (min(ends) - ACC_LEGEND_ROOM * hi) / (1 - ACC_LEGEND_ROOM)), hi)
             parts = (main,)
         for ax in parts:
             S.fine_grid(ax)
@@ -303,7 +307,7 @@ def draw_fig2(path: pathlib.Path) -> None:
     handles.append((Patch(facecolor=S.SERIES["SCRATCH"], alpha=L.BAND, linewidth=0),
                     Line2D([], [], color=S.SERIES["SCRATCH"], linestyle="--", linewidth=S.LW_CURVE)))
     S.legend(mains[0], handles=handles, labels=[ACC_MODES["ft"][0], ACC_MODES["probe"][0], S.LEGEND["SCRATCH"]],
-             loc="best")
+             loc="lower left")
     S.save(fig, path)
 
 
@@ -445,6 +449,11 @@ def _pair_title(k: str) -> str:
     return GG_QQ_TITLE if k == "gg_vs_qq" else R.PAIR_TITLE[k]
 
 
+def _pair_colour(net: str) -> str:
+    """The label set's colour; both kinds of random grouping the random grouping's (ledger 36: colour the label set)."""
+    return S.SERIES["RAND" if net in RANDOM_LABEL else R._style(net)]
+
+
 def _lane(i: int, j: int) -> float:
     return i + (j - (len(PAIR_NETS) - 1) / 2) * PAIR_DODGE
 
@@ -462,7 +471,7 @@ def _pairs_panel(ax) -> None:
                 continue
             v, sd, bound = vals[k][net]
             key, y = R._style(net), _lane(i, j)
-            colour, marker = S.SERIES[key], S.MARKERS.get(net, S.MARKERS[key])
+            colour, marker = _pair_colour(net), S.MARKERS.get(net, S.MARKERS[key])
             _point(ax, None, y, None, colour, marker=marker, horizontal=True, msd=(v, sd))
             if bound:
                 ax.annotate("", xy=(v * ARROW, y), xytext=(v, y), zorder=2.6,
@@ -500,9 +509,8 @@ def _pairs_panel(ax) -> None:
             if net not in ends:
                 continue
             x, y = ends[net]
-            key = R._style(net)
             text = RANDOM_LABEL.get(net) or S.LEGEND[net].split()[0]
-            t = ax.text(x * 1.12, y, text, ha="left", va="center", fontsize=S.TICK_PT5, color=S.SERIES[key],
+            t = ax.text(x * 1.12, y, text, ha="left", va="center", fontsize=S.TICK_PT5, color=_pair_colour(net),
                         gid=DIRECT + " top")
             b = t.get_window_extent(r)
             for o in sorted(placed, key=lambda o: o.x0):
@@ -534,7 +542,7 @@ def draw_fig3(path: pathlib.Path) -> None:
     hc = PAIR_ROW * len(PAIRS_C)
     fig = S.figure_cm(S.PRINT_W, y_c + hc + 1.05)
     axes, handles = _recall(fig, [(left, y_ab, w), (left + w + wgap, y_ab, w)], FIG3_ROWS)
-    S.legend(axes[0], handles=handles, loc="upper left", handletextpad=0.3, handlelength=1.0)
+    S.legend(axes[1], handles=handles, loc="upper left", handletextpad=0.3, handlelength=1.0)
     ax = S.axes_cm(fig, xc, y_c, wc, hc)
     _pairs_panel(ax)
     S.title(ax, "(c) Pairs of classes")
@@ -640,7 +648,8 @@ def draw_fig5(path: pathlib.Path) -> None:
     S.letter_panels(axes)
     hs, ls = axes[0].get_legend_handles_labels()
     order = [ls.index(S.LEGEND[n]) for n in XBX_NETS]
-    S.legend(axes[0], handles=[hs[i] for i in order], labels=[ls[i] for i in order], loc="lower right")
+    S.legend(axes[0], handles=[hs[i] for i in order], labels=[ls[i] for i in order], loc="lower right",
+             handlelength=1.4)
     S.save(fig, path)
 
 
@@ -682,7 +691,7 @@ def _end_labels(ax, ends: list) -> None:
                     linespacing=1.0)
         texts.append(t)
     heights = [t.get_window_extent(r).height * per_px * 1.05 for t in texts]
-    new = _spread([t.get_position()[1] for t in texts], heights, y0, y1)
+    new = _spread([t.get_position()[1] for t in texts], heights, y0, y1 - 0.02 * (y1 - y0))
     for t, y in zip(texts, new):
         t.set_y(y)
 
@@ -731,6 +740,8 @@ def _size_figure(path: pathlib.Path, makers: list, nets: tuple, panels: tuple) -
             G._log_y(ax)
         else:
             S.data_ylim(ax)
+            y0, y1 = ax.get_ylim()
+            ax.set_ylim(y0, y1 + 0.1 * (y1 - y0))         # the labels of the lines' ends inside the frame
             ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
         S.data_ylim(rx, pad=0.12)
         lo_, hi_ = rx.get_ylim()
