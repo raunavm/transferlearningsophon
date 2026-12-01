@@ -327,7 +327,7 @@ def separation_points() -> dict:
             s, ref = [float(rows[k]["S"]) for k in SEP_RAND], np.mean([float(rows[k]["accuracy"]) for k in SEP_RAND])
         else:
             s, ref = float(rows[key]["S"]), float(rows[key]["accuracy"])
-        if abs(np.mean(acc) - PERCENT * ref) > 1e-6:
+        if abs(np.mean(acc) - PERCENT * ref) > 1e-4:             # the file's six decimals, in percent
             raise SystemExit(f"FATAL: {key}: accuracy {np.mean(acc):.6f} is not {SEP_CSV.name}'s {PERCENT * ref:.6f}")
         out[key] = (s, acc)
     return out

@@ -17,6 +17,7 @@ BAR_CALLS = {"errorbar": ("xerr", "yerr"), "fill_between": (1, 2, "y1", "y2"), "
 BAR_FUNCS = {"_bar", "_band", "_hband"}
 SOURCE = "mean_sd"
 NOT_UNCERTAINTY = {("draw_figA5", "axvspan")}      # Fig. C2: the last ten epochs shaded, not an uncertainty
+NOT_SPREAD = {("build", "hypot")}                  # Fig. 1's jet sketches: a track's normal, geometry
 SPREAD = {"std", "nanstd", "var", "nanvar", "hypot", "percentile", "nanpercentile", "quantile", "nanquantile", "ptp",
           "sem", "_spread", "_sd", "_boot_mean", "rejection_rel_error", "_rel_error"}
 GALLERY = {"C", "G", "PC", "PH", "R", "L", "M"}
@@ -71,7 +72,7 @@ def violations(src: str, where: str = "<source>") -> list:
             dotted = _dotted(call.func) or ""
             name = dotted.split(".")[-1] if dotted else (call.func.attr if isinstance(call.func, ast.Attribute) else "")
             line = f"{where}:{call.lineno} {fname}"
-            if name in SPREAD and fname != SOURCE:
+            if name in SPREAD and fname != SOURCE and (fname, name) not in NOT_SPREAD:
                 out.append(f"{line}: a spread computed outside {SOURCE} ({dotted or name})")
             if dotted.split(".")[0] in GALLERY and dotted not in ALLOWED:
                 out.append(f"{line}: a gallery function that may draw its own bars ({dotted})")
