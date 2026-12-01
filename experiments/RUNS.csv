@@ -2929,3 +2929,9 @@ render-checkpoint-6395311-raunav,2026-12-01T00:32:15Z,launched,"Writer: the draf
 mtx2-tests-w36-6395311-raunav,2026-12-01T00:40:45Z,complete,"GT-8 gate at 6395311e: 130 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w36-6395311-raunav.yaml
 render-checkpoint-6395311-raunav,2026-12-01T00:40:45Z,complete,"Writer: ledger 36 with the Part C figures and captions; 31 pages, sha256 33ee5bb6.",experiments/FIGS/k8s/
 pull-host-raunav,2026-12-01T00:40:45Z,deleted,"Writer's pull host, deleted after copying the 6395311 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-w36-22bbc92-raunav,2026-12-01T00:46:34Z,launched,"Writer (GT-8 gate) at 22bbc929: cold reader items 2-14. CPU only.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w36-22bbc92-raunav.yaml
+pull-host-raunav,2026-12-01T00:46:39Z,launched,"Writer's pull host for the 22bbc92 render. CPU only.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+render-checkpoint-22bbc92-raunav,2026-12-01T00:51:16Z,launched,"Writer: the draft for the PI at 22bbc929 (third cold read, statistics fold-in, figA2). CPU only. GT-8: mtx2-tests-w36-22bbc92 passed.",experiments/FIGS/k8s/job-render-checkpoint-22bbc92-raunav.yaml
+mtx2-tests-w36-22bbc92-raunav,2026-12-01T00:59:36Z,complete,"GT-8 gate at 22bbc929: 130 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w36-22bbc92-raunav.yaml
+render-checkpoint-22bbc92-raunav,2026-12-01T00:59:36Z,complete,"Writer: cold reader items 2-14; 31 pages, sha256 614fb672.",experiments/FIGS/k8s/
+pull-host-raunav,2026-12-01T00:59:36Z,deleted,"Writer's pull host, deleted after copying the 22bbc92 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
