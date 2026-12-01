@@ -2970,3 +2970,9 @@ render-v2figs-f3dd23d-raunav,2026-12-01T04:26:24Z,complete,"Figures with the ran
 mtx2-tests-w37-14101c7-raunav,2026-12-01T04:32:00Z,complete,"GT-8 gate at 14101c7b: 130 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w37-14101c7-raunav.yaml
 render-checkpoint-14101c7-raunav,2026-12-01T04:32:00Z,complete,"Writer: ledger 37 text, tables and captions on the final figures (f3dd23d); 31 pages, sha256 7c839a40.",experiments/FIGS/k8s/
 pull-host-raunav,2026-12-01T04:32:00Z,deleted,"Writer's pull host (pod vszmd), deleted after copying the 14101c7 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-w37-ae091d8-raunav,2026-12-01T04:33:08Z,launched,"Writer (GT-8 gate) at ae091d85: abstract at 210 words. CPU only.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w37-ae091d8-raunav.yaml
+pull-host-raunav,2026-12-01T04:33:15Z,launched,"Writer's pull host for the ae091d8 render. CPU only.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+render-checkpoint-ae091d8-raunav,2026-12-01T04:36:19Z,launched,"Writer: the draft for the PI at ae091d85 (third cold read, statistics fold-in, figA2). CPU only. GT-8: mtx2-tests-w37-ae091d8 passed.",experiments/FIGS/k8s/job-render-checkpoint-ae091d8-raunav.yaml
+mtx2-tests-w37-ae091d8-raunav,2026-12-01T04:41:54Z,complete,"GT-8 gate at ae091d85: 130 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w37-ae091d8-raunav.yaml
+render-checkpoint-ae091d8-raunav,2026-12-01T04:41:54Z,complete,"Writer: abstract at 210 words; 31 pages, sha256 73e325be.",experiments/FIGS/k8s/
+pull-host-raunav,2026-12-01T04:41:54Z,deleted,"Writer's pull host (pod xfrfj), deleted after copying the ae091d8 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
