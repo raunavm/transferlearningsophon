@@ -57,9 +57,9 @@ Because the sampling groups do not depend on the label set, models pretrained wi
 jets in the same order, and they start from the same weights in every layer except the last, whose width is the
 number of classes.
 \input{tables/table1}%
-\vfig{fig1_design}{The label sets and how each pretrained network is used. (a) Six JetClass-II classes at \Kfull{} and at
+\vfig{fig1_design}{The label sets and how each network is used. (a) Six JetClass-II classes at \Kfull{} and
 \Kcoarse{} classes ($j$: a quark or gluon), and all \Kfull{} classes grouped by each nested label set. (b) A Particle Transformer is pretrained
-on one label set, then used on each task through a classifier on its frozen features (open squares) or fine-tuned
+on one label set, used on each task through a classifier on its frozen features (open squares) or fine-tuned
 (filled squares).}{fig:design}
 
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes at random to \RandVtwoNResGroups{}

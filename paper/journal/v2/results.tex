@@ -17,8 +17,7 @@ A classifier that knew only a jet's \Kcoarse-class label and guessed among the c
 \VLabelOnlyCoarse\%.
 \vfig{fig2_accuracy}{Accuracy of each pretrained label set on JetClass-II (a) and JetClass (b). Open markers: linear probe on
 the frozen features; filled: fine-tuned on \FtSizeESix{} jets; dashed line and band: trained from scratch. Markers and
-bars are means and standard deviations over runs. In (b) the axis is broken between the linear probe and the fine-tuned
-models. Error bars smaller than the markers are not visible.}{fig:accuracy}
+bars are means and standard deviations over runs. In (b) the axis is broken. Error bars smaller than the markers are not visible.}{fig:accuracy}
 \input{tables/table2}
 
 The loss is largest for the classes a label set merges across lepton flavor (figure~\ref{fig:classes}(a,b)).
@@ -54,10 +53,10 @@ from $X\to bq$ and $X\to cs$ falls from an AUC of \VAucBcFullThree{} to \VAucBcM
 At \Kcoarse{} classes it is \VAucBcCoarseThree.
 For gluons, merged with the light quarks from \Kmid{} classes on, the change is small: the pair $X\to gg$ against
 $X\to q\bar q$ has an AUC of \VAucGgFull{} at \Kfull{} classes and \VAucGgCoarse{} at \Kcoarse.
-\vfig{fig3_classes}{Per-class recall and pair separation of linear probes on frozen features. (a, b) Recall per JetClass-II
+\vfig{fig3_classes}{Per-class recall and pair separation of linear probes. (a, b) Recall per JetClass-II
 class, \Kmid- and \Kcoarse-class models against \Kfull{} classes (dotted: equal), colored by what the label set merges.
-(c) $\mathrm{Rej}_{90\%}$ for pairs of classes; grey: where the nested sets merge the pair. Bars: standard
-deviations.}{fig:classes}
+(c) $\mathrm{Rej}_{90\%}$ for pairs of classes, the random grouping one entry over its \VRandWord{} groupings; grey:
+where the nested sets merge the pair. Bars: standard deviations over runs.}{fig:classes}
 
 Merging a pair is not by itself what removes its separation.
 The random groupings that happen to place $X\to b\bar b$ and $X\to c\bar c$ in one class still separate
@@ -130,10 +129,10 @@ After fine-tuning no class loses more than \VDFtRecallHcc{} points of recall (ta
 The label set matters more when labeled jets are scarce (figure~\ref{fig:size}).
 On the pretraining classes the \Kcoarse-class model trails the \Kfull-class model by \VDFtJcTwoCoarseSmallest{} points when
 fine-tuned on \FtSizeEFour{} jets and by \VDFtJcTwoCoarseSmaller{} points on \FtSizeEFive.
-\vfig{fig4_training_size}{Fine-tuned accuracy on JetClass-II (a) and JetClass (b) against the number of training jets. Numbers at
-the line ends give the classes of the pretraining label set; dashed grey: trained from scratch. Lines and bands are
-means and standard deviations over runs (values in table~\ref{tab:size}). Lower panels: each model's mean minus the
-\Kfull-class mean in percentage points, with the standard deviation over that model's runs.}{fig:size}
+\vfig{fig4_training_size}{Fine-tuned accuracy on JetClass-II (a) and JetClass (b) against the number of training jets, for
+each pretraining label set and the network trained from scratch (dashed). Lines and bands are means and standard
+deviations over runs (values in table~\ref{tab:size}). Lower panels: each model's mean minus the \Kfull-class mean in
+percentage points, with the standard deviation over that model's runs.}{fig:size}
 
 Top tagging and quark--gluon discrimination show no dependence on the label set.
 After fine-tuning on the full training sets the four nested sets agree to within \VFtTopAccRange{} points

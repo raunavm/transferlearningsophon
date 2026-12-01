@@ -107,6 +107,7 @@ ALLOWED = {
     "95": "the confidence level, fixed by docs/STATISTICS.md, not measured",
     "50": "the signal efficiency of the standard working point R50 (ParT, the landscape paper)",
     "30": "the signal efficiency of the standard working point R30 (ParT, the landscape paper)",
+    "90": "the signal efficiency of the working point Rej90 of the class pairs (PI 2026-12-01, LEDGER 37 1.3)",
     "68": "the area inside sigma_eff, its definition, fixed by the PRESPEC S7 amendment",
     "15.9": "a quantile level in the definition of the ATLAS resolution, (q84.1 - q15.9)/(2 q50) "
             "(ATL-PHYS-PUB-2024-015), fixed by the definition, not measured",
