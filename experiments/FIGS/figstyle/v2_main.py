@@ -201,6 +201,7 @@ ACC_STACKED = ("jc1",)      # the linear probe and the fine-tuned models far apa
 ACC_MODES = {"ft": ("fine-tuned", "#000000", True), "probe": ("linear probe", "#888888", False)}
 ACC_W, ACC_LEFT, ACC_WGAP, ACC_GAP = 6.1, 1.35, 1.45, 0.25     # cm; ACC_GAP between the parts of a broken axis
 ACC_DOT = 7.0                                                  # pt (ledger 36)
+ACC_DODGE = 0.14             # review of 61fd086: one axis, the fine-tuned left of the linear probe, both visible
 ACC_LEGEND_ROOM = 0.34                                         # the share of (a)'s height under its lowest point
 
 
@@ -216,13 +217,13 @@ def accuracy_values(key: str, n: int, ds: str) -> dict:
     return out
 
 
-def _acc_mode(ax, vals: dict, mode: str) -> list:
+def _acc_mode(ax, vals: dict, mode: str, dx: float = 0.0) -> list:
     """One mode's points (filled fine-tuned, open linear probe) in each label set's colour, not joined (the x axis is
     categorical); returns the values that set the axis range."""
     filled = ACC_MODES[mode][2]
     ends = []
     for x, r in zip(ACC_X, ACC_ROWS):
-        _point(ax, x, None, vals[r], S.SERIES[r], filled=filled, size=ACC_DOT)
+        _point(ax, x + dx, None, vals[r], S.SERIES[r], filled=filled, size=ACC_DOT)
         m, sd = _msd(vals[r])
         ends += [m - sd, m + sd]
     return ends
@@ -247,7 +248,6 @@ def _acc_x(ax, labels: bool) -> None:
     ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
     ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS) if labels else ticker.NullFormatter())
     ax.xaxis.set_minor_locator(ticker.NullLocator())
-    ax.axvline((ACC_X[3] + ACC_X[4]) / 2, color=S.GREY_MID, linewidth=S.LW_THIN, zorder=0.5)
 
 
 def _break_y(upper, lower) -> None:
@@ -286,7 +286,7 @@ def draw_fig2(path: pathlib.Path) -> None:
             upper.yaxis.set_label_coords(-0.14, -ACC_GAP / 2 / hp)
         else:
             main = S.axes_cm(fig, x, top, ACC_W, h)
-            ends = (_acc_mode(main, vals["ft"], "ft") + _acc_mode(main, vals["probe"], "probe")
+            ends = (_acc_mode(main, vals["ft"], "ft", -ACC_DODGE) + _acc_mode(main, vals["probe"], "probe", ACC_DODGE)
                     + _scratch_line(main, vals["scratch"]))
             _ylim(main, ends)
             lo, hi = main.get_ylim()           # the legend's room: the lowest third of the panel free of points
@@ -405,6 +405,8 @@ PAIRS_C = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "gg_vs_qq", "qcd_bb_vs_cc"
 PAIRS_CSV = C.P.DATA / "pairs_rej50.csv"
 NESTED = (("L162", "162"), ("R42_Q1", "43"), ("R16_Q1", "17"))
 RANDOM_LABEL = {"RAND_MERGED": "merged", "RAND_APART": "apart"}     # ledger 36: their direct labels on the top row
+PAIR_TOP_LABEL = {k: f"random, {v}" for k, v in RANDOM_LABEL.items()}   # review of 61fd086: name the random grouping
+PAIR_HEADER = 0.95           # rows above the top row for its labels' column
 PAIR_DODGE = 0.12            # a row's six lanes, one a label set, in row units
 PAIR_ROW = 0.95              # cm: a row of Fig. 3(c)
 ARROW = 1.55                 # a lower bound's arrow runs from its floor to ARROW times it
@@ -482,7 +484,7 @@ def _pairs_panel(ax) -> None:
                 ends[net] = (v * ARROW if bound else v + sd, y)
     ax.set_xscale("log")
     lo = min(xs) / 1.3
-    ax.set_ylim(len(PAIRS_C) - 0.5, -0.62)
+    ax.set_ylim(len(PAIRS_C) - 0.5, -0.5 - PAIR_HEADER)
     ax.yaxis.set_major_locator(ticker.FixedLocator([i - 0.16 for i in range(len(PAIRS_C))]))
     ax.yaxis.set_major_formatter(ticker.FixedFormatter([_pair_title(k) for k in PAIRS_C]))
     ax.tick_params(axis="y", which="both", length=0, labelsize=S.TICK_PT5)
@@ -495,30 +497,36 @@ def _pairs_panel(ax) -> None:
     ax.xaxis.grid(True, which="major", linestyle="-", linewidth=0.35, color="#b0b0b0", alpha=0.3)
     ax.set_axisbelow(True)
     S.labels(ax, xlabel="Rejection at 50% signal efficiency")
-    # the top row's labels: each right of its marker or arrow, moved right past any label it would overlap; the
-    # axis's upper end widened until the last label fits
+    # the top row's labels (review of 61fd086: a staggered key read as pairs): those of the markers at the right end
+    # of the row in one column right of them, spread to a line's height upward into the header above the row, each
+    # joined to its marker by a thin line; any other beside its own marker. The axis's upper end widened until the
+    # column fits.
+    far = max(x for x, _ in ends.values())
+    column = [net for net in PAIR_NETS if net in ends and ends[net][0] > far / 1.6]
     hi = max(xs) * 1.3
     for _ in range(6):
         ax.set_xlim(lo, hi)
         S.log_axis(ax, "x", force=True, fine=True)
-        for t in [t for t in ax.texts if t.get_gid() == DIRECT + " top"]:
-            t.remove()
+        for a in [t for t in ax.texts if t.get_gid() == DIRECT + " top"] + [ln for ln in ax.lines if ln.get_gid() == "leader"]:
+            a.remove()
         r = ax.figure.canvas.get_renderer()
-        placed = []
-        for j, net in enumerate(PAIR_NETS):
+        x0 = far * 1.3
+        texts = {}
+        for net in PAIR_NETS:
             if net not in ends:
                 continue
             x, y = ends[net]
-            text = RANDOM_LABEL.get(net) or S.LEGEND[net].split()[0]
-            t = ax.text(x * 1.12, y, text, ha="left", va="center", fontsize=S.TICK_PT5, color=_pair_colour(net),
-                        gid=DIRECT + " top")
-            b = t.get_window_extent(r)
-            for o in sorted(placed, key=lambda o: o.x0):
-                if b.overlaps(o):
-                    t.set_x(ax.transData.inverted().transform((o.x1 + 3, 0))[0])
-                    b = t.get_window_extent(r)
-            placed.append(b)
-        right = max(b.x1 for b in placed)
+            text = PAIR_TOP_LABEL.get(net) or S.LEGEND[net].split()[0]
+            texts[net] = ax.text(x0 if net in column else x * 1.12, y, text, ha="left", va="center",
+                                 fontsize=S.TICK_PT5, color=_pair_colour(net), gid=DIRECT + " top")
+        per_row = 1.0 / (ax.get_window_extent(r).height / (len(PAIRS_C) - 0.5 + PAIR_HEADER))
+        hs = [texts[n].get_window_extent(r).height * per_row * 1.05 for n in column]
+        new = _spread([ends[n][1] for n in column], hs, -0.5 - PAIR_HEADER + 0.05, 0.45)
+        for n, y in zip(column, new):
+            texts[n].set_y(y)
+            ax.plot([ends[n][0] * 1.06, x0 / 1.05], [ends[n][1], y], color=_pair_colour(n), linewidth=0.5,
+                    zorder=2.4, gid="leader")
+        right = max(t.get_window_extent(r).x1 for t in texts.values())
         edge = ax.get_window_extent(r).x1 - 2
         if right <= edge:
             break
@@ -539,7 +547,7 @@ def draw_fig3(path: pathlib.Path) -> None:
     y_ab = 0.6
     y_c = y_ab + w + 1.05 + 0.6
     xc, wc = FIG3_NAMES_W, S.PRINT_W - FIG3_NAMES_W - 0.15
-    hc = PAIR_ROW * len(PAIRS_C)
+    hc = PAIR_ROW * (len(PAIRS_C) + PAIR_HEADER)
     fig = S.figure_cm(S.PRINT_W, y_c + hc + 1.05)
     axes, handles = _recall(fig, [(left, y_ab, w), (left + w + wgap, y_ab, w)], FIG3_ROWS)
     for h_ in handles:                       # the longest name on two lines, clear of the points near the diagonal
@@ -651,7 +659,7 @@ def draw_fig5(path: pathlib.Path) -> None:
     hs, ls = axes[0].get_legend_handles_labels()
     order = [ls.index(S.LEGEND[n]) for n in XBX_NETS]
     S.legend(axes[0], handles=[hs[i] for i in order], labels=[ls[i] for i in order], loc="lower right",
-             handlelength=1.4)
+             handlelength=1.4, borderaxespad=0.9)
     S.save(fig, path)
 
 
@@ -694,8 +702,10 @@ def _end_labels(ax, ends: list) -> None:
         texts.append(t)
     heights = [t.get_window_extent(r).height * per_px * 1.05 for t in texts]
     new = _spread([t.get_position()[1] for t in texts], heights, y0, y1 - 0.02 * (y1 - y0))
-    for t, y in zip(texts, new):
+    for t, y, (net, n, m, colour) in zip(texts, new, ends):
         t.set_y(y)
+        if abs(y - m) > 0.3 * heights[0]:       # review of 61fd086: the moved labels joined to their lines' ends
+            ax.plot([n * 1.05, n * 1.17], [m, y], color=colour, linewidth=0.5, zorder=2.0, gid="leader")
 
 
 def _size_figure(path: pathlib.Path, makers: list, nets: tuple, panels: tuple) -> None:

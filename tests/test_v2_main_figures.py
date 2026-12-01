@@ -167,7 +167,7 @@ def test_fig3_recall_solid_with_the_merge_kinds_and_the_pairs_in_rej50(figures):
     notes = {t.get_text() for t in _direct(c) if t.get_color() == V.GREY_NOTE}
     assert {"one class at 17", "from 43 on", "from 162 on", "partly at 43, one class at 17"} == notes
     top = {t.get_text() for t in _direct(c) if t.get_color() != V.GREY_NOTE}
-    assert top == {"188", "162", "43", "17", "merged", "apart"}
+    assert top == {"188", "162", "43", "17", "random, merged", "random, apart"}
     assert not [t for t in _texts(fig) if "(" in t and re.search(r"\(\d", t)]     # no brackets with values
 
 
@@ -193,7 +193,7 @@ def test_fig5_lower_panels_scratch_dashed_and_the_lines_named_at_their_end(figur
     assert np.allclose(_lower_share(fig), 0.4)
     for ax in panels:
         scratch = [ln for ln in ax.lines if ln.get_color() == S.GREY_DARK and len(ln.get_xdata()) > 1
-                   and ln.get_linestyle() != "None"]
+                   and ln.get_linestyle() != "None" and ln.get_gid() != "leader"]
         assert scratch and all(ln.get_linestyle() == "--" for ln in scratch)
         names = [t.get_text() for t in _direct(ax)]
         assert sorted(names) == sorted(V.SIZE_END.values())
