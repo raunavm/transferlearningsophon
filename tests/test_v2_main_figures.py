@@ -146,7 +146,7 @@ def test_fig3_recall_solid_with_the_merge_kinds_and_the_pairs_in_rej50(figures):
     for ax in (a, b):
         assert all(ln.get_alpha() in (None, 1.0) for ln in ax.lines if len(ln.get_xdata()) == 1)     # none faded
     import gallery_perclass as PC
-    assert set(t.get_text() for t in b.get_legend().get_texts()) <= set(PC.MERGE_LABEL.values())
+    assert set(" ".join(t.get_text().split()) for t in b.get_legend().get_texts()) <= set(PC.MERGE_LABEL.values())
     assert a.get_legend() is None
     assert c.get_xscale() == "log" and c.get_xlabel() == "Rejection at 50% signal efficiency"
     assert list(c.yaxis.get_major_formatter().seq) == [V._pair_title(k) for k in V.PAIRS_C]

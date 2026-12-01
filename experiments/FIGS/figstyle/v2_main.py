@@ -542,6 +542,8 @@ def draw_fig3(path: pathlib.Path) -> None:
     hc = PAIR_ROW * len(PAIRS_C)
     fig = S.figure_cm(S.PRINT_W, y_c + hc + 1.05)
     axes, handles = _recall(fig, [(left, y_ab, w), (left + w + wgap, y_ab, w)], FIG3_ROWS)
+    for h_ in handles:                       # the longest name on two lines, clear of the points near the diagonal
+        h_.set_label(h_.get_label().replace("quark and lepton flavor", "quark and lepton\nflavor"))
     S.legend(axes[1], handles=handles, loc="upper left", handletextpad=0.3, handlelength=1.0)
     ax = S.axes_cm(fig, xc, y_c, wc, hc)
     _pairs_panel(ax)
