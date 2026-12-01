@@ -294,6 +294,46 @@ def pairs_rej50(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[
     return out, csv_text, lines
 
 
+# PI 2026-12-01 (LEDGER 37 1.3): Rej90 of the same pairs, sides and test jets (experiments/EVAL/pairs_rej90.py), mean and
+# SD over runs (ddof 1); the random grouping one label set whose runs are its five groupings. The build stops if any run
+# has fewer than MIN_BKG_PASS background jets through its cut (the PI's stop rule), so no Rej90 is ever a bound.
+REJ90_SETS = (("L188", "Full"), ("L162", "Res"), ("R42_Q1", "Mid"), ("R16_Q1", "Coarse"), ("RAND", "Rand"))
+
+
+def pairs_rej90(R, data: pathlib.Path, runs: dict) -> tuple[dict, str, str, list]:
+    """(macros, the per-run CSV, the mean/SD CSV, report lines) of Rej90 for each pair of Fig. 3(c) and label set."""
+    import make_tables as MT
+    out, per, summ, lines = {}, [], [], []
+    for pair, pw in REJ50_PAIRS:
+        doc = json.loads((data / f"bootstrap/l3_fixed/pairs_rej90_{pair}.json").read_text())
+        if doc["pair"] != pair or doc["eps_s"] != 0.9 or doc["signal"] != "y == 1":
+            raise SystemExit(f"FATAL: pairs_rej90_{pair}.json is not this pair's Rej90 at 90%")
+        for net, sw in REJ90_SETS:
+            ms = [m for a in R.RAND for m in runs[a]] if net == "RAND" else list(runs[net])
+            recs = [doc["models"][m] for m in ms]
+            low = [(m, r["n_bkg_pass"]) for m, r in zip(ms, recs) if r["n_bkg_pass"] < MIN_BKG_PASS]
+            if low:
+                raise SystemExit(f"FATAL (LEDGER 37 1.3): {pair}, {net}: fewer than {MIN_BKG_PASS} background jets pass: {low}")
+            v = [float(r["rej90"]) for r in recs]
+            mean, sd = float(np.mean(v)), float(np.std(v, ddof=1))
+            pm = MT.fmt_pm(mean, sd)
+            out[f"VRejNinety{pw}{sw}"] = pm
+            out[f"VRejNinetySd{pw}{sw}"] = pm.split("$\\pm$\\,")[-1]
+            per += [(pair, net, m, r["rej90"], r["n_bkg_pass"]) for m, r in zip(ms, recs)]
+            summ.append((pair, net, mean, sd, len(v), min(r["n_bkg_pass"] for r in recs)))
+            lines.append(f"{pair} | {net}: Rej90 {mean:.4g} +- {sd:.2g} ({len(v)} runs: {', '.join(f'{x:.4g}' for x in v)}); "
+                         f"background jets through the cut, min {min(r['n_bkg_pass'] for r in recs)}")
+    head = ("# Rej90 = 1 / (background efficiency) at 90% signal efficiency of the binary linear probe on the frozen features,\n"
+            "# class-balanced JetClass-II test jets; signal = the pair's first-named side, background = its second (e.g.\n"
+            "# bb_vs_cc: signal X->bb, background X->cc). RAND: the random grouping, its runs the five groupings. Every run has at\n"
+            "# least 20 background jets through its cut. Written by the v2 build (experiments/FIGS/v2_rev35.py pairs_rej90),\n"
+            "# PI 2026-12-01 (LEDGER 37 1.3).\n")
+    runs_csv = head + "pair,label_set,run,rej90,n_bkg_pass\n" + "".join(f"{p},{n},{m},{x:.6g},{k}\n" for p, n, m, x, k in per)
+    mean_csv = (head + "# mean and SD over runs (ddof 1).\npair,label_set,rej90_mean,rej90_sd,n_runs,n_bkg_pass_min\n"
+                + "".join(f"{p},{n},{a:.6g},{b:.6g},{c},{d}\n" for p, n, a, b, c, d in summ))
+    return out, runs_csv, mean_csv, lines
+
+
 def check_names(out: dict) -> dict:
     """Every macro name a TeX command name: letters only."""
     bad = [k for k in out if not k.isalpha()]
@@ -323,4 +363,6 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## label-only reference"] + ln
     o, got["rej50_csv"], ln = pairs_rej50(R, root, data, runs)
     out.update(o); lines += ["## Rej50 of the Fig. 3(c) pairs"] + ln
+    o, got["rej90_runs_csv"], got["rej90_csv"], ln = pairs_rej90(R, data, runs)
+    out.update(o); lines += ["## Rej90 of the Fig. 3(c) pairs"] + ln
     return check_names(out), lines
