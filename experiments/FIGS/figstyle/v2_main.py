@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
-"""The paper's main and appendix figures (PI 2026-11-30, ledger 36, part C: the figures of commit 8f73f2d1 restored,
-then only the listed fixes), drawn from the gallery's parts with the rewrite's names (RW-5):
+"""The paper's main and appendix figures (PI 2026-11-30, ledger 36, part C: the figures of commit 8f73f2d1 restored with
+the listed fixes; PI 2026-12-01, ledger 37: one rule for every error bar), drawn with the rewrite's names (RW-5):
 
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
   fig1_design         Fig. 1: the PI's figure (fig1_design.build(nested=False)), rows named 188 and 17 classes
   fig2_accuracy       Fig. 2: accuracy against the label set, linear probe and fine-tuned, trained from scratch dashed
-  fig3_classes        Fig. 3: per-class recall of the 43- and 17-class models against the 188-class one; Rej50 of the
+  fig3_classes        Fig. 3: per-class recall of the 43- and 17-class models against the 188-class one; Rej90 of the
                       pairs of classes, one row a pair
   fig5_resonance      Fig. 4: X->bb and X->bs, signal efficiency against background efficiency, the ratio to 188 classes
   fig4_training_size  Fig. 5: fine-tuned JetClass-II and JetClass accuracy against the number of training jets, with
                       the difference to 188 classes
-  fig_separation      Fig. A.1: frozen 188-class linear-probe accuracy against the separation S of each label set
-  figA_pairs          the pair curves of the six pairs of classes, one figure (ledger 36, B7)
-  figA5               validation accuracy of the pretraining runs against epoch
+  fig_separation      Fig. A1: frozen 188-class linear-probe accuracy against the separation S of each label set
+  figA_pairs          Fig. C1: the pair curves of the six pairs of classes
+  figA5               Fig. C2: validation accuracy of the pretraining runs against epoch
 
+Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
+nothing else; it is drawn only by _bar, _band and _hband, which take the runs. No min-max, single runs, per-run ticks,
+arrows, bounds, bootstrap or combined spreads; the random grouping is one entry whose runs are its five groupings; a
+quantity with one run is not drawn (mean_sd refuses it). tests/test_v2_main_figures.py checks this in the source.
 Rules of the five main figures (ledger 36): 15 cm wide, text at least 8 pt; colour the label set only; open or dashed
-the linear probe, filled or solid fine-tuned, dark grey dashed trained from scratch; at most one legend, inside a
-panel, or direct labels; a lower panel 40% of its panel's height (the upper and lower parts together).
-Every number is the build's, through the gallery's loaders (gallery_common: the probe fits, the complete fine-tuning
-read-out budget/fixed_metrics.json, the curve files, pairs_rej50.csv); a bar or band is the standard deviation over runs.
+the linear probe, filled or solid fine-tuned, dark grey dashed trained from scratch; a lower panel 40% of its panel's
+height (the upper and lower parts together).
 --check: figcheck's measured findings per figure (<stem>_check.json) and its print-size rasters.
 """
 from __future__ import annotations
@@ -51,30 +53,28 @@ import style_v5 as S  # noqa: E402
 
 M = C.M
 OUT = C.P.REPO / "paper/journal/v2/figures"
-# RW-5: one name each; the random groupings of a class pair by whether they merge it (LEDGER PS-5)
-NAMES = {"RAND": "17 classes, random grouping", "RAND_MERGED": "17 classes, random grouping, pair merged",
-         "RAND_APART": "17 classes, random grouping, pair apart", "L162_MASS": "162 classes + mass regression",
+# RW-5: one name each
+NAMES = {"RAND": "17 classes, random grouping", "L162_MASS": "162 classes + mass regression",
          "R16_Q1_MASS": "17 classes + mass regression", "SCRATCH": "trained from scratch", "SOPHON": "Sophon (released)",
          "INIT_BN": "untrained network"}
 OUTPUT_SCORES = "(output scores)"        # Sophon's X->bb discriminant, summed from the network's output scores
 REJ30 = r"$\mathrm{Rej}_{30\%}$"         # ParT's notation
 PERCENT = 100.0                          # PI 2026-11-25 (ledger 32.3): accuracy in percent on every accuracy axis
 SUMMARY_ROWS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "L162_MASS", "R16_Q1_MASS")     # Table 2's pretrained rows
-PAIR_NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND_MERGED", "RAND_APART")
+NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")       # the nested sets and the random grouping (its five groupings)
 SIZE_NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "SCRATCH")
 SIZE_PANELS = tuple((key, ds, met, {"qg": "Quark/gluon"}.get(key, title)) for key, ds, met, title in G.SIZE5
                     if key != "qg_herwig")
-SIZE_Y = {"accuracy": "Accuracy (%)", "r30": f"Rejection ({REJ30})"}
 XBX_NETS = ("L188", "L162", "R42_Q1", "R16_Q1")
 X_EPS_B = r"Background efficiency ($\varepsilon_B$)"
-VAL_LEGEND_W = 5.6                        # cm: "162 classes + mass regression" and its key beside Fig. A5's panel
 LOWER = 0.4            # ledger 36: a lower panel 40% of its panel's height, upper and lower parts together
 LOWER_OF_UPPER = LOWER / (1 - LOWER)      # the same as a share of the upper part's height
 RATIO_LABEL = "<ratio>"                   # figcheck: a lower panel, part of the panel above it
 DIRECT = "direct label"                   # figcheck: a label of a line or marker, inside its panel
 GREY_NOTE = "#6B6B6B"                     # the grey notes under the pair names of Fig. 3(c)
 DOT, BAR = 4.0, 1.0                       # pt: a mean's point and its standard-deviation bar in the point plots
-MEAN_DOT = 5.0                            # pt: the separation figure's points
+MEAN_DOT = 5.0                            # pt: Fig. A1's points
+APPENDIX_PT = 9.0                         # ledger 37, part 3: Figs. A1 and C2, every text above 8 pt at print size
 
 
 @contextlib.contextmanager
@@ -95,28 +95,13 @@ def v2_style() -> None:
     S.use_style5(simplify=True)
 
 
-@contextlib.contextmanager
-def before_save(hook):
-    """hook(fig) runs on a figure the gallery's parts draw, before it is saved."""
-    save = S.save
-
-    def with_hook(fig, out):
-        hook(fig)
-        return save(fig, out)
-    S.save = with_hook
-    try:
-        yield
-    finally:
-        S.save = save
-
-
 def _pct(value):
     """A value function of gallery_labelset (_hv_values' value(m)) in percent."""
     return lambda m: None if (x := value(m)) is None else PERCENT * x
 
 
 def _pct_series(maker):
-    """A training-size series maker (gallery_labelset._tuned, _probe) with its accuracy panels in percent."""
+    """A training-size series maker (gallery_labelset._tuned) with its accuracy panels in percent."""
     def make(key, ds, met):
         series, line, mark, label = maker(key, ds, met)
         if met == "accuracy":
@@ -125,44 +110,59 @@ def _pct_series(maker):
     return make
 
 
-def _msd(v) -> tuple:
-    v = [float(x) for x in v]
-    return float(np.mean(v)), float(np.std(v, ddof=1)) if len(v) > 1 else 0.0
+# ------------------------------------------------------------------ ledger 37, 1.1: the one source of every bar
+def mean_sd(runs) -> tuple:
+    """The mean and the standard deviation (ddof 1) of a quantity over its runs, the only uncertainty a figure draws.
+    One run is refused: ledger 37 draws no single-run point or curve."""
+    v = np.asarray(runs, float).ravel()
+    if v.size < 2:
+        raise ValueError(f"mean_sd: {v.size} run(s); a quantity with one run is not drawn (ledger 37)")
+    return float(v.mean()), float(v.std(ddof=1))
 
 
-def _point(ax, x, y, v, colour, filled=True, marker="o", horizontal=False, size=DOT, msd=None) -> None:
-    """A mean over runs v (or msd: the mean and SD) with a bar of their standard deviation; filled False an open
-    marker."""
-    m, sd = msd or _msd(v)
-    if sd:
-        kw = {"xerr" if horizontal else "yerr": sd}
-        ax.errorbar(x if not horizontal else m, y if horizontal else m, **kw, fmt="none", ecolor=colour,
-                    elinewidth=BAR, capsize=0, zorder=2.5)
+def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=BAR, bar_alpha=1.0, z=2.7,
+         bar_z=None) -> tuple:
+    """A point at the mean of its runs with a bar of their standard deviation: x and y each a number (exact, no bar) or
+    the runs. bar_z: the bars' zorder (under the marker unless given). Returns (x, y) as drawn."""
+    xm, xs = (x, None) if np.ndim(x) == 0 else mean_sd(x)
+    ym, ys = (y, None) if np.ndim(y) == 0 else mean_sd(y)
+    if xs is not None or ys is not None:
+        ax.errorbar(xm, ym, xerr=xs, yerr=ys, fmt="none", ecolor=colour, elinewidth=elw, capsize=caps,
+                    capthick=elw, alpha=bar_alpha, zorder=z - 0.2 if bar_z is None else bar_z)
     size = size * (S.STAR_SCALE if marker == "*" else 1.0)
-    ax.plot([m if horizontal else x], [y if horizontal else m], linestyle="none", marker=marker, markersize=size,
-            markeredgecolor=colour, markeredgewidth=0.9, zorder=2.7, markerfacecolor=colour if filled else "white")
+    ax.plot([xm], [ym], linestyle="none", marker=marker, markersize=size, markeredgecolor=colour,
+            markeredgewidth=0.9, zorder=z, markerfacecolor=colour if filled else "white")
+    return xm, ym
 
 
-def _spread(ys: list, hs: list, lo: float, hi: float) -> list:
-    """Centres ys of items hs high moved apart until none overlap, in their order, kept within lo and hi where the room
-    allows."""
-    order = sorted(range(len(ys)), key=lambda i: ys[i])
-    out, h = [ys[i] for i in order], [hs[i] for i in order]
-    gap = [(h[k - 1] + h[k]) / 2 for k in range(len(h))]
-    for k in range(1, len(out)):
-        out[k] = max(out[k], out[k - 1] + gap[k])
-    if out and out[-1] > hi - h[-1] / 2:
-        out[-1] = hi - h[-1] / 2
-        for k in range(len(out) - 2, -1, -1):
-            out[k] = min(out[k], out[k + 1] - gap[k + 1])
-    if out and out[0] < lo + h[0] / 2:
-        out[0] = lo + h[0] / 2
-        for k in range(1, len(out)):
-            out[k] = max(out[k], out[k - 1] + gap[k])
-    res = [0.0] * len(ys)
-    for k, i in enumerate(order):
-        res[i] = out[k]
-    return res
+def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.0) -> tuple:
+    """A curve at x: at each point the mean of its runs (runs_at[k], the runs at x[k]) and a band of their standard
+    deviation; shift_at: less the mean of those runs (Fig. 5's differences); ref_at: mean and band over the mean of
+    those runs (the ratio panels). line: the mean's look (none: the band only). Returns the mean and the SD drawn."""
+    st = np.array([mean_sd(r) for r in runs_at])
+    m, s = st[:, 0], st[:, 1]
+    if shift_at is not None:
+        m = m - np.array([mean_sd(r)[0] for r in shift_at])
+    if ref_at is not None:
+        ref = np.array([mean_sd(r)[0] for r in ref_at])
+        m, s = m / ref, s / ref
+    ax.fill_between(x, m - s, m + s, color=colour, alpha=L.BAND, linewidth=0, zorder=z)
+    if line is not None:
+        ax.plot(x, m, **line)
+    return m, s
+
+
+def _hband(ax, runs, colour) -> tuple:
+    """A horizontal line at the mean of the runs with a band of their standard deviation (trained from scratch)."""
+    m, s = mean_sd(runs)
+    ax.axhspan(m - s, m + s, color=colour, alpha=L.BAND, linewidth=0, zorder=0.9)
+    ax.axhline(m, color=colour, linestyle="--", linewidth=S.LW_CURVE, zorder=1.0)
+    return m, s
+
+
+def _curve_mean(runs_at) -> np.ndarray:
+    """The mean curve of runs_at (as _band) where no band is drawn."""
+    return np.array([mean_sd(r)[0] for r in runs_at])
 
 
 # ------------------------------------------------------------------ Fig. 1
@@ -193,23 +193,23 @@ def draw_fig1(path: pathlib.Path) -> None:
 
 
 # ------------------------------------------------------------------ Fig. 2: accuracy against the label set
-ACC_ROWS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
 ACC_X = (0.0, 1.0, 2.0, 3.0, 5.0)        # ledger 36: the random grouping apart from the nested sets by a gap
-ACC_TICKS = ("188", "162", "43", "17", "17,\nrandom")
+ACC_TICKS = ("188", "162", "43", "17", "17 random")     # ledger 37, part 3: on one line
+ACC_XLIM = (-0.5, 5.85)                  # "17 random" inside the panel
 ACC_PANELS = (("jc2", 1_000_000, "jc2_188", "JetClass-II"), ("jc1", 1_000_000, "jc1", "JetClass"))
 ACC_STACKED = ("jc1",)      # the linear probe and the fine-tuned models far apart: two stacked parts, the axis broken
 ACC_MODES = {"ft": ("fine-tuned", "#000000", True), "probe": ("linear probe", "#888888", False)}
 ACC_W, ACC_LEFT, ACC_WGAP, ACC_GAP = 6.1, 1.35, 1.45, 0.25     # cm; ACC_GAP between the parts of a broken axis
-ACC_DOT = 7.0                                                  # pt (ledger 36)
+ACC_DOT, ACC_CAPS = 5.0, 2.0           # pt (ledger 37, 1.2): markers, the bars' caps (drawn above the markers)
 ACC_DODGE = 0.14             # review of 61fd086: one axis, the fine-tuned left of the linear probe, both visible
-ACC_LEGEND_ROOM = 0.34                                         # the share of (a)'s height under its lowest point
+ACC_LEGEND_ROOM = 0.34       # the share of (a)'s height under its lowest point
 
 
 def accuracy_values(key: str, n: int, ds: str) -> dict:
     """{"probe": {row: runs}, "ft": {row: runs}, "scratch": runs}, in percent: Table 2's linear probes and Table 3's
     fine-tuned cells (at n jets) and the network trained from scratch, through the tables' value functions."""
     cell = (key, n, ds, "accuracy")
-    out = {mode: {r: G._hv_values(r, _pct(fn(*cell)), cell) for r in ACC_ROWS}
+    out = {mode: {r: G._hv_values(r, _pct(fn(*cell)), cell) for r in NETS}
            for mode, fn in (("probe", G._probe_value), ("ft", G._ft_value))}
     out["scratch"] = [PERCENT * v for v in G._scratch_value(*cell)]
     if not all(out["scratch"]) or not all(v for d in (out["probe"], out["ft"]) for v in d.values()):
@@ -222,18 +222,11 @@ def _acc_mode(ax, vals: dict, mode: str, dx: float = 0.0) -> list:
     categorical); returns the values that set the axis range."""
     filled = ACC_MODES[mode][2]
     ends = []
-    for x, r in zip(ACC_X, ACC_ROWS):
-        _point(ax, x + dx, None, vals[r], S.SERIES[r], filled=filled, size=ACC_DOT)
-        m, sd = _msd(vals[r])
+    for x, r in zip(ACC_X, NETS):
+        _bar(ax, x + dx, vals[r], S.SERIES[r], filled=filled, size=ACC_DOT, caps=ACC_CAPS, bar_z=2.9)
+        m, sd = mean_sd(vals[r])
         ends += [m - sd, m + sd]
     return ends
-
-
-def _scratch_line(ax, v: list) -> list:
-    m, sd = _msd(v)
-    ax.axhspan(m - sd, m + sd, color=S.SERIES["SCRATCH"], alpha=L.BAND, linewidth=0, zorder=0.9)
-    ax.axhline(m, color=S.SERIES["SCRATCH"], linestyle="--", linewidth=S.LW_CURVE, zorder=1.0)
-    return [m - sd, m + sd]
 
 
 def _ylim(ax, vals: list, pad: float = 0.12) -> None:
@@ -244,7 +237,7 @@ def _ylim(ax, vals: list, pad: float = 0.12) -> None:
 
 
 def _acc_x(ax, labels: bool) -> None:
-    ax.set_xlim(-0.5, ACC_X[-1] + 0.5)
+    ax.set_xlim(*ACC_XLIM)
     ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
     ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS) if labels else ticker.NullFormatter())
     ax.xaxis.set_minor_locator(ticker.NullLocator())
@@ -265,10 +258,10 @@ def draw_fig2(path: pathlib.Path) -> None:
     """Accuracy (%) against the label set, 188, 162, 43, 17 classes and the random grouping, for the linear probe on the
     frozen features and the fine-tuned models (10^6 jets), the network trained from scratch a dashed line with its
     band; JetClass-II one axis, JetClass two stacked parts, the axis broken between the two modes. The legend inside
-    the panel of JetClass-II."""
+    the panel of JetClass-II; the x label centred under each panel (ledger 37, part 3)."""
     h = 0.72 * ACC_W
     top = 0.6
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.55)
+    fig = S.figure_cm(S.PRINT_W, top + h + 1.3)
     mains = []
     for k, (key, n, ds, title) in enumerate(ACC_PANELS):
         vals = accuracy_values(key, n, ds)
@@ -278,7 +271,8 @@ def draw_fig2(path: pathlib.Path) -> None:
             upper = S.axes_cm(fig, x, top, ACC_W, hp)
             lower = S.axes_cm(fig, x, top + hp + ACC_GAP, ACC_W, hp, sharex=upper)
             lower.set_label("<break>")                  # figcheck: a part of its panel, beyond the break
-            _ylim(upper, _acc_mode(upper, vals["ft"], "ft") + _scratch_line(upper, vals["scratch"]))
+            m, s = _hband(upper, vals["scratch"], S.SERIES["SCRATCH"])
+            _ylim(upper, _acc_mode(upper, vals["ft"], "ft") + [m - s, m + s])
             _ylim(lower, _acc_mode(lower, vals["probe"], "probe"))
             _break_y(upper, lower)
             upper.tick_params(axis="x", which="both", labelbottom=False)     # shared x: the labels on the lower part only
@@ -286,8 +280,9 @@ def draw_fig2(path: pathlib.Path) -> None:
             upper.yaxis.set_label_coords(-0.14, -ACC_GAP / 2 / hp)
         else:
             main = S.axes_cm(fig, x, top, ACC_W, h)
+            m, s = _hband(main, vals["scratch"], S.SERIES["SCRATCH"])
             ends = (_acc_mode(main, vals["ft"], "ft", -ACC_DODGE) + _acc_mode(main, vals["probe"], "probe", ACC_DODGE)
-                    + _scratch_line(main, vals["scratch"]))
+                    + [m - s, m + s])
             _ylim(main, ends)
             lo, hi = main.get_ylim()           # the legend's room: the lowest third of the panel free of points
             main.set_ylim(min(lo, (min(ends) - ACC_LEGEND_ROOM * hi) / (1 - ACC_LEGEND_ROOM)), hi)
@@ -299,7 +294,7 @@ def draw_fig2(path: pathlib.Path) -> None:
             ax.tick_params(axis="x", which="both", labelbottom=False)
         S.title(main, f"({'ab'[k]}) {title}")
         S.labels(main, ylabel="Accuracy (%)")
-        S.labels(parts[-1], xlabel="Pretraining label set (classes)")
+        parts[-1].set_xlabel("Pretraining label set (classes)", loc="center", fontsize=S.LABEL_PT5)
         mains.append(main)
     handles = [Line2D([], [], linestyle="none", marker="o", markersize=ACC_DOT,
                       markerfacecolor="#000000" if ACC_MODES[m][2] else "white", markeredgecolor="#000000",
@@ -311,68 +306,78 @@ def draw_fig2(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ the separation figure (appendix A.1)
+# ------------------------------------------------------------------ Fig. A1: accuracy against the separation S
 SEP_CSV = C.P.DATA / "stats" / "a1_separation.csv"
-SEP_KEY = {"RAND2_p1": "RAND", "RAND2_p2": "RAND", "RAND2_p3": "RAND", "RAND2_p4": "RAND", "RAND2_p5": "RAND"}
 SEP_ORDER = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "FLAV_F0", "FLAV_F1", "FLAV_F1R")
+SEP_CELL = ("jc2", 1_000_000, "jc2_188", "accuracy")     # the frozen 188-class linear probe on JetClass-II
+SEP_RAND = ("RAND2_p1", "RAND2_p2", "RAND2_p3", "RAND2_p4", "RAND2_p5")
 
 
-def separation_rows() -> list:
-    """[(label set, its colour key, S, accuracy %, SD %)] of the build's file stats/a1_separation.csv (twelve label
-    sets: nested, five random groupings, three flavor-boundary groupings)."""
-    rows = list(csv.DictReader(SEP_CSV.open()))
+def separation_points() -> dict:
+    """{label set: (S, the runs' accuracies in percent)}: S of the build's stats/a1_separation.csv (a number for a label
+    set; for the random grouping the five groupings' S, its runs), the accuracies through Table 2's value function, each
+    label set's mean checked against the file's."""
+    rows = {r["label_set"]: r for r in csv.DictReader(SEP_CSV.open())}
     if len(rows) != 12:
         raise SystemExit(f"FATAL: {SEP_CSV.name} has {len(rows)} label sets, not 12")
-    return [(r["label_set"], SEP_KEY.get(r["label_set"], r["label_set"]), float(r["S"]), PERCENT * float(r["accuracy"]),
-             PERCENT * float(r["accuracy_sd"]) if r["accuracy_sd"] else 0.0) for r in rows]
+    out = {}
+    for key in SEP_ORDER:
+        acc = G._hv_values(key, _pct(G._probe_value(*SEP_CELL)), SEP_CELL)
+        if key == "RAND":
+            s, ref = [float(rows[k]["S"]) for k in SEP_RAND], np.mean([float(rows[k]["accuracy"]) for k in SEP_RAND])
+        else:
+            s, ref = float(rows[key]["S"]), float(rows[key]["accuracy"])
+        if abs(np.mean(acc) - PERCENT * ref) > 1e-6:
+            raise SystemExit(f"FATAL: {key}: accuracy {np.mean(acc):.6f} is not {SEP_CSV.name}'s {PERCENT * ref:.6f}")
+        out[key] = (s, acc)
+    return out
 
 
 def draw_fig_separation(path: pathlib.Path) -> None:
     """Frozen 188-class linear-probe accuracy on JetClass-II against the confusion-weighted separation S of each label
-    set, every pretrained label set a point in its colour and marker with its SD bar; the legend beside the panel."""
-    w, h, left, top = 7.4, 0.72 * 7.4, 1.5, 0.35
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.15)
+    set, a point in its colour and marker, mean +- SD over runs (the random grouping one point over its five groupings,
+    in S and accuracy); the legend inside the panel's empty lower right (ledger 37, 1.6)."""
+    w, left, top = 10.5, 2.4, 0.35
+    h = 0.7 * w
+    fig = S.figure_cm(S.PRINT_W, top + h + 1.25)
     ax = S.axes_cm(fig, left, top, w, h)
     S.fine_grid(ax)
     xs, ys = [], []
-    for _, key, s, acc, sd in separation_rows():
-        if sd:
-            ax.errorbar([s], [acc], yerr=sd, fmt="none", ecolor=S.SERIES[key], elinewidth=BAR, capsize=0, zorder=2.5)
-        ax.plot([s], [acc], linestyle="none", marker=S.MARKERS[key],
-                markersize=MEAN_DOT * (S.STAR_SCALE if S.MARKERS[key] == "*" else 1),
-                markerfacecolor=S.SERIES[key], markeredgecolor=S.SERIES[key], zorder=2.7)
-        xs += [s]
-        ys += [acc - sd, acc + sd]
-    ax.set_xlim(min(xs) - 0.04, max(xs) + 0.04)
-    d = 0.08 * (max(ys) - min(ys))
+    for key, (s, acc) in separation_points().items():
+        x, y = _bar(ax, s, acc, S.SERIES[key], marker=S.MARKERS[key], size=MEAN_DOT)
+        xs.append(x)
+        ys.append(y)
+    ax.set_xlim(min(xs) - 0.06, max(xs) + 0.04)
+    d = 0.1 * (max(ys) - min(ys))
     ax.set_ylim(min(ys) - d, max(ys) + d)
     ax.xaxis.set_major_locator(ticker.MultipleLocator(0.1))
     ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
-    S.labels(ax, xlabel=r"Confusion-weighted separation $S$", ylabel="Linear probe, JetClass-II (%)")
+    ax.set_xlabel(r"Confusion-weighted separation $S$", fontsize=APPENDIX_PT)
+    ax.set_ylabel("Linear probe, JetClass-II (%)", fontsize=APPENDIX_PT)
+    ax.tick_params(labelsize=APPENDIX_PT)
     handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[k], markersize=MEAN_DOT, color=S.SERIES[k],
-                      label=("17 classes, random\ngrouping, one run each" if k == "RAND" else S.LEGEND[k]))
-               for k in SEP_ORDER]
-    x = left + w + 0.5
-    S.slot_legend(fig, handles, x, top, S.PRINT_W - x - 0.1, h)
+                      label=S.LEGEND[k]) for k in SEP_ORDER]
+    S.legend(ax, handles=handles, loc="lower right", fontsize=APPENDIX_PT, handletextpad=0.4)
     S.save(fig, path)
 
 
 # ------------------------------------------------------------------ Fig. 3: classes and pairs of classes
-def _recall(fig, slots: list, rows: tuple) -> list:
+def _recall(fig, slots: list, rows: tuple) -> tuple:
     """gallery_perclass._draw_grid's panel for linear probes only (GO-9), one per (compared, reference) of rows at
-    slots [(x, top, w)] cm: each class's recall (%) against its recall under the reference, means over runs with bars of
-    the run spread and the bootstrap over test jets, coloured by what the panel's labels merge the class with, every
-    point solid (ledger 36). One range for every panel. Returns the axes and the legend's handles (the merge kinds)."""
+    slots [(x, top, w)] cm: each class's recall (%) against its recall under the reference, mean +- SD over each side's
+    runs (ledger 37), coloured by what the panel's labels merge the class with, every point solid. One range for every
+    panel. Returns the axes and the legend's handles (the merge kinds)."""
     get = PC.SOURCES["jc2"][0]
     if not PC._mean(get, "L188"):
         raise C.Absent(PC.ABSENT)
 
-    def side(row):
-        m, sd, bt = PC._mean(get, row), PC._sd(get, row), PC._boot_mean("jc2", 0, row)
-        return {c: (PERCENT * m[c], PERCENT * float(np.hypot(sd[c], bt.get(c, 0.0)))) for c in m}
-    ref = {b: side(b) for b in {b for _, b in rows}}
-    pts = [[(ref[b][c][0], v[0], c, ref[b][c][1], v[1]) for c, v in side(a).items() if c in ref[b]] for a, b in rows]
-    vals = [v for panel in pts for x, y, _, ex, ey in panel for v in (x - ex, y - ey, x + ex, y + ey)]
+    def runs(row):
+        per = [p for m in PC.POOLED[row] if (p := get(m))]
+        return {c: [PERCENT * p[c] for p in per if c in p] for c in set().union(*per)}
+    ref = {b: runs(b) for b in {b for _, b in rows}}
+    pts = [[(ref[b][c], v, c) for c, v in runs(a).items() if c in ref[b]] for a, b in rows]
+    vals = [m + k * s for panel in pts for side in panel for m, s in (mean_sd(side[0]), mean_sd(side[1]))
+            for k in (-1, 1)]
     pad = 0.04 * (max(vals) - min(vals))
     lim = (min(vals) - pad, max(vals) + pad)
     looks = [PC._look("jc2", a) for a, _ in rows]
@@ -381,12 +386,9 @@ def _recall(fig, slots: list, rows: tuple) -> list:
         ax = S.axes_cm(fig, x0, y0, w, w)
         S.fine_grid(ax)
         ax.plot(lim, lim, **S.REFERENCE)
-        for x, y, c, ex, ey in panel:
+        for xr, yr, c in panel:
             colour, marker, _, z = look(c)
-            ax.errorbar(x, y, xerr=ex or None, yerr=ey or None, fmt="none", ecolor=colour, elinewidth=0.4, capsize=0,
-                        alpha=0.6, zorder=z - 0.1)
-            ax.plot(x, y, color=colour, marker=marker, markersize=PC.DOT[2], linestyle="none", zorder=z,
-                    markerfacecolor=colour, markeredgewidth=0)
+            _bar(ax, xr, yr, colour, marker=marker, size=PC.DOT[2], elw=0.4, bar_alpha=0.6, z=z)
         ax.set_xlim(lim)
         ax.set_ylim(lim)
         for axis in (ax.xaxis, ax.yaxis):
@@ -402,31 +404,28 @@ GG_QQ = C.P.DATA / "stats" / "ledger33_exports.json"
 GG_QQ_TITLE = r"$X\to gg$ vs $q\bar{q}$"
 # Fig. 3(c): the pairs, one row each, in the family's order with X->gg vs X->qq after the resonance pairs
 PAIRS_C = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "gg_vs_qq", "qcd_bb_vs_cc", "qcd_b_vs_light", "qcd_c_vs_light")
-PAIRS_CSV = C.P.DATA / "pairs_rej50.csv"
+PAIRS_RUNS_CSV = C.P.DATA / "pairs_rej90_runs.csv"      # ledger 37, 1.3: Rej90 of every run, from the probe scores
+MIN_BKG = 20                 # background jets that must pass at 90% signal efficiency (ledger 37, 1.3)
 NESTED = (("L162", "162"), ("R42_Q1", "43"), ("R16_Q1", "17"))
-RANDOM_LABEL = {"RAND_MERGED": "merged", "RAND_APART": "apart"}     # ledger 36: their direct labels on the top row
-PAIR_TOP_LABEL = {k: f"random, {v}" for k, v in RANDOM_LABEL.items()}   # review of 61fd086: name the random grouping
-PAIR_HEADER = 0.95           # rows above the top row for its labels' column
-PAIR_DODGE = 0.12            # a row's six lanes, one a label set, in row units
-PAIR_ROW = 0.95              # cm: a row of Fig. 3(c)
-ARROW = 1.55                 # a lower bound's arrow runs from its floor to ARROW times it
+PAIR_DODGE = 0.15            # a row's five lanes, one a label set, in row units
+PAIR_ROW = 0.8               # cm: a row of Fig. 3(c)
 
 
-def pair_rej50() -> dict:
-    """{pair: {network: (Rej50, its SD, bound)}} from the build's pairs_rej50.csv: the mean and SD over runs, or, where
-    a run lets fewer than 20 background jets through (rej50_n_below_min > 0), the floor (background jets / 20) as a
-    lower bound with no SD; a network with no run (no random grouping keeps a QCD pair apart) left out."""
-    out = {}
-    with PAIRS_CSV.open() as f:
+def pair_rej90() -> dict:
+    """{pair: {label set: Rej90 of each run}} from the build's pairs_rej90_runs.csv (the random grouping: its five
+    groupings); the build stops where a run lets fewer than MIN_BKG background jets through (ledger 37, 1.3)."""
+    if not PAIRS_RUNS_CSV.exists():
+        raise C.Absent(f"{PAIRS_RUNS_CSV.name}: not yet written")
+    out, few = {}, []
+    with PAIRS_RUNS_CSV.open() as f:
         for r in csv.DictReader(line for line in f if not line.startswith("#")):
-            if int(r["n_runs"]) == 0:
-                continue
-            bound = int(r["rej50_n_below_min"]) > 0
-            v = (float(r["rej50_floor"]), 0.0, True) if bound else (float(r["rej50_mean"]),
-                                                                   float(r["rej50_sd"] or 0.0), False)
-            out.setdefault(r["pair"], {})[r["label_set"]] = v
-    if set(out) != set(PAIRS_C):
-        raise SystemExit(f"FATAL: {PAIRS_CSV.name}: pairs {sorted(out)} are not Fig. 3(c)'s")
+            if int(float(r["n_bkg_pass"])) < MIN_BKG:
+                few.append(f"{r['pair']} {r['label_set']} {r['run']}: {r['n_bkg_pass']}")
+            out.setdefault(r["pair"], {}).setdefault(r["label_set"], []).append(float(r["rej90"]))
+    if few:
+        raise SystemExit(f"FATAL: {PAIRS_RUNS_CSV.name}: fewer than {MIN_BKG} background jets pass: {few}")
+    if set(out) != set(PAIRS_C) or any(set(v) != set(NETS) for v in out.values()):
+        raise SystemExit(f"FATAL: {PAIRS_RUNS_CSV.name}: not one entry per pair of Fig. 3(c) and label set")
     return out
 
 
@@ -451,40 +450,24 @@ def _pair_title(k: str) -> str:
     return GG_QQ_TITLE if k == "gg_vs_qq" else R.PAIR_TITLE[k]
 
 
-def _pair_colour(net: str) -> str:
-    """The label set's colour; both kinds of random grouping the random grouping's (ledger 36: colour the label set)."""
-    return S.SERIES["RAND" if net in RANDOM_LABEL else R._style(net)]
-
-
-def _lane(i: int, j: int) -> float:
-    return i + (j - (len(PAIR_NETS) - 1) / 2) * PAIR_DODGE
-
-
 def _pairs_panel(ax) -> None:
-    """Fig. 3(c): one row a pair, Rej50 on a log axis; one filled marker a label set in its colour and shape, in its
-    lane of the row, the mean over runs with its standard deviation, or at its floor with an arrow where the test jets
-    bound it from below; under each pair's name in grey where the nested sets merge it; the top row's markers
-    labelled directly."""
-    vals = pair_rej50()
-    xs, ends = [], {}
+    """Fig. 3(c): one row a pair, Rej90 on a log axis with ticks at the decades; one filled marker a label set in its
+    colour and shape, in its lane of the row, mean +- SD over runs; under each pair's name in grey where the nested sets
+    merge it; one legend inside the panel (ledger 37, 1.3 and part 3)."""
+    vals = pair_rej90()
+    xs = []
     for i, k in enumerate(PAIRS_C):
-        for j, net in enumerate(PAIR_NETS):
-            if net not in vals[k]:
-                continue
-            v, sd, bound = vals[k][net]
-            key, y = R._style(net), _lane(i, j)
-            colour, marker = _pair_colour(net), S.MARKERS.get(net, S.MARKERS[key])
-            _point(ax, None, y, None, colour, marker=marker, horizontal=True, msd=(v, sd))
-            if bound:
-                ax.annotate("", xy=(v * ARROW, y), xytext=(v, y), zorder=2.6,
-                            arrowprops={"arrowstyle": "-|>", "color": colour, "linewidth": 0.9, "shrinkA": 2.5,
-                                        "shrinkB": 0, "mutation_scale": 6})
-            xs += [v - sd, v * ARROW if bound else v + sd]
-            if i == 0:
-                ends[net] = (v * ARROW if bound else v + sd, y)
+        for j, net in enumerate(NETS):
+            m, s = mean_sd(vals[k][net])
+            _bar(ax, vals[k][net], i + (j - (len(NETS) - 1) / 2) * PAIR_DODGE, S.SERIES[net], marker=S.MARKERS[net])
+            xs += [m - s, m + s]
     ax.set_xscale("log")
-    lo = min(xs) / 1.3
-    ax.set_ylim(len(PAIRS_C) - 0.5, -0.5 - PAIR_HEADER)
+    lo, hi = min(xs) / 1.5, max(xs) * 1.5
+    ax.set_xlim(lo, hi)
+    ax.xaxis.set_major_locator(ticker.LogLocator(base=10, subs=(1.0,), numticks=12))
+    ax.xaxis.set_major_formatter(ticker.FuncFormatter(S.pow10))
+    ax.xaxis.set_minor_locator(ticker.NullLocator())
+    ax.set_ylim(len(PAIRS_C) - 0.5, -0.5)
     ax.yaxis.set_major_locator(ticker.FixedLocator([i - 0.16 for i in range(len(PAIRS_C))]))
     ax.yaxis.set_major_formatter(ticker.FixedFormatter([_pair_title(k) for k in PAIRS_C]))
     ax.tick_params(axis="y", which="both", length=0, labelsize=S.TICK_PT5)
@@ -496,44 +479,10 @@ def _pairs_panel(ax) -> None:
         ax.axhline(y, color=S.GREY_LIGHT, linewidth=S.LW_THIN, zorder=0.5)
     ax.xaxis.grid(True, which="major", linestyle="-", linewidth=0.35, color="#b0b0b0", alpha=0.3)
     ax.set_axisbelow(True)
-    S.labels(ax, xlabel="Rejection at 50% signal efficiency")
-    # the top row's labels (review of 61fd086: a staggered key read as pairs): those of the markers at the right end
-    # of the row in one column right of them, spread to a line's height upward into the header above the row, each
-    # joined to its marker by a thin line; any other beside its own marker. The axis's upper end widened until the
-    # column fits.
-    far = max(x for x, _ in ends.values())
-    column = [net for net in PAIR_NETS if net in ends and ends[net][0] > far / 1.6]
-    hi = max(xs) * 1.3
-    for _ in range(6):
-        ax.set_xlim(lo, hi)
-        S.log_axis(ax, "x", force=True, fine=True)
-        for a in [t for t in ax.texts if t.get_gid() == DIRECT + " top"] + [ln for ln in ax.lines if ln.get_gid() == "leader"]:
-            a.remove()
-        r = ax.figure.canvas.get_renderer()
-        x0 = far * 1.3
-        texts = {}
-        for net in PAIR_NETS:
-            if net not in ends:
-                continue
-            x, y = ends[net]
-            text = PAIR_TOP_LABEL.get(net) or S.LEGEND[net].split()[0]
-            texts[net] = ax.text(x0 if net in column else x * 1.12, y, text, ha="left", va="center",
-                                 fontsize=S.TICK_PT5, color=_pair_colour(net), gid=DIRECT + " top")
-        per_row = 1.0 / (ax.get_window_extent(r).height / (len(PAIRS_C) - 0.5 + PAIR_HEADER))
-        hs = [texts[n].get_window_extent(r).height * per_row * 1.05 for n in column]
-        new = _spread([ends[n][1] for n in column], hs, -0.5 - PAIR_HEADER + 0.05, 0.45)
-        for n, y in zip(column, new):
-            texts[n].set_y(y)
-            ax.plot([ends[n][0] * 1.06, x0 / 1.05], [ends[n][1], y], color=_pair_colour(n), linewidth=0.5,
-                    zorder=2.4, gid="leader")
-        right = max(t.get_window_extent(r).x1 for t in texts.values())
-        edge = ax.get_window_extent(r).x1 - 2
-        if right <= edge:
-            break
-        hi *= 10 ** ((right - edge) / ax.get_window_extent(r).width * math.log10(hi / lo) * 1.3)
-    for t in ax.texts:
-        if t.get_gid() == DIRECT + " top":
-            t.set_gid(DIRECT)
+    S.labels(ax, xlabel="Rejection at 90% signal efficiency")
+    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=DOT, color=S.SERIES[n],
+                      label=S.LEGEND[n]) for n in NETS]
+    S.legend(ax, handles=handles, loc="best", handletextpad=0.3, handlelength=1.0)
 
 
 FIG3_ROWS = (("R42_Q1", "L188"), ("R16_Q1", "L188"))
@@ -541,13 +490,13 @@ FIG3_NAMES_W = 4.55          # cm: the pair names and their grey notes left of (
 
 
 def draw_fig3(path: pathlib.Path) -> None:
-    """(a, b) the recall panels of the 43- and 17-class models, the merge kinds' legend inside (a); (c) the pairs of
+    """(a, b) the recall panels of the 43- and 17-class models, the merge kinds' legend inside (b); (c) the pairs of
     classes (_pairs_panel), the row names left of it."""
     w, left, wgap = 6.1, 1.35, 1.45
     y_ab = 0.6
     y_c = y_ab + w + 1.05 + 0.6
     xc, wc = FIG3_NAMES_W, S.PRINT_W - FIG3_NAMES_W - 0.15
-    hc = PAIR_ROW * (len(PAIRS_C) + PAIR_HEADER)
+    hc = PAIR_ROW * len(PAIRS_C)
     fig = S.figure_cm(S.PRINT_W, y_c + hc + 1.05)
     axes, handles = _recall(fig, [(left, y_ab, w), (left + w + wgap, y_ab, w)], FIG3_ROWS)
     for h_ in handles:                       # the longest name on two lines, clear of the points near the diagonal
@@ -559,7 +508,7 @@ def draw_fig3(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. A.2: the pair curves
+# ------------------------------------------------------------------ Fig. C1: the pair curves
 A_PAIRS = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "qcd_bb_vs_cc", "qcd_b_vs_light", "qcd_c_vs_light")
 A_PAIRS_ASPECT = 0.55        # three rows, their ratio panels and a caption of 60 words on one page
 A_PAIRS_RATIO = 0.3 / 0.7    # ledger 36: a ratio panel about 30% of its panel, upper and lower parts together
@@ -593,22 +542,76 @@ def _start_at_188(fig) -> None:
             lambda t, _, d=1 if step == 0.1 else 2: f"{t:.{d}f}" if t <= 1 + 1e-9 else ""))
 
 
+def pair_curves(docs: dict, net: str, key: str):
+    """(eps_S, the runs' rejection, runs x points) of a label set's pair curve where every run lets at least 20
+    background jets through (the curve files' cut, mlst_v4.roc_series); None with fewer than two runs."""
+    series = [s for m in R._models(docs, net, key) if m in docs and (s := M.V4.roc_series(docs[m], key)) is not None]
+    if len(series) < 2:
+        return None
+    eps = np.asarray(series[0][0], float)
+    rej = np.array([np.asarray(s[1], float) for s in series])
+    ok = np.isfinite(rej).all(axis=0)
+    return (eps[ok], rej[:, ok]) if ok.sum() >= 2 else None
+
+
 def draw_figA_pairs(path: pathlib.Path) -> None:
-    """The class-pair form (gallery_roc._roc_grid: rejection against signal efficiency, the ratio to 188 classes under
-    each panel with every curve's band) for the six pairs, two a row, the legend above."""
+    """Rejection against signal efficiency of the six pairs, two a row: each label set's mean curve over its runs (the
+    random grouping over its five groupings); under each panel the ratio to the 188-class mean with a band of each
+    curve's SD over the 188-class mean (ledger 37, 1.4's rule); the legend above."""
     docs = R._family("pairs")
-    grid = [[(docs, k, PAIR_NETS, R.PAIR_TITLE[k]) for k in A_PAIRS[i:i + 2]] for i in range(0, len(A_PAIRS), 2)]
-    with before_save(_start_at_188):
-        R._roc_grid(path, grid, w=R.PAIR_W[2], aspect=A_PAIRS_ASPECT, ratio_scale="log", own_y=True,
-                    wgap=R.PAIR_WGAP, left=R.PAIR_LEFT - 0.35, bands=PAIR_NETS, ratio=A_PAIRS_RATIO)
+    w, wgap, left = R.PAIR_W[2], R.PAIR_WGAP, R.PAIR_LEFT - 0.35
+    h = A_PAIRS_ASPECT * w
+    rh, hgap = A_PAIRS_RATIO * h, 1.35 + R.X_LABEL
+    top = S.LEGEND_TOP + 0.45 * 2 + 0.65
+    rows = -(-len(A_PAIRS) // 2)
+    fig = S.figure_cm(S.PRINT_W, top + rows * (h + 0.1 + rh) + (rows - 1) * hgap + 1.0)
+    mains, ratios, values, handles = [], [], [], {}
+    for k, key in enumerate(A_PAIRS):
+        i, j = divmod(k, 2)
+        x, y = left + j * (w + wgap), top + i * (h + 0.1 + rh + hgap)
+        ax = S.axes_cm(fig, x, y, w, h)
+        rx = S.axes_cm(fig, x, y + h + 0.1, w, rh, sharex=ax)
+        ax.tick_params(labelbottom=False)
+        R._roc_axes(ax)
+        S.fine_grid(rx)
+        curves = {net: c for net in NETS if (c := pair_curves(docs, net, key)) is not None}
+        ref_eps, ref_rej = curves["L188"]
+        start = float(np.min(ref_eps))           # every curve from where the 188-class one starts (ledger 34.3)
+        for net in reversed(NETS):
+            if net not in curves:
+                continue
+            eps, rej = curves[net]
+            keep = eps >= start - 1e-9
+            eps, rej = eps[keep], rej[:, keep]
+            look = S.look(net, linewidth=S.LW_CURVE, zorder=2.0)
+            ax.plot(eps, _curve_mean(rej.T), **look)
+            common, a, b = np.intersect1d(np.round(eps, 9), np.round(ref_eps, 9), return_indices=True)
+            m, s = _band(rx, common, rej[:, a].T, look["color"], ref_at=ref_rej[:, b].T, line=look)
+            values += list(m - s) + list(m + s)
+            handles.setdefault(net, Line2D([], [], **S.look(net), linewidth=S.LW_CURVE, label=S.LEGEND[net]))
+        S.title(ax, R.PAIR_TITLE[key])
+        S.labels(ax, ylabel=S.Y_REJ if h >= R.Y_REJ_WORDS else r"Rejection ($1/\varepsilon_B$)")
+        S.labels(rx, xlabel=S.X_EPS, ylabel="Ratio")
+        rx.tick_params(labelbottom=True)
+        mains.append(ax)
+        ratios.append(rx)
+    R._y_range(mains)
+    R._ratio_axis(ratios, values, "log")
+    for ax in mains:
+        ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: "" if abs(t - 1) < 1e-9 else S.pow10(t)))
+    S.letter_panels(mains)
+    _start_at_188(fig)
+    S.fig_legend(fig, [handles[n] for n in NETS if n in handles], top_cm=S.LEGEND_TOP, ncol=3)
+    S.save(fig, path)
 
 
 # ------------------------------------------------------------------ Fig. 4: the resonance benchmark
 def draw_fig5(path: pathlib.Path) -> None:
     """Signal efficiency against background efficiency (both logarithmic) of X->bb and X->bs, from the curves of
-    gallery_physics._xbx_series: the classifier on the frozen features of the four nested label sets, every curve its
-    band (ledger 36: no from-scratch or output-score curve). Under each panel the ratio to the 188-class model on a
-    linear scale; a dotted line at 1% background efficiency; the legend inside (a)."""
+    gallery_physics._xbx_series: the classifier on the frozen features of the four nested label sets, each curve the
+    mean over runs with a band of their SD (ledger 37, 1.4). Under each panel the ratio to the 188-class mean on a
+    linear scale, its band each curve's SD over the 188-class mean; a dotted line at 1% background efficiency; the
+    legend inside (a)."""
     XR = C.P._xr()
     panels = [PH._xbx_series(XR, sig, XBX_NETS, PH.CLASSIFIER, False, False) for sig, _ in XR.SIGNALS]
     fig, grid, rgrid = S.grid_cm(1, 2, w=6.1, aspect=0.85, ratio=LOWER_OF_UPPER, top=0.6, left=1.25, wgap=1.45,
@@ -619,19 +622,16 @@ def draw_fig5(path: pathlib.Path) -> None:
         curves = {}
         for key, label, style, rs in series:
             x, y, _ = C.P.xbx_curves(M, rs)
-            eff = y * np.sqrt(x)
-            curves[key] = (x, eff.mean(axis=0), eff.std(axis=0, ddof=1) if len(eff) > 1 else np.zeros(eff.shape[1]))
-        rx_, rm, _ = curves["L188"]
+            curves[key] = (x, y * np.sqrt(x))                 # each run's signal efficiency at x
+        ref_x, ref_eff = curves["L188"]
         for key, label, style, _ in reversed(series):
-            x, mean, sd = curves[key]
-            ax.fill_between(x, mean - sd, mean + sd, color=style["color"], alpha=L.BAND, linewidth=0, zorder=1.0)
-            ax.plot(x, mean, **{**style, "linewidth": S.LW_CURVE}, label=label)
-            low.append(float(np.min(mean - sd)))
+            x, eff = curves[key]
+            look = {**style, "linewidth": S.LW_CURVE}
+            m, s = _band(ax, x, eff.T, style["color"], line={**look, "label": label})
+            low.append(float(np.min(m - s)))
             xs += [float(np.min(x)), float(np.max(x))]
-            common, i, j = np.intersect1d(np.round(x, 12), np.round(rx_, 12), return_indices=True)
-            r, rs_ = mean[i] / rm[j], sd[i] / rm[j]
-            rx.fill_between(common, r - rs_, r + rs_, color=style["color"], alpha=L.BAND, linewidth=0, zorder=1.0)
-            rx.plot(common, r, **{**style, "linewidth": S.LW_CURVE})
+            common, i, j = np.intersect1d(np.round(x, 12), np.round(ref_x, 12), return_indices=True)
+            r, rs_ = _band(rx, common, eff[:, i].T, style["color"], ref_at=ref_eff[:, j].T, line=look)
             rlo += list(r - rs_) + list(r + rs_)
         for a in (ax, rx):
             a.axvline(1e-2, **S.REFERENCE, zorder=1.5)
@@ -665,20 +665,7 @@ def draw_fig5(path: pathlib.Path) -> None:
 
 # ------------------------------------------------------------------ Fig. 5: against training size
 SIZE_LOWER_Y = "Difference to\n188 classes (points)"      # ledger 36
-SIZE_END = {"L188": "188", "L162": "162", "R42_Q1": "43", "R16_Q1": "17", "SCRATCH": "from\nscratch"}
-SIZE_END_ROOM = 3.0          # the x axis runs to this many times its padded largest training set: the lines' labels
-
-
-def _relative(series: dict, ref: dict, met: str) -> tuple:
-    """(n, value, its uncertainty) of a series relative to 188 classes at the sizes both hold: the difference in
-    percentage points for accuracy, the ratio for rejection; the two run spreads combined."""
-    ns = sorted(set(series) & set(ref))
-    a = np.array([_msd(series[n]) for n in ns])
-    b = np.array([_msd(ref[n]) for n in ns])
-    if met == "accuracy":
-        return ns, a[:, 0] - b[:, 0], np.hypot(a[:, 1], b[:, 1])
-    r = a[:, 0] / b[:, 0]
-    return ns, r, r * np.hypot(a[:, 1] / a[:, 0], b[:, 1] / b[:, 0])
+SIZE_X_END = 1.3             # ledger 37, part 3: the x axis ends just past the largest training set
 
 
 def _dashed_scratch(maker):
@@ -690,92 +677,63 @@ def _dashed_scratch(maker):
     return make
 
 
-def _end_labels(ax, ends: list) -> None:
-    """[(net, last n, its mean, colour)]: each line's name right of its last point, moved apart to a line's height."""
-    r = ax.figure.canvas.get_renderer()
-    y0, y1 = ax.get_ylim()
-    per_px = (y1 - y0) / ax.get_window_extent(r).height
-    texts = []
-    for net, n, m, colour in ends:
-        t = ax.text(n * 1.2, m, SIZE_END[net], ha="left", va="center", fontsize=S.TICK_PT5, color=colour, gid=DIRECT,
-                    linespacing=1.0)
-        texts.append(t)
-    heights = [t.get_window_extent(r).height * per_px * 1.05 for t in texts]
-    new = _spread([t.get_position()[1] for t in texts], heights, y0, y1 - 0.02 * (y1 - y0))
-    for t, y, (net, n, m, colour) in zip(texts, new, ends):
-        t.set_y(y)
-        if abs(y - m) > 0.3 * heights[0]:       # review of 61fd086: the moved labels joined to their lines' ends
-            ax.plot([n * 1.05, n * 1.17], [m, y], color=colour, linewidth=0.5, zorder=2.0, gid="leader")
-
-
-def _size_figure(path: pathlib.Path, makers: list, nets: tuple, panels: tuple) -> None:
-    """gallery_labelset._draw_size's panels (the mean over runs against the number of training jets, a band its
-    standard deviation) for the series of makers in panels, two a row, each line named at its right end; under each
-    panel the label sets relative to 188 classes (_relative), trained from scratch left out of it."""
+def draw_fig4(path: pathlib.Path) -> None:
+    """Fine-tuned JetClass-II and JetClass accuracy against the number of training jets (every point the fixed-schedule
+    cell at its row's recorded rate, gallery_labelset._settled), each label set and training from scratch (dark grey,
+    dashed) the mean over runs with a band of their SD; under each panel each label set's mean less the 188-class
+    mean with the SD over that label set's runs (ledger 37, 1.5); one legend inside (a)'s empty lower right."""
+    makers = [_pct_series(_dashed_scratch(G._tuned(r)) if r == "SCRATCH" else G._tuned(r)) for r in SIZE_NETS]
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
-    lh, nr = LOWER_OF_UPPER * h, -(-len(panels) // 2)
-    top, hgap = 0.6, G.SIZE_HGAP + G.SIZE_XLABEL
-    fig = S.figure_cm(S.PRINT_W, top + nr * (h + 0.1 + lh) + (nr - 1) * hgap + 1.0)
-    axes = []
-    for k, (key, ds, met, title) in enumerate(panels):
-        i, j = divmod(k, 2)
-        x, y = G.SIZE_LEFT + j * (w + G.SIZE_WGAP), top + i * (h + 0.1 + lh + hgap)
-        ax = S.axes_cm(fig, x, y, w, h)
-        rx = S.axes_cm(fig, x, y + h + 0.1, w, lh, sharex=ax)
+    lh, top = LOWER_OF_UPPER * h, 0.6
+    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.0)
+    axes, handles = [], {}
+    for k, (key, ds, met, title) in enumerate(SIZE_PANELS[:2]):
+        x = G.SIZE_LEFT + k * (w + G.SIZE_WGAP)
+        ax = S.axes_cm(fig, x, top, w, h)
+        rx = S.axes_cm(fig, x, top + h + 0.1, w, lh, sharex=ax)
         rx.set_label(RATIO_LABEL)
         ax.tick_params(labelbottom=False)
         axes.append(ax)
-        panel = [m(key, ds, met) for m in makers]
-        ns = [n for series, *_ in panel for n in series]
+        panel = dict(zip(SIZE_NETS, (m(key, ds, met) for m in makers)))
+        ns = sorted({n for series, *_ in panel.values() for n in series})
         ax.set_xscale("log")
-        ax.set_xlim(min(ns) / G.SIZE_PAD, max(ns) * G.SIZE_PAD * SIZE_END_ROOM)
+        ax.set_xlim(min(ns) / G.SIZE_PAD, max(ns) * SIZE_X_END)
         rx.xaxis.set_major_formatter(ticker.FuncFormatter(S.pow10))
         rx.xaxis.set_minor_formatter(ticker.NullFormatter())
         S.title(ax, title)
-        S.labels(ax, ylabel=SIZE_Y[met])
-        S.labels(rx, G.X_JETS, SIZE_LOWER_Y if met == "accuracy" else "Ratio")
+        S.labels(ax, ylabel="Accuracy (%)")
+        S.labels(rx, G.X_JETS, SIZE_LOWER_Y)
         for a in (ax, rx):
             S.fine_grid(a)
-        ref = panel[nets.index("L188")][0]
-        ends = []
-        for n_, ((series, line, mark, label), net) in reversed(list(enumerate(zip(panel, nets)))):
-            G._curve(ax, series, line, mark, label, True, L.SIZE, n_, len(panel))
-            last = max(series)
-            ends.append((net, last, _msd(series[last])[0], line["color"]))
+        ref = panel["L188"][0]
+        for net in reversed(SIZE_NETS):
+            series, line, mark, label = panel[net]
+            xs = sorted(series)
+            look = {**line, **mark, "linewidth": S.LW_CURVE, "markersize": G.MARKER}
+            _band(ax, xs, [series[n] for n in xs], line["color"], line=look)
+            handles.setdefault(net, Line2D([], [], **look, label=label))
             if net not in ("SCRATCH", "L188"):
-                rel_n, rel, rel_sd = _relative(series, ref, met)
-                L.scan(rx, rel_n, rel, rel_sd, rel_sd, color=line["color"], linestyle=line.get("linestyle", "-"),
-                       probe=mark.get("markerfacecolor") == "white", label="_nolegend_", style="C")
-        base = 0.0 if met == "accuracy" else 1.0
-        rx.axhline(base, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
-        if met == "r30":
-            G._log_y(ax)
-        else:
-            S.data_ylim(ax)
-            y0, y1 = ax.get_ylim()
-            ax.set_ylim(y0, y1 + 0.1 * (y1 - y0))         # the labels of the lines' ends inside the frame
-            ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+                common = [n for n in xs if n in ref]
+                _band(rx, common, [series[n] for n in common], line["color"], shift_at=[ref[n] for n in common],
+                      line=look)
+        rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
+        S.data_ylim(ax)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
         S.data_ylim(rx, pad=0.12)
         lo_, hi_ = rx.get_ylim()
         span = hi_ - lo_
-        rx.set_ylim(min(lo_, base - 0.1 * span), max(hi_, base + 0.1 * span))      # the 188-class line inside
+        rx.set_ylim(min(lo_, -0.1 * span), max(hi_, 0.1 * span))      # the 188-class line inside
         rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=3, steps=[1, 2, 2.5, 5, 10]))
         S.clear_edge_labels(rx, high=True)
-        _end_labels(ax, list(reversed(ends)))
+    S.legend(axes[0], handles=[handles[n] for n in SIZE_NETS], loc="lower right", handlelength=2.2)
     S.letter_panels(axes)
     S.save(fig, path)
 
 
-def draw_fig4(path: pathlib.Path) -> None:
-    """Fine-tuned JetClass-II and JetClass (every point the fixed-schedule cell at its row's recorded rate,
-    gallery_labelset._settled), beside training from scratch, dark grey and dashed."""
-    makers = [_pct_series(_dashed_scratch(G._tuned(r)) if r == "SCRATCH" else G._tuned(r)) for r in SIZE_NETS]
-    _size_figure(path, makers, SIZE_NETS, SIZE_PANELS[:2])
-
-
-# ------------------------------------------------------------------ Fig. A5
+# ------------------------------------------------------------------ Fig. C2
 LAST = 10                  # the checkpoint is the best of the last ten epochs (Methods)
 CKPT = C.P.DATA / "ckpt_identity" / "identity.json"
+VAL_LEGEND_ROOM = 0.36     # the share of the panel under the lowest curve: the legend's room
 
 
 def chosen_epochs() -> dict:
@@ -797,40 +755,38 @@ def chosen_epochs() -> dict:
 def draw_figA5(path: pathlib.Path) -> None:
     """The old VAL (gallery_labelset._draw_val's form and data, compute/) for Table 2's pretrained rows: each model's
     validation accuracy (%) on its own label set against the pretraining epoch, the mean over runs and a band of their
-    standard deviation; the panel at a one-panel figure's size, the legend beside it."""
+    SD; the last ten epochs shaded (the checkpoint is the best of them, chosen_epochs checks it); the legend inside the
+    panel, under the curves (ledger 37, 1.7 and part 3: no per-run ticks)."""
+    chosen_epochs()                     # the build's checkpoints are the best of the last ten epochs
     docs, runs = M._load(C.P.DATA / "compute"), M._pooled(C.RUNS)
-    top, w = 0.5, S.SINGLE_W - 1.5 - 0.25
-    x0 = (S.PRINT_W - (1.5 + w + 0.4 + VAL_LEGEND_W)) / 2 + 1.5
-    fig = S.figure_cm(S.PRINT_W, top + 0.85 * w + 1.0)
-    ax = S.axes_cm(fig, x0, top, w, 0.85 * w)
+    w, left, top = 11.0, 2.4, 0.35
+    h = 0.7 * w
+    fig = S.figure_cm(S.PRINT_W, top + h + 1.25)
+    ax = S.axes_cm(fig, left, top, w, h)
     S.fine_grid(ax)
+    low, high = [], []
     for row in SUMMARY_ROWS:
         have = PERCENT * np.array([[e["val_acc"] for e in docs[m]["epochs"]] for m in runs[row]
                                    if m in docs and "val_acc" in docs[m]["epochs"][0]])
         if not len(have):
             raise C.Absent(f"no validation accuracy per epoch for {row} (compute/)")
-        x, mean = np.arange(1, have.shape[1] + 1), have.mean(axis=0)
-        if len(have) > 1:
-            sd = have.std(axis=0, ddof=1)
-            ax.fill_between(x, mean - sd, mean + sd, color=S.SERIES[row], alpha=L.BAND, linewidth=0, zorder=1.0)
-        ax.plot(x, mean, **S.look(row), linewidth=S.LW_CURVE, label=S.LEGEND[row])
-    # the checkpoint each run is evaluated at: the build's choice (ckpt_identity, "best70": the best validation
-    # accuracy of the last ten epochs), checked against these curves; epochs counted from one
-    chosen = chosen_epochs()
+        x = np.arange(1, have.shape[1] + 1)
+        m, s = _band(ax, x, have.T, S.SERIES[row],
+                     line={**S.look(row), "linewidth": S.LW_CURVE, "label": S.LEGEND[row]})
+        low.append(float(np.min(m - s)))
+        high.append(float(np.max(m + s)))
     n_ep = len(next(iter(docs.values()))["epochs"])
     ax.axvspan(n_ep - LAST + 0.5, n_ep + 0.5, color=S.GREY_LIGHT, alpha=0.5, linewidth=0, zorder=0.6)
-    for row in SUMMARY_ROWS:
-        for m in runs[row]:
-            e = chosen[m]
-            ax.plot([e + 1], [PERCENT * docs[m]["epochs"][e]["val_acc"]], linestyle="none", marker="|", markersize=6,
-                    markeredgewidth=1.0, color=S.SERIES[row], zorder=2.8)
     ax.set_xlim(0, n_ep + 1)
-    S.labels(ax, "Pretraining epoch", "Validation accuracy (%)")
+    lo, hi = min(low), max(high) + 1.0
+    ax.set_ylim((lo - VAL_LEGEND_ROOM * hi) / (1 - VAL_LEGEND_ROOM), hi)
+    ax.set_xlabel("Pretraining epoch", fontsize=APPENDIX_PT)
+    ax.set_ylabel("Validation accuracy (%)", fontsize=APPENDIX_PT)
+    ax.tick_params(labelsize=APPENDIX_PT)
     handles = ax.get_legend_handles_labels()[0][:len(SUMMARY_ROWS)] + [
-        Patch(facecolor=S.GREY_LIGHT, alpha=0.5, linewidth=0, label=f"last {LAST} epochs"),
-        Line2D([], [], linestyle="none", marker="|", markersize=6, markeredgewidth=1.0, color="#000000",
-               label="epoch used, each run")]
-    S.slot_legend(fig, handles, x0 + w + 0.4, top, VAL_LEGEND_W, 0.85 * w)
+        Patch(facecolor=S.GREY_LIGHT, alpha=0.5, linewidth=0, label=f"last {LAST} epochs")]
+    S.legend(ax, handles=handles, loc="lower right", ncol=2, fontsize=APPENDIX_PT, columnspacing=1.0,
+             handlelength=1.8)
     S.save(fig, path)
 
 
@@ -848,7 +804,7 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 1
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig3_classes": "fig:classes",
                 "fig5_resonance": "fig:resonance", "fig4_training_size": "fig:size", "fig_separation": "fig:separation",
                 "figA_pairs": "fig:pairs", "figA5": "fig:validation"}
-# figcheck's panel shapes where they differ from its default: Fig. 3(c) a wide row panel, Fig. A.2's short panels
+# figcheck's panel shapes where they differ from its default: Fig. 3(c) a wide row panel, Fig. C1's short panels
 ASPECT_OF = {"fig3_classes": (0.3, 1.3), "figA_pairs": (0.5, 1.3)}
 
 
@@ -881,7 +837,13 @@ def main() -> int:
     with names():
         for stem, draw, _, _ in FIGURES:
             v2_style()
-            draw(a.outdir / stem)
+            try:
+                draw(a.outdir / stem)
+            except C.Absent as e:
+                if stem != "fig3_classes" or PAIRS_RUNS_CSV.exists():
+                    raise
+                print(f"{stem}: NOT DRAWN, {e}")       # ledger 37, 1.3: Fig. 3(c) waits for the Rej90 runs
+                continue
             print(f"{stem}: drawn")
     print("V2 FIGURES COMPLETE")
     return 0

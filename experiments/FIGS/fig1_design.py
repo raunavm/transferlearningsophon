@@ -37,7 +37,7 @@ GREY, INK, LG = "#6B6B6B", "#4A4A4A", "#C9C9C9"
 # SLATE marks the features and the task markers, SLATE_TINT fills the features; the jets keep their detector regions
 # apart by lightness: tracks in the tracker, deposits in the inner (electromagnetic) and the outer (hadronic) band
 SLATE, SLATE_TINT = "#4F5B6B", "#E4E8ED"
-TRK, ECAL, HCAL = "#56606E", "#7D8896", "#AAB3BE"
+TRK, ECAL, HCAL = "#56606E", "#3E4650", "#5C6570"     # ledger 37: the cells dark grey, so they print
 BAND = "#F3F3F3"                                   # the calorimeter bands themselves stay neutral
 W, H = 13.0, 13.1
 FS, FS_T = 8, 9
@@ -262,7 +262,7 @@ def build(nested: bool = False):
         ybot -= 0.85
 
     # ------------------------------------------------------------------ (b) pretraining
-    yt = ybot - 0.85
+    yt = ybot - 0.5                                  # ledger 37: less room between (a) and (b)
     ax.text(0.2, yt, "(b) Pretraining and use", fontsize=FS_T, va="center")
     if nested:
         # PI 2026-11-26 (ledger 34.3): one flow, jets, network, features, then linear probe or fine-tuning, then the
@@ -303,7 +303,7 @@ def build(nested: bool = False):
         fig.set_size_inches(W / 2.54, (H - bottom) / 2.54)
         fig.height_cm = H - bottom
         return fig
-    y0 = yt - 1.9
+    y0 = yt - 1.6
     # input: the particles of one jet (tracks and energy deposits; no detector hits)
     jet(1.35, y0 - 1.0, 1.95, [(-0.23, 5, 0.045, 0.0), (0.23, 5, 0.045, 0.0)], half=27, seed=12, lw=0.3, cells=(3, 4))
     ax.text(1.35, y0 + 1.13, "JetClass-II jet", ha="center", va="center", fontsize=FS)
