@@ -335,6 +335,41 @@ def pairs_rej90(R, data: pathlib.Path, runs: dict) -> tuple[dict, str, str, list
     return out, runs_csv, mean_csv, lines
 
 
+# PI 2026-12-01 (LEDGER 37 1.11): Part E. Fine-tuned JetClass-II 1e6 accuracy of 188 and 17 classes, runs 1-3, under
+# Table 3's recipe and with the new head at the backbone's rate (part_e/accuracy.json, experiments/EVAL/cell_accuracy.py);
+# the 188 - 17 gap of run k pairs the two label sets' pretraining run k, as Table 3's runs; mean and SD (ddof 1) over the
+# three runs, no bootstrap (LEDGER 37 item 1). The build stops unless the Table 3 cells of the file are Table 3's values.
+PART_E = "part_e/accuracy.json"
+
+
+def part_e(data: pathlib.Path, runs: dict, ft_vals) -> tuple[dict, list]:
+    import make_tables as MT
+    cells = json.loads((data / PART_E).read_text())["cells"]
+    acc = {}
+    for rec, rw in (("table", "Table"), ("head1x", "Head")):
+        for arm, aw in (("L188", "Full"), ("R16_Q1", "Coarse")):
+            ms = list(runs[arm])
+            v = [cells[f"{rec}-{m}"]["accuracy"] for m in ms]
+            if rec == "table":
+                want = ft_vals("JetClass-II accuracy", arm)
+                if not np.allclose(v, want, rtol=0, atol=2e-6):
+                    raise SystemExit(f"FATAL: {PART_E}: Table 3 recipe, {arm}: {v} are not Table 3's {want}")
+            if rec == "head1x" and any(cells[f"{rec}-{m}"]["recipe"]["head_lr_mult"] != "1.0" for m in ms):
+                raise SystemExit(f"FATAL: {PART_E}: a head-rate cell of {arm} without the head at the backbone's rate")
+            acc[(rw, aw)] = v
+    out, lines = {}, []
+    for (rw, aw), v in acc.items():
+        out[f"VPartEAcc{rw}{aw}"] = MT.fmt_pm(100 * float(np.mean(v)), 100 * float(np.std(v, ddof=1)))
+        lines.append(f"{rw} recipe, {aw}: accuracy per run {', '.join(f'{100 * x:.3f}' for x in v)}% -> "
+                     f"{100 * np.mean(v):.3f} +- {100 * np.std(v, ddof=1):.3f}")
+    for rw in ("Table", "Head"):
+        g = [100 * (a - b) for a, b in zip(acc[(rw, "Full")], acc[(rw, "Coarse")])]
+        out[f"VPartEGap{rw}"] = MT.fmt_pm(float(np.mean(g)), float(np.std(g, ddof=1)))
+        lines.append(f"{rw} recipe, 188 - 17 by run: {', '.join(f'{x:.3f}' for x in g)} pts -> "
+                     f"{np.mean(g):.3f} +- {np.std(g, ddof=1):.3f}")
+    return out, lines
+
+
 def check_names(out: dict) -> dict:
     """Every macro name a TeX command name: letters only."""
     bad = [k for k in out if not k.isalpha()]
@@ -366,4 +401,6 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## Rej50 of the Fig. 3(c) pairs"] + ln
     o, got["rej90_runs_csv"], got["rej90_csv"], ln = pairs_rej90(R, data, runs)
     out.update(o); lines += ["## Rej90 of the Fig. 3(c) pairs"] + ln
+    o, ln = part_e(data, runs, ft_vals)
+    out.update(o); lines += ["## Part E: the 188 - 17 gap under both fine-tuning recipes"] + ln
     return check_names(out), lines
