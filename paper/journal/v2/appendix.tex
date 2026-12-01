@@ -82,6 +82,10 @@ The network without pretraining is trained with \MlstXbxScratchSeedsWord{} seeds
 The QCD jets are held out from pretraining, and signal and background are both counted in the soft-drop mass
 window.
 
+With the new output layer trained at the learning rate of the pretrained weights instead, the gap between the
+\Kfull- and \Kcoarse-class models fine-tuned on JetClass-II is \VPartEGapHead{} points, against \VPartEGapTable{} at
+the larger rate.
+
 Table~\ref{tab:inputs} lists the per-particle inputs and which of them the two binary benchmarks provide.
 
 \input{tables/table_inputs}
