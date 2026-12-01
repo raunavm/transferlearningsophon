@@ -1,0 +1,42 @@
+# Rej90 = 1 / (background efficiency) at 90% signal efficiency of the binary linear probe on the frozen features,
+# class-balanced JetClass-II test jets; signal = the pair's first-named side, background = its second (e.g.
+# bb_vs_cc: signal X->bb, background X->cc). RAND: the random grouping, its runs the five groupings. Every run has at
+# least 20 background jets through its cut. Written by the v2 build (experiments/FIGS/v2_rev35.py pairs_rej90),
+# PI 2026-12-01 (LEDGER 37 1.3).
+# mean and SD over runs (ddof 1).
+pair,label_set,rej90_mean,rej90_sd,n_runs,n_bkg_pass_min
+bb_vs_cc,L188,1465.7,70.2572,3,131
+bb_vs_cc,L162,1428.67,86.4349,3,132
+bb_vs_cc,R42_Q1,1286.3,53.9826,3,149
+bb_vs_cc,R16_Q1,107.567,5.61758,3,1762
+bb_vs_cc,RAND,619.885,87.2412,5,276
+bc_vs_bq_cs,L188,4.82413,0.0299415,3,41233
+bc_vs_bq_cs,L162,4.84434,0.0179637,3,41115
+bc_vs_bq_cs,R42_Q1,4.12206,0.0948404,3,47265
+bc_vs_bq_cs,R16_Q1,2.47466,0.0816402,3,78537
+bc_vs_bq_cs,RAND,4.20718,0.275777,5,44281
+bbqq_vs_ccqq,L188,309.479,12.9261,3,620
+bbqq_vs_ccqq,L162,310.729,19.1476,3,615
+bbqq_vs_ccqq,R42_Q1,253.827,2.75748,3,779
+bbqq_vs_ccqq,R16_Q1,26.9986,4.36692,3,6421
+bbqq_vs_ccqq,RAND,152.636,14.4687,5,1146
+gg_vs_qq,L188,6.51698,0.0940279,3,755
+gg_vs_qq,L162,6.46473,0.13955,3,756
+gg_vs_qq,R42_Q1,6.19664,0.0891404,3,793
+gg_vs_qq,R16_Q1,5.78876,0.184611,3,839
+gg_vs_qq,RAND,6.26676,0.146754,5,766
+qcd_bb_vs_cc,L188,78.9356,1.52368,3,2479
+qcd_bb_vs_cc,L162,61.4313,4.17215,3,3019
+qcd_bb_vs_cc,R42_Q1,57.0358,0.770138,3,3464
+qcd_bb_vs_cc,R16_Q1,10.3572,0.119862,3,19093
+qcd_bb_vs_cc,RAND,33.9248,2.66888,5,5424
+qcd_b_vs_light,L188,1054.8,22.3654,3,186
+qcd_b_vs_light,L162,627.638,24.9939,3,311
+qcd_b_vs_light,R42_Q1,632.616,18.6467,3,309
+qcd_b_vs_light,R16_Q1,112.786,8.56765,3,1667
+qcd_b_vs_light,RAND,315.404,30.9719,5,556
+qcd_c_vs_light,L188,3.97764,0.0248834,3,49966
+qcd_c_vs_light,L162,3.69886,0.00298716,3,54023
+qcd_c_vs_light,R42_Q1,3.65358,0.0128332,3,54540
+qcd_c_vs_light,R16_Q1,2.78786,0.047308,3,70368
+qcd_c_vs_light,RAND,3.3972,0.0527281,5,57734
