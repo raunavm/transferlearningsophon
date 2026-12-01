@@ -408,7 +408,8 @@ PAIRS_REJ90 = C.P.DATA / "pairs_rej90"      # ledger 37, 1.3: <pair>.json, Rej90
 MIN_BKG = 20                 # background jets that must pass at 90% signal efficiency (ledger 37, 1.3)
 NESTED = (("L162", "162"), ("R42_Q1", "43"), ("R16_Q1", "17"))
 PAIR_DODGE = 0.15            # a row's five lanes, one a label set, in row units
-PAIR_ROW = 0.8               # cm: a row of Fig. 3(c)
+PAIR_ROW = 0.95             # cm: a row of Fig. 3(c)
+PAIR_LEGEND_ROWS = (3, 4)    # the rows whose right end is empty: X->gg vs X->qq, QCD bb vs cc
 
 
 def pair_rej90() -> dict:
@@ -483,14 +484,24 @@ def _pairs_panel(ax) -> None:
     for i, k in enumerate(PAIRS_C):
         ax.text(-0.015, i + 0.24, merge_note(k), transform=ax.get_yaxis_transform(), ha="right", va="center",
                 fontsize=S.TICK_PT5, color=GREY_NOTE, gid=DIRECT)
-    for y in np.arange(0.5, len(PAIRS_C) - 0.5):
-        ax.axhline(y, color=S.GREY_LIGHT, linewidth=S.LW_THIN, zorder=0.5)
+    seps = [ax.axhline(y, color=S.GREY_LIGHT, linewidth=S.LW_THIN, zorder=0.5)
+            for y in np.arange(0.5, len(PAIRS_C) - 0.5)]
     ax.xaxis.grid(True, which="major", linestyle="-", linewidth=0.35, color="#b0b0b0", alpha=0.3)
     ax.set_axisbelow(True)
     S.labels(ax, xlabel="Rejection at 90% signal efficiency")
     handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=DOT, color=S.SERIES[n],
                       label=S.LEGEND[n]) for n in NETS]
-    S.legend(ax, handles=handles, loc="best", handletextpad=0.3, handlelength=1.0)
+    # the legend at the right end of the rows of PAIR_LEGEND_ROWS, empty there; the row lines stop short of it
+    y0, y1 = ax.get_ylim()
+    top = (PAIR_LEGEND_ROWS[0] - 0.5 - y1) / (y0 - y1)
+    leg = S.legend(ax, handles=handles, loc="upper right", bbox_to_anchor=(1.0, 1.0 - top), handletextpad=0.3,
+                   handlelength=1.0, borderaxespad=0.2)
+    r = ax.figure.canvas.get_renderer()
+    box = leg.get_window_extent(r).transformed(ax.transAxes.inverted())
+    for ln in seps:
+        y = 1.0 - (ln.get_ydata()[0] - y1) / (y0 - y1)
+        if box.y0 - 0.01 <= y <= box.y1 + 0.01:
+            ln.set_xdata([0.0, box.x0 - 0.01])
 
 
 FIG3_ROWS = (("R42_Q1", "L188"), ("R16_Q1", "L188"))
