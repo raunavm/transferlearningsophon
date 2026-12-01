@@ -493,9 +493,10 @@ def _pairs_panel(ax) -> None:
                       label=S.LEGEND[n]) for n in NETS]
     # the legend at the right end of the rows of PAIR_LEGEND_ROWS, empty there; the row lines stop short of it
     y0, y1 = ax.get_ylim()
-    top = (PAIR_LEGEND_ROWS[0] - 0.5 - y1) / (y0 - y1)
-    leg = S.legend(ax, handles=handles, loc="upper right", bbox_to_anchor=(1.0, 1.0 - top), handletextpad=0.3,
-                   handlelength=1.0, borderaxespad=0.2)
+    mid = (sum(PAIR_LEGEND_ROWS) / len(PAIR_LEGEND_ROWS) - y1) / (y0 - y1)
+    leg = ax.legend(handles=handles, loc="center right", bbox_to_anchor=(1.0, 1.0 - mid), fontsize=S.LEGEND_PT5,
+                    frameon=False, handletextpad=0.3, handlelength=1.0, borderaxespad=0.2, borderpad=0.1,
+                    labelspacing=0.12)              # tight: the two rows hold its five entries, clear of their lines
     r = ax.figure.canvas.get_renderer()
     box = leg.get_window_extent(r).transformed(ax.transAxes.inverted())
     for ln in seps:
