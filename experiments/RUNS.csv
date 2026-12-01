@@ -2935,3 +2935,5 @@ render-checkpoint-22bbc92-raunav,2026-12-01T00:51:16Z,launched,"Writer: the draf
 mtx2-tests-w36-22bbc92-raunav,2026-12-01T00:59:36Z,complete,"GT-8 gate at 22bbc929: 130 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w36-22bbc92-raunav.yaml
 render-checkpoint-22bbc92-raunav,2026-12-01T00:59:36Z,complete,"Writer: cold reader items 2-14; 31 pages, sha256 614fb672.",experiments/FIGS/k8s/
 pull-host-raunav,2026-12-01T00:59:36Z,deleted,"Writer's pull host, deleted after copying the 22bbc92 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-rej90-b4384ed-raunav,2026-12-01T03:34:01Z,complete,"1 failed, 30 passed: my test of pairs_rej90 put eps_S = 0.9 exactly on a flat ROC step, where RejScorer (np.interp) takes the step's far end; the test case fixed in the next commit (the script unchanged). No job applied.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rej90-b4384ed-raunav.yaml
+pull-host-raunav,2026-12-01T03:34:06Z,launched,"Read-out agent: pull host for the Rej90 test output and files (CPU, reads only).",experiments/FIGS/k8s/job-pull-host-raunav.yaml
