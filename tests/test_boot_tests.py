@@ -276,3 +276,17 @@ def test_the_rej90_job_scores_the_seven_pairs_of_the_17_runs():
     for pair in b.REJ90_PAIRS:
         assert text.count(f"[ -e {b.rej90_out(pair)} ] ||") == 1
     assert b.rej90_input("gg_vs_qq", "mtx-l188-s1").endswith("/fits_v5_gg_probs/mtx-l188-s1/best70/jc2bal_pairs_gg_vs_qq.npz")
+
+
+def test_the_part_e_readout_pairs_both_recipes_by_pretraining_run():
+    """PI 2026-12-01 (LEDGER 37 1.11): 188 and 17 classes, runs 1-3, each under Table 3's recipe and with the head at
+    the backbone's rate; 188 run 1's head-rate cell is CS-15's."""
+    b = _load("build_boot_tests_jobs_t", "scripts/build_boot_tests_jobs.py")
+    ins = b.part_e_inputs()
+    assert len(ins) == 12
+    for arm in ("l188", "r16q1"):
+        for k in (1, 2, 3):
+            assert ins[f"table-mtx-{arm}-s{k}"].endswith(f"/fixed_rate/leg_jc2b/{arm}-s{k}/N1000000/s1")
+            assert ins[f"head1x-mtx-{arm}-s{k}"].endswith(f"/cs15/leg_jc2b/{arm}-s{k}_head1x/N1000000/s1")
+    text = b.part_e_spec("mtx-s9.99", "4Gi")
+    assert "name: boot-parte-raunav\n" in text and "nvidia.com/gpu" not in text and "paired_bootstrap" not in text

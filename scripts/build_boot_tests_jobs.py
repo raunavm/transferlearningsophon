@@ -588,6 +588,36 @@ def rej90_spec(tag: str, mem: str) -> str:
                  "Rej90 of the binary pair probes of Fig. 3(c), every nested and random run (PI 2026-12-01)")
 
 
+# ------------------------------------------------------------------ Part E read-out (PI 2026-12-01, LEDGER 37 1.11)
+# The fine-tuned JetClass-II 1e6 accuracy of 188 and 17 classes, runs 1-3, under Table 3's recipe (paper_fixed_cells) and
+# under the head at the backbone's rate (CS-15's head1x cell for 188 run 1, Part E's five cells for the rest), from each
+# cell's stored logits on the same test jets (experiments/EVAL/cell_accuracy.py); no bootstrap (LEDGER 37 item 1).
+PART_E_OUT = "/data/results/eval/part_e/accuracy.json"
+
+
+def part_e_inputs() -> dict[str, str]:
+    fb = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py")
+    table = ftfix_cells("jc2b", 1_000_000, False)
+    head = {c["init"]: c["out"] for c in [fb.cs15_cells()[1]] + fb.part_e_cells()}
+    out = {}
+    for arm in ("l188", "r16q1"):
+        for m in models(arm):
+            out[f"table-{m}"] = table[m]
+            out[f"head1x-{m}"] = head[m.removeprefix("mtx-")]
+    return out
+
+
+def part_e_spec(tag: str, mem: str) -> str:
+    """boot-parte-raunav: one pod, the twelve cells' test accuracy into PART_E_OUT (CPU, stored logits only)."""
+    ins = part_e_inputs()
+    cmd = ("python3 experiments/EVAL/cell_accuracy.py " + " ".join(f"--cell {k}={v}" for k, v in ins.items())
+           + f" --out {PART_E_OUT}")
+    row = "\n  ".join([check_inputs(f"{v}/DONE" for v in ins.values()), f"mkdir -p {PART_E_OUT.rsplit('/', 1)[0]}",
+                       f"[ -e {PART_E_OUT} ] || " + peak(cmd)])
+    return _spec(tag, "boot-parte-raunav", [row], 1, mem,
+                 "Part E read-out: fine-tuned JetClass-II 1e6 accuracy of 188 and 17 classes under both recipes")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tag", required=True, help="the pushed tag the pods clone")
@@ -597,6 +627,7 @@ def main(argv=None) -> int:
     ap.add_argument("--node", help="one node of CPU_MODEL's (R5.CPU_NODES) instead of all of them")
     ap.add_argument("--review", choices=("smoke", "a", "b"), help="the review rows: the smoke, or job a or b")
     ap.add_argument("--review2", choices=("smoke", "job"), help="the second review's rows from the cache")
+    ap.add_argument("--parte", action="store_true", help="boot-parte-raunav, the Part E read-out")
     ap.add_argument("--rej90", action="store_true", help="boot-rej90-raunav, Rej90 of the Fig. 3(c) pairs")
     ap.add_argument("--rej50", action="store_true", help="boot-rej50-raunav, Rej50 of the Fig. 3(c) pairs")
     ap.add_argument("--cs15", action="store_true", help="boot-cs15-raunav, the CS-15 read-out")
@@ -612,6 +643,7 @@ def main(argv=None) -> int:
                   else ("boot-cs15-raunav", cs15_spec(a.tag, a.mem)) if a.cs15
                   else ("boot-rej50-raunav", rej50_spec(a.tag, a.mem)) if a.rej50
                   else ("boot-rej90-raunav", rej90_spec(a.tag, a.mem)) if a.rej90
+                  else ("boot-parte-raunav", part_e_spec(a.tag, a.mem)) if a.parte
                   else ({"smoke": "boot-ftfix-smoke-acc-raunav", "job": "boot-ftfix-raunav",
                          "bench": "boot-ftfix-bench-raunav"}[a.ftfix],
                         ftfix_spec(a.tag, a.mem, a.ftfix == "smoke", a.ftfix == "bench")) if a.ftfix
