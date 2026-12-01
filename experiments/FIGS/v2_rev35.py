@@ -305,7 +305,8 @@ def pairs_rej90(R, data: pathlib.Path, runs: dict) -> tuple[dict, str, str, list
     import make_tables as MT
     out, per, summ, lines = {}, [], [], []
     for pair, pw in REJ50_PAIRS:
-        doc = json.loads((data / f"bootstrap/l3_fixed/pairs_rej90_{pair}.json").read_text())
+        # pulled to pairs_rej90/<pair>.json, outside bootstrap/ (every file there is read as a bootstrap; LEDGER 37)
+        doc = json.loads((data / f"pairs_rej90/{pair}.json").read_text())
         if doc["pair"] != pair or doc["eps_s"] != 0.9 or doc["signal"] != "y == 1":
             raise SystemExit(f"FATAL: pairs_rej90_{pair}.json is not this pair's Rej90 at 90%")
         for net, sw in REJ90_SETS:
