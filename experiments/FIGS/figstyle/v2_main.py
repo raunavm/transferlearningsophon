@@ -500,7 +500,7 @@ def _pairs_panel(ax) -> None:
     box = leg.get_window_extent(r).transformed(ax.transAxes.inverted())
     for ln in seps:
         y = 1.0 - (ln.get_ydata()[0] - y1) / (y0 - y1)
-        if box.y0 - 0.01 <= y <= box.y1 + 0.01:
+        if box.y0 < y < box.y1:                     # a line through the legend, not one at its edge
             ln.set_xdata([0.0, box.x0 - 0.01])
 
 
