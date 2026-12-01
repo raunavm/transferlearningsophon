@@ -265,3 +265,14 @@ def test_the_rej50_job_scores_every_nested_and_random_run_of_six_pairs():
         assert text.count(f"[ -e {b.rej50_out(pair)} ] ||") == 1
         assert text.count(f"/best70/jc2bal_pairs_{pair}.npz") >= 17
     assert len({m for a in b.REJ50_ARMS for m in b.models(a)}) == 17
+
+
+def test_the_rej90_job_scores_the_seven_pairs_of_the_17_runs():
+    """PI 2026-12-01 (LEDGER 37 1.3): Rej90 of the Fig. 3(c) pairs from stored scores, one new file a pair."""
+    b = _load("build_boot_tests_jobs_t", "scripts/build_boot_tests_jobs.py")
+    text = b.rej90_spec("mtx-s9.99", "4Gi")
+    assert "name: boot-rej90-raunav\n" in text and "nvidia.com/gpu" not in text and text.count("pairs_rej90.py") == 7
+    assert len(b.REJ90_PAIRS) == 7 and "gg_vs_qq" in b.REJ90_PAIRS
+    for pair in b.REJ90_PAIRS:
+        assert text.count(f"[ -e {b.rej90_out(pair)} ] ||") == 1
+    assert b.rej90_input("gg_vs_qq", "mtx-l188-s1").endswith("/fits_v5_gg_probs/mtx-l188-s1/best70/jc2bal_pairs_gg_vs_qq.npz")
