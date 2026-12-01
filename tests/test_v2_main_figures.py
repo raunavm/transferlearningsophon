@@ -173,7 +173,8 @@ def test_fig3_recall_and_the_pairs_in_rej90(figures):
     import gallery_perclass as PC
     assert set(" ".join(t.get_text().split()) for t in b.get_legend().get_texts()) <= set(PC.MERGE_LABEL.values())
     assert a.get_legend() is None
-    assert [t.get_text() for t in c.get_legend().get_texts()] == [S.LEGEND[n] for n in V.NETS]
+    with V.names():
+        assert [t.get_text() for t in c.get_legend().get_texts()] == [S.LEGEND[n] for n in V.NETS]
     assert c.get_xscale() == "log" and c.get_xlabel() == "Rejection at 90% signal efficiency"
     ticks = [t for t in c.get_xticks() if c.get_xlim()[0] <= t <= c.get_xlim()[1]]
     assert ticks and all(abs(np.log10(t) - round(np.log10(t))) < 1e-9 for t in ticks)        # decades only
@@ -210,7 +211,8 @@ def test_fig5_lower_panels_scratch_dashed_and_one_legend(figures):
     lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
     assert len(lowers) == 2 and all(ax.get_ylabel() == "Difference to\n188 classes (points)" for ax in lowers)
     assert np.allclose(_lower_share(fig), 0.4)
-    assert [t.get_text() for t in panels[0].get_legend().get_texts()] == [S.LEGEND[n] for n in V.SIZE_NETS]
+    with V.names():
+        assert [t.get_text() for t in panels[0].get_legend().get_texts()] == [S.LEGEND[n] for n in V.SIZE_NETS]
     assert panels[1].get_legend() is None and not fig.texts
     for ax in panels:
         scratch = [ln for ln in ax.lines if ln.get_color() == S.GREY_DARK and len(ln.get_xdata()) > 1]
@@ -240,11 +242,13 @@ def test_the_appendix_pair_figure_and_the_validation_figure(figures):
     for ax in panels:
         start = min(float(np.min(ln.get_xdata())) for ln in ax.lines if ln.get_color().lower() == ref)
         assert all(float(np.min(ln.get_xdata())) >= start - 1e-9 for ln in ax.lines if len(ln.get_xdata()) > 1)
-    assert [t.get_text() for leg in fig.legends for t in leg.get_texts()] == [S.LEGEND[n] for n in V.NETS]
+    with V.names():
+        assert [t.get_text() for leg in fig.legends for t in leg.get_texts()] == [S.LEGEND[n] for n in V.NETS]
     a5 = [ax for ax in figures["figA5"].axes if ax.lines][0]
     assert not [ln for ln in a5.lines if ln.get_marker() == "|"]                        # ledger 37, 1.7
     labels = [t.get_text() for t in a5.get_legend().get_texts()]
-    assert labels == [S.LEGEND[r] for r in V.SUMMARY_ROWS] + [f"last {V.LAST} epochs"]
+    with V.names():
+        assert labels == [S.LEGEND[r] for r in V.SUMMARY_ROWS] + [f"last {V.LAST} epochs"]
     assert not figures["figA5"].legends
     assert min(t.get_fontsize() for t in figures["figA5"].findobj(matplotlib.text.Text) if t.get_text().strip()) >= 8.0
 
