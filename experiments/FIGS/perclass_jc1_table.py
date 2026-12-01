@@ -12,11 +12,8 @@ that differ beyond 3 sigma.
 import json
 import pathlib
 import statistics
-import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "experiments" / "FIGS"))
-import make_tables as MT  # noqa: E402
 
 DATA = ROOT / "experiments/FIGS/data/v2/perclass_recall"
 OUT = ROOT / "paper/journal/v2/tables/perclass_jc1.tex"
@@ -41,6 +38,14 @@ def block(f: str) -> tuple[list, dict]:
     return rows, e
 
 
+def pct(mean: float, sd: float) -> str:
+    """LEDGER 37 2.7: recall in percent, one decimal."""
+    s = f"{100 * sd:.1f}"
+    if float(s) == 0:
+        raise SystemExit(f"FATAL: a recall spread rounds to zero at one decimal ({sd})")
+    return rf"{100 * mean:.1f}\,$\pm$\,{s}"
+
+
 def main() -> int:
     blocks = [(h, *block(f)) for h, f in FILES]
     body = []
@@ -48,12 +53,12 @@ def main() -> int:
         cells = []
         for _h, rows, _e in blocks:
             _, mb, sb, ma, sa, dl, sg = rows[k]
-            cells += [MT.fmt_pm(mb, sb), MT.fmt_pm(ma, sa)]       # ledger 36 B5: no Delta/sigma columns
+            cells += [pct(mb, sb), pct(ma, sa)]       # ledger 36 B5: no Delta/sigma columns
         body.append(NAMES[c] + " & " + " & ".join(cells) + r" \\")
     tex = "\n".join([
         "% written by experiments/FIGS/perclass_jc1_table.py (ledger 33, 2(a)); values from experiments/FIGS/data/v2/perclass_recall",
         r"\begin{table}[t]\centering",
-        r"\caption{Recall of each JetClass class for the 188- and the 17-class models, with frozen features (linear probe) "
+        r"\caption{Recall (\%) of each JetClass class for the 188- and the 17-class models, with frozen features (linear probe) "
         r"and fine-tuned, both on $10^6$ training jets: mean $\pm$ standard deviation over three runs.}\label{tab:perclass_jc1}",
         r"\fontsize{8}{9.4}\selectfont\setlength{\tabcolsep}{3pt}",
         r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",

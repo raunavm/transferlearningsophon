@@ -4,7 +4,8 @@ Foundation models are pretrained once on broad data and then adapted to many tas
 When the pretraining is supervised, the label set is itself a design choice: the same examples can be divided into
 few classes or many, and that division determines which distinctions the network is rewarded for
 learning~\cite{mahajan}.
-In image classification, the same images have been relabeled along a class hierarchy~\cite{huh,hong}.
+In image classification, relabeling a fixed set of images along a class hierarchy costs little once the network is
+fine-tuned~\cite{huh}, but more when its features are used frozen~\cite{hong}.
 Such hierarchies are human taxonomies, however, and it is seldom clear what information a given merge removes from
 the labels.
 

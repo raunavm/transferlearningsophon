@@ -142,13 +142,13 @@ def test_table4_resolution_in_percent_one_decimal_response_three():
                      r"soft-drop mass & 0.24485\,$\pm$\,0.00062 & 0.9294\,$\pm$\,0.0004 \\", r"\bottomrule"])
     vals = {("mlp", r"\Kfull{} classes"): (0.218061, 0.001891, 0.99191, 0.00209),
             ("mlp", r"\Kres{} classes + mass regression"): (0.157263, 0.000031, 0.999204, 0.005549),
-            ("sd", "soft-drop mass"): (0.244851, 0.000622, 0.929402, 0.000398)}
+            ("sd", "soft-drop mass"): (0.244851, None, 0.929402, None)}   # LEDGER 37 1.8: one evaluation, no spread
     out = V.mass_columns(tex, vals).split("\n")
     assert out[2] == r" & resolution (\%) & median response \\"
     assert out[4].startswith(r"\multicolumn")
     assert out[5] == r"\Kfull{} classes & 21.8\,$\pm$\,0.2 & 0.992\,$\pm$\,0.002 \\"
     assert out[6] == r"\Kres{} classes + mass regression & 15.7\,$\pm$\,$<$0.1 & 0.999\,$\pm$\,0.006 \\"
-    assert out[7] == r"soft-drop mass & 24.5\,$\pm$\,0.1 & 0.929\,$\pm$\,$<$0.001 \\"
+    assert out[7] == r"soft-drop mass & 24.5 & 0.929 \\"
     with pytest.raises(SystemExit):
         V.mass_columns(tex, {})
 

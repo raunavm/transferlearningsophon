@@ -2,14 +2,20 @@
 % The PI's text of 2026-11-26 as installed at 8f73f2d1, with the corrections of ledger 36 A3.10.
 
 These results show a representation shaped by the distinctions its labels draw.
-When a label set stops separating bottom from charm quarks, or gluons from light quarks, the
-frozen features lose part of that separation.
+When a label set stops separating bottom from charm quarks, the frozen features lose part of that
+separation, and the loss appears wherever the distinction is needed: in the accuracy on the pretraining
+classes, in the separation of single pairs, and in the efficiency of a resonance search.
 What matters is that the distinction is required somewhere, not that every pair of classes is kept
 apart.
+The random groupings merge some pairs of flavors and still separate them, whereas the \Kcoarse-class
+set separates them nowhere.
 This suggests that a network learns a distinction when any class boundary demands it, and then
 applies it to decays whose own labels do not.
 
-What simulation adds to the image-classification studies~\cite{hong,yang} is control: the labels are exact, the training examples and their order are
+The same pattern has been seen in image classification, where coarser labels cost more for frozen
+features than after fine-tuning~\cite{hong}, and classes merged along a semantic hierarchy remain more
+entangled than classes merged at random~\cite{yang}.
+What simulation adds is control: the labels are exact, the training examples and their order are
 identical for every label set, and each merge removes a distinction that can be named, so the loss
 can be traced to individual pairs of classes instead of being inferred from an average over a
 taxonomy.
@@ -18,13 +24,19 @@ For the use of a pretrained tagger, the consequence depends on how it is used.
 Read out from frozen features, or through class scores summed into a discriminant, the model can
 offer only the separations its labels asked for, and the classes an analysis will need to tell
 apart should be distinct in the pretraining labels~\cite{mahajan}.
+Fine-tuning relaxes this requirement without removing it: with a million labeled jets the
+coarsest labels still give up more than a third of what pretraining provides on the pretraining
+classes and a quarter on JetClass, and more when labeled jets are few.
 Tasks that do not draw on the merged distinctions are indifferent to them, as top tagging and
 quark--gluon discrimination show; in both, the inputs that carry flavor are largely absent.
 A grouping that preserves the pretraining classes is not thereby a good label set, however.
 The frozen features of the random groupings transfer less well to JetClass than those of the \Kfull-class model,
 which may reflect that their classes mix decays of different structure.
 
-The mass regression shows that what the labels lack can be supplied by other means.
+The mass regression shows that what the labels lack can be supplied by other means: it improves
+the mass resolution of the frozen features by about a quarter and costs about half a point of
+fine-tuned accuracy.
+
 The study rests on one network, with \VParamsMillion~million parameters, and on one
 simulated dataset.
 Each step of the hierarchy removes several distinctions at once, so the cost of a single one is

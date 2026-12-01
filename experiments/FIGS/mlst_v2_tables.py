@@ -569,6 +569,9 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
         want = ["label_Hcc", "label_Hbb"] if w == "Lp" else ["label_Hbb"]
         if [cls[k] for k in lower[:len(want)]] != want or (w == "Ft" and len(lower) != 1) or e.get("higher"):
             raise SystemExit(f"FATAL: the per-class JetClass sentence no longer holds ({w}: {[cls[k] for k in lower]})")
+        # LEDGER 37 2.6: after fine-tuning no class loses more than H->cc (VDFtRecallHcc)
+        if w == "Ft" and cls[min(range(len(cls)), key=lambda k: e["delta"][k])] != "label_Hcc":
+            raise SystemExit("FATAL: the largest fine-tuned JetClass recall loss is not H->cc")
     # (b) X->gg vs X->qq: AUCs and its test size; the full sigma of the top-tagging gain (check 2)
     ex = json.loads((REPO / "experiments/FIGS/data/v2/stats/ledger33_exports.json").read_text())
     gg = ex["gg_vs_qq"]
@@ -685,13 +688,10 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
         if v >= 0:
             raise SystemExit(f"FATAL: the recall of {w} classes does not fall ({v})")
         out[f"VRecallLoss{w}"] = f"{-v:.1f}"
-    # ledger 36 A3.5: Rej50 of the bbqq/ccqq pair in prose, the mean only (the bb/cc pair is a lower bound at 188)
-    for w in ("Full", "Coarse"):
-        k = f"VRejFiftyBbqq{w}"
-        if k not in out:
-            raise SystemExit(f"FATAL: {k} not in the build")
-        m = str(out[k]).split(r"\,$\pm$")[0]
-        out[f"{k}Mean"] = ("more than " + m.removeprefix("$>$")) if m.startswith("$>$") else m   # a bound in words
+    # PI 2026-12-01 (LEDGER 37 2.5): the largest difference between nested-set linear-probe accuracies over both binary
+    # benchmarks, in points
+    nested = ("L188", "L162", "R42_Q1", "R16_Q1")
+    out["VDLpBinaryAccMax"] = f"{100 * max(max(v) - min(v) for v in ([mean(lp, c, a) for a in nested] for c in (TA, QA))):.1f}"
     out["VDLpTopAccRandCoarse"] = f"{100 * (mean(lp, 'top accuracy', 'R16_Q1') - mean(lp, 'top accuracy', RAND)):.1f}"
     for head, w in ((r.acc, "LpJcTwo"), (r.jc2_six, "FtJcTwo"), (r.jc1_six, "FtJcOne")):
         for a, b, aw in (("L162_MASS", "L162", "Res"), ("R16_Q1_MASS", "R16_Q1", "Coarse")):
@@ -1085,8 +1085,8 @@ def mass_cell(mean: float, sd: float | None, scale: float, places: int) -> str:
 
 def mass_values(R, runs: dict) -> dict:
     """{(block, row label as Table 4 prints it): (resolution mean, SD, response mean, SD)} from the build's mass file
-    (the values mlst_results.table_mass prints), blocks "head" and "mlp", and ("sd", "soft-drop mass") with its
-    bootstrap SD."""
+    (the values mlst_results.table_mass prints), blocks "head" and "mlp", and ("sd", "soft-drop mass"), one evaluation,
+    without a spread (LEDGER 37 1.8)."""
     atlas = R._load(REPO / "experiments/FIGS/data/v2" / R.MASS_RES)
     g = R.MASS_GROUPS[0][0]
     out = {}
@@ -1107,8 +1107,7 @@ def mass_values(R, runs: dict) -> dict:
             out[(block, name)] = tuple(cell)
     cell = []
     for k in ("resolution", "median"):
-        v, sd = R._groomed(atlas, g, k), R._groomed(atlas, g, f"{k}_sd")
-        cell += [float(v), None if sd is None else float(sd)]
+        cell += [float(R._groomed(atlas, g, k)), None]
     out[("sd", "soft-drop mass")] = tuple(cell)
     return out
 
@@ -1323,8 +1322,7 @@ def main() -> int:
 
 
 TABLE4_CAPTION = (r"Jet-mass resolution and median response of the estimated mass over the generator-level mass, on "
-                  r"JetClass-II test jets with a generator-level match; mean $\pm$ standard deviation over runs and, for "
-                  r"the soft-drop mass, over bootstrap resamples of the test jets.")
+                  r"JetClass-II test jets with a generator-level match; mean $\pm$ standard deviation over runs.")
 INPUTS_CAPTION = (r"The per-particle inputs, with a bullet where the top-tagging or quark--gluon data provide an input "
                   r"and a dash where they lack it: momenta and their logarithms, distances $\Delta\eta$, $\Delta\phi$ "
                   r"and $\Delta R$ from the jet axis, charge and particle type, and the transverse and longitudinal "

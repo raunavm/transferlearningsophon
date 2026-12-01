@@ -31,15 +31,14 @@ test jet of class $i$ to class $j$, the separation of a label set $L$ is
   \label{eq:separation}
 \end{equation}
 the share of the confusion that falls between classes the label set keeps apart.
-Over the \VSepNWord{} pretrained label sets the frozen accuracy rises with $S$, with a Spearman correlation of
-\RevSepRho{} (figure~\ref{fig:separation}), and the \Kmid-class set lies below the trend.
+The frozen accuracy rises with $S$ (figure~\ref{fig:separation}), and the \Kmid-class set lies below the trend.
 
 \input{tables/table_classmap}
 \input{tables/table_flavor}
 \vfig{fig_separation}{Frozen-feature accuracy against the separation a label set keeps between confusable classes. Each point
 is a pretrained label set: its separation $S$ (equation~(\ref{eq:separation})) against the linear-probe accuracy on the
-\Kfull{} JetClass-II classes, the mean and standard deviation over runs; each random grouping is a single run. Over the
-\VSepNWord{} label sets the Spearman correlation is $\rho=\RevSepRho$.}{fig:separation}
+\Kfull{} JetClass-II classes, the mean and standard deviation over runs; the random grouping is one point over its \VRandWord{}
+groupings.}{fig:separation}
 \FloatBarrier
 
 % no float barrier here: the preceding section's floats may follow this heading
@@ -103,7 +102,7 @@ the \Kfull-class model; bands: standard deviations over runs.}{fig:pairs}
 \vfig{figA5}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so levels
 compare only between models with the same number of classes. Lines are the mean over runs and bands the standard
 deviation; the shading marks the last ten epochs, among which each run's checkpoint is the one of highest validation
-accuracy (ticks).}{fig:validation}
+accuracy.}{fig:validation}
 
 \section{Comparison with published taggers}\label{app:published}
 \input{tables/table_published}

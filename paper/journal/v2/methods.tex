@@ -58,7 +58,7 @@ jets in the same order, and they start from the same weights in every layer exce
 number of classes.
 \input{tables/table1}%
 \vfig{fig1_design}{The label sets and how each pretrained network is used. (a) Six JetClass-II classes at \Kfull{} and at
-\Kcoarse{} classes, and all \Kfull{} classes grouped by each nested label set. (b) A Particle Transformer is pretrained
+\Kcoarse{} classes ($j$: a quark or gluon), and all \Kfull{} classes grouped by each nested label set. (b) A Particle Transformer is pretrained
 on one label set, then used on each task through a classifier on its frozen features (open squares) or fine-tuned
 (filled squares).}{fig:design}
 
@@ -114,8 +114,8 @@ among zero, mean and random fills.
 
 We report the accuracy, the area under the receiver operating characteristic curve (AUC), averaged over
 one-versus-rest problems when a task has more than two classes, and the background rejection $\mathrm{Rej}_{30\%}$,
-the inverse of the false-positive rate at a true-positive rate of $30\%$~\cite{part}; $\mathrm{Rej}_{50\%}$ is the same
-at $50\%$.
+the inverse of the false-positive rate at a true-positive rate of $30\%$~\cite{part}; $\mathrm{Rej}_{50\%}$ and
+$\mathrm{Rej}_{90\%}$ are the same at $50\%$ and $90\%$.
 For an estimate $m_{\mathrm{est}}$ of the jet mass, with response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$, we quote the
 resolution
 \begin{equation}
@@ -154,6 +154,4 @@ backgrounds, so our efficiencies are not comparable with the numbers of the Soph
 \subsection{Uncertainties}\label{sec:uncertainties}
 Uncertainties are the standard deviation over independently pretrained models, each followed by one probe or one
 fine-tuning: \VRunsWord{} models for each nested label set, \VMassRunsWord{} for each model with mass regression, and
-one for each of \VRandWord{} random groupings.
-For quantities that rest on few test jets, such as the background rejection, we also quote the statistical uncertainty
-of the test sample, estimated by bootstrap~\cite{efron}.
+the \VRandWord{} random groupings.
