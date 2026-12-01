@@ -74,21 +74,25 @@ DIRECT = "direct label"                   # figcheck: a label of a line or marke
 GREY_NOTE = "#6B6B6B"                     # the grey notes under the pair names of Fig. 3(c)
 DOT, BAR = 4.0, 1.0                       # pt: a mean's point and its standard-deviation bar in the point plots
 MEAN_DOT = 5.0                            # pt: Fig. A1's points
+RAND_MARKER = "P"     # coordinator, ledger 37: a filled plus, no direction (a triangle with a bar reads as a bound)
 APPENDIX_PT = 9.0                         # ledger 37, part 3: Figs. A1 and C2, every text above 8 pt at print size
 
 
 @contextlib.contextmanager
 def names():
-    """The rewrite's names in every legend the gallery's parts draw, for the length of a drawing."""
-    legend, tag = dict(S.LEGEND), PH.DIRECT_TAG
+    """The rewrite's names in every legend the gallery's parts draw, and the random grouping's marker, for the length
+    of a drawing."""
+    legend, tag, rand = dict(S.LEGEND), PH.DIRECT_TAG, S.MARKERS["RAND"]
     S.LEGEND.update(NAMES)
     PH.DIRECT_TAG = OUTPUT_SCORES
+    S.MARKERS["RAND"] = RAND_MARKER
     try:
         yield
     finally:
         S.LEGEND.clear()
         S.LEGEND.update(legend)
         PH.DIRECT_TAG = tag
+        S.MARKERS["RAND"] = rand
 
 
 def v2_style() -> None:

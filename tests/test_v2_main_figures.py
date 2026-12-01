@@ -74,9 +74,11 @@ def test_the_figures_of_the_list_and_their_names():
 
 def test_the_names_are_the_rewrites_and_the_gallery_keeps_its_own():
     before = dict(S.LEGEND)
+    marker = S.MARKERS["RAND"]
     with V.names():
         assert S.LEGEND["RAND"] == "17 classes, random grouping" and S.LEGEND["SCRATCH"] == "trained from scratch"
-    assert S.LEGEND == before
+        assert S.MARKERS["RAND"] == V.RAND_MARKER == "P"
+    assert S.LEGEND == before and S.MARKERS["RAND"] == marker
 
 
 def test_no_label_is_an_internal_name_and_no_main_figure_shows_the_flavor_boundaries(figures):
@@ -155,6 +157,8 @@ def test_fig_a1_one_random_point_mean_and_sd_in_s_and_accuracy(figures):
     s_rand, _ = V.separation_points()["RAND"]
     assert len(s_rand) == 5
     assert not fig.legends and ax.get_legend() is not None
+    marks = {ln.get_markeredgecolor(): ln.get_marker() for ln in ax.lines if len(ln.get_xdata()) == 1}
+    assert marks[S.SERIES["RAND"]] == V.RAND_MARKER and list(marks.values()).count(V.RAND_MARKER) == 1
     assert min(t.get_fontsize() for t in fig.findobj(matplotlib.text.Text) if t.get_text().strip()) >= 8.0
 
 
@@ -178,6 +182,9 @@ def test_fig3_recall_and_the_pairs_in_rej90(figures):
     assert sorted(round(float(ln.get_xdata()[0]), 6) for ln in marks) == sorted(
         round(V.mean_sd(r)[0], 6) for k in vals for r in vals[k].values())
     assert not [t for t in c.texts if isinstance(t, matplotlib.text.Annotation)]           # no arrows
+    rand = [ln for ln in marks if ln.get_markeredgecolor() == S.SERIES["RAND"]]
+    assert len(rand) == len(V.PAIRS_C) and {ln.get_marker() for ln in rand} == {V.RAND_MARKER}
+    assert {ln.get_marker() for ln in marks if ln not in rand}.isdisjoint({V.RAND_MARKER})
     assert not [ln for ln in c.lines if ln.get_gid() == "leader"]
     assert sum(len(r) for k in vals for r in vals[k].values()) == 17 * len(V.PAIRS_C)
     assert all(len(vals[k]["RAND"]) == 5 for k in vals)
