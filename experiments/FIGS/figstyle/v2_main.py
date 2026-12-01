@@ -404,7 +404,7 @@ GG_QQ = C.P.DATA / "stats" / "ledger33_exports.json"
 GG_QQ_TITLE = r"$X\to gg$ vs $q\bar{q}$"
 # Fig. 3(c): the pairs, one row each, in the family's order with X->gg vs X->qq after the resonance pairs
 PAIRS_C = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "gg_vs_qq", "qcd_bb_vs_cc", "qcd_b_vs_light", "qcd_c_vs_light")
-PAIRS_RUNS_CSV = C.P.DATA / "pairs_rej90_runs.csv"      # ledger 37, 1.3: Rej90 of every run, from the probe scores
+PAIRS_REJ90 = C.P.DATA / "pairs_rej90"      # ledger 37, 1.3: <pair>.json, Rej90 of every run from its probe scores
 MIN_BKG = 20                 # background jets that must pass at 90% signal efficiency (ledger 37, 1.3)
 NESTED = (("L162", "162"), ("R42_Q1", "43"), ("R16_Q1", "17"))
 PAIR_DODGE = 0.15            # a row's five lanes, one a label set, in row units
@@ -412,21 +412,29 @@ PAIR_ROW = 0.8               # cm: a row of Fig. 3(c)
 
 
 def pair_rej90() -> dict:
-    """{pair: {label set: Rej90 of each run}} from the build's pairs_rej90_runs.csv (the random grouping: its five
-    groupings); the build stops where a run lets fewer than MIN_BKG background jets through (ledger 37, 1.3)."""
-    if not PAIRS_RUNS_CSV.exists():
-        raise C.Absent(f"{PAIRS_RUNS_CSV.name}: not yet written")
+    """{pair: {label set: Rej90 of each run}} from the build's pairs_rej90/<pair>.json (each run of a label set by the
+    build's run lists; the random grouping: its five groupings); the build stops where a run lets fewer than MIN_BKG
+    background jets through at 90% signal efficiency (ledger 37, 1.3), or a run is not one of NETS'."""
+    runs = M._pooled(C.RUNS)
+    owner = {m: net for net in NETS for m in runs[net]}
     out, few = {}, []
-    with PAIRS_RUNS_CSV.open() as f:
-        for r in csv.DictReader(line for line in f if not line.startswith("#")):
-            if int(float(r["n_bkg_pass"])) < MIN_BKG:
-                few.append(f"{r['pair']} {r['label_set']} {r['run']}: {r['n_bkg_pass']}")
-            out.setdefault(r["pair"], {}).setdefault(r["label_set"], []).append(float(r["rej90"]))
+    for k in PAIRS_C:
+        doc = json.loads((PAIRS_REJ90 / f"{k}.json").read_text())
+        if abs(doc["eps_s"] - 0.9) > 1e-12 or set(doc["models"]) != set(owner):
+            raise SystemExit(f"FATAL: pairs_rej90/{k}.json: not Rej90 of the runs of {NETS}")
+        for m, r in doc["models"].items():
+            if r["n_bkg_pass"] < MIN_BKG:
+                few.append(f"{k} {m}: {r['n_bkg_pass']}")
+            out.setdefault(k, {}).setdefault(owner[m], []).append(float(r["rej90"]))
     if few:
-        raise SystemExit(f"FATAL: {PAIRS_RUNS_CSV.name}: fewer than {MIN_BKG} background jets pass: {few}")
-    if set(out) != set(PAIRS_C) or any(set(v) != set(NETS) for v in out.values()):
-        raise SystemExit(f"FATAL: {PAIRS_RUNS_CSV.name}: not one entry per pair of Fig. 3(c) and label set")
+        raise SystemExit(f"FATAL: fewer than {MIN_BKG} background jets pass at 90% signal efficiency: {few}")
     return out
+
+
+def pair_bkg_pass() -> dict:
+    """{pair: {run: background jets passing at 90% signal efficiency}} (ledger 37, part 4.3's table)."""
+    return {k: {m: r["n_bkg_pass"] for m, r in json.loads((PAIRS_REJ90 / f"{k}.json").read_text())["models"].items()}
+            for k in PAIRS_C}
 
 
 def pair_status(k: str, net: str) -> str:
@@ -841,13 +849,7 @@ def main() -> int:
     with names():
         for stem, draw, _, _ in FIGURES:
             v2_style()
-            try:
-                draw(a.outdir / stem)
-            except C.Absent as e:
-                if stem != "fig3_classes" or PAIRS_RUNS_CSV.exists():
-                    raise
-                print(f"{stem}: NOT DRAWN, {e}")       # ledger 37, 1.3: Fig. 3(c) waits for the Rej90 runs
-                continue
+            draw(a.outdir / stem)
             print(f"{stem}: drawn")
     print("V2 FIGURES COMPLETE")
     return 0

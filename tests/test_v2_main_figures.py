@@ -38,11 +38,7 @@ def figures():
         with V.names():
             for stem, draw, _, _ in V.FIGURES:
                 V.v2_style()
-                try:
-                    draw(pathlib.Path(stem))
-                except V.C.Absent:
-                    if stem != "fig3_classes" or V.PAIRS_RUNS_CSV.exists():
-                        raise
+                draw(pathlib.Path(stem))
     finally:
         S.save = save
     return caught
@@ -84,7 +80,7 @@ def test_the_names_are_the_rewrites_and_the_gallery_keeps_its_own():
 
 
 def test_no_label_is_an_internal_name_and_no_main_figure_shows_the_flavor_boundaries(figures):
-    assert set(figures) | {"fig3_classes"} == set(STEMS)
+    assert set(figures) == set(STEMS)
     bad = {stem: hits for stem, fig in figures.items() if (hits := [t for t in _texts(fig) if INTERNAL.search(t)])}
     assert not bad
     assert not [s_ for s_ in V.MAIN if s_ in figures and any("boundary" in t for t in _texts(figures[s_]))]
@@ -163,9 +159,7 @@ def test_fig_a1_one_random_point_mean_and_sd_in_s_and_accuracy(figures):
 
 
 def test_fig3_recall_and_the_pairs_in_rej90(figures):
-    fig = figures.get("fig3_classes")
-    if fig is None:
-        pytest.skip("pairs_rej90_runs.csv not yet written (ledger 37, 1.3)")
+    fig = figures["fig3_classes"]
     a, b, c = _panels(fig)
     assert c.get_title() == "(c) Pairs of classes"
     for ax in (a, b):
@@ -185,6 +179,9 @@ def test_fig3_recall_and_the_pairs_in_rej90(figures):
         round(V.mean_sd(r)[0], 6) for k in vals for r in vals[k].values())
     assert not [t for t in c.texts if isinstance(t, matplotlib.text.Annotation)]           # no arrows
     assert not [ln for ln in c.lines if ln.get_gid() == "leader"]
+    assert sum(len(r) for k in vals for r in vals[k].values()) == 17 * len(V.PAIRS_C)
+    assert all(len(vals[k]["RAND"]) == 5 for k in vals)
+    assert min(n for k, d in V.pair_bkg_pass().items() for n in d.values()) >= V.MIN_BKG
     notes = {t.get_text() for t in _direct(c)}
     assert {"one class at 17", "from 43 on", "from 162 on", "partly at 43, one class at 17"} == notes
 
