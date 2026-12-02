@@ -75,3 +75,11 @@ def test_the_pooled_probe_uses_the_pairs_rows_and_split(monkeypatch, tmp_path):
     cell = P.bbcc(pb, tmp_path, tmp_path, "m", probe, save)
     assert cell["auc"] == pytest.approx(1.0) and cell["n_test_signal"] == 300 and cell["n_test_background"] == 300
     assert seen["rows"].tolist() == np.concatenate([te_sig, te_bkg]).tolist() and seen["y"].sum() == 300
+
+
+def test_the_e8_post_job_bootstraps_the_gaps_and_checks_the_rows_against_the_class_token():
+    BJ = _load("build_mlp_scores_jobs", "scripts/build_mlp_scores_jobs.py")
+    text = BJ.e8post_spec("mtx-s9.99", "8Gi")
+    assert "name: bs3-e8post-raunav" in text and "--headline-only" in text and "--diff r16q1-188=" in text
+    assert "--diff rand-188=" in text and "pairs_rej90.py --pair bb_vs_cc" in text
+    assert "--model classtoken-mtx-l188-s1=" in text and text.count("fits_probs/mtx-") == 4 * 17

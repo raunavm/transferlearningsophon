@@ -372,6 +372,31 @@ def rev35_spec(tag: str, mem: str) -> str:
                  "ledger 35: probe confusion on JetClass-II (A1) and the random-grouping pool (V7)")
 
 
+# ------------------------------------------------------------------ ledger 38 E8: the pooled-token probes' gaps and Rej90
+POOL_PROBS = "/data/results/eval/v2_pooled_bal/fits_probs"
+E8_ARMS = ("l188", "l162", "r42q1", "r16q1", "rand")
+E8_BOOT = f"{BOOT}/pooled_jc2bal_N1000000.json"
+E8_REJ = f"{BOOT}/pooled_rej90_bb_vs_cc.json"
+E8_DIFFS = (("l162", "l188"), ("r42q1", "l188"), ("r16q1", "l188"), ("rand", "l188"), ("rand", "r16q1"))
+
+
+def e8post_spec(tag: str, mem: str) -> str:
+    """bs3-e8post-raunav: the paired bootstrap (B = 200, accuracy) of the 188-class probe on the pooled tokens, and Rej90
+    of their bb vs cc probe, with one class-token probe in the same call so the test rows are checked equal. CPU."""
+    ms = [m for a in E8_ARMS for m in models(a)]
+    acc = {m: f"{POOL_PROBS}/{m}/best70/jc2bal_N1000000.npz" for m in ms}
+    pair = {m: f"{POOL_PROBS}/{m}/best70/jc2bal_pairs_bb_vs_cc.npz" for m in ms}
+    ct = f"{R5.V5['fits_v5_probs']}/mtx-l188-s1/best70/jc2bal_pairs_bb_vs_cc.npz"
+    boot = ("python3 experiments/STATS/paired_bootstrap.py --task npz " + " ".join(f"--model {m}={p}" for m, p in acc.items())
+            + f" --headline-only {BT.diffs(E8_DIFFS)} --b {B} --out {E8_BOOT}")
+    rej = ("python3 experiments/EVAL/pairs_rej90.py --pair bb_vs_cc " + " ".join(f"--model {m}={p}" for m, p in pair.items())
+           + f" --model classtoken-mtx-l188-s1={ct} --out {E8_REJ}")
+    body = "\n  ".join([BT.check_inputs([*acc.values(), *pair.values(), ct]), f"mkdir -p {BOOT}",
+                        f"[ -e {E8_BOOT} ] || " + BT.peak(boot), f"[ -e {E8_REJ} ] || " + BT.peak(rej)])
+    return _spec(tag, "bs3-e8post-raunav", [body], 1, mem, "1",
+                 "ledger 38 E8: pooled-token probe gaps (bootstrap) and Rej90 for bb vs cc")
+
+
 # ------------------------------------------------------------------ RN1: JetClass linear-probe accuracy, partitions (stored)
 JC1_OUT = f"{BOOT}/probe_jc1_N1000000.parts.json"
 JC1_DIFFS = (("flavf0", "l188"), ("rand", "l188"), ("rand", "r16q1"))
@@ -430,7 +455,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
     ap.add_argument("--what", required=True, choices=("smoke", "smoke-bench", "fit", "boot", "analytic", "ee",
-                                                      "mass-helper", "boot-kin", "cs15b", "jc1parts", "go7", "go8", "rev35"))
+                                                      "mass-helper", "boot-kin", "cs15b", "jc1parts", "go7", "go8", "rev35", "e8post"))
     ap.add_argument("--family", choices=tuple(FAMILY_ARMS))
     ap.add_argument("--part", choices=tuple(BOOT_PARTS), help="with --what boot")
     ap.add_argument("--mem", required=True, help="the pods' memory, 1.5-2x the smoke's peak")
@@ -455,7 +480,8 @@ def main(argv=None) -> int:
                   "jc1parts": lambda: ("bs3-boot-jc1parts-raunav", jc1_parts_spec(a.tag, a.mem)),
                   "go7": lambda: ("bs3-boot-go7-raunav", go7_spec(a.tag, a.mem)),
                   "go8": lambda: ("bs3-go8-raunav", go8_spec(a.tag, a.mem)),
-                  "rev35": lambda: ("bs3-rev35-raunav", rev35_spec(a.tag, a.mem))}[a.what]()
+                  "rev35": lambda: ("bs3-rev35-raunav", rev35_spec(a.tag, a.mem)),
+                  "e8post": lambda: ("bs3-e8post-raunav", e8post_spec(a.tag, a.mem))}[a.what]()
     p = OUT_DIR / f"job-{name}.yaml"
     p.write_text(text)
     print(f"wrote {p.relative_to(ROOT)}")

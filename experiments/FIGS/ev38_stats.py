@@ -79,6 +79,31 @@ def e4() -> dict:
     return out
 
 
+# ------------------------------------------------------------------ E8
+E8_BOOT = DATA / "bootstrap/l3_bs3/pooled_jc2bal_N1000000.json"
+E8_REJ = DATA / "bootstrap/l3_bs3/pooled_rej90_bb_vs_cc.json"
+
+
+def e8() -> dict | None:
+    """The pooled particle tokens (after the eighth block, before class attention): 188-class linear-probe accuracy per
+    label set, the gaps 188 - 17 and 188 - random (SC-1), and Rej90 for bb vs cc, beside the class token's."""
+    if not (E8_BOOT.exists() and E8_REJ.exists()):
+        return None
+    b, r = json.loads(E8_BOOT.read_text()), json.loads(E8_REJ.read_text())
+    acc, rej = {}, {}
+    for m, x in b["models"].items():
+        acc.setdefault(_arm(m), []).append(x["accuracy"]["value"])
+    for m, x in r["models"].items():
+        if m.startswith("mtx-"):
+            rej.setdefault(_arm(m), []).append(x["rej90"])
+    out = {"accuracy": {a: _ms(v) + (len(v),) for a, v in acc.items()},
+           "rej90": {a: _ms(v) + (len(v),) for a, v in rej.items()}, "gaps": {}}
+    for name, d in (("188-17", "r16q1-188"), ("188-random", "rand-188"), ("188-162", "l162-188"), ("188-43", "r42q1-188")):
+        x = b["diffs"][d]["accuracy"]
+        out["gaps"][name] = {"delta": -x["delta"], "sigma": x["sigma"], "z": -x["delta"] / x["sigma"]}
+    return out
+
+
 # ------------------------------------------------------------------ E6
 def e6() -> dict:
     out = {}
@@ -215,6 +240,16 @@ def build() -> tuple[dict, str]:
         for k, ww in (("random-188", "Full"), ("random-17", "Coarse")):
             nc(f"RandEff{w}{ww}Delta", f"{x9[sig][k]['delta']:+.1f}".replace("-", "$-$"))
             nc(f"RandEff{w}{ww}Sig", f"{x9[sig][k]['z']:+.1f}".replace("-", "$-$"))
+    x8 = e8()
+    if x8:
+        for k, w in (("L188", "Full"), ("R16_Q1", "Coarse"), ("RAND", "Rand"), ("R42_Q1", "Mid"), ("L162", "Res")):
+            nc(f"PoolAcc{w}Pct", pts(x8["accuracy"][k][0], 1))
+            nc(f"PoolRej{w}", f"{x8['rej90'][k][0]:.0f}")
+        for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
+            nc(f"PoolGap{w}Pts", pts(x8["gaps"][g]["delta"], 1))
+            nc(f"PoolGap{w}Sig", f"{x8['gaps'][g]['z']:.0f}")
+    for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
+        nc(f"LinGap{w}Sig", f"{a['gaps'][g]['linear_z']:.0f}")
     dc = d_cost()
     nc("PretrainGpuhMean", f"{dc['mean']:.0f}")
     nc("PretrainGpuhLo", f"{dc['min']:.0f}")
@@ -224,7 +259,7 @@ def build() -> tuple[dict, str]:
 
 
 def main() -> int:
-    print(json.dumps({"E4": e4(), "E6": e6(), "E9": e9(), "D": d_cost()}, indent=1, default=str))
+    print(json.dumps({"E4": e4(), "E6": e6(), "E8": e8(), "E9": e9(), "D": d_cost()}, indent=1, default=str))
     rows, missing = e7_rows()
     print(f"E7: {len(rows)} rows; missing: {missing}")
     if "--csv" in sys.argv:
