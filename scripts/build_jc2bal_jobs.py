@@ -808,6 +808,92 @@ def _indices(spec: str) -> tuple:
     return tuple(out)
 
 
+# ------------------------------------------------------------------ ledger 38 E8: pooled particle tokens
+POOL_ROOT = "/data/results/eval/v2_pooled_bal"
+POOL_MODELS = tuple(f"mtx-{a}-s{s}" for a in ("l188", "l162", "r42q1", "r16q1") for s in (1, 2, 3)) + (
+    "mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2")
+
+
+def _one_retry(text: str) -> str:
+    """ledger 38: backoffLimit 1 for these jobs."""
+    if text.count("backoffLimitPerIndex: 6") != 1:
+        raise SystemExit("FATAL: the job text has no single backoffLimitPerIndex to set")
+    return text.replace("backoffLimitPerIndex: 6", "backoffLimitPerIndex: 1")
+
+
+def bbccstage_spec(tag: str) -> tuple:
+    """jc2bal-bbcc-stage-raunav: the X->bb vs X->cc rows of the pair sets on their own (stage_bbcc_pairs.py). CPU."""
+    script = f"""set -euo pipefail
+{_start(tag)}
+[ -f {BAL}/pairs_index.npz ] && [ -f {BAL}/{PAIRS_TEST_PARTS[-1]} ] || {{ echo "FATAL: {BAL} not staged"; exit 42; }}
+USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+[ "${{USED}}" -le 90 ] || {{ echo "FATAL: /data at ${{USED}}%"; exit 42; }}
+python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subprocess.call(sys.argv[1:]); print("PEAK_RSS_MIB", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, "SECONDS", round(time.time() - t)); sys.exit(r)' python3 experiments/EVAL/stage_bbcc_pairs.py --bal {BAL}
+"""
+    name = "jc2bal-bbcc-stage-raunav"
+    return name, _one_retry(_indexed(name, script, 1, 1, False, "8Gi", "2", "ledger 38 E8: the bb/cc pair rows staged alone"))
+
+
+def pooled_spec(tag: str, parallelism: int, mem: str, only: tuple = (), name: str = "jc2bal-pooled-x-raunav") -> tuple:
+    """jc2bal-pooled-x-raunav: pooled particle tokens (extract_v2 without --no-pooled) of the 17 models on the class-
+    balanced train_N1000000, val and test sets and on the staged bb/cc pair subsets. GPU, one model a pod."""
+    ms = {m: (m, run, rung, k, reg, c) for m, run, rung, k, reg, c, _v in models()}
+    want = [ms[m] for m in POOL_MODELS]
+    want = [want[i] for i in only] if only else want
+    launch = _launch()
+    cases = "".join(f"  {i}) MODEL={m}; RUN_DIR={launch.V2_ROOT}/{run}; RUNG={rung}; K={k}; REG={reg};;\n"
+                    for i, (m, run, rung, k, reg, c) in enumerate(want))
+    script = f"""set -euo pipefail
+{_start(tag)}
+IDX=${{JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}}
+case ${{IDX}} in
+{cases}  *) echo "FATAL: no model for index ${{IDX}}"; exit 42;;
+esac
+[ -f {POOL_ROOT}/${{MODEL}}/DONE ] && {{ echo "${{MODEL}} done"; exit 0; }}
+[ -f {BAL}/pairs_bbcc_index.npz ] || {{ echo "FATAL: the bb/cc pair rows are not staged"; exit 42; }}
+USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+[ "${{USED}}" -le 90 ] || {{ echo "FATAL: /data at ${{USED}}%"; exit 42; }}
+{GPU_CHECK}
+T0=$(date +%s)
+extract () {{
+  OUT={POOL_ROOT}/${{MODEL}}/$1/$2; FILES=$3
+  [ -f ${{OUT}}/best70/manifest.json ] && {{ echo "${{OUT}} done"; return 0; }}
+  python3 experiments/EVAL/extract_v2.py --run-dir ${{RUN_DIR}} --rung ${{RUNG}} --num-classes ${{K}} \\
+    --num-reg ${{REG}} --checkpoints best70 --data-config {CFG} --max-jets 0 \\
+    --feature-classes --prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows \\
+    --diag-stride 0 --data-test ${{FILES}} --out ${{OUT}} || exit 1
+  [ -f ${{OUT}}/best70/pooled.npy ] || {{ echo "FATAL: ${{OUT}} has no pooled.npy"; exit 42; }}
+  echo "SET $1/$2 DONE $(( $(date +%s) - T0 )) s"
+}}
+extract jc2bal train_N1000000 {BAL}/train_N1000000_s1.parquet
+extract jc2bal val {BAL}/val.parquet
+extract jc2bal test {BAL}/test.parquet
+extract jc2bal_bbcc train {BAL}/pairs_bbcc_train.parquet
+extract jc2bal_bbcc test {BAL}/pairs_bbcc_test.parquet
+touch {POOL_ROOT}/${{MODEL}}/DONE
+echo "POOLED X ${{MODEL}} COMPLETE $(( $(date +%s) - T0 )) s"
+"""
+    return name, _one_retry(_indexed(name, script, len(want), parallelism, True, mem, "2",
+                                     "ledger 38 E8: pooled particle tokens on the class-balanced and bb/cc sets"))
+
+
+def pooledfit_spec(tag: str, parallelism: int, mem: str) -> tuple:
+    """jc2bal-pooled-fit-raunav: pooled_probe.py for the 17 models, once each has its DONE. CPU."""
+    cases = "".join(f"  {i}) MODEL={m};;\n" for i, m in enumerate(POOL_MODELS))
+    script = f"""set -euo pipefail
+{_start(tag)}
+IDX=${{JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}}
+case ${{IDX}} in
+{cases}  *) echo "FATAL: no model for index ${{IDX}}"; exit 42;;
+esac
+[ -f {POOL_ROOT}/${{MODEL}}/DONE ] || {{ echo "FATAL: ${{MODEL}} is not extracted"; exit 42; }}
+python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subprocess.call(sys.argv[1:]); print("PEAK_RSS_MIB", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, "SECONDS", round(time.time() - t)); sys.exit(r)' python3 experiments/EVAL/pooled_probe.py --model ${{MODEL}} --root {POOL_ROOT} --out {POOL_ROOT}/fits --probs-out {POOL_ROOT}/fits_probs
+"""
+    name = "jc2bal-pooled-fit-raunav"
+    return name, _one_retry(_indexed(name, script, len(POOL_MODELS), parallelism, False, mem, "8",
+                                     "ledger 38 E8: linear probes on the pooled tokens"))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
@@ -816,7 +902,9 @@ def main(argv=None) -> int:
     ap.add_argument("--name", default="jc2bal-x-raunav", help="extract, fit: the job name (with --only)")
     ap.add_argument("kinds", nargs="+", choices=("stage", "ref", "ref2", "split", "extract", "fit", "mlp",
                                                  "masscurves", "kin", "xfill", "fitfill", "sib", "sibstage", "sibx",
-                                                 "coarse", "qcdhf", "ckptid", "sophon", "val200k", "valfixed"))
+                                                 "coarse", "qcdhf", "ckptid", "sophon", "val200k", "valfixed",
+                                                 "bbccstage", "pooled", "pooledfit"))
+    ap.add_argument("--mem", default="48Gi", help="pooled, pooledfit: the pods' memory")
     a = ap.parse_args(argv)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for kind in a.kinds:
@@ -834,7 +922,11 @@ def main(argv=None) -> int:
                       "coarse": lambda: coarse_spec(a.tag, a.parallelism), "qcdhf": lambda: qcdhf_spec(a.tag),
                       "ckptid": lambda: ckptid_spec(a.tag), "sophon": lambda: sophon_spec(a.tag),
                       "val200k": lambda: stage_val200k_spec(a.tag),
-                      "valfixed": lambda: valfixed_spec(a.tag)}[kind]()
+                      "valfixed": lambda: valfixed_spec(a.tag),
+                      "bbccstage": lambda: bbccstage_spec(a.tag),
+                      "pooled": lambda: pooled_spec(a.tag, a.parallelism, a.mem, _indices(a.only),
+                                                    a.name if a.only else "jc2bal-pooled-x-raunav"),
+                      "pooledfit": lambda: pooledfit_spec(a.tag, a.parallelism, a.mem)}[kind]()
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(text)
         print(p)

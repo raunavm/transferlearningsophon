@@ -1,0 +1,77 @@
+"""Ledger 38 E8: the bb/cc staging, the pooled-token jobs and the pooled probe's pair rows."""
+import importlib.util
+import pathlib
+
+import numpy as np
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def _load(name, rel):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_staging_keeps_exactly_the_pairs_rows_across_the_test_parts(tmp_path):
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    S = _load("stage_bbcc_pairs", "experiments/EVAL/stage_bbcc_pairs.py")
+    files = []
+    for i, n in enumerate((5, 7, 4)):
+        f = tmp_path / f"part{i}.parquet"
+        start = sum((5, 7, 4)[:i])
+        pq.write_table(pa.table({"jet_label": list(range(start, start + n))}), f)
+        files.append(f)
+    rows = np.array([1, 4, 5, 11, 15])
+    out = tmp_path / "sub.parquet"
+    assert S.subset(files, rows, out) == 5
+    assert pq.read_table(out).column("jet_label").to_pylist() == [1, 4, 5, 11, 15]
+    index = {"test/bb_vs_cc/signal": np.array([4, 1]), "test/bb_vs_cc/background": np.array([11])}
+    assert S.wanted(index, "test").tolist() == [1, 4, 11]
+    with pytest.raises(SystemExit):
+        S.subset(files, np.array([3, 99]), tmp_path / "bad.parquet")
+
+
+def test_the_pooled_jobs():
+    B = _load("build_jc2bal_jobs", "scripts/build_jc2bal_jobs.py")
+    name, text = B.pooled_spec("mtx-s9.99", 1, "48Gi")
+    assert name == "jc2bal-pooled-x-raunav" and "completions: 17" in text and "parallelism: 1" in text
+    assert "backoffLimitPerIndex: 1" in text and "--no-pooled" not in text and 'nvidia.com/gpu: "1"' in text
+    assert all(f"MODEL={m};" in text for m in B.POOL_MODELS) and "MODEL=mtx-flavf" not in text
+    for s in ("jc2bal train_N1000000", "jc2bal val", "jc2bal test", "jc2bal_bbcc train", "jc2bal_bbcc test"):
+        assert f"extract {s} " in text
+    name, text = B.pooledfit_spec("mtx-s9.99", 5, "24Gi")
+    assert "pooled_probe.py --model ${MODEL}" in text and "nvidia.com/gpu" not in text and "backoffLimitPerIndex: 1" in text
+    name, text = B.bbccstage_spec("mtx-s9.99")
+    assert "stage_bbcc_pairs.py --bal /data/finetune/jc2_bal" in text and "nvidia.com/gpu" not in text
+
+
+def test_the_pooled_probe_uses_the_pairs_rows_and_split(monkeypatch, tmp_path):
+    P = _load("pooled_probe", "experiments/EVAL/pooled_probe.py")
+    pb = _load("probe_bal", "experiments/EVAL/probe_bal.py")
+    pb.set_grid("v5")
+    probe = _load("probe", "experiments/EVAL/probe.py")
+    r = np.random.default_rng(3)
+    # original pair rows: train 0..39 (bb even, cc odd), test 100..159
+    tr_sig, tr_bkg = np.arange(0, 40, 2), np.arange(1, 40, 2)
+    te_sig, te_bkg = np.arange(100, 160, 2), np.arange(101, 160, 2)
+    staged = {"train_rows": np.arange(0, 40), "test_rows": np.arange(100, 160)}
+    np.savez(tmp_path / "pairs_bbcc_index.npz", **staged)
+    monkeypatch.setattr(pb, "pair_index", lambda: {"train": {"bb_vs_cc": {"signal": tr_sig, "background": tr_bkg}},
+                                                   "test": {"bb_vs_cc": {"signal": te_sig, "background": te_bkg}}})
+
+    def split(rows):
+        y = np.where(rows % 2 == 0, 0, 1)            # native labels: bb 0, cc 1
+        x = r.normal(size=(rows.size, 128)).astype(np.float32)
+        x[:, 0] += 5.0 * (y == 0)
+        return x, y.astype(np.int64)
+    data = {"train": split(staged["train_rows"]), "test": split(staged["test_rows"])}
+    monkeypatch.setattr(P, "load_pooled", lambda pb_, d: data[d.parent.name])
+    seen = {}
+    save = lambda name, sc, clf, rec, rows, y, s=None, p=None: seen.update(rows=rows, y=y)  # noqa: E731
+    cell = P.bbcc(pb, tmp_path, tmp_path, "m", probe, save)
+    assert cell["auc"] == pytest.approx(1.0) and cell["n_test_signal"] == 30 and cell["n_test_background"] == 30
+    assert seen["rows"].tolist() == np.concatenate([te_sig, te_bkg]).tolist() and seen["y"].sum() == 30
