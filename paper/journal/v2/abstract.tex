@@ -1,6 +1,6 @@
 Supervised pretraining of jet taggers has moved to ever finer classes, on the expectation that finer labels give better
 features, but this has not been tested for jets with the data held fixed.
-We pretrain the Sophon network, a Particle Transformer, on the same \VNTrainMillion{} million simulated jets under four
+We pretrain the Sophon network on the same \VNTrainMillion{} million simulated jets under four
 nested label sets of \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes, which merge first the QCD classes, then lepton
 flavors and part of the quark flavors, then all flavor.
 A linear classifier on the frozen features identifies the \Kfull{} classes with \VAccFullPct\% accuracy for the finest
@@ -13,7 +13,7 @@ Random groupings into \Kcoarse{} classes keep \VAccRandPct\% accuracy but reach 
 \mean{\VRejNinetyBbRand}, so neither the number of classes nor the accuracy on the pretraining classes describes what a
 label set preserves.
 A flavor distinction survives where some classes still require it.
-QCD jets with bottom quarks keep \VRejNinetyRatioQcdBRes{} of their rejection against light-quark jets when only the
+QCD jets with bottom quarks keep \VRejNinetyRatioQcdBRes{} of their rejection when only the
 resonant classes are labeled by flavor, and \VRejNinetyRatioQcdBCoarse{} when none is; a boundary between bottom and the
 other four-quark decays raises the bottom--charm rejection of the two-quark decays it leaves merged to
 \VRejNinetyRatioBbFlavOne{} of the finest labels' value, against \VRejNinetyRatioBbFlavOneR{} for a boundary drawn at
@@ -21,6 +21,5 @@ random.
 Fine-tuning on \FtSizeESix{} jets narrows the gap between the finest and coarsest labels to
 \absmean{\VPdFtJcTwoAccCoarseFull} points on the pretraining classes and \absmean{\VPdFtJcOneAccCoarseFull} on
 JetClass.
-On top tagging and quark--gluon discrimination, where pretraining adds little, the nested label sets agree to within
-\VFtTopAccRange{} and \VFtQgAccRange{} points after fine-tuning, for quark--gluon discrimination although the coarser
-sets merge gluons with light quarks.
+On top tagging and quark--gluon discrimination the nested label sets agree to within \VFtTopAccRange{} and
+\VFtQgAccRange{} points after fine-tuning, although the coarser sets merge gluons with light quarks.

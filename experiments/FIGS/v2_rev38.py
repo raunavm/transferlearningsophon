@@ -402,7 +402,8 @@ def rand_table(csv_text: str) -> str:
     cell = {}
     for pair, arm, run, status, rej, _n in rows:
         if arm.startswith("RAND2_p"):
-            cell[(pair, arm)] = f"{float(rej):.3g}".replace("e+0", "e") + "\\," + {"merged": "m", "apart": "a",
+            x = float(rej)
+            cell[(pair, arm)] = (f"{x:.0f}" if x >= 100 else f"{x:.1f}" if x >= 10 else f"{x:.2f}") + "\\," + {"merged": "m", "apart": "a",
                                                                                    "partly": "p"}[status]
     arms = sorted({a for _, a in cell})
     if len(arms) != 5 or any((p, a) not in cell for p, _ in PAIR_TITLES for a in arms):

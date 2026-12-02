@@ -81,17 +81,17 @@ column is the value that an absent input, set to zero before the input normaliza
 \toprule
  & \Kres$-$\Kfull & \Kmid$-$\Kfull & \Kcoarse$-$\Kfull & \Kmid$-$\Kres & \Kcoarse$-$\Kres & \Kcoarse$-$\Kmid \\
 \midrule
-QCD & \VEOneResQcdMean{} (\VEOneResQcdN) & \VEOneMidQcdMean{} (\VEOneMidQcdN) & \VEOneCoarseQcdMean{} (\VEOneCoarseQcdN) & \VEOneMidFromResQcdMean{} (\VEOneMidFromResQcdN) & \VEOneCoarseFromResQcdMean{} (\VEOneCoarseFromResQcdN) & \VEOneCoarseFromMidQcdMean{} (\VEOneCoarseFromMidQcdN) \\
-quark flavor only & -- & \VEOneMidQuarkMean{} (\VEOneMidQuarkN) & \VEOneCoarseQuarkMean{} (\VEOneCoarseQuarkN) & \VEOneMidFromResQuarkMean{} (\VEOneMidFromResQuarkN) & \VEOneCoarseFromResQuarkMean{} (\VEOneCoarseFromResQuarkN) & \VEOneCoarseFromMidQuarkMean{} (\VEOneCoarseFromMidQuarkN) \\
-lepton flavor only & -- & \VEOneMidLeptonMean{} (\VEOneMidLeptonN) & \VEOneCoarseLeptonMean{} (\VEOneCoarseLeptonN) & \VEOneMidFromResLeptonMean{} (\VEOneMidFromResLeptonN) & \VEOneCoarseFromResLeptonMean{} (\VEOneCoarseFromResLeptonN) & \VEOneCoarseFromMidLeptonMean{} (\VEOneCoarseFromMidLeptonN) \\
-both & -- & \VEOneMidBothMean{} (\VEOneMidBothN) & \VEOneCoarseBothMean{} (\VEOneCoarseBothN) & \VEOneMidFromResBothMean{} (\VEOneMidFromResBothN) & \VEOneCoarseFromResBothMean{} (\VEOneCoarseFromResBothN) & \VEOneCoarseFromMidBothMean{} (\VEOneCoarseFromMidBothN) \\
-neither & \VEOneResNeitherMean{} (\VEOneResNeitherN) & \VEOneMidNeitherMean{} (\VEOneMidNeitherN) & \VEOneCoarseNeitherMean{} (\VEOneCoarseNeitherN) & \VEOneMidFromResNeitherMean{} (\VEOneMidFromResNeitherN) & \VEOneCoarseFromResNeitherMean{} (\VEOneCoarseFromResNeitherN) & \VEOneCoarseFromMidNeitherMean{} (\VEOneCoarseFromMidNeitherN) \\
+QCD & \sgn{\VEOneResQcdMean} (\VEOneResQcdN) & \sgn{\VEOneMidQcdMean} (\VEOneMidQcdN) & \sgn{\VEOneCoarseQcdMean} (\VEOneCoarseQcdN) & \sgn{\VEOneMidFromResQcdMean} (\VEOneMidFromResQcdN) & \sgn{\VEOneCoarseFromResQcdMean} (\VEOneCoarseFromResQcdN) & \sgn{\VEOneCoarseFromMidQcdMean} (\VEOneCoarseFromMidQcdN) \\
+quark flavor only & -- & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) & \sgn{\VEOneMidFromResQuarkMean} (\VEOneMidFromResQuarkN) & \sgn{\VEOneCoarseFromResQuarkMean} (\VEOneCoarseFromResQuarkN) & \sgn{\VEOneCoarseFromMidQuarkMean} (\VEOneCoarseFromMidQuarkN) \\
+lepton flavor only & -- & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) & \sgn{\VEOneMidFromResLeptonMean} (\VEOneMidFromResLeptonN) & \sgn{\VEOneCoarseFromResLeptonMean} (\VEOneCoarseFromResLeptonN) & \sgn{\VEOneCoarseFromMidLeptonMean} (\VEOneCoarseFromMidLeptonN) \\
+both & -- & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) & \sgn{\VEOneMidFromResBothMean} (\VEOneMidFromResBothN) & \sgn{\VEOneCoarseFromResBothMean} (\VEOneCoarseFromResBothN) & \sgn{\VEOneCoarseFromMidBothMean} (\VEOneCoarseFromMidBothN) \\
+neither & \sgn{\VEOneResNeitherMean} (\VEOneResNeitherN) & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) & \sgn{\VEOneMidFromResNeitherMean} (\VEOneMidFromResNeitherN) & \sgn{\VEOneCoarseFromResNeitherMean} (\VEOneCoarseFromResNeitherN) & \sgn{\VEOneCoarseFromMidNeitherMean} (\VEOneCoarseFromMidNeitherN) \\
 \midrule
-first quark-merged at \Kcoarse{} classes & -- & -- & -- & -- & -- & \VEOneCoarseFromMidQuarkNewMean{} (\VEOneCoarseFromMidQuarkNewN) \\
-all other classes & -- & -- & -- & -- & -- & \VEOneCoarseFromMidNotQuarkNewMean{} (\VEOneCoarseFromMidNotQuarkNewN) \\
+first quark-merged at \Kcoarse{} classes & -- & -- & -- & -- & -- & \sgn{\VEOneCoarseFromMidQuarkNewMean} (\VEOneCoarseFromMidQuarkNewN) \\
+all other classes & -- & -- & -- & -- & -- & \sgn{\VEOneCoarseFromMidNotQuarkNewMean} (\VEOneCoarseFromMidNotQuarkNewN) \\
 \midrule
-total, classes weighted equally & \VEOneResTotal & \VEOneMidTotal & \VEOneCoarseTotal & \VEOneMidFromResTotal & \VEOneCoarseFromResTotal & \VEOneCoarseFromMidTotal \\
-accuracy change & \VEOneResTotalAcc & \VEOneMidTotalAcc & \VEOneCoarseTotalAcc & \VEOneMidFromResTotalAcc & \VEOneCoarseFromResTotalAcc & \VEOneCoarseFromMidTotalAcc \\
+total, classes weighted equally & \sgn{\VEOneResTotal} & \sgn{\VEOneMidTotal} & \sgn{\VEOneCoarseTotal} & \sgn{\VEOneMidFromResTotal} & \sgn{\VEOneCoarseFromResTotal} & \sgn{\VEOneCoarseFromMidTotal} \\
+accuracy change & \sgn{\VEOneResTotalAcc} & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} & \sgn{\VEOneMidFromResTotalAcc} & \sgn{\VEOneCoarseFromResTotalAcc} & \sgn{\VEOneCoarseFromMidTotalAcc} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

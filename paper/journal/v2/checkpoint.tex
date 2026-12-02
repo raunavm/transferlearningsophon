@@ -25,6 +25,8 @@
 \newcommand{\absv}[1]{{\noexpandarg\expandafter\absx\expandafter{#1}}}
 \newcommand{\absmeanx}[1]{\IfSubStr{#1}{\,}{\StrBefore{#1}{\,}[\absmeantmp]}{\def\absmeantmp{#1}}\expandafter\absx\expandafter{\absmeantmp}}
 \newcommand{\absmean}[1]{{\noexpandarg\expandafter\absmeanx\expandafter{#1}}}
+\newcommand{\sgnx}[1]{\IfBeginWith{#1}{-}{$-$\StrGobbleLeft{#1}{1}}{#1}}
+\newcommand{\sgn}[1]{{\noexpandarg\expandafter\sgnx\expandafter{#1}}}
 \newcommand{\andlistx}[1]{\StrSubstitute{#1}{, }{ and }}
 \newcommand{\andlist}[1]{{\noexpandarg\expandafter\andlistx\expandafter{#1}}}
 \usepackage[font=small,labelsep=period]{caption}
