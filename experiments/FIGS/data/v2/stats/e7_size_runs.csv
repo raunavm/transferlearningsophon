@@ -1,0 +1,339 @@
+task,mode,n_train,label_set,run,accuracy
+JetClass-II,linear probe,10000,UNTRAINED,init-s1,0.061504
+JetClass-II,linear probe,100000,UNTRAINED,init-s1,0.090324
+JetClass-II,linear probe,1000000,UNTRAINED,init-s1,0.101867
+JetClass,linear probe,10000,UNTRAINED,init-s1,0.451041
+JetClass,linear probe,100000,UNTRAINED,init-s1,0.474023
+JetClass,linear probe,1000000,UNTRAINED,init-s1,0.476372
+JetClass-II,linear probe,10000,UNTRAINED,init-s2,0.064060
+JetClass-II,linear probe,100000,UNTRAINED,init-s2,0.088773
+JetClass-II,linear probe,1000000,UNTRAINED,init-s2,0.099950
+JetClass,linear probe,10000,UNTRAINED,init-s2,0.444578
+JetClass,linear probe,100000,UNTRAINED,init-s2,0.466126
+JetClass,linear probe,1000000,UNTRAINED,init-s2,0.469107
+JetClass-II,linear probe,10000,UNTRAINED,init-s3,0.068000
+JetClass-II,linear probe,100000,UNTRAINED,init-s3,0.092224
+JetClass-II,linear probe,1000000,UNTRAINED,init-s3,0.103355
+JetClass,linear probe,10000,UNTRAINED,init-s3,0.454599
+JetClass,linear probe,100000,UNTRAINED,init-s3,0.476892
+JetClass,linear probe,1000000,UNTRAINED,init-s3,0.479686
+JetClass-II,linear probe,10000,FLAV_F0,mtx-flavf0-s1,0.286881
+JetClass-II,linear probe,100000,FLAV_F0,mtx-flavf0-s1,0.353486
+JetClass-II,linear probe,1000000,FLAV_F0,mtx-flavf0-s1,0.376925
+JetClass,linear probe,10000,FLAV_F0,mtx-flavf0-s1,0.733930
+JetClass,linear probe,100000,FLAV_F0,mtx-flavf0-s1,0.751663
+JetClass,linear probe,1000000,FLAV_F0,mtx-flavf0-s1,0.753486
+JetClass-II,linear probe,10000,FLAV_F0,mtx-flavf0-s2,0.285515
+JetClass-II,linear probe,100000,FLAV_F0,mtx-flavf0-s2,0.347917
+JetClass-II,linear probe,1000000,FLAV_F0,mtx-flavf0-s2,0.372277
+JetClass,linear probe,10000,FLAV_F0,mtx-flavf0-s2,0.730321
+JetClass,linear probe,100000,FLAV_F0,mtx-flavf0-s2,0.747041
+JetClass,linear probe,1000000,FLAV_F0,mtx-flavf0-s2,0.748654
+JetClass-II,linear probe,10000,FLAV_F1,mtx-flavf1-s1,0.324246
+JetClass-II,linear probe,100000,FLAV_F1,mtx-flavf1-s1,0.374786
+JetClass-II,linear probe,1000000,FLAV_F1,mtx-flavf1-s1,0.394469
+JetClass,linear probe,10000,FLAV_F1,mtx-flavf1-s1,0.744344
+JetClass,linear probe,100000,FLAV_F1,mtx-flavf1-s1,0.759704
+JetClass,linear probe,1000000,FLAV_F1,mtx-flavf1-s1,0.761526
+JetClass-II,linear probe,10000,FLAV_F1,mtx-flavf1-s2,0.327972
+JetClass-II,linear probe,100000,FLAV_F1,mtx-flavf1-s2,0.376541
+JetClass-II,linear probe,1000000,FLAV_F1,mtx-flavf1-s2,0.396271
+JetClass,linear probe,10000,FLAV_F1,mtx-flavf1-s2,0.745538
+JetClass,linear probe,100000,FLAV_F1,mtx-flavf1-s2,0.762758
+JetClass,linear probe,1000000,FLAV_F1,mtx-flavf1-s2,0.764443
+JetClass-II,linear probe,10000,FLAV_F1R,mtx-flavf1r-s1,0.347818
+JetClass-II,linear probe,100000,FLAV_F1R,mtx-flavf1r-s1,0.392599
+JetClass-II,linear probe,1000000,FLAV_F1R,mtx-flavf1r-s1,0.407101
+JetClass,linear probe,10000,FLAV_F1R,mtx-flavf1r-s1,0.740380
+JetClass,linear probe,100000,FLAV_F1R,mtx-flavf1r-s1,0.757526
+JetClass,linear probe,1000000,FLAV_F1R,mtx-flavf1r-s1,0.759347
+JetClass-II,linear probe,10000,FLAV_F1R,mtx-flavf1r-s2,0.349025
+JetClass-II,linear probe,100000,FLAV_F1R,mtx-flavf1r-s2,0.394877
+JetClass-II,linear probe,1000000,FLAV_F1R,mtx-flavf1r-s2,0.408898
+JetClass,linear probe,10000,FLAV_F1R,mtx-flavf1r-s2,0.739058
+JetClass,linear probe,100000,FLAV_F1R,mtx-flavf1r-s2,0.754644
+JetClass,linear probe,1000000,FLAV_F1R,mtx-flavf1r-s2,0.756413
+JetClass-II,linear probe,10000,L162,mtx-l162-s1,0.379459
+JetClass-II,linear probe,100000,L162,mtx-l162-s1,0.416898
+JetClass-II,linear probe,1000000,L162,mtx-l162-s1,0.431997
+JetClass,linear probe,10000,L162,mtx-l162-s1,0.751669
+JetClass,linear probe,100000,L162,mtx-l162-s1,0.768424
+JetClass,linear probe,1000000,L162,mtx-l162-s1,0.770342
+JetClass-II,linear probe,10000,L162,mtx-l162-s2,0.381767
+JetClass-II,linear probe,100000,L162,mtx-l162-s2,0.418636
+JetClass-II,linear probe,1000000,L162,mtx-l162-s2,0.433675
+JetClass,linear probe,10000,L162,mtx-l162-s2,0.755028
+JetClass,linear probe,100000,L162,mtx-l162-s2,0.768843
+JetClass,linear probe,1000000,L162,mtx-l162-s2,0.770994
+JetClass-II,linear probe,10000,L162,mtx-l162-s3,0.381001
+JetClass-II,linear probe,100000,L162,mtx-l162-s3,0.417285
+JetClass-II,linear probe,1000000,L162,mtx-l162-s3,0.432709
+JetClass,linear probe,10000,L162,mtx-l162-s3,0.754355
+JetClass,linear probe,100000,L162,mtx-l162-s3,0.768707
+JetClass,linear probe,1000000,L162,mtx-l162-s3,0.771278
+JetClass-II,linear probe,10000,L162_MASS,mtx-l162mass-s1,0.372791
+JetClass-II,linear probe,100000,L162_MASS,mtx-l162mass-s1,0.411370
+JetClass-II,linear probe,1000000,L162_MASS,mtx-l162mass-s1,0.427151
+JetClass,linear probe,10000,L162_MASS,mtx-l162mass-s1,0.754350
+JetClass,linear probe,100000,L162_MASS,mtx-l162mass-s1,0.769430
+JetClass,linear probe,1000000,L162_MASS,mtx-l162mass-s1,0.771782
+JetClass-II,linear probe,10000,L162_MASS,mtx-l162mass-s2,0.376140
+JetClass-II,linear probe,100000,L162_MASS,mtx-l162mass-s2,0.413801
+JetClass-II,linear probe,1000000,L162_MASS,mtx-l162mass-s2,0.430524
+JetClass,linear probe,10000,L162_MASS,mtx-l162mass-s2,0.757420
+JetClass,linear probe,100000,L162_MASS,mtx-l162mass-s2,0.774070
+JetClass,linear probe,1000000,L162_MASS,mtx-l162mass-s2,0.775971
+JetClass-II,linear probe,10000,L188,mtx-l188-s1,0.382480
+JetClass-II,linear probe,100000,L188,mtx-l188-s1,0.419524
+JetClass-II,linear probe,1000000,L188,mtx-l188-s1,0.435157
+JetClass,linear probe,10000,L188,mtx-l188-s1,0.752734
+JetClass,linear probe,100000,L188,mtx-l188-s1,0.769620
+JetClass,linear probe,1000000,L188,mtx-l188-s1,0.771646
+JetClass-II,linear probe,10000,L188,mtx-l188-s2,0.381517
+JetClass-II,linear probe,100000,L188,mtx-l188-s2,0.418569
+JetClass-II,linear probe,1000000,L188,mtx-l188-s2,0.434519
+JetClass,linear probe,10000,L188,mtx-l188-s2,0.753853
+JetClass,linear probe,100000,L188,mtx-l188-s2,0.770111
+JetClass,linear probe,1000000,L188,mtx-l188-s2,0.772726
+JetClass-II,linear probe,10000,L188,mtx-l188-s3,0.382674
+JetClass-II,linear probe,100000,L188,mtx-l188-s3,0.419285
+JetClass-II,linear probe,1000000,L188,mtx-l188-s3,0.434611
+JetClass,linear probe,10000,L188,mtx-l188-s3,0.752190
+JetClass,linear probe,100000,L188,mtx-l188-s3,0.766010
+JetClass,linear probe,1000000,L188,mtx-l188-s3,0.768353
+JetClass-II,linear probe,10000,R16_Q1,mtx-r16q1-s1,0.238596
+JetClass-II,linear probe,100000,R16_Q1,mtx-r16q1-s1,0.315487
+JetClass-II,linear probe,1000000,R16_Q1,mtx-r16q1-s1,0.340441
+JetClass,linear probe,10000,R16_Q1,mtx-r16q1-s1,0.745842
+JetClass,linear probe,100000,R16_Q1,mtx-r16q1-s1,0.761320
+JetClass,linear probe,1000000,R16_Q1,mtx-r16q1-s1,0.763281
+JetClass-II,linear probe,10000,R16_Q1,mtx-r16q1-s2,0.234051
+JetClass-II,linear probe,100000,R16_Q1,mtx-r16q1-s2,0.308914
+JetClass-II,linear probe,1000000,R16_Q1,mtx-r16q1-s2,0.334901
+JetClass,linear probe,10000,R16_Q1,mtx-r16q1-s2,0.738741
+JetClass,linear probe,100000,R16_Q1,mtx-r16q1-s2,0.756047
+JetClass,linear probe,1000000,R16_Q1,mtx-r16q1-s2,0.757969
+JetClass-II,linear probe,10000,R16_Q1,mtx-r16q1-s3,0.230302
+JetClass-II,linear probe,100000,R16_Q1,mtx-r16q1-s3,0.301399
+JetClass-II,linear probe,1000000,R16_Q1,mtx-r16q1-s3,0.327074
+JetClass,linear probe,10000,R16_Q1,mtx-r16q1-s3,0.742828
+JetClass,linear probe,100000,R16_Q1,mtx-r16q1-s3,0.758349
+JetClass,linear probe,1000000,R16_Q1,mtx-r16q1-s3,0.760401
+JetClass-II,linear probe,10000,R16_Q1_MASS,mtx-r16q1mass-s1,0.219799
+JetClass-II,linear probe,100000,R16_Q1_MASS,mtx-r16q1mass-s1,0.285058
+JetClass-II,linear probe,1000000,R16_Q1_MASS,mtx-r16q1mass-s1,0.312419
+JetClass,linear probe,10000,R16_Q1_MASS,mtx-r16q1mass-s1,0.744674
+JetClass,linear probe,100000,R16_Q1_MASS,mtx-r16q1mass-s1,0.760603
+JetClass,linear probe,1000000,R16_Q1_MASS,mtx-r16q1mass-s1,0.762443
+JetClass-II,linear probe,10000,R16_Q1_MASS,mtx-r16q1mass-s2,0.253689
+JetClass-II,linear probe,100000,R16_Q1_MASS,mtx-r16q1mass-s2,0.323269
+JetClass-II,linear probe,1000000,R16_Q1_MASS,mtx-r16q1mass-s2,0.349705
+JetClass,linear probe,10000,R16_Q1_MASS,mtx-r16q1mass-s2,0.742613
+JetClass,linear probe,100000,R16_Q1_MASS,mtx-r16q1mass-s2,0.759501
+JetClass,linear probe,1000000,R16_Q1_MASS,mtx-r16q1mass-s2,0.761224
+JetClass-II,linear probe,10000,R42_Q1,mtx-r42q1-s1,0.284082
+JetClass-II,linear probe,100000,R42_Q1,mtx-r42q1-s1,0.342699
+JetClass-II,linear probe,1000000,R42_Q1,mtx-r42q1-s1,0.365438
+JetClass,linear probe,10000,R42_Q1,mtx-r42q1-s1,0.752547
+JetClass,linear probe,100000,R42_Q1,mtx-r42q1-s1,0.767262
+JetClass,linear probe,1000000,R42_Q1,mtx-r42q1-s1,0.768801
+JetClass-II,linear probe,10000,R42_Q1,mtx-r42q1-s2,0.275709
+JetClass-II,linear probe,100000,R42_Q1,mtx-r42q1-s2,0.332534
+JetClass-II,linear probe,1000000,R42_Q1,mtx-r42q1-s2,0.356241
+JetClass,linear probe,10000,R42_Q1,mtx-r42q1-s2,0.751681
+JetClass,linear probe,100000,R42_Q1,mtx-r42q1-s2,0.767131
+JetClass,linear probe,1000000,R42_Q1,mtx-r42q1-s2,0.768715
+JetClass-II,linear probe,10000,R42_Q1,mtx-r42q1-s3,0.279134
+JetClass-II,linear probe,100000,R42_Q1,mtx-r42q1-s3,0.337156
+JetClass-II,linear probe,1000000,R42_Q1,mtx-r42q1-s3,0.361113
+JetClass,linear probe,10000,R42_Q1,mtx-r42q1-s3,0.752085
+JetClass,linear probe,100000,R42_Q1,mtx-r42q1-s3,0.769270
+JetClass,linear probe,1000000,R42_Q1,mtx-r42q1-s3,0.771132
+JetClass-II,linear probe,10000,RAND,mtx-rand2p1-s1,0.381450
+JetClass-II,linear probe,100000,RAND,mtx-rand2p1-s1,0.408701
+JetClass-II,linear probe,1000000,RAND,mtx-rand2p1-s1,0.419963
+JetClass,linear probe,10000,RAND,mtx-rand2p1-s1,0.737406
+JetClass,linear probe,100000,RAND,mtx-rand2p1-s1,0.751200
+JetClass,linear probe,1000000,RAND,mtx-rand2p1-s1,0.752828
+JetClass-II,linear probe,10000,RAND,mtx-rand2p2-s2,0.384002
+JetClass-II,linear probe,100000,RAND,mtx-rand2p2-s2,0.409679
+JetClass-II,linear probe,1000000,RAND,mtx-rand2p2-s2,0.421348
+JetClass,linear probe,10000,RAND,mtx-rand2p2-s2,0.738769
+JetClass,linear probe,100000,RAND,mtx-rand2p2-s2,0.753590
+JetClass,linear probe,1000000,RAND,mtx-rand2p2-s2,0.755290
+JetClass-II,linear probe,10000,RAND,mtx-rand2p3-s1,0.386513
+JetClass-II,linear probe,100000,RAND,mtx-rand2p3-s1,0.412193
+JetClass-II,linear probe,1000000,RAND,mtx-rand2p3-s1,0.423112
+JetClass,linear probe,10000,RAND,mtx-rand2p3-s1,0.738432
+JetClass,linear probe,100000,RAND,mtx-rand2p3-s1,0.753075
+JetClass,linear probe,1000000,RAND,mtx-rand2p3-s1,0.754597
+JetClass-II,linear probe,10000,RAND,mtx-rand2p4-s2,0.384405
+JetClass-II,linear probe,100000,RAND,mtx-rand2p4-s2,0.411736
+JetClass-II,linear probe,1000000,RAND,mtx-rand2p4-s2,0.422780
+JetClass,linear probe,10000,RAND,mtx-rand2p4-s2,0.738009
+JetClass,linear probe,100000,RAND,mtx-rand2p4-s2,0.751849
+JetClass,linear probe,1000000,RAND,mtx-rand2p4-s2,0.753744
+JetClass-II,linear probe,10000,RAND,mtx-rand2p5-s2,0.381993
+JetClass-II,linear probe,100000,RAND,mtx-rand2p5-s2,0.409694
+JetClass-II,linear probe,1000000,RAND,mtx-rand2p5-s2,0.420427
+JetClass,linear probe,10000,RAND,mtx-rand2p5-s2,0.737566
+JetClass,linear probe,100000,RAND,mtx-rand2p5-s2,0.752413
+JetClass,linear probe,1000000,RAND,mtx-rand2p5-s2,0.753825
+JetClass-II,fine-tuned,1000000,FLAV_F0,mtx-flavf0-s1,0.414113
+JetClass-II,fine-tuned,1000000,FLAV_F0,mtx-flavf0-s2,0.414475
+JetClass-II,fine-tuned,1000000,FLAV_F1,mtx-flavf1-s1,0.417847
+JetClass-II,fine-tuned,1000000,FLAV_F1,mtx-flavf1-s2,0.419322
+JetClass-II,fine-tuned,1000000,FLAV_F1R,mtx-flavf1r-s1,0.416820
+JetClass-II,fine-tuned,1000000,FLAV_F1R,mtx-flavf1r-s2,0.420150
+JetClass-II,fine-tuned,10000,L162,mtx-l162-s1,0.394213
+JetClass-II,fine-tuned,100000,L162,mtx-l162-s1,0.421235
+JetClass-II,fine-tuned,1000000,L162,mtx-l162-s1,0.431839
+JetClass-II,fine-tuned,10000,L162,mtx-l162-s2,0.393621
+JetClass-II,fine-tuned,100000,L162,mtx-l162-s2,0.422415
+JetClass-II,fine-tuned,1000000,L162,mtx-l162-s2,0.433716
+JetClass-II,fine-tuned,10000,L162,mtx-l162-s3,0.390716
+JetClass-II,fine-tuned,100000,L162,mtx-l162-s3,0.421970
+JetClass-II,fine-tuned,1000000,L162,mtx-l162-s3,0.430456
+JetClass-II,fine-tuned,10000,L162_MASS,mtx-l162mass-s1,0.386486
+JetClass-II,fine-tuned,100000,L162_MASS,mtx-l162mass-s1,0.415235
+JetClass-II,fine-tuned,1000000,L162_MASS,mtx-l162mass-s1,0.424280
+JetClass-II,fine-tuned,10000,L162_MASS,mtx-l162mass-s2,0.391629
+JetClass-II,fine-tuned,100000,L162_MASS,mtx-l162mass-s2,0.417805
+JetClass-II,fine-tuned,1000000,L162_MASS,mtx-l162mass-s2,0.428727
+JetClass-II,fine-tuned,10000,L188,mtx-l188-s1,0.393928
+JetClass-II,fine-tuned,100000,L188,mtx-l188-s1,0.423982
+JetClass-II,fine-tuned,1000000,L188,mtx-l188-s1,0.432481
+JetClass-II,fine-tuned,10000,L188,mtx-l188-s2,0.391512
+JetClass-II,fine-tuned,100000,L188,mtx-l188-s2,0.423563
+JetClass-II,fine-tuned,1000000,L188,mtx-l188-s2,0.433149
+JetClass-II,fine-tuned,10000,L188,mtx-l188-s3,0.391160
+JetClass-II,fine-tuned,100000,L188,mtx-l188-s3,0.423284
+JetClass-II,fine-tuned,1000000,L188,mtx-l188-s3,0.432687
+JetClass-II,fine-tuned,10000,R16_Q1,mtx-r16q1-s1,0.324635
+JetClass-II,fine-tuned,100000,R16_Q1,mtx-r16q1-s1,0.385706
+JetClass-II,fine-tuned,1000000,R16_Q1,mtx-r16q1-s1,0.411335
+JetClass-II,fine-tuned,10000,R16_Q1,mtx-r16q1-s2,0.320639
+JetClass-II,fine-tuned,100000,R16_Q1,mtx-r16q1-s2,0.383348
+JetClass-II,fine-tuned,1000000,R16_Q1,mtx-r16q1-s2,0.409707
+JetClass-II,fine-tuned,10000,R16_Q1,mtx-r16q1-s3,0.322272
+JetClass-II,fine-tuned,100000,R16_Q1,mtx-r16q1-s3,0.383088
+JetClass-II,fine-tuned,1000000,R16_Q1,mtx-r16q1-s3,0.409136
+JetClass-II,fine-tuned,10000,R16_Q1_MASS,mtx-r16q1mass-s1,0.315250
+JetClass-II,fine-tuned,100000,R16_Q1_MASS,mtx-r16q1mass-s1,0.374528
+JetClass-II,fine-tuned,1000000,R16_Q1_MASS,mtx-r16q1mass-s1,0.404238
+JetClass-II,fine-tuned,10000,R16_Q1_MASS,mtx-r16q1mass-s2,0.319867
+JetClass-II,fine-tuned,100000,R16_Q1_MASS,mtx-r16q1mass-s2,0.375955
+JetClass-II,fine-tuned,1000000,R16_Q1_MASS,mtx-r16q1mass-s2,0.405413
+JetClass-II,fine-tuned,10000,R42_Q1,mtx-r42q1-s1,0.356461
+JetClass-II,fine-tuned,100000,R42_Q1,mtx-r42q1-s1,0.404255
+JetClass-II,fine-tuned,1000000,R42_Q1,mtx-r42q1-s1,0.423219
+JetClass-II,fine-tuned,10000,R42_Q1,mtx-r42q1-s2,0.354400
+JetClass-II,fine-tuned,100000,R42_Q1,mtx-r42q1-s2,0.405829
+JetClass-II,fine-tuned,1000000,R42_Q1,mtx-r42q1-s2,0.422417
+JetClass-II,fine-tuned,10000,R42_Q1,mtx-r42q1-s3,0.354344
+JetClass-II,fine-tuned,100000,R42_Q1,mtx-r42q1-s3,0.405283
+JetClass-II,fine-tuned,1000000,R42_Q1,mtx-r42q1-s3,0.423492
+JetClass-II,fine-tuned,1000000,RAND,mtx-rand2p1-s1,0.422015
+JetClass-II,fine-tuned,1000000,RAND,mtx-rand2p2-s2,0.422962
+JetClass-II,fine-tuned,1000000,RAND,mtx-rand2p3-s1,0.424445
+JetClass-II,fine-tuned,1000000,RAND,mtx-rand2p4-s2,0.424662
+JetClass-II,fine-tuned,1000000,RAND,mtx-rand2p5-s2,0.422609
+JetClass-II,fine-tuned,10000,SCRATCH,scratch-s1,0.160535
+JetClass-II,fine-tuned,10000,SCRATCH,scratch-s2,0.167563
+JetClass-II,fine-tuned,10000,SCRATCH,scratch-s3,0.174043
+JetClass-II,fine-tuned,100000,SCRATCH,scratch-s1,0.299926
+JetClass-II,fine-tuned,100000,SCRATCH,scratch-s2,0.301606
+JetClass-II,fine-tuned,100000,SCRATCH,scratch-s3,0.301647
+JetClass-II,fine-tuned,1000000,SCRATCH,scratch-s1,0.372553
+JetClass-II,fine-tuned,1000000,SCRATCH,scratch-s2,0.372166
+JetClass-II,fine-tuned,1000000,SCRATCH,scratch-s3,0.373065
+JetClass,fine-tuned,10000,FLAV_F0,mtx-flavf0-s1,0.800976
+JetClass,fine-tuned,100000,FLAV_F0,mtx-flavf0-s1,0.830935
+JetClass,fine-tuned,1000000,FLAV_F0,mtx-flavf0-s1,0.845492
+JetClass,fine-tuned,10000,FLAV_F0,mtx-flavf0-s2,0.801512
+JetClass,fine-tuned,100000,FLAV_F0,mtx-flavf0-s2,0.832495
+JetClass,fine-tuned,1000000,FLAV_F0,mtx-flavf0-s2,0.845171
+JetClass,fine-tuned,10000,FLAV_F1,mtx-flavf1-s1,0.805763
+JetClass,fine-tuned,100000,FLAV_F1,mtx-flavf1-s1,0.832789
+JetClass,fine-tuned,1000000,FLAV_F1,mtx-flavf1-s1,0.845871
+JetClass,fine-tuned,10000,FLAV_F1,mtx-flavf1-s2,0.805064
+JetClass,fine-tuned,100000,FLAV_F1,mtx-flavf1-s2,0.834295
+JetClass,fine-tuned,1000000,FLAV_F1,mtx-flavf1-s2,0.847580
+JetClass,fine-tuned,10000,FLAV_F1R,mtx-flavf1r-s1,0.802782
+JetClass,fine-tuned,100000,FLAV_F1R,mtx-flavf1r-s1,0.833079
+JetClass,fine-tuned,1000000,FLAV_F1R,mtx-flavf1r-s1,0.846298
+JetClass,fine-tuned,10000,FLAV_F1R,mtx-flavf1r-s2,0.803430
+JetClass,fine-tuned,100000,FLAV_F1R,mtx-flavf1r-s2,0.833751
+JetClass,fine-tuned,1000000,FLAV_F1R,mtx-flavf1r-s2,0.847263
+JetClass,fine-tuned,10000,L162,mtx-l162-s1,0.811550
+JetClass,fine-tuned,100000,L162,mtx-l162-s1,0.838688
+JetClass,fine-tuned,1000000,L162,mtx-l162-s1,0.849548
+JetClass,fine-tuned,10000,L162,mtx-l162-s2,0.811060
+JetClass,fine-tuned,100000,L162,mtx-l162-s2,0.839406
+JetClass,fine-tuned,1000000,L162,mtx-l162-s2,0.850544
+JetClass,fine-tuned,10000,L162,mtx-l162-s3,0.814181
+JetClass,fine-tuned,100000,L162,mtx-l162-s3,0.838697
+JetClass,fine-tuned,1000000,L162,mtx-l162-s3,0.849754
+JetClass,fine-tuned,10000,L162_MASS,mtx-l162mass-s1,0.812850
+JetClass,fine-tuned,100000,L162_MASS,mtx-l162mass-s1,0.836584
+JetClass,fine-tuned,1000000,L162_MASS,mtx-l162mass-s1,0.848457
+JetClass,fine-tuned,10000,L162_MASS,mtx-l162mass-s2,0.811512
+JetClass,fine-tuned,100000,L162_MASS,mtx-l162mass-s2,0.837705
+JetClass,fine-tuned,1000000,L162_MASS,mtx-l162mass-s2,0.849213
+JetClass,fine-tuned,10000,L188,mtx-l188-s1,0.814887
+JetClass,fine-tuned,100000,L188,mtx-l188-s1,0.838336
+JetClass,fine-tuned,1000000,L188,mtx-l188-s1,0.849572
+JetClass,fine-tuned,10000,L188,mtx-l188-s2,0.811692
+JetClass,fine-tuned,100000,L188,mtx-l188-s2,0.838696
+JetClass,fine-tuned,1000000,L188,mtx-l188-s2,0.849931
+JetClass,fine-tuned,10000,L188,mtx-l188-s3,0.811671
+JetClass,fine-tuned,100000,L188,mtx-l188-s3,0.838218
+JetClass,fine-tuned,1000000,L188,mtx-l188-s3,0.849719
+JetClass,fine-tuned,10000,R16_Q1,mtx-r16q1-s1,0.800203
+JetClass,fine-tuned,100000,R16_Q1,mtx-r16q1-s1,0.830920
+JetClass,fine-tuned,1000000,R16_Q1,mtx-r16q1-s1,0.844584
+JetClass,fine-tuned,10000,R16_Q1,mtx-r16q1-s2,0.798833
+JetClass,fine-tuned,100000,R16_Q1,mtx-r16q1-s2,0.830333
+JetClass,fine-tuned,1000000,R16_Q1,mtx-r16q1-s2,0.844285
+JetClass,fine-tuned,10000,R16_Q1,mtx-r16q1-s3,0.799937
+JetClass,fine-tuned,100000,R16_Q1,mtx-r16q1-s3,0.831648
+JetClass,fine-tuned,1000000,R16_Q1,mtx-r16q1-s3,0.843953
+JetClass,fine-tuned,10000,R16_Q1_MASS,mtx-r16q1mass-s1,0.797784
+JetClass,fine-tuned,100000,R16_Q1_MASS,mtx-r16q1mass-s1,0.829321
+JetClass,fine-tuned,1000000,R16_Q1_MASS,mtx-r16q1mass-s1,0.843012
+JetClass,fine-tuned,10000,R16_Q1_MASS,mtx-r16q1mass-s2,0.799854
+JetClass,fine-tuned,100000,R16_Q1_MASS,mtx-r16q1mass-s2,0.829475
+JetClass,fine-tuned,1000000,R16_Q1_MASS,mtx-r16q1mass-s2,0.843094
+JetClass,fine-tuned,10000,R42_Q1,mtx-r42q1-s1,0.809066
+JetClass,fine-tuned,100000,R42_Q1,mtx-r42q1-s1,0.835982
+JetClass,fine-tuned,1000000,R42_Q1,mtx-r42q1-s1,0.848223
+JetClass,fine-tuned,10000,R42_Q1,mtx-r42q1-s2,0.811839
+JetClass,fine-tuned,100000,R42_Q1,mtx-r42q1-s2,0.836643
+JetClass,fine-tuned,1000000,R42_Q1,mtx-r42q1-s2,0.848410
+JetClass,fine-tuned,10000,R42_Q1,mtx-r42q1-s3,0.808549
+JetClass,fine-tuned,100000,R42_Q1,mtx-r42q1-s3,0.836901
+JetClass,fine-tuned,1000000,R42_Q1,mtx-r42q1-s3,0.848284
+JetClass,fine-tuned,10000,RAND,mtx-rand2p1-s1,0.803191
+JetClass,fine-tuned,100000,RAND,mtx-rand2p1-s1,0.832718
+JetClass,fine-tuned,1000000,RAND,mtx-rand2p1-s1,0.845912
+JetClass,fine-tuned,10000,RAND,mtx-rand2p2-s2,0.805210
+JetClass,fine-tuned,100000,RAND,mtx-rand2p2-s2,0.834504
+JetClass,fine-tuned,1000000,RAND,mtx-rand2p2-s2,0.846831
+JetClass,fine-tuned,10000,RAND,mtx-rand2p3-s1,0.803505
+JetClass,fine-tuned,100000,RAND,mtx-rand2p3-s1,0.835752
+JetClass,fine-tuned,1000000,RAND,mtx-rand2p3-s1,0.847794
+JetClass,fine-tuned,10000,RAND,mtx-rand2p4-s2,0.806225
+JetClass,fine-tuned,100000,RAND,mtx-rand2p4-s2,0.835341
+JetClass,fine-tuned,1000000,RAND,mtx-rand2p4-s2,0.847792
+JetClass,fine-tuned,10000,RAND,mtx-rand2p5-s2,0.802515
+JetClass,fine-tuned,100000,RAND,mtx-rand2p5-s2,0.834252
+JetClass,fine-tuned,1000000,RAND,mtx-rand2p5-s2,0.846916
+JetClass,fine-tuned,10000,SCRATCH,scratch-s1,0.699374
+JetClass,fine-tuned,10000,SCRATCH,scratch-s2,0.693389
+JetClass,fine-tuned,10000,SCRATCH,scratch-s3,0.690511
+JetClass,fine-tuned,100000,SCRATCH,scratch-s1,0.784202
+JetClass,fine-tuned,100000,SCRATCH,scratch-s2,0.785438
+JetClass,fine-tuned,100000,SCRATCH,scratch-s3,0.777307
+JetClass,fine-tuned,1000000,SCRATCH,scratch-s1,0.828758
+JetClass,fine-tuned,1000000,SCRATCH,scratch-s2,0.829646
+JetClass,fine-tuned,1000000,SCRATCH,scratch-s3,0.826963

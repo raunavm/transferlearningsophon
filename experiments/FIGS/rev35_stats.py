@@ -468,7 +468,10 @@ def build() -> tuple[dict, str]:
         for key, w in (("S", "Sep"), ("S_untrained", "SepUntrained"), ("naive", "SepNaive")):
             mac.append(rf"\newcommand{{\Rev{w}Rho}}{{{a[key]['rho']:.2f}}}")
             mac.append(rf"\newcommand{{\Rev{w}P}}{{{MT.fmt_one(a[key]['p'], 4) if a[key]['p'] >= 1e-4 else '<0.0001'}}}")
-    return files, "\n".join(mac) + "\n"
+    import ev38_stats       # ledger 38, section E (E4, E6, E7, E9, the D cost basis): its files and macros here
+    ev_files, ev_macros = ev38_stats.build()
+    files.update(ev_files)
+    return files, "\n".join(mac) + "\n" + ev_macros
 
 
 def main() -> int:

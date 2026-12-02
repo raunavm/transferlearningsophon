@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Evidence for ledger §38 (docs/REVIEW_38_final_fb0166f.md, section E): E4, E6, E7, E9 and the D cost basis, from
+committed data only. Called by rev35_stats.build (and so by mlst_v2_tables.main); every number the text may quote is a
+macro, prefixed Ev.
+
+  E4  the 188-class MLP probe (tab:mlp's recipe, linprobe/fits_v5_mlp, the class-balanced JetClass-II training set of
+      10^6 jets and its test set) for every label set, beside the linear probe (linprobe/fits_v5); the gaps 188 - 17
+      and 188 - random grouping with sigma per SC-1 from bootstrap/l3_bs3/mlp_jc2bal_N1000000.e4.json once it exists.
+  E6  the test-sample uncertainty: the per-model bootstrap SD of the accuracy (bootstrap/l3_v5, l3_fixed) for the frozen
+      and fine-tuned JetClass-II and JetClass rows, against the run SD; and the counting error 1/sqrt(n) of the largest
+      rejection (Rej90, X->bb vs X->cc, pairs_rej90_runs.csv) against its run SD.
+  E7  linear-probe and fine-tuned accuracy per run at 10^4, 10^5 and 10^6 training jets, JetClass-II and JetClass
+      (fits_v5; budget/fixed_metrics.json, with from scratch), as a CSV for Fig. 5; the missing cells listed.
+  E9  the resonance benchmark for the five random groupings: the transfer heads on frozen features (xbx/<signal>, the
+      nested sets' recipe, three head seeds each), and random grouping - 188 and - 17 with SC-2's analytic term.
+  D   GPU-h of a pretraining run from the per-epoch compute records (compute/*.json: train + validation seconds).
+
+    python3 experiments/FIGS/ev38_stats.py        # prints everything; --csv writes stats/e7_size_runs.csv
+"""
+from __future__ import annotations
+
+import csv
+import glob
+import io
+import json
+import math
+import pathlib
+import statistics
+import sys
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
+DATA = REPO / "experiments/FIGS/data/v2"
+sys.path.insert(0, str(REPO / "experiments/FIGS"))
+import rev35_stats as RV  # noqa: E402
+
+NESTED = {"L188": "l188", "L162": "l162", "R42_Q1": "r42q1", "R16_Q1": "r16q1"}
+OTHERS = {"L162_MASS": "l162mass", "R16_Q1_MASS": "r16q1mass", "FLAV_F0": "flavf0", "FLAV_F1": "flavf1",
+          "FLAV_F1R": "flavf1r", "RAND": "rand2p"}
+SIZES = (10_000, 100_000, 1_000_000)
+
+
+def _arm(model: str) -> str:
+    """mtx-<prefix>-sK -> label set (random groupings pooled as RAND)."""
+    p = model.removeprefix("mtx-").rsplit("-", 1)[0]
+    p = "rand2p" if p.startswith("rand2p") else p
+    return {v: k for k, v in {**NESTED, **OTHERS}.items()}.get(p, p)
+
+
+def _ms(v: list) -> tuple[float, float | None]:
+    return statistics.fmean(v), (statistics.stdev(v) if len(v) > 1 else None)
+
+
+# ------------------------------------------------------------------ E4
+E4_BOOT = DATA / "bootstrap/l3_bs3/mlp_jc2bal_N1000000.e4.json"
+
+
+def e4() -> dict:
+    def per_arm(root: str, mlp: bool):
+        out = {}
+        for f in sorted((DATA / root).glob("mtx-*.json")):
+            c = json.loads(f.read_text())["cells"]["best70"]
+            if "jc2bal" not in c:
+                continue
+            v = c["jc2bal"]["accuracy"] if mlp else c["jc2bal"]["1000000"]["accuracy"]
+            out.setdefault(_arm(f.stem), []).append(v)
+        return {a: _ms(v) + (len(v),) for a, v in out.items()}
+    mlp, lin = per_arm("linprobe/fits_v5_mlp", True), per_arm("linprobe/fits_v5", False)
+    out = {"mlp": mlp, "linear": lin, "gaps": {}}
+    for name, a, b, lin_file, lin_diff in (
+            ("188-17", "L188", "R16_Q1", "l3_v5/probe_jc2bal_N1000000.json", "17-188"),
+            ("188-random", "L188", "RAND", "l3_v5/probe_jc2bal_N1000000.all.json", "rand-188")):
+        g = {"mlp_delta": mlp[a][0] - mlp[b][0], "linear_delta": lin[a][0] - lin[b][0]}
+        x = json.loads((DATA / "bootstrap" / lin_file).read_text())["diffs"][lin_diff]["accuracy"]
+        g["linear_sigma"], g["linear_z"] = x["sigma"], -x["delta"] / x["sigma"]
+        if E4_BOOT.exists():
+            y = json.loads(E4_BOOT.read_text())["diffs"]["r16q1-188" if b == "R16_Q1" else "rand-188"]["accuracy"]
+            g["mlp_sigma"], g["mlp_z"], g["mlp_boot_delta"] = y["sigma"], -y["delta"] / y["sigma"], -y["delta"]
+        out["gaps"][name] = g
+    return out
+
+
+# ------------------------------------------------------------------ E6
+def e6() -> dict:
+    out = {}
+    for key, f in (("lp_jc2", "l3_v5/probe_jc2bal_N1000000.json"), ("ft_jc2", "l3_fixed/ft_jc2bal_N1000000.json"),
+                   ("lp_jc1", "l3_v5/probe_jc1_N1000000.json"), ("ft_jc1", "l3_fixed/ft_jc1_N1000000.json")):
+        d = json.loads((DATA / "bootstrap" / f).read_text())
+        boot = [r["accuracy"]["sd"] for m, r in d["models"].items() if m.startswith("mtx-")]
+        runs = {}
+        for m, r in d["models"].items():
+            if _arm(m) in NESTED:
+                runs.setdefault(_arm(m), []).append(r["accuracy"]["value"])
+        run_sd = [statistics.stdev(v) for v in runs.values() if len(v) > 1]
+        out[key] = {"n_jets": d["n_jets"], "boot_sd_median": statistics.median(boot), "boot_sd_min": min(boot),
+                    "boot_sd_max": max(boot), "run_sd_min": min(run_sd), "run_sd_max": max(run_sd),
+                    "run_sd_median": statistics.median(run_sd)}
+    rows = list(csv.DictReader(line for line in (DATA / "pairs_rej90_runs.csv").open() if not line.startswith("#")))
+    rej = {}
+    for r in rows:
+        if r["pair"] == "bb_vs_cc" and r["label_set"] in ("L188", "L162", "R42_Q1"):
+            rej.setdefault(r["label_set"], []).append((float(r["rej90"]), int(r["n_bkg_pass"])))
+    count = [1 / math.sqrt(n) for v in rej.values() for _, n in v]
+    run = [statistics.stdev([x for x, _ in v]) / statistics.fmean([x for x, _ in v]) for v in rej.values()]
+    out["rej90_bb_cc"] = {"n_pass": sorted(n for v in rej.values() for _, n in v), "count_rel_min": min(count),
+                          "count_rel_max": max(count), "run_rel": dict(zip(rej, run)),
+                          "n_pass_188": [n for _, n in rej["L188"]], "run_rel_188": run[list(rej).index("L188")]}
+    return out
+
+
+# ------------------------------------------------------------------ E7
+def e7_rows() -> tuple[list[list], list[str]]:
+    rows, missing = [], []
+    for f in sorted((DATA / "linprobe/fits_v5").glob("*.json")):
+        c = json.loads(f.read_text())["cells"]
+        ck = "best70" if f.stem.startswith("mtx-") else "init_bn"
+        if ck not in c or (f.stem.startswith("mtx-") and _arm(f.stem) == "l188kin"):
+            continue
+        name = _arm(f.stem) if f.stem.startswith("mtx-") else "UNTRAINED"
+        for task, ds in (("JetClass-II", "jc2bal"), ("JetClass", "jc1")):
+            for n in SIZES:
+                r = c[ck].get(ds, {}).get(str(n))
+                if r is None:
+                    missing.append(f"linear probe {task} {n} {f.stem}")
+                    continue
+                rows.append([task, "linear probe", n, name, f.stem, f"{r['accuracy']:.6f}"])
+    cells = json.loads((DATA / "budget/fixed_metrics.json").read_text())["cells"]
+    for task, leg in (("JetClass-II", "leg_jc2b"), ("JetClass", "leg2")):
+        for k, r in sorted(cells.items()):
+            lg, init, n, s = k.split("/")
+            if lg != leg or int(n[1:]) not in SIZES:
+                continue
+            name = "SCRATCH" if init == "scratch" else _arm("mtx-" + init)
+            run = f"scratch-{s}" if init == "scratch" else f"mtx-{init}"
+            rows.append([task, "fine-tuned", int(n[1:]), name, run, f"{r['accuracy']:.6f}"])
+    have = {(r[0], r[1], r[2], r[3]) for r in rows}
+    for task in ("JetClass-II", "JetClass"):
+        for n in SIZES:
+            for a in (*NESTED, "SCRATCH", "RAND", "FLAV_F0", "L162_MASS"):
+                if (task, "fine-tuned", n, a) not in have:
+                    missing.append(f"fine-tuned {task} {n} {a}")
+    return rows, missing
+
+
+def e7_csv() -> str:
+    rows, _ = e7_rows()
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["task", "mode", "n_train", "label_set", "run", "accuracy"])
+    w.writerows(rows)
+    return buf.getvalue()
+
+
+# ------------------------------------------------------------------ E9
+def e9() -> dict:
+    out = {}
+    for sig in ("xbb", "xbs"):
+        rand = {pathlib.Path(f).stem: RV._xbx_net(sig, pathlib.Path(f), False)
+                for f in sorted(glob.glob(str(DATA / f"xbx/{sig}/mtx-rand2p*-s*.json")))}
+        side = lambda prefix: [RV._xbx_net(sig, pathlib.Path(f), False)  # noqa: E731
+                               for f in sorted(glob.glob(str(DATA / f"xbx/{sig}/{prefix}-s*.json")))]
+        rows = {}
+        for other, prefix in (("188", "mtx-l188"), ("17", "mtx-r16q1")):
+            a, b = list(rand.values()), side(prefix)
+            va, vb = [x for x, _ in a], [x for x, _ in b]
+            sa, sb = statistics.stdev(va), statistics.stdev(vb)
+            ta, tb = statistics.fmean(t for _, t in a), statistics.fmean(t for _, t in b)
+            sig_ = math.sqrt(sa * sa + sb * sb + ta * ta + tb * tb)
+            d = statistics.fmean(va) - statistics.fmean(vb)
+            rows[f"random-{other}"] = {"delta": d, "sigma": sig_, "z": d / sig_, "n": (len(va), len(vb))}
+        out[sig] = {"per_grouping": {m: v for m, (v, _) in rand.items()},
+                    "range": (min(v for v, _ in rand.values()), max(v for v, _ in rand.values())), **rows}
+    return out
+
+
+# ------------------------------------------------------------------ D
+def d_cost() -> dict:
+    hours = {}
+    for f in sorted((DATA / "compute").glob("*.json")):
+        d = json.loads(f.read_text())
+        hours[d["run"]] = sum(e["train_seconds"] + e["val_seconds"] for e in d["epochs"]) / 3600
+    paper = {r: h for r, h in hours.items() if r != "mtx-l188kin-s1"}
+    v = list(paper.values())
+    return {"n_runs": len(v), "mean": statistics.fmean(v), "min": min(v), "max": max(v), "total": sum(v),
+            "total_with_kinematic": sum(hours.values()), "kinematic": hours.get("mtx-l188kin-s1")}
+
+
+def build() -> tuple[dict, str]:
+    files = {"e7_size_runs.csv": e7_csv()}
+    m = ["% written by experiments/FIGS/ev38_stats.py (ledger 38)"]
+    nc = lambda k, v: m.append(rf"\newcommand{{\Ev{k}}}{{{v}}}")  # noqa: E731
+    pts = lambda x, p=2: f"{100 * x:.{p}f}"  # noqa: E731
+    a = e4()
+    for k, w in (("L188", "Full"), ("R16_Q1", "Coarse"), ("RAND", "Rand"), ("R42_Q1", "Mid"), ("L162", "Res")):
+        nc(f"MlpAcc{w}Pct", pts(a["mlp"][k][0], 1))
+    for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
+        x = a["gaps"][g]
+        nc(f"MlpGap{w}Pts", pts(x["mlp_delta"], 1))
+        nc(f"LinGap{w}Pts", pts(x["linear_delta"], 1))
+        if "mlp_z" in x:
+            nc(f"MlpGap{w}Sig", f"{x['mlp_z']:.0f}")
+    e = e6()
+    for k, w in (("lp_jc2", "LpJcTwo"), ("ft_jc2", "FtJcTwo"), ("lp_jc1", "LpJcOne"), ("ft_jc1", "FtJcOne")):
+        nc(f"TestSd{w}Pts", pts(e[k]["boot_sd_median"], 2))
+        nc(f"RunSd{w}LoPts", pts(e[k]["run_sd_min"], 2))
+        nc(f"RunSd{w}HiPts", pts(e[k]["run_sd_max"], 2))
+    r = e["rej90_bb_cc"]
+    nc("RejNinetyPassLo", min(r["n_pass_188"]))
+    nc("RejNinetyPassHi", max(r["n_pass_188"]))
+    nc("RejNinetyCountPct", f"{100 / math.sqrt(statistics.fmean(r['n_pass_188'])):.0f}")
+    nc("RejNinetyRunSdPct", f"{100 * r['run_rel_188']:.0f}")
+    x9 = e9()
+    for sig, w in (("xbb", "Xbb"), ("xbs", "Xbs")):
+        nc(f"RandEff{w}Lo", f"{x9[sig]['range'][0]:.1f}")
+        nc(f"RandEff{w}Hi", f"{x9[sig]['range'][1]:.1f}")
+        for k, ww in (("random-188", "Full"), ("random-17", "Coarse")):
+            nc(f"RandEff{w}{ww}Delta", f"{x9[sig][k]['delta']:+.1f}".replace("-", "$-$"))
+            nc(f"RandEff{w}{ww}Sig", f"{x9[sig][k]['z']:+.1f}".replace("-", "$-$"))
+    dc = d_cost()
+    nc("PretrainGpuhMean", f"{dc['mean']:.0f}")
+    nc("PretrainGpuhLo", f"{dc['min']:.0f}")
+    nc("PretrainGpuhHi", f"{dc['max']:.0f}")
+    nc("PretrainGpuhTotal", RV.MT._fixed(dc["total"], 0))
+    return files, "\n".join(m) + "\n"
+
+
+def main() -> int:
+    print(json.dumps({"E4": e4(), "E6": e6(), "E9": e9(), "D": d_cost()}, indent=1, default=str))
+    rows, missing = e7_rows()
+    print(f"E7: {len(rows)} rows; missing: {missing}")
+    if "--csv" in sys.argv:
+        (DATA / "stats/e7_size_runs.csv").write_text(e7_csv())
+    print(build()[1])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

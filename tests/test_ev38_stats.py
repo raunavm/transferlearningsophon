@@ -1,0 +1,38 @@
+"""experiments/FIGS/ev38_stats.py (ledger 38: E4, E6, E7, E9, D)."""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "experiments" / "FIGS"))
+import ev38_stats as E  # noqa: E402
+
+
+def test_e4_has_the_mlp_and_linear_probe_of_every_label_set():
+    a = E.e4()
+    for k in ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "FLAV_F0", "FLAV_F1", "FLAV_F1R"):
+        assert k in a["mlp"] and k in a["linear"]
+    assert a["mlp"]["RAND"][2] == 5 and a["mlp"]["L188"][2] == 3
+    assert 0 < a["gaps"]["188-17"]["mlp_delta"] and 0 < a["gaps"]["188-random"]["linear_delta"]
+
+
+def test_e6_counts_the_rejection_and_reads_the_bootstrap():
+    e = E.e6()
+    assert e["rej90_bb_cc"]["n_pass_188"] == [131, 144, 135]
+    assert 0 < e["lp_jc2"]["boot_sd_median"] < e["lp_jc2"]["run_sd_max"]
+
+
+def test_e7_rows_and_the_e9_groupings():
+    rows, missing = E.e7_rows()
+    assert {r[2] for r in rows} == set(E.SIZES) and any(r[3] == "SCRATCH" for r in rows)
+    assert all("fine-tuned JetClass-II" in m for m in missing)
+    assert len(E.e9()["xbb"]["per_grouping"]) == 5
+
+
+def test_d_cost_counts_the_27_runs():
+    d = E.d_cost()
+    assert d["n_runs"] == 27 and 90 < d["mean"] < 180
+
+
+def test_build_writes_the_csv_and_macros():
+    files, mac = E.build()
+    assert "e7_size_runs.csv" in files and r"\newcommand{\EvMlpGapFullCoarsePts}" in mac
