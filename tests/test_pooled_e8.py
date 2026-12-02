@@ -55,10 +55,10 @@ def test_the_pooled_probe_uses_the_pairs_rows_and_split(monkeypatch, tmp_path):
     pb.set_grid("v5")
     probe = _load("probe", "experiments/EVAL/probe.py")
     r = np.random.default_rng(3)
-    # original pair rows: train 0..39 (bb even, cc odd), test 100..159
-    tr_sig, tr_bkg = np.arange(0, 40, 2), np.arange(1, 40, 2)
-    te_sig, te_bkg = np.arange(100, 160, 2), np.arange(101, 160, 2)
-    staged = {"train_rows": np.arange(0, 40), "test_rows": np.arange(100, 160)}
+    # original pair rows: train 0..799 (bb even, cc odd), test 1000..1599
+    tr_sig, tr_bkg = np.arange(0, 800, 2), np.arange(1, 800, 2)
+    te_sig, te_bkg = np.arange(1000, 1600, 2), np.arange(1001, 1600, 2)
+    staged = {"train_rows": np.arange(0, 800), "test_rows": np.arange(1000, 1600)}
     np.savez(tmp_path / "pairs_bbcc_index.npz", **staged)
     monkeypatch.setattr(pb, "pair_index", lambda: {"train": {"bb_vs_cc": {"signal": tr_sig, "background": tr_bkg}},
                                                    "test": {"bb_vs_cc": {"signal": te_sig, "background": te_bkg}}})
@@ -66,12 +66,12 @@ def test_the_pooled_probe_uses_the_pairs_rows_and_split(monkeypatch, tmp_path):
     def split(rows):
         y = np.where(rows % 2 == 0, 0, 1)            # native labels: bb 0, cc 1
         x = r.normal(size=(rows.size, 128)).astype(np.float32)
-        x[:, 0] += 5.0 * (y == 0)
+        x[:, 0] += 8.0 * (y == 0)
         return x, y.astype(np.int64)
     data = {"train": split(staged["train_rows"]), "test": split(staged["test_rows"])}
     monkeypatch.setattr(P, "load_pooled", lambda pb_, d: data[d.parent.name])
     seen = {}
     save = lambda name, sc, clf, rec, rows, y, s=None, p=None: seen.update(rows=rows, y=y)  # noqa: E731
     cell = P.bbcc(pb, tmp_path, tmp_path, "m", probe, save)
-    assert cell["auc"] == pytest.approx(1.0) and cell["n_test_signal"] == 30 and cell["n_test_background"] == 30
-    assert seen["rows"].tolist() == np.concatenate([te_sig, te_bkg]).tolist() and seen["y"].sum() == 30
+    assert cell["auc"] == pytest.approx(1.0) and cell["n_test_signal"] == 300 and cell["n_test_background"] == 300
+    assert seen["rows"].tolist() == np.concatenate([te_sig, te_bkg]).tolist() and seen["y"].sum() == 300
