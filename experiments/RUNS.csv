@@ -3083,3 +3083,11 @@ mtx2-tests-figs38i-34a0b66-raunav,2026-12-02T21:22:00Z,complete,"GT-8 at 34a0b66
 render-checkpoint-34a0b66-raunav,2026-12-02T21:23:37Z,complete,"Viewer round 1 look 1 (docs/FIGLOG_38.md): six items clean once; Fig. 3(c) 188-class value still 1,466.",experiments/FIGS/k8s/job-render-checkpoint-34a0b66-raunav.yaml
 mtx2-tests-figs38j-45b61c7-raunav,2026-12-02T21:29:19Z,complete,GT-8 at 45b61c7 (Fig. 3(c) values through make_tables.fmt_pm): 40 passed.,experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38j-45b61c7-raunav.yaml
 render-checkpoint-45b61c7-raunav,2026-12-02T21:30:16Z,complete,"Viewer round 1 look 2: Figs. 1, 2, 3, 5, C1 clean twice, final; after PNGs from this render.",experiments/FIGS/k8s/job-render-checkpoint-45b61c7-raunav.yaml
+pull-host-raunav,2026-12-02T21:44:01Z,launched,"Writer's pull host for the 5a6f086 render. CPU only.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-w38-5a6f086-raunav,2026-12-02T21:44:58Z,complete,"GT-8 gate at 5a6f086b: 144 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-5a6f086-raunav.yaml
+render-checkpoint-5a6f086-raunav,2026-12-02T21:44:58Z,complete,"Writer: section F round 1 fixes; 32 pages, sha256 1a484004; abstract 311 words, trimmed next.",experiments/FIGS/k8s/
+mtx2-tests-w38-450162a-raunav,2026-12-02T21:45:01Z,launched,"Writer (GT-8 gate) at 450162ab: round 1 fixes. CPU only.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-450162a-raunav.yaml
+render-checkpoint-450162a-raunav,2026-12-02T21:47:13Z,launched,"Writer: ledger 38 rewrite at 450162ab. CPU only. GT-8: mtx2-tests-w38-450162a passed.",experiments/FIGS/k8s/job-render-checkpoint-450162a-raunav.yaml
+mtx2-tests-w38-450162a-raunav,2026-12-02T21:54:52Z,complete,"GT-8 gate at 450162ab: 144 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-450162a-raunav.yaml
+render-checkpoint-450162a-raunav,2026-12-02T21:54:52Z,complete,"Writer: section F round 1 fixes; 32 pages, abstract 298 words, sha256 20e57091; draft_450162a.pdf.",experiments/FIGS/k8s/
+pull-host-raunav,2026-12-02T21:54:52Z,deleted,"Writer's pull host (pod rnxpx), deleted after copying the 450162a render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
