@@ -300,6 +300,7 @@ def draw_fig1(path: pathlib.Path) -> None:
     for k, task in enumerate(FIG1_TASKS):
         ax.text(xg + (k + 0.5) * gw, y_frozen - 0.5, task, ha="center", fontsize=FIG1_FS, va="bottom",
                 linespacing=1.0)
+    ax.text(xt, y_frozen - 0.5, "class\ntoken", ha="center", fontsize=FIG1_FS, va="bottom", linespacing=1.0)
 
     def box(x, y, w, text, fill, status):
         ax.add_patch(matplotlib.patches.FancyBboxPatch((x, y), w, bh, boxstyle="round,pad=0,rounding_size=0.08",
@@ -318,7 +319,6 @@ def draw_fig1(path: pathlib.Path) -> None:
         arrow(xn + wn + 0.05, xt - 0.22, y + bh / 2)
         ax.add_patch(matplotlib.patches.Circle((xt, y + bh / 2), 0.17, facecolor="white", edgecolor=INK,
                                                linewidth=0.8))
-        ax.text(xt, y + bh / 2 - 0.36, "class token", ha="center", fontsize=FIG1_FS, va="bottom")
         arrow(xt + 0.22, xc - 0.05, y + bh / 2)
         box(xc, y, wc, head, "white", "trained")
         arrow(xc + wc + 0.05, xg - 0.1, y + bh / 2)
@@ -771,7 +771,7 @@ def draw_fig5(path: pathlib.Path) -> None:
     hs, ls = axes[0].get_legend_handles_labels()
     order = [ls.index(S.LEGEND[n]) for n in XBX_NETS]
     S.legend(axes[0], handles=[hs[i] for i in order], labels=[ls[i].replace(", random", ",\nrandom") for i in order],
-             loc="lower right", handlelength=1.4, borderaxespad=0.5)
+             loc="lower right", handlelength=1.0, handletextpad=0.3, borderaxespad=0.2, fontsize=8.0)
     S.save(fig, path)
 
 
