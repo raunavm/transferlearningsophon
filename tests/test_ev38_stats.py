@@ -53,8 +53,15 @@ def test_m3_leaves_out_the_lepton_merged_classes():
     assert lin["MidEx"]["Eq"][0] > lin["MidAll"]["Eq"][0] and mlp["CoarseEx"]["Cnt"][0] > mlp["CoarseAll"]["Cnt"][0]
 
 
+def test_m8_restricts_e3_to_confused_pairs():
+    r = E.m8()
+    assert r["n_pairs"] == 3630 and r["ConfAll"]["n"] == 382 and r["ConfHeavy"]["n"] == 213
+    assert 0.97 < r["ConfAll"]["ratio_q"][1] < 1.03 and r["TopAll"]["n"] >= 3630 // 4
+
+
 def test_build_writes_the_csv_and_macros():
     files, mac = E.build()
     assert "e7_size_runs.csv" in files and r"\newcommand{\EvMlpGapFullCoarsePts}" in mac
     assert r"\newcommand{\VEOneMlpMidLeptonN}{34}" in mac and r"\VEOneMlpRandLeptonN}{8.6}" in mac
     assert r"\newcommand{\EvLepExMlpMidExN}{110}" in mac and r"\EvLepExLinCoarseExCnt}" in mac
+    assert r"\newcommand{\EvEThreeConfAllN}{382}" in mac and r"\EvEThreeConfHeavyMedian}{1.01}" in mac

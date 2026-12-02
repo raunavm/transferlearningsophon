@@ -185,6 +185,47 @@ def m3(key: str) -> dict | None:
     return out
 
 
+CONF_LINE = 0.01    # referee M8: a pair counts as confused when its baseline confusion is at least 1% of its jets
+
+
+def m8() -> dict:
+    """Referee M8: v2_rev38.e3's ratio (mean confusion of the pair over the random groupings that merge it, over the mean
+    over those that keep it apart, half a jet added to every count), on the pairs whose baseline confusion, the mean over
+    the groupings that keep them apart of (P_ij + P_ji) / 2 without the half jet, is at least CONF_LINE ("Conf"), or in
+    the top quartile of all pairs ("Top"); all resonant pairs and those that differ only in quark flavor ("Heavy")."""
+    import math
+    import mlst_results as R
+    import v2_rev38 as V
+    conf = json.loads((DATA / "e38/confusion_rand.json").read_text())["models"]
+    runs = _runs_of(conf)
+    names, groups = V._names(REPO), R._groups(REPO)
+    q, _ = R._orbits(REPO)
+    res = [c for c in range(188) if not names[c].startswith("label_QCD")]
+    cnt = {a: np.asarray(conf[runs[a][0]]["counts"], dtype=float) for a in R.RAND}
+    v, base, heavy = [], [], []
+    for x, i in enumerate(res):
+        for j in res[x + 1:]:
+            ni, nj = names[i], names[j]
+            mg = [a for a in R.RAND if groups[a][ni] == groups[a][nj]]
+            ap = [a for a in R.RAND if groups[a][ni] != groups[a][nj]]
+            if not mg or not ap:
+                continue
+            c = {a: ((m[i, j] + V.HALF) / m[i].sum() + (m[j, i] + V.HALF) / m[j].sum()) / 2 for a, m in cnt.items()}
+            v.append(math.log(float(np.mean([c[a] for a in mg])) / float(np.mean([c[a] for a in ap]))))
+            base.append(float(np.mean([(cnt[a][i, j] / cnt[a][i].sum() + cnt[a][j, i] / cnt[a][j].sum()) / 2
+                                       for a in ap])))
+            heavy.append(ni in q and nj in q and q[ni] == q[nj])
+    v, base, heavy = np.asarray(v), np.asarray(base), np.asarray(heavy)
+    top = float(np.percentile(base, 75))
+    out = {"n_pairs": int(v.size), "top_line": top}
+    for w, keep in (("Conf", base >= CONF_LINE), ("Top", base >= top)):
+        for h, sel in (("All", keep), ("Heavy", keep & heavy)):
+            x = v[sel]
+            out[w + h] = {"n": int(x.size), "ratio_q": [math.exp(float(np.percentile(x, k))) for k in (25, 50, 75)],
+                          "log_q": [float(np.percentile(x, k)) for k in (25, 75)], "share_higher": float(np.mean(x > 0))}
+    return out
+
+
 # ------------------------------------------------------------------ E6
 def e6() -> dict:
     out = {}
@@ -342,6 +383,17 @@ def build() -> tuple[dict, str]:
             nc(f"LepEx{key}{w}N", x["n_classes"])
             for c in ("Eq", "Cnt"):
                 nc(f"LepEx{key}{w}{c}", RV.MT.fmt_pm(*x[c]))
+    e8c = m8()                                  # referee M8: \EvEThree<Conf|Top><All|Heavy>...
+    nc("EThreeConfLinePct", f"{100 * CONF_LINE:.0f}")
+    nc("EThreeTopLinePct", f"{100 * e8c['top_line']:.2f}")
+    for w in ("Conf", "Top"):
+        for h in ("All", "Heavy"):
+            x = e8c[w + h]
+            nc(f"EThree{w}{h}N", f"{x['n']:,}".replace(",", "{,}"))
+            for k, r in zip(("LoQ", "Median", "HiQ"), x["ratio_q"]):
+                nc(f"EThree{w}{h}{k}", f"{r:.2f}")
+            nc(f"EThree{w}{h}Iqr", f"{x['log_q'][0]:.2f} to {x['log_q'][1]:.2f}")
+            nc(f"EThree{w}{h}ShareHigher", f"{100 * x['share_higher']:.0f}")
     dc = d_cost()
     nc("PretrainGpuhMean", f"{dc['mean']:.0f}")
     nc("PretrainGpuhLo", f"{dc['min']:.0f}")
