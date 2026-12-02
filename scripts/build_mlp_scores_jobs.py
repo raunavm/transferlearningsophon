@@ -50,7 +50,9 @@ ARMS = R5.BOOTALL_ARMS
 # AUC rows 162 + mass - 162 and 17 + mass - 17 of tab:tests)
 # bench: the fill chosen on validation (CS-8b, PI 2026-11-24: one configuration for Table 10 and the DL-9 rows), with
 # the random networks; bcpair: SC-2c's X->bc vs bq, cs pair MLP of 17 and 188 classes
-FAMILY_ARMS = {"jc2bal": ("l188", "l162", "l162mass", "r16q1", "r16q1mass"), "coarse": ("l188", "l162", "r42q1", "r16q1"),
+# jc2bal, ledger 38 E4: the 43-class set, the random groupings and the flavor-boundary groupings join, so the MLP gaps
+# 188 - 17 and 188 - random have per-jet scores for every side
+FAMILY_ARMS = {"jc2bal": ("l188", "l162", "l162mass", "r16q1", "r16q1mass", "r42q1", "rand", "flavf0", "flavf1", "flavf1r"), "coarse": ("l188", "l162", "r42q1", "r16q1"),
                "bench": tuple(ARMS) + ("init", "initbn"), "bcpair": ("l188", "r16q1"), "eepair": ("l188", "r16q1"),
                "bench0": tuple(ARMS) + ("init", "initbn"), "kin": ("kin",)}
 INIT = {"init": "init", "initbn": "init_bn"}     # the random networks' checkpoints (init-sK's two)
@@ -77,6 +79,9 @@ BENCH_DIFFS = tuple((a, "l188") for a in FAMILY_ARMS["bench"][:10] if a != "l188
 PAIRS0 = tuple((b, a) if a == "l188" else (a, b) for a, b in itertools.combinations(FAMILY_ARMS["bench0"], 2))
 PAIRSF = tuple((b, a) if a == "l188" else (a, b) for a, b in itertools.combinations(FAMILY_ARMS["bench"], 2))
 MASS_OUT = f"{BOOT}/mlp_jc2bal_N1000000.mass.json"
+E4_OUT = f"{BOOT}/mlp_jc2bal_N1000000.e4.json"
+E4_DIFFS = (("l162", "l188"), ("r42q1", "l188"), ("r16q1", "l188"), ("rand", "l188"), ("flavf0", "l188"),
+            ("flavf1", "l188"), ("flavf1r", "l188"), ("rand", "r16q1"), ("flavf0", "r16q1"))
 MASS_CACHE = "/data/results/bootstrap_cache/bs3_mlp_jc2bal_N1000000"     # outside bootstrap/: never pulled
 BOOT_OUT = {f"{BOOT}/mlp_jc2bal_N1000000.json": ("jc2bal", "jc2bal_N1000000", (("l162", "l188"),), "--headline-only"),
             f"{BOOT}/mlp_jc2bal_R16_Q1_N1000000.json": ("coarse", "jc2bal_R16_Q1_N1000000",
@@ -93,6 +98,9 @@ BOOT_OUT = {f"{BOOT}/mlp_jc2bal_N1000000.json": ("jc2bal", "jc2bal_N1000000", ((
                                                           "--headline"),
             # fifth review B2: the X->ee vs X->mumu pair MLP beside the 17-class null
             f"{BOOT}/mlp_jc2bal_pairs_ee_vs_mm.json": ("eepair", "jc2bal_pairs_ee_vs_mm", (("r16q1", "l188"),), "--headline"),
+            # ledger 38 E4: the 188-class MLP probe of every label set against 188 classes, and the random grouping
+            # against 17 classes (accuracy, the headline metric; the macro AUC over 188 classes is the slow part)
+            E4_OUT: ("jc2bal", "jc2bal_N1000000", E4_DIFFS, "--headline-only"),
             # CS-5b: every pair of Table 10's rows on its printed zero-fill fits
             **{f"{BOOT}/mlp0_{n}.json": ("bench0", n, PAIRS0, "--headline") for n in FILES["bench0"]}}
 
@@ -165,7 +173,7 @@ BOOT_PARTS = {"jc2": (f"{BOOT}/mlp_jc2bal_N1000000.json", f"{BOOT}/mlp_jc2bal_R1
               "benchf": tuple(f"{BOOT}/mlpf_{n}.json" for n in FILES["bench"]),
               "bcpair": (f"{BOOT}/mlp_jc2bal_pairs_bc_vs_bq_cs.json",),
               "eepair": (f"{BOOT}/mlp_jc2bal_pairs_ee_vs_mm.json",),
-              "jc2mass": (MASS_OUT,)}
+              "jc2mass": (MASS_OUT,), "e4": (E4_OUT,)}
 
 
 def boot_outs(part: str) -> dict:

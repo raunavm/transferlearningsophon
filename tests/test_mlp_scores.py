@@ -116,7 +116,7 @@ def _boot_name(m, ck):
 
 
 def test_rows_are_the_runs_of_the_linear_probe_rows():
-    assert len(BJ.ROWS) == len(set(BJ.ROWS)) == 13 + 12 + 33 + 33 + 1 + 6 + 6
+    assert len(BJ.ROWS) == len(set(BJ.ROWS)) == 27 + 12 + 33 + 33 + 1 + 6 + 6     # jc2bal: ledger 38 E4 adds 14
     paper = {f"mtx-{r}" for a, rs in BJ.ARMS.items() if a not in BJ.INIT and a != "kin" for r in rs}
     assert len(paper) == 27 and {m for f, m, ck in BJ.ROWS if f == "bench" and ck == "best70"} == paper
     assert {(m, ck) for f, m, ck in BJ.ROWS if f == "bench"} == {(m, ck) for f, m, ck in BJ.ROWS if f == "bench0"}
@@ -317,3 +317,10 @@ def test_go8_runs_the_fine_tuned_jetclass_recall_and_the_gluon_pair_for_the_pair
     assert len(ms) == 17 and all(f"--model {m} --checkpoints best70 --gluon-pair --grid v5" in rows[1] for m in ms)
     assert "--diff r16q1-188=" in rows[1] and "--diff rand-r16q1=" in rows[1] and BJ.GG_BOOT in rows[1]
     assert "name: bs3-go8-raunav" in BJ.go8_spec("mtx-s9.99", "16Gi")
+
+
+def test_e4_fits_every_label_sets_188_class_mlp_and_bootstraps_its_gaps():
+    rows = BJ.fit_rows("jc2bal", True, ["r42q1", "rand", "flavf0", "flavf1", "flavf1r"])
+    assert len(rows) == 3 + 5 + 2 + 2 + 2 and all(f == "jc2bal" for f, _m, _c in rows)
+    text = BJ.boot_spec("mtx-s9.99", "6Gi", "e4")
+    assert BJ.E4_OUT in text and "--headline-only" in text and "--diff rand-188=" in text and "--diff rand-r16q1=" in text
