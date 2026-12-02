@@ -216,7 +216,7 @@ FIG1_SPANS = ((0, 10, "quarks and gluons"), (10, 13, r"$\tau$ leptons"), (13, 15
 FIG1_ROWS = (("L188", "188 classes"), ("L162", "162 classes"), ("R42_Q1", "43 classes"), ("R16_Q1", "17 classes"),
              ("RAND2_p1", "17, random"))
 FIG1_TASKS = ("JetClass-II", "JetClass", "Top\ntagging", "Quark/\ngluon",
-              r"$X\to b\bar b$," + "\n" + r"$X\to bs^\dagger$")
+              r"$X\to b\bar b,^\dagger$" + "\n" + r"$X\to bs$")      # the dagger on the column, both decays
 FIG1_DAGGER = r"$^\dagger$ a small network instead of the linear classifier"     # viewer round 1
 FIG1_FS, FIG1_TITLE = 8.0, 9.0
 INK, FROZEN_FILL = "#4A4A4A", "#D9D9D9"
@@ -339,7 +339,7 @@ def draw_fig1(path: pathlib.Path) -> None:
 ACC_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
 ACC_X = (0.0, 1.0, 2.0, 3.0, 4.3)        # the random grouping apart from the nested sets by a gap
 ACC_TICKS = ("188", "162\nQCD\nmerged", "43\n+lepton\nflavor", "17\n+quark\nflavor", "17\nrandom")
-ACC_XLIM = (-0.45, 4.75)
+ACC_XLIM = (-0.45, 5.0)     # viewer round 2: room right of the random grouping's run dots, both panels
 ACC_PANELS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
 ACC_W, ACC_LEFT, ACC_WGAP = 6.1, 1.35, 1.45
@@ -803,7 +803,7 @@ SIZE_TASKS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 SIZE_MODES = (("fine-tuned", "-", True), ("linear probe", "--", False))     # (mode, line style, filled marker)
 SCRATCH_LS = ":"             # viewer round 1: trained from scratch dotted, so that dashed means the linear probe only
 SIZE_RAND_SHIFT = 1.15       # viewer round 1: the random grouping drawn this factor right of its training size
-SIZE_LEGEND_TOP = S.LEGEND_TOP + 0.45 * 2 + 0.6     # cm above the panels: the legend's two rows (coordinator's look)
+SIZE_LEGEND_TOP = S.LEGEND_TOP + 0.45 * 3 + 0.6     # cm above the panels: the legend's three rows
 
 
 def size_series(task: str, mode: str, net: str) -> dict:
@@ -888,7 +888,10 @@ def draw_fig4(path: pathlib.Path) -> None:
                        markersize=G.MARKER, linewidth=S.LW_CURVE, label="linear probe"),
                 Line2D([], [], color=S.GREY_DARK, linestyle=SCRATCH_LS, marker="X", markersize=G.MARKER,
                        linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.0)
+    # viewer round 2: the five label sets in two columns, the three line styles together in the third
+    blank = Line2D([], [], linestyle="none", label="")
+    handles = handles[:5] + [blank] + handles[5:]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
     S.letter_panels(axes)
     S.save(fig, path)
 

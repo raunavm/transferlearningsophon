@@ -122,6 +122,7 @@ def test_fig1_one_family_its_groupings_and_the_two_uses(figures):
     squares = [ln for ln in ax.lines if ln.get_marker() == "s"]
     assert sum(ln.get_markerfacecolor() == "white" for ln in squares) == len(V.FIG1_TASKS)
     assert sum(ln.get_markerfacecolor() != "white" for ln in squares) == len(V.FIG1_TASKS) - 1
+    assert V.FIG1_TASKS[-1].split("\n")[0].endswith("^\\dagger$")         # viewer round 2: the column's dagger
 
 
 def test_fig2_differences_paired_by_seed(figures):
@@ -154,6 +155,9 @@ def test_fig2_differences_paired_by_seed(figures):
         assert ax.xaxis.label.get_position()[0] == 0.5
         # the level the tables print: 10^6 jets, the probe and fine-tuned accuracies of Tables 2 and 3
     assert [t.get_text() for t in panels[0].get_legend().get_texts()] == ["fine-tuned", "linear probe"]
+    for ax in panels:              # viewer round 2: every run dot clear of the right frame
+        dots = [x for ln in ax.lines if ln.get_gid() == "runs" for x in ln.get_xdata()]
+        assert max(dots) < ax.get_xlim()[1] - 0.1
 
 
 def test_fig3ab_merge_types_counts_and_mean_change_as_e1(figures):
@@ -244,7 +248,9 @@ def test_fig5_probes_and_paired_lower_panels(figures):
     assert sorted(V.size_series("JetClass-II", "fine-tuned", "RAND")) == [1_000_000]
     with V.names():
         labels = [t.get_text() for leg in fig.legends for t in leg.get_texts()]
-        assert labels[:5] == [S.LEGEND[n] for n in V.SIZE_SETS] and "linear probe" in labels
+        assert labels[:5] == [S.LEGEND[n] for n in V.SIZE_SETS]
+        # viewer round 2: three columns, the label sets in the first two and the line styles together in the third
+        assert labels[5:] == ["", "fine-tuned", "linear probe", S.LEGEND["SCRATCH"]] and fig.legends[0]._ncols == 3
     assert len(fig.legends) == 1 and all(ax.get_legend() is None for ax in panels) and not fig.texts
     # (a)'s y range is the data's (no room kept for a legend)
     lo = min(float(np.min(ln.get_ydata())) for ln in panels[0].lines if len(ln.get_xdata()) > 1)
