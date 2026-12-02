@@ -403,4 +403,6 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## Rej90 of the Fig. 3(c) pairs"] + ln
     o, ln = part_e(data, runs, ft_vals)
     out.update(o); lines += ["## Part E: the 188 - 17 gap under both fine-tuning recipes"] + ln
+    import v2_rev38      # ledger 38 evidence E1, E2, E3, E10, E5: its report and CSVs into got["extra_files"]
+    out.update(v2_rev38.macros(got, maps, runs, lp_vals, ft_vals, root)[0])
     return check_names(out), lines

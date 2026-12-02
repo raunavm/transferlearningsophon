@@ -1315,6 +1315,7 @@ def main() -> int:
     out["rev35.txt"] = "\n".join(got["rev35"]) + "\n"
     out["pairs_rej50.csv"] = got["rej50_csv"]
     out["pairs_rej90.csv"], out["pairs_rej90_runs.csv"] = got["rej90_csv"], got["rej90_runs_csv"]
+    out.update(got.get("extra_files", {}))       # ledger 38 evidence (v2_rev38): rev38.txt and its CSVs
     for f, text in out.items():
         (d / f).write_text(text)
     print("V2 TABLES COMPLETE")

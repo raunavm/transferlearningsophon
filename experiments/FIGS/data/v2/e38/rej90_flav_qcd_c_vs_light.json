@@ -1,0 +1,57 @@
+{
+ "eps_s": 0.9,
+ "models": {
+  "mtx-flavf0-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf0-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 68446,
+   "n_sig": 200000,
+   "rej90": 2.9217127079894234,
+   "rows_sha256": "aa50413ab8677ad202354c51806f04a9e3715fb85408e5437794932f9da06d1e"
+  },
+  "mtx-flavf0-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf0-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 65845,
+   "n_sig": 200000,
+   "rej90": 3.0371596482969125,
+   "rows_sha256": "aa50413ab8677ad202354c51806f04a9e3715fb85408e5437794932f9da06d1e"
+  },
+  "mtx-flavf1-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf1-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 63082,
+   "n_sig": 200000,
+   "rej90": 3.1704262638111693,
+   "rows_sha256": "aa50413ab8677ad202354c51806f04a9e3715fb85408e5437794932f9da06d1e"
+  },
+  "mtx-flavf1-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf1-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 63157,
+   "n_sig": 200000,
+   "rej90": 3.166059838530948,
+   "rows_sha256": "aa50413ab8677ad202354c51806f04a9e3715fb85408e5437794932f9da06d1e"
+  },
+  "mtx-flavf1r-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf1r-s1/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 60506,
+   "n_sig": 200000,
+   "rej90": 3.305457310018841,
+   "rows_sha256": "aa50413ab8677ad202354c51806f04a9e3715fb85408e5437794932f9da06d1e"
+  },
+  "mtx-flavf1r-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf1r-s2/best70/jc2bal_pairs_qcd_c_vs_light.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 59509,
+   "n_sig": 200000,
+   "rej90": 3.3606667562844468,
+   "rows_sha256": "aa50413ab8677ad202354c51806f04a9e3715fb85408e5437794932f9da06d1e"
+  }
+ },
+ "pair": "qcd_c_vs_light",
+ "script": "experiments/EVAL/pairs_rej90.py",
+ "script_sha256": "ccf86920e1e58435005f21ea93d8d0ca2d14da97d31513bb3274dd84c17dd5c3",
+ "signal": "y == 1"
+}

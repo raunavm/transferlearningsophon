@@ -1,0 +1,339 @@
+"""Evidence tasks of ledger 38 (review of final_fb0166f), read through the v2 build: every number a macro of numbers.tex,
+the report lines in rev38.txt, two CSVs for the figures and the data release. Called by v2_rev35.macros.
+
+  E1   per-class recall change of the 188-class linear probe by merge type, at 43 and 17 classes, per seed
+  E2   Rej90 of the seven pairs for every label set, the flavor-boundary groupings included; ratios to 188 classes;
+       the random groupings merged against apart as ranges; a per-run CSV with each grouping's status
+  E3   pair-level confusion of the 188-class probe, merged against apart, across the five random groupings
+  E10  share of the class pairs the 17-class set merges that a random grouping keeps apart
+  E5   per-seed paired differences between nested label sets (Tables 2 and 3), and the training-size CSV (Fig. 5)
+"""
+from __future__ import annotations
+
+import csv
+import json
+import math
+import pathlib
+import re
+
+import numpy as np
+
+WORD = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}
+SETS = (("L188", "Full"), ("L162", "Res"), ("R42_Q1", "Mid"), ("R16_Q1", "Coarse"))
+PAIRS = (("bb_vs_cc", "Bb"), ("bc_vs_bq_cs", "Bc"), ("bbqq_vs_ccqq", "Bbqq"), ("gg_vs_qq", "Gg"),
+         ("qcd_bb_vs_cc", "QcdBb"), ("qcd_b_vs_light", "QcdB"), ("qcd_c_vs_light", "QcdC"))
+HEAVY = ("bb_vs_cc", "bbqq_vs_ccqq", "qcd_bb_vs_cc", "qcd_b_vs_light")      # the brief's four heavy-flavor pairs
+FLAV = (("FLAV_F0", "flavf0", "FlavZero"), ("FLAV_F1", "flavf1", "FlavOne"), ("FLAV_F1R", "flavf1r", "FlavOneR"))
+KINDS = ("Qcd", "Quark", "Lepton", "Both", "Neither")
+
+
+def _pm(mean: float, sd: float) -> str:
+    import make_tables as MT
+    return MT.fmt_pm(mean, sd)
+
+
+def _names(root: pathlib.Path) -> dict:
+    return {int(r["jet_label"]): r["class_name"]
+            for r in csv.DictReader((root / "configs/labelmaps/rung_label_maps.v1.csv").open())}
+
+
+def _kind(R, root: pathlib.Path):
+    """f(arm, class index) -> its merge type under arm (mlst_results._orbits, _groups), as Fig. 3(a,b)."""
+    q, lep = R._orbits(root)
+    groups = R._groups(root)
+    names = _names(root)
+
+    def kind(arm, c):
+        n, g = names[c], groups[arm]
+        if n.startswith("label_QCD"):
+            return "Qcd"
+        mq = n in q and any(b != n and q[b] == q[n] and g[b] == g[n] for b in q)
+        ml = n in lep and any(b != n and lep[b] == lep[n] and g[b] == g[n] for b in lep)
+        return "Both" if mq and ml else "Quark" if mq else "Lepton" if ml else "Neither"
+    return kind
+
+
+def _seeds(runs: dict, a: str, b: str) -> list:
+    """[(run of a, run of b)] of the same pretraining seed (the -s<k> suffix), as Table 3 pairs them."""
+    seed = lambda m: re.search(r"-s(\d+)$", m).group(1)  # noqa: E731
+    sb = {seed(m): m for m in runs[b]}
+    out = [(m, sb[seed(m)]) for m in runs[a] if seed(m) in sb]
+    if len(out) != len(runs[a]) or len(out) != len(runs[b]):
+        raise SystemExit(f"FATAL: the runs of {a} and {b} do not pair by seed: {runs[a]} / {runs[b]}")
+    return out
+
+
+# ------------------------------------------------------------------ E1
+def e1(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
+    """Per seed k: Delta recall_c = recall(arm, run k) - recall(188 classes, run k) for every class; per merge type its
+    class count, mean Delta (mean +- SD over seeds of the per-seed mean over the type's classes), and its contribution
+    to the accuracy loss, both as sum Delta / 188 (balanced classes) and as sum n_c Delta / N (the test set's own class
+    counts, whose sum over types is the accuracy change itself). Also 43 -> 17 by the 17-class merge type."""
+    doc = json.loads((data / "perclass_recall/probe_jc2.json").read_text())
+    n = np.asarray(doc["class_counts"], dtype=float)
+    kind = _kind(R, root)
+    rec = lambda m: np.asarray(doc["models"][m]["recall"], dtype=float)  # noqa: E731
+    acc = lambda m: float(doc["models"][m]["accuracy"])                  # noqa: E731
+    out, lines = {}, []
+    for arm, w, ref, rw in (("R42_Q1", "Mid", "L188", "Full"), ("R16_Q1", "Coarse", "L188", "Full"),
+                            ("R16_Q1", "CoarseFromMid", "R42_Q1", "Mid")):
+        types = {k: [c for c in range(188) if kind(arm, c) == k] for k in KINDS}
+        if ref != "L188":       # 43 -> 17: the classes the 17-class set newly merges with a quark-flavor counterpart
+            qm = lambda a, c: kind(a, c) in ("Quark", "Both")  # noqa: E731
+            types["QuarkNew"] = [c for c in range(188) if qm(arm, c) and not qm(ref, c)]
+            types["NotQuarkNew"] = [c for c in range(188) if c not in types["QuarkNew"]]
+        per = {k: [] for k in types}
+        con = {k: [] for k in types}
+        conw = {k: [] for k in types}
+        tot, totw = [], []
+        for s, (a, b) in enumerate(_seeds(runs, arm, ref)):
+            d = 100 * (rec(a) - rec(b))
+            for k, cs in types.items():
+                per[k].append(float(np.mean(d[cs])) if cs else float("nan"))
+                con[k].append(float(np.sum(d[cs]) / 188))
+                conw[k].append(float(np.sum(n[cs] * d[cs]) / n.sum()))
+            tot.append(float(np.sum(d) / 188))
+            totw.append(float(np.sum(n * d) / n.sum()))
+            if not math.isclose(totw[-1], 100 * (acc(a) - acc(b)), abs_tol=1e-5):
+                raise SystemExit(f"FATAL: E1 {arm} - {ref} seed {s + 1}: recalls give {totw[-1]}, accuracies "
+                                 f"{100 * (acc(a) - acc(b))}")
+        for k in types:
+            out[f"VEOne{w}{k}N"] = str(len(types[k]))
+            if types[k]:
+                out[f"VEOne{w}{k}Mean"] = _pm(float(np.mean(per[k])), float(np.std(per[k], ddof=1)))
+                out[f"VEOne{w}{k}Contrib"] = _pm(float(np.mean(con[k])), float(np.std(con[k], ddof=1)))
+                out[f"VEOne{w}{k}ContribAcc"] = _pm(float(np.mean(conw[k])), float(np.std(conw[k], ddof=1)))
+            lines.append(f"E1 {arm} - {ref} | {k}: {len(types[k])} classes; mean recall change "
+                         + (f"{np.mean(per[k]):+.2f} +- {np.std(per[k], ddof=1):.2f} pts (per seed "
+                            f"{', '.join(f'{x:+.2f}' for x in per[k])}); contribution sum/188 {np.mean(con[k]):+.3f} "
+                            f"+- {np.std(con[k], ddof=1):.3f}, count-weighted {np.mean(conw[k]):+.3f} +- "
+                            f"{np.std(conw[k], ddof=1):.3f} pts" if types[k] else "no class"))
+        out[f"VEOne{w}Total"] = _pm(float(np.mean(tot)), float(np.std(tot, ddof=1)))
+        out[f"VEOne{w}TotalAcc"] = _pm(float(np.mean(totw)), float(np.std(totw, ddof=1)))
+        lines.append(f"E1 {arm} - {ref} | total: sum/188 {np.mean(tot):+.3f} +- {np.std(tot, ddof=1):.3f}, accuracy "
+                     f"change {np.mean(totw):+.3f} +- {np.std(totw, ddof=1):.3f} pts (per seed "
+                     f"{', '.join(f'{x:+.3f}' for x in totw)})")
+        if arm == "R42_Q1":
+            lep = [a + b for a, b in zip(con["Lepton"], con["Both"])]
+            out["VEOneMidLeptonAllN"] = str(len(types["Lepton"]) + len(types["Both"]))
+            out["VEOneMidLeptonAllContrib"] = _pm(float(np.mean(lep)), float(np.std(lep, ddof=1)))
+            lines.append(f"E1 premise (a)/(b): classes merged with a lepton-flavor counterpart at 43 (lepton only + both): "
+                         f"{len(types['Lepton']) + len(types['Both'])}; their contribution {np.mean(lep):+.3f} +- "
+                         f"{np.std(lep, ddof=1):.3f} of the total {np.mean(tot):+.3f} pts (sum/188)")
+    return out, lines
+
+
+# ------------------------------------------------------------------ E2
+def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list, str]:
+    """Rej90 for the seven pairs and every label set: the nested sets and the random groupings from pairs_rej90/, the
+    flavor-boundary groupings from e38/rej90_flav_<pair>.json (two runs each: both values, no +-). X->gg vs X->qq has no
+    stored probe of the flavor-boundary groupings. Status from the label maps (mlst_results.merge_status; X->gg vs X->qq
+    from the ledger 33 export)."""
+    import make_tables as MT
+    status = R.merge_status(root)
+    ggx = json.loads((data / "stats/ledger33_exports.json").read_text())["gg_vs_qq"]
+    gg = {**ggx["status_of_label_sets"], **{a: r["status"] for a, r in ggx["random_groupings"].items()}}
+    out, lines, rows, ratios = {}, [], [], {}
+    for pair, pw in PAIRS:
+        base = json.loads((data / f"pairs_rej90/{pair}.json").read_text())["models"]
+        flav_f = data / f"e38/rej90_flav_{pair}.json"
+        flav = json.loads(flav_f.read_text())["models"] if flav_f.exists() else None
+        st = lambda a: gg.get(a, "") if pair == "gg_vs_qq" else status[a][pair]  # noqa: E731
+        vals = {}
+        for arm, w in SETS:
+            vals[arm] = [base[m]["rej90"] for m in runs[arm]]
+            rows += [(pair, arm, m, st(arm), base[m]["rej90"], base[m]["n_bkg_pass"]) for m in runs[arm]]
+        rand = {a: base[runs[a][0]]["rej90"] for a in R.RAND}
+        rows += [(pair, a, runs[a][0], st(a), base[runs[a][0]]["rej90"], base[runs[a][0]]["n_bkg_pass"]) for a in R.RAND]
+        vals["RAND"] = list(rand.values())
+        for arm, _, w in FLAV:
+            if flav is None:
+                out[f"VRejNinetyTab{pw}{w}"] = "--"
+                continue
+            ms = list(runs[arm])
+            if not all(m in flav for m in ms):
+                raise SystemExit(f"FATAL: E2 {flav_f} lacks runs of {arm}: {ms}")
+            low = [(m, flav[m]["n_bkg_pass"]) for m in ms if flav[m]["n_bkg_pass"] < 20]
+            if low:
+                raise SystemExit(f"FATAL: E2 {pair} {arm}: fewer than 20 background jets pass: {low}")
+            vals[arm] = [flav[m]["rej90"] for m in ms]
+            rows += [(pair, arm, m, st(arm), flav[m]["rej90"], flav[m]["n_bkg_pass"]) for m in ms]
+            out[f"VRejNinetyTab{pw}{w}"] = ", ".join(MT.fmt_one(x) for x in vals[arm])
+        for arm, w in SETS + (("RAND", "Rand"),):
+            out[f"VRejNinetyTab{pw}{w}"] = _pm(float(np.mean(vals[arm])), float(np.std(vals[arm], ddof=1)))
+        ref = float(np.mean(vals["L188"]))
+        for arm, w in SETS[1:] + (("RAND", "Rand"),) + tuple((a, w) for a, _, w in FLAV):
+            if arm in vals:
+                ratios[(pair, arm)] = float(np.mean(vals[arm])) / ref
+                out[f"VRejNinetyRatio{pw}{w}"] = f"{ratios[(pair, arm)]:.2f}"
+        mg = [v for a, v in rand.items() if st(a) == "merged"]
+        ap = [v for a, v in rand.items() if st(a) == "apart"]
+        rng = lambda v: (f"{MT.fmt_one(min(v))}--{MT.fmt_one(max(v))}" if len(v) > 1  # noqa: E731
+                         else MT.fmt_one(v[0]) if v else "--")
+        out[f"VRejNinetyRand{pw}MergedRange"], out[f"VRejNinetyRand{pw}ApartRange"] = rng(mg), rng(ap)
+        out[f"VRejNinetyRand{pw}MergedN"], out[f"VRejNinetyRand{pw}ApartN"] = str(len(mg)), str(len(ap))
+        lines.append(f"E2 {pair}: mean Rej90 " + ", ".join(f"{a} {np.mean(v):.4g}" for a, v in vals.items())
+                     + "; ratio to 188: " + ", ".join(f"{a} {r:.3f}" for (p_, a), r in ratios.items() if p_ == pair)
+                     + f"; random merged {[round(x, 1) for x in mg]}, apart {[round(x, 1) for x in ap]}, partly "
+                     + f"{[round(v, 1) for a, v in rand.items() if st(a) == 'partly']}"
+                     + ("; flavor-boundary runs " + ", ".join(f"{a} {[round(x, 1) for x in vals[a]]}" for a, _, _ in FLAV)
+                        if flav is not None else "; MISSING: no stored probe of the flavor-boundary groupings"))
+    for arm in ("R42_Q1", "RAND"):
+        r = [ratios[(p, arm)] for p in HEAVY]
+        lines.append(f"E2 premise: {arm} / 188 on the four heavy-flavor pairs: {min(r):.3f}-{max(r):.3f} "
+                     f"({', '.join(f'{p} {x:.3f}' for p, x in zip(HEAVY, r))})")
+        out[f"VRejNinetyRatioHeavy{'Mid' if arm == 'R42_Q1' else 'Rand'}Range"] = f"{min(r):.2f}--{max(r):.2f}"
+    head = ("# Rej90 per run (ledger 38, E2): 1 / background efficiency at 90% signal efficiency of the binary linear probe,\n"
+            "# class-balanced JetClass-II test jets; signal = the pair's first-named side. status: whether the label set puts\n"
+            "# the pair's two sides in one class (merged), in none (apart) or in part (partly); one run per random grouping.\n"
+            "# Written by the v2 build (experiments/FIGS/v2_rev38.py e2).\n")
+    csv_text = head + "pair,label_set,run,status,rej90,n_bkg_pass\n" + "".join(
+        f"{p},{a},{m},{s},{x:.6g},{k}\n" for p, a, m, s, x, k in rows)
+    return out, lines, csv_text
+
+
+# ------------------------------------------------------------------ E3, E10
+HALF = 0.5      # E3: half a jet added to every confusion count, so that a pair no jet confuses has a finite log ratio
+
+
+def e3(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
+    """For each random grouping g (each its own pretraining seed) and resonant pair (i, j) of the 188-class probe on the
+    frozen features: c_g(i, j) = (P_ij + P_ji) / 2, P_ij = (n_ij + 1/2) / n_i the share of class i's test jets assigned
+    to class j (argmax), half a jet added to every count. A pair merged in at least one grouping and apart in at least
+    one is its own control: log of the mean c over the groupings that merge it over the mean c over those that keep it
+    apart. Median and interquartile range over pairs; all resonant pairs, those that differ only in quark flavor (one
+    orbit of flavour_pair_map.v2.csv), and those with at least one confused jet in some grouping."""
+    f = data / "e38/confusion_rand.json"
+    if not f.exists():
+        raise SystemExit(f"FATAL: E3 needs {f}")
+    conf = json.loads(f.read_text())["models"]
+    names = _names(root)
+    groups = R._groups(root)
+    q, _ = R._orbits(root)
+    res = [c for c in range(188) if not names[c].startswith("label_QCD")]
+    cnt = {a: np.asarray(conf[runs[a][0]]["counts"], dtype=float) for a in R.RAND}
+    sets = {"All": [], "Heavy": [], "Seen": []}
+    for x, i in enumerate(res):
+        for j in res[x + 1:]:
+            ni, nj = names[i], names[j]
+            mg = [a for a in R.RAND if groups[a][ni] == groups[a][nj]]
+            ap = [a for a in R.RAND if groups[a][ni] != groups[a][nj]]
+            if not mg or not ap:
+                continue
+            c = {a: ((m[i, j] + HALF) / m[i].sum() + (m[j, i] + HALF) / m[j].sum()) / 2 for a, m in cnt.items()}
+            v = math.log(float(np.mean([c[a] for a in mg])) / float(np.mean([c[a] for a in ap])))
+            sets["All"].append(v)
+            if ni in q and nj in q and q[ni] == q[nj]:
+                sets["Heavy"].append(v)
+            if any(m[i, j] + m[j, i] > 0 for m in cnt.values()):
+                sets["Seen"].append(v)
+    out, lines = {}, []
+    for w, v in sets.items():
+        p25, p50, p75 = (float(np.percentile(v, p)) for p in (25, 50, 75))
+        out[f"VEThree{w}N"] = f"{len(v):,}".replace(",", "{,}")
+        out[f"VEThree{w}Median"] = f"{p50:.2f}"
+        out[f"VEThree{w}Iqr"] = f"{p25:.2f} to {p75:.2f}"
+        out[f"VEThree{w}MedianRatio"] = f"{math.exp(p50):.2f}"
+        out[f"VEThree{w}ShareHigher"] = f"{100 * float(np.mean(np.asarray(v) > 0)):.0f}"
+        lines.append(f"E3 {w}: {len(v)} pairs merged in at least one random grouping and apart in another; median "
+                     f"log(merged/apart) {p50:+.3f} (ratio {math.exp(p50):.2f}), IQR {p25:+.3f} to {p75:+.3f}; more "
+                     f"confusion when merged in {100 * np.mean(np.asarray(v) > 0):.1f}% of pairs")
+    # E10: the resonant pairs the 17-class set merges, and the share each random grouping keeps apart
+    merged17 = [(names[i], names[j]) for x, i in enumerate(res) for j in res[x + 1:]
+                if groups["R16_Q1"][names[i]] == groups["R16_Q1"][names[j]]]
+    shares = []
+    for k, a in enumerate(R.RAND, 1):
+        s = float(np.mean([groups[a][u] != groups[a][v] for u, v in merged17]))
+        shares.append(s)
+        out[f"VETenShareP{WORD[k]}"] = f"{100 * s:.0f}"
+    out["VETenPairs"] = f"{len(merged17):,}".replace(",", "{,}")
+    out["VETenShareMean"] = f"{100 * float(np.mean(shares)):.0f}"
+    out["VETenShareRange"] = f"{100 * min(shares):.0f}--{100 * max(shares):.0f}"
+    lines.append(f"E10: {len(merged17)} resonant pairs merged by the 17-class set; share in different random groups "
+                 f"{', '.join(f'{100 * s:.1f}%' for s in shares)}, mean {100 * np.mean(shares):.1f}%")
+    return out, lines
+
+
+# ------------------------------------------------------------------ E5
+COLS = (("JetClass-II accuracy", "JcTwoAcc", 100), ("JetClass accuracy", "JcOneAcc", 100), ("top accuracy", "TopAcc", 100),
+        ("top Rej30%", "TopRej", 1), ("quark/gluon accuracy", "QgAcc", 100), ("quark/gluon Rej30%", "QgRej", 1))
+DIFFS = (("L162", "L188", "ResFull"), ("R42_Q1", "L188", "MidFull"), ("R16_Q1", "L188", "CoarseFull"),
+         ("R42_Q1", "L162", "MidRes"), ("R16_Q1", "R42_Q1", "CoarseMid"), ("L162_MASS", "L162", "ResMassRes"),
+         ("R16_Q1_MASS", "R16_Q1", "CoarseMassCoarse"))
+
+
+def e5(R, got: dict, runs: dict, lp_vals, ft_vals) -> tuple[dict, list, str]:
+    """Differences between label sets taken between runs of the same pretraining seed, mean +- SD (ddof 1) over the seed
+    pairs; accuracies in points. lp_vals / ft_vals return the runs in runs[arm]'s order. The training-size figure's
+    per-run CSV: fine-tuned JetClass-II and JetClass accuracy at each training size, each run beside the 188-class run of
+    its seed."""
+    out, lines = {}, []
+    for mode, get in (("Lp", lp_vals), ("Ft", ft_vals)):
+        for col, cw, scale in COLS:
+            for a, b, dw in DIFFS:
+                try:
+                    va, vb = dict(zip(runs[a], get(col, a))), dict(zip(runs[b], get(col, b)))
+                except (SystemExit, KeyError) as e:
+                    lines.append(f"E5 {mode} {col} {a} - {b}: MISSING ({e})")
+                    continue
+                d = [scale * (va[x] - vb[y]) for x, y in _seeds(runs, a, b)]
+                out[f"VPd{mode}{cw}{dw}"] = _pm(float(np.mean(d)), float(np.std(d, ddof=1)))
+                lines.append(f"E5 {mode} {col} {a} - {b}: per seed {', '.join(f'{x:+.4g}' for x in d)} -> "
+                             f"{np.mean(d):+.4g} +- {np.std(d, ddof=1):.2g}")
+    per = got["summary"][3]
+    rows = []
+    for key, task, kw in (("jc2", "JetClass-II", "JcTwo"), ("jc1", "JetClass", "JcOne")):
+        for n in R._sizes(per, key):
+            g = R.summary_ft(per, key, n, "accuracy")
+            for arm, w in SETS:
+                pairs = _seeds(runs, arm, "L188")
+                v = {m: g(m) for m in runs[arm] + runs["L188"]}
+                if None in v.values():
+                    lines.append(f"E5 size {task} n={n} {arm}: MISSING runs "
+                                 f"{[m for m, x in v.items() if x is None]}")
+                    continue
+                d = [100 * (v[x] - v[y]) for x, y in pairs]
+                rows += [(task, n, arm, x, 100 * v[x], dx) for (x, _), dx in zip(pairs, d)]
+                if arm != "L188":
+                    out[f"VPdSize{kw}{w}Full{_nword(n)}"] = _pm(float(np.mean(d)), float(np.std(d, ddof=1)))
+                    lines.append(f"E5 size {task} n={n} {arm} - L188: per seed {', '.join(f'{x:+.3f}' for x in d)} -> "
+                                 f"{np.mean(d):+.3f} +- {np.std(d, ddof=1):.3f} pts")
+    head = ("# Fine-tuned accuracy (%) against the number of training jets, per run (ledger 38, E5): diff_to_188_same_seed =\n"
+            "# this run minus the 188-class run of the same pretraining seed, in points. Written by the v2 build\n"
+            "# (experiments/FIGS/v2_rev38.py e5).\n")
+    csv_text = head + "task,n_train,label_set,run,accuracy,diff_to_188_same_seed\n" + "".join(
+        f"{t},{n},{a},{m},{x:.6g},{d:.6g}\n" for t, n, a, m, x, d in rows)
+    return out, lines, csv_text
+
+
+def _nword(n: int) -> str:
+    """10_000 -> ETenFour-style letters: the mantissa's word (omitted for one) and E with the power's word."""
+    e = int(math.floor(math.log10(n)))
+    m = round(n / 10 ** e)
+    if m * 10 ** e != n:
+        raise SystemExit(f"FATAL: training size {n} is not one digit times a power of ten")
+    words = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine"}
+    return ("" if m == 1 else words[m]) + "E" + words[e]
+
+
+def check_names(out: dict) -> dict:
+    bad = [k for k in out if not k.isalpha()]
+    if bad:
+        raise SystemExit(f"FATAL: macro names with other than letters: {bad}")
+    return out
+
+
+def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Path) -> tuple[dict, list]:
+    R = got["R"]
+    data = root / "experiments/FIGS/data/v2"
+    out, lines = {}, []
+    o, ln = e1(R, root, data, runs)
+    out.update(o); lines += ["## E1"] + ln
+    o, ln, got.setdefault("extra_files", {})["pairs_rej90_runs_status.csv"] = e2(R, root, data, runs)
+    out.update(o); lines += ["## E2"] + ln
+    o, ln = e3(R, root, data, runs)
+    out.update(o); lines += ["## E3, E10"] + ln
+    o, ln, got["extra_files"]["size_runs_paired.csv"] = e5(R, got, runs, lp_vals, ft_vals)
+    out.update(o); lines += ["## E5"] + ln
+    got["extra_files"]["rev38.txt"] = "\n".join(lines) + "\n"
+    return check_names(out), lines
