@@ -18,8 +18,7 @@ decay of a top quark~\cite{toptag,deeptop}, and quark--gluon discrimination whet
 gluon~\cite{gallicchio,qgcolor,gras}.
 
 \subsection{Data and model}
-We pretrain on JetClass-II~\cite{sophon,jetclasstwo}, the dataset of the Signature-Oriented Pre-training for
-Heavy-resonance ObservatioN (Sophon) model, whose \Kfull{} classes are \LitJetClassTwoNResonantClasses{}
+We pretrain on JetClass-II~\cite{sophon,jetclasstwo}, the dataset of the Sophon model, whose \Kfull{} classes are \LitJetClassTwoNResonantClasses{}
 resonant classes and \LitJetClassTwoNQcdClasses{} QCD classes.
 A resonant jet contains the decay of a hypothetical particle $X$, either directly into two quarks, gluons or
 leptons or through two intermediate particles $Y$ into three or four of them.
@@ -32,8 +31,8 @@ A jet carries a resonant label when every decay product the label names lies wit
 a QCD jet is labeled by its numbers of bottom, charm and strange quarks within that radius, each counted as none, one or
 at least two, before hadronization~\cite[App.~A]{sophon}.
 In pretraining the classes keep their frequencies in the dataset, the natural mix.
-The classes are divided into fixed sampling groups, and jets are drawn with Sophon's weights, which give every group
-the same distribution of mass and of transverse momentum $p_{\mathrm T}$, the momentum perpendicular to the beams.
+Jets are drawn with Sophon's sampling weights, which give every one of a fixed set of groups of classes the same
+distribution of mass and of transverse momentum $p_{\mathrm T}$, the momentum perpendicular to the beams.
 
 The network is the one of Sophon~\cite{sophon}, a Particle Transformer~\cite{part} with \DesignParticleBlocks{} attention
 blocks over the particles, \DesignClassBlocks{} blocks that pool them into one class token of
@@ -62,24 +61,24 @@ number of classes.
 on one label set, used on each task through a classifier on its frozen features (open squares) or fine-tuned
 (filled squares).}{fig:design}
 
-Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes at random to \RandVtwoNResGroups{}
-groups and keeps the QCD jets as one class.
-The \VRandWord{} groupings are random draws among those that match the share of the training jets of every group of the
-\Kcoarse-class set to within \RandVtwoShareTol{} (appendix~\ref{app:flavor}).
+Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups and
+keeps the QCD jets as one class.
+The \VRandWord{} groupings were drawn at random among assignments that reproduce the \Kcoarse-class set's group shares
+of the training jets to within \RandVtwoShareTol, with the further requirement that each of seven pairs of resonant
+classes chosen for probing be merged in some groupings and kept apart in others (appendix~\ref{app:flavor}).
+Each grouping is pretrained once, so the spread between groupings mixes the grouping with the seed.
 
-Mass regression, used in CMS taggers to improve the jet mass scale and resolution over the soft-drop
-mass~\cite{cmsmassreg,glopartdp}, adds a target that no label set contains.
-The \Kres- and \Kcoarse-class models are pretrained a second time with one more output $\hat\theta$, trained to predict
-$\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$, where $m_{\mathrm{SD}}$ is the reconstructed jet mass computed after
-soft, wide-angle particles are removed (the soft-drop mass~\cite{softdrop,mmdt}) and $m_{\mathrm{gen}}$ the same mass
-of the matched jet before detector effects, with the loss
-\begin{equation}
-  L = L_{\mathrm{cls}} + \lambda \log\cosh\bigl(\hat\theta(x) - \theta\bigr) ,
-  \label{eq:massloss}
-\end{equation}
-where $L_{\mathrm{cls}}$ is the cross-entropy and $\lambda = \MlstMassLambda$, as in the CMS Global Particle
-Transformer~\cite{glopartdp}.
-The term was introduced in the CMS Particle Transformer tagger~\cite{cmspart}.
+Three further \Kcoarse-class groupings, each pretrained twice, differ only in where a flavor boundary is drawn.
+We call a family the resonant classes that differ only in quark flavor, such as $X\to b\bar b$, $X\to c\bar c$ and the
+other two-quark decays.
+The grouping with no flavor boundary assigns whole families to the \RandVtwoNResGroups{} resonant groups, with the
+group shares of the \Kcoarse-class set, so no group boundary separates two quark flavors.
+The $b$-quark boundary grouping moves the four-quark decays $X\to YY$ that contain a bottom quark out of their
+family's group, so that its labels separate bottom from the other flavors in these decays alone; $X\to b\bar b$ and
+$X\to c\bar c$ stay in one group.
+The random flavor-boundary grouping instead moves as many four-quark decays chosen at random, without separating any
+two that differ only by exchanging bottom and charm.
+Two label sets are also pretrained with an auxiliary regression of the jet mass (appendix~\ref{app:mass}).
 
 \subsection{Probes and fine-tuning}
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, its L2 penalty
@@ -109,39 +108,20 @@ inputs that the network was pretrained with: the first provides only the momenta
 of the \FillNFeatures{} inputs, and the second lacks the track displacements (table~\ref{tab:inputs}).
 In fine-tuning the absent inputs are set to zero.
 For the probes, which cannot adapt, they are filled with \LpSubstitutionTop{} of JetClass-II particles for top tagging
-and with \LpSubstitutionQg{} for quark--gluon discrimination, the choices with the lowest validation loss over all models
-among zero, mean and random fills.
+and with \LpSubstitutionQg{} for quark--gluon discrimination (appendix~\ref{app:training}).
 
 We report the accuracy, the area under the receiver operating characteristic curve (AUC), averaged over
 one-versus-rest problems when a task has more than two classes, and the background rejection $\mathrm{Rej}_{30\%}$,
 the inverse of the false-positive rate at a true-positive rate of $30\%$~\cite{part}; $\mathrm{Rej}_{50\%}$ and
 $\mathrm{Rej}_{90\%}$ are the same at $50\%$ and $90\%$.
-For an estimate $m_{\mathrm{est}}$ of the jet mass, with response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$, we quote the
-resolution
-\begin{equation}
-  \sigma_r = \frac{q_{84.1} - q_{15.9}}{2\,q_{50}} ,
-  \label{eq:resolution}
-\end{equation}
-with $q_p$ the $p$th percentile of $r$, on the JetClass-II test jets with a matched generator-level jet.
-We compare three estimates: the reconstructed soft-drop mass, the regression output of the models trained with
-equation~(\ref{eq:massloss}), and a multilayer-perceptron (MLP) probe that predicts $\theta$ from the frozen features of
-any model, the last two as $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$.
-
 The resonance benchmark repeats Sophon's test~\cite{sophon}: a particle $X$ of mass \XbxMx~GeV decaying to $b\bar b$
 or to $bs$ is to be separated from QCD jets with a mass between \XbxWindowLo{} and \XbxWindowHi~GeV, and we quote the
 signal efficiency at a background efficiency of \VXbxEpsB\%.
 The signal jets are separate simulated samples from the authors of Sophon, not part of JetClass-II.
 
-A label set also limits what the output layer can provide.
-For a classifier at the minimum of the cross-entropy~\cite{richard}, the score $g_c$ of a merged class $c$, its softmax
-output, is the sum of the scores $g'_i$ that the \Kfull-class model gives the classes it contains,
-\begin{equation}
-  g_c(x) = \sum_{i\,\in\, c} g'_i(x) .
-  \label{eq:sum}
-\end{equation}
-A physics analysis selects jets on such a sum, and a label set's output layer can provide it only for unions of that
-set's own classes~\cite{sophon}.
-Sophon selects $X\to b\bar b$ with this sum over the signal classes, and $X\to bs$, which is not among its
+A label set also limits what its output layer can provide: a merged class's score is the sum of the scores of the
+classes it contains~\cite{richard}, so an analysis can select only on unions of the set's own classes~\cite{sophon}.
+Sophon selects $X\to b\bar b$ with such a sum over its signal classes, and $X\to bs$, which is not among its
 classes, with a classifier trained on the frozen features: a network with one hidden layer, started from that of the
 pretrained output layer.
 Because $X\to b\bar b$ is its own class only in the two finest sets, we use this classifier for both decays and all
@@ -153,5 +133,11 @@ backgrounds, so our efficiencies are not comparable with the numbers of the Soph
 
 \subsection{Uncertainties}\label{sec:uncertainties}
 Uncertainties are the standard deviation over independently pretrained models, each followed by one probe or one
-fine-tuning: \VRunsWord{} models for each nested label set, \VMassRunsWord{} for each model with mass regression, and
-the \VRandWord{} random groupings.
+fine-tuning: \VRunsWord{} models for each nested label set and the \VRandWord{} random groupings, one run each.
+Differences between nested label sets are taken between models of the same seed, which see the same jets in the same
+order, and quoted as the mean and standard deviation of these per-seed differences; for the random groupings the
+spread is over the groupings.
+The test-sample uncertainty of an accuracy is \EvTestSdLpJcTwoPts{} points or less, below the spread between runs; that
+of the largest rejections, where \EvRejNinetyPassLo--\EvRejNinetyPassHi{} background jets pass, is about
+\EvRejNinetyCountPct\%, above their run spread of \EvRejNinetyRunSdPct\%.
+The bars and bands we draw are the spread over runs.

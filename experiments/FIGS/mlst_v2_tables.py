@@ -132,7 +132,10 @@ TABLE1_CAPTION = "The label sets, what each merges from the finer set above it, 
 def short(maps: dict, arm: str) -> str:
     """A row's name in Tables 2 and 3 (PI 2026-11-24, GO-6: shorter row labels so that six columns fit); Table 1
     gives the full names."""
-    return name(maps, arm).replace(", random grouping", ", random").replace(" + mass regression", " + mass")
+    if arm == RAND:      # ledger 38 B4: "17 classes, random (5 groupings)" in tables
+        n = len([c for c in maps if c.startswith("RAND2_p")])
+        return name(maps, arm).replace(", random grouping", f", random ({n} groupings)")
+    return name(maps, arm).replace(" + mass regression", " + mass")
 
 
 def table1(maps: dict, runs: dict) -> str:
@@ -160,10 +163,7 @@ def table1(maps: dict, runs: dict) -> str:
     n_res = len([k for k in maps["L188"] if not k.startswith("QCD")])
     b.append(f"{name(maps, RAND)} & {res} + {qcd} & the {n_res} resonant classes into {res} random groups, "
              f"the QCD classes into one & differs between groupings & {n_runs[RAND]}" + r" \\")
-    # ledger 36 B1: no flavor-boundary row (the groupings are described in appendix A.1)
-    for mass, base in MASS:
-        m = maps[base]
-        b.append(f"{name(maps, mass)} & {cls(m)} & as {name(maps, base)} & {bb_class(m)} & {n_runs[mass]}" + r" \\")
+    # ledger 36 B1: no flavor-boundary row; ledger 38 B2.4: the mass-regression models are in appendix E, not here
     return _float(TABLE1_CAPTION, "tab:sets", b + [r"\bottomrule", r"\end{tabular}"])
 
 
@@ -217,11 +217,9 @@ def value_table(columns, rows, empty: str) -> tuple:
         got = [p for p in got if p is not None]
         places[c] = max(set(got), key=lambda p: (got.count(p), p)) if got else 4
     fx = lambda x, c: MT._fixed(x, places[c])  # noqa: E731
-    # PI 2026-11-25 (LEDGER §31 3): a spread that rounds to zero at the column's decimals is printed as a bound,
-    # "< 0.0001", never "0.0000" (the runs behind such cells are distinct: experiments/EVAL/dup_check_v2.py)
-    sd = lambda s, c: (f"$<${MT._fixed(10.0 ** -places[c], places[c])}"  # noqa: E731
-                       if round(s, places[c]) == 0 else fx(s, c))
-    cells = {k: fx(m, k[1]) if s is None else f"{fx(m, k[1])}\\,$\\pm$\\,{sd(s, k[1])}" for k, (m, s) in stats.items()}
+    # ledger 38 A6.5 (replacing §31.3's bound): a spread that rounds to zero at the column's decimals is printed with
+    # the digits it needs, the mean to the same place: 84.320 +- 0.004
+    cells = {k: fx(m, k[1]) if s is None else pm_digits(m, s, places[k[1]]) for k, (m, s) in stats.items()}
     body = [r"\midrule" if r is None else
             r[0] + " & " + " & ".join(cells.get((r[1], c)) or empty for c in range(len(columns))) + r" \\" for r in rows]
     return body, missing
@@ -278,7 +276,7 @@ def tables23(got: dict, maps: dict) -> tuple:
     R = got["R"]
     fits, fill, chosen, per, runs = got["summary"][:5]
     runs = R._pooled(runs)
-    pre = [(short(maps, a), a, len(runs[a])) for a in NESTED + (RAND,) + tuple(m for m, _ in MASS)]
+    pre = [(short(maps, a), a, len(runs[a])) for a in NESTED + (RAND,)]      # ledger 38 B2.4: no mass rows
 
     def probe(ds, met):
         g = R.summary_probe(fits, fill, chosen, ds, met)
@@ -294,8 +292,8 @@ def tables23(got: dict, maps: dict) -> tuple:
     if miss:
         raise SystemExit(f"FATAL: Table 2 has cells without a linear probe: {miss}")
     t2 = _float(r"Linear probes on the frozen features: accuracy and background rejection at a signal efficiency of "
-                r"30\% (Rej$_{30\%}$); mean $\pm$ standard deviation over runs, for the random grouping over the five "
-                r"groupings, one run each.", "tab:probes",
+                r"30\% (Rej$_{30\%}$); mean $\pm$ standard deviation over the three seeds of each nested label set, and for "
+                r"the random groupings over the five groupings, one run each.", "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, *body, r"\bottomrule",
                  r"\end{tabular}"])
 
@@ -312,7 +310,8 @@ def tables23(got: dict, maps: dict) -> tuple:
     ft_rows = pre + [None, (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
     body, pending = value_table(ft_cols, ft_rows, PENDING)
     t3 = _float(r"Fine-tuned models: accuracy and background rejection at a signal efficiency of 30\% (Rej$_{30\%}$); "
-                r"mean $\pm$ standard deviation over runs, for the random grouping over the five groupings, one run each.",
+                r"mean $\pm$ standard deviation over the three seeds of each nested label set, and for the random "
+                r"groupings over the five groupings, one run each.",
                 "tab:finetuned",
                 [r"\begin{tabular}{@{}l" + "c" * len(ft_cols) + "@{}}", r"\toprule", *FT_HEAD, *body, r"\bottomrule",
                  r"\end{tabular}"])
@@ -830,6 +829,26 @@ def cell_macros(out: dict) -> str:
     return "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in v.items())
 
 
+def pm_digits(mean: float, sd: float, places: int) -> str:
+    """mean +- sd at `places` decimals, or at the first place where the spread is not zero (at most three more)."""
+    if sd == 0:          # runs that agree exactly: the common value alone (make_tables.fmt_pm)
+        return MT._fixed(mean, places)
+    p = places
+    while round(sd, p) == 0 and p < places + 3:
+        p += 1
+    return f"{MT._fixed(mean, p)}\\,$\\pm$\\,{MT._fixed(sd, p)}"
+
+
+def _dec_digits(mean, sd, q):
+    """Decimal form of pm_digits: (mean, sd) quantized at q, or finer until the spread is not zero."""
+    from decimal import Decimal, ROUND_HALF_EVEN
+    for _ in range(4):
+        if sd.quantize(q, ROUND_HALF_EVEN) != 0:
+            break
+        q = q / Decimal(10)
+    return mean.quantize(q, ROUND_HALF_EVEN), sd.quantize(q, ROUND_HALF_EVEN)
+
+
 def two_decimals(tex: str, col: int) -> str:
     """Ledger 36 B5: column `col` of a reused table (accuracy in percent) at two decimals, mean and spread rounded
     half-even from the printed values; a spread that rounds to zero prints as a bound."""
@@ -844,8 +863,8 @@ def two_decimals(tex: str, col: int) -> str:
                 mean = Decimal(m["m"]).quantize(q, ROUND_HALF_EVEN)
                 txt = f"{mean}"
                 if m["s"]:
-                    sd = Decimal(m["s"]).quantize(q, ROUND_HALF_EVEN)
-                    txt += r"\,$\pm$\," + (f"{sd}" if sd else r"$<$0.01")
+                    mn, sd = _dec_digits(Decimal(m["m"]), Decimal(m["s"]), q)
+                    txt = f"{mn}" + r"\,$\pm$\," + f"{sd}"
                 cells[col] = f" {txt} "
                 ln = "&".join(cells)
         out.append(ln)
@@ -1035,11 +1054,11 @@ def published_precision(tab: str, ovo: dict | None = None) -> str:
                     mean = format(val.quantize(q, ROUND_HALF_EVEN), ",f").replace(",", "{,}")
                     txt = mean
                     if m["s"] and not (ovo and t == "JetClass" and j == auc_col):
-                        sd = Decimal(m["s"].replace("{,}", "")).quantize(q, ROUND_HALF_EVEN)
-                        txt += r"\,$\pm$\," + (format(sd, ",f").replace(",", "{,}") if sd else f"$<${format(q, 'f')}")
+                        mn, sd = _dec_digits(val, Decimal(m["s"].replace("{,}", "")), q)
+                        txt = format(mn, ",f").replace(",", "{,}") + r"\,$\pm$\," + format(sd, ",f").replace(",", "{,}")
                     elif ovo and t == "JetClass" and j == auc_col:
-                        sd = Decimal(repr(ovo[name]["auc_ovo_sd"])).quantize(q, ROUND_HALF_EVEN)
-                        txt += r"\,$\pm$\," + (format(sd, "f") if sd else f"$<${format(q, 'f')}")
+                        mn, sd = _dec_digits(val, Decimal(repr(ovo[name]["auc_ovo_sd"])), q)
+                        txt = format(mn, "f") + r"\,$\pm$\," + format(sd, "f")
                     cells[j] = " " + txt + (mark.group(0).strip() if mark else "") + " "
                 ln = "&".join(cells) + "\\\\"
             new.append(ln)
@@ -1078,9 +1097,7 @@ def mass_cell(mean: float, sd: float | None, scale: float, places: int) -> str:
     m = f"{scale * mean:.{places}f}"
     if sd is None:
         return m
-    q = f"{10 ** -places:.{places}f}"
-    s = f"{scale * sd:.{places}f}"
-    return rf"{m}\,$\pm$\," + (rf"$<${q}" if float(s) == 0 else s)
+    return pm_digits(scale * mean, scale * sd, places)      # ledger 38 A6.5: no "< 0.1" bound
 
 
 def mass_values(R, runs: dict) -> dict:
@@ -1248,6 +1265,7 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                       four + scr + [None, ("188 classes, output scores", "OUT_L188", len(extra["OUT_L188"])),
                                     ("162 classes, output scores", "OUT_L162", len(extra["OUT_L162"]))],
                       [r" & $X\to b\bar b$ & $X\to bs$ \\"]))
+    res = resonance_rows(res, xscr)
     return {"table_auc.tex": auc, "table_flavor.tex": flavor, "table_herwig.tex": herwig, "table_pairs.tex": split,
             "table_size.tex": size, "table_resonance.tex": res}
 
@@ -1308,6 +1326,7 @@ def main() -> int:
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out)
+    out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()
     out.update(rv_files)
@@ -1320,6 +1339,39 @@ def main() -> int:
         (d / f).write_text(text)
     print("V2 TABLES COMPLETE")
     return 0
+
+
+def no_empty_rows(tex: str) -> str:
+    """Ledger 38 (Table D1): a data row whose cells are all dashes is dropped."""
+    keep = []
+    for ln in tex.split("\n"):
+        cells = [c.strip().rstrip("\\").strip() for c in ln.split("&")[1:]]
+        if ln.rstrip().endswith("\\\\") and cells and all(c in ("--", "", "---") for c in cells):
+            continue
+        keep.append(ln)
+    return "\n".join(keep)
+
+
+def resonance_rows(tex: str, xscr: dict) -> str:
+    """Ledger 38 (A6.7, E9): Table C3's from-scratch row as its runs, one by one, and a row for the random groupings,
+    the range over the five groupings from the statistics module's macros (ev38_stats.py)."""
+    out, done = [], 0
+    for ln in tex.split("\n"):
+        if ln.startswith("trained from scratch &"):
+            cells = [", ".join(f"{100 * x['eps_s_at_star']:.1f}" for x in xscr.get(sig, [])) for sig in ("xbb", "xbs")]
+            if not all(cells):
+                raise SystemExit("FATAL: table C3, trained from scratch: no runs")
+            ln = f"trained from scratch (runs) & {cells[0]} & {cells[1]} " + "\\\\"
+            done += 1
+        out.append(ln)
+        if ln.startswith(r"\Kcoarse{} classes &") or ln.startswith("17 classes &"):
+            out.append(r"17 classes, random (5 groupings) & \EvRandEffXbbLo--\EvRandEffXbbHi & \EvRandEffXbsLo--\EvRandEffXbsHi \\")
+            done += 1
+    if done != 2:
+        raise SystemExit("FATAL: table C3 rows for the scratch runs and the random groupings not placed")
+    return "\n".join(out).replace("deviation over runs.}", "deviation over the three seeds; for the random groupings the range "
+                                   "over the five groupings, one run each, and for the network trained from scratch its "
+                                   "three runs. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
 
 
 TABLE4_CAPTION = (r"Jet-mass resolution and median response of the estimated mass over the generator-level mass, on "
@@ -1337,7 +1389,8 @@ def load_ovo() -> dict:
 PUBLISHED_CAPTION = (r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
                      r"paper reports them; ours are the mean $\pm$ standard deviation over runs, at the published precision. AUC on "
                      r"JetClass averages over pairs of classes, as published; with equal class counts it equals the "
-                     r"average over classes against the rest. The quark--gluon rows use the reduced particle-type inputs.")
+                     r"average over classes against the rest. The quark--gluon rows use the reduced particle-type inputs. The row "188 "
+                     r"classes, kinematic inputs only" is a single run; a dash marks a value the paper does not report.")
 GROUPS_CAPTION = (r"Probes asked only for the group of the 17-class label set to which a jet belongs, on the frozen "
                   r"features of each model; mean $\pm$ standard deviation over runs.")
 MLP_CAPTION = (r"MLP probes on the frozen features, on JetClass-II, the benchmarks and pairs of JetClass-II classes; "

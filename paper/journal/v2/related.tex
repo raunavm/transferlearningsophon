@@ -3,9 +3,12 @@
 Relabeling a fixed set of images along a class hierarchy is the experiment closest to ours.
 Huh et al.\ merged the ImageNet classes along the WordNet tree and fine-tuned the resulting networks on detection and
 scene classification, where the coarser labels cost little~\cite{huh}.
-Hong et al.\ pretrained on levels of the class hierarchy of the full ImageNet dataset; their linear probes show a
-larger gap between the finest and the coarsest labels than fine-tuning does, which they trace to the rarer features
-that fine classes force a network to learn~\cite{hong}.
+Hong et al.\ pretrained on levels of the class hierarchy of the full ImageNet dataset and argue that fine classes
+force a network to learn rarer features; in their tables the gap between the finest and the coarsest labels is larger
+for linear probes than after fine-tuning, and pretraining on random class identifiers does worst of their
+alternatives~\cite{hong}.
+Ramanujan et al.\ coarsened the ImageNet classes along the WordNet hierarchy with the images held fixed and found the
+finest classes to give the most robust fine-tuned models~\cite{ramanujan}.
 In weakly supervised pretraining the hashtag vocabulary that best matches the target classes transfers best, although
 there the images change with the vocabulary~\cite{mahajan}.
 The same contrast between frozen and adapted use appears when the training loss or the regularization changes instead
@@ -22,7 +25,7 @@ inside a merged class.
 In practice subclasses often stay separable: networks trained on coarse labels leave their unlabeled subclasses
 separable enough in feature space to be recovered by clustering~\cite{sohoni}, and a network made to divide each class
 into subclasses of its own finds groupings close to the natural subclasses where these exist~\cite{subclassdistill}.
-Yang, Steinhardt and Hu measured the effect of the merge itself: subclasses merged at random stay well separated in the
+Yang, Steinhardt and Hu observed the effect of the merge itself: subclasses merged at random stay well separated in the
 last-layer features, while subclasses merged into a natural superclass are distinguished less well~\cite{yang}.
 Our random groupings follow theirs; we add transfer to other tasks, fine-tuning, and merges that each remove a named
 physical distinction.

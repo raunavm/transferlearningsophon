@@ -15,6 +15,15 @@
 \usepackage[section]{placeins}   % no float leaves its section: none after the conclusion (LEDGER RW-3)
 \usepackage{capt-of}
 \usepackage{xparse}
+\usepackage{xstring}
+% A build macro in prose (ledger 38): \mean{\V..} its value without the spread, \absv{\V..} without the sign,
+% \absmean{\V..} both; the number printed is always the macro's.
+\newcommand{\meanx}[1]{\IfSubStr{#1}{\,}{\StrBefore{#1}{\,}}{#1}}
+\newcommand{\mean}[1]{{\noexpandarg\expandafter\meanx\expandafter{#1}}}
+\newcommand{\absx}[1]{\IfBeginWith{#1}{-}{\StrGobbleLeft{#1}{1}}{#1}}
+\newcommand{\absv}[1]{{\noexpandarg\expandafter\absx\expandafter{#1}}}
+\newcommand{\absmeanx}[1]{\IfSubStr{#1}{\,}{\StrBefore{#1}{\,}[\absmeantmp]}{\def\absmeantmp{#1}}\expandafter\absx\expandafter{\absmeantmp}}
+\newcommand{\absmean}[1]{{\noexpandarg\expandafter\absmeanx\expandafter{#1}}}
 \usepackage[font=small,labelsep=period]{caption}
 \setlength{\belowcaptionskip}{6pt}
 % Floats near their first mention: a large figure may take most of a page instead of waiting for the end.

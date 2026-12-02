@@ -43,8 +43,8 @@ def test_table1_rows():
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
     rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and ln.split(" & ")[0].endswith(("classes", "grouping", "groupings", "regression"))]
     assert [ln.split(" & ")[0] for ln in rows] == [
-        "188 classes", "162 classes", "43 classes", "17 classes", "17 classes, random grouping",
-        "162 classes + mass regression", "17 classes + mass regression"]   # ledger 36 B1: no flavor-boundary row
+        "188 classes", "162 classes", "43 classes", "17 classes", "17 classes, random grouping"]
+    # ledger 36 B1: no flavor-boundary row; ledger 38 B2.4: the mass-regression rows are in appendix E
     assert "5 groupings, 1 each" in tex and "flavor-boundary" not in tex and "(resonant + QCD)" in tex
     assert "Class containing" in tex and "two-parton" not in tex   # the caption no longer repeats section 3.3 (editor, 25)
 
@@ -95,15 +95,16 @@ def test_value_table_pending_one_place_per_column_no_bold():
     assert body[5] == r"O & 0.4340 \\"
 
 
-def test_a_spread_that_rounds_to_zero_is_printed_as_a_bound():
-    """PI 2026-11-25 (LEDGER §31 3): "< 0.0001" for the spread at the column's decimals, never "0.0000"."""
+def test_a_spread_that_rounds_to_zero_gets_its_digits():
+    """Ledger 38 A6.5: a spread that rounds to zero at the column's decimals is printed with the digits it needs, the
+    mean to the same place; runs that agree exactly print the common value; never "0.0000" and never a bound."""
     vals = {"p": [0.8432, 0.8436, 0.8429], "p2": [0.8402, 0.8406, 0.8399], "q": [0.843175, 0.843180, 0.843180],
             "r": [0.8425, 0.8425]}
     body, missing = V.value_table([("acc", lambda a: vals[a])], [("P", "p", 3), ("P2", "p2", 3), ("Q", "q", 3), ("R", "r", 2)],
                                   V.PENDING)
     assert not missing
     assert body[0] == r"P & 0.8432\,$\pm$\,0.0004 \\"
-    assert body[2] == r"Q & 0.8432\,$\pm$\,$<$0.0001 \\" and body[3] == r"R & 0.8425\,$\pm$\,$<$0.0001 \\"
+    assert body[2] == r"Q & 0.843178\,$\pm$\,0.000003 \\" and body[3] == r"R & 0.8425 \\"
     assert "0.0000" not in "".join(body)
 
 
@@ -128,7 +129,7 @@ def test_our_rows_follow_the_published_precision():
                       r"trained from scratch (this work) & 0.98524\,$\pm$\,0.00008 & 358.4\,$\pm$\,11.2 \\"])
     ovo = {"188 classes": {"auc_ovo": 0.98590661, "auc_ovo_sd": 1.2e-05}, "trained from scratch": {"auc_ovo": 0.9822, "auc_ovo_sd": 0.0003}}
     out = V.published_precision(tab, ovo)     # the one-versus-one value replaces the printed one (a heading with {@{}l})
-    assert r"(this work) & 0.9859\,$\pm$\,$<$0.0001 & --" in out
+    assert r"(this work) & 0.98591\,$\pm$\,0.00001 & --" in out
     assert r"(this work) & 0.9852\,$\pm$\,0.0001 & 358\,$\pm$\,11" in out
 
 
@@ -147,7 +148,7 @@ def test_table4_resolution_in_percent_one_decimal_response_three():
     assert out[2] == r" & resolution (\%) & median response \\"
     assert out[4].startswith(r"\multicolumn")
     assert out[5] == r"\Kfull{} classes & 21.8\,$\pm$\,0.2 & 0.992\,$\pm$\,0.002 \\"
-    assert out[6] == r"\Kres{} classes + mass regression & 15.7\,$\pm$\,$<$0.1 & 0.999\,$\pm$\,0.006 \\"
+    assert out[6] == r"\Kres{} classes + mass regression & 15.726\,$\pm$\,0.003 & 0.999\,$\pm$\,0.006 \\"
     assert out[7] == r"soft-drop mass & 24.5 & 0.929 \\"
     with pytest.raises(SystemExit):
         V.mass_columns(tex, {})

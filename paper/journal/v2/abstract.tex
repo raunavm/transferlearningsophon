@@ -1,21 +1,21 @@
-% The abstract of 8f73f2d1 (PI 2026-11-26), cut to 210 words under ledger 36 B7 by deletions only.
-When a model is pretrained by supervised classification, its classes determine which distinctions
-the network must learn, yet how fine they need to be is not known.
-Jets offer a clean test:
-each simulated jet carries an exact label that can be coarsened without changing the
-data.
-We pretrain the Sophon jet-tagging network on the same simulated jets under four nested label
-sets, from \Kfull{} classes down to \Kcoarse, each merging classes that differ only in the type of particle
-produced.
-As the labels coarsen, the frozen representation retains less of what they no longer distinguish:
-a linear classifier on it identifies the \Kfull{} classes with \VAccFullPct\% accuracy for the
-finest labels but \VAccCoarsePct\% for the coarsest.
-Groupings into \Kcoarse{} classes that cut across this hierarchy reach \VAccRandPct\%, so the loss
-depends on which classes are merged and not only on how many.
-Fine-tuning narrows the gap to about \VDFtJcTwoCoarseRound{} percentage points, while two
-binary benchmarks whose inputs carry little flavor information show no dependence on the label
-set.
-Fine labels matter most for tasks that rely on the distinctions they preserve, and when
-the model is used without fine-tuning.
-An auxiliary regression of the jet mass sharpens the mass
-resolution of the frozen representation at little cost in accuracy.
+Supervised pretraining of jet taggers has moved to ever finer classes, on the expectation that finer labels give better
+features, but this has not been tested for jets with the data held fixed.
+We pretrain the Sophon network, a Particle Transformer, on the same \VNTrainMillion{} million simulated jets under four
+nested label sets of \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes, which merge first the QCD classes, then lepton
+flavors and part of the quark flavors, then all flavor.
+A linear classifier on the frozen features identifies the \Kfull{} classes with \VAccFullPct\% accuracy for the finest
+labels and \VAccCoarsePct\% for the coarsest.
+Of the \absmean{\VPdLpJcTwoAccCoarseFull} points between them, \absmean{\VPdLpJcTwoAccMidFull} are already lost at
+\Kmid{} classes, mostly in classes merged across lepton flavor.
+The separation of bottom from charm decays suffers more than the accuracy suggests: their background rejection at
+90\% signal efficiency falls from \mean{\VRejNinetyBbFull} to \mean{\VRejNinetyBbCoarse}.
+Random groupings into \Kcoarse{} classes keep \VAccRandPct\% accuracy but reach a rejection of only
+\mean{\VRejNinetyBbRand}, so neither the number of classes nor the accuracy on the pretraining classes describes what a
+label set preserves.
+A flavor distinction survives where some classes still require it: QCD jets with bottom quarks stay separable when only
+the resonant classes are labeled by flavor, and a single boundary between bottom and other four-quark decays restores
+part of the bottom--charm separation of the two-quark decays it leaves merged.
+Fine-tuning on \FtSizeESix{} jets narrows the gap between the finest and coarsest labels to
+\absmean{\VPdFtJcTwoAccCoarseFull} points on the pretraining classes and \absmean{\VPdFtJcOneAccCoarseFull} on
+JetClass.
+Top tagging and quark--gluon discrimination, where pretraining adds little, show no dependence on the labels.
