@@ -13,9 +13,6 @@ Counting the pairs of resonant classes that the \Kcoarse-class set merges, the \
 \RevPoolOverlapLoPct--\RevPoolOverlapHiPct\% of them as well, between the \RevPoolPctileLo th and the
 \RevPoolPctileHi nd percentile of the pool, whose median is \RevPoolOverlapMedianPct\%.
 
-The flavor-boundary groupings of section~\ref{sec:labelsets} are compared with the \Kcoarse-class set and the random
-groupings in table~\ref{tab:flavor}, and their pair rejections are in table~\ref{tab:rejninety}.
-
 \input{tables/table_classmap}
 \input{tables/table_flavor}
 \FloatBarrier
@@ -98,7 +95,8 @@ all other classes & -- & -- & -- & -- & -- & \sgn{\VEOneCoarseFromMidNotQuarkNew
 total, classes weighted equally & \sgn{\VEOneResTotal} & \sgn{\VEOneMidTotal} & \sgn{\VEOneCoarseTotal} & \sgn{\VEOneMidFromResTotal} & \sgn{\VEOneCoarseFromResTotal} & \sgn{\VEOneCoarseFromMidTotal} \\
 accuracy change & \sgn{\VEOneResTotalAcc} & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} & \sgn{\VEOneMidFromResTotalAcc} & \sgn{\VEOneCoarseFromResTotalAcc} & \sgn{\VEOneCoarseFromMidTotalAcc} \\
 \bottomrule
-\end{tabular}\par\medskip
+\end{tabular}
+\end{adjustbox}\par\medskip
 \begin{tabular}{@{}lccc@{}}
 \toprule
 MLP probe & \Kmid$-$\Kfull & \Kcoarse$-$\Kfull & random$-$\Kfull \\
@@ -110,6 +108,7 @@ both & \sgn{\VEOneMlpMidBothMean} (\VEOneMlpMidBothN) & \sgn{\VEOneMlpCoarseBoth
 neither & \sgn{\VEOneMlpMidNeitherMean} (\VEOneMlpMidNeitherN) & \sgn{\VEOneMlpCoarseNeitherMean} (\VEOneMlpCoarseNeitherN) & \sgn{\VEOneMlpRandNeitherMean} (\VEOneMlpRandNeitherN) \\
 \bottomrule
 \end{tabular}\par\medskip
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 accuracy change & \Kmid$-$\Kfull, equal & \Kmid$-$\Kfull, by jets & \Kcoarse$-$\Kfull, equal & \Kcoarse$-$\Kfull, by jets \\
@@ -121,6 +120,7 @@ MLP probe, without lepton-merged & \sgn{\EvLepExMlpMidExEq} & \sgn{\EvLepExMlpMi
 \bottomrule
 \end{tabular}
 \end{adjustbox}
+
 \end{table}
 \input{tables/table_randpairs}
 
