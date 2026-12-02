@@ -257,7 +257,7 @@ def draw_fig1(path: pathlib.Path) -> None:
     y_rows = y_names + 0.4
     y_b = y_rows + len(FIG1_ROWS) * (rh + rgap) + 0.55
     bh, row_gap = 1.0, 0.45                  # (b): a box's height, the gap between its rows
-    y_frozen = y_b + 0.85
+    y_frozen = y_b + 1.4                     # the column headers between (b)'s title and the frozen row
     y_tuned = y_frozen + bh + row_gap
     H = y_tuned + bh + 0.35
     fig = S.figure_cm(W, H)
