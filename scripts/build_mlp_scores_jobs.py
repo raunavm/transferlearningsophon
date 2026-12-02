@@ -42,6 +42,7 @@ BT = _load("build_boot_tests_jobs", "scripts/build_boot_tests_jobs.py")
 CPU_MODEL = R5.FAMILY_CPU["mlp"]
 THREADS = "4"                            # probe.MLP_THREADS: the pod's CPU request matches what the fit uses
 LINE = 88                                # the brief's stop line for these writes (below the 90% finishing line)
+SMALL_LINE = 90                          # the PI's 90% line, for jobs that write only small JSON files
 OUT = "/data/results/eval/bs3_mlp"       # <OUT>/<family>/<model>.json, <OUT>/<family>/probs/<model>/best70/*.npz
 BOOT = "/data/results/bootstrap/l3_bs3"
 B = BT.B
@@ -122,9 +123,9 @@ def npz(family: str, model: str, name: str) -> str:
     return f"{OUT}/{family}/probs/{run}/{f'{ck}.{FILL_OF[name]}' if family == 'bench' else ck}/{name}.npz"
 
 
-def guard() -> str:
+def guard(line: int = LINE) -> str:
     return ('USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)\n'
-            f'[ "${{USED}}" -le {LINE} ] || {{ echo "FATAL: /data at ${{USED}}%"; exit 42; }}')
+            f'[ "${{USED}}" -le {line} ] || {{ echo "FATAL: /data at ${{USED}}%"; exit 42; }}')
 
 
 def fit_row(family: str, model: str, ckpt: str = "best70") -> str:
@@ -134,11 +135,11 @@ def fit_row(family: str, model: str, ckpt: str = "best70") -> str:
         f"--out {OUT}/{family}"))
 
 
-def _spec(tag: str, name: str, rows: list[str], parallelism: int, mem: str, cpu: str, what: str) -> str:
+def _spec(tag: str, name: str, rows: list[str], parallelism: int, mem: str, cpu: str, what: str, line: int = LINE) -> str:
     body = f"""set -euo pipefail
 {R5.JB._start(tag)}
 {R5.threads(cpu)}
-{guard()}
+{guard(line)}
 {R5.case_block(rows)}echo "BS3 ${{IDX}} COMPLETE"
 """
     text = R5.indexed(name, body, len(rows), parallelism, mem, cpu, what).replace(
@@ -394,7 +395,7 @@ def e8post_spec(tag: str, mem: str) -> str:
     body = "\n  ".join([BT.check_inputs([*acc.values(), *pair.values(), ct]), f"mkdir -p {BOOT}",
                         f"[ -e {E8_BOOT} ] || " + BT.peak(boot), f"[ -e {E8_REJ} ] || " + BT.peak(rej)])
     return _spec(tag, "bs3-e8post-raunav", [body], 1, mem, "1",
-                 "ledger 38 E8: pooled-token probe gaps (bootstrap) and Rej90 for bb vs cc")
+                 "ledger 38 E8: pooled-token probe gaps (bootstrap) and Rej90 for bb vs cc", SMALL_LINE)
 
 
 # ------------------------------------------------------------------ ledger 38: per-class recall of the MLP (and pooled) probes
@@ -413,7 +414,7 @@ def mlprecall_spec(tag: str, mem: str, pooled: bool = False) -> str:
         cmd = f"python3 experiments/STATS/mlp_recall.py --out {RECALL_OUT}/mlp_jc2.json"
         out, name = f"{RECALL_OUT}/mlp_jc2.json", "bs3-mlprecall-raunav"
     return _spec(tag, name, [f"[ -e {out} ] || " + BT.peak(cmd)], 1, mem, "1",
-                 "ledger 38: per-class recall of the 188-class probe on the MLP or pooled-token readout")
+                 "ledger 38: per-class recall of the 188-class probe on the MLP or pooled-token readout", SMALL_LINE)
 
 
 # ------------------------------------------------------------------ RN1: JetClass linear-probe accuracy, partitions (stored)

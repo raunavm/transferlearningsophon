@@ -28,6 +28,8 @@ import pathlib
 import statistics
 import sys
 
+import numpy as np
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DATA = REPO / "experiments/FIGS/data/v2"
 sys.path.insert(0, str(REPO / "experiments/FIGS"))
@@ -101,6 +103,56 @@ def e8() -> dict | None:
     for name, d in (("188-17", "r16q1-188"), ("188-random", "rand-188"), ("188-162", "l162-188"), ("188-43", "r42q1-188")):
         x = b["diffs"][d]["accuracy"]
         out["gaps"][name] = {"delta": -x["delta"], "sigma": x["sigma"], "z": -x["delta"] / x["sigma"]}
+    return out
+
+
+# ------------------------------------------------------------------ E1 for the other readouts (the e/mu sentence)
+READOUTS = {"Mlp": "perclass_recall/mlp_jc2.json", "Pool": "perclass_recall/pooled_jc2.json",
+            "Lin": "perclass_recall/probe_jc2.json"}
+RAND_GROUPINGS = tuple(f"RAND2_p{k}" for k in range(1, 6))
+
+
+def _runs_of(models) -> dict:
+    """{label set: [models]} of a recall file (the random groupings each their own set, as the label maps name them)."""
+    out = {}
+    for m in models:
+        p = m.removeprefix("mtx-").rsplit("-", 1)[0]
+        a = f"RAND2_p{p[-1]}" if p.startswith("rand2p") else {v: k for k, v in NESTED.items()}.get(p)
+        if a:
+            out.setdefault(a, []).append(m)
+    return out
+
+
+def e1_readout(key: str) -> dict | None:
+    """The linear probe's E1 breakdown (v2_rev38.e1: per seed, recall(set) - recall(188 classes) by merge type, mean
+    over the type's classes) on another readout's per-class recalls: 43 - 188 and 17 - 188 by merge type, mean +- SD
+    over seeds; and for the random groupings, each grouping against 188 classes of its seed, mean +- SD over the five."""
+    f = DATA / READOUTS[key]
+    if not f.exists():
+        return None
+    import mlst_results as M
+    import v2_rev38 as V
+    doc = json.loads(f.read_text())
+    kind = V._kind(M, REPO)
+    runs = _runs_of(doc["models"])
+    rec = lambda m: 100 * np.asarray(doc["models"][m]["recall"], dtype=float)  # noqa: E731
+    out = {}
+    for arm, w in (("R42_Q1", "Mid"), ("R16_Q1", "Coarse")):
+        types = {k: [c for c in range(188) if kind(arm, c) == k] for k in V.KINDS}
+        per = {k: [float(np.mean(rec(a)[cs] - rec(b)[cs])) for a, b in V._seeds(runs, arm, "L188")]
+               for k, cs in types.items() if cs}
+        out[w] = {k: (len(types[k]),) + _ms(v) for k, v in per.items()}
+    per = {k: [] for k in V.KINDS}
+    seed = lambda m: m.rsplit("-s", 1)[1]  # noqa: E731
+    ref = {seed(m): m for m in runs["L188"]}
+    for g in RAND_GROUPINGS:
+        (a,) = runs[g]                          # one run a grouping; against the 188-class run of its seed
+        b = ref[seed(a)]
+        for k in V.KINDS:
+            cs = [c for c in range(188) if kind(g, c) == k]
+            if cs:
+                per[k].append((len(cs), float(np.mean(rec(a)[cs] - rec(b)[cs]))))
+    out["Rand"] = {k: (statistics.fmean(n for n, _ in v),) + _ms([x for _, x in v]) for k, v in per.items() if v}
     return out
 
 
@@ -250,6 +302,12 @@ def build() -> tuple[dict, str]:
             nc(f"PoolGap{w}Sig", f"{x8['gaps'][g]['z']:.0f}")
     for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
         nc(f"LinGap{w}Sig", f"{a['gaps'][g]['linear_z']:.0f}")
+    for key in ("Mlp", "Pool"):                 # VEOne<readout><set><kind>{Mean,N}, beside v2_rev38's linear VEOne...
+        r = e1_readout(key)
+        for w, kinds in (r or {}).items():
+            for k, (n, mean, sd) in kinds.items():
+                m.append(rf"\newcommand{{\VEOne{key}{w}{k}N}}{{{round(n, 1):g}}}")
+                m.append(rf"\newcommand{{\VEOne{key}{w}{k}Mean}}{{{RV.MT.fmt_pm(mean, sd) if sd else f'{mean:.1f}'}}}")
     dc = d_cost()
     nc("PretrainGpuhMean", f"{dc['mean']:.0f}")
     nc("PretrainGpuhLo", f"{dc['min']:.0f}")

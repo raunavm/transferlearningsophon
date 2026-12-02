@@ -33,6 +33,13 @@ def test_d_cost_counts_the_27_runs():
     assert d["n_runs"] == 27 and 90 < d["mean"] < 180
 
 
+def test_e1_readout_reproduces_the_linear_breakdown():
+    r = E.e1_readout("Lin")
+    n, mean, sd = r["Mid"]["Lepton"]
+    assert n == 34 and abs(mean + 16.47) < 0.01 and 0 < sd
+    assert r["Rand"]["Lepton"][1] > -2 and set(r) == {"Mid", "Coarse", "Rand"}
+
+
 def test_build_writes_the_csv_and_macros():
     files, mac = E.build()
     assert "e7_size_runs.csv" in files and r"\newcommand{\EvMlpGapFullCoarsePts}" in mac
