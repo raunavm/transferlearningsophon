@@ -52,3 +52,10 @@ def test_e3_ratio_and_e10_share_on_a_toy_map(tmp_path):
     # the 17-class set merges (0,1), (0,2), (1,2): A keeps two of three apart, B all three
     assert out["VETenPairs"] == "3" and out["VETenSharePOne"] == "67" and out["VETenSharePTwo"] == "100"
     assert out["VETenShareMean"] == "83"
+
+
+def test_a_value_that_rounds_to_zero_prints_without_a_sign():
+    import sys
+    sys.path.insert(0, str(ROOT / "experiments/FIGS"))
+    import make_tables as MT
+    assert MT.fmt_pm(-0.004, 2.1) == "0.0\\,$\\pm$\\,2.1" and MT._fixed(-0.04, 1) == "0.0"

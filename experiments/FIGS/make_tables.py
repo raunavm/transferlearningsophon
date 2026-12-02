@@ -295,7 +295,7 @@ def pdg(sd) -> tuple[float, int]:
 
 
 def _fixed(x, place: int) -> str:
-    return f"{round(float(x), place):,.{max(place, 0)}f}".replace(",", "{,}")
+    return f"{round(float(x), place) + 0.0:,.{max(place, 0)}f}".replace(",", "{,}")   # + 0.0: never "-0.0" (ledger 38.1)
 
 
 def fmt_pm(mean, sd) -> str:

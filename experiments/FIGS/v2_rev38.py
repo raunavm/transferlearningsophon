@@ -1,7 +1,7 @@
 """Evidence tasks of ledger 38 (review of final_fb0166f), read through the v2 build: every number a macro of numbers.tex,
 the report lines in rev38.txt, two CSVs for the figures and the data release. Called by v2_rev35.macros.
 
-  E1   per-class recall change of the 188-class linear probe by merge type, at 43 and 17 classes, per seed
+  E1   per-class recall change of the 188-class linear probe by merge type, at 162, 43 and 17 classes, per seed
   E2   Rej90 of the seven pairs for every label set, the flavor-boundary groupings included; ratios to 188 classes;
        the random groupings merged against apart as ranges; a per-run CSV with each grouping's status
   E3   pair-level confusion of the 188-class probe, merged against apart, across the five random groupings
@@ -76,8 +76,11 @@ def e1(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
     rec = lambda m: np.asarray(doc["models"][m]["recall"], dtype=float)  # noqa: E731
     acc = lambda m: float(doc["models"][m]["accuracy"])                  # noqa: E731
     out, lines = {}, []
-    for arm, w, ref, rw in (("R42_Q1", "Mid", "L188", "Full"), ("R16_Q1", "Coarse", "L188", "Full"),
-                            ("R16_Q1", "CoarseFromMid", "R42_Q1", "Mid")):
+    # 162 - 188 (ledger 38.1): the QCD classes become one label at 162 and stay one; the steps from 162 show what they
+    # lose after their labels stop changing
+    for arm, w, ref, rw in (("L162", "Res", "L188", "Full"), ("R42_Q1", "Mid", "L188", "Full"),
+                            ("R16_Q1", "Coarse", "L188", "Full"), ("R16_Q1", "CoarseFromMid", "R42_Q1", "Mid"),
+                            ("R42_Q1", "MidFromRes", "L162", "Res"), ("R16_Q1", "CoarseFromRes", "L162", "Res")):
         types = {k: [c for c in range(188) if kind(arm, c) == k] for k in KINDS}
         if ref != "L188":       # 43 -> 17: the classes the 17-class set newly merges with a quark-flavor counterpart
             qm = lambda a, c: kind(a, c) in ("Quark", "Both")  # noqa: E731
