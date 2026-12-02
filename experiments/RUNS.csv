@@ -3055,3 +3055,6 @@ mtx2-tests-figs38e-edabc48-raunav,2026-12-02T08:40:35Z,complete,"GT-8 at edabc48
 mtx2-tests-figs38f-300769b-raunav,2026-12-02T08:41:38Z,complete,GT-8 at 300769b: 40 passed.,experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38f-300769b-raunav.yaml
 render-checkpoint-300769b-raunav,2026-12-02T08:42:25Z,complete,"Figure look 3: Fig. 1 headers over (b)'s title; Figs. 2, 3, 5, C1, C2 final; Fig. 4 clean (1st).",experiments/FIGS/k8s/job-render-checkpoint-300769b-raunav.yaml
 mtx2-tests-figs38g-5982020-raunav,2026-12-02T08:46:56Z,complete,GT-8 at 5982020: 40 passed; its render job already existed (writer) and was used for figure look 4: every figure final.,experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38g-5982020-raunav.yaml
+pull-host-raunav,2026-12-02T08:55:47Z,deleted,"Figures agent's pull host for render 75ff1e7, deleted after the copy.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-figs38h-75ff1e7-raunav,2026-12-02T08:55:53Z,complete,"GT-8 at 75ff1e7 (Fig. 3(c) lanes, Fig. 5 legend above; the coordinator's look): 40 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38h-75ff1e7-raunav.yaml
+render-checkpoint-75ff1e7-raunav,2026-12-02T08:56:32Z,complete,"Figure looks 5 and 6 (docs/FIGLOG_38.md): Figs. 3 and 5 clean twice, final.",experiments/FIGS/k8s/job-render-checkpoint-75ff1e7-raunav.yaml
