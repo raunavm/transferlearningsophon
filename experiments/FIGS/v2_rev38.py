@@ -318,6 +318,42 @@ def _nword(n: int) -> str:
     return ("" if s == "1" else "".join(words[int(c)] for c in s)) + "E" + words[len(str(n)) - len(s)]
 
 
+def captions(data: pathlib.Path, runs: dict, rand: tuple) -> tuple[dict, list]:
+    """Caption facts (ledger 38, coordinator): the jets in the mass window of the resonance benchmark, from every stored
+    benchmark output (one value each, or the build stops), and the validation accuracy on their own classes of the
+    17-class models and the random groupings, each run's best among its last ten epochs (its checkpoint), mean over runs."""
+    seen = {"qcd": set(), "xbb": set(), "xbs": set()}
+    for sig in ("xbb", "xbs"):
+        for p in sorted((data / "xbx" / sig).glob("*.json")):
+            rec = json.loads(p.read_text()).get("signals", {}).get(sig)
+            if rec:
+                seen["qcd"].add(int(rec["n_qcd_in_window"]))
+                seen[sig].add(int(rec["n_sig_in_window"]))
+    for k, v in seen.items():
+        if len(v) != 1:
+            raise SystemExit(f"FATAL: mass-window count {k}: {sorted(v)} (expected one value in every benchmark output)")
+    fmt = lambda n: f"{n:,}".replace(",", "{,}")  # noqa: E731
+    out = {"VXbxNQcdWindow": fmt(seen["qcd"].pop()), "VXbbNSigWindow": fmt(seen["xbb"].pop()),
+           "VXbsNSigWindow": fmt(seen["xbs"].pop())}
+
+    def val(m):
+        p = data / "compute" / f"{m}.json"
+        if not p.is_file():
+            raise SystemExit(f"FATAL: no compute record {p.name} for the validation accuracy")
+        acc = [e["val_acc"] for e in json.loads(p.read_text())["epochs"] if "val_acc" in e]
+        if len(acc) < 10:
+            raise SystemExit(f"FATAL: {p.name}: fewer than ten epochs with a validation accuracy")
+        return max(acc[-10:])
+    coarse = [val(m) for m in runs["R16_Q1"]]
+    rnd = [val(m) for a in rand for m in runs[a]]
+    out["VValAccCoarsePct"] = f"{100 * float(np.mean(coarse)):.0f}"
+    out["VValAccRandPct"] = f"{100 * float(np.mean(rnd)):.0f}"
+    lines = [f"captions: mass window QCD {out['VXbxNQcdWindow']}, X->bb {out['VXbbNSigWindow']}, X->bs "
+             f"{out['VXbsNSigWindow']}; validation accuracy on own classes, 17 classes {[round(100 * x, 2) for x in coarse]}, "
+             f"random groupings {[round(100 * x, 2) for x in rnd]}"]
+    return out, lines
+
+
 def check_names(out: dict) -> dict:
     bad = [k for k in out if not k.isalpha()]
     if bad:
@@ -337,5 +373,7 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## E3, E10"] + ln
     o, ln, got["extra_files"]["size_runs_paired.csv"] = e5(R, got, runs, lp_vals, ft_vals)
     out.update(o); lines += ["## E5"] + ln
+    o, ln = captions(data, runs, tuple(R.RAND))
+    out.update(o); lines += ["## captions"] + ln
     got["extra_files"]["rev38.txt"] = "\n".join(lines) + "\n"
     return check_names(out), lines

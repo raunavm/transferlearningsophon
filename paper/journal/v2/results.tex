@@ -7,9 +7,9 @@ Coarser labels leave the frozen features less able to tell the pretraining class
 A linear probe on the class token of the \Kfull-class model identifies the \Kfull{} classes with an accuracy of
 \VLpJcTwoFull\%, where chance is \VChance\% and an untrained network gives \VLpJcTwoUntrained\%; the checkpoint released
 with Sophon gives \VLpJcTwoSophon\%.
-Merging the QCD classes into one costs \absmean{\VPdLpJcTwoAccResFull} points; the recall of the QCD classes
-changes by \mean{\VEOneResQcdMean} points on average and that of the resonant classes, whose labels are unchanged, by
-\mean{\VEOneResNeitherMean}.
+Merging the QCD classes into one costs \absmean{\VPdLpJcTwoAccResFull} points, all of it on the QCD classes: their
+recall falls by \absmean{\VEOneResQcdMean} points on average, while that of the resonant classes, whose labels are
+unchanged, moves by \mean{\VEOneResNeitherMean}.
 The accuracy then falls by \absmean{\VPdLpJcTwoAccMidFull} points at \Kmid{} classes and by a further
 \absmean{\VPdLpJcTwoAccCoarseMid} at \Kcoarse, to \VLpJcTwoCoarse\%.
 \vfig{fig2_accuracy}{Accuracy on the \Kfull{} JetClass-II classes (a) and on JetClass (b) of each pretrained
@@ -70,7 +70,7 @@ axis. (c) Background rejection at 90\% signal efficiency of binary linear probes
 that of the \Kfull-class features of the same seed; the first-named class of each pair is the signal, and the
 \Kfull-class rejection is printed at the right of each row. Markers and bars are the mean and standard deviation over
 seeds, and for the random groupings over the \VRandWord{} groupings; small dots are single runs where a bar would hide
-behind its marker. Grey notes say where the nested sets merge the pair; the three QCD pairs are labeled identically by
+behind its marker, and within a row the label sets are offset vertically for legibility. Grey notes say where the nested sets merge the pair; the three QCD pairs are labeled identically by
 every set except the \Kfull-class one.}{fig:classes}
 
 The QCD pairs show that a distinction need not be labeled where it is used.
@@ -115,11 +115,12 @@ A pair's own merging thus changes its rejection far less than the gap that separ
 \Kfull-class model.
 
 The flavor-boundary groupings test where a boundary must be drawn (section~\ref{sec:labelsets}).
-With no flavor boundary in its labels, the grouping separates $X\to b\bar b$ from $X\to c\bar c$ with rejections of
-\VRejNinetyTabBbFlavZero{} in its two runs, below the \Kcoarse-class set's \mean{\VRejNinetyBbCoarse} although its
+With no flavor boundary in its labels, the grouping separates $X\to b\bar b$ from $X\to c\bar c$ with rejections
+(two runs) of \VRejNinetyTabBbFlavZero, below the \Kcoarse-class set's \mean{\VRejNinetyBbCoarse} although its
 accuracy is higher (table~\ref{tab:flavor}).
 One boundary between the four-quark decays with and without a bottom quark raises the rejection of the two-quark pair,
-which this grouping still merges, to \VRejNinetyTabBbFlavOne, \VRejNinetyRatioBbFlavOne{} of the \Kfull-class value;
+which this grouping still merges, to \VRejNinetyTabBbFlavOne, about \VRejNinetyRatioBbFlavOne{} of the \Kfull-class
+value;
 moving the same number of four-quark decays at random, without separating bottom from charm, gives
 \VRejNinetyTabBbFlavOneR.
 
@@ -133,6 +134,14 @@ end level with the \Kmid-class set on the pretraining classes and between the \K
 
 \subsection{Resonance benchmark}\label{sec:resonance}
 
+\vfig{fig5_resonance}{Signal efficiency at fixed background efficiency in Sophon's resonance benchmark, for
+$X\to b\bar b$ (a) and $X\to bs$ (b) against QCD jets in the mass window, from a classifier trained on the frozen
+features of each label set. Lines and bands are the mean and standard deviation over seeds, and for the random
+groupings over the \VRandWord{} groupings; each model's curve averages its \MlstXbxHeadSeedsWord{} classifier seeds. The
+dotted line marks \VXbxEpsB\% background efficiency, where table~\ref{tab:resonance} gives the values, and the curves stop
+where fewer than \MlstMinBkgPass{} QCD jets pass. The mass window holds \VXbxNQcdWindow{} QCD jets, \VXbbNSigWindow{} $X\to b\bar b$ jets and
+\VXbsNSigWindow{} $X\to bs$ jets. Lower panels: the ratio to the \Kfull-class model, with bands the
+standard deviation of each curve divided by the \Kfull-class mean.}{fig:resonance}
 The search benchmark with which Sophon was introduced loses signal efficiency with the labels
 (figure~\ref{fig:resonance} and table~\ref{tab:resonance}).
 At a background efficiency of \VXbxEpsB\%, a classifier on the frozen features of the \Kfull-class model selects
@@ -144,13 +153,6 @@ distinction the \Kmid- and \Kcoarse-class sets merge.
 $X\to bs$ is a class of none of the label sets, so a decay need not be a pretraining class to be selected well.
 For $X\to b\bar b$ the two finest label sets also allow Sophon's own selection, a discriminant summed from the output
 scores, which reaches \VXbbDirectFullOne\% with the \Kfull-class model against \VXbbFull\% for the classifier.
-\vfig{fig5_resonance}{Signal efficiency at fixed background efficiency in Sophon's resonance benchmark, for
-$X\to b\bar b$ (a) and $X\to bs$ (b) against QCD jets in the mass window, from a classifier trained on the frozen
-features of each label set. Lines and bands are the mean and standard deviation over seeds, and for the random
-groupings over the \VRandWord{} groupings; each model's curve averages its \MlstXbxHeadSeedsWord{} classifier seeds. The
-dotted line marks \VXbxEpsB\% background efficiency, where table~\ref{tab:resonance} gives the values, and the curves stop
-where fewer than \MlstMinBkgPass{} QCD jets pass. Lower panels: the ratio to the \Kfull-class model, with bands the
-standard deviation of each curve divided by the \Kfull-class mean.}{fig:resonance}
 
 \subsection{Transfer and fine-tuning}\label{sec:finetuning}
 

@@ -59,3 +59,24 @@ def test_a_value_that_rounds_to_zero_prints_without_a_sign():
     sys.path.insert(0, str(ROOT / "experiments/FIGS"))
     import make_tables as MT
     assert MT.fmt_pm(-0.004, 2.1) == "0.0\\,$\\pm$\\,2.1" and MT._fixed(-0.04, 1) == "0.0"
+
+
+def test_caption_facts_from_the_stored_outputs(tmp_path):
+    """Mass-window counts must agree across every benchmark output; the validation accuracy is each run's best of its
+    last ten epochs, averaged over runs (ledger 38, caption facts)."""
+    for sig, n in (("xbb", 11), ("xbs", 12)):
+        (tmp_path / "xbx" / sig).mkdir(parents=True)
+        for m in ("a", "b"):
+            (tmp_path / "xbx" / sig / f"{m}.json").write_text(json.dumps(
+                {"signals": {sig: {"n_qcd_in_window": 2000, "n_sig_in_window": n}}}))
+    (tmp_path / "compute").mkdir()
+    for m, top in (("c1", 0.78), ("r1", 0.66), ("r2", 0.68)):
+        eps = [{"val_acc": 0.1}] * 5 + [{"val_acc": top - 0.01}] * 9 + [{"val_acc": top}]
+        (tmp_path / "compute" / f"{m}.json").write_text(json.dumps({"epochs": eps}))
+    out, _ = V.captions(tmp_path, {"R16_Q1": ["c1"], "P1": ["r1"], "P2": ["r2"]}, ("P1", "P2"))
+    assert out["VXbxNQcdWindow"] == "2{,}000" and out["VXbbNSigWindow"] == "11" and out["VXbsNSigWindow"] == "12"
+    assert out["VValAccCoarsePct"] == "78" and out["VValAccRandPct"] == "67"
+    (tmp_path / "xbx" / "xbb" / "c.json").write_text(json.dumps({"signals": {"xbb": {"n_qcd_in_window": 1999,
+                                                                                    "n_sig_in_window": 11}}}))
+    with pytest.raises(SystemExit):
+        V.captions(tmp_path, {"R16_Q1": ["c1"], "P1": ["r1"], "P2": ["r2"]}, ("P1", "P2"))

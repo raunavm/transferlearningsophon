@@ -16,6 +16,7 @@
 \usepackage{capt-of}
 \usepackage{xparse}
 \usepackage{xstring}
+\widowpenalty=\maxdimen \clubpenalty=\maxdimen   % no single line of a paragraph alone on a page
 % A build macro in prose (ledger 38): \mean{\V..} its value without the spread, \absv{\V..} without the sign,
 % \absmean{\V..} both; the number printed is always the macro's.
 \newcommand{\meanx}[1]{\IfSubStr{#1}{\,}{\StrBefore{#1}{\,}}{#1}}
