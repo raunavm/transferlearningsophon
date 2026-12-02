@@ -74,6 +74,31 @@ column is the value that an absent input, set to zero before the input normaliza
 \section{Additional results}\label{app:results}
 
 \begin{table}[htbp]\centering
+\caption{Change in recall (points) of a linear probe for the \Kfull{} JetClass-II classes between the frozen features of two label sets, by what the coarser set merges a class with, with the number of classes in brackets: mean $\pm$ standard deviation over the \VRunsWord{} seeds, each model compared with the model of the same seed. Quark flavor only: merged with classes that differ from it only in quark flavor; lepton flavor only: only in lepton flavor; both: in both; neither: kept apart from every class that differs only in flavor. For the step from \Kmid{} to \Kcoarse{} classes the last block splits the classes into those that first get a quark-flavor partner at \Kcoarse{} classes and all others. The totals weigh every class equally; the accuracy change weighs them by their test jets. A classifier that knew only a jet's \Kcoarse-class label and picked one of the classes in it at random would reach \VLabelOnlyCoarse\% on these test jets, the sum over classes of their test jets divided by the number of classes in their group.}\label{tab:eone}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \Kres$-$\Kfull & \Kmid$-$\Kfull & \Kcoarse$-$\Kfull & \Kmid$-$\Kres & \Kcoarse$-$\Kres & \Kcoarse$-$\Kmid \\
+\midrule
+QCD & \VEOneResQcdMean{} (\VEOneResQcdN) & \VEOneMidQcdMean{} (\VEOneMidQcdN) & \VEOneCoarseQcdMean{} (\VEOneCoarseQcdN) & \VEOneMidFromResQcdMean{} (\VEOneMidFromResQcdN) & \VEOneCoarseFromResQcdMean{} (\VEOneCoarseFromResQcdN) & \VEOneCoarseFromMidQcdMean{} (\VEOneCoarseFromMidQcdN) \\
+quark flavor only & -- & \VEOneMidQuarkMean{} (\VEOneMidQuarkN) & \VEOneCoarseQuarkMean{} (\VEOneCoarseQuarkN) & \VEOneMidFromResQuarkMean{} (\VEOneMidFromResQuarkN) & \VEOneCoarseFromResQuarkMean{} (\VEOneCoarseFromResQuarkN) & \VEOneCoarseFromMidQuarkMean{} (\VEOneCoarseFromMidQuarkN) \\
+lepton flavor only & -- & \VEOneMidLeptonMean{} (\VEOneMidLeptonN) & \VEOneCoarseLeptonMean{} (\VEOneCoarseLeptonN) & \VEOneMidFromResLeptonMean{} (\VEOneMidFromResLeptonN) & \VEOneCoarseFromResLeptonMean{} (\VEOneCoarseFromResLeptonN) & \VEOneCoarseFromMidLeptonMean{} (\VEOneCoarseFromMidLeptonN) \\
+both & -- & \VEOneMidBothMean{} (\VEOneMidBothN) & \VEOneCoarseBothMean{} (\VEOneCoarseBothN) & \VEOneMidFromResBothMean{} (\VEOneMidFromResBothN) & \VEOneCoarseFromResBothMean{} (\VEOneCoarseFromResBothN) & \VEOneCoarseFromMidBothMean{} (\VEOneCoarseFromMidBothN) \\
+neither & \VEOneResNeitherMean{} (\VEOneResNeitherN) & \VEOneMidNeitherMean{} (\VEOneMidNeitherN) & \VEOneCoarseNeitherMean{} (\VEOneCoarseNeitherN) & \VEOneMidFromResNeitherMean{} (\VEOneMidFromResNeitherN) & \VEOneCoarseFromResNeitherMean{} (\VEOneCoarseFromResNeitherN) & \VEOneCoarseFromMidNeitherMean{} (\VEOneCoarseFromMidNeitherN) \\
+\midrule
+first quark-merged at \Kcoarse{} classes & -- & -- & -- & -- & -- & \VEOneCoarseFromMidQuarkNewMean{} (\VEOneCoarseFromMidQuarkNewN) \\
+all other classes & -- & -- & -- & -- & -- & \VEOneCoarseFromMidNotQuarkNewMean{} (\VEOneCoarseFromMidNotQuarkNewN) \\
+\midrule
+total, classes weighted equally & \VEOneResTotal & \VEOneMidTotal & \VEOneCoarseTotal & \VEOneMidFromResTotal & \VEOneCoarseFromResTotal & \VEOneCoarseFromMidTotal \\
+accuracy change & \VEOneResTotalAcc & \VEOneMidTotalAcc & \VEOneCoarseTotalAcc & \VEOneMidFromResTotalAcc & \VEOneCoarseFromResTotalAcc & \VEOneCoarseFromMidTotalAcc \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\input{tables/table_randpairs}
+
+\begin{table}[htbp]\centering
 \caption{Background rejection at 90\% signal efficiency of binary linear probes on the frozen features, for seven pairs
 of classes; the first-named class is the signal. Nested sets: mean $\pm$ standard deviation over the \VRunsWord{} seeds.
 Random groupings: mean $\pm$ standard deviation over the \VRandWord{} groupings, one run each. Flavor-boundary
@@ -117,17 +142,22 @@ gap, \Kfull{} classes $-$ random & \EvLinGapFullRandPts & \EvMlpGapFullRandPts \
 \bottomrule
 \end{tabular}
 \end{table}
-\vfig{figA_pairs}{Background rejection against signal efficiency for six pairs of classes, from binary linear
-probes on the frozen features of each label set, the random grouping one curve over its \VRandWord{} groupings. Lower panels: ratio to the
-\Kfull-class model, with bands each curve's standard deviation over runs divided by the \Kfull-class mean.}{fig:pairs}
+\vfig{figA_pairs}{Background rejection against signal efficiency for six of the seven pairs of figure~\ref{fig:classes}(c),
+from binary linear probes on the frozen features of each label set; the random groupings are one curve, the mean over the
+\VRandWord{} groupings. $X\to gg$ against $X\to q\bar q$, tested on \VGgTestPerClass{} jets per class, is not drawn. Each
+panel starts at the signal efficiency where at least \MlstMinBkgPass{} background jets still pass the \Kfull-class probe
+(appendix~\ref{app:training}). Lower panels: ratio to the \Kfull-class model on a logarithmic scale, with bands each
+curve's standard deviation over runs divided by the \Kfull-class mean.}{fig:pairs}
 \input{tables/table_resonance}
 \input{tables/perclass_jc1}
 \input{tables/table_size}
 \vfig{figA5}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so levels
-compare only between models with the same number of classes. Lines are the mean over runs and bands the standard
-deviation; the shading marks the last ten epochs, among which each run's checkpoint is the one of highest validation
-accuracy. On their own \Kcoarse{} classes the random groupings reach \VValAccRandPct\% and the \Kcoarse-class set
-\VValAccCoarsePct\%: the random labeling is the harder task.}{fig:validation}
+compare only between models with the same number of classes; the two mass-regression models are those of
+appendix~\ref{app:mass}. Lines are the mean over runs (three per nested set, two per mass-regression model, the five
+groupings for the random groupings) and bands the standard deviation; the step late in training is the learning-rate
+decay after the first \DesignLrFlatPercent{} of the epochs. The shading marks the last ten epochs, among which each run's
+checkpoint is the one of highest validation accuracy. On their own \Kcoarse{} classes the random groupings reach
+\VValAccRandPct\% and the \Kcoarse-class set \VValAccCoarsePct\%: the random labeling is the harder task.}{fig:validation}
 
 \section{Comparison with published taggers}\label{app:published}
 \input{tables/table_published}
@@ -177,8 +207,9 @@ An MLP probe on the features of the \Kres-class model estimates the mass with a 
 \VResSoftDrop\% for the reconstructed soft-drop mass itself.
 With the regression in pretraining the same probe reaches \VResMlpResMass\%, and the regression output of the network
 \VResHeadResMass\%; at \Kcoarse{} classes the probe improves from \VResMlpCoarse\% to \VResMlpCoarseMass\%.
-After fine-tuning, the models pretrained with the regression are lower by about half a point on the pretraining classes
+After fine-tuning, the models pretrained with the regression are lower by about half a point on the pretraining classes (table~\ref{tab:massft})
 and by \VDFtJcOneMassResOne{} points on JetClass, at both label sets.
 Each model with the regression was pretrained twice, so these differences rest on two runs.
 \input{tables/table4}
+\input{tables/table_massft}
 

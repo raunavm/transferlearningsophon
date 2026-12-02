@@ -354,6 +354,99 @@ def captions(data: pathlib.Path, runs: dict, rand: tuple) -> tuple[dict, list]:
     return out, lines
 
 
+def one_decimal(pm: str) -> str:
+    """The mean of a "mean\\,$\\pm$\\,sd" macro value at one decimal (prose beside one-decimal neighbours)."""
+    return f"{float(pm.split(chr(92) + ',')[0]):.1f}"
+
+
+def diff_pts(vals, col: str, a: str, b: str) -> str:
+    """mean(a) - mean(b) of a column of run values (fractions), in points at one decimal."""
+    return f"{100 * (float(np.mean(vals(col, a))) - float(np.mean(vals(col, b)))):.1f}"
+
+
+def bc_pairs(classes: list) -> list:
+    """Pairs of resonant classes that differ only by exchanging bottom and charm quarks (X->bb, X->cc; X->YY->bbqq,
+    X->YY->ccqq; ...): the same decay prefix, and the final token's letters equal after b <-> c."""
+    sw = str.maketrans("bc", "cb")
+    part = lambda n: n.rpartition("_")[::2]          # noqa: E731
+    res = [c for c in classes if c.startswith("X_")]
+    return [(a, b) for i, a in enumerate(res) for b in res[i + 1:]
+            if part(a)[0] == part(b)[0] and sorted(part(a)[1].translate(sw)) == sorted(part(b)[1])]
+
+
+def bc_share(maps: dict) -> tuple[dict, list]:
+    """Ledger 38 F round 1 (B5): the share of the bottom-charm pairs that each label set keeps in different classes."""
+    pairs = bc_pairs(list(maps["L188"]))
+    if not pairs:
+        raise SystemExit("FATAL: no bottom-charm pairs found in the class map")
+    share = {a: 100 * sum(m[x] != m[y] for x, y in pairs) / len(pairs) for a, m in maps.items()}
+    rnd = sorted(round(share[a]) for a in maps if a.startswith("RAND2_p"))
+    out = {"VBcPairsN": str(len(pairs)), "VBcShareMidPct": f"{share['R42_Q1']:.0f}",
+           "VBcShareCoarsePct": f"{share['R16_Q1']:.0f}", "VBcShareRandRangePct": f"{rnd[0]}--{rnd[-1]}"}
+    for a, w in (("FLAV_F0", "FlavZero"), ("FLAV_F1", "FlavOne"), ("FLAV_F1R", "FlavOneR")):
+        if a in share:
+            out[f"VBcShare{w}Pct"] = f"{share[a]:.0f}"
+    return out, [f"bc pairs {len(pairs)}; share kept apart (%): " + ", ".join(f"{a} {v:.1f}" for a, v in share.items())]
+
+
+PAIR_TITLES = (("bb_vs_cc", r"$X\to b\bar b$ vs $c\bar c$"), ("bbqq_vs_ccqq", r"$X\to b\bar bqq$ vs $c\bar cqq$"),
+               ("bc_vs_bq_cs", r"$X\to bc$ vs $bq$, $cs$"), ("gg_vs_qq", r"$X\to gg$ vs $q\bar q$"),
+               ("qcd_bb_vs_cc", r"QCD $b\bar b$ vs $c\bar c$"), ("qcd_b_vs_light", r"QCD with $b$ vs light"),
+               ("qcd_c_vs_light", r"QCD with $c$ vs light"))
+
+
+def rand_table(csv_text: str) -> str:
+    """Ledger 38 F round 1 (A2): Rej90 of each random grouping for the seven pairs, each cell marked by whether the
+    grouping merges the pair (m), keeps it apart (a) or merges part of it (p); below, the E3 summary (macros)."""
+    rows = [r for r in csv.reader(ln for ln in csv_text.splitlines() if ln and not ln.startswith("#"))][1:]
+    cell = {}
+    for pair, arm, run, status, rej, _n in rows:
+        if arm.startswith("RAND2_p"):
+            cell[(pair, arm)] = f"{float(rej):.3g}".replace("e+0", "e") + "\\," + {"merged": "m", "apart": "a",
+                                                                                   "partly": "p"}[status]
+    arms = sorted({a for _, a in cell})
+    if len(arms) != 5 or any((p, a) not in cell for p, _ in PAIR_TITLES for a in arms):
+        raise SystemExit("FATAL: the per-grouping Rej90 table lacks a cell")
+    head = " & " + " & ".join(f"grouping {a[-1]}" for a in arms) + r" \\"
+    body = [t + " & " + " & ".join(cell[(p, a)] for a in arms) + r" \\" for p, t in PAIR_TITLES]
+    return "\n".join([
+        r"\begin{table}[htbp]\centering",
+        r"\caption{Background rejection at 90\% signal efficiency of binary linear probes on the features of each random "
+        r"grouping (one run each), with the pair merged (m), kept apart (a) or partly merged (p) by that grouping. Below: "
+        r"for pairs of resonant classes that some groupings merge and others keep apart, the ratio of how often a linear "
+        r"probe for the \Kfull{} classes confuses the two classes in the groupings that merge them to how often it does "
+        r"in those that keep them apart; median over pairs, the interquartile range of its logarithm, and the share of "
+        r"pairs confused more when merged.}\label{tab:randpairs}",
+        r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lccccc@{}}", r"\toprule", head, r"\midrule",
+        *body, r"\bottomrule", r"\end{tabular}\par\medskip",
+        r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
+        r"pairs & number & median ratio & IQR of log ratio & confused more when merged \\", r"\midrule",
+        r"differ only in quark flavor & \VEThreeHeavyN & \VEThreeHeavyMedianRatio & \VEThreeHeavyIqr & \VEThreeHeavyShareHigher\% \\",
+        r"all resonant pairs & \VEThreeAllN & \VEThreeAllMedianRatio & \VEThreeAllIqr & \VEThreeAllShareHigher\% \\",
+        r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+
+
+def mass_ft_table(ft_vals) -> str:
+    """Ledger 38 F round 1 (A4): fine-tuned accuracy at 10^6 jets with and without the mass regression; the models
+    with the regression have two runs and print both values."""
+    def cell(col, arm):
+        v = [100 * float(x) for x in ft_vals(col, arm)]
+        if len(v) == 2:
+            return f"{v[0]:.2f}, {v[1]:.2f}"
+        return f"{np.mean(v):.2f}\\,$\\pm$\\,{np.std(v, ddof=1):.2f}"
+    cols = ("JetClass-II accuracy", "JetClass accuracy")
+    rows = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MASS"), ("17 classes", "R16_Q1"),
+            ("17 classes + mass regression", "R16_Q1_MASS"))
+    body = [n + " & " + " & ".join(cell(c, a) for c in cols) + r" \\" for n, a in rows]
+    return "\n".join([
+        r"\begin{table}[htbp]\centering",
+        r"\caption{Fine-tuned accuracy (\%) on \FtSizeESix{} jets with and without the mass regression in pretraining; "
+        r"mean $\pm$ standard deviation over the three seeds, and for the models with the regression, which have two runs, "
+        r"both values.}\label{tab:massft}",
+        r"\begin{tabular}{@{}lcc@{}}", r"\toprule", r" & JetClass-II & JetClass \\", r"\midrule", *body[:2],
+        r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+
+
 def check_names(out: dict) -> dict:
     bad = [k for k in out if not k.isalpha()]
     if bad:
@@ -369,6 +462,12 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## E1"] + ln
     o, ln, got.setdefault("extra_files", {})["pairs_rej90_runs_status.csv"] = e2(R, root, data, runs)
     out.update(o); lines += ["## E2"] + ln
+    got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
+    got["extra_files"]["table_massft.tex"] = mass_ft_table(ft_vals)
+    out["VEOneMidQuarkMeanOneDec"] = one_decimal(out["VEOneMidQuarkMean"])
+    out["VDLpJcTwoRandMid"] = diff_pts(lp_vals, "JetClass-II accuracy", "RAND", "R42_Q1")
+    o, ln = bc_share(maps)
+    out.update(o); lines += ["## b-c pairs"] + ln
     o, ln = e3(R, root, data, runs)
     out.update(o); lines += ["## E3, E10"] + ln
     o, ln, got["extra_files"]["size_runs_paired.csv"] = e5(R, got, runs, lp_vals, ft_vals)

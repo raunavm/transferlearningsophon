@@ -80,3 +80,40 @@ def test_caption_facts_from_the_stored_outputs(tmp_path):
                                                                                     "n_sig_in_window": 11}}}))
     with pytest.raises(SystemExit):
         V.captions(tmp_path, {"R16_Q1": ["c1"], "P1": ["r1"], "P2": ["r2"]}, ("P1", "P2"))
+
+
+def test_bottom_charm_pairs_and_shares():
+    """Ledger 38 F round 1 (B5): pairs that differ only by b <-> c, and the share a label set keeps apart."""
+    cls = ["X_bb", "X_cc", "X_bq", "X_cq", "X_bc", "X_qq", "X_YY_bbqq", "X_YY_ccqq", "X_YY_bccc", "X_YY_bbbc", "QCD_bb"]
+    pairs = V.bc_pairs(cls)
+    assert ("X_bb", "X_cc") in pairs and ("X_bq", "X_cq") in pairs and ("X_YY_bbqq", "X_YY_ccqq") in pairs
+    assert ("X_YY_bccc", "X_YY_bbbc") in pairs and not any("QCD_bb" in p for p in pairs)
+    assert not any(set(p) == {"X_bc", "X_qq"} for p in pairs)
+    one = {c: c for c in cls}
+    coarse = {c: "g" for c in cls}
+    rand = {**one, "X_bb": "k", "X_cc": "k"}
+    out, _ = V.bc_share({"L188": one, "R42_Q1": one, "R16_Q1": coarse, "RAND2_p1": rand, "RAND2_p2": one})
+    n = len(pairs)
+    assert out["VBcPairsN"] == str(n) and out["VBcShareMidPct"] == "100" and out["VBcShareCoarsePct"] == "0"
+    assert out["VBcShareRandRangePct"] == f"{round(100 * (n - 1) / n)}--100"
+
+
+def test_per_grouping_table_marks_each_cell():
+    pairs = [p for p, _ in V.PAIR_TITLES]
+    lines = ["# comment", "pair,label_set,run,status,rej90,n_bkg_pass"]
+    lines += [f"{p},RAND2_p{k},mtx-r{k},{'merged' if k % 2 else 'apart'},{100 + k},50" for p in pairs for k in range(1, 6)]
+    tex = V.rand_table("\n".join(lines))
+    assert r"101\,m & 102\,a & 103\,m & 104\,a & 105\,m \\" in tex and r"\label{tab:randpairs}" in tex
+    with pytest.raises(SystemExit):
+        V.rand_table("\n".join(lines[:-1]))
+
+
+def test_mass_rows_print_both_runs():
+    tex = V.mass_ft_table(lambda col, arm: [0.4321, 0.4333] if "MASS" in arm else [0.43, 0.44, 0.45])
+    assert "43.21, 43.33" in tex and r"44.00\,$\pm$\,1.00" in tex
+
+
+def test_one_decimal_and_point_differences():
+    assert V.one_decimal(r"-2.68\,$\pm$\,0.18") == "-2.7" and V.one_decimal("0.43") == "0.4"
+    vals = {"a": [0.4215, 0.4220], "b": [0.3609, 0.3611]}
+    assert V.diff_pts(lambda col, arm: vals[arm], "acc", "a", "b") == "6.1"

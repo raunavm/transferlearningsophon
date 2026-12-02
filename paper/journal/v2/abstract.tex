@@ -12,10 +12,15 @@ The separation of bottom from charm decays suffers more than the accuracy sugges
 Random groupings into \Kcoarse{} classes keep \VAccRandPct\% accuracy but reach a rejection of only
 \mean{\VRejNinetyBbRand}, so neither the number of classes nor the accuracy on the pretraining classes describes what a
 label set preserves.
-A flavor distinction survives where some classes still require it: QCD jets with bottom quarks stay separable when only
-the resonant classes are labeled by flavor, and a single boundary between bottom and other four-quark decays restores
-part of the bottom--charm separation of the two-quark decays it leaves merged.
+A flavor distinction survives where some classes still require it.
+QCD jets with bottom quarks keep \VRejNinetyRatioQcdBRes{} of their rejection against light-quark jets when only the
+resonant classes are labeled by flavor, and \VRejNinetyRatioQcdBCoarse{} when none is; a boundary between bottom and the
+other four-quark decays raises the bottom--charm rejection of the two-quark decays it leaves merged to
+\VRejNinetyRatioBbFlavOne{} of the finest labels' value, against \VRejNinetyRatioBbFlavOneR{} for a boundary drawn at
+random.
 Fine-tuning on \FtSizeESix{} jets narrows the gap between the finest and coarsest labels to
 \absmean{\VPdFtJcTwoAccCoarseFull} points on the pretraining classes and \absmean{\VPdFtJcOneAccCoarseFull} on
 JetClass.
-Top tagging and quark--gluon discrimination, where pretraining adds little, show no dependence on the labels.
+On top tagging and quark--gluon discrimination, where pretraining adds little, the nested label sets agree to within
+\VFtTopAccRange{} and \VFtQgAccRange{} points after fine-tuning, for quark--gluon discrimination although the coarser
+sets merge gluons with light quarks.

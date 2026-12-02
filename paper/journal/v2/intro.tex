@@ -27,7 +27,7 @@ In the comparisons published so far the training jets change together with the l
 fewer classes has also seen fewer kinds of jets~\cite{sophon,glopartdp,datacomp,superjepa}, and the two effects cannot
 be told apart.
 Sophon itself compares its \Kfull-class model with one trained on the two-prong resonant and QCD classes
-alone~\cite{sophon}.
+alone~\cite{sophon}, but there too the jets change with the labels.
 The answer bears on how much generator-level detail future pretraining datasets must record as labels, and whether
 analyses can read signals that are not among the classes from frozen features.
 
@@ -36,8 +36,9 @@ We pretrain Sophon's network on the same JetClass-II jets with four nested label
 \Kmid{} and \Kcoarse{} classes (table~\ref{tab:sets}), which merge first the QCD classes, then lepton flavors and part of
 the quark flavors, then all remaining flavor; in the coarsest, a decay to two bottom quarks and a decay to two charm
 quarks are one class.
-We also pretrain on random groupings into \Kcoarse{} classes of the same sizes, and on three \Kcoarse-class groupings
-that differ in where they draw a single flavor boundary.
+We also pretrain on random groupings into \Kcoarse{} classes of the same sizes, and on three \Kcoarse-class groupings:
+one with no flavor boundary, one with a bottom boundary in the four-quark decays, and one that moves the same decays at
+random.
 
 We evaluate each model in the two ways a pretrained model is used.
 With the network frozen, a linear classifier on its class token (a linear probe)~\cite{alain} measures what a linear
@@ -52,5 +53,5 @@ from gluon jets~\cite{efn,qgpythia}.
 Coarser labels cost accuracy on the pretraining classes, mostly where they merge lepton flavor, and cost far more in the
 separation of one heavy flavor from another, which random groupings of the same size lose although they keep the
 accuracy.
-A flavor distinction survives in the frozen features wherever some classes still require it, and fine-tuning recovers
-most, but not all, of what the labels removed.
+A flavor distinction survives in the frozen features where some classes still require it, and fine-tuning recovers most
+of the difference on the pretraining classes and less on JetClass.

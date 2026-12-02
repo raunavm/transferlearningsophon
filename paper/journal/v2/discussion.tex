@@ -1,12 +1,16 @@
 \section{Discussion}\label{sec:discussion}
 
-The network separates two flavors to the extent that its labels require it, and applies what it has learned to jets
-whose own labels do not.
-QCD jets with bottom quarks stay separable from light-quark QCD jets when only the resonant classes are labeled by
-flavor, and bottom and charm decays stay separable inside a merged class when other classes still depend on the
-difference, as the $b$-quark boundary grouping shows.
-The separation weakens as fewer classes require it, to \VRejNinetyRatioHeavyRandRange{} of the \Kfull-class rejection in
-the random groupings, and is nearly lost when none does.
+The network separates two flavors where its labels require the distinction, and applies what it has learned to jets
+whose own labels do not carry it.
+QCD jets with a bottom quark keep \VRejNinetyRatioQcdBRes{} of their \Kfull-class rejection against light-quark QCD jets
+when only the resonant classes are labeled by flavor, and bottom and charm decays stay separable inside a merged class
+when other classes still depend on the difference, as the $b$-quark boundary grouping shows.
+The separation weakens as fewer classes require it.
+Of the pairs of resonant classes that differ only by exchanging bottom and charm, the \Kmid-class set keeps
+\VBcShareMidPct\% apart and \VRejNinetyRatioBbMid{} and \VRejNinetyRatioBbqqMid{} of the \Kfull-class rejection on the
+two resonant heavy-flavor pairs; the random groupings keep \VBcShareRandRangePct\% apart and \VRejNinetyRatioBbRand{} and
+\VRejNinetyRatioBbqqRand; the \Kcoarse-class set keeps none apart and \VRejNinetyRatioBbCoarse{} and
+\VRejNinetyRatioBbqqCoarse.
 The pattern resembles what has been seen for images: in the tables of Hong et al.\ coarser labels cost more for frozen
 features than after fine-tuning~\cite{hong}, and Yang et al.\ observed classes merged along a semantic hierarchy to
 remain more entangled than classes merged at random~\cite{yang}.
@@ -14,9 +18,10 @@ What simulation adds is control: the labels are exact, the training examples and
 label set, and each merge removes a distinction that can be named, so the loss can be traced to individual pairs of
 classes instead of being inferred from an average over a taxonomy.
 
-Two distinctions do not follow the pattern of bottom and charm.
-Electrons and muons, which the \Kmid-class set merges, account for most of the accuracy lost at that step, and neither a
-linear nor an MLP readout of the class token recovers them, although the type of every particle is an input.
+Lepton flavor and gluons sit at the two ends.
+The \VEOneMidLeptonAllN{} classes with a lepton-flavor partner at \Kmid{} classes, \VEOneMidBothN{} of them also merged
+in quark flavor, carry \absmean{\VEOneMidLeptonAllContrib} of the \absmean{\VEOneMidTotal} points lost at that step
+when every class is weighted equally, although the type of every particle is an input.
 Merging gluons with light quarks, on the other hand, costs little on every test we have, in the rejection of
 $X\to gg$ against $X\to q\bar q$ and in quark--gluon discrimination, frozen or fine-tuned; we do not know why.
 
@@ -29,12 +34,12 @@ selected with \VXbsFull\% efficiency from the \Kfull-class features.
 A label set should not be judged by the accuracy on its own classes, which the random groupings keep while losing most
 of the heavy-flavor rejection.
 Fine-tuning on a million labeled jets relaxes these requirements without removing them: the coarsest labels still give
-up more than a third of what pretraining provides on the pretraining classes and a quarter on JetClass, and more when
+up more than a third of what pretraining provides on the pretraining classes and a quarter on JetClass, and more points when
 labeled jets are few.
 
 An auxiliary regression supplies the jet mass, which no label carries: it improves the mass resolution of the frozen
 features by about a quarter and costs about half a point of fine-tuned accuracy on the pretraining classes
-(appendix~\ref{app:mass}).
+(appendix~\ref{app:mass}, tables~\ref{tab:mass} and~\ref{tab:massft}).
 That result rests on two runs per model.
 
 The study rests on one network, with \VParamsMillion~million parameters, on one simulated dataset with a fast detector
@@ -50,8 +55,10 @@ Our fine-tuning uses one recipe for all models, and on top tagging it stays belo
 We have varied the labels of a supervised pretraining while keeping its data fixed.
 Coarser labels leave frozen features that separate fewer of the pretraining classes, and the loss is far larger in the
 rejection of one heavy flavor against another than in the accuracy.
-A distinction survives where some classes still require it and weakens as fewer do; random groupings of the size of the
-coarsest set keep the accuracy but not the heavy-flavor rejection.
-Fine-tuning on a million labeled jets recovers most of the difference but not all of it.
+A distinction survives where some classes still require it and weakens as fewer of them do: random groupings of the size
+of the coarsest set keep the accuracy but not the heavy-flavor rejection.
+Fine-tuning on a million labeled jets recovers most of the difference on the pretraining classes, from
+\absmean{\VPdLpJcTwoAccCoarseFull} to \absmean{\VPdFtJcTwoAccCoarseFull} points between the finest and the coarsest
+labels, and less on JetClass, from \absmean{\VPdLpJcOneAccCoarseFull} to \absmean{\VPdFtJcOneAccCoarseFull}.
 Pretraining labels should therefore require every distinction that later analyses may need, in as many classes as
 possible, and a label set should be judged by those distinctions and not by the accuracy on its own classes.
