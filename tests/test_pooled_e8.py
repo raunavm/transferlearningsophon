@@ -83,3 +83,22 @@ def test_the_e8_post_job_bootstraps_the_gaps_and_checks_the_rows_against_the_cla
     assert "name: bs3-e8post-raunav" in text and "--headline-only" in text and "--diff r16q1-188=" in text
     assert "--diff rand-188=" in text and "pairs_rej90.py --pair bb_vs_cc" in text
     assert "--model classtoken-mtx-l188-s1=" in text and text.count("fits_probs/mtx-") == 4 * 17
+
+
+def test_recall_from_kept_scores_matches_the_accuracy():
+    R = _load("mlp_recall", "experiments/STATS/mlp_recall.py")
+    y = np.array([0, 0, 1, 1, 2] + list(range(3, 188)))
+    p = np.zeros((y.size, 188))
+    p[np.arange(y.size), y] = 1.0
+    p[1] = 0.0
+    p[1, 2] = 1.0                       # one class-0 jet called class 2
+    rec, acc = R.recall(y, p)
+    assert rec[0] == 0.5 and rec[1] == 1.0 and acc == pytest.approx((y.size - 1) / y.size)
+
+
+def test_the_recall_jobs():
+    BJ = _load("build_mlp_scores_jobs", "scripts/build_mlp_scores_jobs.py")
+    text = BJ.mlprecall_spec("mtx-s9.99", "6Gi")
+    assert "name: bs3-mlprecall-raunav" in text and "mlp_recall.py --out /data/results/eval/perclass_recall/mlp_jc2.json" in text
+    text = BJ.mlprecall_spec("mtx-s9.99", "6Gi", pooled=True)
+    assert "--fit-key linear" in text and "pooled_jc2.json" in text

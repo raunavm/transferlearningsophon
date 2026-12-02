@@ -397,6 +397,25 @@ def e8post_spec(tag: str, mem: str) -> str:
                  "ledger 38 E8: pooled-token probe gaps (bootstrap) and Rej90 for bb vs cc")
 
 
+# ------------------------------------------------------------------ ledger 38: per-class recall of the MLP (and pooled) probes
+RECALL_OUT = "/data/results/eval/perclass_recall"
+
+
+def mlprecall_spec(tag: str, mem: str, pooled: bool = False) -> str:
+    """bs3-mlprecall-raunav (or -pooled): experiments/STATS/mlp_recall.py on the MLP probes' kept scores (bs3_mlp/jc2bal)
+    or on the pooled-token linear probes' (v2_pooled_bal/fits_probs). CPU."""
+    if pooled:
+        cmd = ("python3 experiments/STATS/mlp_recall.py --probs /data/results/eval/v2_pooled_bal/fits_probs "
+               "--fits /data/results/eval/v2_pooled_bal/fits --fit-key linear --tol 0.002 "
+               f"--out {RECALL_OUT}/pooled_jc2.json")
+        out, name = f"{RECALL_OUT}/pooled_jc2.json", "bs3-mlprecall-pooled-raunav"
+    else:
+        cmd = f"python3 experiments/STATS/mlp_recall.py --out {RECALL_OUT}/mlp_jc2.json"
+        out, name = f"{RECALL_OUT}/mlp_jc2.json", "bs3-mlprecall-raunav"
+    return _spec(tag, name, [f"[ -e {out} ] || " + BT.peak(cmd)], 1, mem, "1",
+                 "ledger 38: per-class recall of the 188-class probe on the MLP or pooled-token readout")
+
+
 # ------------------------------------------------------------------ RN1: JetClass linear-probe accuracy, partitions (stored)
 JC1_OUT = f"{BOOT}/probe_jc1_N1000000.parts.json"
 JC1_DIFFS = (("flavf0", "l188"), ("rand", "l188"), ("rand", "r16q1"))
@@ -455,7 +474,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
     ap.add_argument("--what", required=True, choices=("smoke", "smoke-bench", "fit", "boot", "analytic", "ee",
-                                                      "mass-helper", "boot-kin", "cs15b", "jc1parts", "go7", "go8", "rev35", "e8post"))
+                                                      "mass-helper", "boot-kin", "cs15b", "jc1parts", "go7", "go8", "rev35", "e8post", "mlprecall", "mlprecall-pooled"))
     ap.add_argument("--family", choices=tuple(FAMILY_ARMS))
     ap.add_argument("--part", choices=tuple(BOOT_PARTS), help="with --what boot")
     ap.add_argument("--mem", required=True, help="the pods' memory, 1.5-2x the smoke's peak")
@@ -481,7 +500,9 @@ def main(argv=None) -> int:
                   "go7": lambda: ("bs3-boot-go7-raunav", go7_spec(a.tag, a.mem)),
                   "go8": lambda: ("bs3-go8-raunav", go8_spec(a.tag, a.mem)),
                   "rev35": lambda: ("bs3-rev35-raunav", rev35_spec(a.tag, a.mem)),
-                  "e8post": lambda: ("bs3-e8post-raunav", e8post_spec(a.tag, a.mem))}[a.what]()
+                  "e8post": lambda: ("bs3-e8post-raunav", e8post_spec(a.tag, a.mem)),
+                  "mlprecall": lambda: ("bs3-mlprecall-raunav", mlprecall_spec(a.tag, a.mem)),
+                  "mlprecall-pooled": lambda: ("bs3-mlprecall-pooled-raunav", mlprecall_spec(a.tag, a.mem, True))}[a.what]()
     p = OUT_DIR / f"job-{name}.yaml"
     p.write_text(text)
     print(f"wrote {p.relative_to(ROOT)}")
