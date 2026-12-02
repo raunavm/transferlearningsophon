@@ -116,7 +116,7 @@ def test_fig1_one_family_its_groupings_and_the_two_uses(figures):
     assert all(name in texts for _, name in V.FIG1_ROWS)
     rand_numbers = [t for t in texts if t.isdigit()]
     assert rand_numbers == [str(x + 1) for x in g["RAND2_p1"]]
-    assert {"frozen", "trained", "class token", "new linear\nclassifier", "new head"} <= set(texts)
+    assert {"frozen", "trained", "class\ntoken", "new linear\nclassifier", "new head"} <= set(texts)
     ax = fig.axes[0]
     squares = [ln for ln in ax.lines if ln.get_marker() == "s"]
     assert sum(ln.get_markerfacecolor() == "white" for ln in squares) == len(V.FIG1_TASKS)
