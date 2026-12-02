@@ -483,9 +483,12 @@ PAIRS_REJ90 = C.P.DATA / "pairs_rej90"      # ledger 37, 1.3: <pair>.json, Rej90
 MIN_BKG = 20                 # background jets that must pass at 90% signal efficiency (ledger 37, 1.3)
 NESTED = (("L162", "162"), ("R42_Q1", "43"), ("R16_Q1", "17"))
 PAIR_SETS = ("L162", "R42_Q1", "R16_Q1", "RAND")         # the points of Fig. 3(c); 188 classes is the line at 1
-PAIR_ROW = 1.0               # cm: a row of Fig. 3(c)
+PAIR_ROW = 1.15              # cm: a row of Fig. 3(c)
+# coordinator's look at 5982020: each label set its own fixed lane in every row, in PAIR_SETS's order from the top, so
+# no marker covers another; a lane PAIR_LANE cm below the last, the runs' dots PAIR_RUN_DY cm under their own marker
+PAIR_LANE, PAIR_RUN_DY, PAIR_DOT = 0.26, 0.13, 4.5
 PAIR_XLIM = (0.05, 1.2)      # ledger 38: the ratio to 188 classes on a log axis from 0.05 to 1.2
-PAIR_RUN = 2.0               # pt: a run's point where its bar would hide under the marker
+PAIR_RUN = 1.8               # pt: a run's point where its bar would hide under the marker
 QCD_NOTE = "QCD labels merged in all but 188"
 
 
@@ -549,6 +552,11 @@ def _pair_title(k: str) -> str:
     return GG_QQ_TITLE if k == "gg_vs_qq" else R.PAIR_TITLE[k]
 
 
+def pair_lane(j: int) -> float:
+    """The vertical offset, in rows, of the j-th label set of PAIR_SETS within every row of Fig. 3(c)."""
+    return (j - (len(PAIR_SETS) - 1) / 2) * PAIR_LANE / PAIR_ROW
+
+
 def _ref_label(v: float) -> str:
     return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
 
@@ -564,9 +572,9 @@ def _pairs_panel(ax) -> None:
     ax.set_ylim(len(PAIRS_C) - 0.5, -0.5)
     ax.axvline(1.0, **S.REFERENCE, zorder=1.5)
     for i, k in enumerate(PAIRS_C):
-        for net in PAIR_SETS:
-            _bar(ax, pair_ratio_runs(vals, k, net), float(i), S.SERIES[net], marker=S.MARKERS[net], size=5.0,
-                 runs_size=PAIR_RUN, runs_offset=(0.0, 0.22))
+        for j, net in enumerate(PAIR_SETS):
+            _bar(ax, pair_ratio_runs(vals, k, net), i + pair_lane(j), S.SERIES[net], marker=S.MARKERS[net],
+                 size=PAIR_DOT, runs_size=PAIR_RUN, runs_offset=(0.0, PAIR_RUN_DY / PAIR_ROW))
         ax.text(1.015, i, _ref_label(mean_sd(list(vals[k]["L188"].values()))[0]), transform=ax.get_yaxis_transform(),
                 ha="left", va="center", fontsize=S.TICK_PT5, color=S.SERIES["L188"], gid=DIRECT)
     ax.text(1.015, -0.5, "188-class\nRej$_{90}$", transform=ax.get_yaxis_transform(), ha="left", va="bottom",
@@ -586,7 +594,7 @@ def _pairs_panel(ax) -> None:
     ax.xaxis.grid(True, which="major", linestyle="-", linewidth=0.35, color="#b0b0b0", alpha=0.3)
     ax.set_axisbelow(True)
     ax.set_xlabel("Rejection at 90% signal efficiency, relative to 188 classes", loc="center", fontsize=S.LABEL_PT5)
-    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=5.0, color=S.SERIES[n],
+    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=PAIR_DOT, color=S.SERIES[n],
                       label=S.LEGEND[n]) for n in PAIR_SETS]
     ax.legend(handles=handles, loc="center left", bbox_to_anchor=(PAIR_XLIM[0], PAIR_LEGEND_ROW),
               bbox_transform=ax.transData, ncol=2, fontsize=S.LEGEND_PT5, frameon=False, handletextpad=0.3,
@@ -781,7 +789,7 @@ SIZE_X_END = 1.3             # ledger 37, part 3: the x axis ends just past the 
 SIZE_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
 SIZE_TASKS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 SIZE_MODES = (("fine-tuned", "-", True), ("linear probe", "--", False))     # (mode, line style, filled marker)
-SIZE_LEGEND_ROOM = 0.75      # (a)'s y range widened downward by this share of it: the legend's room under the curves
+SIZE_LEGEND_TOP = S.LEGEND_TOP + 0.45 * 2 + 0.6     # cm above the panels: the legend's two rows (coordinator's look)
 
 
 def size_series(task: str, mode: str, net: str) -> dict:
@@ -808,9 +816,9 @@ def draw_fig4(path: pathlib.Path) -> None:
     """Accuracy on JetClass-II and JetClass against the number of training jets (ledger 38, A7.1, C Fig. 5): each label
     set fine-tuned (solid, filled) and its linear probe (dashed, open), and the network trained from scratch (dark grey,
     dashed), each the mean over runs with a band of their SD; under each panel each label set's difference to 188
-    classes, paired by seed for the nested sets, mean +- SD over its runs; one legend inside (a)'s lower right."""
+    classes, paired by seed for the nested sets, mean +- SD over its runs; one legend above both panels."""
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
-    lh, top = LOWER_OF_UPPER * h, 0.6
+    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
     fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.0)
     axes = []
     for k, (task, title) in enumerate(SIZE_TASKS):
@@ -848,9 +856,6 @@ def draw_fig4(path: pathlib.Path) -> None:
                     _band(rx, ns, [diffs[n] for n in ns], S.SERIES[net], line=look)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
         S.data_ylim(ax)
-        if k == 0:                           # the legend's room in (a)'s lower right
-            lo_, hi_ = ax.get_ylim()
-            ax.set_ylim(lo_ - SIZE_LEGEND_ROOM * (hi_ - lo_), hi_)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
         S.data_ylim(rx, pad=0.12)
         lo_, hi_ = rx.get_ylim()
@@ -866,8 +871,7 @@ def draw_fig4(path: pathlib.Path) -> None:
                        markersize=G.MARKER, linewidth=S.LW_CURVE, label="linear probe"),
                 Line2D([], [], color=S.GREY_DARK, linestyle="--", marker="X", markersize=G.MARKER,
                        linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    axes[0].legend(handles=handles, loc="lower right", ncol=2, fontsize=S.LEGEND_PT5, frameon=False, handlelength=1.8,
-                   columnspacing=0.6, handletextpad=0.3, borderpad=0.2, labelspacing=0.2, borderaxespad=0.3)
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.0)
     S.letter_panels(axes)
     S.save(fig, path)
 

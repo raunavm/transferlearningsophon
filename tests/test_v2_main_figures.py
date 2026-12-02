@@ -98,7 +98,7 @@ def test_the_main_figures_rules(figures):
         small = {round(t.get_fontsize(), 1) for t in fig.findobj(matplotlib.text.Text)
                  if t.get_text().strip() and t.get_fontsize() < 8.0 - 1e-6}
         assert not small, (stem, small)
-        assert not fig.legends, stem
+        assert not fig.legends or stem == "fig4_training_size", stem     # Fig. 5: one block above (coordinator)
     for stem in STEMS[5:]:
         assert figures[stem].get_figheight() / S.CM <= V.PAPER_MAX_H_CM, stem
         assert not figures[stem].legends, stem                              # ledger 38: Fig. C1's legend in a panel
@@ -181,7 +181,12 @@ def test_fig3c_ratio_to_188_on_one_line_a_row(figures):
     marks = [ln for ln in c.lines if len(ln.get_xdata()) == 1 and ln.get_gid() != "runs"
              and ln.get_marker() not in ("None", None)]
     assert len(marks) == len(V.PAIRS_C) * len(V.PAIR_SETS)
-    assert all(float(ln.get_ydata()[0]) == round(float(ln.get_ydata()[0])) for ln in marks)       # one line a row
+    # every label set its own lane, the same in every row (coordinator's look): no marker covers another
+    for ln in marks:
+        y = float(ln.get_ydata()[0])
+        net = [n for n in V.PAIR_SETS if S.SERIES[n] == ln.get_markeredgecolor()][0]
+        assert np.isclose(y - round(y), V.pair_lane(V.PAIR_SETS.index(net)))
+    assert V.PAIR_LANE / 2.54 * 72 > V.PAIR_DOT                           # lanes farther apart than a marker
     for ln in marks:
         i = int(round(float(ln.get_ydata()[0])))
         net = [n for n in V.PAIR_SETS if S.SERIES[n] == ln.get_markeredgecolor()][0]
@@ -227,10 +232,13 @@ def test_fig5_probes_and_paired_lower_panels(figures):
     # fine-tuned JetClass-II at 10^4 and 10^5 does not exist for the random groupings: one point
     assert sorted(V.size_series("JetClass-II", "fine-tuned", "RAND")) == [1_000_000]
     with V.names():
-        labels = [t.get_text() for t in panels[0].get_legend().get_texts()]
+        labels = [t.get_text() for leg in fig.legends for t in leg.get_texts()]
         assert labels[:5] == [S.LEGEND[n].replace("17 classes, random grouping", "random grouping")
                               for n in V.SIZE_SETS] and "linear probe" in labels
-    assert panels[1].get_legend() is None and not fig.texts
+    assert len(fig.legends) == 1 and all(ax.get_legend() is None for ax in panels) and not fig.texts
+    # (a)'s y range is the data's (no room kept for a legend)
+    lo = min(float(np.min(ln.get_ydata())) for ln in panels[0].lines if len(ln.get_xdata()) > 1)
+    assert panels[0].get_ylim()[0] > lo - 0.2 * (panels[0].get_ylim()[1] - lo)
 
 
 def test_the_appendix_figures(figures):
