@@ -292,10 +292,10 @@ def draw_fig1(path: pathlib.Path) -> None:
                                                       facecolor=colour, edgecolor="none"))
     # (b) the two uses
     ax.text(0.15, y_b, "(b) Two uses of a pretrained network", fontsize=FIG1_TITLE, va="center", ha="left")
-    xn, wn = 2.35, 2.5                       # the network
-    xt = xn + wn + 0.75                      # the class token
-    xc, wc = xt + 0.75, 2.45                 # the new classifier or head
-    xg = xc + wc + 0.9                       # the task grid
+    xn, wn = 1.55, 1.95                      # the network
+    xt = xn + wn + 0.6                       # the class token
+    xc, wc = xt + 0.6, 1.95                  # the new classifier or head
+    xg = xc + wc + 0.55                      # the task grid
     gw = (W - 0.15 - xg) / len(FIG1_TASKS)
     for k, task in enumerate(FIG1_TASKS):
         ax.text(xg + (k + 0.5) * gw, y_frozen - 0.5, task, ha="center", fontsize=FIG1_FS, va="bottom",
@@ -314,8 +314,7 @@ def draw_fig1(path: pathlib.Path) -> None:
     for y, name, net_status, head, filled in ((y_frozen, "Frozen\nfeatures", "frozen", "new linear\nclassifier", False),
                                               (y_tuned, "Fine-\ntuning", "trained", "new head", True)):
         ax.text(0.15, y + bh / 2, name, ha="left", **txt, linespacing=1.0)
-        box(xn, y, wn, "Particle Transformer,\npretrained", FROZEN_FILL if net_status == "frozen" else "white",
-            net_status)
+        box(xn, y, wn, "pretrained\nnetwork", FROZEN_FILL if net_status == "frozen" else "white", net_status)
         arrow(xn + wn + 0.05, xt - 0.22, y + bh / 2)
         ax.add_patch(matplotlib.patches.Circle((xt, y + bh / 2), 0.17, facecolor="white", edgecolor=INK,
                                                linewidth=0.8))
@@ -333,9 +332,9 @@ def draw_fig1(path: pathlib.Path) -> None:
 
 # ------------------------------------------------------------------ Fig. 2: the difference to 188 classes
 ACC_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
-ACC_X = (0.0, 1.0, 2.0, 3.0, 4.6)        # the random grouping apart from the nested sets by a gap
-ACC_TICKS = ("188", "162\nQCD\nmerged", "43\n+ lepton\nflavor", "17\n+ quark\nflavor", "17\nrandom")
-ACC_XLIM = (-0.5, 5.1)
+ACC_X = (0.0, 1.0, 2.0, 3.0, 4.3)        # the random grouping apart from the nested sets by a gap
+ACC_TICKS = ("188", "162\nQCD\nmerged", "43\n+lepton\nflavor", "17\n+quark\nflavor", "17\nrandom")
+ACC_XLIM = (-0.45, 4.75)
 ACC_PANELS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
 ACC_W, ACC_LEFT, ACC_WGAP = 6.1, 1.35, 1.45
@@ -373,7 +372,7 @@ def draw_fig2(path: pathlib.Path) -> None:
         ax.set_xlim(*ACC_XLIM)
         ax.axhline(0.0, color="#000000", linewidth=S.LW_THIN, zorder=1.0)
         ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
-        ax.text(ACC_XLIM[1] - 0.1, scratch, "trained from scratch", ha="right", va="bottom", fontsize=S.TICK_PT5,
+        ax.text(ACC_XLIM[0] + 0.08, scratch, "trained from scratch", ha="left", va="bottom", fontsize=S.TICK_PT5,
                 color=S.GREY_DARK, gid=DIRECT)
         for x, net in zip(ACC_X, ACC_SETS):
             for mode, filled, z, side in (("ft", True, 2.7, -1), ("probe", False, 2.8, 1)):
@@ -487,7 +486,7 @@ PAIR_SETS = ("L162", "R42_Q1", "R16_Q1", "RAND")         # the points of Fig. 3(
 PAIR_ROW = 1.0               # cm: a row of Fig. 3(c)
 PAIR_XLIM = (0.05, 1.2)      # ledger 38: the ratio to 188 classes on a log axis from 0.05 to 1.2
 PAIR_RUN = 2.0               # pt: a run's point where its bar would hide under the marker
-QCD_NOTE = "QCD labels merged\nin all but 188"
+QCD_NOTE = "QCD labels merged in all but 188"
 
 
 def pair_rej90() -> dict:
@@ -589,11 +588,12 @@ def _pairs_panel(ax) -> None:
     ax.set_xlabel("Rejection at 90% signal efficiency, relative to 188 classes", loc="center", fontsize=S.LABEL_PT5)
     handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=5.0, color=S.SERIES[n],
                       label=S.LEGEND[n]) for n in PAIR_SETS]
-    S.legend(ax, handles=handles, loc="upper left", bbox_to_anchor=PAIR_LEGEND_AT, ncol=2, handletextpad=0.3,
-             handlelength=1.0, columnspacing=0.8, borderaxespad=0.0)
+    ax.legend(handles=handles, loc="center left", bbox_to_anchor=(PAIR_XLIM[0], PAIR_LEGEND_ROW),
+              bbox_transform=ax.transData, ncol=2, fontsize=S.LEGEND_PT5, frameon=False, handletextpad=0.3,
+              handlelength=1.0, columnspacing=0.8, borderaxespad=0.3, borderpad=0.1, labelspacing=0.15)
 
 
-PAIR_LEGEND_AT = (0.0, 1.0)  # axes fraction: the legend's upper left corner (set after the look)
+PAIR_LEGEND_ROW = 3          # the legend in the left part of this row (X->gg vs X->qq: every point near 1)
 FIG3_ROWS = (("R42_Q1", "L188"), ("R16_Q1", "L188"))
 FIG3_NAMES_W = 4.4           # cm: the pair names and their grey notes left of (c)
 FIG3_REF_W = 1.25            # cm: the 188-class values right of (c)
@@ -620,6 +620,7 @@ A_PAIRS = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "qcd_bb_vs_cc", "qcd_b_vs_
 A_PAIRS_ASPECT = 0.55        # three rows, their ratio panels and a caption of 60 words on one page
 A_PAIRS_RATIO = 0.3 / 0.7    # ledger 36: a ratio panel about 30% of its panel, upper and lower parts together
 C1_LEGEND_PANEL = 1          # ledger 38: the legend inside a panel, (b)'s upper right
+C1_LEGEND_ROOM = 30.0        # (b)'s y range this many times higher: the legend's room above its curves
 
 
 def _start_at_188(fig) -> None:
@@ -709,10 +710,10 @@ def draw_figA_pairs(path: pathlib.Path) -> None:
         ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: "" if abs(t - 1) < 1e-9 else S.pow10(t)))
     S.letter_panels(mains)
     _start_at_188(fig)
-    for n in handles:
-        handles[n].set_label(handles[n].get_label().replace(", random", ",\nrandom"))
-    S.legend(mains[C1_LEGEND_PANEL], handles=[handles[n] for n in NETS if n in handles], loc="upper right",
-             fontsize=8.0, handlelength=1.6, handletextpad=0.4)
+    lo, hi = mains[C1_LEGEND_PANEL].get_ylim()
+    mains[C1_LEGEND_PANEL].set_ylim(lo, hi * C1_LEGEND_ROOM)     # its legend above the curves
+    mains[C1_LEGEND_PANEL].legend(handles=[handles[n] for n in NETS if n in handles], loc="upper right", fontsize=8.0,
+                                  frameon=False, handlelength=1.6, handletextpad=0.4, borderpad=0.2, labelspacing=0.15)
     S.save(fig, path)
 
 
@@ -769,8 +770,8 @@ def draw_fig5(path: pathlib.Path) -> None:
     S.letter_panels(axes)
     hs, ls = axes[0].get_legend_handles_labels()
     order = [ls.index(S.LEGEND[n]) for n in XBX_NETS]
-    S.legend(axes[0], handles=[hs[i] for i in order], labels=[ls[i] for i in order], loc="lower right",
-             handlelength=1.4, borderaxespad=0.9)
+    S.legend(axes[0], handles=[hs[i] for i in order], labels=[ls[i].replace(", random", ",\nrandom") for i in order],
+             loc="lower right", handlelength=1.4, borderaxespad=0.5)
     S.save(fig, path)
 
 
@@ -780,7 +781,7 @@ SIZE_X_END = 1.3             # ledger 37, part 3: the x axis ends just past the 
 SIZE_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
 SIZE_TASKS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 SIZE_MODES = (("fine-tuned", "-", True), ("linear probe", "--", False))     # (mode, line style, filled marker)
-SIZE_LEGEND_ROOM = 0.3       # (a)'s y range widened downward by this share of it: the legend's room
+SIZE_LEGEND_ROOM = 0.75      # (a)'s y range widened downward by this share of it: the legend's room under the curves
 
 
 def size_series(task: str, mode: str, net: str) -> dict:
@@ -858,15 +859,15 @@ def draw_fig4(path: pathlib.Path) -> None:
         rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 2.5, 5, 10]))
         S.clear_edge_labels(rx, high=True)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n], markersize=G.MARKER + 0.5,
-                      label=S.LEGEND[n]) for n in SIZE_SETS]
+                      label=S.LEGEND[n].replace("17 classes, random grouping", "random grouping")) for n in SIZE_SETS]
     handles += [Line2D([], [], color="#000000", linestyle="-", marker="o", markersize=G.MARKER, linewidth=S.LW_CURVE,
                        label="fine-tuned"),
                 Line2D([], [], color="#000000", linestyle="--", marker="o", markerfacecolor="white",
                        markersize=G.MARKER, linewidth=S.LW_CURVE, label="linear probe"),
                 Line2D([], [], color=S.GREY_DARK, linestyle="--", marker="X", markersize=G.MARKER,
                        linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    S.legend(axes[0], handles=handles, loc="lower right", ncol=2, handlelength=2.0, columnspacing=0.8,
-             handletextpad=0.4)
+    axes[0].legend(handles=handles, loc="lower right", ncol=2, fontsize=S.LEGEND_PT5, frameon=False, handlelength=1.8,
+                   columnspacing=0.6, handletextpad=0.3, borderpad=0.2, labelspacing=0.2, borderaxespad=0.3)
     S.letter_panels(axes)
     S.save(fig, path)
 

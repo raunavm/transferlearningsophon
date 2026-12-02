@@ -206,7 +206,8 @@ def test_fig4_random_groupings_and_tall_ratio_panels(figures):
     assert len(ratios) == 2 and all(len(rx.collections) == 5 for rx in ratios)
     assert all(s_ >= 0.5 - 1e-9 for s_ in _lower_share(fig))                    # ledger 38: at least half
     with V.names():
-        assert [t.get_text() for t in panels[0].get_legend().get_texts()] == [S.LEGEND[n] for n in V.XBX_NETS]
+        assert [" ".join(t.get_text().split()) for t in panels[0].get_legend().get_texts()] == [
+            S.LEGEND[n] for n in V.XBX_NETS]
 
 
 def test_fig5_probes_and_paired_lower_panels(figures):
@@ -227,7 +228,8 @@ def test_fig5_probes_and_paired_lower_panels(figures):
     assert sorted(V.size_series("JetClass-II", "fine-tuned", "RAND")) == [1_000_000]
     with V.names():
         labels = [t.get_text() for t in panels[0].get_legend().get_texts()]
-        assert labels[:5] == [S.LEGEND[n] for n in V.SIZE_SETS] and "linear probe" in labels
+        assert labels[:5] == [S.LEGEND[n].replace("17 classes, random grouping", "random grouping")
+                              for n in V.SIZE_SETS] and "linear probe" in labels
     assert panels[1].get_legend() is None and not fig.texts
 
 
