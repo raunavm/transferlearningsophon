@@ -3076,3 +3076,10 @@ render-checkpoint-6cea143-raunav,2026-12-02T21:05:30Z,launched,"Writer: ledger 3
 mtx2-tests-w38-6cea143-raunav,2026-12-02T21:15:29Z,complete,"GT-8 gate at 6cea1430: 140 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-6cea143-raunav.yaml
 render-checkpoint-6cea143-raunav,2026-12-02T21:15:29Z,complete,"Writer: ledger 38 rewrite, final draft before E8; 31 pages, sha256 68ebc6db; draft_6cea143.pdf.",experiments/FIGS/k8s/
 pull-host-raunav,2026-12-02T21:15:29Z,deleted,"Writer's pull host (pod 4pzqd), deleted after copying the 6cea143 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-w38-5a6f086-raunav,2026-12-02T21:30:32Z,launched,"Writer (GT-8 gate) at 5a6f086b: section F round 1 fixes. CPU only.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-5a6f086-raunav.yaml
+render-checkpoint-5a6f086-raunav,2026-12-02T21:33:33Z,launched,"Writer: ledger 38 rewrite at 5a6f086b. CPU only. GT-8: mtx2-tests-w38-5a6f086 passed.",experiments/FIGS/k8s/job-render-checkpoint-5a6f086-raunav.yaml
+pull-host-raunav,2026-12-02T21:21:56Z,deleted,"Figures agent's pull host for the viewer-round-1 renders, deleted after the last copy (45b61c7).",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-figs38i-34a0b66-raunav,2026-12-02T21:22:00Z,complete,"GT-8 at 34a0b66 (viewer round 1: Figs. 1, 2, 3, 5, C1): 40 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38i-34a0b66-raunav.yaml
+render-checkpoint-34a0b66-raunav,2026-12-02T21:23:37Z,complete,"Viewer round 1 look 1 (docs/FIGLOG_38.md): six items clean once; Fig. 3(c) 188-class value still 1,466.",experiments/FIGS/k8s/job-render-checkpoint-34a0b66-raunav.yaml
+mtx2-tests-figs38j-45b61c7-raunav,2026-12-02T21:29:19Z,complete,GT-8 at 45b61c7 (Fig. 3(c) values through make_tables.fmt_pm): 40 passed.,experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38j-45b61c7-raunav.yaml
+render-checkpoint-45b61c7-raunav,2026-12-02T21:30:16Z,complete,"Viewer round 1 look 2: Figs. 1, 2, 3, 5, C1 clean twice, final; after PNGs from this render.",experiments/FIGS/k8s/job-render-checkpoint-45b61c7-raunav.yaml
