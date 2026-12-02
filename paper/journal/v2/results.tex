@@ -18,17 +18,18 @@ label set, as the difference to the \Kfull-class model in percentage points, at 
 markers are linear probes on the frozen features, left of each tick, and filled markers fine-tuned networks, right of it. For the
 nested sets each model is compared with the \Kfull-class model of its own seed, and markers and bars are the mean and
 standard deviation of the \VRunsWord{} differences; for the random groupings each grouping is compared with the
-\Kfull-class mean, over the \VRandWord{} groupings. Where a bar would be shorter than its marker the single runs are drawn
-as small dots beside it. The dashed line is the network trained from scratch, a reference for the fine-tuned models
+\Kfull-class mean, over the \VRandWord{} groupings. The \Kfull-class markers sit at zero by construction. Where a bar would be shorter than its marker the single runs are
+drawn as small dots beside it. The dashed line is the network trained from scratch, a reference for the fine-tuned models
 only. The second line of each tick says what the set merges beyond the one before; the \Kmid-class set also merges
-part of the quark flavors.}{fig:accuracy}
+part of the quark flavors and gluons with light quarks.}{fig:accuracy}
 \input{tables/table2}
 
 Most of the step to \Kmid{} classes falls on classes merged across lepton flavor (figure~\ref{fig:classes}(a) and
 table~\ref{tab:eone}).
 The \VEOneMidLeptonN{} classes that the \Kmid-class set merges only across lepton flavor, electrons with muons or the two
 leptonic tau decays with each other, lose \absmean{\VEOneMidLeptonMean} points of recall on average; the
-\VEOneMidQuarkN{} classes merged only across quark flavor lose \absv{\VEOneMidQuarkMeanOneDec}, and the \VEOneMidBothN{}
+\VEOneMidQuarkN{} classes merged only across quark flavor, a kind that does not include the merge of $X\to gg$ with
+light-quark decays (counted as neither), lose \absv{\VEOneMidQuarkMeanOneDec}, and the \VEOneMidBothN{}
 merged across both lose \absmean{\VEOneMidBothMean}.
 Weighting every class equally, the \VEOneMidLeptonAllN{} classes with a lepton-flavor partner, \VEOneMidBothN{} of them
 also merged in quark flavor, carry \absmean{\VEOneMidLeptonAllContrib} of the \absmean{\VEOneMidTotal} points lost.
@@ -69,14 +70,17 @@ For $X\to b\bar b$ against $X\to c\bar c$ the loss is comparable to the test-sam
 pair. (a, b) Recall of each of the \Kfull{} JetClass-II classes under a linear probe on the \Kmid- (a) and \Kcoarse-class
 (b) features, against its recall with the \Kfull-class features; the dotted line marks equal recall. Colors and shapes,
 none of them used for a label set elsewhere, give what the label set merges the class with: classes that differ from it
-only in quark flavor, only in lepton flavor, in both, the QCD classes, or none (neither). The legend gives the number of
-classes of each kind and their mean change in recall in points (table~\ref{tab:eone}). Bars are the standard deviation
+only in quark flavor, only in lepton flavor, in both, the QCD classes, or none (neither). A gluon is not a quark-flavor
+partner here: $X\to gg$, merged with light-quark decays from \Kmid{} classes on, counts as neither. The legend gives the
+number of classes of each kind and their mean change in recall in points (table~\ref{tab:eone}); since the members of a
+kind differ between (a) and (b), the means do not compare across the panels. Bars are the standard deviation
 over the \VRunsWord{} seeds on each axis. (c) Background rejection at 90\% signal efficiency of binary linear probes for
-seven pairs of classes, divided by that of the \Kfull-class features of the same seed; the first-named class of each
+seven pairs of classes, divided by that of the \Kfull-class features of the same seed (dotted line at one); the first-named class of each
 pair is the signal, and the \Kfull-class rejection is printed at the right of each row. Markers and bars are the mean and
 standard deviation over the seeds, and for the random groupings over the \VRandWord{} groupings; small dots are single
 runs where a bar would hide behind its marker, and within a row the label sets are offset vertically for legibility.
-Grey notes say where the nested sets merge the pair; the three QCD pairs are labeled identically by every set except the
+QCD with $b$, QCD with $c$ and no $b$, and light are the QCD classes by their numbers of bottom and charm quarks
+(section~\ref{sec:methods}). Grey notes say where the nested sets merge the pair; the three QCD pairs are labeled identically by every set except the
 \Kfull-class one.}{fig:classes}
 
 The QCD pairs show that a distinction need not be labeled where it is used.
@@ -149,8 +153,9 @@ level with the \Kmid-class set on the pretraining classes and between the \Kmid-
 
 \vfig{fig5_resonance}{Signal efficiency at fixed background efficiency in Sophon's resonance benchmark, for
 $X\to b\bar b$ (a) and $X\to bs$ (b) against QCD jets in the mass window, from a classifier trained on the frozen
-features of each label set. Lines and bands are the mean and standard deviation over seeds, and for the random
-groupings over the \VRandWord{} groupings; each model's curve averages its \MlstXbxHeadSeedsWord{} classifier seeds. The
+features of each label set. Both axes are logarithmic. Each model's curve averages its \MlstXbxHeadSeedsWord{} classifier seeds; lines and bands are
+the mean and standard deviation of these curves over pretraining seeds, and for the random groupings over the
+\VRandWord{} groupings. The
 dotted line marks \VXbxEpsB\% background efficiency, where table~\ref{tab:resonance} gives the values, and the curves stop
 where fewer than \MlstMinBkgPass{} QCD jets pass. The mass window holds \VXbxNQcdWindow{} QCD jets, \VXbbNSigWindow{} $X\to b\bar b$ jets and
 \VXbsNSigWindow{} $X\to bs$ jets. Lower panels: the ratio to the \Kfull-class model on a logarithmic scale, with bands
@@ -196,10 +201,10 @@ Fine-tuned on \FtSizeEFour{} jets of the pretraining classes, the \Kcoarse-class
 jets, fine-tuned (solid lines, filled markers) and as a linear probe on the frozen features (dashed lines, open markers)
 for each pretraining label set, with the network trained from scratch (dotted) for reference. Lines and bands are the
 mean and standard deviation over seeds, and for the random groupings over the \VRandWord{} groupings, whose points are
-drawn slightly right of their training size so that they are not hidden; the \Kres- and \Kfull-class lines coincide.
+drawn slightly right of their training size so that they are not hidden; the \Kres- and \Kfull-class lines coincide in the upper panels.
 The random groupings were fine-tuned on JetClass-II only at \FtSizeESix{} jets, a single point. Lower panels: the
 difference to the \Kfull-class model, per seed for the nested sets and against the \Kfull-class mean for the random
-groupings, in percentage points.}{fig:size}
+groupings, in percentage points; the network trained from scratch is not drawn there.}{fig:size}
 
 On top tagging and quark--gluon discrimination pretraining adds little, \VDFtTopAccGain{} and \VDFtQgAccGain{} points of
 accuracy over the network trained from scratch, and the four nested sets agree to within \VFtTopAccRange{} and

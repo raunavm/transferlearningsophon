@@ -74,7 +74,8 @@ column is the value that an absent input, set to zero before the input normaliza
 \section{Additional results}\label{app:results}
 
 \begin{table}[htbp]\centering
-\caption{Change in recall (points) of a linear probe for the \Kfull{} JetClass-II classes between the frozen features of two label sets, by what the coarser set merges a class with, with the number of classes in brackets: mean $\pm$ standard deviation over the \VRunsWord{} seeds, each model compared with the model of the same seed. Quark flavor only: merged with classes that differ from it only in quark flavor; lepton flavor only: only in lepton flavor; both: in both; neither: kept apart from every class that differs only in flavor. For the step from \Kmid{} to \Kcoarse{} classes the last block splits the classes into those that first get a quark-flavor partner at \Kcoarse{} classes and all others. The totals weigh every class equally; the accuracy change weighs them by their test jets. A classifier that knew only a jet's \Kcoarse-class label and picked one of the classes in it at random would reach \VLabelOnlyCoarse\% on these test jets, the sum over classes of their test jets divided by the number of classes in their group.}\label{tab:eone}
+\caption{Change in recall (points) of a linear probe for the \Kfull{} JetClass-II classes between the frozen features of two label sets, by what the coarser set merges a class with, with the number of classes in brackets: mean $\pm$ standard deviation over the \VRunsWord{} seeds, each model compared with the model of the same seed. Quark flavor only: merged with classes that differ from it only in quark flavor; lepton flavor only: only in lepton flavor; both: in both; neither: kept apart from every class that differs only in flavor, which includes $X\to gg$ merged with light-quark decays (a
+gluon is not a quark-flavor partner). For the step from \Kmid{} to \Kcoarse{} classes the last block splits the classes into those that first get a quark-flavor partner at \Kcoarse{} classes and all others. The totals weigh every class equally; the accuracy change weighs them by their test jets. A classifier that knew only a jet's \Kcoarse-class label and picked one of the classes in it at random would reach \VLabelOnlyCoarse\% on these test jets, the sum over classes of their test jets divided by the number of classes in their group.}\label{tab:eone}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lcccccc@{}}
@@ -151,9 +152,9 @@ curve's standard deviation over runs divided by the \Kfull-class mean.}{fig:pair
 \input{tables/table_resonance}
 \input{tables/perclass_jc1}
 \input{tables/table_size}
-\vfig{figA5}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so levels
+\vfig{figA5}{Validation accuracy of the pretraining runs against epoch, each model on its own label set (for the mass-regression models, their classification output), so levels
 compare only between models with the same number of classes; the two mass-regression models are those of
-appendix~\ref{app:mass}. Lines are the mean over runs (three per nested set, two per mass-regression model, the five
+appendix~\ref{app:mass}, and the \Kcoarse-class curves with and without the regression coincide. Lines are the mean over runs (three per nested set, two per mass-regression model, the five
 groupings for the random groupings) and bands the standard deviation; the step late in training is the learning-rate
 decay after the first \DesignLrFlatPercent{} of the epochs. The shading marks the last ten epochs, among which each run's
 checkpoint is the one of highest validation accuracy. On their own \Kcoarse{} classes the random groupings reach
