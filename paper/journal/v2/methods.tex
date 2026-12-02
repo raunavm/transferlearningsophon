@@ -56,10 +56,10 @@ Because the sampling groups do not depend on the label set, models pretrained wi
 jets in the same order, and they start from the same weights in every layer except the last, whose width is the
 number of classes.
 \input{tables/table1}%
-\vfig{fig1_design}{The label sets and the two ways a pretrained network is used. (a) The fifteen two-prong
+\vfig{fig1_design}{The label sets and the two ways a pretrained network is used. (a) The two-prong
 classes of JetClass-II, grouped into quark and gluon decays, $\tau$-lepton decays and light-lepton decays, with one row
 per label set below them; a bar spans the classes that the set merges into one. The \Kfull- and \Kres-class sets keep
-all fifteen apart and differ only in the QCD classes, which this family does not show. In the row of the first random
+them all apart and differ only in the QCD classes, which this family does not show. In the row of the first random
 grouping each cell carries the number of its group, and equal numbers mean the same class; a random group also
 contains classes of other families. (b) With frozen features the pretrained network is fixed and a new linear
 classifier is trained on its class token (for $X\to b\bar b$ and $X\to bs$, the benchmark's small network); in
