@@ -1389,8 +1389,8 @@ def load_ovo() -> dict:
 PUBLISHED_CAPTION = (r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
                      r"paper reports them; ours are the mean $\pm$ standard deviation over runs, at the published precision. AUC on "
                      r"JetClass averages over pairs of classes, as published; with equal class counts it equals the "
-                     r"average over classes against the rest. The quark--gluon rows use the reduced particle-type inputs. The row "188 "
-                     r"classes, kinematic inputs only" is a single run; a dash marks a value the paper does not report.")
+                     r"average over classes against the rest. The quark--gluon rows use the reduced particle-type inputs. The row ``188 "
+                     r"classes, kinematic inputs only'' is a single run; a dash marks a value the paper does not report.")
 GROUPS_CAPTION = (r"Probes asked only for the group of the 17-class label set to which a jet belongs, on the frozen "
                   r"features of each model; mean $\pm$ standard deviation over runs.")
 MLP_CAPTION = (r"MLP probes on the frozen features, on JetClass-II, the benchmarks and pairs of JetClass-II classes; "
