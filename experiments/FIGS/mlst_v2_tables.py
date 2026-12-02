@@ -314,7 +314,8 @@ def tables23(got: dict, maps: dict) -> tuple:
     body, pending = value_table(ft_cols, ft_rows, PENDING)
     t3 = _float(r"Fine-tuned models: accuracy and background rejection at a signal efficiency of 30\% (Rej$_{30\%}$); "
                 r"mean $\pm$ standard deviation over the three seeds of each nested label set, and for the random "
-                r"groupings over the five groupings, one run each.",
+                r"groupings over the five groupings, one run each. The quark--gluon accuracy of the 162-class set comes from "
+                r"three distinct runs that classify the same number of test jets correctly to within one.",
                 "tab:finetuned",
                 [r"\begin{tabular}{@{}l" + "c" * len(ft_cols) + "@{}}", r"\toprule", *FT_HEAD, *body, r"\bottomrule",
                  r"\end{tabular}"])
@@ -1395,7 +1396,7 @@ def load_ovo() -> dict:
 
 
 PUBLISHED_CAPTION = (r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
-                     r"paper reports them; ours are the mean $\pm$ standard deviation over runs, at the published precision. AUC on "
+                     r"paper reports them; ours are the mean $\pm$ standard deviation over three runs, at the published precision. AUC on "
                      r"JetClass averages over pairs of classes, as published; with equal class counts it equals the "
                      r"average over classes against the rest. The quark--gluon rows use the reduced particle-type inputs. The row ``188 "
                      r"classes, kinematic inputs only'' is a single run; a dash marks a value the paper does not report.")

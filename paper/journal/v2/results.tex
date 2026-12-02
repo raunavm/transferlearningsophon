@@ -39,6 +39,11 @@ cost them \absmean{\VEOneMlpRandLeptonMean} (table~\ref{tab:eone}).
 They keep most of their recall, and the type of every particle is an input to the network (table~\ref{tab:inputs}), so
 an analysis has the distinction between electrons and muons directly from lepton identification; what the class token
 discards when no label requires it is a distinction that a jet embedding is rarely needed for.
+Without the \VEOneMidLeptonAllN{} lepton-merged classes the step to \Kmid{} classes costs \absmean{\EvLepExLinMidExCnt}
+points of accuracy on the remaining \EvLepExLinMidExN{} classes, against \absmean{\EvLepExLinMidAllCnt} on all of them,
+while the \Kcoarse-class set still costs \absmean{\EvLepExLinCoarseExCnt}: the loss of quark flavor, which is the one that
+matters for analyses; under the MLP probe these are \absmean{\EvLepExMlpMidExCnt} and \absmean{\EvLepExMlpCoarseExCnt}
+points (table~\ref{tab:eone}).
 The accuracy on the pretraining classes is for this reason a poor yardstick, and the pairs of
 section~\ref{sec:pairs} measure the separations the labels remove more cleanly.
 
