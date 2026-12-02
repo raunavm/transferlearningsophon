@@ -1877,6 +1877,7 @@
  "perclass_recall/ft_jc1_N100000.json": "2b678e6d55bac2dc436c58e9366ff8204bd91aed28f0f2a1d90822cd6998672c",
  "perclass_recall/ft_jc1_N1000000.json": "4ba37e2193786a1dac93bcc2751ee08424354265219694b51c0e354b845511a5",
  "perclass_recall/ft_jc2_N100000.json": "1783ce5f95c3ba1a2f5933ed8e1838c6d31d2e29b35fba0811063c17762ab4dd",
+ "perclass_recall/mlp_jc2.json": "59e907705d61e07d6e13573422937561f2f18850d66f44441905121b36542b5d",
  "perclass_recall/probe_jc1.json": "cd8a1be38d7fc7775dd3b24797d770ec9059fd1432d005af0b7c53e45d8bf176",
  "perclass_recall/probe_jc2.json": "44a5b7526145875bd17e261a78f2577209f994e1c69e94c3a1dd90a4b8fa2ac1",
  "perf_vs_pt/jc1/mtx-flavf0-s1.json": "8b7cdb9055efff0650d3ed4f5ac841aad456708e61b2ecacc97d0b34c7b9517e",

@@ -40,6 +40,13 @@ def test_e1_readout_reproduces_the_linear_breakdown():
     assert r["Rand"]["Lepton"][1] > -2 and set(r) == {"Mid", "Coarse", "Rand"}
 
 
+def test_e1_readout_of_the_mlp_keeps_the_lepton_only_loss():
+    r = E.e1_readout("Mlp")
+    n, mean, sd = r["Mid"]["Lepton"]
+    assert n == 34 and abs(mean + 14.05) < 0.01 and min(v[1] for v in r["Mid"].values()) == mean
+
+
 def test_build_writes_the_csv_and_macros():
     files, mac = E.build()
     assert "e7_size_runs.csv" in files and r"\newcommand{\EvMlpGapFullCoarsePts}" in mac
+    assert r"\newcommand{\VEOneMlpMidLeptonN}{34}" in mac and r"\VEOneMlpRandLeptonN}{8.6}" in mac
