@@ -3101,3 +3101,9 @@ pull-host-raunav,2026-12-02T22:10:19Z,deleted,"Figures agent's pull host for the
 mtx2-tests-figs38k-ff48228-raunav,2026-12-02T22:10:24Z,complete,"GT-8 at ff48228 (viewer round 2: Figs. 1, 2, 5): 40 passed; HEAD moved (writer 8cf54f8) before the render, so retested.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38k-ff48228-raunav.yaml
 mtx2-tests-figs38l-8cf54f8-raunav,2026-12-02T22:11:38Z,complete,GT-8 at 8cf54f8 (ff48228 + the writer's commit): 40 passed.,experiments/MTX/k8s/v2/tests/job-mtx2-tests-figs38l-8cf54f8-raunav.yaml
 render-checkpoint-8cf54f8-raunav,2026-12-02T22:12:14Z,complete,"Viewer round 2 looks (docs/FIGLOG_38.md): Figs. 1, 2, 5 clean twice, final; after PNGs from this render.",experiments/FIGS/k8s/job-render-checkpoint-8cf54f8-raunav.yaml
+mtx2-tests-w38-07a0457-raunav,2026-12-02T22:18:59Z,launched,"Writer (GT-8 gate) at 07a04576: round 2 captions. CPU only.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-07a0457-raunav.yaml
+render-checkpoint-07a0457-raunav,2026-12-02T22:21:14Z,launched,"Writer: ledger 38 rewrite at 07a04576. CPU only. GT-8: mtx2-tests-w38-07a0457 passed.",experiments/FIGS/k8s/job-render-checkpoint-07a0457-raunav.yaml
+pull-host-raunav,2026-12-02T22:24:23Z,launched,"Writer's pull host for the 07a0457 render. CPU only.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-w38-07a0457-raunav,2026-12-02T22:24:34Z,complete,"GT-8 gate at 07a04576: 145 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-07a0457-raunav.yaml
+render-checkpoint-07a0457-raunav,2026-12-02T22:24:34Z,complete,"Writer: viewer round 2 captions; 32 pages, sha256 f541852e; draft_07a0457.pdf.",experiments/FIGS/k8s/
+pull-host-raunav,2026-12-02T22:24:34Z,deleted,"Writer's pull host (pod fl2ks), deleted after copying the 07a0457 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
