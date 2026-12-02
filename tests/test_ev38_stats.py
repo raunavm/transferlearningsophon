@@ -46,7 +46,15 @@ def test_e1_readout_of_the_mlp_keeps_the_lepton_only_loss():
     assert n == 34 and abs(mean + 14.05) < 0.01 and min(v[1] for v in r["Mid"].values()) == mean
 
 
+def test_m3_leaves_out_the_lepton_merged_classes():
+    lin, mlp = E.m3("Lin"), E.m3("Mlp")
+    assert lin["MidEx"]["n_classes"] == 110 and lin["CoarseEx"]["n_classes"] == 110
+    assert lin["MidAll"]["n_jets"] == 903922 and abs(mlp["MidEx"]["Cnt"][0] + 2.11) < 0.01
+    assert lin["MidEx"]["Eq"][0] > lin["MidAll"]["Eq"][0] and mlp["CoarseEx"]["Cnt"][0] > mlp["CoarseAll"]["Cnt"][0]
+
+
 def test_build_writes_the_csv_and_macros():
     files, mac = E.build()
     assert "e7_size_runs.csv" in files and r"\newcommand{\EvMlpGapFullCoarsePts}" in mac
     assert r"\newcommand{\VEOneMlpMidLeptonN}{34}" in mac and r"\VEOneMlpRandLeptonN}{8.6}" in mac
+    assert r"\newcommand{\EvLepExMlpMidExN}{110}" in mac and r"\EvLepExLinCoarseExCnt}" in mac

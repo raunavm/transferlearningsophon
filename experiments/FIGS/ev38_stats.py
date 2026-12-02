@@ -156,6 +156,35 @@ def e1_readout(key: str) -> dict | None:
     return out
 
 
+LEPTON_KINDS = ("Lepton", "Both")
+
+
+def m3(key: str) -> dict | None:
+    """Referee M3: the 188-class probe's accuracy change at 43 and 17 classes (set - 188, paired by seed, mean +- SD
+    over seeds) on all classes and with the lepton-merged classes (merge types Lepton and Both of that set) left out;
+    equal-weight (mean recall over the kept classes) and count-weighted (accuracy on their test jets)."""
+    f = DATA / READOUTS[key]
+    if not f.exists():
+        return None
+    import mlst_results as M
+    import v2_rev38 as V
+    doc = json.loads(f.read_text())
+    kind = V._kind(M, REPO)
+    runs = _runs_of(doc["models"])
+    n = np.asarray(doc["class_counts"], dtype=float)
+    rec = lambda m: 100 * np.asarray(doc["models"][m]["recall"], dtype=float)  # noqa: E731
+    out = {}
+    for arm, w in (("R42_Q1", "Mid"), ("R16_Q1", "Coarse")):
+        ex = np.array([kind(arm, c) not in LEPTON_KINDS for c in range(188)])
+        for lab, mask in (("All", np.ones(188, bool)), ("Ex", ex)):
+            pairs = V._seeds(runs, arm, "L188")
+            eq = [float(rec(a)[mask].mean() - rec(b)[mask].mean()) for a, b in pairs]
+            cnt = [float(np.average(rec(a)[mask], weights=n[mask]) - np.average(rec(b)[mask], weights=n[mask]))
+                   for a, b in pairs]
+            out[w + lab] = {"n_classes": int(mask.sum()), "n_jets": int(n[mask].sum()), "Eq": _ms(eq), "Cnt": _ms(cnt)}
+    return out
+
+
 # ------------------------------------------------------------------ E6
 def e6() -> dict:
     out = {}
@@ -308,6 +337,11 @@ def build() -> tuple[dict, str]:
             for k, (n, mean, sd) in kinds.items():
                 m.append(rf"\newcommand{{\VEOne{key}{w}{k}N}}{{{round(n, 1):g}}}")
                 m.append(rf"\newcommand{{\VEOne{key}{w}{k}Mean}}{{{RV.MT.fmt_pm(mean, sd) if sd else f'{mean:.1f}'}}}")
+    for key in ("Lin", "Mlp", "Pool"):          # referee M3: \EvLepEx<readout><set><All|Ex><Eq|Cnt>
+        for w, x in (m3(key) or {}).items():
+            nc(f"LepEx{key}{w}N", x["n_classes"])
+            for c in ("Eq", "Cnt"):
+                nc(f"LepEx{key}{w}{c}", RV.MT.fmt_pm(*x[c]))
     dc = d_cost()
     nc("PretrainGpuhMean", f"{dc['mean']:.0f}")
     nc("PretrainGpuhLo", f"{dc['min']:.0f}")
