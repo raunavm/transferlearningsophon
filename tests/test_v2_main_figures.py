@@ -116,7 +116,8 @@ def test_fig1_one_family_its_groupings_and_the_two_uses(figures):
     assert all(name in texts for _, name in V.FIG1_ROWS)
     rand_numbers = [t for t in texts if t.isdigit()]
     assert rand_numbers == [str(x + 1) for x in g["RAND2_p1"]]
-    assert {"frozen", "trained", "class\ntoken", "new linear\nclassifier", "new head"} <= set(texts)
+    assert {"frozen", "trained", "class\ntoken", "new linear\nclassifier", "new output\nlayer",
+            V.FIG1_DAGGER} <= set(texts)
     ax = fig.axes[0]
     squares = [ln for ln in ax.lines if ln.get_marker() == "s"]
     assert sum(ln.get_markerfacecolor() == "white" for ln in squares) == len(V.FIG1_TASKS)
@@ -133,7 +134,8 @@ def test_fig2_differences_paired_by_seed(figures):
                  and ln.get_markersize() == V.ACC_DOT]
         assert len(means) == 2 * len(V.ACC_SETS)
         for mode, name, filled in (("ft", "fine-tuned", True), ("probe", "linear probe", False)):
-            got = {round(float(ln.get_xdata()[0]), 6): float(ln.get_ydata()[0]) for ln in means
+            side = 1 if filled else -1                 # viewer round 1: probe left of the tick, fine-tuned right
+            got = {round(float(ln.get_xdata()[0]) - side * V.ACC_MODE_DX, 6): float(ln.get_ydata()[0]) for ln in means
                    if (ln.get_markerfacecolor() != "white") == filled}
             for x, net in zip(V.ACC_X, V.ACC_SETS):
                 a = runs[(task, name, V.ACC_N, net)]
@@ -168,8 +170,12 @@ def test_fig3ab_merge_types_counts_and_mean_change_as_e1(figures):
     summ = V.merge_summary("R42_Q1", rec, kind)
     assert summ["Lepton"][0] == 34 and round(summ["Lepton"][1], 1) == -16.5          # E1, ledger 38.1
     assert summ["Quark"][0] == 67 and summ["Both"][0] == 44
-    # no merge type shares a colour with a label set
+    # no merge type shares a colour or a shape with a label set (viewer round 1)
     assert not {v[1].lower() for v in V.MERGE_LOOK.values()} & {S.SERIES[k].lower() for k in V.NETS}
+    with V.names():
+        used = {S.MARKERS[k] for k in V.NETS} | {"X", "s", "o"}
+    assert not {v[2] for v in V.MERGE_LOOK.values()} & used
+    assert a.get_legend().get_title().get_text().endswith("(points)")
 
 
 def test_fig3c_ratio_to_188_on_one_line_a_row(figures):
@@ -194,7 +200,7 @@ def test_fig3c_ratio_to_188_on_one_line_a_row(figures):
     ref = [t.get_text() for t in _direct(c) if t.get_color() == S.SERIES["L188"]]
     assert ref[:len(V.PAIRS_C)] == [V._ref_label(np.mean(list(vals[k]["L188"].values()))) for k in V.PAIRS_C]
     notes = [t.get_text() for t in _direct(c) if t.get_color() == V.GREY_NOTE]
-    assert notes.count(V.QCD_NOTE) == 3 and "from 162 on" not in notes
+    assert notes.count(V.QCD_NOTE) == 3 and "from 162 on" not in notes and "one class from 43 on" in notes
     with V.names():
         assert [t.get_text() for t in c.get_legend().get_texts()] == [S.LEGEND[n] for n in V.PAIR_SETS]
     assert min(n for d in V.pair_bkg_pass().values() for n in d.values()) >= V.MIN_BKG
@@ -233,8 +239,7 @@ def test_fig5_probes_and_paired_lower_panels(figures):
     assert sorted(V.size_series("JetClass-II", "fine-tuned", "RAND")) == [1_000_000]
     with V.names():
         labels = [t.get_text() for leg in fig.legends for t in leg.get_texts()]
-        assert labels[:5] == [S.LEGEND[n].replace("17 classes, random grouping", "random grouping")
-                              for n in V.SIZE_SETS] and "linear probe" in labels
+        assert labels[:5] == [S.LEGEND[n] for n in V.SIZE_SETS] and "linear probe" in labels
     assert len(fig.legends) == 1 and all(ax.get_legend() is None for ax in panels) and not fig.texts
     # (a)'s y range is the data's (no room kept for a legend)
     lo = min(float(np.min(ln.get_ydata())) for ln in panels[0].lines if len(ln.get_xdata()) > 1)

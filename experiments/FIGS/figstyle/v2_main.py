@@ -108,11 +108,11 @@ def mean_sd(runs) -> tuple:
 
 
 def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=BAR, bar_alpha=1.0, z=2.7,
-         bar_z=None, runs_size=None, runs_offset=(0.18, 0.0)) -> tuple:
+         bar_z=None, runs_size=None, runs_offset=(0.18, 0.0), runs_step=(0.0, 0.0)) -> tuple:
     """A point at the mean of its runs with a bar of their standard deviation: x and y each a number (exact, no bar) or
     the runs. bar_z: the bars' zorder (under the marker unless given). runs_size (pt): where the bar is shorter than the
     marker, the runs instead as small points of that size, runs_offset (data units) beside the marker (ledger 38,
-    A6.6); the axis limits must be final. Returns (x, y) as drawn."""
+    A6.6), each further run runs_step farther; the axis limits must be final. Returns (x, y) as drawn."""
     xm, xs = (x, None) if np.ndim(x) == 0 else mean_sd(x)
     ym, ys = (y, None) if np.ndim(y) == 0 else mean_sd(y)
     if runs_size and (xs is not None or ys is not None):
@@ -120,11 +120,13 @@ def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=B
         if max(abs(ends[1] - ends[0])) / 2 < size * ax.figure.dpi / 72 / 2:
             rx = list(x) if xs is not None else [xm] * len(y)
             ry = list(y) if ys is not None else [ym] * len(x)
+            dx = [runs_offset[0] + k * runs_step[0] for k in range(len(rx))]
             if ax.get_xscale() == "log":
-                rx = [v * 10 ** runs_offset[0] for v in rx]
+                rx = [v * 10 ** d for v, d in zip(rx, dx)]
             else:
-                rx = [v + runs_offset[0] for v in rx]
-            ax.plot(rx, [v + runs_offset[1] for v in ry], linestyle="none", marker="o", markersize=runs_size,
+                rx = [v + d for v, d in zip(rx, dx)]
+            ry = [v + runs_offset[1] + k * runs_step[1] for k, v in enumerate(ry)]
+            ax.plot(rx, ry, linestyle="none", marker="o", markersize=runs_size,
                     markerfacecolor=colour, markeredgewidth=0, alpha=0.75, zorder=z - 0.3, gid="runs")
             xs = ys = None
     if xs is not None or ys is not None:
@@ -213,7 +215,9 @@ FIG1_FAMILY = (("bb", r"$b\bar b$"), ("bc", r"$bc$"), ("bq", r"$bq$"), ("cc", r"
 FIG1_SPANS = ((0, 10, "quarks and gluons"), (10, 13, r"$\tau$ leptons"), (13, 15, "light leptons"))
 FIG1_ROWS = (("L188", "188 classes"), ("L162", "162 classes"), ("R42_Q1", "43 classes"), ("R16_Q1", "17 classes"),
              ("RAND2_p1", "17, random"))
-FIG1_TASKS = ("JetClass-II", "JetClass", "Top\ntagging", "Quark/\ngluon", r"$X\to b\bar b$," + "\n" + r"$X\to bs$")
+FIG1_TASKS = ("JetClass-II", "JetClass", "Top\ntagging", "Quark/\ngluon",
+              r"$X\to b\bar b$," + "\n" + r"$X\to bs^\dagger$")
+FIG1_DAGGER = r"$^\dagger$ a small network instead of the linear classifier"     # viewer round 1
 FIG1_FS, FIG1_TITLE = 8.0, 9.0
 INK, FROZEN_FILL = "#4A4A4A", "#D9D9D9"
 
@@ -259,7 +263,7 @@ def draw_fig1(path: pathlib.Path) -> None:
     bh, row_gap = 1.0, 0.45                  # (b): a box's height, the gap between its rows
     y_frozen = y_b + 1.4                     # the column headers between (b)'s title and the frozen row
     y_tuned = y_frozen + bh + row_gap
-    H = y_tuned + bh + 0.35
+    H = y_tuned + bh + 0.6
     fig = S.figure_cm(W, H)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
@@ -313,7 +317,7 @@ def draw_fig1(path: pathlib.Path) -> None:
         ax.annotate("", xy=(x1, y), xytext=(x0, y), arrowprops={"arrowstyle": "-|>", "color": INK, "linewidth": 0.8,
                                                                 "shrinkA": 0, "shrinkB": 0, "mutation_scale": 7})
     for y, name, net_status, head, filled in ((y_frozen, "Frozen\nfeatures", "frozen", "new linear\nclassifier", False),
-                                              (y_tuned, "Fine-\ntuning", "trained", "new head", True)):
+                                              (y_tuned, "Fine-\ntuning", "trained", "new output\nlayer", True)):
         ax.text(0.15, y + bh / 2, name, ha="left", **txt, linespacing=1.0)
         box(xn, y, wn, "pretrained\nnetwork", FROZEN_FILL if net_status == "frozen" else "white", net_status)
         arrow(xn + wn + 0.05, xt - 0.22, y + bh / 2)
@@ -327,6 +331,7 @@ def draw_fig1(path: pathlib.Path) -> None:
                 continue                     # the resonance benchmark reads the frozen features only
             ax.plot([xg + (k + 0.5) * gw], [y + bh / 2], linestyle="none", marker="s", markersize=6,
                     markeredgecolor=INK, markeredgewidth=0.9, markerfacecolor=INK if filled else "white")
+    ax.text(W - 0.15, y_tuned + bh + 0.3, FIG1_DAGGER, ha="right", va="center", fontsize=FIG1_FS)
     S.save(fig, path)
 
 
@@ -339,7 +344,8 @@ ACC_PANELS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
 ACC_W, ACC_LEFT, ACC_WGAP = 6.1, 1.35, 1.45
 ACC_DOT, ACC_RUN = 5.5, 2.2  # pt: a mean's marker; a run's point where its bar would hide under the marker
-ACC_RUN_DX = 0.2             # the runs' points beside the marker: fine-tuned left, linear probe right
+ACC_MODE_DX = 0.15           # viewer round 1: the linear probe left of each tick, the fine-tuned model right of it
+ACC_RUN_DX, ACC_RUN_STEP = 0.17, 0.06    # the runs' points beside their own marker, outward, side by side
 
 
 def accuracy_diffs(task: str) -> dict:
@@ -375,10 +381,10 @@ def draw_fig2(path: pathlib.Path) -> None:
         ax.text(ACC_XLIM[0] + 0.08, scratch, "trained from scratch", ha="left", va="bottom", fontsize=S.TICK_PT5,
                 color=S.GREY_DARK, gid=DIRECT)
         for x, net in zip(ACC_X, ACC_SETS):
-            for mode, filled, z, side in (("ft", True, 2.7, -1), ("probe", False, 2.8, 1)):
+            for mode, filled, side in (("probe", False, -1), ("ft", True, 1)):
                 y = 0.0 if net == "L188" else d[mode][net]          # 188 classes against itself: zero, exactly
-                _bar(ax, x, y, S.SERIES[net], filled=filled, size=ACC_DOT, caps=2.0, z=z, runs_size=ACC_RUN,
-                     runs_offset=(side * ACC_RUN_DX, 0.0))
+                _bar(ax, x + side * ACC_MODE_DX, y, S.SERIES[net], filled=filled, size=ACC_DOT, caps=2.0, z=2.7,
+                     runs_size=ACC_RUN, runs_offset=(side * ACC_RUN_DX, 0.0), runs_step=(side * ACC_RUN_STEP, 0.0))
         S.fine_grid(ax)
         ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
         ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS))
@@ -406,9 +412,10 @@ def _ylim(ax, vals: list, pad: float = 0.12) -> None:
 # ------------------------------------------------------------------ Fig. 3: classes and pairs of classes
 RECALL_JSON = C.P.DATA / "perclass_recall" / "probe_jc2.json"
 # ledger 38, C Fig. 3(a,b): merge types in colours that share no hue with the label sets, and grey levels with shapes
-MERGE_LOOK = {"Qcd": ("QCD", "#000000", "o"), "Quark": ("quark flavor", "#8C8C8C", "s"),
-              "Lepton": ("lepton flavor", "#D55E00", "^"), "Both": ("both", "#E69F00", "D"),
-              "Neither": ("neither", "#C8C8C8", "v")}
+# viewer round 1: shapes that no label set uses in any figure (hexagon, pentagon, down-triangle, star, x)
+MERGE_LOOK = {"Qcd": ("QCD", "#000000", "h"), "Quark": ("quark flavor", "#8C8C8C", "p"),
+              "Lepton": ("lepton flavor", "#D55E00", "v"), "Both": ("both", "#E69F00", "*"),
+              "Neither": ("neither", "#9A9A9A", "x")}
 
 
 def recall_runs() -> tuple:
@@ -468,7 +475,7 @@ def _recall(fig, slots: list, rows: tuple) -> list:
                           label=f"{MERGE_LOOK[t][0]} ({n}): {m:+.1f}".replace("-", "$-$"))
                    for t, (n, m) in summary.items()]
         S.legend(ax, handles=handles, loc="upper left", handletextpad=0.3, handlelength=1.0,
-                 title="merged (classes): recall change", title_fontsize=S.LEGEND_PT5)
+                 title="merged (classes): recall change (points)", title_fontsize=S.LEGEND_PT5)
         ax.get_legend()._legend_box.align = "left"
         axes.append(ax)
     return axes
@@ -543,7 +550,7 @@ def merge_note(k: str) -> str:
         return QCD_NOTE
     st = {n: pair_status(k, net) for net, n in NESTED}
     first = next(n for n, s in st.items() if s == "merged")
-    note = "one class at 17" if first == "17" else f"from {first} on"
+    note = "one class at 17" if first == "17" else f"one class from {first} on"
     partly = [n for n, s in st.items() if s == "partly"]
     return f"partly at {partly[0]}, {note}" if partly else note
 
@@ -721,6 +728,7 @@ def draw_figA_pairs(path: pathlib.Path) -> None:
     lo, hi = mains[C1_LEGEND_PANEL].get_ylim()
     mains[C1_LEGEND_PANEL].set_ylim(lo, hi * C1_LEGEND_ROOM)     # its legend above the curves
     mains[C1_LEGEND_PANEL].legend(handles=[handles[n] for n in NETS if n in handles], loc="upper right", fontsize=8.0,
+                                  borderaxespad=0.6,
                                   frameon=False, handlelength=1.6, handletextpad=0.4, borderpad=0.2, labelspacing=0.15)
     S.save(fig, path)
 
@@ -789,6 +797,8 @@ SIZE_X_END = 1.3             # ledger 37, part 3: the x axis ends just past the 
 SIZE_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
 SIZE_TASKS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 SIZE_MODES = (("fine-tuned", "-", True), ("linear probe", "--", False))     # (mode, line style, filled marker)
+SCRATCH_LS = ":"             # viewer round 1: trained from scratch dotted, so that dashed means the linear probe only
+SIZE_RAND_SHIFT = 1.15       # viewer round 1: the random grouping drawn this factor right of its training size
 SIZE_LEGEND_TOP = S.LEGEND_TOP + 0.45 * 2 + 0.6     # cm above the panels: the legend's two rows (coordinator's look)
 
 
@@ -839,7 +849,7 @@ def draw_fig4(path: pathlib.Path) -> None:
             S.fine_grid(a)
         scratch = size_series(task, "fine-tuned", "SCRATCH")
         ns = sorted(scratch)
-        _band(ax, ns, [scratch[n] for n in ns], S.GREY_DARK, line={"color": S.GREY_DARK, "linestyle": "--",
+        _band(ax, ns, [scratch[n] for n in ns], S.GREY_DARK, line={"color": S.GREY_DARK, "linestyle": SCRATCH_LS,
                                                                     "linewidth": S.LW_CURVE, "marker": "X",
                                                                     "markersize": G.MARKER})
         for net in reversed(SIZE_SETS):
@@ -847,13 +857,16 @@ def draw_fig4(path: pathlib.Path) -> None:
                 look = {"color": S.SERIES[net], "linestyle": ls, "linewidth": S.LW_CURVE, "marker": S.MARKERS[net],
                         "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[net], "markeredgewidth": 0.9,
                         "markerfacecolor": S.SERIES[net] if filled else "white", "zorder": 2.6 if filled else 2.5}
+                if net == "RAND":
+                    look["zorder"] += 0.2                  # drawn over the nested sets, beside them
+                at = SIZE_RAND_SHIFT if net == "RAND" else 1.0
                 series = size_series(task, mode, net)
                 ns = sorted(series)
-                _band(ax, ns, [series[n] for n in ns], S.SERIES[net], line=look)
+                _band(ax, [n * at for n in ns], [series[n] for n in ns], S.SERIES[net], line=look)
                 if net != "L188":
                     diffs = size_diff_series(task, mode, net)
                     ns = sorted(diffs)
-                    _band(rx, ns, [diffs[n] for n in ns], S.SERIES[net], line=look)
+                    _band(rx, [n * at for n in ns], [diffs[n] for n in ns], S.SERIES[net], line=look)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
         S.data_ylim(ax)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
@@ -864,12 +877,12 @@ def draw_fig4(path: pathlib.Path) -> None:
         rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 2.5, 5, 10]))
         S.clear_edge_labels(rx, high=True)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n], markersize=G.MARKER + 0.5,
-                      label=S.LEGEND[n].replace("17 classes, random grouping", "random grouping")) for n in SIZE_SETS]
+                      label=S.LEGEND[n]) for n in SIZE_SETS]
     handles += [Line2D([], [], color="#000000", linestyle="-", marker="o", markersize=G.MARKER, linewidth=S.LW_CURVE,
                        label="fine-tuned"),
                 Line2D([], [], color="#000000", linestyle="--", marker="o", markerfacecolor="white",
                        markersize=G.MARKER, linewidth=S.LW_CURVE, label="linear probe"),
-                Line2D([], [], color=S.GREY_DARK, linestyle="--", marker="X", markersize=G.MARKER,
+                Line2D([], [], color=S.GREY_DARK, linestyle=SCRATCH_LS, marker="X", markersize=G.MARKER,
                        linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.0)
     S.letter_panels(axes)
