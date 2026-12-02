@@ -198,7 +198,12 @@ def test_fig3c_ratio_to_188_on_one_line_a_row(figures):
         net = [n for n in V.PAIR_SETS if S.SERIES[n] == ln.get_markeredgecolor()][0]
         assert np.isclose(float(ln.get_xdata()[0]), V.mean_sd(V.pair_ratio_runs(vals, V.PAIRS_C[i], net))[0])
     ref = [t.get_text() for t in _direct(c) if t.get_color() == S.SERIES["L188"]]
-    assert ref[:len(V.PAIRS_C)] == [V._ref_label(np.mean(list(vals[k]["L188"].values()))) for k in V.PAIRS_C]
+    import make_tables as MT
+    want = []
+    for k in V.PAIRS_C:            # Table C1's cell: the build's formatter on the same runs, the mean alone
+        r = list(vals[k]["L188"].values())
+        want.append(MT.fmt_pm(np.mean(r), np.std(r, ddof=1)).split("\\,$\\pm$")[0].replace("{,}", ","))
+    assert ref[:len(V.PAIRS_C)] == want and ref[0] == "1,470"
     notes = [t.get_text() for t in _direct(c) if t.get_color() == V.GREY_NOTE]
     assert notes.count(V.QCD_NOTE) == 3 and "from 162 on" not in notes and "one class from 43 on" in notes
     with V.names():

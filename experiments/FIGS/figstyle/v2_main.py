@@ -564,8 +564,12 @@ def pair_lane(j: int) -> float:
     return (j - (len(PAIR_SETS) - 1) / 2) * PAIR_LANE / PAIR_ROW
 
 
-def _ref_label(v: float) -> str:
-    return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
+def _ref_label(runs: list) -> str:
+    """The 188-class Rej90 as Table C1 prints it: the build's formatter (make_tables.fmt_pm, the mean rounded to its
+    SD's place) on the same runs' mean and SD, the mean alone (coordinator: the figure and the table cannot disagree)."""
+    import make_tables as MT
+    m, s = mean_sd(runs)
+    return MT.fmt_pm(m, s).split("\\,$\\pm$")[0].replace("{,}", ",")
 
 
 def _pairs_panel(ax) -> None:
@@ -582,7 +586,7 @@ def _pairs_panel(ax) -> None:
         for j, net in enumerate(PAIR_SETS):
             _bar(ax, pair_ratio_runs(vals, k, net), i + pair_lane(j), S.SERIES[net], marker=S.MARKERS[net],
                  size=PAIR_DOT, runs_size=PAIR_RUN, runs_offset=(0.0, PAIR_RUN_DY / PAIR_ROW))
-        ax.text(1.015, i, _ref_label(mean_sd(list(vals[k]["L188"].values()))[0]), transform=ax.get_yaxis_transform(),
+        ax.text(1.015, i, _ref_label(list(vals[k]["L188"].values())), transform=ax.get_yaxis_transform(),
                 ha="left", va="center", fontsize=S.TICK_PT5, color=S.SERIES["L188"], gid=DIRECT)
     ax.text(1.015, -0.5, "188-class\nRej$_{90}$", transform=ax.get_yaxis_transform(), ha="left", va="bottom",
             fontsize=S.TICK_PT5, color=S.SERIES["L188"], gid=DIRECT, linespacing=1.0)
