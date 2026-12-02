@@ -117,3 +117,11 @@ def test_one_decimal_and_point_differences():
     assert V.one_decimal(r"-2.68\,$\pm$\,0.18") == "-2.7" and V.one_decimal("0.43") == "0.4"
     vals = {"a": [0.4215, 0.4220], "b": [0.3609, 0.3611]}
     assert V.diff_pts(lambda col, arm: vals[arm], "acc", "a", "b") == "6.1"
+
+
+def test_mlp_settings_are_read_from_the_probe_code():
+    m = V.mlp_settings(ROOT)
+    assert m["VMlpHidden"] == "256" and m["VMlpDropout"] == "0.1" and m["VMlpLr"] == "$10^{-3}$"
+    assert m["VMlpWd"] == "$10^{-4}$" and m["VMlpBatch"] == "4{,}096" and m["VMlpStopPatience"] == "33"
+    assert m["VMlpLrFactor"] == "0.1" and m["VMlpLrPatience"] == "10" and m["VMlpMinGainPct"] == "0.1"
+    assert m["VMlpSeedsWord"] == "three"

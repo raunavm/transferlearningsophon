@@ -10,6 +10,7 @@ the report lines in rev38.txt, two CSVs for the figures and the data release. Ca
 """
 from __future__ import annotations
 
+import ast
 import csv
 import json
 import math
@@ -448,6 +449,40 @@ def mass_ft_table(ft_vals) -> str:
         r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 
+def _pow10(x: float) -> str:
+    e = round(math.log10(x))
+    if not math.isclose(x, 10.0 ** e):
+        raise SystemExit(f"FATAL: {x} is not a power of ten")
+    return f"$10^{{{e}}}$"
+
+
+def mlp_settings(root: pathlib.Path) -> dict:
+    """Referee round 1 (M2): the MLP probe's settings, read from the code that fits it (experiments/EVAL/probe.py)."""
+    src = (root / "experiments/EVAL/probe.py").read_text()
+    tree = ast.parse(src)
+    consts = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            if node.targets[0].id in ("MLP_SCHEDULE", "MLP_SEEDS"):
+                consts[node.targets[0].id] = ast.literal_eval(node.value)
+    head = re.search(r"MLPHead\(\[(\d+)\], dropout ([\d.]+)\)", src)
+    wd = re.search(r"AdamW\(net\.parameters\(\), lr=S\[\"lr\"\], weight_decay=([0-9.e-]+)\)", src)
+    batch = re.search(r"range\(0, tr\.shape\[0\], (\d+)\)", src)
+    if not (head and wd and batch and len(consts) == 2):
+        raise SystemExit("FATAL: the MLP probe settings were not found in probe.py")
+    S = consts["MLP_SCHEDULE"]
+    return {"VMlpHidden": head.group(1), "VMlpDropout": head.group(2), "VMlpLr": _pow10(S["lr"]),
+            "VMlpWd": _pow10(float(wd.group(1))), "VMlpBatch": f"{int(batch.group(1)):,}".replace(",", "{,}"),
+            "VMlpLrFactor": f"{S['lr_factor']:g}", "VMlpLrPatience": str(S["lr_patience"]),
+            "VMlpStopPatience": str(S["stop_patience"]), "VMlpMinGainPct": f"{100 * S['min_rel_gain']:g}",
+            "VMlpSeedsWord": _nword_small(len(consts["MLP_SEEDS"]))}
+
+
+def _nword_small(n: int) -> str:
+    words = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+    return words[n] if n < len(words) else str(n)
+
+
 def check_names(out: dict) -> dict:
     bad = [k for k in out if not k.isalpha()]
     if bad:
@@ -467,6 +502,7 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     got["extra_files"]["table_massft.tex"] = mass_ft_table(ft_vals)
     out["VEOneMidQuarkMeanOneDec"] = one_decimal(out["VEOneMidQuarkMean"])
     out["VDLpJcTwoRandMid"] = diff_pts(lp_vals, "JetClass-II accuracy", "RAND", "R42_Q1")
+    out.update(mlp_settings(root))
     o, ln = bc_share(maps)
     out.update(o); lines += ["## b-c pairs"] + ln
     o, ln = e3(R, root, data, runs)

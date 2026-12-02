@@ -5,8 +5,8 @@ Huh et al.\ merged the ImageNet classes along the WordNet tree and fine-tuned th
 scene classification, where the coarser labels cost little~\cite{huh}.
 Hong et al.\ pretrained on levels of the class hierarchy of the full ImageNet dataset and argue that fine classes
 force a network to learn rarer features; in their tables the gap between the finest and the coarsest labels is larger
-for linear probes than after fine-tuning, and pretraining on random class identifiers does worst of their
-alternatives~\cite{hong}.
+for linear probes than after fine-tuning, and pretraining on random class identifiers assigned to individual images, which breaks the consistency of the labels,
+does worst of their alternatives~\cite{hong}.
 Ramanujan et al.\ coarsened the ImageNet classes along the WordNet hierarchy with the images held fixed and found the
 finest classes to give the most robust fine-tuned models~\cite{ramanujan}.
 In weakly supervised pretraining the hashtag vocabulary that best matches the target classes transfers best, although

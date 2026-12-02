@@ -39,7 +39,8 @@ blocks over the particles, \DesignClassBlocks{} blocks that pool them into one c
 \DesignEmbedDim{} numbers, and an output layer with one hidden layer of \DesignHeadHidden{} units.
 The class token, the input of the output layer, is what we call the frozen features.
 Each model is evaluated at the epoch of its highest validation accuracy among the last ten (validation curves in
-figure~\ref{fig:validation}).
+figure~\ref{fig:validation}); these curves are flat over the last ten epochs for every label set, so the choice does not
+depend on how high a set's own accuracy lies.
 The jets used for fine-tuning and for the probes come from files that pretraining neither trained nor validated on,
 and the test jets from a further, separate set of files.
 
@@ -88,6 +89,13 @@ Two label sets are also pretrained with an auxiliary regression of the jet mass 
 \subsection{Probes and fine-tuning}
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, its L2 penalty
 chosen on validation~\cite{kornblithtransfer,simclr}.
+The nonlinear probe is a multilayer perceptron (MLP) with one hidden layer of \VMlpHidden{} ReLU units and dropout
+\VMlpDropout{} on the same standardized class token, trained on the same jets with the cross-entropy and AdamW (learning
+rate \VMlpLr, weight decay \VMlpWd, batches of \VMlpBatch{} jets).
+Its learning rate is multiplied by \VMlpLrFactor{} after \VMlpLrPatience{} epochs without a relative improvement of
+\VMlpMinGainPct\% in the validation $1-\mathrm{AUC}$, and training stops after \VMlpStopPatience{} such epochs with the best
+validation state restored; width, dropout and weight decay are fixed, not tuned, and the class probabilities are averaged
+over \VMlpSeedsWord{} initialization seeds.
 On JetClass-II the probes are trained and tested on approximately class-balanced jets, so that chance is
 $1/\Kfull$, or \VChance\%.
 Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, test single distinctions.
