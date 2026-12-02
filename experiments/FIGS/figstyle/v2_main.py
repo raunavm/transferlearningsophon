@@ -466,7 +466,7 @@ def _recall(fig, slots: list, rows: tuple) -> list:
         ax.set_ylabel(f"Recall (%), {S.LEGEND[a]}", loc="center", fontsize=S.LABEL_PT5)
         summary = merge_summary(a, rec, kind)
         handles = [Line2D([], [], linestyle="none", marker=MERGE_LOOK[t][2], markersize=4.0, color=MERGE_LOOK[t][1],
-                          label=f"{MERGE_LOOK[t][0]} ({n}): {m:+.1f}".replace("-", "−"))
+                          label=f"{MERGE_LOOK[t][0]} ({n}): {m:+.1f}".replace("-", "$-$"))
                    for t, (n, m) in summary.items()]
         S.legend(ax, handles=handles, loc="upper left", handletextpad=0.3, handlelength=1.0,
                  title="merged (classes): recall change", title_fontsize=S.LEGEND_PT5)
