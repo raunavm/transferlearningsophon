@@ -8,7 +8,7 @@ spec:
   completionMode: Indexed
   completions: 14
   parallelism: 7
-  backoffLimitPerIndex: 2
+  backoffLimitPerIndex: 1
   podFailurePolicy:
     rules:
     - action: FailIndex
