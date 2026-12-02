@@ -54,11 +54,12 @@ def _kind(R, root: pathlib.Path):
 
 
 def _seeds(runs: dict, a: str, b: str) -> list:
-    """[(run of a, run of b)] of the same pretraining seed (the -s<k> suffix), as Table 3 pairs them."""
+    """[(run of a, run of b)] of the same pretraining seed (the -s<k> suffix), as Table 3 pairs them: every run of a
+    with b's run of its seed (the mass-regression sets have two seeds, their bases three)."""
     seed = lambda m: re.search(r"-s(\d+)$", m).group(1)  # noqa: E731
     sb = {seed(m): m for m in runs[b]}
     out = [(m, sb[seed(m)]) for m in runs[a] if seed(m) in sb]
-    if len(out) != len(runs[a]) or len(out) != len(runs[b]):
+    if len(out) != len(runs[a]) or len(out) < 2:
         raise SystemExit(f"FATAL: the runs of {a} and {b} do not pair by seed: {runs[a]} / {runs[b]}")
     return out
 
@@ -307,13 +308,11 @@ def e5(R, got: dict, runs: dict, lp_vals, ft_vals) -> tuple[dict, list, str]:
 
 
 def _nword(n: int) -> str:
-    """10_000 -> ETenFour-style letters: the mantissa's word (omitted for one) and E with the power's word."""
-    e = int(math.floor(math.log10(n)))
-    m = round(n / 10 ** e)
-    if m * 10 ** e != n:
-        raise SystemExit(f"FATAL: training size {n} is not one digit times a power of ten")
-    words = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine"}
-    return ("" if m == 1 else words[m]) + "E" + words[e]
+    """A training size in letters: its digits before the trailing zeros (omitted for a lone one), E and the number of
+    trailing zeros; 10_000 -> EFour, 300_000 -> ThreeEFive, 1_200_000 -> OneTwoEFive."""
+    words = ("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")
+    s = str(n).rstrip("0")
+    return ("" if s == "1" else "".join(words[int(c)] for c in s)) + "E" + words[len(str(n)) - len(s)]
 
 
 def check_names(out: dict) -> dict:

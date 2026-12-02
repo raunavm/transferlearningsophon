@@ -3002,3 +3002,5 @@ mtx2-tests-ev38-47684f4-raunav,2026-12-02T03:06:45Z,launched,"tests/test_ev38_st
 mtx2-tests-ev38-47684f4-raunav,2026-12-02T03:09:33Z,complete,39 passed.,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev38-47684f4-raunav.yaml
 bs3-inspect-raunav,2026-12-02T03:09:49Z,relaunched,Read-only: the pair-set extraction times of the 17 E8 models.,experiments/STATS/k8s/job-bs3-inspect-raunav.yaml
 bs3-inspect-raunav,2026-12-02T03:10:07Z,deleted,Read; deleted by name.,experiments/STATS/k8s/job-bs3-inspect-raunav.yaml
+render-checkpoint-10c22fe-raunav,2026-12-02T03:12:46Z,launched,"Read-out agent, ledger 38: the evidence build (v2_rev38: E1, E2, E3, E10, E5 macros, rev38.txt and two CSVs) at 10c22fe6. CPU only. GT-8: mtx2-tests-rev38-7aeb86f 26 passed.",experiments/FIGS/k8s/job-render-checkpoint-10c22fe-raunav.yaml
+render-checkpoint-10c22fe-raunav,2026-12-02T03:15:50Z,failed,"Read-out agent, ledger 38: build stopped in v2_rev38 (the mass-regression sets have two seeds, their bases three; seed pairing fixed next commit).",experiments/FIGS/k8s/job-render-checkpoint-10c22fe-raunav.yaml

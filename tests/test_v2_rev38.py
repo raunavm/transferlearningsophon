@@ -16,16 +16,17 @@ spec.loader.exec_module(V)
 
 
 def test_runs_pair_by_seed_not_by_position():
-    runs = {"a": ["mtx-a-s2", "mtx-a-s1"], "b": ["mtx-b-s1", "mtx-b-s2"], "c": ["mtx-c-s1"]}
+    runs = {"a": ["mtx-a-s2", "mtx-a-s1"], "b": ["mtx-b-s1", "mtx-b-s2", "mtx-b-s3"], "c": ["mtx-c-s1"]}
     assert V._seeds(runs, "a", "b") == [("mtx-a-s2", "mtx-b-s2"), ("mtx-a-s1", "mtx-b-s1")]
     with pytest.raises(SystemExit):
         V._seeds(runs, "a", "c")
+    with pytest.raises(SystemExit):
+        V._seeds(runs, "b", "a")
 
 
 def test_training_size_names_are_letters():
     assert V._nword(10_000) == "EFour" and V._nword(300_000) == "ThreeEFive"
-    with pytest.raises(SystemExit):
-        V._nword(1_200_000)
+    assert V._nword(1_200_000) == "OneTwoEFive"
 
 
 def test_e3_ratio_and_e10_share_on_a_toy_map(tmp_path):
