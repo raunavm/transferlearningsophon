@@ -1379,7 +1379,9 @@ def resonance_rows(tex: str, xscr: dict) -> str:
         raise SystemExit("FATAL: table C3 rows for the scratch runs and the random groupings not placed")
     return "\n".join(out).replace("deviation over runs.}", "deviation over the three seeds; for the random groupings the range "
                                    "over the five groupings, one run each, and for the network trained from scratch its "
-                                   "three runs. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
+                                   "three runs, which differ at this working point although none failed: the lowest has the highest AUC of the three "
+                                   "and a normal training curve, and falls below the others only at the lowest background "
+                                   "efficiencies. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
 
 
 TABLE4_CAPTION = (r"Jet-mass resolution and median response of the estimated mass over the generator-level mass, on "

@@ -418,13 +418,19 @@ def rand_table(csv_text: str) -> str:
         r"for pairs of resonant classes that some groupings merge and others keep apart, the ratio of how often a linear "
         r"probe for the \Kfull{} classes confuses the two classes in the groupings that merge them to how often it does "
         r"in those that keep them apart; median over pairs, the interquartile range of its logarithm, and the share of "
-        r"pairs confused more when merged.}\label{tab:randpairs}",
+        r"pairs confused more when merged. The last rows keep only the pairs whose baseline confusion, the mean over the "
+        r"groupings that keep the pair apart of the share of each class's test jets the probe assigns to the other, is at "
+        r"least \EvEThreeConfLinePct\%.}\label{tab:randpairs}",
         r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lccccc@{}}", r"\toprule", head, r"\midrule",
         *body, r"\bottomrule", r"\end{tabular}\par\medskip",
         r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
         r"pairs & number & median ratio & IQR of log ratio & confused more when merged \\", r"\midrule",
         r"differ only in quark flavor & \VEThreeHeavyN & \VEThreeHeavyMedianRatio & \VEThreeHeavyIqr & \VEThreeHeavyShareHigher\% \\",
         r"all resonant pairs & \VEThreeAllN & \VEThreeAllMedianRatio & \VEThreeAllIqr & \VEThreeAllShareHigher\% \\",
+        r"\midrule",
+        r"\multicolumn{5}{@{}l}{\textit{pairs confused in at least \EvEThreeConfLinePct\% of their jets}} \\",
+        r"differ only in quark flavor & \EvEThreeConfHeavyN & \EvEThreeConfHeavyMedian & \EvEThreeConfHeavyIqr & \EvEThreeConfHeavyShareHigher\% \\",
+        r"all resonant pairs & \EvEThreeConfAllN & \EvEThreeConfAllMedian & \EvEThreeConfAllIqr & \EvEThreeConfAllShareHigher\% \\",
         r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 
