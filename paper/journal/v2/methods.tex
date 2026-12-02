@@ -56,10 +56,15 @@ Because the sampling groups do not depend on the label set, models pretrained wi
 jets in the same order, and they start from the same weights in every layer except the last, whose width is the
 number of classes.
 \input{tables/table1}%
-\vfig{fig1_design}{The label sets and how each network is used. (a) Six JetClass-II classes at \Kfull{} and
-\Kcoarse{} classes ($j$: a quark or gluon), and all \Kfull{} classes grouped by each nested label set. (b) A Particle Transformer is pretrained
-on one label set, used on each task through a classifier on its frozen features (open squares) or fine-tuned
-(filled squares).}{fig:design}
+\vfig{fig1_design}{The label sets and the two ways a pretrained network is used. (a) The fifteen two-prong
+classes of JetClass-II, grouped into quark and gluon decays, $\tau$-lepton decays and light-lepton decays, with one row
+per label set below them; a bar spans the classes that the set merges into one. The \Kfull- and \Kres-class sets keep
+all fifteen apart and differ only in the QCD classes, which this family does not show. In the row of the first random
+grouping each cell carries the number of its group, and equal numbers mean the same class; a random group also
+contains classes of other families. (b) With frozen features the pretrained network is fixed and a new linear
+classifier is trained on its class token (for $X\to b\bar b$ and $X\to bs$, the benchmark's small network); in
+fine-tuning the network and a new output layer are trained together. The grid marks which tasks are evaluated in each
+way (open: frozen features; filled: fine-tuned).}{fig:design}
 
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups and
 keeps the QCD jets as one class.

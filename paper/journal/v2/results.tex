@@ -12,13 +12,15 @@ changes by \mean{\VEOneResQcdMean} points on average and that of the resonant cl
 \mean{\VEOneResNeitherMean}.
 The accuracy then falls by \absmean{\VPdLpJcTwoAccMidFull} points at \Kmid{} classes and by a further
 \absmean{\VPdLpJcTwoAccCoarseMid} at \Kcoarse, to \VLpJcTwoCoarse\%.
-\vfig{fig2_accuracy}{Accuracy on the \Kfull{} JetClass-II classes (a) and on JetClass (b) of each pretrained label set,
-as the difference to the \Kfull-class model in percentage points. Open markers are linear probes on the frozen
-features and filled markers networks fine-tuned on \FtSizeESix{} jets; the differences of the nested sets are taken
-between models of the same seed. Markers and bars are the mean and standard deviation over the \VRunsWord{} seeds; for
-the random groupings, over the \VRandWord{} groupings, one run each. Where a bar is shorter than its marker, the single
-runs are drawn as small points instead. The dashed line marks the network trained from scratch, a reference for the
-fine-tuned models only.}{fig:accuracy}
+\vfig{fig2_accuracy}{Accuracy on the \Kfull{} JetClass-II classes (a) and on JetClass (b) of each pretrained
+label set, as the difference to the \Kfull-class model in percentage points, at \FtSizeESix{} training jets. Open
+markers are linear probes on the frozen features and filled markers fine-tuned networks, at the same position. For the
+nested sets each model is compared with the \Kfull-class model of its own seed, and markers and bars are the mean and
+standard deviation of the \VRunsWord{} differences; for the random groupings each grouping is compared with the
+\Kfull-class mean, over the \VRandWord{} groupings. Where a bar would be shorter than its marker the single runs are drawn
+as small dots beside it. The dashed line is the network trained from scratch, a reference for the fine-tuned models
+only. The second line of each tick says what the set merges beyond the one before; the \Kmid-class set also merges
+part of the quark flavors.}{fig:accuracy}
 \input{tables/table2}
 
 Most of the step to \Kmid{} classes falls on lepton flavor (figure~\ref{fig:classes}(a)).
@@ -59,15 +61,17 @@ The four-quark decays $X\to YY\to b\bar bqq$ and $c\bar cqq$ follow the same pat
 \mean{\VRejNinetyBbqqCoarse}.
 On the four heavy-flavor pairs the \Kmid-class set keeps \VRejNinetyRatioHeavyMidRange{} of the \Kfull-class rejection,
 so the separation weakens even where the labels still distinguish the two classes.
-\vfig{fig3_classes}{What the frozen features of the coarser label sets lose, class by class and pair by pair. (a, b)
-Recall of each of the \Kfull{} JetClass-II classes under a linear probe on the \Kmid- (a) and \Kcoarse-class (b)
-features, against its recall with the \Kfull-class features; the dotted line marks equal recall. Colors and shapes give
-what the label set merges the class with; the legend gives the number of classes of each kind and their mean change in
-recall. Bars are the standard deviation over seeds on each axis. (c) Background rejection at 90\% signal
-efficiency of binary linear probes for seven pairs of classes, divided by that of the \Kfull-class features, whose
-absolute value is printed at the right of each row; the first-named class of each pair is the signal. Markers and bars
-are the mean and standard deviation over seeds, and for the random groupings over the \VRandWord{} groupings. The three
-QCD pairs are labeled identically by every set except the \Kfull-class one.}{fig:classes}
+\vfig{fig3_classes}{What the frozen features of the coarser label sets lose, class by class and pair by
+pair. (a, b) Recall of each of the \Kfull{} JetClass-II classes under a linear probe on the \Kmid- (a) and \Kcoarse-class
+(b) features, against its recall with the \Kfull-class features; the dotted line marks equal recall. Colors and shapes,
+none of them used for a label set elsewhere, give what the label set merges the class with, and the legend gives the
+number of classes of each kind and their mean change in recall. Bars are the standard deviation over seeds on each
+axis. (c) Background rejection at 90\% signal efficiency of binary linear probes for seven pairs of classes, divided by
+that of the \Kfull-class features of the same seed; the first-named class of each pair is the signal, and the
+\Kfull-class rejection is printed at the right of each row. Markers and bars are the mean and standard deviation over
+seeds, and for the random groupings over the \VRandWord{} groupings; small dots are single runs where a bar would hide
+behind its marker. Grey notes say where the nested sets merge the pair; the three QCD pairs are labeled identically by
+every set except the \Kfull-class one.}{fig:classes}
 
 The QCD pairs show that a distinction need not be labeled where it is used.
 The \Kres-, \Kmid- and \Kcoarse-class sets all label QCD jets as one class.
@@ -142,10 +146,11 @@ For $X\to b\bar b$ the two finest label sets also allow Sophon's own selection, 
 scores, which reaches \VXbbDirectFullOne\% with the \Kfull-class model against \VXbbFull\% for the classifier.
 \vfig{fig5_resonance}{Signal efficiency at fixed background efficiency in Sophon's resonance benchmark, for
 $X\to b\bar b$ (a) and $X\to bs$ (b) against QCD jets in the mass window, from a classifier trained on the frozen
-features of each label set. Lines and bands are the mean and standard deviation over seeds, for the random groupings
-over the \VRandWord{} groupings; the dotted line marks \VXbxEpsB\% background efficiency, where table~\ref{tab:resonance}
-gives the values. Lower panels: the ratio to the \Kfull-class model, with bands the standard deviation of each curve
-divided by the \Kfull-class mean.}{fig:resonance}
+features of each label set. Lines and bands are the mean and standard deviation over seeds, and for the random
+groupings over the \VRandWord{} groupings; each model's curve averages its \MlstXbxHeadSeedsWord{} classifier seeds. The
+dotted line marks \VXbxEpsB\% background efficiency, where table~\ref{tab:resonance} gives the values, and the curves stop
+where fewer than \MlstMinBkgPass{} QCD jets pass. Lower panels: the ratio to the \Kfull-class model, with bands the
+standard deviation of each curve divided by the \Kfull-class mean.}{fig:resonance}
 
 \subsection{Transfer and fine-tuning}\label{sec:finetuning}
 
@@ -171,12 +176,13 @@ After fine-tuning the two models differ by \absmean{\VPdFtJcOneAccCoarseFull} po
 The label set matters more when labeled jets are few (figure~\ref{fig:size}).
 Fine-tuned on \FtSizeEFour{} jets of the pretraining classes, the \Kcoarse-class model trails the \Kfull-class model by
 \absmean{\VPdSizeJcTwoCoarseFullEFour} points, and on \FtSizeEFive{} by \absmean{\VPdSizeJcTwoCoarseFullEFive}.
-\vfig{fig4_training_size}{Accuracy on JetClass-II (a) and JetClass (b) against the number of labeled training jets, for
-each pretraining label set fine-tuned (filled markers, solid lines) and as a linear probe on the frozen features (hollow
-markers, dashed lines), with the network trained from scratch for reference. Lines and bands are the mean and standard
-deviation over seeds; the \Kres- and \Kfull-class lines coincide. Fine-tuned JetClass-II models of the random groupings
-exist only at \FtSizeESix{} jets. Lower panels: the difference to the \Kfull-class model of the same seed, in percentage
-points, with the standard deviation of these differences.}{fig:size}
+\vfig{fig4_training_size}{Accuracy on JetClass-II (a) and JetClass (b) against the number of labeled training
+jets, fine-tuned (solid lines, filled markers) and as a linear probe on the frozen features (dashed lines, open markers)
+for each pretraining label set, with the network trained from scratch for reference. Lines and bands are the mean and
+standard deviation over seeds, and for the random groupings over the \VRandWord{} groupings; the \Kres- and
+\Kfull-class lines coincide. The random groupings were fine-tuned on JetClass-II only at \FtSizeESix{} jets, a single
+point. Lower panels: the difference to the \Kfull-class model, per seed for the nested sets and against the
+\Kfull-class mean for the random groupings, in percentage points.}{fig:size}
 
 On top tagging and quark--gluon discrimination pretraining adds little, \VDFtTopAccGain{} and \VDFtQgAccGain{} points of
 accuracy over the network trained from scratch, and the four nested sets agree to within \VFtTopAccRange{} and
