@@ -618,6 +618,39 @@ def part_e_spec(tag: str, mem: str) -> str:
                  "Part E read-out: fine-tuned JetClass-II 1e6 accuracy of 188 and 17 classes under both recipes")
 
 
+# ------------------------------------------------------------------ ledger 38 evidence (E2, E3), CPU, stored outputs only
+# E2: Rej90 of the six pairs with stored binary probes for the three flavor-boundary groupings (two runs each; X->gg vs
+# X->qq has no stored probe for them); E3: the 188-class probe's confusion matrix for the five random groupings.
+E38_DIR = "/data/results/eval/e38"
+E38_FLAV = ("flavf0", "flavf1", "flavf1r")
+
+
+def e38_rej90_out(pair: str) -> str:
+    return f"{E38_DIR}/rej90_flav_{pair}.json"
+
+
+E38_CONF_OUT = f"{E38_DIR}/confusion_rand.json"
+
+
+def e38_spec(tag: str, mem: str) -> str:
+    """boot-e38-raunav: one pod, the flavor-boundary Rej90 files and the random groupings' confusion matrices."""
+    lines, ins = [], []
+    for pair in REJ50_PAIRS:
+        d = {m: pair_path(pair, m) for a in E38_FLAV for m in models(a)}
+        ins += list(d.values())
+        cmd = (f"python3 experiments/EVAL/pairs_rej90.py --pair {pair} " + " ".join(f"--model {m}={p}" for m, p in d.items())
+               + f" --out {e38_rej90_out(pair)}")
+        lines.append(f"[ -e {e38_rej90_out(pair)} ] || " + peak(cmd))
+    conf = {m: f"{R5.V5['fits_v5_probs']}/{m}/best70/jc2bal_N1000000.npz" for m in models("rand")}
+    ins += list(conf.values())
+    lines.append(f"[ -e {E38_CONF_OUT} ] || " + peak("python3 experiments/EVAL/probe_confusion.py "
+                                                     + " ".join(f"--model {m}={p}" for m, p in conf.items())
+                                                     + f" --out {E38_CONF_OUT}"))
+    row = "\n  ".join([check_inputs(ins), f"mkdir -p {E38_DIR}"] + lines)
+    return _spec(tag, "boot-e38-raunav", [row], 1, mem,
+                 "ledger 38 E2/E3: flavor-boundary Rej90 and the random groupings' 188-class confusion matrices")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tag", required=True, help="the pushed tag the pods clone")
@@ -627,6 +660,7 @@ def main(argv=None) -> int:
     ap.add_argument("--node", help="one node of CPU_MODEL's (R5.CPU_NODES) instead of all of them")
     ap.add_argument("--review", choices=("smoke", "a", "b"), help="the review rows: the smoke, or job a or b")
     ap.add_argument("--review2", choices=("smoke", "job"), help="the second review's rows from the cache")
+    ap.add_argument("--e38", action="store_true", help="boot-e38-raunav, ledger 38 E2/E3 inputs")
     ap.add_argument("--parte", action="store_true", help="boot-parte-raunav, the Part E read-out")
     ap.add_argument("--rej90", action="store_true", help="boot-rej90-raunav, Rej90 of the Fig. 3(c) pairs")
     ap.add_argument("--rej50", action="store_true", help="boot-rej50-raunav, Rej50 of the Fig. 3(c) pairs")
@@ -644,6 +678,7 @@ def main(argv=None) -> int:
                   else ("boot-rej50-raunav", rej50_spec(a.tag, a.mem)) if a.rej50
                   else ("boot-rej90-raunav", rej90_spec(a.tag, a.mem)) if a.rej90
                   else ("boot-parte-raunav", part_e_spec(a.tag, a.mem)) if a.parte
+                  else ("boot-e38-raunav", e38_spec(a.tag, a.mem)) if a.e38
                   else ({"smoke": "boot-ftfix-smoke-acc-raunav", "job": "boot-ftfix-raunav",
                          "bench": "boot-ftfix-bench-raunav"}[a.ftfix],
                         ftfix_spec(a.tag, a.mem, a.ftfix == "smoke", a.ftfix == "bench")) if a.ftfix

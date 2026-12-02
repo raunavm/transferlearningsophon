@@ -290,3 +290,12 @@ def test_the_part_e_readout_pairs_both_recipes_by_pretraining_run():
             assert ins[f"head1x-mtx-{arm}-s{k}"].endswith(f"/cs15/leg_jc2b/{arm}-s{k}_head1x/N1000000/s1")
     text = b.part_e_spec("mtx-s9.99", "4Gi")
     assert "name: boot-parte-raunav\n" in text and "nvidia.com/gpu" not in text and "paired_bootstrap" not in text
+
+
+def test_the_e38_job_reads_the_flavor_groupings_and_the_random_groupings_probes():
+    """Ledger 38 E2/E3: Rej90 of six pairs for the flavor-boundary groupings, and the random groupings' confusion."""
+    b = _load("build_boot_tests_jobs_t", "scripts/build_boot_tests_jobs.py")
+    text = b.e38_spec("mtx-s9.99", "8Gi")
+    assert "name: boot-e38-raunav\n" in text and "nvidia.com/gpu" not in text and text.count("pairs_rej90.py") == 6
+    assert text.count("probe_confusion.py") == 1 and text.count("/best70/jc2bal_N1000000.npz") >= 5
+    assert all(f"mtx-{r}=" in text for a in b.E38_FLAV for r in b.ARMS[a])

@@ -2990,3 +2990,4 @@ render-checkpoint-fb0166f-raunav,2026-12-01T15:27:30Z,launched,"Writer: the draf
 mtx2-tests-w37-fb0166f-raunav,2026-12-01T15:32:35Z,complete,"GT-8 gate at fb0166fd: 130 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w37-fb0166f-raunav.yaml
 render-checkpoint-fb0166f-raunav,2026-12-01T15:32:35Z,complete,"Writer: Part E sentence in appendix B; 31 pages, sha256 aca39786; final_fb0166f.pdf.",experiments/FIGS/k8s/
 pull-host-raunav,2026-12-01T15:32:35Z,deleted,"Writer's pull host (pod 7z294), deleted after copying the fb0166f render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+pull-host-raunav,2026-12-02T03:01:17Z,launched,"Read-out agent, ledger 38: pull host for the evidence files (CPU, reads only).",experiments/FIGS/k8s/job-pull-host-raunav.yaml
