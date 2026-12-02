@@ -105,7 +105,7 @@ def test_a_spread_that_rounds_to_zero_gets_its_digits():
     assert not missing
     assert body[0] == r"P & 0.8432\,$\pm$\,0.0004 \\"
     assert body[2] == r"Q & 0.843178\,$\pm$\,0.000003 \\" and body[3] == r"R & 0.8425 \\"
-    assert "0.0000" not in "".join(body)
+    assert r"\,0.0000 " not in "".join(body) and "$<$" not in "".join(body)
 
 
 def test_accuracy_in_percent_one_place_per_column():
