@@ -1258,7 +1258,7 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                         [" & " + " & ".join(R._power(f"{n:e}") for n in ns) + r" \\"]), r"\par\medskip"]
     size = "\n".join([r"\begin{table}[t]", r"\centering",
                        r"\caption{Fine-tuned accuracy (\%) on JetClass-II and JetClass against the number of training jets; "
-                       r"mean $\pm$ standard deviation over runs.}\label{tab:size}",
+                       r"mean $\pm$ standard deviation over the three seeds.}\label{tab:size}",
                        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", *blocks[:-1], r"\end{table}", ""])
     xbx = got["summary_kw"].get("xbx") or {}
     XR, xfits, xscr = xbx.get("XR"), xbx.get("fits") or {}, xbx.get("scr") or {}

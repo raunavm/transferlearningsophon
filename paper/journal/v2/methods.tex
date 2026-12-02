@@ -148,8 +148,9 @@ backgrounds, so our efficiencies are not comparable with the numbers of the Soph
 Uncertainties are the standard deviation over independently pretrained models, each followed by one probe or one
 fine-tuning: \VRunsWord{} models for each nested label set and the \VRandWord{} random groupings, one run each.
 Differences between nested label sets are taken between models of the same seed, which see the same jets in the same
-order, and quoted as the mean and standard deviation of these per-seed differences; for the random groupings the
-spread is over the groupings.
+order, and quoted as the mean and standard deviation of these per-seed differences; the standard error of such a mean
+is the standard deviation divided by the square root of \VRunsWord. For the random groupings the spread is over the
+groupings.
 The test-sample uncertainty of an accuracy is \EvTestSdLpJcTwoPts{} points or less, below the spread between runs; that
 of the largest rejections, where \EvRejNinetyPassLo--\EvRejNinetyPassHi{} background jets pass, is about
 \EvRejNinetyCountPct\%, above their run spread of \EvRejNinetyRunSdPct\%.
