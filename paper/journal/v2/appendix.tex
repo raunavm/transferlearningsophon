@@ -152,19 +152,24 @@ random flavor boundary & \VRejNinetyTabBbFlavOneR & \VRejNinetyTabBbqqFlavOneR &
 \end{table}
 \begin{table}[htbp]\centering
 \caption{Accuracy (\%) on the \Kfull{} JetClass-II classes of a linear and of an MLP probe on the class token of each
-label set, and the gaps to the \Kfull-class model in points; mean over the runs.}\label{tab:mlpgap}
-\begin{tabular}{@{}lcc@{}}
+label set, and of a linear probe on the particle tokens before class attention (their mean over the jet's particles
+after the last particle block), with the gaps to the \Kfull-class model in points; mean over the runs. On the particle tokens, a binary linear probe
+for $X\to b\bar b$ against $X\to c\bar c$ rejects background at 90\% signal efficiency by \EvPoolRejFull{} for \Kfull{}
+classes, \EvPoolRejMid{} for \Kmid{}, \EvPoolRejCoarse{} for \Kcoarse{} and \EvPoolRejRand{} for the random groupings
+(the class token's in table~\ref{tab:rejninety}).}\label{tab:mlpgap}
+\begin{tabular}{@{}lccc@{}}
 \toprule
- & linear probe & MLP probe \\
+ & \multicolumn{2}{c}{class token} & particle tokens \\
+ & linear probe & MLP probe & linear probe \\
 \midrule
-\Kfull{} classes & \VLpJcTwoFull & \EvMlpAccFullPct \\
-\Kres{} classes & \VLpJcTwoRes & \EvMlpAccResPct \\
-\Kmid{} classes & \VLpJcTwoMid & \EvMlpAccMidPct \\
-\Kcoarse{} classes & \VLpJcTwoCoarse & \EvMlpAccCoarsePct \\
-\Kcoarse{} classes, random (\VRandWord{} groupings) & \VLpJcTwoRand & \EvMlpAccRandPct \\
+\Kfull{} classes & \VLpJcTwoFull & \EvMlpAccFullPct & \EvPoolAccFullPct \\
+\Kres{} classes & \VLpJcTwoRes & \EvMlpAccResPct & \EvPoolAccResPct \\
+\Kmid{} classes & \VLpJcTwoMid & \EvMlpAccMidPct & \EvPoolAccMidPct \\
+\Kcoarse{} classes & \VLpJcTwoCoarse & \EvMlpAccCoarsePct & \EvPoolAccCoarsePct \\
+\Kcoarse{} classes, random (\VRandWord{} groupings) & \VLpJcTwoRand & \EvMlpAccRandPct & \EvPoolAccRandPct \\
 \midrule
-gap, \Kfull{} $-$ \Kcoarse{} classes & \EvLinGapFullCoarsePts & \EvMlpGapFullCoarsePts \\
-gap, \Kfull{} classes $-$ random & \EvLinGapFullRandPts & \EvMlpGapFullRandPts \\
+gap, \Kfull{} $-$ \Kcoarse{} classes & \EvLinGapFullCoarsePts & \EvMlpGapFullCoarsePts & \EvPoolGapFullCoarsePts \\
+gap, \Kfull{} classes $-$ random & \EvLinGapFullRandPts & \EvMlpGapFullRandPts & \EvPoolGapFullRandPts \\
 \bottomrule
 \end{tabular}
 \end{table}

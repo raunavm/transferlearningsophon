@@ -3129,3 +3129,5 @@ render-checkpoint-6351642-raunav,2026-12-02T22:56:40Z,launched,"Writer: ledger 3
 mtx2-tests-w38-6351642-raunav,2026-12-02T23:01:24Z,complete,"GT-8 gate at 63516425: 149 passed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-w38-6351642-raunav.yaml
 render-checkpoint-6351642-raunav,2026-12-02T23:01:24Z,complete,"Writer: referee round 1 writer items; 35 pages, sha256 ca1edeaf; draft_6351642.pdf.",experiments/FIGS/k8s/
 pull-host-raunav,2026-12-02T23:01:24Z,deleted,"Writer's pull host (pod z9x7h), deleted after copying the 6351642 render.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+pull-host-raunav,2026-12-10T18:17:45Z,launched,"Read-only look at /data for E8 (89%): all 17 pooled-token fits present (written 2 Dec, last 23:45); the post job never ran. CPU only.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+bs3-e8post-raunav,2026-12-10T18:18:26Z,launched,"Ledger 38 E8 post (paired bootstrap of the pooled-token accuracy, bb/cc Rej90) at mtx-s4.00, CPU, 8Gi, storage line 90; its chain had stopped with the statistics agent on 2 Dec.",experiments/STATS/k8s/job-bs3-e8post-raunav.yaml

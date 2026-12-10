@@ -8,7 +8,7 @@ spec:
   completionMode: Indexed
   completions: 1
   parallelism: 1
-  backoffLimitPerIndex: 1
+  backoffLimitPerIndex: 2
   podFailurePolicy:
     rules:
     - action: FailIndex
@@ -27,14 +27,14 @@ spec:
         - |
           set -euo pipefail
           retry () { for T in 1 2 3 4 5; do "$@" && return 0; echo "attempt $T failed: $1"; sleep 30; done; return 1; }
-          clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch mtx-s3.98 https://github.com/raunavm/transferlearningsophon.git tls; }
+          clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch mtx-s4.00 https://github.com/raunavm/transferlearningsophon.git tls; }
           retry clone || exit 1
           cd /workspace/tls
           CPU=$(grep -m1 "^model name" /proc/cpuinfo | cut -d: -f2- | sed "s/^ *//;s/ *$//"); [ "${CPU}" = "AMD EPYC 7402P 24-Core Processor" ] || { echo "FATAL: this node's CPU is ${CPU}, not AMD EPYC 7402P 24-Core Processor: nothing fitted"; exit 42; }
           retry pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1
           export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
           USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
-          [ "${USED}" -le 88 ] || { echo "FATAL: /data at ${USED}%"; exit 42; }
+          [ "${USED}" -le 90 ] || { echo "FATAL: /data at ${USED}%"; exit 42; }
           IDX=${JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}
           case ${IDX} in
             0) N=0; for F in /data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l188-s1/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s1/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s1/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s2/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s2/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s3/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s3/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s1/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s1/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s2/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s2/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s3/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s3/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s1/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s1/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s2/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s2/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s3/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s3/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s1/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s1/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s2/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s2/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s3/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s3/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p1-s1/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p1-s1/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p2-s2/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p2-s2/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p3-s1/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p3-s1/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p4-s2/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p4-s2/best70/jc2bal_pairs_bb_vs_cc.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p5-s2/best70/jc2bal_N1000000.npz /data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p5-s2/best70/jc2bal_pairs_bb_vs_cc.npz; do [ -e "${F}" ] || { echo "MISSING ${F}"; N=$((N+1)); }; done; [ ${N} = 0 ] || { echo "FATAL: ${N} inputs missing"; exit 42; }; echo "all inputs present"

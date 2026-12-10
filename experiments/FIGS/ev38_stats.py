@@ -368,7 +368,7 @@ def build() -> tuple[dict, str]:
             nc(f"PoolAcc{w}Pct", pts(x8["accuracy"][k][0], 1))
             nc(f"PoolRej{w}", f"{x8['rej90'][k][0]:.0f}")
         for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
-            nc(f"PoolGap{w}Pts", pts(x8["gaps"][g]["delta"], 1))
+            nc(f"PoolGap{w}Pts", pts(x8["gaps"][g]["delta"], 1).replace("-", "$-$"))
             nc(f"PoolGap{w}Sig", f"{x8['gaps'][g]['z']:.0f}")
     for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
         nc(f"LinGap{w}Sig", f"{a['gaps'][g]['linear_z']:.0f}")

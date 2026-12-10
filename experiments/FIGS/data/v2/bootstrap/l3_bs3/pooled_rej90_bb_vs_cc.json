@@ -1,0 +1,153 @@
+{
+ "eps_s": 0.9,
+ "models": {
+  "classtoken-mtx-l188-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l188-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 131,
+   "n_sig": 200000,
+   "rej90": 1526.7175572519084,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-l162-s1": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 346,
+   "n_sig": 200000,
+   "rej90": 578.0346820809249,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-l162-s2": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 357,
+   "n_sig": 200000,
+   "rej90": 560.2240896358544,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-l162-s3": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-l162-s3/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 346,
+   "n_sig": 200000,
+   "rej90": 578.0346820809249,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-l188-s1": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 331,
+   "n_sig": 200000,
+   "rej90": 604.2296072507553,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-l188-s2": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 365,
+   "n_sig": 200000,
+   "rej90": 547.945205479452,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-l188-s3": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-l188-s3/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 325,
+   "n_sig": 200000,
+   "rej90": 615.3846153846154,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r16q1-s1": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 1373,
+   "n_sig": 200000,
+   "rej90": 145.66642388929353,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r16q1-s2": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 1577,
+   "n_sig": 200000,
+   "rej90": 126.82308180088776,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r16q1-s3": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-r16q1-s3/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 1649,
+   "n_sig": 200000,
+   "rej90": 121.2121212121212,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r42q1-s1": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 398,
+   "n_sig": 200000,
+   "rej90": 502.51256281407035,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r42q1-s2": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 588,
+   "n_sig": 200000,
+   "rej90": 340.13605442176873,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r42q1-s3": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-r42q1-s3/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 404,
+   "n_sig": 200000,
+   "rej90": 495.049504950495,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-rand2p1-s1": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p1-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 666,
+   "n_sig": 200000,
+   "rej90": 300.3003003003003,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-rand2p2-s2": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p2-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 547,
+   "n_sig": 200000,
+   "rej90": 365.6307129798903,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-rand2p3-s1": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p3-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 531,
+   "n_sig": 200000,
+   "rej90": 376.64783427495297,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-rand2p4-s2": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p4-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 489,
+   "n_sig": 200000,
+   "rej90": 408.9979550102249,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-rand2p5-s2": {
+   "input": "/data/results/eval/v2_pooled_bal/fits_probs/mtx-rand2p5-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 795,
+   "n_sig": 200000,
+   "rej90": 251.57232704402514,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  }
+ },
+ "pair": "bb_vs_cc",
+ "script": "experiments/EVAL/pairs_rej90.py",
+ "script_sha256": "ccf86920e1e58435005f21ea93d8d0ca2d14da97d31513bb3274dd84c17dd5c3",
+ "signal": "y == 1"
+}
