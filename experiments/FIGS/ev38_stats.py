@@ -83,7 +83,7 @@ def e4() -> dict:
 
 # ------------------------------------------------------------------ E8
 E8_BOOT = DATA / "bootstrap/l3_bs3/pooled_jc2bal_N1000000.json"
-E8_REJ = DATA / "bootstrap/l3_bs3/pooled_rej90_bb_vs_cc.json"
+E8_REJ = DATA / "e38/pooled_rej90_bb_vs_cc.json"
 
 
 def e8() -> dict | None:
