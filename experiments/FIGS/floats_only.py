@@ -46,7 +46,8 @@ def floats(name: str, appendix: bool) -> list[str]:
                 continue
         out.append(s[k:j])
         i = j
-    return [x + "\n\\FloatBarrier\n" if not x.startswith(r"\section") else x + "\n" for x in out]
+    # an appendix heading only steps the section, so floats stay numbered A1, B1, ... and no page holds a heading alone
+    return [x + "\n\\FloatBarrier\n" if not x.startswith(r"\section") else "\\refstepcounter{section}\n" for x in out]
 
 
 def main() -> None:
@@ -57,8 +58,7 @@ def main() -> None:
     doc = [pre,
            "\\makeatletter\\let\\@writefile\\@gobbletwo\\providecommand\\hyper@newdestlabel[2]{}"
            "\\InputIfFileExists{checkpoint.aux}{}{}\\makeatother\n",
-           "\\begin{document}\n\\makeatletter\\let\\label\\@gobble\\makeatother\n",
-           "\\section*{Figures and tables of the paper, with their captions}\n"]
+           "\\begin{document}\n\\makeatletter\\let\\label\\@gobble\\makeatother\n"]
     for n in main_in:
         if n != "abstract":
             doc += floats(n, False)
