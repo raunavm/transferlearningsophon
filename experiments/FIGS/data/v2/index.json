@@ -43,6 +43,8 @@
  "bootstrap/l3_bs3/mlpf_qg_N1600000.json": "f21c6cd13f650fffc7518e44e3a2ae992353a9497d4ceb56484e3da9c99bfebc",
  "bootstrap/l3_bs3/mlpf_qg_herwig_N1600000.json": "890ac23f18e1fe2c0895dc0dec29d2b79aad1bb1b8b3fa7c1105fde365c82e25",
  "bootstrap/l3_bs3/mlpf_top_N1200000.json": "c3a6cdf1b875a1ac5335b727fd498967fbb6d91880b167124dc13b5edaf9d518",
+ "bootstrap/l3_bs3/pooled_jc2bal_N1000000.json": "ca61b42fc471f651abd2b6942025725bb3b52be544d2c0cce9a8a15e05beecc1",
+ "bootstrap/l3_bs3/pooled_rej90_bb_vs_cc.json": "ceb17ea0d3c7ddabeff61d872de753258feff45897b5a2555ac55437afa11d67",
  "bootstrap/l3_bs3/probe_jc1_N1000000.parts.json": "b7379f05e2ce72dfd515e282dae3db4ce8680d66c4da3b83c2fadd41af04fd06",
  "bootstrap/l3_bs3/probe_jc2bal_pairs_ee_vs_mm.r16q1.json": "81d1c26c5c7b6b7e244c8aebc984050e06570c487e3fb403e3ccb1b79676ff75",
  "bootstrap/l3_bs3/probe_jc2bal_pairs_gg_vs_qq.json": "c7b39d75ad58f0d4d22941b4ae8a278a7ea86fbe240f809d89729c4f940bdcd1",
