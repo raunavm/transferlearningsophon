@@ -421,8 +421,10 @@ def recall_runs() -> tuple:
     return rec, RV._kind(M, C.P.REPO)
 
 
-MERGE_KINDS = (("Qcd", "QCD"), ("Quark", "quark\nflavor"), ("Lepton", "lepton\nflavor"), ("Both", "both"),
-               ("Neither", "neither"))
+# the three flavour merges, then (after a divider) the classes with no flavour partner and the QCD jets
+MERGE_KINDS = (("Quark", "quark\nflavor"), ("Lepton", "lepton\nflavor"), ("Both", "quark +\nlepton"),
+               ("Neither", "no flavor\npartner"), ("Qcd", "QCD"))
+MERGE_DIVIDER = 2.5
 MERGE_ARMS = ("R42_Q1", "R16_Q1")
 
 
@@ -444,13 +446,14 @@ def draw_fig3_merges(path: pathlib.Path) -> None:
     of merge (table eone's kinds; X->gg with light quarks is "neither"), the mean recall change from the 188-class model
     over the kind's classes, mean +- SD over the seeds; a line at zero; no text in the panels."""
     rec, kind = recall_runs()
-    w, h, gap, left, top = 6.3, 5.0, 0.5, 1.5, 0.55
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.45)
+    w, h, gap, left, top, bottom = 6.3, 5.0, 0.5, 1.5, 0.55, 1.95
+    fig = S.figure_cm(S.PRINT_W, top + h + bottom)
     axes, vals = [], []
     for i, arm in enumerate(MERGE_ARMS):
         ax = S.axes_cm(fig, left + i * (w + gap), top, w, h, **({"sharey": axes[0]} if axes else {}))
         S.fine_grid(ax)
         ax.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_THIN, zorder=1.5)
+        ax.axvline(MERGE_DIVIDER, color="#c4c4c4", linewidth=0.6, zorder=1.4)
         runs = merge_change_runs(arm, rec, kind)
         for x, (k, _) in enumerate(MERGE_KINDS):
             if k in runs:
@@ -459,10 +462,11 @@ def draw_fig3_merges(path: pathlib.Path) -> None:
                 vals += [m - s, m + s]
         ax.set_xlim(-0.5, len(MERGE_KINDS) - 0.5)
         ax.xaxis.set_major_locator(ticker.FixedLocator(range(len(MERGE_KINDS))))
-        ax.xaxis.set_major_formatter(ticker.FixedFormatter([name for _, name in MERGE_KINDS]))
+        n = {k: sum(kind(arm, c) == k for c in range(188)) for k, _ in MERGE_KINDS}
+        ax.xaxis.set_major_formatter(ticker.FixedFormatter([f"{name}\n({n[k]})" for k, name in MERGE_KINDS]))
         ax.xaxis.set_minor_locator(ticker.NullLocator())
         ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
-        S.title(ax, S.LEGEND[arm])
+        S.title(ax, f"pretrained on {S.LEGEND[arm]}")
         if i:
             ax.tick_params(labelleft=False)
         axes.append(ax)
@@ -470,7 +474,8 @@ def draw_fig3_merges(path: pathlib.Path) -> None:
     pad = 0.06 * (hi - lo)
     axes[0].set_ylim(lo - pad, hi + pad)
     axes[0].set_ylabel("Recall change from 188 classes (points)", loc="center", fontsize=S.LABEL_PT5)
-    fig.text((left + w + gap / 2) / S.PRINT_W, 0.2 / (top + h + 1.45), "Merged with classes that differ in",
+    fig.text((left + w + gap / 2) / S.PRINT_W, 0.2 / (top + h + bottom),
+             "Merged in pretraining with classes that differ in (number of classes)",
              ha="center", va="bottom", fontsize=S.LABEL_PT5)
     S.letter_panels(axes)
     S.save(fig, path)

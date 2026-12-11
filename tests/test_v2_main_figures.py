@@ -215,7 +215,8 @@ def test_fig3_recall_change_by_kind_of_merge(figures):
     fig = figures["fig3_merges"]
     panels = _panels(fig)
     with V.names():
-        assert [ax.get_title() for ax in panels] == [f"({l}) {S.LEGEND[a]}" for l, a in zip("ab", V.MERGE_ARMS)]
+        assert [ax.get_title() for ax in panels] == [f"({l}) pretrained on {S.LEGEND[a]}" for l, a in
+                                                     zip("ab", V.MERGE_ARMS)]
     rec, kind = V.recall_runs()
     counts = {a: {k: sum(kind(a, c) == k for c in range(188)) for k, _ in V.MERGE_KINDS} for a in V.MERGE_ARMS}
     assert all(sum(c.values()) == 188 for c in counts.values())
