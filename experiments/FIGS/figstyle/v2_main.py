@@ -363,7 +363,7 @@ def draw_fig1(path: pathlib.Path) -> None:
 ACC_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
 ACC_X = (0.0, 1.0, 2.0, 3.0, 5.0)        # PI 2026-12-10: a gap of one tick before the random groupings
 ACC_TICKS = ("188", "162", "43", "17", "17 random")
-ACC_XLIM = (-0.6, 5.7)
+ACC_XLIM = (-0.6, 6.0)            # room for the last tick label inside the frame
 ACC_ROWS = (("probe", "linear probe", False), ("ft", "fine-tuned", True))     # (mode, its name, filled)
 ACC_TASKS = ("JetClass-II", "JetClass")
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
@@ -406,7 +406,7 @@ def draw_fig2(path: pathlib.Path) -> None:
             ax.axhline(0.0, color=S.GREY_DARK, linewidth=0.5, zorder=1.0)
             if mode == "ft":
                 ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
-                ax.text(ACC_XLIM[0] + 0.1, scratch, "trained from scratch", ha="left", va="bottom", fontsize=S.TICK_PT5,
+                ax.text(ACC_XLIM[0] + 0.25, scratch, "trained from scratch", ha="left", va="bottom", fontsize=S.TICK_PT5,
                         color=S.GREY_DARK, gid=DIRECT)
             for x, net in zip(ACC_X, ACC_SETS):
                 y = 0.0 if net == "L188" else d[mode][net]          # 188 classes against itself: zero, no bar
