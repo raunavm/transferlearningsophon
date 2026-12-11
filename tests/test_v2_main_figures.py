@@ -2,7 +2,8 @@
 figures of 8f73f2d1 restored with the listed fixes; ledger 37, its error bars; ledger 38, section C of
 docs/REVIEW_38_final_fb0166f.md): the list, the names, the five main figures' rules (15 cm, text at
 least 8 pt, no legend block above the panels, colour the label set), each figure's fixes, the appendix figures, and the
-render mode that draws them. Draws the figures from the committed data."""
+render mode that draws them (coordinator 2026-12-11: nine main figures and five appendix figures). Draws the
+figures from the committed data."""
 import csv
 import importlib.util
 import json
@@ -27,8 +28,12 @@ import v2_main as V  # noqa: E402
 # names of the old paper and of the code that no label of the rewrite may show (RW-1, RW-5)
 INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|transfer head|"
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
-STEMS = ["fig1_design", "fig2_accuracy", "fig3_classes", "fig5_resonance", "fig4_training_size", "figA_pairs",
-         "figA5"]
+# coordinator 2026-12-11: nine main figures in reading order, then the appendix's
+STEMS = ["fig1_design", "fig2_accuracy", "fig3_merges", "fig4_umap", "fig5_bbcc", "fig6_qcd", "fig7_resonance",
+         "fig8_jetclass", "fig9_size", "figB1_validation", "figC1_pairs", "figC2_flavor", "figC3_confusion", "figE1_mass"]
+LABELS = ["fig:design", "fig:accuracy", "fig:merges", "fig:umap", "fig:pairs", "fig:qcd", "fig:resonance",
+          "fig:jcclasses", "fig:size", "fig:validation", "fig:otherpairs", "fig:flavorcurves", "fig:confusion", "fig:mass"]
+N_MAIN = 9
 
 
 @pytest.fixture(scope="module")
@@ -75,9 +80,9 @@ def _lower_share(fig) -> list:
 
 
 def test_the_figures_of_the_list_and_their_names():
-    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == STEMS[:5]
-    assert list(V.FIGURE_NAMES) == STEMS and len(set(V.FIGURE_NAMES.values())) == len(STEMS)
-    assert "fig_separation" not in V.FIGURE_NAMES                         # ledger 38, A8.1: Fig. A1 removed
+    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == STEMS[:N_MAIN]
+    assert list(V.FIGURE_NAMES) == STEMS and list(V.FIGURE_NAMES.values()) == LABELS
+    assert not {"fig3_classes", "figA_pairs", "figA5", "fig4_training_size", "fig5_resonance"} & set(V.FIGURE_NAMES)
 
 
 def test_the_names_are_the_rewrites_and_the_gallery_keeps_its_own():
@@ -108,19 +113,22 @@ def test_no_label_is_an_internal_name_and_no_main_figure_shows_the_flavor_bounda
     assert not [s_ for s_ in V.MAIN if any("boundary" in t for t in _texts(figures[s_]))]
 
 
-def test_the_main_figures_rules(figures):
-    """15 cm wide at 1:1, every text at least 8 pt, legends inside the panels."""
-    for stem in V.MAIN:
+def test_the_figures_rules(figures):
+    """Every figure 15 cm wide at 1:1, no taller than the page, every text at least 8 pt; its legend one block above
+    the panels, none inside a panel (coordinator 2026-12-11); Fig. 1 needs none."""
+    for stem in STEMS:
         fig = figures[stem]
         assert round(fig.get_figwidth() / S.CM, 3) == 15.0, stem
         assert fig.get_figheight() / S.CM <= V.PAPER_MAX_H_CM, stem
         small = {round(t.get_fontsize(), 1) for t in fig.findobj(matplotlib.text.Text)
                  if t.get_text().strip() and t.get_fontsize() < 8.0 - 1e-6}
         assert not small, (stem, small)
-        assert not fig.legends or stem == "fig4_training_size", stem     # Fig. 5: one block above (coordinator)
-    for stem in STEMS[5:]:
-        assert figures[stem].get_figheight() / S.CM <= V.PAPER_MAX_H_CM, stem
-        assert not figures[stem].legends, stem                              # ledger 38: Fig. C1's legend in a panel
+        assert not [ax for ax in fig.axes if ax.get_legend()], stem
+        assert len(fig.legends) == (stem not in ("fig1_design", "fig3_merges")), stem
+        if fig.legends:
+            box = fig.legends[0].get_window_extent(fig.canvas.get_renderer())
+            top = max(ax.get_position().y1 for ax in fig.axes) * fig.bbox.height
+            assert box.y0 >= top - 1.0 and box.x0 >= 0 and box.x1 <= fig.bbox.width + 1.0, stem
 
 
 def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
@@ -189,10 +197,8 @@ def test_fig2_accuracy_of_each_label_set(figures):
     assert V.accuracy_ylims()["JetClass-II"] == panels[2].get_ylim() and \
         V.accuracy_ylims()["JetClass"] == panels[3].get_ylim()
     assert "Change from 188 classes (points)" not in _texts(fig)
-    legends = [ax.get_legend() for ax in panels]                         # one legend, inside (b)
-    assert [k for k, lg in enumerate(legends) if lg] == [V.ACC_LEGEND_PANEL]
-    assert [t.get_text() for t in legends[V.ACC_LEGEND_PANEL].get_texts()] == ["linear probe", "fine-tuned",
-                                                                               "trained from scratch"]
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["linear probe", "fine-tuned",
+                                                                   "trained from scratch"]
 
 
 def test_no_figure_draws_single_runs(figures):
@@ -203,63 +209,63 @@ def test_no_figure_draws_single_runs(figures):
         assert not [ln for ax in fig.axes for ln in ax.lines if ln.get_gid() == "runs"], stem
 
 
-def test_fig3ab_merge_types_counts_and_mean_change_as_e1(figures):
-    fig = figures["fig3_classes"]
-    a, b, c = _panels(fig)
-    import v2_rev38 as RV
+def test_fig3_recall_change_by_kind_of_merge(figures):
+    """Coordinator 2026-12-11: per kind of merge, the per-seed mean recall change from the 188-class run, mean +- SD
+    over seeds, at 43 and 17 classes (E1, table eone); a line at zero."""
+    fig = figures["fig3_merges"]
+    panels = _panels(fig)
+    with V.names():
+        assert [ax.get_title() for ax in panels] == [f"({l}) {S.LEGEND[a]}" for l, a in zip("ab", V.MERGE_ARMS)]
     rec, kind = V.recall_runs()
-    for ax, arm in ((a, "R42_Q1"), (b, "R16_Q1")):
-        labels = [t.get_text() for t in ax.get_legend().get_texts()]
-        summ = V.merge_summary(arm, rec, kind)
-        assert labels == [f"{V.MERGE_LOOK[t][0]} ({n}): {m:+.1f}".replace("-", "$-$") for t, (n, m) in summ.items()]
-        assert sum(n for n, _ in summ.values()) == 188
-        assert ax.xaxis.label.get_position()[0] == 0.5 and ax.yaxis.label.get_position()[1] == 0.5
-    summ = V.merge_summary("R42_Q1", rec, kind)
-    assert summ["Lepton"][0] == 34 and round(summ["Lepton"][1], 1) == -16.5          # E1, ledger 38.1
-    assert summ["Quark"][0] == 67 and summ["Both"][0] == 44
-    # no merge type shares a colour or a shape with a label set (viewer round 1)
-    assert not {v[1].lower() for v in V.MERGE_LOOK.values()} & {_paper_series()[k].lower() for k in V.NETS}
+    counts = {a: {k: sum(kind(a, c) == k for c in range(188)) for k, _ in V.MERGE_KINDS} for a in V.MERGE_ARMS}
+    assert all(sum(c.values()) == 188 for c in counts.values())
+    assert counts["R42_Q1"]["Lepton"] == 34 and counts["R42_Q1"]["Quark"] == 67 and counts["R42_Q1"]["Both"] == 44
+    for ax, arm in zip(panels, V.MERGE_ARMS):
+        runs = V.merge_change_runs(arm, rec, kind)
+        marks = sorted((float(ln.get_xdata()[0]), float(ln.get_ydata()[0])) for ln in ax.lines
+                       if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None))
+        want = sorted((float(x), V.mean_sd(runs[k])[0]) for x, (k, _) in enumerate(V.MERGE_KINDS) if k in runs)
+        assert np.allclose(marks, want)
+        assert any(np.allclose(ln.get_ydata(), 0.0) for ln in ax.lines if len(ln.get_xdata()) == 2)
+    assert round(V.mean_sd(V.merge_change_runs("R42_Q1", rec, kind)["Lepton"])[0], 1) == -16.5     # E1, ledger 38.1
+
+
+def test_fig4_umap_two_models_and_the_settings(figures):
+    fig = figures["fig4_umap"]
     with V.names():
-        used = {S.MARKERS[k] for k in V.NETS} | {"X", "s", "o"}
-    assert not {v[2] for v in V.MERGE_LOOK.values()} & used
-    assert a.get_legend().get_title().get_text().endswith("(points)")
+        assert [ax.get_title() for ax in _panels(fig)] == [f"({l}) {S.LEGEND[n]}" for l, (_, n) in
+                                                           zip("ab", V.UMAP_MODELS)]
+    assert all(len(ax.collections) == 1 and not ax.axison for ax in _panels(fig))
 
 
-def test_fig3c_ratio_to_188_on_one_line_a_row(figures):
-    fig = figures["fig3_classes"]
-    c = _panels(fig)[2]
-    assert c.get_xscale() == "log" and np.allclose(c.get_xlim(), V.PAIR_XLIM)
-    assert any(np.allclose(ln.get_xdata(), 1.0) for ln in c.lines if ln.get_transform() == c.get_xaxis_transform())
-    vals = V.pair_rej90()
-    marks = [ln for ln in c.lines if len(ln.get_xdata()) == 1 and ln.get_gid() != "runs"
-             and ln.get_marker() not in ("None", None)]
-    assert len(marks) == len(V.PAIRS_C) * len(V.PAIR_SETS)
-    # every label set its own lane, the same in every row (coordinator's look): no marker covers another
-    for ln in marks:
-        y = float(ln.get_ydata()[0])
-        net = [n for n in V.PAIR_SETS if _paper_series()[n] == ln.get_markeredgecolor()][0]
-        assert np.isclose(y - round(y), V.pair_lane(V.PAIR_SETS.index(net)))
-    assert V.PAIR_LANE / 2.54 * 72 > V.PAIR_DOT                           # lanes farther apart than a marker
-    for ln in marks:
-        i = int(round(float(ln.get_ydata()[0])))
-        net = [n for n in V.PAIR_SETS if _paper_series()[n] == ln.get_markeredgecolor()][0]
-        assert np.isclose(float(ln.get_xdata()[0]), V.mean_sd(V.pair_ratio_runs(vals, V.PAIRS_C[i], net))[0])
-    ref = [t.get_text() for t in _direct(c) if t.get_color() == _paper_series()["L188"]]
-    import make_tables as MT
-    want = []
-    for k in V.PAIRS_C:            # Table C1's cell: the build's formatter on the same runs, the mean alone
-        r = list(vals[k]["L188"].values())
-        want.append(MT.fmt_pm(np.mean(r), np.std(r, ddof=1)).split("\\,$\\pm$")[0].replace("{,}", ","))
-    assert ref[:len(V.PAIRS_C)] == want and ref[0] == "1,470"
-    notes = [t.get_text() for t in _direct(c) if t.get_color() == V.GREY_NOTE]
-    assert notes.count(V.QCD_NOTE) == 3 and "from 162 on" not in notes and "one class from 43 on" in notes
-    with V.names():
-        assert [t.get_text() for t in c.get_legend().get_texts()] == [S.LEGEND[n] for n in V.PAIR_SETS]
-    assert min(n for d in V.pair_bkg_pass().values() for n in d.values()) >= V.MIN_BKG
+def test_fig5_curves_and_rej90_against_accuracy(figures):
+    fig = figures["fig5_bbcc"]
+    a, b = _panels(fig)
+    acc, rej = V.accuracy_runs("JetClass-II")["probe"], V.pair_rej90()[V.BBCC]
+    marks = {(round(float(ln.get_xdata()[0]), 9), round(float(ln.get_ydata()[0]), 6)) for ln in b.lines
+             if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None)}
+    assert marks == {(round(V.mean_sd(acc[n])[0], 9), round(V.mean_sd(list(rej[n].values()))[0], 6)) for n in V.NETS}
+    lo, hi = b.get_xlim()
+    assert all(lo < V.mean_sd(acc[n])[0] - V.mean_sd(acc[n])[1] and V.mean_sd(acc[n])[0] + V.mean_sd(acc[n])[1] < hi
+               for n in V.NETS)
+    assert all(t.get_text() == "" or re.fullmatch(r"\d+", t.get_text()) for t in b.get_xticklabels())
+    assert b.get_yscale() == "log"
+    assert len([rx for rx in fig.axes if rx.get_shared_x_axes().joined(rx, a) and rx is not a]) == 1
 
 
-def test_fig4_random_groupings_and_tall_ratio_panels(figures):
-    fig = figures["fig5_resonance"]
+def test_fig8_jetclass_classes(figures):
+    fig = figures["fig8_jetclass"]
+    ax = [a for a in fig.axes if a.lines][0]
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == [n for _, n, _ in V.JC1_RECALL]
+    for fname, _, filled in V.JC1_RECALL:
+        change = V.jc1_recall_change(fname)
+        marks = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None)
+                 and (ln.get_markerfacecolor() != "white") == filled]
+        assert np.allclose(sorted(float(ln.get_xdata()[0]) for ln in marks), sorted(V.mean_sd(r)[0] for r in change))
+
+
+def test_fig7_random_groupings_and_tall_ratio_panels(figures):
+    fig = figures["fig7_resonance"]
     panels = _panels(fig)
     assert len(panels) == 2
     for ax in panels:
@@ -269,51 +275,52 @@ def test_fig4_random_groupings_and_tall_ratio_panels(figures):
     assert len(ratios) == 2 and all(len(rx.collections) == 5 for rx in ratios)
     assert all(s_ >= 0.5 - 1e-9 for s_ in _lower_share(fig))                    # ledger 38: at least half
     with V.names():
-        assert [" ".join(t.get_text().split()) for t in panels[0].get_legend().get_texts()] == [
+        assert [" ".join(t.get_text().split()) for t in fig.legends[0].get_texts()] == [
             S.LEGEND[n] for n in V.XBX_NETS]
 
 
-def test_fig5_probes_and_paired_lower_panels(figures):
-    fig = figures["fig4_training_size"]
+def test_fig9_fine_tuned_and_paired_lower_panels(figures):
+    """Coordinator 2026-12-11: fine-tuned only, the nested sets and trained from scratch, no probes and no random
+    grouping; the lower panels the per-seed differences to 188 classes, with true minus signs."""
+    fig = figures["fig9_size"]
     panels = _panels(fig)
     assert [ax.get_title() for ax in panels] == ["(a) JetClass-II", "(b) JetClass"]
     lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
     assert len(lowers) == 2 and np.allclose(_lower_share(fig), 0.4)
+    colours = _paper_series()
     for ax, rx, (task, _) in zip(panels, lowers, V.SIZE_TASKS):
-        dashed = [ln for ln in ax.lines if ln.get_linestyle() == "--" and len(ln.get_xdata()) > 1]
-        assert any(ln.get_markerfacecolor() == "white" for ln in dashed)               # the probes, open and dashed
+        assert not [ln for ln in ax.lines if ln.get_markerfacecolor() == "white"]            # no probes
+        assert not [ln for ln in ax.lines if ln.get_color() == colours["RAND"]]
         assert 1e6 < ax.get_xlim()[1] <= 1.5e6
-        # the lower panel of 17 classes, fine-tuned: per-seed differences to 188 classes, mean
-        line = [ln for ln in rx.lines if ln.get_color() == _paper_series()["R16_Q1"] and ln.get_linestyle() == "-"][0]
+        line = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_linestyle() == "-"][0]
         diffs = V.size_diff_series(task, "fine-tuned", "R16_Q1")
         assert np.allclose(line.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
-    # fine-tuned JetClass-II at 10^4 and 10^5 does not exist for the random groupings: one point
-    assert sorted(V.size_series("JetClass-II", "fine-tuned", "RAND")) == [1_000_000]
+        fmt = rx.yaxis.get_major_formatter()
+        assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
     with V.names():
-        labels = [t.get_text() for leg in fig.legends for t in leg.get_texts()]
-        assert labels[:5] == [S.LEGEND[n] for n in V.SIZE_SETS]
-        # viewer round 2: three columns, the label sets in the first two and the line styles together in the third
-        assert labels[5:] == ["", "fine-tuned", "linear probe", S.LEGEND["SCRATCH"]] and fig.legends[0]._ncols == 3
-    assert len(fig.legends) == 1 and all(ax.get_legend() is None for ax in panels) and not fig.texts
-    # (a)'s y range is the data's (no room kept for a legend)
-    lo = min(float(np.min(ln.get_ydata())) for ln in panels[0].lines if len(ln.get_xdata()) > 1)
-    assert panels[0].get_ylim()[0] > lo - 0.2 * (panels[0].get_ylim()[1] - lo)
+        labels = [t.get_text() for t in fig.legends[0].get_texts()]
+        assert labels == [S.LEGEND[n] for n in V.SIZE_SETS] + [S.LEGEND["SCRATCH"]]
+    assert not fig.texts
 
 
 def test_the_appendix_figures(figures):
-    fig = figures["figA_pairs"]
-    panels = _panels(fig)
-    assert [ax.get_title() for ax in panels] == [f"({'abcdef'[i]}) {V.R.PAIR_TITLE[k]}" for i, k in enumerate(V.A_PAIRS)]
     ref = _paper_series()["L188"].lower()
-    for ax in panels:
-        start = min(float(np.min(ln.get_xdata())) for ln in ax.lines if ln.get_color().lower() == ref)
-        assert all(float(np.min(ln.get_xdata())) >= start - 1e-9 for ln in ax.lines if len(ln.get_xdata()) > 1)
-    assert not fig.legends and panels[V.C1_LEGEND_PANEL].get_legend() is not None
-    a5 = [ax for ax in figures["figA5"].axes if ax.lines][0]
-    assert not [ln for ln in a5.lines if ln.get_marker() == "|"]
-    labels = [t.get_text() for t in a5.get_legend().get_texts()]
+    for stem in ("figC1_pairs", "fig6_qcd", "fig5_bbcc"):                 # every curve from where 188 classes starts
+        for ax in [a for a in _panels(figures[stem]) if a.get_yscale() == "log" and a.lines]:
+            refs = [ln for ln in ax.lines if ln.get_color().lower() == ref and len(ln.get_xdata()) > 1]
+            if refs:
+                start = min(float(np.min(ln.get_xdata())) for ln in refs)
+                assert all(float(np.min(ln.get_xdata())) >= start - 1e-9 for ln in ax.lines if len(ln.get_xdata()) > 1)
+    b1 = [ax for ax in figures["figB1_validation"].axes if ax.lines][0]
+    assert not [ln for ln in b1.lines if ln.get_marker() == "|"]
+    labels = [t.get_text() for t in figures["figB1_validation"].legends[0].get_texts()]
     with V.names():
         assert labels == [S.LEGEND[r] for r in V.SUMMARY_ROWS] + [f"last {V.LAST} epochs"]
+    e1 = [ax for ax in figures["figE1_mass"].axes if ax.lines][0]
+    assert "(%)" in e1.get_ylabel()                                       # in percent, as the appendix's text
+    soft = [ln for ln in e1.lines if ln.get_linestyle() == "--"]
+    assert len(soft) == 1 and 10.0 < float(soft[0].get_ydata()[0]) < 50.0
+    assert not [t for t in _texts(figures["figC3_confusion"]) if INTERNAL.search(t)]
 
 
 def test_the_render_mode_draws_them_all():

@@ -16,7 +16,7 @@ BAR_CALLS = {"errorbar": ("xerr", "yerr"), "fill_between": (1, 2, "y1", "y2"), "
              "axhspan": (0, 1, "ymin", "ymax"), "axvspan": (0, 1, "xmin", "xmax")}
 BAR_FUNCS = {"_bar", "_band", "_hband"}
 SOURCE = "mean_sd"
-NOT_UNCERTAINTY = {("draw_figA5", "axvspan")}      # Fig. C2: the last ten epochs shaded, not an uncertainty
+NOT_UNCERTAINTY = {("draw_figB1_validation", "axvspan")}      # Fig. B1: the last ten epochs shaded, not an uncertainty
 NOT_SPREAD = {("build", "hypot")}                  # Fig. 1's jet sketches: a track's normal, geometry
 SPREAD = {"std", "nanstd", "var", "nanvar", "hypot", "percentile", "nanpercentile", "quantile", "nanquantile", "ptp",
           "sem", "_spread", "_sd", "_boot_mean", "rejection_rel_error", "_rel_error"}
