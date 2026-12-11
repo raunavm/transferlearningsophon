@@ -235,12 +235,15 @@ def test_fig4_umap_two_models_and_the_settings(figures):
     with V.names():
         assert [ax.get_title() for ax in _panels(fig)] == [f"({l}) {S.LEGEND[n]}" for l, (_, n) in
                                                            zip("ab", V.UMAP_MODELS)]
-    assert all(len(ax.collections) == 1 and not ax.axison for ax in _panels(fig))
+    for ax in _panels(fig):                    # the grey groups, then X->bb and X->cc over them; no ticks
+        assert len(ax.collections) == 2 and not len(ax.get_xticks()) and not len(ax.get_yticks())
+        assert sum(len(c.get_offsets()) for c in ax.collections) == 4 * 2000
 
 
 def test_fig5_curves_and_rej90_against_accuracy(figures):
     fig = figures["fig5_bbcc"]
-    a, b = _panels(fig)
+    a, b = [ax for ax in fig.axes if ax.get_title() in ("(a)", "(b)")]
+    assert b.get_position().width * fig.get_figwidth() / S.CM >= 6.1 - 1e-6     # equal columns (coordinator)
     acc, rej = V.accuracy_runs("JetClass-II")["probe"], V.pair_rej90()[V.BBCC]
     marks = {(round(float(ln.get_xdata()[0]), 9), round(float(ln.get_ydata()[0]), 6)) for ln in b.lines
              if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None)}

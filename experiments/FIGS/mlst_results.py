@@ -8747,6 +8747,28 @@ def confusion_share_macros(em, data: pathlib.Path, words, missing: list) -> None
     em.macro("MlstConfShareNWord", words(len(d["groupings"])), f, "groupings (count)", "17-group label sets tested")
 
 
+UMAP_FILES = ("umap_v3/two_prong_mtx-l188-s1_frozen.json", "umap_v3/two_prong_mtx-r16q1-s1_frozen.json")    # Fig. 4
+
+
+def umap_macros(em, data: pathlib.Path, fmt_int, missing: list) -> None:
+    """Fig. 4's UMAP (coordinator 2026-12-11): its settings and the test jets per group, from the two projections it
+    draws; the build stops if they differ."""
+    fs = [data / f for f in UMAP_FILES]
+    if not all(f.exists() for f in fs):
+        missing.append("Fig. 4's UMAP -- experiments/FIGS/data/v2/umap_v3/")
+        for n in ("MlstUmapNeighbors", "MlstUmapMinDist", "MlstUmapJetsPerGroup"):
+            em.macro(n, r"\pending{UMAP}", data, "not pulled")
+        return
+    ds = [json.loads(f.read_text()) for f in fs]
+    if len({json.dumps(d["umap"], sort_keys=True) for d in ds}) != 1 or len({d["n_per_group"] for d in ds}) != 1 \
+            or len({d["rows_sha256"] for d in ds}) != 1:
+        raise SystemExit(f"FATAL: {UMAP_FILES}: the two projections differ in settings or jets")
+    u, f = ds[0]["umap"], fs[0]
+    em.macro("MlstUmapNeighbors", str(u["n_neighbors"]), f, "umap.n_neighbors", "UMAP neighbors")
+    em.macro("MlstUmapMinDist", f"{u['min_dist']:g}", f, "umap.min_dist", "UMAP minimum distance")
+    em.macro("MlstUmapJetsPerGroup", fmt_int(ds[0]["n_per_group"]), f, "n_per_group", "test jets per group in Fig. 4")
+
+
 def ft_val_macros(em, data: pathlib.Path, missing: list) -> None:
     """The JetClass-II classes absent from the fine-tuning validation jets (PI 2026-11-15, LEDGER FT-2: "Keep,
     disclose"; review of render dfe5942, B11): those whose held-out jets the largest training set uses up. The
@@ -8794,6 +8816,7 @@ def build(em, root: pathlib.Path, missing: list, fmt_pm, fmt_int, words) -> dict
     V4.design_macros(em, root, data, missing, fmt_int)
     ft_val_macros(em, data, missing)
     confusion_share_macros(em, data, words, missing)
+    umap_macros(em, data, fmt_int, missing)
     for name, k, n_in, what in (("MlstNParamsFt", 2, 17, "two outputs (top, quark/gluon)"),
                                 ("MlstNParamsFtKin", 2, 7, "two outputs, the 7 kinematic inputs"),
                                 ("MlstNParamsJc", len(V4.JC1_COLS) + 1, 17, "the ten JetClass classes")):
