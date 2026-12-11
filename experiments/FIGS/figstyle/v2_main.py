@@ -423,7 +423,7 @@ def recall_runs() -> tuple:
 
 # the three flavour merges, then (after a divider) the classes with no flavour partner and the QCD jets
 MERGE_KINDS = (("Quark", "quark\nflavor"), ("Lepton", "lepton\nflavor"), ("Both", "quark +\nlepton"),
-               ("Neither", "no flavor\npartner"), ("Qcd", "QCD"))
+               ("Neither", "no\nflavor\npartner"), ("Qcd", "QCD"))
 MERGE_DIVIDER = 2.5
 MERGE_ARMS = ("R42_Q1", "R16_Q1")
 
@@ -446,7 +446,7 @@ def draw_fig3_merges(path: pathlib.Path) -> None:
     of merge (table eone's kinds; X->gg with light quarks is "neither"), the mean recall change from the 188-class model
     over the kind's classes, mean +- SD over the seeds; a line at zero; no text in the panels."""
     rec, kind = recall_runs()
-    w, h, gap, left, top, bottom = 6.3, 5.0, 0.5, 1.5, 0.55, 1.95
+    w, h, gap, left, top, bottom = 6.3, 5.0, 0.5, 1.5, 0.55, 2.3
     fig = S.figure_cm(S.PRINT_W, top + h + bottom)
     axes, vals = [], []
     for i, arm in enumerate(MERGE_ARMS):
