@@ -104,7 +104,8 @@ def test_a_spread_that_rounds_to_zero_gets_its_digits():
                                   V.PENDING)
     assert not missing
     assert body[0] == r"P & 0.8432\,$\pm$\,0.0004 \\"
-    assert body[2] == r"Q & 0.843178\,$\pm$\,0.000003 \\" and body[3] == r"R & 0.8425, 0.8425 \\"   # two runs: both values (ledger 38 A6.1)
+    # two runs are mean +- SD too (PI 2026-12-10); two that agree exactly print the common value
+    assert body[2] == r"Q & 0.843178\,$\pm$\,0.000003 \\" and body[3] == r"R & 0.8425 \\"
     assert r"\,0.0000 " not in "".join(body) and "$<$" not in "".join(body)
 
 
