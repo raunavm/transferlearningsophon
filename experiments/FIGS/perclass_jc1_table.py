@@ -11,6 +11,7 @@ that differ beyond 3 sigma.
 """
 import json
 import pathlib
+import re
 import statistics
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -30,11 +31,16 @@ def block(f: str) -> tuple[list, dict]:
         raise SystemExit(f"FATAL: {f}: classes {d['classes']} or an unequal test set")
     e = d["diffs"][DIFF]
     side = lambda ms, k: [d["models"][m]["recall"][k] for m in ms]  # noqa: E731
+    seed = lambda m: re.search(r"-s(\d+)$", m).group(1)  # noqa: E731
+    ref = {seed(m): m for m in e["b"]}
+    if sorted(ref) != sorted(seed(m) for m in e["a"]):
+        raise SystemExit(f"FATAL: {f}: the 17- and 188-class runs do not share their seeds")
     rows = []
     for k, c in enumerate(d["classes"]):
         a, b = side(e["a"], k), side(e["b"], k)
+        paired = [d["models"][m]["recall"][k] - d["models"][ref[seed(m)]]["recall"][k] for m in e["a"]]
         rows.append((c, statistics.fmean(b), statistics.stdev(b), statistics.fmean(a), statistics.stdev(a),
-                     e["delta"][k], e["sigma"][k]))
+                     e["delta"][k], e["sigma"][k], statistics.fmean(paired), statistics.stdev(paired)))
     return rows, e
 
 
@@ -46,25 +52,34 @@ def pct(mean: float, sd: float) -> str:
     return rf"{100 * mean:.1f}\,$\pm$\,{s}"
 
 
+def change(mean: float, sd: float) -> str:
+    """Ledger 38: the 17 - 188 change within each seed (as Fig. 8 draws it), in points, signed, one decimal."""
+    s = f"{100 * sd:.1f}"
+    if float(s) == 0:
+        raise SystemExit(f"FATAL: a recall change's spread rounds to zero at one decimal ({sd})")
+    return f"{100 * mean:+.1f}".replace("-", "$-$") + rf"\,$\pm$\,{s}"
+
+
 def main() -> int:
     blocks = [(h, *block(f)) for h, f in FILES]
     body = []
     for k, c in enumerate(NAMES):
         cells = []
         for _h, rows, _e in blocks:
-            _, mb, sb, ma, sa, dl, sg = rows[k]
-            cells += [pct(mb, sb), pct(ma, sa)]       # ledger 36 B5: no Delta/sigma columns
+            _, mb, sb, ma, sa, dl, sg, dp, sp = rows[k]
+            cells += [pct(mb, sb), pct(ma, sa), change(dp, sp)]   # ledger 36 B5: no Delta/sigma columns
         body.append(NAMES[c] + " & " + " & ".join(cells) + r" \\")
     tex = "\n".join([
         "% written by experiments/FIGS/perclass_jc1_table.py (ledger 33, 2(a)); values from experiments/FIGS/data/v2/perclass_recall",
         r"\begin{table}[t]\centering",
         r"\caption{Recall (\%) of each JetClass class for the 188- and the 17-class models, with frozen features (linear probe) "
-        r"and fine-tuned, both on $10^6$ training jets: mean $\pm$ standard deviation over three runs.}\label{tab:perclass_jc1}",
+        r"and fine-tuned, both on $10^6$ training jets, and the change in points from the 188- to the 17-class model within each "
+        r"seed (figure~\ref{fig:jcclasses}). Mean $\pm$ standard deviation over three seeds.}\label{tab:perclass_jc1}",
         r"\fontsize{8}{9.4}\selectfont\setlength{\tabcolsep}{3pt}",
-        r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
-        r" & \multicolumn{2}{c}{frozen features} & \multicolumn{2}{c}{fine-tuned} \\",
-        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
-        r"Class & 188 classes & 17 classes & 188 classes & 17 classes \\", r"\midrule",
+        r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
+        r" & \multicolumn{3}{c}{frozen features} & \multicolumn{3}{c}{fine-tuned} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+        r"Class & 188 classes & 17 classes & 17 $-$ 188 & 188 classes & 17 classes & 17 $-$ 188 \\", r"\midrule",
         *body, r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(tex)
@@ -72,7 +87,7 @@ def main() -> int:
         lo = [NAMES[rows[k][0]] for k in e["lower"]]
         hi = [NAMES[rows[k][0]] for k in e["higher"]]
         print(f"{h}: 17 - 188 lower beyond 3 sigma in {lo}; higher in {hi}")
-        for c, mb, sb, ma, sa, dl, sg in rows:
+        for c, mb, sb, ma, sa, dl, sg, _dp, _sp in rows:
             print(f"  {c:11} 188 {mb:.4f}+-{sb:.4f}  17 {ma:.4f}+-{sa:.4f}  d={dl:+.4f} s={sg:.4f} z={dl / sg:+.2f}")
     return 0
 

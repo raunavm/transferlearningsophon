@@ -130,6 +130,10 @@ MLP probe, without lepton-merged & \sgn{\EvLepExMlpMidExEq} & \sgn{\EvLepExMlpMi
 \end{adjustbox}
 
 \end{table}
+\vfig{fig3_merges}{Change in recall of each kind of JetClass-II class, from the \Kfull-class features to the \Kmid- (a)
+and \Kcoarse-class (b) features, under a linear probe. A class's kind says across what its label set merges it with
+other classes (table~\ref{tab:eone}). Markers and bars are the mean and standard deviation over \VRunsWord{} seeds. The
+kinds hold different classes in (a) and (b).}{fig:merges}
 \input{tables/table_randpairs}
 
 \begin{table}[htbp]\centering
@@ -181,24 +185,36 @@ gap, \Kfull{} classes $-$ random & \EvLinGapFullRandPts & \EvMlpGapFullRandPts &
 \bottomrule
 \end{tabular}
 \end{table}
+\vfig{fig4_umap}{UMAP projection of the frozen features of the \Kfull-class (a) and \Kcoarse-class (b) models, for the
+same \MlstUmapJetsPerGroup{} test jets each of $X\to b\bar b$, $X\to c\bar c$, $X\to q\bar q$ and QCD (section~\ref{sec:methods}). Only
+the \Kcoarse-class set puts $X\to b\bar b$ and $X\to c\bar c$ in one class.}{fig:umap}
 \vfig{figC1_pairs}{Background rejection of linear probes on the frozen features, for $X\to YY\to b\bar bqq$ against
 $c\bar cqq$ (a) and $X\to bc$ against $X\to bq$ and $X\to cs$ (b). Only the \Kcoarse-class set merges the two decays of
 (a). In (b) the \Kmid-class set merges $X\to bc$ with $X\to bq$, and the \Kcoarse-class set merges all three. Lower
 panels give the ratio to the \Kfull-class model. Lines and bands are the mean and standard deviation over \VRunsWord{}
 seeds or \VRandWord{} random groupings. Curves stop where fewer than \MlstMinBkgPass{} background jets pass
 (table~\ref{tab:rejninety}).}{fig:otherpairs}
-\vfig{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen
-features of the flavor-boundary groupings, which have \Kcoarse{} classes (section~\ref{sec:labelsets}). None of them
-separates $X\to b\bar b$ from $X\to c\bar c$. Lower panels give the ratio to the \Kfull-class model. Lines and bands are
-the mean and standard deviation over two runs, or \VRunsWord{} seeds for the \Kfull- and \Kcoarse-class sets. With two
-runs the lowest band reaches below the panel (table~\ref{tab:flavor}).}{fig:flavorcurves}
+\vfig{fig6_qcd}{Background rejection of linear probes on the frozen features, for QCD jets with bottom quarks against
+light-quark QCD jets (a) and with $b\bar b$ against $c\bar c$ (b). The \Kres-, \Kmid- and \Kcoarse-class sets label
+all QCD jets as one class. Lower panels give the ratio to the \Kfull-class model. Lines and bands are the mean and
+standard deviation over \VRunsWord{} seeds or \VRandWord{} random groupings. Curves stop where fewer than
+\MlstMinBkgPass{} background jets pass (table~\ref{tab:rejninety}).}{fig:qcd}
 \vfig{figC3_confusion}{Accuracy of a linear probe on the \Kfull{} classes against the share of the \Kfull-class probe's
 confusions between resonant classes that a grouping with \Kcoarse{} groups keeps in different groups. Each pair of
 resonant classes counts with the mean rate at which the \Kfull-class probe mistakes one for the other. Markers and bars
 are the mean and standard deviation over \VRunsWord{} seeds for the \Kcoarse-class set, two runs for each
 flavor-boundary grouping and the \VRandWord{} random groupings. The Spearman correlation over all \MlstConfShareNWord{}
 groupings is \MlstConfShareRho.}{fig:confusion}
+\vfig{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen
+features of the flavor-boundary groupings, which have \Kcoarse{} classes (section~\ref{sec:labelsets}). None of them
+separates $X\to b\bar b$ from $X\to c\bar c$. Lower panels give the ratio to the \Kfull-class model. Lines and bands are
+the mean and standard deviation over two runs, or \VRunsWord{} seeds for the \Kfull- and \Kcoarse-class sets. With two
+runs the lowest band reaches below the panel (table~\ref{tab:flavor}).}{fig:flavorcurves}
 \input{tables/table_resonance}
+\vfig{fig8_jetclass}{Recall of each JetClass class with the \Kcoarse-class model minus that with the \Kfull-class
+model, under a linear probe on the frozen features (open) and fine-tuned on \FtSizeESix{} jets (filled). Only the
+\Kcoarse-class set merges bottom with charm. Markers and bars are the mean and standard deviation over \VRunsWord{}
+seeds of the change within each seed (table~\ref{tab:perclass_jc1}).}{fig:jcclasses}
 \input{tables/perclass_jc1}
 \input{tables/table_size}
 

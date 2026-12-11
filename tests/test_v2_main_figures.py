@@ -2,7 +2,7 @@
 figures of 8f73f2d1 restored with the listed fixes; ledger 37, its error bars; ledger 38, section C of
 docs/REVIEW_38_final_fb0166f.md): the list, the names, the five main figures' rules (15 cm, text at
 least 8 pt, no legend block above the panels, colour the label set), each figure's fixes, the appendix figures, and the
-render mode that draws them (coordinator 2026-12-11: nine main figures and five appendix figures). Draws the
+render mode that draws them (coordinator 2026-12-11: five main figures and nine appendix figures). Draws the
 figures from the committed data."""
 import csv
 import importlib.util
@@ -28,12 +28,12 @@ import v2_main as V  # noqa: E402
 # names of the old paper and of the code that no label of the rewrite may show (RW-1, RW-5)
 INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|transfer head|"
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
-# coordinator 2026-12-11: nine main figures in reading order, then the appendix's
-STEMS = ["fig1_design", "fig2_accuracy", "fig3_merges", "fig4_umap", "fig5_bbcc", "fig6_qcd", "fig7_resonance",
-         "fig8_jetclass", "fig9_size", "figB1_validation", "figC1_pairs", "figC2_flavor", "figC3_confusion", "figE1_mass"]
-LABELS = ["fig:design", "fig:accuracy", "fig:merges", "fig:umap", "fig:pairs", "fig:qcd", "fig:resonance",
-          "fig:jcclasses", "fig:size", "fig:validation", "fig:otherpairs", "fig:flavorcurves", "fig:confusion", "fig:mass"]
-N_MAIN = 9
+# coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
+STEMS = ["fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
+         "fig4_umap", "figC1_pairs", "fig6_qcd", "figC3_confusion", "figC2_flavor", "fig8_jetclass", "figE1_mass"]
+LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
+          "fig:umap", "fig:otherpairs", "fig:qcd", "fig:confusion", "fig:flavorcurves", "fig:jcclasses", "fig:mass"]
+N_MAIN = 5
 
 
 @pytest.fixture(scope="module")

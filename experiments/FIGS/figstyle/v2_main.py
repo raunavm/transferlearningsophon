@@ -1081,23 +1081,23 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
 # bottom margins (24.7 cm), less five 12 pt caption lines and the caption skips (about 3.1 cm); figcheck sets a taller
 # figure at this height (as it does at the results book's 18.5 cm), so its text would print smaller
 PAPER_MAX_H_CM = 21.6
-MAIN = ("fig1_design", "fig2_accuracy", "fig3_merges", "fig4_umap", "fig5_bbcc", "fig6_qcd", "fig7_resonance",
-        "fig8_jetclass", "fig9_size")
+MAIN = ("fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_size")
 # (file stem, its drawing, printed width in cm, figcheck's least panel width in cm), in the paper's order
-# (coordinator 2026-12-11: nine main figures, then the appendix's)
+# (coordinator 2026-12-11: the five main figures of DECISIONS RW-3, then the appendix's in the order the text cites them;
+# the stems keep their earlier names)
 FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 15.0, 6.1),
-           ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
-           ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig6_qcd", draw_fig6_qcd, 15.0, 6.1),
-           ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1), ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
+           ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1),
            ("fig9_size", draw_fig9_size, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
-           ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
-           ("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1))
+           ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
+           ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("fig6_qcd", draw_fig6_qcd, 15.0, 6.1),
+           ("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
+           ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
-FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig3_merges": "fig:merges",
-                "fig4_umap": "fig:umap", "fig5_bbcc": "fig:pairs", "fig6_qcd": "fig:qcd",
-                "fig7_resonance": "fig:resonance", "fig8_jetclass": "fig:jcclasses", "fig9_size": "fig:size",
-                "figB1_validation": "fig:validation", "figC1_pairs": "fig:otherpairs", "figC2_flavor": "fig:flavorcurves",
-                "figC3_confusion": "fig:confusion", "figE1_mass": "fig:mass"}
+FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig5_bbcc": "fig:pairs",
+                "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
+                "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
+                "fig6_qcd": "fig:qcd", "figC3_confusion": "fig:confusion", "figC2_flavor": "fig:flavorcurves",
+                "fig8_jetclass": "fig:jcclasses", "figE1_mass": "fig:mass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig6_qcd": (0.5, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}
