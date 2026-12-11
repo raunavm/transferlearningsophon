@@ -744,7 +744,7 @@ def draw_figC3_confusion(path: pathlib.Path) -> None:
     SD over its runs; the five random partitions one point, the mean +- SD over them in both (coordinator 2026-12-11,
     ledger 37: their runs are the five groupings). The Spearman correlation stays over all nine groupings."""
     doc = json.loads(CONFUSION.read_text())
-    w, h, top = 7.6, 6.0, 1.15
+    w, h, top = 7.6, 6.0, 1.3
     left = (S.PRINT_W - w) / 2 + 0.4
     fig = S.figure_cm(S.PRINT_W, top + h + 1.2)
     ax = S.axes_cm(fig, left, top, w, h)
@@ -976,7 +976,7 @@ def draw_fig9_size(path: pathlib.Path) -> None:
         rx.xaxis.set_minor_formatter(ticker.NullFormatter())
         S.title(ax, title)
         S.labels(ax, ylabel="Accuracy (%)")
-        S.labels(rx, G.X_JETS, SIZE_LOWER_Y)
+        S.labels(rx, G.X_JETS, SIZE_LOWER_Y if k == 0 else None)     # (a) only: (b)'s ran into (a)'s frame
         for a in (ax, rx):
             S.fine_grid(a)
         scratch = size_series(task, "fine-tuned", "SCRATCH")
