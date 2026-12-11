@@ -79,7 +79,7 @@ checkpoint is the one of highest validation accuracy. On their own \Kcoarse{} cl
 \section{Additional results}\label{app:results}
 
 \begin{table}[htbp]\centering
-\caption{Change in recall (points) of a linear probe for the \Kfull{} JetClass-II classes between the frozen features of two label sets, by what the coarser set merges a class with, with the number of classes in brackets: mean $\pm$ standard deviation over the \VRunsWord{} seeds, each model compared with the model of the same seed. Quark flavor only: merged with classes that differ from it only in quark flavor; lepton flavor only: only in lepton flavor; both: in both; neither: kept apart from every class that differs only in flavor, which includes $X\to gg$ merged with light-quark decays (a
+\caption{Change in recall (points) of a linear probe for the \Kfull{} JetClass-II classes between the frozen features of two label sets, by what the coarser set merges a class with, with the number of classes in brackets: mean $\pm$ standard deviation over the \VRunsWord{} seeds, each model compared with the model of the same seed. Quark flavor and lepton flavor: merged with classes that differ from it only in quark flavor or only in lepton flavor; quark + lepton: in both; no flavor partner: kept apart from every class that differs only in flavor, which includes $X\to gg$ merged with light-quark decays (a
 gluon is not a quark-flavor partner). For the step from \Kmid{} to \Kcoarse{} classes the two rows below the kinds split the classes into those that first get a quark-flavor partner at \Kcoarse{} classes and all others. The totals weigh every class equally; the accuracy change weighs them by their test jets. A classifier that knew only a jet's \Kcoarse-class label and picked one of the classes in it at random would reach \VLabelOnlyCoarse\% on these test jets, the sum over classes of their test jets divided by the number of classes in their group. The second block repeats the change for the MLP probe of
 section~\ref{sec:methods}; for the random groupings it is averaged over the \VRandWord{} groupings, whose kinds differ in
 size. The last block gives the accuracy change over all classes and without the \VEOneMidLeptonAllN{} classes merged
@@ -92,10 +92,10 @@ test jets.}\label{tab:eone}
  & \Kres$-$\Kfull & \Kmid$-$\Kfull & \Kcoarse$-$\Kfull & \Kmid$-$\Kres & \Kcoarse$-$\Kres & \Kcoarse$-$\Kmid \\
 \midrule
 QCD & \sgn{\VEOneResQcdMean} (\VEOneResQcdN) & \sgn{\VEOneMidQcdMean} (\VEOneMidQcdN) & \sgn{\VEOneCoarseQcdMean} (\VEOneCoarseQcdN) & \sgn{\VEOneMidFromResQcdMean} (\VEOneMidFromResQcdN) & \sgn{\VEOneCoarseFromResQcdMean} (\VEOneCoarseFromResQcdN) & \sgn{\VEOneCoarseFromMidQcdMean} (\VEOneCoarseFromMidQcdN) \\
-quark flavor only & -- & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) & \sgn{\VEOneMidFromResQuarkMean} (\VEOneMidFromResQuarkN) & \sgn{\VEOneCoarseFromResQuarkMean} (\VEOneCoarseFromResQuarkN) & \sgn{\VEOneCoarseFromMidQuarkMean} (\VEOneCoarseFromMidQuarkN) \\
-lepton flavor only & -- & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) & \sgn{\VEOneMidFromResLeptonMean} (\VEOneMidFromResLeptonN) & \sgn{\VEOneCoarseFromResLeptonMean} (\VEOneCoarseFromResLeptonN) & \sgn{\VEOneCoarseFromMidLeptonMean} (\VEOneCoarseFromMidLeptonN) \\
-both & -- & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) & \sgn{\VEOneMidFromResBothMean} (\VEOneMidFromResBothN) & \sgn{\VEOneCoarseFromResBothMean} (\VEOneCoarseFromResBothN) & \sgn{\VEOneCoarseFromMidBothMean} (\VEOneCoarseFromMidBothN) \\
-neither & \sgn{\VEOneResNeitherMean} (\VEOneResNeitherN) & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) & \sgn{\VEOneMidFromResNeitherMean} (\VEOneMidFromResNeitherN) & \sgn{\VEOneCoarseFromResNeitherMean} (\VEOneCoarseFromResNeitherN) & \sgn{\VEOneCoarseFromMidNeitherMean} (\VEOneCoarseFromMidNeitherN) \\
+quark flavor & -- & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) & \sgn{\VEOneMidFromResQuarkMean} (\VEOneMidFromResQuarkN) & \sgn{\VEOneCoarseFromResQuarkMean} (\VEOneCoarseFromResQuarkN) & \sgn{\VEOneCoarseFromMidQuarkMean} (\VEOneCoarseFromMidQuarkN) \\
+lepton flavor & -- & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) & \sgn{\VEOneMidFromResLeptonMean} (\VEOneMidFromResLeptonN) & \sgn{\VEOneCoarseFromResLeptonMean} (\VEOneCoarseFromResLeptonN) & \sgn{\VEOneCoarseFromMidLeptonMean} (\VEOneCoarseFromMidLeptonN) \\
+quark + lepton & -- & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) & \sgn{\VEOneMidFromResBothMean} (\VEOneMidFromResBothN) & \sgn{\VEOneCoarseFromResBothMean} (\VEOneCoarseFromResBothN) & \sgn{\VEOneCoarseFromMidBothMean} (\VEOneCoarseFromMidBothN) \\
+no flavor partner & \sgn{\VEOneResNeitherMean} (\VEOneResNeitherN) & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) & \sgn{\VEOneMidFromResNeitherMean} (\VEOneMidFromResNeitherN) & \sgn{\VEOneCoarseFromResNeitherMean} (\VEOneCoarseFromResNeitherN) & \sgn{\VEOneCoarseFromMidNeitherMean} (\VEOneCoarseFromMidNeitherN) \\
 \midrule
 first quark-merged at \Kcoarse{} classes & -- & -- & -- & -- & -- & \sgn{\VEOneCoarseFromMidQuarkNewMean} (\VEOneCoarseFromMidQuarkNewN) \\
 all other classes & -- & -- & -- & -- & -- & \sgn{\VEOneCoarseFromMidNotQuarkNewMean} (\VEOneCoarseFromMidNotQuarkNewN) \\
@@ -110,10 +110,10 @@ accuracy change & \sgn{\VEOneResTotalAcc} & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOn
 MLP probe & \Kmid$-$\Kfull & \Kcoarse$-$\Kfull & random$-$\Kfull \\
 \midrule
 QCD & \sgn{\VEOneMlpMidQcdMean} (\VEOneMlpMidQcdN) & \sgn{\VEOneMlpCoarseQcdMean} (\VEOneMlpCoarseQcdN) & \sgn{\VEOneMlpRandQcdMean} (\VEOneMlpRandQcdN) \\
-quark flavor only & \sgn{\VEOneMlpMidQuarkMean} (\VEOneMlpMidQuarkN) & \sgn{\VEOneMlpCoarseQuarkMean} (\VEOneMlpCoarseQuarkN) & \sgn{\VEOneMlpRandQuarkMean} (\VEOneMlpRandQuarkN) \\
-lepton flavor only & \sgn{\VEOneMlpMidLeptonMean} (\VEOneMlpMidLeptonN) & \sgn{\VEOneMlpCoarseLeptonMean} (\VEOneMlpCoarseLeptonN) & \sgn{\VEOneMlpRandLeptonMean} (\VEOneMlpRandLeptonN) \\
-both & \sgn{\VEOneMlpMidBothMean} (\VEOneMlpMidBothN) & \sgn{\VEOneMlpCoarseBothMean} (\VEOneMlpCoarseBothN) & \sgn{\VEOneMlpRandBothMean} (\VEOneMlpRandBothN) \\
-neither & \sgn{\VEOneMlpMidNeitherMean} (\VEOneMlpMidNeitherN) & \sgn{\VEOneMlpCoarseNeitherMean} (\VEOneMlpCoarseNeitherN) & \sgn{\VEOneMlpRandNeitherMean} (\VEOneMlpRandNeitherN) \\
+quark flavor & \sgn{\VEOneMlpMidQuarkMean} (\VEOneMlpMidQuarkN) & \sgn{\VEOneMlpCoarseQuarkMean} (\VEOneMlpCoarseQuarkN) & \sgn{\VEOneMlpRandQuarkMean} (\VEOneMlpRandQuarkN) \\
+lepton flavor & \sgn{\VEOneMlpMidLeptonMean} (\VEOneMlpMidLeptonN) & \sgn{\VEOneMlpCoarseLeptonMean} (\VEOneMlpCoarseLeptonN) & \sgn{\VEOneMlpRandLeptonMean} (\VEOneMlpRandLeptonN) \\
+quark + lepton & \sgn{\VEOneMlpMidBothMean} (\VEOneMlpMidBothN) & \sgn{\VEOneMlpCoarseBothMean} (\VEOneMlpCoarseBothN) & \sgn{\VEOneMlpRandBothMean} (\VEOneMlpRandBothN) \\
+no flavor partner & \sgn{\VEOneMlpMidNeitherMean} (\VEOneMlpMidNeitherN) & \sgn{\VEOneMlpCoarseNeitherMean} (\VEOneMlpCoarseNeitherN) & \sgn{\VEOneMlpRandNeitherMean} (\VEOneMlpRandNeitherN) \\
 \bottomrule
 \end{tabular}\par\medskip
 \begin{adjustbox}{max width=\textwidth}
@@ -130,10 +130,11 @@ MLP probe, without lepton-merged & \sgn{\EvLepExMlpMidExEq} & \sgn{\EvLepExMlpMi
 \end{adjustbox}
 
 \end{table}
-\vfig{fig3_merges}{Change in recall of each kind of JetClass-II class, from the \Kfull-class features to the \Kmid- (a)
-and \Kcoarse-class (b) features, under a linear probe. A class's kind says across what its label set merges it with
-other classes (table~\ref{tab:eone}). Markers and bars are the mean and standard deviation over \VRunsWord{} seeds. The
-kinds hold different classes in (a) and (b).}{fig:merges}
+\vfig{fig3_merges}{Change in recall of the JetClass-II classes from the \Kfull-class model to the \Kmid-class (a)
+and \Kcoarse-class (b) models, under a linear probe on the frozen features that always predicts all \Kfull{} classes.
+Classes are grouped by what the coarser set merges them with in pretraining, with their number in brackets
+(table~\ref{tab:eone}). Every coarser set merges the QCD classes into one. Markers and bars are the mean and
+standard deviation over \VRunsWord{} seeds.}{fig:merges}
 \input{tables/table_randpairs}
 
 \begin{table}[htbp]\centering
