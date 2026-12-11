@@ -367,18 +367,20 @@ ACC_XLIM = (-0.6, 6.0)            # room for the last tick label inside the fram
 ACC_ROWS = (("probe", "linear probe", False), ("ft", "fine-tuned", True))     # (mode, its name, filled)
 ACC_TASKS = ("JetClass-II", "JetClass")
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
-ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP = 5.95, 2.95, 1.45, 1.45, 0.5, 1.2
+ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP = 5.95, 2.63, 1.45, 1.45, 1.15, 1.2   # the legend above
 ACC_DOT, ACC_BAR, ACC_CAP = 5.0, 0.8, 2.0     # pt: marker, bar width, cap length (PI 2026-12-10)
 ACC_YLABEL = "Change from 188 classes (points)"
 
 
 def accuracy_diffs(task: str) -> dict:
-    """{"probe" | "ft": {label set: the runs of its difference to 188 classes, points}, "scratch": the runs of trained
-    from scratch less the 188-class fine-tuned mean}, at ACC_N training jets (diff_runs)."""
+    """{"probe" | "ft": {label set: the runs of its difference to 188 classes, points}, "scratch": {"probe" | "ft": the
+    runs of trained from scratch less that row's 188-class mean}}, at ACC_N training jets (diff_runs)."""
     runs = size_runs()
     out = {mode: {net: diff_runs(runs, (task, name, ACC_N, net)) for net in ACC_SETS}
            for mode, name, _ in ACC_ROWS}
-    out["scratch"] = diff_runs(runs, (task, "fine-tuned", ACC_N, "SCRATCH"))
+    scratch = runs[(task, "fine-tuned", ACC_N, "SCRATCH")].values()          # one network, fully trained
+    out["scratch"] = {mode: [v - mean_sd(list(runs[(task, name, ACC_N, "L188")].values()))[0] for v in scratch]
+                      for mode, name, _ in ACC_ROWS}
     return out
 
 
@@ -387,7 +389,7 @@ def draw_fig2(path: pathlib.Path) -> None:
     linear probe (hollow markers) and the fine-tuned models (filled), columns JetClass-II and JetClass, each panel its
     own y range. Nested sets paired by seed, the random groupings against the 188-class mean (diff_runs); a marker the
     mean, its bar the SD (mean_sd), drawn over the marker; no runs. Trained from scratch, less the fine-tuned 188-class
-    model, dashed in the fine-tuned row only."""
+    model of each row, dashed in both rows (user 2026-12-11), and named in the legend above the panels."""
     fig = S.figure_cm(S.PRINT_W, 9.0)
     axes = []
     for r, (mode, mode_name, filled) in enumerate(ACC_ROWS):
@@ -398,18 +400,12 @@ def draw_fig2(path: pathlib.Path) -> None:
             for net in ACC_SETS[1:]:
                 m, s = mean_sd(d[mode][net])
                 ends += [m - s, m + s]
-            if mode == "ft":
-                scratch = mean_sd(d["scratch"])[0]
-                ends.append(scratch)
+            scratch = mean_sd(d["scratch"][mode])[0]
+            ends.append(scratch)
             _ylim(ax, ends, pad=0.1)
             ax.set_xlim(*ACC_XLIM)
             ax.axhline(0.0, color=S.GREY_DARK, linewidth=0.5, zorder=1.0)
-            if mode == "ft":
-                ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
-                ax.annotate("trained from scratch", (ACC_XLIM[0] + 0.4, scratch), xytext=(0, 1.2),
-                            textcoords="offset points", ha="left", va="bottom", fontsize=S.TICK_PT5,
-                            color=S.GREY_DARK, gid=DIRECT, zorder=2.0,
-                            bbox=dict(facecolor="white", edgecolor="none", pad=0.5))   # a gridline stops at the text
+            ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
             for x, net in zip(ACC_X, ACC_SETS):
                 y = 0.0 if net == "L188" else d[mode][net]          # 188 classes against itself: zero, no bar
                 _bar(ax, x, y, S.SERIES[net], filled=filled, size=ACC_DOT, caps=ACC_CAP, elw=ACC_BAR, z=2.7,
@@ -426,6 +422,13 @@ def draw_fig2(path: pathlib.Path) -> None:
     mid = ACC_TOP + ACC_H + ACC_HGAP / 2
     fig.text(0.3 / S.PRINT_W, 1 - mid / 9.0, ACC_YLABEL, rotation=90, ha="center", va="center",
              fontsize=S.LABEL_PT5)
+    dot = dict(linestyle="none", marker="o", markersize=ACC_DOT, markeredgecolor=S.GREY_DARK, markeredgewidth=0.9)
+    handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
+               Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
+               Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
+    left = (ACC_LEFT + (2 * ACC_W + ACC_WGAP) / 2) / S.PRINT_W     # centred over the panels
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(left, 1 - 0.05 / 9.0), ncol=3, frameon=False,
+               fontsize=S.LEGEND_PT5, handlelength=2.2, columnspacing=1.6, handletextpad=0.5)
     S.save(fig, path)
 
 

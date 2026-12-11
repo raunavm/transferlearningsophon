@@ -156,16 +156,14 @@ def test_fig2_differences_paired_by_seed(figures):
             assert np.isclose(got[x], want), (task, mode, net)
         assert got[V.ACC_X[0]] == 0.0
         scratch = [ln for ln in ax.lines if ln.get_linestyle() == "--"]
-        if mode == "ft":
-            sc = runs[(task, "fine-tuned", V.ACC_N, "SCRATCH")]
-            want = np.mean(list(sc.values())) - np.mean(list(runs[(task, "fine-tuned", V.ACC_N, "L188")].values()))
-            assert len(scratch) == 1 and np.isclose(scratch[0].get_ydata()[0], want)
-            assert any(t.get_text() == "trained from scratch" for t in ax.texts)
-        else:
-            assert not scratch and not any(t.get_text() == "trained from scratch" for t in ax.texts)
+        sc = runs[(task, "fine-tuned", V.ACC_N, "SCRATCH")]           # in both rows, less that row's 188 classes
+        want = np.mean(list(sc.values())) - np.mean(list(runs[(task, name, V.ACC_N, "L188")].values()))
+        assert len(scratch) == 1 and np.isclose(scratch[0].get_ydata()[0], want)
+        assert not any(t.get_text() == "trained from scratch" for t in ax.texts)    # named in the legend instead
         assert [t.get_text() for t in ax.get_xticklabels()] == list(V.ACC_TICKS)
         assert bool(ax.get_xlabel()) == (k >= 2)                          # the x label on the bottom row only
     assert V.ACC_YLABEL in _texts(fig) and round(fig.get_figheight() / S.CM, 2) == 9.0
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["linear probe", "fine-tuned", "trained from scratch"]
 
 
 def test_no_figure_draws_single_runs(figures):
