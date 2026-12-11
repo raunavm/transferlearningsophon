@@ -218,7 +218,6 @@ FIG1_ROW_NAMES = {"L188": "188", "L162": "162", "R42_Q1": "43", "R16_Q1": "17"}
 FIG1_FS = 8.0
 FIG1_INK = "#333333"
 FIG1_PARTICLE = "#2B2B2B"     # every particle one colour: the prongs are the point, not the particle types
-FIG1_SYMBOL = {1: "q", 2: "q", 3: "s", 4: "c", 5: "b", 11: "e", 13: r"\mu"}
 FIG1_DR = 0.8                 # the jet radius, drawn as the disc
 FIG1_R, FIG1_STEP = 0.78, 1.75     # cm: a disc's radius, the distance between jets
 
@@ -248,22 +247,13 @@ def fig1_tree() -> list:
     return out
 
 
-def _fig1_label(pid: int) -> str:
-    """A decay product's symbol: quarks with a bar for the antiquark, leptons with their charge."""
-    s = FIG1_SYMBOL[abs(pid)]
-    if abs(pid) < 10:
-        return rf"$\bar{{{s}}}$" if pid < 0 else f"${s}$"
-    return f"${s}^{{+}}$" if pid < 0 else f"${s}^{{-}}$"
-
-
 def draw_fig1(path: pathlib.Path) -> None:
     """User 2026-12-11: the label sets as a tree. A row of real JetClass-II jets (eta-phi, marker area by the square root
-    of pt, clipped to the jet radius; the letters above a disc the generator-level
-    decay products at their positions), their 188-class names, and below them one row per label set: brackets join the
-    jets a set merges, in the set's colour (fig1_tree)."""
+    of pt, clipped to the jet radius; user 2026-12-11: no letters for the decay products), their 188-class names, and
+    below them one row per label set: brackets join the jets a set merges, in the set's colour (fig1_tree)."""
     jets = json.loads(FIG1_JETS_JSON.read_text())
     tree = fig1_tree()
-    W, H = S.PRINT_W, 6.3
+    W, H = S.PRINT_W, 5.95
     fig = S.figure_cm(W, H)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
@@ -273,7 +263,7 @@ def draw_fig1(path: pathlib.Path) -> None:
     txt = dict(fontsize=FIG1_FS, ha="center", va="center", color=FIG1_INK)
     r, sc = FIG1_R, FIG1_R / FIG1_DR
     xs = [W - 0.4 - FIG1_R - (len(FIG1_JETS) - 1 - i) * FIG1_STEP for i in range(len(FIG1_JETS))]
-    yj = H - 0.3 - 0.16 - r
+    yj = H - 0.12 - r
 
     for x, (key, _, _) in zip(xs, FIG1_JETS):
         j = jets[key]
@@ -284,12 +274,6 @@ def draw_fig1(path: pathlib.Path) -> None:
         dots = ax.scatter(x + sc * px[o], yj + sc * py[o], s=24 * np.sqrt(pt[o] / j["jet_pt"]) + 0.8,
                           color=FIG1_PARTICLE, linewidths=0, zorder=2)
         dots.set_clip_path(disc)
-        lx = [x + sc * p["x"] for p in j["products"]]
-        if len(lx) == 2 and abs(lx[0] - lx[1]) < 0.26:           # two letters at least 0.26 cm apart
-            m, d = (lx[0] + lx[1]) / 2, (0.13 if lx[0] < lx[1] else -0.13)
-            lx = [m - d, m + d]
-        for p, xl in zip(j["products"], lx):
-            ax.text(xl, yj + r + 0.17, _fig1_label(p["pid"]), **txt)
 
     y = yj - r - 0.3
     prev = None
