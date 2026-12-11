@@ -285,11 +285,11 @@ def draw_fig1(path: pathlib.Path) -> None:
                           color=FIG1_PARTICLE, linewidths=0, zorder=2)
         dots.set_clip_path(disc)
         lx = [x + sc * p["x"] for p in j["products"]]
-        if len(lx) == 2 and abs(lx[0] - lx[1]) < 0.22:           # two letters at least 0.22 cm apart
-            m, d = (lx[0] + lx[1]) / 2, (0.11 if lx[0] < lx[1] else -0.11)
+        if len(lx) == 2 and abs(lx[0] - lx[1]) < 0.26:           # two letters at least 0.26 cm apart
+            m, d = (lx[0] + lx[1]) / 2, (0.13 if lx[0] < lx[1] else -0.13)
             lx = [m - d, m + d]
         for p, xl in zip(j["products"], lx):
-            ax.text(xl, yj + r + 0.16, _fig1_label(p["pid"]), **{**txt, "fontsize": FIG1_FS - 1})
+            ax.text(xl, yj + r + 0.17, _fig1_label(p["pid"]), **txt)
 
     y = yj - r - 0.3
     prev = None
