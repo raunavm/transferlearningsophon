@@ -359,6 +359,9 @@ def build() -> tuple[dict, str]:
     for sig, w in (("xbb", "Xbb"), ("xbs", "Xbs")):
         nc(f"RandEff{w}Lo", f"{x9[sig]['range'][0]:.1f}")
         nc(f"RandEff{w}Hi", f"{x9[sig]['range'][1]:.1f}")
+        per = list(x9[sig]["per_grouping"].values())       # Table C5 (PI 2026-12-10): mean +- SD over the groupings
+        nc(f"RandEff{w}Mean", f"{statistics.fmean(per):.2f}")
+        nc(f"RandEff{w}Sd", f"{statistics.stdev(per):.2f}")
         for k, ww in (("random-188", "Full"), ("random-17", "Coarse")):
             nc(f"RandEff{w}{ww}Delta", f"{x9[sig][k]['delta']:+.1f}".replace("-", "$-$"))
             nc(f"RandEff{w}{ww}Sig", f"{x9[sig][k]['z']:+.1f}".replace("-", "$-$"))

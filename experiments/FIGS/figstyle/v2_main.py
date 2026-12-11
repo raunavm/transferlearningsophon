@@ -6,7 +6,7 @@ drawn with the rewrite's names (RW-5):
 
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
-  fig1_design         Fig. 1: one family of classes and how each label set groups it; the two uses of a pretrained network
+  fig1_design         Fig. 1: six example jets and the label each label set gives them; pretraining; the two uses
   fig2_accuracy       Fig. 2: accuracy less the 188-class model's, linear probe and fine-tuned, trained from scratch dashed
   fig3_classes        Fig. 3: per-class recall of the 43- and 17-class models against the 188-class one; Rej90 of the
                       pairs of classes over the 188-class value, one row a pair
@@ -108,27 +108,12 @@ def mean_sd(runs) -> tuple:
 
 
 def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=BAR, bar_alpha=1.0, z=2.7,
-         bar_z=None, runs_size=None, runs_offset=(0.18, 0.0), runs_step=(0.0, 0.0)) -> tuple:
+         bar_z=None) -> tuple:
     """A point at the mean of its runs with a bar of their standard deviation: x and y each a number (exact, no bar) or
-    the runs. bar_z: the bars' zorder (under the marker unless given). runs_size (pt): where the bar is shorter than the
-    marker, the runs instead as small points of that size, runs_offset (data units) beside the marker (ledger 38,
-    A6.6), each further run runs_step farther; the axis limits must be final. Returns (x, y) as drawn."""
+    the runs. bar_z: the bars' zorder (under the marker unless given). A bar shorter than the marker is hidden by it;
+    no runs are drawn (PI 2026-12-10). Returns (x, y) as drawn."""
     xm, xs = (x, None) if np.ndim(x) == 0 else mean_sd(x)
     ym, ys = (y, None) if np.ndim(y) == 0 else mean_sd(y)
-    if runs_size and (xs is not None or ys is not None):
-        ends = ax.transData.transform([(xm - (xs or 0.0), ym - (ys or 0.0)), (xm + (xs or 0.0), ym + (ys or 0.0))])
-        if max(abs(ends[1] - ends[0])) / 2 < size * ax.figure.dpi / 72 / 2:
-            rx = list(x) if xs is not None else [xm] * len(y)
-            ry = list(y) if ys is not None else [ym] * len(x)
-            dx = [runs_offset[0] + k * runs_step[0] for k in range(len(rx))]
-            if ax.get_xscale() == "log":
-                rx = [v * 10 ** d for v, d in zip(rx, dx)]
-            else:
-                rx = [v + d for v, d in zip(rx, dx)]
-            ry = [v + runs_offset[1] + k * runs_step[1] for k, v in enumerate(ry)]
-            ax.plot(rx, ry, linestyle="none", marker="o", markersize=runs_size,
-                    markerfacecolor=colour, markeredgewidth=0, alpha=0.75, zorder=z - 0.3, gid="runs")
-            xs = ys = None
     if xs is not None or ys is not None:
         ax.errorbar(xm, ym, xerr=xs, yerr=ys, fmt="none", ecolor=colour, elinewidth=elw, capsize=caps,
                     capthick=elw, alpha=bar_alpha, zorder=z - 0.2 if bar_z is None else bar_z)
@@ -205,147 +190,186 @@ def diff_runs(runs: dict, key: tuple, ref: str = "L188") -> list:
     return [v - ref_mean for v in a.values()]
 
 
-# ------------------------------------------------------------------ Fig. 1: one family and its groupings; the two uses
+# ------------------------------------------------------------------ Fig. 1: example jets, their labels; pretraining and use
 LABEL_MAP = C.P.REPO / "configs/labelmaps/rung_label_maps.v1.csv"
 RAND_MAP = C.P.REPO / "configs/labelmaps/rand_label_map.v2.csv"
-FIG1_FAMILY = (("bb", r"$b\bar b$"), ("bc", r"$bc$"), ("bq", r"$bq$"), ("cc", r"$c\bar c$"), ("cs", r"$cs$"),
-               ("cq", r"$cq$"), ("ss", r"$s\bar s$"), ("qq", r"$q\bar q$"), ("sq", r"$sq$"), ("gg", r"$gg$"),
-               ("tauhtauh", r"$\tau_h\tau_h$"), ("tauhtaue", r"$\tau_h\tau_e$"), ("tauhtaum", r"$\tau_h\tau_\mu$"),
-               ("ee", r"$ee$"), ("mm", r"$\mu\mu$"))
-FIG1_SPANS = ((0, 10, "quarks and gluons"), (10, 13, r"$\tau$ leptons"), (13, 15, "light leptons"))
+# PI 2026-12-10: six example classes, (class, name under the icon, the class's own label in a bar, the icon's prongs)
+FIG1_JETS = (("label_X_bb", r"$X\to b\bar b$", r"$b\bar b$", "heavy", ("$b$", r"$\bar b$")),
+             ("label_X_cc", r"$X\to c\bar c$", r"$c\bar c$", "heavy", ("$c$", r"$\bar c$")),
+             ("label_X_ee", r"$X\to ee$", "$ee$", "lepton", ("$e$", "$e$")),
+             ("label_X_mm", r"$X\to\mu\mu$", r"$\mu\mu$", "lepton", (r"$\mu$", r"$\mu$")),
+             ("label_QCD_b", "QCD $b$", "QCD $b$", "wide_b", ("$b$",)),
+             ("label_QCD_light", "QCD light", "QCD light", "wide", ("$q/g$",)))
+# the rows: (column of the label map, row name); the random row is grouping 5 of rand_label_map.v2 (grouping 1 puts
+# these six classes exactly as the 17 classes do)
 FIG1_ROWS = (("L188", "188 classes"), ("L162", "162 classes"), ("R42_Q1", "43 classes"), ("R16_Q1", "17 classes"),
-             ("RAND2_p1", "17, random"))
-FIG1_TASKS = ("JetClass-II", "JetClass", "Top\ntagging", "Quark/\ngluon",
-              r"$X\to b\bar b,^\dagger$" + "\n" + r"$X\to bs$")      # the dagger on the column, both decays
-FIG1_DAGGER = r"$^\dagger$ a small network instead of the linear classifier"     # viewer round 1
+             ("RAND2_p5", "17, random"))
+# a bar over several classes: the label map's group name, in words (a group missing here stops the figure)
+FIG1_GROUP_WORDS = {"QCD_ALL": "QCD", "2P_LEP_LL": "two leptons", "2P_HAD_2PARTON": "two quarks or gluons",
+                    "2P_HAD_2PARTON|B": r"contains $b$", "2P_HAD_2PARTON|C": r"$c$, no $b$"}
+FIG1_FROZEN_TASKS = "JetClass-II, JetClass,\ntop tagging, quark/gluon,\n" + r"$X\to b\bar b$ vs $X\to bs^{*}$"
+FIG1_TUNED_TASKS = "JetClass-II, JetClass,\ntop tagging, quark/gluon"
+FIG1_FOOT = r"$^{*}$ a small network instead of the linear classifier"
 FIG1_FS, FIG1_TITLE = 8.0, 9.0
 INK, FROZEN_FILL = "#4A4A4A", "#D9D9D9"
 
 
-def fig1_groups() -> dict:
-    """{row: [its group of each class of FIG1_FAMILY]}: the label maps' group of each two-prong class under 188, 162, 43
-    and 17 classes (configs/labelmaps/rung_label_maps.v1.csv) and under the first random grouping (rand_label_map.v2)."""
-    want = [f"label_X_{k}" for k, _ in FIG1_FAMILY]
+def fig1_bars() -> list:
+    """[(row name, colour key, [(first column, columns, text)])]: for each label set the runs of the six example classes
+    that it puts in one class, read from the label maps; a class alone in its group keeps its own label, a group of
+    several classes its group's words, a random group its number in order of appearance (QCD stays QCD)."""
     rows = {r["class_name"]: r for r in csv.DictReader(LABEL_MAP.open())}
     rand = {r["class_name"]: r for r in csv.DictReader(RAND_MAP.open())}
-    if not set(want) <= set(rows) or not set(want) <= set(rand):
-        raise SystemExit("FATAL: Fig. 1's classes are not all in the label maps")
-    out = {key: [int(rows[c][key]) for c in want] for key, _ in FIG1_ROWS[:4]}
-    out["RAND2_p1"] = [int(rand[c]["RAND2_p1"]) for c in want]
+    names = [c for c, *_ in FIG1_JETS]
+    out = []
+    for key, row_name in FIG1_ROWS:
+        table = rand if key.startswith("RAND") else rows
+        size = {}
+        for r in table.values():
+            size[r[f"{key}_name"]] = size.get(r[f"{key}_name"], 0) + 1
+        group = [table[c][f"{key}_name"] for c in names]
+        runs, k, number = [], 0, 0
+        while k < len(group):
+            n = 1
+            while k + n < len(group) and group[k + n] == group[k]:
+                n += 1
+            if group[k] in group[k + n:]:
+                raise SystemExit(f"FATAL: Fig. 1, {key}: the group {group[k]} is not contiguous")
+            g = group[k]
+            if key.startswith("RAND") and "_qcd_" not in g:
+                number += 1
+                text = f"group {number}"
+            elif size[g] == 1:
+                text = FIG1_JETS[k][2]
+            elif "_qcd_" in g:
+                text = "QCD"
+            elif g in FIG1_GROUP_WORDS:
+                text = FIG1_GROUP_WORDS[g]
+            else:
+                raise SystemExit(f"FATAL: Fig. 1, {key}: no words for the group {g}")
+            runs.append((k, n, text))
+            k += n
+        out.append((row_name, "RAND" if key.startswith("RAND") else key, runs))
     return out
 
 
-def _runs_of(groups: list) -> list:
-    """[(first index, length)] of the runs of equal consecutive groups."""
-    out, k = [], 0
-    while k < len(groups):
-        n = 1
-        while k + n < len(groups) and groups[k + n] == groups[k]:
-            n += 1
-        out.append((k, n))
-        k += n
-    return out
+def _fig1_icon(ax, x, y0, h, kind, labels) -> None:
+    """Line art, dark grey, nothing filled, at one scale: apex at (x, y0), height h. Two narrow cones (each with a small
+    open circle along it, the displaced decay) for b and c pairs; two thin lines for leptons; one wider cone for a QCD
+    jet, with the open circle for QCD b."""
+    lw = 0.8
+    line = dict(color=INK, linewidth=lw, solid_capstyle="round")
+    if kind in ("heavy", "lepton"):
+        for side, lab in zip((-1, 1), labels):
+            a = math.radians(90 + side * 24)
+            ex, ey = x + h * math.cos(a), y0 + h * math.sin(a)
+            if kind == "lepton":
+                ax.plot([x, ex], [y0, ey], **line)
+            else:
+                half = math.radians(7)
+                for d in (-half, half):
+                    ax.plot([x, x + h * math.cos(a + d)], [y0, y0 + h * math.sin(a + d)], **line)
+                r = 0.32 * h
+                ax.add_patch(matplotlib.patches.Circle((x + r * math.cos(a), y0 + r * math.sin(a)), 0.055,
+                                                       facecolor="white", edgecolor=INK, linewidth=lw, zorder=3))
+            ax.text(x + 1.13 * h * math.cos(a), y0 + 1.13 * h * math.sin(a), lab, ha="center", va="center",
+                    fontsize=FIG1_FS)
+    else:
+        half = math.radians(17)
+        for d in (-half, half):
+            ax.plot([x, x + h * math.cos(math.pi / 2 + d)], [y0, y0 + h * math.sin(math.pi / 2 + d)], **line)
+        if kind == "wide_b":
+            ax.add_patch(matplotlib.patches.Circle((x, y0 + 0.32 * h), 0.055, facecolor="white", edgecolor=INK,
+                                                   linewidth=lw, zorder=3))
+        ax.text(x, y0 + 1.13 * h, labels[0], ha="center", va="center", fontsize=FIG1_FS)
 
 
 def draw_fig1(path: pathlib.Path) -> None:
-    """(a) The fifteen two-prong classes of JetClass-II, one cell each, and under them one row a label set: a bar spans
-    the classes the set puts in one class (188 and 162 classes: every class its own; 43 and 17: the label maps' groups);
-    the first random grouping: each class's group number, the same number one group. (b) The two uses of a pretrained
-    network: its frozen features read by a new linear classifier, or the whole network fine-tuned with a new head; at
-    right which use each task has (open: frozen features, filled: fine-tuned) (ledger 38, C Fig. 1)."""
-    groups = fig1_groups()
-    W, left, cell = S.PRINT_W, 2.35, (S.PRINT_W - 2.35 - 0.15) / len(FIG1_FAMILY)
-    rh, rgap = 0.36, 0.12
-    ya = 0.45                                # (a)'s title
-    y_span, y_names = ya + 0.55, ya + 1.0    # the family brackets, the class names
-    y_rows = y_names + 0.4
-    y_b = y_rows + len(FIG1_ROWS) * (rh + rgap) + 0.55
-    bh, row_gap = 1.0, 0.45                  # (b): a box's height, the gap between its rows
-    y_frozen = y_b + 1.4                     # the column headers between (b)'s title and the frozen row
-    y_tuned = y_frozen + bh + row_gap
-    H = y_tuned + bh + 0.6
+    """PI 2026-12-10. (a) Six example jets as line art and, under them, one row a label set: a bar spans the examples
+    that the set puts in one class (fig1_bars, from the label maps). (b) Pretraining, once per label set: jets ->
+    Particle Transformer -> output layer. (c) The two uses on new tasks: linear probe (network frozen, a new linear
+    classifier trained) and fine-tuning (network and a new output layer trained), with the tasks of each."""
+    W, left = S.PRINT_W, 2.25
+    cell = (W - left - 0.1) / len(FIG1_JETS)
+    rh, rg = 0.38, 0.07                       # a label row's height, the gap between rows
+    icon = 1.25                               # an icon's height (cm), its labels above it
+    bh, bg = 0.9, 0.22                        # (b, c): a box's height, the gap between (c)'s rows
+    H = 0.35 + 0.3 + icon + 0.42 + 0.35 + len(FIG1_ROWS) * (rh + rg) + 0.45 + 0.3 + 2 * bh + bg + 0.45
     fig = S.figure_cm(W, H)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
-    ax.set_ylim(H, 0)
+    ax.set_ylim(0, H)
     ax.axis("off")
     fig.exact_size = True
     txt = dict(fontsize=FIG1_FS, va="center", color="#000000")
-    ax.text(0.15, ya, "(a) One family of classes and how each label set groups it", fontsize=FIG1_TITLE,
-            va="center", ha="left")
-    cx = [left + (k + 0.5) * cell for k in range(len(FIG1_FAMILY))]
-    for a, b, name in FIG1_SPANS:
-        xa, xb = left + a * cell + 0.05, left + b * cell - 0.05
-        ax.plot([xa, xa, xb, xb], [y_span + 0.1, y_span, y_span, y_span + 0.1], color=INK, linewidth=0.6)
-        ax.text((xa + xb) / 2, y_span - 0.2, name, ha="center", **txt)
-    for x, (_, tex) in zip(cx, FIG1_FAMILY):
-        ax.text(x, y_names, tex, ha="center", **txt)
-    for i, (key, name) in enumerate(FIG1_ROWS):
-        y = y_rows + i * (rh + rgap)
-        colour = S.SERIES["RAND" if key.startswith("RAND") else key]
-        ax.text(left - 0.15, y + rh / 2, name, ha="right", **{**txt, "color": colour})
-        if key.startswith("RAND"):
-            for k, g in enumerate(groups[key]):
-                x0 = left + k * cell + 0.03
-                ax.add_patch(matplotlib.patches.Rectangle((x0, y), cell - 0.06, rh, facecolor=colour,
-                                                          edgecolor="none"))
-                ax.text(x0 + (cell - 0.06) / 2, y + rh / 2, str(g + 1), ha="center", **{**txt, "color": "white"})
-            continue
-        for k0, n in _runs_of(groups[key]):
-            ax.add_patch(matplotlib.patches.Rectangle((left + k0 * cell + 0.03, y), n * cell - 0.06, rh,
-                                                      facecolor=colour, edgecolor="none"))
-    # (b) the two uses
-    ax.text(0.15, y_b, "(b) Two uses of a pretrained network", fontsize=FIG1_TITLE, va="center", ha="left")
-    xn, wn = 1.55, 1.95                      # the network
-    xt = xn + wn + 0.6                       # the class token
-    xc, wc = xt + 0.6, 1.95                  # the new classifier or head
-    xg = xc + wc + 0.55                      # the task grid
-    gw = (W - 0.15 - xg) / len(FIG1_TASKS)
-    for k, task in enumerate(FIG1_TASKS):
-        ax.text(xg + (k + 0.5) * gw, y_frozen - 0.5, task, ha="center", fontsize=FIG1_FS, va="bottom",
-                linespacing=1.0)
-    ax.text(xt, y_frozen - 0.5, "class\ntoken", ha="center", fontsize=FIG1_FS, va="bottom", linespacing=1.0)
+    y = H - 0.25
+    ax.text(0.1, y, "(a) Example jets and the label each label set gives them", fontsize=FIG1_TITLE, va="center")
+    y_apex = y - 0.3 - 0.3 - icon
+    cx = [left + (k + 0.5) * cell for k in range(len(FIG1_JETS))]
+    for x, (_, name, _, kind, labels) in zip(cx, FIG1_JETS):
+        _fig1_icon(ax, x, y_apex, icon, kind, labels)
+        ax.text(x, y_apex - 0.25, name, ha="center", **txt)
+    y = y_apex - 0.52 - rh
+    for row_name, key, runs in fig1_bars():
+        colour = S.SERIES[key]
+        ax.text(left - 0.12, y + rh / 2, row_name, ha="right", **{**txt, "color": colour})
+        for k, n, text in runs:
+            ax.add_patch(matplotlib.patches.FancyBboxPatch(
+                (left + k * cell + 0.04, y), n * cell - 0.08, rh, boxstyle="round,pad=0,rounding_size=0.05",
+                facecolor=colour, edgecolor="none"))
+            ax.text(left + (k + n / 2) * cell, y + rh / 2, text, ha="center", **{**txt, "color": "white"})
+        y -= rh + rg
+    # (b) and (c): titles on one baseline, every box bh high
+    yt = y + rh + rg - 0.45
+    xc = 5.95                                 # (c)'s left edge
+    ax.text(0.1, yt, "(b) Pretraining, once per label set", fontsize=FIG1_TITLE, va="center")
+    ax.text(xc, yt, "(c) Use on new tasks", fontsize=FIG1_TITLE, va="center")
+    y_top = yt - 0.3 - bh                     # (c)'s first row; (b) centred between (c)'s rows
+    y_low = y_top - bg - bh
+    y_b = (y_top + y_low) / 2
 
-    def box(x, y, w, text, fill, status):
-        ax.add_patch(matplotlib.patches.FancyBboxPatch((x, y), w, bh, boxstyle="round,pad=0,rounding_size=0.08",
-                                                       facecolor=fill, edgecolor=INK, linewidth=0.8))
-        ax.text(x + w / 2, y + bh * 0.4, text, ha="center", **txt, linespacing=1.0)
-        ax.text(x + w / 2, y + bh * 0.82, status, ha="center", fontsize=FIG1_FS, va="center", style="italic",
+    def box(x, yb, w, text, fill="white", status=None):
+        ax.add_patch(matplotlib.patches.FancyBboxPatch((x, yb), w, bh, boxstyle="round,pad=0,rounding_size=0.06",
+                                                       facecolor=fill, edgecolor=INK, linewidth=0.7))
+        if status is None:
+            ax.text(x + w / 2, yb + bh / 2, text, ha="center", **txt, linespacing=1.0)
+            return
+        ax.text(x + w / 2, yb + 0.62 * bh, text, ha="center", **txt, linespacing=1.0)
+        ax.text(x + w / 2, yb + 0.2 * bh, status, ha="center", fontsize=FIG1_FS, va="center", style="italic",
                 color="#000000" if status == "trained" else "#5A5A5A")
 
-    def arrow(x0, x1, y):
-        ax.annotate("", xy=(x1, y), xytext=(x0, y), arrowprops={"arrowstyle": "-|>", "color": INK, "linewidth": 0.8,
-                                                                "shrinkA": 0, "shrinkB": 0, "mutation_scale": 7})
-    for y, name, net_status, head, filled in ((y_frozen, "Frozen\nfeatures", "frozen", "new linear\nclassifier", False),
-                                              (y_tuned, "Fine-\ntuning", "trained", "new output\nlayer", True)):
-        ax.text(0.15, y + bh / 2, name, ha="left", **txt, linespacing=1.0)
-        box(xn, y, wn, "pretrained\nnetwork", FROZEN_FILL if net_status == "frozen" else "white", net_status)
-        arrow(xn + wn + 0.05, xt - 0.22, y + bh / 2)
-        ax.add_patch(matplotlib.patches.Circle((xt, y + bh / 2), 0.17, facecolor="white", edgecolor=INK,
-                                               linewidth=0.8))
-        arrow(xt + 0.22, xc - 0.05, y + bh / 2)
-        box(xc, y, wc, head, "white", "trained")
-        arrow(xc + wc + 0.05, xg - 0.1, y + bh / 2)
-        for k in range(len(FIG1_TASKS)):
-            if filled and k == len(FIG1_TASKS) - 1:
-                continue                     # the resonance benchmark reads the frozen features only
-            ax.plot([xg + (k + 0.5) * gw], [y + bh / 2], linestyle="none", marker="s", markersize=6,
-                    markeredgecolor=INK, markeredgewidth=0.9, markerfacecolor=INK if filled else "white")
-    ax.text(W - 0.15, y_tuned + bh + 0.3, FIG1_DAGGER, ha="right", va="center", fontsize=FIG1_FS)
+    def arrow(x0, x1, yy):
+        ax.annotate("", xy=(x1, yy), xytext=(x0, yy), arrowprops={"arrowstyle": "-|>", "color": INK, "linewidth": 0.8,
+                                                                  "shrinkA": 0, "shrinkB": 0, "mutation_scale": 7})
+    for x, w, text in ((0.1, 0.8, "jets"), (1.25, 1.75, "Particle\nTransformer"),
+                       (3.35, 2.2, "output layer:\none label set's\nclasses")):
+        box(x, y_b, w, text)
+    arrow(0.93, 1.22, y_b + bh / 2)
+    arrow(3.03, 3.32, y_b + bh / 2)
+    xn, wn, xh, wh = xc + 1.68, 1.6, xc + 1.68 + 1.6 + 0.35, 1.6
+    for yy, row, fill, status, head, tasks in (
+            (y_top, "linear probe", FROZEN_FILL, "frozen", "new linear\nclassifier", FIG1_FROZEN_TASKS),
+            (y_low, "fine-tuning", "white", "trained", "new output\nlayer", FIG1_TUNED_TASKS)):
+        ax.text(xc, yy + bh / 2, row, ha="left", **txt)
+        box(xn, yy, wn, "pretrained\nnetwork", fill, status)
+        arrow(xn + wn + 0.03, xh - 0.03, yy + bh / 2)
+        box(xh, yy, wh, head, "white", "trained")
+        ax.text(xh + wh + 0.12, yy + bh / 2, tasks, ha="left", **txt, linespacing=1.05)
+    ax.text(W - 0.1, y_low - 0.27, FIG1_FOOT, ha="right", **txt)
     S.save(fig, path)
 
 
 # ------------------------------------------------------------------ Fig. 2: the difference to 188 classes
 ACC_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
-ACC_X = (0.0, 1.0, 2.0, 3.0, 4.3)        # the random grouping apart from the nested sets by a gap
-ACC_TICKS = ("188", "162\nQCD\nmerged", "43\n+lepton\nflavor", "17\n+quark\nflavor", "17\nrandom")
-ACC_XLIM = (-0.45, 5.0)     # viewer round 2: room right of the random grouping's run dots, both panels
-ACC_PANELS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
+ACC_X = (0.0, 1.0, 2.0, 3.0, 5.0)        # PI 2026-12-10: a gap of one tick before the random groupings
+ACC_TICKS = ("188", "162", "43", "17", "17 random")
+ACC_XLIM = (-0.6, 5.7)
+ACC_ROWS = (("probe", "linear probe", False), ("ft", "fine-tuned", True))     # (mode, its name, filled)
+ACC_TASKS = ("JetClass-II", "JetClass")
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
-ACC_W, ACC_LEFT, ACC_WGAP = 6.1, 1.35, 1.45
-ACC_DOT, ACC_RUN = 5.5, 2.2  # pt: a mean's marker; a run's point where its bar would hide under the marker
-ACC_MODE_DX = 0.15           # viewer round 1: the linear probe left of each tick, the fine-tuned model right of it
-ACC_RUN_DX, ACC_RUN_STEP = 0.17, 0.06    # the runs' points beside their own marker, outward, side by side
+ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP = 5.95, 2.95, 1.45, 1.45, 0.5, 1.2
+ACC_DOT, ACC_BAR, ACC_CAP = 5.0, 0.8, 2.0     # pt: marker, bar width, cap length (PI 2026-12-10)
+ACC_YLABEL = "Change from 188 classes (points)"
 
 
 def accuracy_diffs(task: str) -> dict:
@@ -353,52 +377,53 @@ def accuracy_diffs(task: str) -> dict:
     from scratch less the 188-class fine-tuned mean}, at ACC_N training jets (diff_runs)."""
     runs = size_runs()
     out = {mode: {net: diff_runs(runs, (task, name, ACC_N, net)) for net in ACC_SETS}
-           for mode, name in (("probe", "linear probe"), ("ft", "fine-tuned"))}
+           for mode, name, _ in ACC_ROWS}
     out["scratch"] = diff_runs(runs, (task, "fine-tuned", ACC_N, "SCRATCH"))
     return out
 
 
 def draw_fig2(path: pathlib.Path) -> None:
-    """Accuracy of each label set less the 188-class model's, in points, at 10^6 training jets (ledger 38, C Fig. 2):
-    open the linear probe, filled the fine-tuned models, at one x; the nested sets paired by seed; a bar the SD of the
-    difference over runs, or where the bar is smaller than the marker the runs as small points; a dashed line at
-    trained from scratch less the fine-tuned 188-class model, the reference for the fine-tuned points. JetClass-II and
-    JetClass, one linear axis each with a zero line."""
-    h = 0.72 * ACC_W
-    top = 0.6
-    fig = S.figure_cm(S.PRINT_W, top + h + 2.15)
+    """PI 2026-12-10: accuracy of each label set less the 188-class model's, in points, at 10^6 training jets; rows the
+    linear probe (hollow markers) and the fine-tuned models (filled), columns JetClass-II and JetClass, each panel its
+    own y range. Nested sets paired by seed, the random groupings against the 188-class mean (diff_runs); a marker the
+    mean, its bar the SD (mean_sd), drawn over the marker; no runs. Trained from scratch, less the fine-tuned 188-class
+    model, dashed in the fine-tuned row only."""
+    fig = S.figure_cm(S.PRINT_W, 9.0)
     axes = []
-    for k, (task, title) in enumerate(ACC_PANELS):
-        d = accuracy_diffs(task)
-        ax = S.axes_cm(fig, ACC_LEFT + k * (ACC_W + ACC_WGAP), top, ACC_W, h)
-        scratch = mean_sd(d["scratch"])[0]
-        ends = [scratch, 0.0] + [m + j * s for mode in ("probe", "ft") for v in d[mode].values()
-                                 for m, s in [mean_sd(v)] for j in (-1, 1)]
-        _ylim(ax, ends, pad=0.1)
-        ax.set_xlim(*ACC_XLIM)
-        ax.axhline(0.0, color="#000000", linewidth=S.LW_THIN, zorder=1.0)
-        ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
-        ax.text(ACC_XLIM[0] + 0.08, scratch, "trained from scratch", ha="left", va="bottom", fontsize=S.TICK_PT5,
-                color=S.GREY_DARK, gid=DIRECT)
-        for x, net in zip(ACC_X, ACC_SETS):
-            for mode, filled, side in (("probe", False, -1), ("ft", True, 1)):
-                y = 0.0 if net == "L188" else d[mode][net]          # 188 classes against itself: zero, exactly
-                _bar(ax, x + side * ACC_MODE_DX, y, S.SERIES[net], filled=filled, size=ACC_DOT, caps=2.0, z=2.7,
-                     runs_size=ACC_RUN, runs_offset=(side * ACC_RUN_DX, 0.0), runs_step=(side * ACC_RUN_STEP, 0.0))
-        S.fine_grid(ax)
-        ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
-        ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS))
-        ax.xaxis.set_minor_locator(ticker.NullLocator())
-        ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
-        for t in ax.get_xticklabels():
-            t.set_linespacing(1.0)
-        S.title(ax, f"({'ab'[k]}) {title}")
-        ax.set_ylabel("Difference to 188 classes (points)", fontsize=S.LABEL_PT5)
-        ax.set_xlabel("Pretraining label set (classes)", loc="center", fontsize=S.LABEL_PT5)
-        axes.append(ax)
-    handles = [Line2D([], [], linestyle="none", marker="o", markersize=ACC_DOT, markerfacecolor=f, markeredgecolor="#000000",
-                      markeredgewidth=0.9) for f in ("#000000", "white")]
-    S.legend(axes[0], handles=handles, labels=["fine-tuned", "linear probe"], loc="lower left")
+    for r, (mode, mode_name, filled) in enumerate(ACC_ROWS):
+        for k, task in enumerate(ACC_TASKS):
+            d = accuracy_diffs(task)
+            ax = S.axes_cm(fig, ACC_LEFT + k * (ACC_W + ACC_WGAP), ACC_TOP + r * (ACC_H + ACC_HGAP), ACC_W, ACC_H)
+            ends = [0.0]
+            for net in ACC_SETS[1:]:
+                m, s = mean_sd(d[mode][net])
+                ends += [m - s, m + s]
+            if mode == "ft":
+                scratch = mean_sd(d["scratch"])[0]
+                ends.append(scratch)
+            _ylim(ax, ends, pad=0.1)
+            ax.set_xlim(*ACC_XLIM)
+            ax.axhline(0.0, color=S.GREY_DARK, linewidth=0.5, zorder=1.0)
+            if mode == "ft":
+                ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
+                ax.text(ACC_XLIM[0] + 0.1, scratch, "trained from scratch", ha="left", va="bottom", fontsize=S.TICK_PT5,
+                        color=S.GREY_DARK, gid=DIRECT)
+            for x, net in zip(ACC_X, ACC_SETS):
+                y = 0.0 if net == "L188" else d[mode][net]          # 188 classes against itself: zero, no bar
+                _bar(ax, x, y, S.SERIES[net], filled=filled, size=ACC_DOT, caps=ACC_CAP, elw=ACC_BAR, z=2.7,
+                     bar_z=2.9)
+            S.fine_grid(ax)
+            ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
+            ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS))
+            ax.xaxis.set_minor_locator(ticker.NullLocator())
+            ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
+            S.title(ax, f"({'abcd'[2 * r + k]}) {task}, {mode_name}")
+            if r == len(ACC_ROWS) - 1:
+                ax.set_xlabel("Pretraining label set (classes)", loc="center", fontsize=S.LABEL_PT5)
+            axes.append(ax)
+    mid = ACC_TOP + ACC_H + ACC_HGAP / 2
+    fig.text(0.3 / S.PRINT_W, 1 - mid / 9.0, ACC_YLABEL, rotation=90, ha="center", va="center",
+             fontsize=S.LABEL_PT5)
     S.save(fig, path)
 
 
@@ -492,10 +517,9 @@ NESTED = (("L162", "162"), ("R42_Q1", "43"), ("R16_Q1", "17"))
 PAIR_SETS = ("L162", "R42_Q1", "R16_Q1", "RAND")         # the points of Fig. 3(c); 188 classes is the line at 1
 PAIR_ROW = 1.15              # cm: a row of Fig. 3(c)
 # coordinator's look at 5982020: each label set its own fixed lane in every row, in PAIR_SETS's order from the top, so
-# no marker covers another; a lane PAIR_LANE cm below the last, the runs' dots PAIR_RUN_DY cm under their own marker
-PAIR_LANE, PAIR_RUN_DY, PAIR_DOT = 0.26, 0.13, 4.5
+# no marker covers another; a lane PAIR_LANE cm below the last
+PAIR_LANE, PAIR_DOT = 0.26, 4.5
 PAIR_XLIM = (0.05, 1.2)      # ledger 38: the ratio to 188 classes on a log axis from 0.05 to 1.2
-PAIR_RUN = 1.8               # pt: a run's point where its bar would hide under the marker
 QCD_NOTE = "QCD labels merged in all but 188"
 
 
@@ -585,7 +609,7 @@ def _pairs_panel(ax) -> None:
     for i, k in enumerate(PAIRS_C):
         for j, net in enumerate(PAIR_SETS):
             _bar(ax, pair_ratio_runs(vals, k, net), i + pair_lane(j), S.SERIES[net], marker=S.MARKERS[net],
-                 size=PAIR_DOT, runs_size=PAIR_RUN, runs_offset=(0.0, PAIR_RUN_DY / PAIR_ROW))
+                 size=PAIR_DOT)
         ax.text(1.015, i, _ref_label(list(vals[k]["L188"].values())), transform=ax.get_yaxis_transform(),
                 ha="left", va="center", fontsize=S.TICK_PT5, color=S.SERIES["L188"], gid=DIRECT)
     ax.text(1.015, -0.5, "188-class\nRej$_{90}$", transform=ax.get_yaxis_transform(), ha="left", va="bottom",

@@ -104,60 +104,76 @@ def test_the_main_figures_rules(figures):
         assert not figures[stem].legends, stem                              # ledger 38: Fig. C1's legend in a panel
 
 
-def test_fig1_one_family_its_groupings_and_the_two_uses(figures):
+def test_fig1_example_jets_their_labels_and_the_two_uses(figures):
+    """PI 2026-12-10: six example jets, one row a label set read from the label maps, (b) pretraining, (c) the uses."""
     fig = figures["fig1_design"]
     texts = _texts(fig)
-    g = V.fig1_groups()
-    assert [len(set(g[k])) for k, _ in V.FIG1_ROWS] == [15, 15, 6, 4, len(set(g["RAND2_p1"]))]
-    # 43 classes: {bb, bc, bq}, {cc, cs, cq}, {ss, qq, sq, gg}, {tau_h tau_h}, {tau_h tau_e, tau_h tau_mu}, {ee, mumu}
-    assert [n for _, n in V._runs_of(g["R42_Q1"])] == [3, 3, 4, 1, 2, 2]
-    assert [n for _, n in V._runs_of(g["R16_Q1"])] == [10, 1, 2, 2]
-    assert all(tex in texts for _, tex in V.FIG1_FAMILY)
-    assert all(name in texts for _, name in V.FIG1_ROWS)
-    rand_numbers = [t for t in texts if t.isdigit()]
-    assert rand_numbers == [str(x + 1) for x in g["RAND2_p1"]]
-    assert {"frozen", "trained", "class\ntoken", "new linear\nclassifier", "new output\nlayer",
-            V.FIG1_DAGGER} <= set(texts)
+    assert all(name in texts for _, name, *_ in V.FIG1_JETS)
+    bars = V.fig1_bars()
+    assert [r[0] for r in bars] == [name for _, name in V.FIG1_ROWS]
+    # each row's runs cover the six examples in order; 188 keeps all six, 162 merges the QCD pair, 43 the leptons too,
+    # 17 also the heavy quarks; the random row is grouping 5 (b, c and e together, mu alone)
+    assert all(sum(n for _, n, _ in runs) == len(V.FIG1_JETS) for *_, runs in bars)
+    assert [[n for _, n, _ in runs] for *_, runs in bars] == [[1] * 6, [1, 1, 1, 1, 2], [1, 1, 2, 2], [2, 2, 2],
+                                                              [3, 1, 2]]
+    assert [t for _, _, t in bars[4][2]] == ["group 1", "group 2", "QCD"]
+    assert all(t in texts for *_, runs in bars for _, _, t in runs)
+    assert {"(b) Pretraining, once per label set", "(c) Use on new tasks", "jets", "Particle\nTransformer",
+            "linear probe", "fine-tuning", "frozen", "trained", "new linear\nclassifier", "new output\nlayer",
+            V.FIG1_FROZEN_TASKS, V.FIG1_TUNED_TASKS, V.FIG1_FOOT} <= set(texts)
+    assert "+ jet mass" not in texts
+    assert round(fig.get_figheight() / S.CM, 1) <= 8.5
     ax = fig.axes[0]
-    squares = [ln for ln in ax.lines if ln.get_marker() == "s"]
-    assert sum(ln.get_markerfacecolor() == "white" for ln in squares) == len(V.FIG1_TASKS)
-    assert sum(ln.get_markerfacecolor() != "white" for ln in squares) == len(V.FIG1_TASKS) - 1
-    assert V.FIG1_TASKS[-1].split("\n")[0].endswith("^\\dagger$")         # viewer round 2: the column's dagger
+    boxes = [p for p in ax.patches if isinstance(p, matplotlib.patches.FancyBboxPatch) and p.get_edgecolor()[3] > 0
+             and p.get_linewidth() > 0]
+    assert len(boxes) == 7 and len({round(p.get_height(), 6) for p in boxes}) == 1         # every box one height
+    # nothing in the icons is filled: the decay circles open, one per b or c prong
+    circles = [p for p in ax.patches if isinstance(p, matplotlib.patches.Circle)]
+    assert len(circles) == 5 and all(matplotlib.colors.to_hex(p.get_facecolor()) == "#ffffff" for p in circles)
 
 
 def test_fig2_differences_paired_by_seed(figures):
     fig = figures["fig2_accuracy"]
     panels = _panels(fig)
-    assert [ax.get_title() for ax in panels] == ["(a) JetClass-II", "(b) JetClass"]
+    assert [ax.get_title() for ax in panels] == [f"({l}) {t}, {m}" for l, (m, t) in zip(
+        "abcd", [(m, t) for _, m, _ in V.ACC_ROWS for t in V.ACC_TASKS])]
     runs = V.size_runs()
-    for ax, (task, _) in zip(panels, V.ACC_PANELS):
-        means = [ln for ln in ax.lines if ln.get_marker() == "o" and len(ln.get_xdata()) == 1 and ln.get_gid() != "runs"
-                 and ln.get_markersize() == V.ACC_DOT]
-        assert len(means) == 2 * len(V.ACC_SETS)
-        for mode, name, filled in (("ft", "fine-tuned", True), ("probe", "linear probe", False)):
-            side = 1 if filled else -1                 # viewer round 1: probe left of the tick, fine-tuned right
-            got = {round(float(ln.get_xdata()[0]) - side * V.ACC_MODE_DX, 6): float(ln.get_ydata()[0]) for ln in means
-                   if (ln.get_markerfacecolor() != "white") == filled}
-            for x, net in zip(V.ACC_X, V.ACC_SETS):
-                a = runs[(task, name, V.ACC_N, net)]
-                b = runs[(task, name, V.ACC_N, "L188")]
-                if net in V.PAIRED:          # by seed
-                    want = np.mean([a[r] - b[r.replace(r.split("-")[1], "l188")] for r in a])
-                else:
-                    want = np.mean(list(a.values())) - np.mean(list(b.values()))
-                assert np.isclose(got[round(x, 6)], want), (task, mode, net)
+    for k, ax in enumerate(panels):
+        (mode, name, filled), task = V.ACC_ROWS[k // 2], V.ACC_TASKS[k % 2]
+        means = [ln for ln in ax.lines if ln.get_marker() == "o" and len(ln.get_xdata()) == 1]
+        assert len(means) == len(V.ACC_SETS)                              # one marker a label set, no runs
+        assert all(ln.get_markersize() == V.ACC_DOT for ln in means)
+        assert all((ln.get_markerfacecolor() != "white") == filled for ln in means)
+        got = {float(ln.get_xdata()[0]): float(ln.get_ydata()[0]) for ln in means}
+        assert sorted(got) == list(V.ACC_X)                               # every marker on its tick
+        for x, net in zip(V.ACC_X, V.ACC_SETS):
+            a = runs[(task, name, V.ACC_N, net)]
+            b = runs[(task, name, V.ACC_N, "L188")]
+            if net in V.PAIRED:          # by seed
+                want = np.mean([a[r] - b[r.replace(r.split("-")[1], "l188")] for r in a])
+            else:
+                want = np.mean(list(a.values())) - np.mean(list(b.values()))
+            assert np.isclose(got[x], want), (task, mode, net)
+        assert got[V.ACC_X[0]] == 0.0
         scratch = [ln for ln in ax.lines if ln.get_linestyle() == "--"]
-        sc = runs[(task, "fine-tuned", V.ACC_N, "SCRATCH")]
-        want = np.mean(list(sc.values())) - np.mean(list(runs[(task, "fine-tuned", V.ACC_N, "L188")].values()))
-        assert len(scratch) == 1 and np.isclose(scratch[0].get_ydata()[0], want)
-        assert any(t.get_text() == "trained from scratch" for t in ax.texts)
+        if mode == "ft":
+            sc = runs[(task, "fine-tuned", V.ACC_N, "SCRATCH")]
+            want = np.mean(list(sc.values())) - np.mean(list(runs[(task, "fine-tuned", V.ACC_N, "L188")].values()))
+            assert len(scratch) == 1 and np.isclose(scratch[0].get_ydata()[0], want)
+            assert any(t.get_text() == "trained from scratch" for t in ax.texts)
+        else:
+            assert not scratch and not any(t.get_text() == "trained from scratch" for t in ax.texts)
         assert [t.get_text() for t in ax.get_xticklabels()] == list(V.ACC_TICKS)
-        assert ax.xaxis.label.get_position()[0] == 0.5
-        # the level the tables print: 10^6 jets, the probe and fine-tuned accuracies of Tables 2 and 3
-    assert [t.get_text() for t in panels[0].get_legend().get_texts()] == ["fine-tuned", "linear probe"]
-    for ax in panels:              # viewer round 2: every run dot clear of the right frame
-        dots = [x for ln in ax.lines if ln.get_gid() == "runs" for x in ln.get_xdata()]
-        assert max(dots) < ax.get_xlim()[1] - 0.1
+        assert bool(ax.get_xlabel()) == (k >= 2)                          # the x label on the bottom row only
+    assert V.ACC_YLABEL in _texts(fig) and round(fig.get_figheight() / S.CM, 2) == 9.0
+
+
+def test_no_figure_draws_single_runs(figures):
+    """PI 2026-12-10: mean +- SD over runs and nothing else; no run dots in any figure."""
+    import inspect
+    assert "runs_size" not in inspect.signature(V._bar).parameters
+    for stem, fig in figures.items():
+        assert not [ln for ax in fig.axes for ln in ax.lines if ln.get_gid() == "runs"], stem
 
 
 def test_fig3ab_merge_types_counts_and_mean_change_as_e1(figures):

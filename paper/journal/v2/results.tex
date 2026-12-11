@@ -13,15 +13,10 @@ unchanged, moves by \mean{\VEOneResNeitherMean} (table~\ref{tab:eone}).
 The accuracy then falls by a further \absmean{\VPdLpJcTwoAccMidRes} points at \Kmid{} classes
 (\absmean{\VPdLpJcTwoAccMidFull} below the \Kfull-class model) and by \absmean{\VPdLpJcTwoAccCoarseMid} at \Kcoarse, to
 \VLpJcTwoCoarse\%.
-\vfig{fig2_accuracy}{Accuracy on the \Kfull{} JetClass-II classes (a) and on JetClass (b) of each pretrained
-label set, as the difference to the \Kfull-class model in percentage points, at \FtSizeESix{} training jets. Open
-markers are linear probes on the frozen features, left of each tick, and filled markers fine-tuned networks, right of it. For the
-nested sets each model is compared with the \Kfull-class model of its own seed, and markers and bars are the mean and
-standard deviation of the \VRunsWord{} differences; for the random groupings each grouping is compared with the
-\Kfull-class mean, over the \VRandWord{} groupings. The \Kfull-class markers sit at zero by construction. Where a bar would be shorter than its marker the single runs are
-drawn as small dots beside it. The dashed line is the network trained from scratch, a reference for the fine-tuned models
-only. The second line of each tick says what the set merges beyond the one before; the \Kmid-class set also merges
-part of the quark flavors and gluons with light quarks.}{fig:accuracy}
+\vfig{fig2_accuracy}{Change in accuracy from the \Kfull-class model, in percentage points, at \FtSizeESix{} training
+jets. Nested sets: each model minus the \Kfull-class model of the same seed; random groupings: each grouping minus the
+\Kfull-class mean. Markers and bars: mean $\pm$ standard deviation over \VRunsWord{} seeds or \VRandWord{} groupings;
+bars smaller than the marker are not visible. Dashed: trained from scratch.}{fig:accuracy}
 \input{tables/table2}
 
 Most of the step to \Kmid{} classes falls on classes merged across lepton flavor (figure~\ref{fig:classes}(a) and
@@ -86,7 +81,7 @@ table~\ref{tab:eone} ($X\to gg$ merged with light-quark decays counts as neither
 mean recall changes, which do not compare across panels. Bars: standard deviation over the \VRunsWord{} seeds. (c)
 Rejection at 90\% signal efficiency of binary linear probes for seven pairs, divided by the \Kfull-class value of the
 same seed (dotted line), which is printed at the right; the first-named class is the signal. Markers and bars: mean and
-standard deviation over the \VRunsWord{} seeds, or over the \VRandWord{} random groupings; dots: single runs; vertical offsets only
+standard deviation over the \VRunsWord{} seeds, or over the \VRandWord{} random groupings, a bar smaller than its marker not visible; vertical offsets only
 separate the markers. QCD classes are named by their numbers of bottom and charm quarks (section~\ref{sec:methods}); grey
 notes say where the nested sets merge each pair.}{fig:classes}
 

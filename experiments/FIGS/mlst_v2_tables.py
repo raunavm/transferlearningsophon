@@ -201,7 +201,7 @@ def value_table(columns, rows, empty: str) -> tuple:
     decimals per column (the most common PDG place of its rows, the larger on a tie), the SD to the same decimals; no
     bold. A cell is printed only when every one of its runs has a value. PI 2026-11-25 (LEDGER 32.3): a column whose
     name contains "accuracy" is printed in percent, the values scaled before the decimals are chosen."""
-    stats, missing, pairs = {}, [], {}
+    stats, missing = {}, []
     for r in rows:
         if r is None:
             continue
@@ -211,8 +211,6 @@ def value_table(columns, rows, empty: str) -> tuple:
                 missing.append((r[0], cname))
                 continue
             stats[r[1], c] = (float(np.mean(v)), float(np.std(v, ddof=1)) if len(v) > 1 else None)
-            if len(v) == 2:          # ledger 38 A6.1: two runs are no uncertainty; both values are printed
-                pairs[r[1], c] = v
     places = {}
     for c in range(len(columns)):
         got = [_place(m, s) for (a, k), (m, s) in stats.items() if k == c and s]
@@ -222,7 +220,6 @@ def value_table(columns, rows, empty: str) -> tuple:
     # ledger 38 A6.5 (replacing §31.3's bound): a spread that rounds to zero at the column's decimals is printed with
     # the digits it needs, the mean to the same place: 84.320 +- 0.004
     cells = {k: fx(m, k[1]) if s is None else pm_digits(m, s, places[k[1]]) for k, (m, s) in stats.items()}
-    cells.update({k: ", ".join(fx(x, k[1]) for x in v) for k, v in pairs.items()})
     body = [r"\midrule" if r is None else
             r[0] + " & " + " & ".join(cells.get((r[1], c)) or empty for c in range(len(columns))) + r" \\" for r in rows]
     return body, missing
@@ -1101,8 +1098,6 @@ def mass_cell(mean: float, sd: float | None, scale: float, places: int) -> str:
     m = f"{scale * mean:.{places}f}"
     if sd is None:
         return m
-    if isinstance(sd, tuple):        # ledger 38 A6.1: two runs, both values
-        return ", ".join(f"{scale * x:.{places}f}" for x in sd)
     return pm_digits(scale * mean, scale * sd, places)      # ledger 38 A6.5: no "< 0.1" bound
 
 
@@ -1126,7 +1121,7 @@ def mass_values(R, runs: dict) -> dict:
                 v = [R._ares(atlas, m, est, g, k) for m in runs[arm]]
                 if not v or None in v:
                     raise SystemExit(f"FATAL: table 4, {arm} {est} {k}: a run without its value")
-                cell += [float(np.mean(v)), tuple(v) if len(v) == 2 else float(np.std(v, ddof=1)) if len(v) > 1 else None]
+                cell += [float(np.mean(v)), float(np.std(v, ddof=1)) if len(v) > 1 else None]      # PI 2026-12-10: two runs too
             out[(block, name)] = tuple(cell)
     cell = []
     for k in ("resolution", "median"):
@@ -1207,9 +1202,8 @@ def appendix_tables(got: dict, maps: dict) -> dict:
     four_head = [r" & JetClass-II & JetClass & Top tagging & Quark/gluon \\",
                  r" & Accuracy (\%) & Accuracy (\%) & Rej$_{30\%}$ & Rej$_{30\%}$ \\"]
     flavor = two(r"The flavor-boundary groupings, each with 17 classes, beside the 17-class model and the random "
-                 r"grouping: accuracy and background rejection Rej$_{30\%}$; for the flavor-boundary groupings, which have two runs "
-                 r"each, both values, otherwise mean $\pm$ standard deviation over the three seeds and, for the random "
-                 r"grouping, over the five groupings.",
+                 r"grouping: accuracy and background rejection Rej$_{30\%}$; mean $\pm$ standard deviation over the two runs of "
+                 r"each flavor-boundary grouping, the three seeds of the 17-class model and the five random groupings.",
                  "tab:flavor", tab(four(probe), keep[:1] + flav + keep[1:], four_head),
                  tab(four(ft), keep[:1] + flav + keep[1:], four_head))
     hw_head = [r" & Accuracy (\%) & Rej$_{50\%}$ & Rej$_{30\%}$ \\"]
@@ -1361,32 +1355,34 @@ def no_empty_rows(tex: str) -> str:
 
 
 def resonance_rows(tex: str, xscr: dict) -> str:
-    """Ledger 38 (A6.7, E9): Table C3's from-scratch row as its runs, one by one, and a row for the random groupings,
-    the range over the five groupings from the statistics module's macros (ev38_stats.py)."""
+    """Ledger 38 (A6.7, E9), PI 2026-12-10: Table C3's from-scratch row and a row for the random groupings, each the
+    mean +- SD over its runs (the random groupings' from the statistics module's macros, ev38_stats.py)."""
     out, done = [], 0
     for ln in tex.split("\n"):
         if ln.startswith("trained from scratch &"):
-            cells = [", ".join(f"{100 * x['eps_s_at_star']:.1f}" for x in xscr.get(sig, [])) for sig in ("xbb", "xbs")]
-            if not all(cells):
-                raise SystemExit("FATAL: table C3, trained from scratch: no runs")
-            ln = f"trained from scratch (runs) & {cells[0]} & {cells[1]} " + "\\\\"
+            v = [[100 * x["eps_s_at_star"] for x in xscr.get(sig, [])] for sig in ("xbb", "xbs")]
+            if not all(len(x) > 1 for x in v):
+                raise SystemExit("FATAL: table C3, trained from scratch: fewer than two runs")
+            cells = [pm_digits(float(np.mean(x)), float(np.std(x, ddof=1)), 2) for x in v]
+            ln = f"trained from scratch & {cells[0]} & {cells[1]} " + "\\\\"
             done += 1
         out.append(ln)
         if ln.startswith(r"\Kcoarse{} classes &") or ln.startswith("17 classes &"):
-            out.append(r"17 classes, random (5 groupings) & \EvRandEffXbbLo--\EvRandEffXbbHi & \EvRandEffXbsLo--\EvRandEffXbsHi \\")
+            out.append(r"17 classes, random (5 groupings) & \EvRandEffXbbMean\,$\pm$\,\EvRandEffXbbSd & "
+                       r"\EvRandEffXbsMean\,$\pm$\,\EvRandEffXbsSd \\")
             done += 1
     if done != 2:
         raise SystemExit("FATAL: table C3 rows for the scratch runs and the random groupings not placed")
-    return "\n".join(out).replace("deviation over runs.}", "deviation over the three seeds; for the random groupings the range "
-                                   "over the five groupings, one run each, and for the network trained from scratch its "
-                                   "three runs, which differ at this working point although none failed: the lowest has the highest AUC of the three "
+    return "\n".join(out).replace("deviation over runs.}", "deviation over the three seeds, or over the five random "
+                                   "groupings, one run each; the three runs trained from scratch spread widely at this "
+                                   "working point although none failed: the lowest has the highest AUC of the three "
                                    "and a normal training curve, and falls below the others only at the lowest background "
                                    "efficiencies. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
 
 
 TABLE4_CAPTION = (r"Jet-mass resolution and median response of the estimated mass over the generator-level mass, on "
-                  r"JetClass-II test jets with a generator-level match; mean $\pm$ standard deviation over the three seeds, and for "
-                  r"the models with mass regression, which have two runs each, both values.")
+                  r"JetClass-II test jets with a generator-level match; mean $\pm$ standard deviation over the three seeds, or "
+                  r"over the two runs of each model with mass regression.")
 INPUTS_CAPTION = (r"The per-particle inputs, with a bullet where the top-tagging or quark--gluon data provide an input "
                   r"and a dash where they lack it: momenta and their logarithms, distances $\Delta\eta$, $\Delta\phi$ "
                   r"and $\Delta R$ from the jet axis, charge and particle type, and the transverse and longitudinal "

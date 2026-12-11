@@ -163,7 +163,7 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
                 raise SystemExit(f"FATAL: E2 {pair} {arm}: fewer than 20 background jets pass: {low}")
             vals[arm] = [flav[m]["rej90"] for m in ms]
             rows += [(pair, arm, m, st(arm), flav[m]["rej90"], flav[m]["n_bkg_pass"]) for m in ms]
-            out[f"VRejNinetyTab{pw}{w}"] = ", ".join(MT.fmt_one(x) for x in vals[arm])
+            out[f"VRejNinetyTab{pw}{w}"] = _pm(float(np.mean(vals[arm])), float(np.std(vals[arm], ddof=1)))
         for arm, w in SETS + (("RAND", "Rand"),):
             out[f"VRejNinetyTab{pw}{w}"] = _pm(float(np.mean(vals[arm])), float(np.std(vals[arm], ddof=1)))
         ref = float(np.mean(vals["L188"]))
@@ -435,12 +435,10 @@ def rand_table(csv_text: str) -> str:
 
 
 def mass_ft_table(ft_vals) -> str:
-    """Ledger 38 F round 1 (A4): fine-tuned accuracy at 10^6 jets with and without the mass regression; the models
-    with the regression have two runs and print both values."""
+    """Ledger 38 F round 1 (A4): fine-tuned accuracy at 10^6 jets with and without the mass regression; mean +- SD
+    over the runs, two for the models with the regression (PI 2026-12-10)."""
     def cell(col, arm):
         v = [100 * float(x) for x in ft_vals(col, arm)]
-        if len(v) == 2:
-            return f"{v[0]:.2f}, {v[1]:.2f}"
         return f"{np.mean(v):.2f}\\,$\\pm$\\,{np.std(v, ddof=1):.2f}"
     cols = ("JetClass-II accuracy", "JetClass accuracy")
     rows = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MASS"), ("17 classes", "R16_Q1"),
@@ -449,8 +447,8 @@ def mass_ft_table(ft_vals) -> str:
     return "\n".join([
         r"\begin{table}[htbp]\centering",
         r"\caption{Fine-tuned accuracy (\%) on \FtSizeESix{} jets with and without the mass regression in pretraining; "
-        r"mean $\pm$ standard deviation over the three seeds, and for the models with the regression, which have two runs, "
-        r"both values.}\label{tab:massft}",
+        r"mean $\pm$ standard deviation over the three seeds, or over the two runs of each model with the regression."
+        r"}\label{tab:massft}",
         r"\begin{tabular}{@{}lcc@{}}", r"\toprule", r" & JetClass-II & JetClass \\", r"\midrule", *body[:2],
         r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 

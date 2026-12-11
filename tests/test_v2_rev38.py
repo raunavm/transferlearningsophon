@@ -108,9 +108,11 @@ def test_per_grouping_table_marks_each_cell():
         V.rand_table("\n".join(lines[:-1]))
 
 
-def test_mass_rows_print_both_runs():
+def test_mass_rows_print_mean_and_sd_of_two_runs():
+    """PI 2026-12-10: two runs are mean +- SD (ddof 1) too, never both values."""
     tex = V.mass_ft_table(lambda col, arm: [0.4321, 0.4333] if "MASS" in arm else [0.43, 0.44, 0.45])
-    assert "43.21, 43.33" in tex and r"44.00\,$\pm$\,1.00" in tex
+    assert "43.21, 43.33" not in tex and r"44.00\,$\pm$\,1.00" in tex
+    assert r"43.27\,$\pm$\,0.08" in tex and "both values" not in tex
 
 
 def test_one_decimal_and_point_differences():
