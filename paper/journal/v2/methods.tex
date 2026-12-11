@@ -94,7 +94,7 @@ On JetClass-II the probes are trained and tested on approximately class-balanced
 $1/\Kfull$, or \VChance\%.
 Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, test single distinctions.
 For figure~\ref{fig:umap} the standardized class token of the first pretraining run of each model is projected to two
-dimensions with UMAP~\cite{umap} (15 neighbors, minimum distance 0.1, Euclidean metric), fitted separately for each
+dimensions with UMAP~\cite{umap} (\MlstUmapNeighbors{} neighbors, minimum distance \MlstUmapMinDist, Euclidean metric), fitted separately for each
 model on the same test jets.
 We also probe two references: an untrained network, with its input normalization computed on training jets, and the
 checkpoint released with Sophon~\cite{sophon}.
