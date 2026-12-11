@@ -104,32 +104,29 @@ def test_the_main_figures_rules(figures):
         assert not figures[stem].legends, stem                              # ledger 38: Fig. C1's legend in a panel
 
 
-def test_fig1_example_jets_their_labels_and_the_two_uses(figures):
-    """PI 2026-12-10: six example jets, one row a label set read from the label maps, (b) pretraining, (c) the uses."""
+def test_fig1_a_schematic_with_the_label_sets_as_blocks(figures):
+    """User 2026-12-11: a schematic with little text. (c) one cell a class, all 188; each nested set's groups contiguous
+    blocks (188, 162, 43, 17 of them), the random grouping's 17 groups scattered; QCD one block from 162 classes on."""
     fig = figures["fig1_design"]
     texts = _texts(fig)
-    assert all(name in texts for _, name, *_ in V.FIG1_JETS)
-    bars = V.fig1_bars()
-    assert [r[0] for r in bars] == [name for _, name in V.FIG1_ROWS]
-    # each row's runs cover the six examples in order; 188 keeps all six, 162 merges the QCD pair, 43 the leptons too,
-    # 17 also the heavy quarks; the random row is grouping 5 (b, c and e together, mu alone)
-    assert all(sum(n for _, n, _ in runs) == len(V.FIG1_JETS) for *_, runs in bars)
-    assert [[n for _, n, _ in runs] for *_, runs in bars] == [[1] * 6, [1, 1, 1, 1, 2], [1, 1, 2, 2], [2, 2, 2],
-                                                              [3, 1, 2]]
-    assert [t for _, _, t in bars[4][2]] == ["group 1", "group 2", "QCD"]
-    assert all(t in texts for *_, runs in bars for _, _, t in runs)
-    assert {"(b) Pretraining, once per label set", "(c) Use on new tasks", "jets", "Particle\nTransformer",
-            "linear probe", "fine-tuning", "frozen", "trained", "new linear\nclassifier", "new output\nlayer",
-            V.FIG1_FROZEN_TASKS, V.FIG1_TUNED_TASKS, V.FIG1_FOOT} <= set(texts)
-    assert "+ jet mass" not in texts
-    assert round(fig.get_figheight() / S.CM, 1) <= 8.5
-    ax = fig.axes[0]
-    boxes = [p for p in ax.patches if isinstance(p, matplotlib.patches.FancyBboxPatch) and p.get_edgecolor()[3] > 0
-             and p.get_linewidth() > 0]
-    assert len(boxes) == 7 and len({round(p.get_height(), 6) for p in boxes}) == 1         # every box one height
-    # nothing in the icons is filled: the decay circles open, one per b or c prong
-    circles = [p for p in ax.patches if isinstance(p, matplotlib.patches.Circle)]
-    assert len(circles) == 5 and all(matplotlib.colors.to_hex(p.get_facecolor()) == "#ffffff" for p in circles)
+    order, rows, fams = V.fig1_strip()
+    assert len(order) == len(set(order)) == 188
+    assert [r[0] for r in rows] == [name for _, name in V.FIG1_ROWS]
+    for (name, key, runs), want in zip(rows, (188, 162, 43, 17, None)):
+        assert [k for k, _, _ in runs] == list(np.cumsum([0] + [n for _, n, _ in runs[:-1]]))   # the runs tile
+        assert sum(n for _, n, _ in runs) == 188
+        if want:                                                       # nested: one block a group
+            assert len(runs) == want, name
+        else:                                                          # random: 17 groups, scattered
+            assert len({c for *_, c in runs}) == 17 and len(runs) > 100
+        assert runs[-1][2] == V.FIG1_GROUP_COLOURS[-1]                 # QCD last, grey
+        assert runs[-1][1] == (1 if name == "188" else 27)
+    assert [(n, k) for n, _, k in fams] == [("2 prongs", 15), ("3 prongs", 64), ("4 prongs", 82), ("QCD", 27)]
+    assert {"(a) Pretraining", "(b) Use on a new task", "Particle\nTransformer", "linear probe", "fine-tuning",
+            "new layers"} <= set(texts)
+    assert all(name in texts for _, name in V.FIG1_ROWS)
+    assert sum(len(t.split()) for t in texts) <= 50, texts              # a schematic: few words
+    assert round(fig.get_figheight() / S.CM, 1) <= 7.0
 
 
 def test_fig2_differences_paired_by_seed(figures):
