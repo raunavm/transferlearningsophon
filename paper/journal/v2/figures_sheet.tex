@@ -13,9 +13,10 @@
 \mainfig{15cm}{fig1_design}{The four nested label sets on example jets from eight of the 188 classes. Each row is a label set. Going down,
 brackets show what each set merges, first the QCD classes, then lepton flavor and part of the quark flavor, then all
 remaining flavor. Here $\ell$ is an electron or muon and $q$ an up or down quark.}
-\mainfig{15cm}{fig2_accuracy}{Accuracy of each pretrained label set on JetClass-II (a) and JetClass (b). Open markers: linear probe on
-the frozen features; filled: fine-tuned on $10^6$ jets; dashed line and band: trained from scratch. Markers and bars are
-means and standard deviations over runs. In (b) the axis is broken between the linear probe and the fine-tuned models.}
+\mainfig{15cm}{fig2_accuracy}{Accuracy at $10^6$ training jets on JetClass-II (a, c) and JetClass (b, d), with a
+linear probe on the frozen features (a, b) or after fine-tuning (c, d). The dashed line is the network trained from
+scratch. Markers and bars are the mean and standard deviation over three seeds or five random groupings. Bars smaller
+than a marker are hidden.}
 \mainfig{15cm}{fig3_classes}{Per-class recall and pair separation of linear probes on frozen features. (a, b) Recall per
 JetClass-II class, 43- and 17-class models against 188 classes (dotted: equal), colored by what the label set merges.
 (c) Rejection at 50\% signal efficiency for pairs of classes; grey: where the nested sets merge the pair; arrows: beyond
