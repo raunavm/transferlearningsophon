@@ -427,7 +427,8 @@ def draw_fig2(path: pathlib.Path) -> None:
     handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
                Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    axes[ACC_LEGEND_PANEL].legend(handles=handles, loc="center", bbox_to_anchor=(0.5, 0.6), ncol=1, frameon=False, fontsize=8.0,
+    axes[ACC_LEGEND_PANEL].legend(handles=handles, loc="center", bbox_to_anchor=(0.5, 0.6), ncol=1, fontsize=8.0,
+                                  frameon=True, facecolor="white", edgecolor="none", framealpha=1.0,   # over the grid
                                   handlelength=2.2, handletextpad=0.5, labelspacing=0.25, borderpad=0.2)
     S.save(fig, path)
 
