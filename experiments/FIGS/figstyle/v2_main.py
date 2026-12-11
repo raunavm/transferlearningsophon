@@ -7,7 +7,7 @@ drawn with the rewrite's names (RW-5):
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
   fig1_design         Fig. 1: pretraining, the two uses, and the label sets as blocks of the 188 classes
-  fig2_accuracy       Fig. 2: accuracy less the 188-class model's, linear probe and fine-tuned, trained from scratch dashed
+  fig2_accuracy       Fig. 2: accuracy of each label set, linear probe and fine-tuned, trained from scratch dashed
   fig3_classes        Fig. 3: per-class recall of the 43- and 17-class models against the 188-class one; Rej90 of the
                       pairs of classes over the 188-class value, one row a pair
   fig5_resonance      Fig. 4: X->bb and X->bs, signal efficiency against background efficiency, the ratio to 188 classes
@@ -72,7 +72,11 @@ RATIO_LABEL = "<ratio>"                   # figcheck: a lower panel, part of the
 DIRECT = "direct label"                   # figcheck: a label of a line or marker, inside its panel
 GREY_NOTE = "#6B6B6B"                     # the grey notes under the pair names of Fig. 3(c)
 DOT, BAR = 4.0, 1.0                       # pt: a mean's point and its standard-deviation bar in the point plots
-RAND_MARKER = "P"     # coordinator, ledger 37: a filled plus, no direction (a triangle with a bar reads as a bound)
+RAND_MARKER = "D"     # user 2026-12-11: a diamond (a plus reads as an error bar's caps)
+# user 2026-12-11 (Option A): the nested label sets dark to light in their order, the random groupings orange; nested
+# sets circles, the random groupings diamonds. Paper figures only (names()); the results book keeps style_v5's colours.
+V2_SERIES = {"L188": "#440154", "L162": "#31678E", "R42_Q1": "#26AD81", "R16_Q1": "#8FC31F", "RAND": "#D55E00"}
+V2_MARKERS = {"L188": "o", "L162": "o", "R42_Q1": "o", "R16_Q1": "o", "RAND": RAND_MARKER}
 APPENDIX_PT = 9.0                         # ledger 37, part 3: Figs. A1 and C2, every text above 8 pt at print size
 
 
@@ -80,17 +84,22 @@ APPENDIX_PT = 9.0                         # ledger 37, part 3: Figs. A1 and C2, 
 def names():
     """The rewrite's names in every legend the gallery's parts draw, and the random grouping's marker, for the length
     of a drawing."""
-    legend, tag, rand = dict(S.LEGEND), PH.DIRECT_TAG, S.MARKERS["RAND"]
+    legend, tag, series, markers = dict(S.LEGEND), PH.DIRECT_TAG, dict(S.SERIES), dict(S.MARKERS)
     S.LEGEND.update(NAMES)
     PH.DIRECT_TAG = OUTPUT_SCORES
-    S.MARKERS["RAND"] = RAND_MARKER
+    S.SERIES.update(V2_SERIES)
+    S.SERIES.update({"L162_MASS": S.tint(V2_SERIES["L162"]), "R16_Q1_MASS": S.tint(V2_SERIES["R16_Q1"])})
+    S.MARKERS.update(V2_MARKERS)
     try:
         yield
     finally:
         S.LEGEND.clear()
         S.LEGEND.update(legend)
         PH.DIRECT_TAG = tag
-        S.MARKERS["RAND"] = rand
+        S.SERIES.clear()
+        S.SERIES.update(series)
+        S.MARKERS.clear()
+        S.MARKERS.update(markers)
 
 
 def v2_style() -> None:
@@ -108,7 +117,7 @@ def mean_sd(runs) -> tuple:
 
 
 def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=BAR, bar_alpha=1.0, z=2.7,
-         bar_z=None) -> tuple:
+         bar_z=None, mew=0.9) -> tuple:
     """A point at the mean of its runs with a bar of their standard deviation: x and y each a number (exact, no bar) or
     the runs. bar_z: the bars' zorder (under the marker unless given). A bar shorter than the marker is hidden by it;
     no runs are drawn (PI 2026-12-10). Returns (x, y) as drawn."""
@@ -119,7 +128,7 @@ def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=B
                     capthick=elw, alpha=bar_alpha, zorder=z - 0.2 if bar_z is None else bar_z)
     size = size * (S.STAR_SCALE if marker == "*" else 1.0)
     ax.plot([xm], [ym], linestyle="none", marker=marker, markersize=size, markeredgecolor=colour,
-            markeredgewidth=0.9, zorder=z, markerfacecolor=colour if filled else "white")
+            markeredgewidth=mew, zorder=z, markerfacecolor=colour if filled else "white")
     return xm, ym
 
 
@@ -365,77 +374,100 @@ def draw_fig1(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. 2: the difference to 188 classes
+# ------------------------------------------------------------------ Fig. 2: accuracy of each label set
+# User 2026-12-11 (reverses ledger 38's C-F2 "differences"): plain accuracy, not the change from 188 classes; rows the
+# linear probe and fine-tuned, columns JetClass-II and JetClass; the two panels of a dataset share their y axis and every
+# panel spans the same number of points; one marker a label set at its tick, no offsets, no connectors.
 ACC_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
-ACC_X = (0.0, 1.0, 2.0, 3.0, 5.0)        # PI 2026-12-10: a gap of one tick before the random groupings
-ACC_TICKS = ("188", "162", "43", "17", "17 random")
-ACC_XLIM = (-0.6, 6.0)            # room for the last tick label inside the frame
+ACC_X = (0.0, 1.0, 2.0, 3.0, 4.6)        # the random groupings apart, behind a dotted divider at ACC_DIVIDER
+ACC_DIVIDER = 3.8
+ACC_TICKS = ("188", "162", "43", "17", "17\nrandom")
+ACC_XLIM = (-0.5, 5.1)
 ACC_ROWS = (("probe", "linear probe", False), ("ft", "fine-tuned", True))     # (mode, its name, filled)
 ACC_TASKS = ("JetClass-II", "JetClass")
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
-ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP = 5.95, 2.95, 1.45, 1.45, 0.5, 1.2
-ACC_LEGEND_PANEL = 1        # ledger 38: the legend inside a panel; (b)'s empty band between 0 and trained from scratch
-ACC_DOT, ACC_BAR, ACC_CAP = 5.0, 0.8, 2.0     # pt: marker, bar width, cap length (PI 2026-12-10)
-ACC_YLABEL = "Change from 188 classes (points)"
+ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP, ACC_BOTTOM = 5.9, 3.55, 1.45, 1.4, 0.5, 1.75, 1.15
+ACC_FIG_H = ACC_TOP + 2 * ACC_H + ACC_HGAP + ACC_BOTTOM
+ACC_STEP = 2.0               # points between gridlines; a panel spans a whole number of steps
+ACC_PAD = 0.3                # points kept free between the outermost bar or line and the frame
+ACC_LEGEND_PANEL = 1         # (b): its empty band between the probes and trained from scratch
+ACC_DOT, ACC_BAR, ACC_CAP, ACC_MEW = 6.0, 1.3, 2.5, 1.4      # pt: marker, bar width, cap length, marker edge
+ACC_YLABEL = "Accuracy (%)"
+ACC_XLABEL = "Pretraining label set (classes)"
 
 
-def accuracy_diffs(task: str) -> dict:
-    """{"probe" | "ft": {label set: the runs of its difference to 188 classes, points}, "scratch": {"probe" | "ft": the
-    runs of trained from scratch less that row's 188-class mean}}, at ACC_N training jets (diff_runs)."""
+def accuracy_runs(task: str) -> dict:
+    """{"probe" | "ft": {label set: its runs' accuracy in percent}, "scratch": the runs trained from scratch}, at ACC_N
+    training jets (size_runs). Trained from scratch is one network, drawn in both rows."""
     runs = size_runs()
-    out = {mode: {net: diff_runs(runs, (task, name, ACC_N, net)) for net in ACC_SETS}
-           for mode, name, _ in ACC_ROWS}
-    scratch = runs[(task, "fine-tuned", ACC_N, "SCRATCH")].values()          # one network, fully trained
-    out["scratch"] = {mode: [v - mean_sd(list(runs[(task, name, ACC_N, "L188")].values()))[0] for v in scratch]
-                      for mode, name, _ in ACC_ROWS}
+    out = {mode: {net: list(runs[(task, name, ACC_N, net)].values()) for net in ACC_SETS} for mode, name, _ in ACC_ROWS}
+    out["scratch"] = list(runs[(task, "fine-tuned", ACC_N, "SCRATCH")].values())
+    return out
+
+
+def accuracy_ylims() -> dict:
+    """{task: (low, high)}: one span for every panel, a whole number of ACC_STEP, wide enough for the widest dataset;
+    each dataset's two panels share their range, which starts on a gridline."""
+    ext = {}
+    for task in ACC_TASKS:
+        d = accuracy_runs(task)
+        ends = [v for mode, _, _ in ACC_ROWS for net in ACC_SETS
+                for v in (lambda m, s: (m - s, m + s))(*mean_sd(d[mode][net]))]
+        m, s = mean_sd(d["scratch"])
+        ext[task] = (min(ends + [m - s]), max(ends + [m + s]))
+    span = ACC_STEP * math.ceil(max(hi - lo + 2 * ACC_PAD for lo, hi in ext.values()) / ACC_STEP)
+    out = {}
+    for task, (lo, hi) in ext.items():
+        low = ACC_STEP * math.floor(((lo + hi) / 2 - span / 2) / ACC_STEP)
+        if low > lo - ACC_PAD:
+            low -= ACC_STEP
+        if low + span < hi + ACC_PAD:
+            low += ACC_STEP
+        if not (low <= lo - ACC_PAD and hi + ACC_PAD <= low + span):
+            raise ValueError(f"Fig. 2: {task} does not fit a {span}-point span")
+        out[task] = (low, low + span)
     return out
 
 
 def draw_fig2(path: pathlib.Path) -> None:
-    """PI 2026-12-10: accuracy of each label set less the 188-class model's, in points, at 10^6 training jets; rows the
-    linear probe (hollow markers) and the fine-tuned models (filled), columns JetClass-II and JetClass, each panel its
-    own y range. Nested sets paired by seed, the random groupings against the 188-class mean (diff_runs); a marker the
-    mean, its bar the SD (mean_sd), drawn over the marker; no runs. Trained from scratch, less the fine-tuned 188-class
-    model of each row, dashed in both rows (user 2026-12-11), and named in the legend inside (b)."""
-    fig = S.figure_cm(S.PRINT_W, 9.0)
+    """User 2026-12-11: accuracy of each label set at 10^6 training jets, in percent; rows the linear probe (hollow
+    markers) and the fine-tuned models (filled), columns JetClass-II and JetClass. A marker the mean over runs, its bar
+    the SD (mean_sd; a bar shorter than the marker is hidden by it); trained from scratch the dashed line with its SD
+    band in both rows; the legend inside (b)."""
+    fig = S.figure_cm(S.PRINT_W, ACC_FIG_H)
+    ylims = accuracy_ylims()
     axes = []
     for r, (mode, mode_name, filled) in enumerate(ACC_ROWS):
         for k, task in enumerate(ACC_TASKS):
-            d = accuracy_diffs(task)
+            d = accuracy_runs(task)
             ax = S.axes_cm(fig, ACC_LEFT + k * (ACC_W + ACC_WGAP), ACC_TOP + r * (ACC_H + ACC_HGAP), ACC_W, ACC_H)
-            ends = [0.0]
-            for net in ACC_SETS[1:]:
-                m, s = mean_sd(d[mode][net])
-                ends += [m - s, m + s]
-            scratch = mean_sd(d["scratch"][mode])[0]
-            ends.append(scratch)
-            _ylim(ax, ends, pad=0.1)
+            ax.set_ylim(*ylims[task])
             ax.set_xlim(*ACC_XLIM)
-            ax.axhline(0.0, color=S.GREY_DARK, linewidth=0.5, zorder=1.0)
-            ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
+            ax.yaxis.set_major_locator(ticker.MultipleLocator(ACC_STEP))
+            ax.yaxis.grid(True, color=S.GREY_LIGHT, linewidth=0.5, zorder=0)
+            ax.xaxis.grid(False)
+            ax.axvline(ACC_DIVIDER, color="0.7", linewidth=0.6, linestyle=":", zorder=0.5)
+            _hband(ax, d["scratch"], S.GREY_DARK)
             for x, net in zip(ACC_X, ACC_SETS):
-                y = 0.0 if net == "L188" else d[mode][net]          # 188 classes against itself: zero, no bar
-                _bar(ax, x, y, S.SERIES[net], filled=filled, size=ACC_DOT, caps=ACC_CAP, elw=ACC_BAR, z=2.7,
-                     bar_z=2.9)
-            S.fine_grid(ax)
+                _bar(ax, x, d[mode][net], S.SERIES[net], filled=filled, marker=S.MARKERS[net],
+                     size=ACC_DOT * (0.92 if S.MARKERS[net] == "D" else 1.0), caps=ACC_CAP, elw=ACC_BAR, z=2.7,
+                     mew=ACC_MEW)
             ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
             ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS))
             ax.xaxis.set_minor_locator(ticker.NullLocator())
             ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
             S.title(ax, f"({'abcd'[2 * r + k]}) {task}, {mode_name}")
-            if r == len(ACC_ROWS) - 1:
-                ax.set_xlabel("Pretraining label set (classes)", loc="center", fontsize=S.LABEL_PT5)
+            ax.set_xlabel(ACC_XLABEL, fontsize=S.LABEL_PT5)
+            if k == 0:
+                ax.set_ylabel(ACC_YLABEL, fontsize=S.LABEL_PT5)
             axes.append(ax)
-    mid = ACC_TOP + ACC_H + ACC_HGAP / 2
-    fig.text(0.3 / S.PRINT_W, 1 - mid / 9.0, ACC_YLABEL, rotation=90, ha="center", va="center",
-             fontsize=S.LABEL_PT5)
-    dot = dict(linestyle="none", marker="o", markersize=ACC_DOT, markeredgecolor=S.GREY_DARK, markeredgewidth=0.9)
+    dot = dict(linestyle="none", marker="o", markersize=ACC_DOT, markeredgecolor=S.GREY_DARK, markeredgewidth=ACC_MEW)
     handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
                Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    axes[ACC_LEGEND_PANEL].legend(handles=handles, loc="center", bbox_to_anchor=(0.5, 0.6), ncol=1, fontsize=8.0,
-                                  frameon=True, facecolor="white", edgecolor="none", framealpha=1.0,   # over the grid
-                                  handlelength=2.2, handletextpad=0.5, labelspacing=0.25, borderpad=0.2)
+    axes[ACC_LEGEND_PANEL].legend(handles=handles, loc="center left", bbox_to_anchor=(0.02, 0.5), ncol=1,
+                                  fontsize=8.0, frameon=True, facecolor="white", edgecolor="none", framealpha=1.0,
+                                  handlelength=2.2, handletextpad=0.5, labelspacing=0.25, borderpad=0.3)
     S.save(fig, path)
 
 
@@ -451,7 +483,7 @@ RECALL_JSON = C.P.DATA / "perclass_recall" / "probe_jc2.json"
 # ledger 38, C Fig. 3(a,b): merge types in colours that share no hue with the label sets, and grey levels with shapes
 # viewer round 1: shapes that no label set uses in any figure (hexagon, pentagon, down-triangle, star, x)
 MERGE_LOOK = {"Qcd": ("QCD", "#000000", "h"), "Quark": ("quark flavor", "#8C8C8C", "p"),
-              "Lepton": ("lepton flavor", "#D55E00", "v"), "Both": ("both", "#E69F00", "*"),
+              "Lepton": ("lepton flavor", "#AA3377", "v"), "Both": ("both", "#E69F00", "*"),
               "Neither": ("neither", "#9A9A9A", "x")}
 
 

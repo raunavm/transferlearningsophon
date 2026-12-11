@@ -45,6 +45,12 @@ def figures():
     return caught
 
 
+def _paper_series() -> dict:
+    """The colours the paper's figures are drawn in (V.names()), not the results book's."""
+    with V.names():
+        return dict(S.SERIES)
+
+
 def _texts(fig) -> list:
     return [t.get_text() for t in fig.findobj(matplotlib.text.Text) if t.get_text().strip()]
 
@@ -74,12 +80,24 @@ def test_the_figures_of_the_list_and_their_names():
 
 
 def test_the_names_are_the_rewrites_and_the_gallery_keeps_its_own():
-    before = dict(S.LEGEND)
-    marker = S.MARKERS["RAND"]
+    before, series, markers = dict(S.LEGEND), dict(S.SERIES), dict(S.MARKERS)
     with V.names():
         assert S.LEGEND["RAND"] == "17 classes, random grouping" and S.LEGEND["SCRATCH"] == "trained from scratch"
-        assert S.MARKERS["RAND"] == V.RAND_MARKER == "P"
-    assert S.LEGEND == before and S.MARKERS["RAND"] == marker
+        assert S.MARKERS["RAND"] == V.RAND_MARKER == "D"                  # user 2026-12-11: a diamond, not a plus
+        assert all(S.MARKERS[k] == "o" for k in ("L188", "L162", "R42_Q1", "R16_Q1"))
+        assert {k: S.SERIES[k] for k in V.V2_SERIES} == V.V2_SERIES       # user 2026-12-11, Option A
+        assert S.SERIES["L162_MASS"] == S.tint(V.V2_SERIES["L162"])
+    assert S.LEGEND == before and S.SERIES == series and S.MARKERS == markers   # the results book keeps its own
+
+
+def test_the_label_set_colours_run_dark_to_light():
+    """User 2026-12-11 (Option A): 188, 162, 43, 17 classes in order of lightness, the random groupings apart."""
+    def lum(h):
+        lin = [(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for c in
+               (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    nested = [lum(V.V2_SERIES[k]) for k in ("L188", "L162", "R42_Q1", "R16_Q1")]
+    assert nested == sorted(nested) and len(set(V.V2_SERIES.values())) == 5
 
 
 def test_no_label_is_an_internal_name_and_no_main_figure_shows_the_flavor_boundaries(figures):
@@ -129,37 +147,44 @@ def test_fig1_a_schematic_with_the_label_sets_as_blocks(figures):
     assert round(fig.get_figheight() / S.CM, 1) <= 7.0
 
 
-def test_fig2_differences_paired_by_seed(figures):
+def test_fig2_accuracy_of_each_label_set(figures):
+    """User 2026-12-11: plain accuracy at 10^6 jets, one marker a label set at its tick (no offsets, no connectors), mean
+    and SD over runs; each dataset's two panels share their range and every panel spans the same number of points."""
     fig = figures["fig2_accuracy"]
     panels = _panels(fig)
     assert [ax.get_title() for ax in panels] == [f"({l}) {t}, {m}" for l, (m, t) in zip(
         "abcd", [(m, t) for _, m, _ in V.ACC_ROWS for t in V.ACC_TASKS])]
     runs = V.size_runs()
+    colours = _paper_series()
+    spans = set()
     for k, ax in enumerate(panels):
         (mode, name, filled), task = V.ACC_ROWS[k // 2], V.ACC_TASKS[k % 2]
-        means = [ln for ln in ax.lines if ln.get_marker() == "o" and len(ln.get_xdata()) == 1]
+        means = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() in ("o", "D")]
         assert len(means) == len(V.ACC_SETS)                              # one marker a label set, no runs
-        assert all(ln.get_markersize() == V.ACC_DOT for ln in means)
         assert all((ln.get_markerfacecolor() != "white") == filled for ln in means)
-        got = {float(ln.get_xdata()[0]): float(ln.get_ydata()[0]) for ln in means}
-        assert sorted(got) == list(V.ACC_X)                               # every marker on its tick
+        got = {float(ln.get_xdata()[0]): (float(ln.get_ydata()[0]), ln.get_markeredgecolor(), ln.get_marker())
+               for ln in means}
+        assert sorted(got) == sorted(V.ACC_X)                             # every marker on its own tick
         for x, net in zip(V.ACC_X, V.ACC_SETS):
-            a = runs[(task, name, V.ACC_N, net)]
-            b = runs[(task, name, V.ACC_N, "L188")]
-            if net in V.PAIRED:          # by seed
-                want = np.mean([a[r] - b[r.replace(r.split("-")[1], "l188")] for r in a])
-            else:
-                want = np.mean(list(a.values())) - np.mean(list(b.values()))
-            assert np.isclose(got[x], want), (task, mode, net)
-        assert got[V.ACC_X[0]] == 0.0
+            y, colour, marker = got[x]
+            assert np.isclose(y, np.mean(list(runs[(task, name, V.ACC_N, net)].values())), atol=1e-9), (task, mode, net)
+            assert colour == colours[net] and marker == ("D" if net == "RAND" else "o")
+        lo, hi = ax.get_ylim()
+        spans.add(round(hi - lo, 9))
+        assert (lo, hi) == V.accuracy_ylims()[task]
+        for x, net in zip(V.ACC_X, V.ACC_SETS):                          # every bar inside the frame
+            m, s_ = V.mean_sd(list(runs[(task, name, V.ACC_N, net)].values()))
+            assert lo < m - s_ and m + s_ < hi
         scratch = [ln for ln in ax.lines if ln.get_linestyle() == "--"]
-        sc = runs[(task, "fine-tuned", V.ACC_N, "SCRATCH")]           # in both rows, less that row's 188 classes
-        want = np.mean(list(sc.values())) - np.mean(list(runs[(task, name, V.ACC_N, "L188")].values()))
-        assert len(scratch) == 1 and np.isclose(scratch[0].get_ydata()[0], want)
-        assert not any(t.get_text() == "trained from scratch" for t in ax.texts)    # named in the legend instead
+        sc = list(runs[(task, "fine-tuned", V.ACC_N, "SCRATCH")].values())      # one network, in both rows
+        assert len(scratch) == 1 and np.isclose(scratch[0].get_ydata()[0], np.mean(sc))
         assert [t.get_text() for t in ax.get_xticklabels()] == list(V.ACC_TICKS)
-        assert bool(ax.get_xlabel()) == (k >= 2)                          # the x label on the bottom row only
-    assert V.ACC_YLABEL in _texts(fig) and round(fig.get_figheight() / S.CM, 2) == 9.0
+        assert ax.get_xlabel() == V.ACC_XLABEL                            # every panel labels its x axis (user)
+        assert bool(ax.get_ylabel()) == (k % 2 == 0)
+    assert len(spans) == 1                                                # one span for every panel
+    assert V.accuracy_ylims()["JetClass-II"] == panels[2].get_ylim() and \
+        V.accuracy_ylims()["JetClass"] == panels[3].get_ylim()
+    assert "Change from 188 classes (points)" not in _texts(fig)
     legends = [ax.get_legend() for ax in panels]                         # one legend, inside (b)
     assert [k for k, lg in enumerate(legends) if lg] == [V.ACC_LEGEND_PANEL]
     assert [t.get_text() for t in legends[V.ACC_LEGEND_PANEL].get_texts()] == ["linear probe", "fine-tuned",
@@ -189,7 +214,7 @@ def test_fig3ab_merge_types_counts_and_mean_change_as_e1(figures):
     assert summ["Lepton"][0] == 34 and round(summ["Lepton"][1], 1) == -16.5          # E1, ledger 38.1
     assert summ["Quark"][0] == 67 and summ["Both"][0] == 44
     # no merge type shares a colour or a shape with a label set (viewer round 1)
-    assert not {v[1].lower() for v in V.MERGE_LOOK.values()} & {S.SERIES[k].lower() for k in V.NETS}
+    assert not {v[1].lower() for v in V.MERGE_LOOK.values()} & {_paper_series()[k].lower() for k in V.NETS}
     with V.names():
         used = {S.MARKERS[k] for k in V.NETS} | {"X", "s", "o"}
     assert not {v[2] for v in V.MERGE_LOOK.values()} & used
@@ -208,14 +233,14 @@ def test_fig3c_ratio_to_188_on_one_line_a_row(figures):
     # every label set its own lane, the same in every row (coordinator's look): no marker covers another
     for ln in marks:
         y = float(ln.get_ydata()[0])
-        net = [n for n in V.PAIR_SETS if S.SERIES[n] == ln.get_markeredgecolor()][0]
+        net = [n for n in V.PAIR_SETS if _paper_series()[n] == ln.get_markeredgecolor()][0]
         assert np.isclose(y - round(y), V.pair_lane(V.PAIR_SETS.index(net)))
     assert V.PAIR_LANE / 2.54 * 72 > V.PAIR_DOT                           # lanes farther apart than a marker
     for ln in marks:
         i = int(round(float(ln.get_ydata()[0])))
-        net = [n for n in V.PAIR_SETS if S.SERIES[n] == ln.get_markeredgecolor()][0]
+        net = [n for n in V.PAIR_SETS if _paper_series()[n] == ln.get_markeredgecolor()][0]
         assert np.isclose(float(ln.get_xdata()[0]), V.mean_sd(V.pair_ratio_runs(vals, V.PAIRS_C[i], net))[0])
-    ref = [t.get_text() for t in _direct(c) if t.get_color() == S.SERIES["L188"]]
+    ref = [t.get_text() for t in _direct(c) if t.get_color() == _paper_series()["L188"]]
     import make_tables as MT
     want = []
     for k in V.PAIRS_C:            # Table C1's cell: the build's formatter on the same runs, the mean alone
@@ -255,7 +280,7 @@ def test_fig5_probes_and_paired_lower_panels(figures):
         assert any(ln.get_markerfacecolor() == "white" for ln in dashed)               # the probes, open and dashed
         assert 1e6 < ax.get_xlim()[1] <= 1.5e6
         # the lower panel of 17 classes, fine-tuned: per-seed differences to 188 classes, mean
-        line = [ln for ln in rx.lines if ln.get_color() == S.SERIES["R16_Q1"] and ln.get_linestyle() == "-"][0]
+        line = [ln for ln in rx.lines if ln.get_color() == _paper_series()["R16_Q1"] and ln.get_linestyle() == "-"][0]
         diffs = V.size_diff_series(task, "fine-tuned", "R16_Q1")
         assert np.allclose(line.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
     # fine-tuned JetClass-II at 10^4 and 10^5 does not exist for the random groupings: one point
@@ -275,7 +300,7 @@ def test_the_appendix_figures(figures):
     fig = figures["figA_pairs"]
     panels = _panels(fig)
     assert [ax.get_title() for ax in panels] == [f"({'abcdef'[i]}) {V.R.PAIR_TITLE[k]}" for i, k in enumerate(V.A_PAIRS)]
-    ref = S.SERIES["L188"].lower()
+    ref = _paper_series()["L188"].lower()
     for ax in panels:
         start = min(float(np.min(ln.get_xdata())) for ln in ax.lines if ln.get_color().lower() == ref)
         assert all(float(np.min(ln.get_xdata())) >= start - 1e-9 for ln in ax.lines if len(ln.get_xdata()) > 1)
