@@ -344,7 +344,7 @@ def draw_fig1(path: pathlib.Path) -> None:
 
     # (c) the label sets
     yt = yc - 1.15 - 0.45
-    ax.text(0.1, yt, "(c) Label sets: each cell one of the 188 classes", fontsize=FIG1_TITLE, va="center")
+    ax.text(0.1, yt, "(c) Label sets: one cell per class", fontsize=FIG1_TITLE, va="center")
     left, right = 1.7, W - 0.15
     _, rows, fams = fig1_strip()
     cw = (right - left) / 188
