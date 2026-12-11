@@ -5,6 +5,7 @@ least 8 pt, no legend block above the panels, colour the label set), each figure
 render mode that draws them. Draws the figures from the committed data."""
 import csv
 import importlib.util
+import json
 import pathlib
 import re
 import sys
@@ -122,28 +123,31 @@ def test_the_main_figures_rules(figures):
         assert not figures[stem].legends, stem                              # ledger 38: Fig. C1's legend in a panel
 
 
-def test_fig1_a_schematic_with_the_label_sets_as_blocks(figures):
-    """User 2026-12-11: a schematic with little text. (c) one cell a class, all 188; each nested set's groups contiguous
-    blocks (188, 162, 43, 17 of them), the random grouping's 17 groups scattered; QCD one block from 162 classes on."""
+def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
+    """User 2026-12-11: one panel like Hong et al.'s Fig. 1. Eight real jets with their 188-class names; below them a row
+    a label set, its groups read from the label map: QCD merged at 162, lepton flavour at 43, the quark flavours at 17."""
     fig = figures["fig1_design"]
     texts = _texts(fig)
-    order, rows, fams = V.fig1_strip()
-    assert len(order) == len(set(order)) == 188
-    assert [r[0] for r in rows] == [name for _, name in V.FIG1_ROWS]
-    for (name, key, runs), want in zip(rows, (188, 162, 43, 17, None)):
-        assert [k for k, _, _ in runs] == list(np.cumsum([0] + [n for _, n, _ in runs[:-1]]))   # the runs tile
-        assert sum(n for _, n, _ in runs) == 188
-        if want:                                                       # nested: one block a group
-            assert len(runs) == want, name
-        else:                                                          # random: 17 groups, scattered
-            assert len({c for *_, c in runs}) == 17 and len(runs) > 100
-        assert runs[-1][2] == V.FIG1_GROUP_COLOURS[-1]                 # QCD last, grey
-        assert runs[-1][1] == (1 if name == "188" else 27)
-    assert [(n, k) for n, _, k in fams] == [("2 prongs", 15), ("3 prongs", 64), ("4 prongs", 82), ("QCD", 27)]
-    assert {"(a) Pretraining", "(b) Use on a new task", "Particle\nTransformer", "linear probe", "fine-tuning",
-            "new layers"} <= set(texts)
-    assert all(name in texts for _, name in V.FIG1_ROWS)
-    assert sum(len(t.split()) for t in texts) <= 50, texts              # a schematic: few words
+    tree = V.fig1_tree()
+    assert [col for col, _ in tree] == ["L188", "L162", "R42_Q1", "R16_Q1"]
+    assert [[(a, b) for a, b, _ in g] for _, g in tree] == [
+        [(i, i) for i in range(8)],
+        [(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 7)],
+        [(0, 0), (1, 1), (2, 2), (3, 4), (5, 7)],
+        [(0, 2), (3, 4), (5, 7)]]
+    rows = {r["class_name"]: r for r in csv.DictReader(V.LABEL_MAP.open())}
+    for jet, absorbed in (("bb", ("bc", "bq")), ("cc", ("cs", "cq")), ("qq", ("ss", "sq", "gg"))):
+        same = {c for c, r in rows.items() if r["R42_Q1"] == rows[f"label_X_{jet}"]["R42_Q1"] and c.count("_") == 2}
+        assert same == {f"label_X_{c}" for c in (jet,) + absorbed}       # the 43-class names list the whole group
+    jets = json.loads(V.FIG1_JETS_JSON.read_text())
+    for key, cls, _ in V.FIG1_JETS:
+        j = jets[key]
+        assert rows[cls]["jet_label"] and len(j["x"]) == len(j["y"]) == len(j["pt"]) > 0
+        assert len(j["products"]) == {"QCD_bb": 2, "QCD_c": 1, "QCD_light": 0}.get(key, 2)
+    for _, groups in tree:
+        assert all(n in texts for _, _, n in groups)
+    assert {"188", "162", "43", "17"} <= set(texts)
+    assert sum(len(t.split()) for t in texts) <= 80, texts
     assert round(fig.get_figheight() / S.CM, 1) <= 7.0
 
 

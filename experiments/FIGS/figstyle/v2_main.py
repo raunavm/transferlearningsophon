@@ -6,7 +6,7 @@ drawn with the rewrite's names (RW-5):
 
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
-  fig1_design         Fig. 1: pretraining, the two uses, and the label sets as blocks of the 188 classes
+  fig1_design         Fig. 1: the label sets as a tree over eight real jets
   fig2_accuracy       Fig. 2: accuracy of each label set, linear probe and fine-tuned, trained from scratch dashed
   fig3_classes        Fig. 3: per-class recall of the 43- and 17-class models against the 188-class one; Rej90 of the
                       pairs of classes over the 188-class value, one row a pair
@@ -199,178 +199,123 @@ def diff_runs(runs: dict, key: tuple, ref: str = "L188") -> list:
     return [v - ref_mean for v in a.values()]
 
 
-# ------------------------------------------------------------------ Fig. 1: pretraining, use, the label sets
+# ------------------------------------------------------------------ Fig. 1: the label sets as a tree over real jets
 LABEL_MAP = C.P.REPO / "configs/labelmaps/rung_label_maps.v1.csv"
-RAND_MAP = C.P.REPO / "configs/labelmaps/rand_label_map.v2.csv"
-# user 2026-12-11: a schematic, little text (Sophon's and MPM's figures as the model). (c)'s rows: (column of the label
-# map, row name); the random row is grouping 5 of rand_label_map.v2
-FIG1_ROWS = (("L188", "188"), ("L162", "162"), ("R42_Q1", "43"), ("R16_Q1", "17"), ("RAND2_p5", "17 random"))
-# the 17 classes' colours by prong count (2, 3, 4 prongs: blues, greens, oranges), neighbours light and dark; QCD grey
-FIG1_GROUP_COLOURS = ("#08519C", "#9ECAE1", "#3182BD", "#C6DBEF",
-                      "#006D2C", "#A1D99B", "#31A354", "#C7E9C0", "#74C476",
-                      "#A63603", "#FDAE6B", "#E6550D", "#FDD0A2", "#D94801", "#FD8D3C", "#7F2704", "#BDBDBD")
-FIG1_FAMILIES = (("2P_", "2 prongs"), ("3P_", "3 prongs"), ("4P_", "4 prongs"), ("QCD", "QCD"))
-FIG1_FS, FIG1_TITLE = 8.0, 9.0
-INK, FROZEN_FILL, NET_FILL, LATENT_FILL, OUT_FILL, NEW_FILL = (
-    "#4A4A4A", "#D9D9D9", "#DCEAF7", "#9ECAE1", "#FCBBA1", "#FDAE6B")
+FIG1_JETS_JSON = C.P.DATA / "fig1_tree_jets.json"       # the eight jets (its "_about" says where they come from)
+# user 2026-12-11: one panel like Hong et al.'s Fig. 1, real jets and brackets; the jets the other session's choice
+# (lepton flavour merged at 43, heavy flavour at 17). (key in FIG1_JETS_JSON, class of the label map, its 188-class name)
+FIG1_JETS = (("X_bb", "label_X_bb", r"$X\to b\bar b$"), ("X_cc", "label_X_cc", r"$X\to c\bar c$"),
+             ("X_qq", "label_X_qq", r"$X\to q\bar q$"), ("X_ee", "label_X_ee", r"$X\to ee$"),
+             ("X_mm", "label_X_mm", r"$X\to\mu\mu$"), ("QCD_bb", "label_QCD_bb", r"QCD ($b\bar b$)"),
+             ("QCD_c", "label_QCD_c", r"QCD ($c$)"), ("QCD_light", "label_QCD_light", "QCD (light)"))
+# the rows below 188: (column of the label map, {first jet of a group: its name}); a group not named keeps its name
+FIG1_LEVELS = (("L162", {"QCD_bb": "QCD"}),
+               ("R42_Q1", {"X_bb": "$X\\to b\\bar b$\n$+\\,b\\bar c, b\\bar q$",
+                           "X_cc": "$X\\to c\\bar c$\n$+\\,c\\bar s, c\\bar q$",
+                           "X_qq": "$X\\to q\\bar q$\n$+\\,s\\bar s, s\\bar q, gg$", "X_ee": r"$X\to\ell\ell$"}),
+               ("R16_Q1", {"X_bb": r"$X\to$two quarks or gluons"}))
+FIG1_ROW_NAMES = {"L188": "188", "L162": "162", "R42_Q1": "43", "R16_Q1": "17"}
+FIG1_FS = 8.0
+FIG1_INK = "#333333"
+FIG1_PARTICLE = "#2B2B2B"     # every particle one colour: the prongs are the point, not the particle types
+FIG1_SYMBOL = {1: "q", 2: "q", 3: "s", 4: "c", 5: "b", 11: "e", 13: r"\mu"}
+FIG1_DR = 0.8                 # the jet radius, drawn as the disc
+FIG1_R, FIG1_STEP = 0.78, 1.75     # cm: a disc's radius, the distance between jets
 
 
-def fig1_strip() -> tuple:
-    """(the 188 classes in order, [(row name, colour key, [(first class, classes, colour)])], [(family, first, n)]):
-    the classes sorted by their 17-, 43-, 162- and 188-class groups, so that every nested set's groups are contiguous
-    (checked); for each label set the runs of consecutive classes in one group, coloured by the 17-class group (the
-    random row by its random group, the same colours). The families: the classes of 2-, 3-, 4-prong decays and QCD."""
-    rows = list(csv.DictReader(LABEL_MAP.open()))
-    rand = {r["class_name"]: r for r in csv.DictReader(RAND_MAP.open())}
-    order = sorted(rows, key=lambda r: tuple(int(r[k]) for k in ("R16_Q1", "R42_Q1", "L162", "L188")))
-    if len({int(r["R16_Q1"]) for r in rows}) != len(FIG1_GROUP_COLOURS):
-        raise SystemExit("FATAL: Fig. 1: one colour a 17-class group")
-    out = []
-    for key, row_name in FIG1_ROWS:
-        group = [rand[r["class_name"]][key] if key.startswith("RAND") else r[key] for r in order]
-        colour = [FIG1_GROUP_COLOURS[int(rand[r["class_name"]][key] if key.startswith("RAND") else r["R16_Q1"])]
-                  for r in order]
-        runs, k = [], 0
-        while k < len(group):
-            n = 1
-            while k + n < len(group) and group[k + n] == group[k]:
-                n += 1
-            if not key.startswith("RAND") and group[k] in group[k + n:]:
-                raise SystemExit(f"FATAL: Fig. 1, {key}: the group {group[k]} is not contiguous")
-            runs.append((k, n, colour[k]))
-            k += n
-        out.append((row_name, "RAND" if key.startswith("RAND") else key, runs))
-    fams = []
-    for prefix, name in FIG1_FAMILIES:
-        ks = [k for k, r in enumerate(order) if r["R16_Q1_name"].startswith(prefix)]
-        if ks != list(range(ks[0], ks[0] + len(ks))):
-            raise SystemExit(f"FATAL: Fig. 1: the {name} classes are not contiguous")
-        fams.append((name, ks[0], len(ks)))
-    return [r["class_name"] for r in order], out, fams
+def fig1_tree() -> list:
+    """[(label-map column, [(first jet, last jet, name)])] for 188 and every row below: the jets' groups in each label
+    set, read from the label map (each group checked to be a run of neighbouring jets)."""
+    rows = {r["class_name"]: r for r in csv.DictReader(LABEL_MAP.open())}
+    keys = [k for k, _, _ in FIG1_JETS]
+    names = [n for _, _, n in FIG1_JETS]
+    out = [("L188", [(i, i, names[i]) for i in range(len(keys))])]
+    for col, named in FIG1_LEVELS:
+        ids = [rows[c][col] for _, c, _ in FIG1_JETS]
+        groups, i = [], 0
+        while i < len(ids):
+            b = i
+            while b + 1 < len(ids) and ids[b + 1] == ids[i]:
+                b += 1
+            if ids[i] in ids[b + 1:]:
+                raise SystemExit(f"FATAL: Fig. 1, {col}: the group of {keys[i]} is not a run of neighbouring jets")
+            prev = [g for g in out[-1][1] if g[0] == i and g[1] == b]
+            if keys[i] not in named and not prev:
+                raise SystemExit(f"FATAL: Fig. 1, {col}: the new group of {keys[i]} has no name")
+            groups.append((i, b, named.get(keys[i]) or prev[0][2]))
+            i = b + 1
+        out.append((col, groups))
+    return out
+
+
+def _fig1_label(pid: int) -> str:
+    """A decay product's symbol: quarks with a bar for the antiquark, leptons with their charge."""
+    s = FIG1_SYMBOL[abs(pid)]
+    if abs(pid) < 10:
+        return rf"$\bar{{{s}}}$" if pid < 0 else f"${s}$"
+    return f"${s}^{{+}}$" if pid < 0 else f"${s}^{{-}}$"
 
 
 def draw_fig1(path: pathlib.Path) -> None:
-    """User 2026-12-11: a schematic. (a) Pretraining: a jet, the Particle Transformer, its latent layer and the output
-    layer of one label set. (b) The two uses on a new task: the linear probe (network grey and locked, a new linear
-    layer) and fine-tuning (everything trained, a new output layer). (c) The label sets: one thin cell a class, all
-    188, coloured by the 17-class group; a set's groups drawn as blocks (fig1_strip)."""
-    W = S.PRINT_W
-    H = 6.35
+    """User 2026-12-11: the label sets as a tree. A row of real JetClass-II jets (eta-phi, marker area by the square root
+    of pt, clipped to the jet radius; the letters above a disc the generator-level
+    decay products at their positions), their 188-class names, and below them one row per label set: brackets join the
+    jets a set merges, in the set's colour (fig1_tree)."""
+    jets = json.loads(FIG1_JETS_JSON.read_text())
+    tree = fig1_tree()
+    W, H = S.PRINT_W, 6.3
     fig = S.figure_cm(W, H)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
     ax.set_ylim(0, H)
     ax.axis("off")
     fig.exact_size = True
-    txt = dict(fontsize=FIG1_FS, va="center", ha="center", color="#000000")
-    thin = dict(color="#B5B5B5", linewidth=0.25, zorder=1)
+    txt = dict(fontsize=FIG1_FS, ha="center", va="center", color=FIG1_INK)
+    r, sc = FIG1_R, FIG1_R / FIG1_DR
+    xs = [W - 0.4 - FIG1_R - (len(FIG1_JETS) - 1 - i) * FIG1_STEP for i in range(len(FIG1_JETS))]
+    yj = H - 0.3 - 0.16 - r
 
-    def box(x, yc, w, h, fill, text=None, z=2):
-        ax.add_patch(matplotlib.patches.FancyBboxPatch((x, yc - h / 2), w, h, boxstyle="round,pad=0,rounding_size=0.1",
-                                                       facecolor=fill, edgecolor=INK, linewidth=0.7, zorder=z))
-        if text:
-            ax.text(x + w / 2, yc, text, **txt, linespacing=1.05, zorder=z + 1)
+    for x, (key, _, _) in zip(xs, FIG1_JETS):
+        j = jets[key]
+        disc = matplotlib.patches.Circle((x, yj), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0)
+        ax.add_patch(disc)
+        px, py, pt = (np.asarray(j[c], float) for c in ("x", "y", "pt"))
+        o = np.argsort(pt)                                           # the hardest particles on top
+        dots = ax.scatter(x + sc * px[o], yj + sc * py[o], s=24 * np.sqrt(pt[o] / j["jet_pt"]) + 0.8,
+                          color=FIG1_PARTICLE, linewidths=0, zorder=2)
+        dots.set_clip_path(disc)
+        lx = [x + sc * p["x"] for p in j["products"]]
+        if len(lx) == 2 and abs(lx[0] - lx[1]) < 0.22:           # two letters at least 0.22 cm apart
+            m, d = (lx[0] + lx[1]) / 2, (0.11 if lx[0] < lx[1] else -0.11)
+            lx = [m - d, m + d]
+        for p, xl in zip(j["products"], lx):
+            ax.text(xl, yj + r + 0.16, _fig1_label(p["pid"]), **{**txt, "fontsize": FIG1_FS - 1})
 
-    def column(x, yc, h, n, fill, node="white"):
-        """A layer: a rounded bar with n nodes; returns the nodes' centres."""
-        w, r = 0.26, 0.075
-        box(x - w / 2, yc, w, h, fill, z=3)
-        ys = [yc - h / 2 + (k + 0.5) * h / n for k in range(n)]
-        for y in ys:
-            ax.add_patch(matplotlib.patches.Circle((x, y), r, facecolor=node, edgecolor=INK, linewidth=0.5, zorder=4))
-        return [(x, y) for y in ys]
-
-    def dense(a, b):
-        for xa, ya in a:
-            for xb, yb in b:
-                ax.plot([xa, xb], [ya, yb], **thin)
-
-    def arrow(x0, x1, yy):
-        ax.annotate("", xy=(x1, yy), xytext=(x0, yy), arrowprops={"arrowstyle": "-|>", "color": INK, "linewidth": 0.8,
-                                                                  "shrinkA": 0, "shrinkB": 0, "mutation_scale": 7})
-
-    def jet(x, yc, length, half):
-        """A jet: a grey cone opening to the right, a few particles in it."""
-        ax.add_patch(matplotlib.patches.Polygon([(x, yc), (x + length, yc + half), (x + length, yc - half)],
-                                                closed=True, facecolor=FROZEN_FILL, edgecolor="none", zorder=2))
-        ax.add_patch(matplotlib.patches.Ellipse((x + length, yc), 0.28 * half, 2 * half, facecolor="#C4C4C4",
-                                                edgecolor="none", zorder=2))
-        for f in (-0.6, -0.15, 0.3, 0.7):
-            ax.plot([x, x + 0.9 * length], [yc, yc + 0.9 * f * half], color=INK, linewidth=0.5, zorder=3)
-
-    def lock(x, y, s):
-        """A padlock, s wide, its body's lower left at (x, y)."""
-        ax.add_patch(matplotlib.patches.Arc((x + s / 2, y + 0.75 * s), 0.62 * s, 0.9 * s, theta1=0, theta2=180,
-                                            color=INK, linewidth=1.0, zorder=6))
-        ax.plot([x + 0.19 * s, x + 0.19 * s], [y + 0.5 * s, y + 0.75 * s], color=INK, linewidth=1.0, zorder=6)
-        ax.plot([x + 0.81 * s, x + 0.81 * s], [y + 0.5 * s, y + 0.75 * s], color=INK, linewidth=1.0, zorder=6)
-        ax.add_patch(matplotlib.patches.FancyBboxPatch((x, y), s, 0.62 * s, boxstyle="round,pad=0,rounding_size=0.03",
-                                                       facecolor=INK, edgecolor="none", zorder=6))
-
-    # (a) pretraining
-    top = H - 0.25
-    ax.text(0.1, top, "(a) Pretraining", fontsize=FIG1_TITLE, va="center")
-    yc = top - 0.35 - 1.3
-    jet(0.2, yc, 1.0, 0.45)
-    arrow(1.3, 1.6, yc)
-    box(1.65, yc, 2.0, 1.9, NET_FILL, "Particle\nTransformer")
-    lat = column(4.05, yc, 1.9, 8, LATENT_FILL)
-    ax.plot([3.65, 4.05 - 0.13], [yc, yc], color=INK, linewidth=0.8, zorder=2)
-    out = column(5.55, yc, 2.3, 10, OUT_FILL)
-    dense(lat, out)
-    xp, pw, ph = 6.0, 0.95, 0.3
-    tags = [(n, k) for _, (k, n) in zip(range(5), ((k, n) for k, n in FIG1_ROWS))]
-    for j, (name, key) in enumerate(tags):
-        yy = yc + (2 - j) * (ph + 0.1)
-        c = S.SERIES["RAND" if key.startswith("RAND") else key]
-        ax.add_patch(matplotlib.patches.FancyBboxPatch((xp, yy - ph / 2), pw + (0.45 if j == 4 else 0), ph,
-                                                       boxstyle="round,pad=0,rounding_size=0.12", facecolor="white",
-                                                       edgecolor=c, linewidth=0.8, zorder=2))
-        ax.text(xp + (pw + (0.45 if j == 4 else 0)) / 2, yy, name, **{**txt, "color": c})
-    ax.text(5.55, yc + 1.15 + 0.22, "classes: one label set", **txt)
-
-    # (b) use on a new task
-    xb = 8.25
-    ax.text(xb, top, "(b) Use on a new task", fontsize=FIG1_TITLE, va="center")
-    for j, (name, fill, frozen) in enumerate((("linear probe", FROZEN_FILL, True), ("fine-tuning", NET_FILL, False))):
-        yy = yc + 0.55 - j * 1.35
-        ax.text(xb + 0.05, yy, name, **{**txt, "ha": "left"})
-        x0, bw = xb + 1.95, 1.8
-        box(x0, yy, bw, 0.95, fill, "Particle\nTransformer")
-        if frozen:
-            lock(x0 + bw - 0.4, yy + 0.475 + 0.05, 0.24)          # above the box's right corner
-        lt = column(x0 + bw + 0.4, yy, 0.95, 5, FROZEN_FILL if frozen else LATENT_FILL)
-        ax.plot([x0 + bw, x0 + bw + 0.4 - 0.13], [yy, yy], color=INK, linewidth=0.8, zorder=2)
-        if frozen:
-            nw = column(x0 + bw + 1.55, yy, 0.5, 2, NEW_FILL)
-            dense(lt, nw)
-        else:
-            hid = column(x0 + bw + 1.3, yy, 0.95, 4, NEW_FILL)
-            nw = column(x0 + bw + 2.2, yy, 0.5, 2, NEW_FILL)
-            dense(lt, hid)
-            dense(hid, nw)
-    ax.text(x0 + bw + 1.75, yc + 0.55 + 0.72, "new layers", **txt)
-
-    # (c) the label sets
-    yt = yc - 1.15 - 0.45
-    ax.text(0.1, yt, "(c) Label sets: one cell per class", fontsize=FIG1_TITLE, va="center")
-    left, right = 1.7, W - 0.15
-    _, rows, fams = fig1_strip()
-    cw = (right - left) / 188
-    rh, rg = 0.3, 0.08
-    yf = yt - 0.45
-    for name, k0, n in fams:
-        x0, x1 = left + k0 * cw, left + (k0 + n) * cw
-        ax.plot([x0 + 0.02, x0 + 0.02, x1 - 0.02, x1 - 0.02], [yf - 0.12, yf - 0.05, yf - 0.05, yf - 0.12],
-                color=INK, linewidth=0.6)
-        ax.text((x0 + x1) / 2, yf + 0.1, name, **txt)
-    y = yf - 0.2 - rh
-    for row_name, key, runs in rows:
-        ax.text(left - 0.12, y + rh / 2, row_name, **{**txt, "ha": "right", "color": S.SERIES[key]})
-        for k0, n, c in runs:
-            ax.add_patch(matplotlib.patches.Rectangle((left + k0 * cw, y), n * cw, rh, facecolor=c,
-                                                      edgecolor="white", linewidth=0.3))
-        y -= rh + rg
+    y = yj - r - 0.3
+    prev = None
+    for col, groups in tree:
+        two = any("\n" in n for _, _, n in groups)
+        if prev is not None:
+            y_new = y - 0.95 - (0.2 if two or prev[1] else 0)
+            top, bot = y - (0.42 if prev[1] else 0.2), y_new + (0.42 if two else 0.2)
+            mid = (top + bot) / 2
+            c = S.SERIES[col]
+            for a, b, _ in groups:
+                kx = [(xs[i0] + xs[i1]) / 2 for i0, i1, _ in prev[0] if i0 >= a and i1 <= b]
+                xm = (xs[a] + xs[b]) / 2
+                if len(kx) == 1:
+                    ax.plot([xm, xm], [top, bot], color=c, linewidth=1.0, solid_capstyle="butt")
+                else:
+                    for xx in kx:
+                        ax.plot([xx, xx], [top, mid], color=c, linewidth=1.0, solid_capstyle="butt")
+                    ax.plot([min(kx), max(kx)], [mid, mid], color=c, linewidth=1.0, solid_capstyle="projecting")
+                    ax.plot([xm, xm], [mid, bot], color=c, linewidth=1.0, solid_capstyle="butt")
+            y = y_new
+        for a, b, name in groups:
+            ax.text((xs[a] + xs[b]) / 2, y, name, **txt)
+        ax.text(0.15, y, FIG1_ROW_NAMES[col], **{**txt, "ha": "left", "fontsize": FIG1_FS + 1, "color": S.SERIES[col],
+                                                 "fontweight": "bold"})
+        prev = (groups, two)
     S.save(fig, path)
 
 

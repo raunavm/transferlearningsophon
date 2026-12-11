@@ -1,0 +1,110 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # FIG. 1 EXAMPLE JETS (user 2026-12-11: "get the real jets for the displays").
+  # Reads one JetClass-II test file per family (Res2P_0250, Res34P_1075, QCD_0350,
+  # scripts/build_extract_jobs.py FAMILIES), keeps jets that pass the training
+  # selection, and prints up to 40 candidates for each of 15 classes as one JSON
+  # line: per jet its particles (eta, phi relative to the jet axis, pt, charge,
+  # type) and its generator partons (the resonance's decay products, or QCD
+  # partons) on the same axes. The figure picks from these on the laptop.
+  # /jc2 read-only; nothing written anywhere; CPU only, minutes.
+  name: fig1-jets-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: jets
+        image: python:3.11-slim
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          pip install --quiet --no-cache-dir pyarrow numpy 2>&1 | tail -1
+          python3 - <<'PY'
+          import json
+          import numpy as np
+          import pyarrow.parquet as pq
+
+          FILES = ["/jc2/jet_data/Res2P_0250.parquet", "/jc2/jet_data/Res34P_1075.parquet",
+                   "/jc2/jet_data/QCD_0350.parquet"]
+          # jet_label -> class (configs/labelmaps/rung_label_maps.v1.csv)
+          WANT = {0: "X_bb", 1: "X_cc", 3: "X_qq", 6: "X_bq", 10: "X_ee", 11: "X_mm", 15: "X_YY_bbbb", 18: "X_YY_bbqq",
+                  28: "X_YY_bbq", 34: "X_YY_ccqq", 63: "X_YY_qqqq", 73: "X_YY_qqq",
+                  169: "QCD_bb", 184: "QCD_c", 187: "QCD_light"}
+          PER_CLASS = 40
+
+          names = pq.ParquetFile(FILES[0]).schema_arrow.names
+          part = [n for n in ("part_px", "part_py", "part_pz", "part_energy", "part_deta", "part_dphi",
+                              "part_charge", "part_isElectron", "part_isMuon", "part_isChargedHadron",
+                              "part_isNeutralHadron", "part_isPhoton") if n in names]
+          gen = [n for n in names if n.startswith("aux_genpart_")]
+          jet = ["jet_label", "jet_pt", "jet_eta", "jet_phi", "jet_sdmass", "jet_nparticles"]
+          print("particle columns:", part, flush=True)
+          print("generator columns:", gen, flush=True)
+          for n in jet + ["part_px", "part_py", "part_pz", "aux_genpart_eta", "aux_genpart_phi",
+                          "aux_genpart_pt", "aux_genpart_pid"]:
+              if n not in names:
+                  raise SystemExit(f"FATAL: column {n} absent")
+
+          def wrap(x):
+              return (x + np.pi) % (2 * np.pi) - np.pi
+
+          out = {v: [] for v in WANT.values()}
+          batches = ((f, t) for f in FILES
+                     for t in pq.ParquetFile(f).iter_batches(batch_size=5000, columns=jet + part + gen))
+          for f, t in batches:
+              if all(len(v) >= PER_CLASS for v in out.values()):
+                  break
+              lab = t.column("jet_label").to_numpy()
+              pt = t.column("jet_pt").to_numpy()
+              sd = t.column("jet_sdmass").to_numpy()
+              ok = (pt > 200) & (pt < 2500) & (sd > 20) & (sd < 500)       # the training selection
+              for i in np.flatnonzero(ok & np.isin(lab, list(WANT))):
+                  name = WANT[int(lab[i])]
+                  if len(out[name]) >= PER_CLASS:
+                      continue
+                  row = {c: t.column(c)[i].as_py() for c in jet + part + gen}
+                  px, py, pz = (np.asarray(row[c], float) for c in ("part_px", "part_py", "part_pz"))
+                  ppt = np.hypot(px, py)
+                  eta = np.arcsinh(pz / ppt)
+                  phi = np.arctan2(py, px)
+                  d = {"label": name, "jet_pt": row["jet_pt"], "jet_eta": row["jet_eta"],
+                       "jet_sdmass": row["jet_sdmass"],
+                       "deta": np.round(eta - row["jet_eta"], 4).tolist(),
+                       "dphi": np.round(wrap(phi - row["jet_phi"]), 4).tolist(),
+                       "pt": np.round(ppt, 2).tolist()}
+                  for c in part[4:]:
+                      d[c] = np.round(np.asarray(row[c], float), 4).tolist()
+                  g = {c: row[c] for c in gen}
+                  g["deta"] = np.round(np.asarray(row["aux_genpart_eta"], float) - row["jet_eta"], 4).tolist()
+                  g["dphi"] = np.round(wrap(np.asarray(row["aux_genpart_phi"], float) - row["jet_phi"]), 4).tolist()
+                  d["gen"] = g
+                  out[name].append(d)
+          for k, v in out.items():
+              print(f"{k}: {len(v)} candidates", flush=True)
+          print("JSON_BEGIN")
+          print(json.dumps(out))
+          print("JSON_END")
+          PY
+        resources:
+          requests: { memory: "8Gi", cpu: "1", ephemeral-storage: "4Gi" }
+          limits:   { memory: "8Gi", cpu: "1", ephemeral-storage: "4Gi" }
+        volumeMounts:
+        - { name: jc2, mountPath: /jc2, readOnly: true }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+      volumes:
+      - name: jc2
+        persistentVolumeClaim:
+          claimName: tn-pvc-base-jetclass2
+          readOnly: true
