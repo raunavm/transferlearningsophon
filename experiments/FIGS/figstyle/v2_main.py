@@ -406,8 +406,10 @@ def draw_fig2(path: pathlib.Path) -> None:
             ax.axhline(0.0, color=S.GREY_DARK, linewidth=0.5, zorder=1.0)
             if mode == "ft":
                 ax.axhline(scratch, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.1)
-                ax.text(ACC_XLIM[0] + 0.25, scratch, "trained from scratch", ha="left", va="bottom", fontsize=S.TICK_PT5,
-                        color=S.GREY_DARK, gid=DIRECT)
+                ax.annotate("trained from scratch", (ACC_XLIM[0] + 0.4, scratch), xytext=(0, 1.2),
+                            textcoords="offset points", ha="left", va="bottom", fontsize=S.TICK_PT5,
+                            color=S.GREY_DARK, gid=DIRECT, zorder=2.0,
+                            bbox=dict(facecolor="white", edgecolor="none", pad=0.5))   # a gridline stops at the text
             for x, net in zip(ACC_X, ACC_SETS):
                 y = 0.0 if net == "L188" else d[mode][net]          # 188 classes against itself: zero, no bar
                 _bar(ax, x, y, S.SERIES[net], filled=filled, size=ACC_DOT, caps=ACC_CAP, elw=ACC_BAR, z=2.7,
