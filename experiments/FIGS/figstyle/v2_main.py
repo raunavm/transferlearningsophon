@@ -658,7 +658,7 @@ def draw_fig5_bbcc(path: pathlib.Path) -> None:
     (_pair_curves); (b) each label set's Rej90 against its linear-probe accuracy on the 188 classes, mean +- SD in both
     (pair_rej90, accuracy_runs); nested sets and random groupings; one legend above."""
     docs = R._family("pairs")
-    wa, ha, rh, gap, wb, left, top = 6.3, 4.4, 1.9, 1.9, 4.9, 1.45, 1.55
+    wa, ha, rh, gap, wb, left, top = 6.1, 4.4, 1.9, 1.4, 6.1, 1.3, 1.55     # equal columns, as Fig. 6
     fig = S.figure_cm(S.PRINT_W, top + ha + 0.1 + rh + 1.15)
     ax, rx, vals = _pair_curves(fig, left, top, wa, ha, rh, docs, BBCC)
     S.labels(ax, ylabel=r"Rejection of $X\to c\bar{c}$")
