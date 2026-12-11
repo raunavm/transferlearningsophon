@@ -163,7 +163,10 @@ def test_fig2_differences_paired_by_seed(figures):
         assert [t.get_text() for t in ax.get_xticklabels()] == list(V.ACC_TICKS)
         assert bool(ax.get_xlabel()) == (k >= 2)                          # the x label on the bottom row only
     assert V.ACC_YLABEL in _texts(fig) and round(fig.get_figheight() / S.CM, 2) == 9.0
-    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["linear probe", "fine-tuned", "trained from scratch"]
+    legends = [ax.get_legend() for ax in panels]                         # one legend, inside (b)
+    assert [k for k, lg in enumerate(legends) if lg] == [V.ACC_LEGEND_PANEL]
+    assert [t.get_text() for t in legends[V.ACC_LEGEND_PANEL].get_texts()] == ["linear probe", "fine-tuned",
+                                                                               "trained from scratch"]
 
 
 def test_no_figure_draws_single_runs(figures):

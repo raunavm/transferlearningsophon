@@ -367,7 +367,8 @@ ACC_XLIM = (-0.6, 6.0)            # room for the last tick label inside the fram
 ACC_ROWS = (("probe", "linear probe", False), ("ft", "fine-tuned", True))     # (mode, its name, filled)
 ACC_TASKS = ("JetClass-II", "JetClass")
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
-ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP = 5.95, 2.63, 1.45, 1.45, 1.15, 1.2   # the legend above
+ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP = 5.95, 2.95, 1.45, 1.45, 0.5, 1.2
+ACC_LEGEND_PANEL = 1        # ledger 38: the legend inside a panel; (b)'s empty band between 0 and trained from scratch
 ACC_DOT, ACC_BAR, ACC_CAP = 5.0, 0.8, 2.0     # pt: marker, bar width, cap length (PI 2026-12-10)
 ACC_YLABEL = "Change from 188 classes (points)"
 
@@ -389,7 +390,7 @@ def draw_fig2(path: pathlib.Path) -> None:
     linear probe (hollow markers) and the fine-tuned models (filled), columns JetClass-II and JetClass, each panel its
     own y range. Nested sets paired by seed, the random groupings against the 188-class mean (diff_runs); a marker the
     mean, its bar the SD (mean_sd), drawn over the marker; no runs. Trained from scratch, less the fine-tuned 188-class
-    model of each row, dashed in both rows (user 2026-12-11), and named in the legend above the panels."""
+    model of each row, dashed in both rows (user 2026-12-11), and named in the legend inside (b)."""
     fig = S.figure_cm(S.PRINT_W, 9.0)
     axes = []
     for r, (mode, mode_name, filled) in enumerate(ACC_ROWS):
@@ -426,9 +427,8 @@ def draw_fig2(path: pathlib.Path) -> None:
     handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
                Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    left = (ACC_LEFT + (2 * ACC_W + ACC_WGAP) / 2) / S.PRINT_W     # centred over the panels
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(left, 1 - 0.05 / 9.0), ncol=3, frameon=False,
-               fontsize=S.LEGEND_PT5, handlelength=2.2, columnspacing=1.6, handletextpad=0.5)
+    axes[ACC_LEGEND_PANEL].legend(handles=handles, loc="center", bbox_to_anchor=(0.5, 0.6), ncol=1, frameon=False, fontsize=8.0,
+                                  handlelength=2.2, handletextpad=0.5, labelspacing=0.25, borderpad=0.2)
     S.save(fig, path)
 
 
