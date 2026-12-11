@@ -57,10 +57,9 @@ Because the sampling groups do not depend on the label set, models pretrained wi
 jets in the same order, and they start from the same weights in every layer except the last, whose width is the
 number of classes.
 \input{tables/table1}%
-\vfig{fig1_design}{(a) The network is pretrained once per label set, outputting that set's classes. (b) On a new
-task, a linear probe trains a new linear layer on the frozen network; fine-tuning trains everything. (c) Each cell is
-one of the \Kfull{} classes, coloured by its \Kcoarse-class group; a block is one class of the set. A random grouping
-(one of \VRandWord{}) assigns the resonant classes at random.}{fig:design}
+\vfig{fig1_design}{The label sets on eight JetClass-II test jets, chosen for clarity. Each disc shows a jet's particles in $\eta$
+and $\phi$ out to the jet radius; larger markers carry more $p_{\mathrm T}$. Letters name the generator-level
+decay products. Each row is a label set; the random groupings are not drawn. $\ell$ is $e$ or $\mu$; $q$ is $u$ or $d$.}{fig:design}
 
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups and
 keeps the QCD jets as one class.
