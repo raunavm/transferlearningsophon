@@ -57,10 +57,9 @@ Because the sampling groups do not depend on the label set, models pretrained wi
 jets in the same order, and they start from the same weights in every layer except the last, whose width is the
 number of classes.
 \input{tables/table1}%
-\vfig{fig1_design}{Eight hand-picked JetClass-II jets and how the label sets group them. Each disc shows one jet's particles in the
-$\eta$--$\phi$ plane, rotated so its decay products lie side by side, with larger markers for more $p_\mathrm{T}$.
-Each row is a label set, whose brackets join the classes it merges. Electrons and muons are written $\ell$, up and
-down quarks $q$.}{fig:design}
+\vfig{fig1_design}{The four nested label sets on example jets from eight of the \Kfull{} classes. Each row is a label set. Going down,
+brackets show what each set merges: the QCD classes, then lepton flavor and part of the quark flavor, then all
+remaining flavor. Here $\ell$ is an electron or muon and $q$ an up or down quark.}{fig:design}
 
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups and
 keeps the QCD jets as one class.
