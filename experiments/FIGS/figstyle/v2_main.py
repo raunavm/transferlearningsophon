@@ -10,8 +10,9 @@ drawn with the rewrite's names (RW-5):
   fig2_accuracy       Fig. 2: accuracy of each label set, linear probe and fine-tuned, trained from scratch dashed
   fig3_merges         Fig. 3: recall change from 188 classes by kind of merge, at 43 and 17 classes
   fig4_umap           Fig. 4: UMAP of the frozen features of X->bb and X->cc jets, 188 and 17 classes
-  fig5_bbcc           Fig. 5: X->bb against X->cc, the curves with their ratio to 188 classes; Rej90 against accuracy
-  fig6_qcd            Fig. 6: QCD b against light and QCD bb against cc, the curves with their ratio to 188 classes
+  fig5_bbcc           Fig. 3: X->bb against X->cc and QCD with b against light, the curves with their ratio to 188
+                      classes; Rej90 of X->bb against X->cc against accuracy
+  fig6_qcd            Fig. C4: QCD bb against cc, the curves with their ratio to 188 classes
   fig7_resonance      Fig. 7: X->bb and X->bs, signal efficiency against background efficiency, the ratio to 188 classes
   fig8_jetclass       Fig. 8: JetClass recall per class, 17 minus 188 classes, linear probe and fine-tuned
   fig9_size           Fig. 9: fine-tuned accuracy on JetClass-II and JetClass against the number of training jets, with
@@ -20,6 +21,8 @@ drawn with the rewrite's names (RW-5):
   figC1_pairs         Fig. C1: X->bbqq against ccqq and X->bc against bq, cs
   figC2_flavor        Fig. C2: X->bb against X->cc for the flavour-boundary groupings
   figC3_confusion     Fig. C3: accuracy on the 188 classes against the share of confused jets kept apart
+  figC8_benchmarks_size  Fig. C8: fine-tuned accuracy on top and quark/gluon tagging against the number of training
+                      jets, with the difference to 188 classes; the full set apart (ParT's recipe)
   figE1_mass          Fig. E1: mass resolution of each label set, probe, mass output and soft-drop mass
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
@@ -656,23 +659,43 @@ def draw_fig4_umap(path: pathlib.Path) -> None:
 
 # ------------------------------------------------------------------ Fig. 5: X->bb against X->cc
 BBCC = "bb_vs_cc"
+QCD_B = "qcd_b_vs_light"        # Fig. 3(b) (coordinator 2026-12-12: moved from Fig. C4)
+QCD_BBCC = "qcd_bb_vs_cc"       # Fig. C4, alone
+CURVE_LOOK = {BBCC: (r"$X\to b\bar{b}$ vs $c\bar{c}$", r"Rejection of $X\to c\bar{c}$", r"$X\to b\bar{b}$ efficiency"),
+              QCD_B: (r"QCD with $b$ vs light", "Rejection of light QCD", r"Efficiency of QCD with $b$"),
+              QCD_BBCC: (r"QCD $b\bar{b}$ vs $c\bar{c}$", r"Rejection of QCD $c\bar{c}$", r"QCD $b\bar{b}$ efficiency")}
 
 
-def draw_fig5_bbcc(path: pathlib.Path) -> None:
-    """Fig. 5 (coordinator 2026-12-11): (a) rejection of X->cc against X->bb efficiency over its ratio to 188 classes
-    (_pair_curves); (b) each label set's Rej90 against its linear-probe accuracy on the 188 classes, mean +- SD in both
-    (pair_rej90, accuracy_runs); nested sets and random groupings; one legend above."""
-    docs = R._family("pairs")
-    wa, ha, rh, gap, wb, left, top = 6.1, 4.4, 1.9, 1.4, 6.1, 1.3, 1.55     # equal columns, as Fig. 6
-    fig = S.figure_cm(S.PRINT_W, top + ha + 0.1 + rh + 1.15)
-    ax, rx, vals = _pair_curves(fig, left, top, wa, ha, rh, docs, BBCC)
-    S.labels(ax, ylabel=r"Rejection of $X\to c\bar{c}$")
-    S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=PAIR_RLABEL)
+def _curve_panel(fig, x: float, top: float, w: float, h: float, rh: float, docs: dict, key: str,
+                 nets: tuple = NETS, ratio_label: bool = True) -> tuple:
+    """One pair's rejection curves over the ratio to 188 classes (_pair_curves), with the pair's title and axis labels
+    (CURVE_LOOK) and its own y ranges. Returns (the curve axes, the ratio axes)."""
+    title, ylabel, xlabel = CURVE_LOOK[key]
+    ax, rx, vals = _pair_curves(fig, x, top, w, h, rh, docs, key, nets=nets)
+    S.title(ax, title)
+    S.labels(ax, ylabel=ylabel)
+    S.labels(rx, xlabel=xlabel, ylabel=PAIR_RLABEL if ratio_label else None)
     R._y_range([ax])
     R._ratio_axis([rx], vals, "log")
     ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
-    bx = S.axes_cm(fig, left + wa + gap, top, wb, ha + 0.1 + rh)
+    return ax, rx
+
+
+def draw_fig5_bbcc(path: pathlib.Path) -> None:
+    """Fig. 3 (coordinator 2026-12-12): (a) rejection of X->cc against X->bb efficiency and (b) of light QCD jets against
+    the efficiency for QCD jets with a bottom quark, each over its ratio to 188 classes (_pair_curves), side by side;
+    below them (c) each label set's Rej90 of X->bb vs cc against its linear-probe accuracy on the 188 classes, mean +-
+    SD in both (pair_rej90, accuracy_runs); nested sets and random groupings; one legend above."""
+    docs = R._family("pairs")
+    w, h, rh, gap, left, top = 6.1, 4.4, 1.9, 1.4, 1.3, 1.55     # the curve panels: equal columns, as Fig. C1
+    wc, hc, below = 7.6, 5.0, 2.05                                # (c): one column, centred, under the curves' labels
+    top_c = top + h + 0.1 + rh + below
+    fig = S.figure_cm(S.PRINT_W, top_c + hc + 1.15)
+    ax, _ = _curve_panel(fig, left, top, w, h, rh, docs, BBCC)
+    qx, _ = _curve_panel(fig, left + w + gap, top, w, h, rh, docs, QCD_B, ratio_label=False)
+    bx = S.axes_cm(fig, (S.PRINT_W - wc) / 2 + 0.4, top_c, wc, hc)
     S.fine_grid(bx)
+    S.title(bx, CURVE_LOOK[BBCC][0])
     acc = accuracy_runs("JetClass-II")["probe"]
     rej = pair_rej90()[BBCC]
     ends = []
@@ -687,21 +710,26 @@ def draw_fig5_bbcc(path: pathlib.Path) -> None:
     bx.xaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: f"{t:.0f}"))
     bx.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: f"{t:,.0f}"))
     S.labels(bx, xlabel="Accuracy on the 188 classes (%)", ylabel="Rejection at 90% efficiency")
-    S.letter_panels([ax, bx])
+    S.letter_panels([ax, qx, bx])
     _start_at_188(fig)
     _pair_legend(fig)
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. 6: heavy flavour in QCD jets
-QCD_PAIRS = ("qcd_b_vs_light", "qcd_bb_vs_cc")
-QCD_TITLES = (r"QCD with $b$ vs light", r"QCD $b\bar{b}$ vs $c\bar{c}$")
-
-
+# ------------------------------------------------------------------ Fig. C4: QCD bb against cc
 def draw_fig6_qcd(path: pathlib.Path) -> None:
-    """Fig. 6 (coordinator 2026-12-11): QCD jets with a bottom quark against light QCD jets, and QCD bb against cc, each
-    rejection curve over its ratio to 188 classes, the layout of Fig. 5(a)."""
-    _pairs_figure(path, QCD_PAIRS, QCD_TITLES)
+    """Fig. C4 (coordinator 2026-12-12): QCD jets with bb against those with cc, one panel with no letter (QCD with b
+    against light QCD moved to Fig. 3(b)), the layout of Fig. C2."""
+    docs = R._family("pairs")
+    w, h, rh, left, top = 7.6, 4.4, 1.9, (S.PRINT_W - 7.6) / 2 + 0.4, 1.55
+    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
+    ax, _ = _curve_panel(fig, left, top, w, h, rh, docs, QCD_BBCC)
+    title = ax.get_title()
+    ax.set_title("(a) " + title)              # _start_at_188 finds a pair panel by its letter
+    _start_at_188(fig)
+    ax.set_title(title)
+    _pair_legend(fig)
+    S.save(fig, path)
 
 
 # ------------------------------------------------------------------ Fig. C1: the other resonant pairs
@@ -1022,8 +1050,105 @@ def draw_fig9_size(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
+# ------------------------------------------------------------------ Fig. C8: top and quark/gluon against training size
+BENCH_TASKS = (("top", "Top tagging"), ("qg", "Quark–gluon tagging"))
+BENCH_DODGE = 0.09           # decades between the full-set markers of neighbouring series, which sit within 0.1 points
+BENCH_GAP = 2.0              # the divider sits this factor past the last joined size, the full set centred beyond it
+BENCH_SHIFT = 0.25           # cm from the gap to the left margin: the lower axis labels are decimals ("\u22120.5")
+FULL_LABEL = "full set,\nParT recipe"
+
+
+def bench_runs(key: str, n: int, net: str) -> dict:
+    """{run: fine-tuned accuracy (%)} of a label set, or {seed: ...} trained from scratch, on n training jets: Table
+    1's source (G._ft_value, G._scratch_value: mlst_results._ft and summary_scratch, as tab:size reads them)."""
+    if net == "SCRATCH":
+        return {str(i): PERCENT * v for i, v in enumerate(G._scratch_value(key, n, key, "accuracy"))}
+    value = G._ft_value(key, n, key, "accuracy")
+    return {m: PERCENT * value(m) for m in M._pooled(C.RUNS)[net]}
+
+
+def bench_diff(key: str, n: int, net: str) -> list:
+    """The runs of a nested set's accuracy less the 188-class run of the same pretraining seed, in points."""
+    a, b = bench_runs(key, n, net), {_seed(m): v for m, v in bench_runs(key, n, "L188").items()}
+    if {_seed(m) for m in a} != set(b):
+        raise SystemExit(f"FATAL: {key} N={n}: the seeds of {net} and the 188-class model differ")
+    return [v - b[_seed(m)] for m, v in a.items()]
+
+
+def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
+    """Fig. C8 (coordinator 2026-12-12): fine-tuned accuracy on top and quark/gluon tagging against the number of
+    training jets, the layout of Fig. 5 (draw_fig9_size): the four nested sets and the network trained from scratch
+    (grey, dashed), mean +- SD over the seeds; under each panel the nested sets' difference to 188 classes paired by
+    seed. 10^3 to 10^5 share one schedule and are joined; the full set is fine-tuned with ParT's recipe, so it stands
+    apart past a dotted divider, unjoined, in open markers."""
+    per = G.I["per"]
+    w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
+    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
+    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.0)
+    axes = []
+    series = ("SCRATCH",) + tuple(reversed(SIZE_SETS))
+    for k, (key, title) in enumerate(BENCH_TASKS):
+        full = M.FULL_N[key]
+        small = sorted({n for init, by_n in per[key].items() if init != M.SCRATCH for n in by_n} - {full})
+        divide = small[-1] * BENCH_GAP
+        x = G.SIZE_LEFT + BENCH_SHIFT + k * (w + G.SIZE_WGAP - BENCH_SHIFT)
+        ax = S.axes_cm(fig, x, top, w, h)
+        rx = S.axes_cm(fig, x, top + h + 0.1, w, lh, sharex=ax)
+        rx.set_label(RATIO_LABEL)
+        ax.tick_params(labelbottom=False)
+        axes.append(ax)
+        ax.set_xscale("log")
+        ax.set_xlim(small[0] / G.SIZE_PAD, full * (full / divide))      # the full set centred in its region
+        rx.xaxis.set_major_locator(ticker.FixedLocator(small))
+        rx.xaxis.set_major_formatter(ticker.FuncFormatter(S.pow10))
+        rx.xaxis.set_minor_formatter(ticker.NullFormatter())
+        S.title(ax, title)
+        S.labels(ax, ylabel="Accuracy (%)")
+        S.labels(rx, G.X_JETS, SIZE_LOWER_Y if k == 0 else None)
+        for a in (ax, rx):
+            S.fine_grid(a)
+            a.axvline(divide, **S.REFERENCE, zorder=1.5)
+        for j, net in enumerate(series):
+            grey = net == "SCRATCH"
+            colour = S.GREY_DARK if grey else S.SERIES[net]
+            marker = "X" if grey else S.MARKERS[net]
+            look = {"color": colour, "linestyle": SCRATCH_LS if grey else "-", "linewidth": S.LW_CURVE,
+                    "marker": marker, "markersize": G.MARKER if grey else G.MARKER + 0.5, "markeredgecolor": colour,
+                    "markeredgewidth": 0.9, "markerfacecolor": colour, "zorder": 2.6}
+            _band(ax, small, [list(bench_runs(key, n, net).values()) for n in small], colour, line=look)
+            at = full * 10 ** (BENCH_DODGE * (j - (len(series) - 1) / 2))
+            _bar(ax, at, list(bench_runs(key, full, net).values()), colour, filled=False, marker=marker,
+                 size=look["markersize"])
+            if net not in ("SCRATCH", "L188"):
+                _band(rx, small, [bench_diff(key, n, net) for n in small], colour, line=look)
+                _bar(rx, at, bench_diff(key, full, net), colour, filled=False, marker=marker,
+                     size=look["markersize"])
+        rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
+        S.data_ylim(ax)
+        lo_, hi_ = ax.get_ylim()
+        ax.set_ylim(lo_, hi_ + 0.12 * (hi_ - lo_))               # room for the full set's label
+        ax.text(math.sqrt(divide * ax.get_xlim()[1]), 0.985, FULL_LABEL, transform=ax.get_xaxis_transform(),
+                ha="center", va="top", fontsize=S.TICK_PT5, linespacing=1.0)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+        S.data_ylim(rx, pad=0.12)
+        lo_, hi_ = rx.get_ylim()
+        span = hi_ - lo_
+        rx.set_ylim(min(lo_, -0.1 * span), max(hi_, 0.1 * span))
+        rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+        S.clear_edge_labels(rx, high=True)
+        edge = rx.yaxis.get_major_formatter()
+        rx.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, i, f=edge: f(v, i).replace("-", "\N{MINUS SIGN}")))
+    handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n], markersize=G.MARKER + 0.5,
+                      label=S.LEGEND[n]) for n in SIZE_SETS]
+    handles += [Line2D([], [], color=S.GREY_DARK, linestyle=SCRATCH_LS, marker="X", markersize=G.MARKER,
+                       linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
+    S.letter_panels(axes)
+    S.save(fig, path)
+
+
 # ------------------------------------------------------------------ Fig. C2
-LAST = 10                  # the checkpoint is the best of the last ten epochs (Methods)
+LAST = 10                 # the checkpoint is the best of the last ten epochs (Methods)
 CKPT = C.P.DATA / "ckpt_identity" / "identity.json"
 
 
@@ -1096,13 +1221,14 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 1
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
            ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("fig6_qcd", draw_fig6_qcd, 15.0, 6.1),
            ("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
-           ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1))
+           ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
+           ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig5_bbcc": "fig:pairs",
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
                 "fig6_qcd": "fig:qcd", "figC3_confusion": "fig:confusion", "figC2_flavor": "fig:flavorcurves",
-                "fig8_jetclass": "fig:jcclasses", "figE1_mass": "fig:mass"}
+                "fig8_jetclass": "fig:jcclasses", "figC8_benchmarks_size": "fig:benchsize", "figE1_mass": "fig:mass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig6_qcd": (0.5, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}

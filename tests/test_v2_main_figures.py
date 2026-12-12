@@ -30,9 +30,11 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
-         "fig4_umap", "figC1_pairs", "fig6_qcd", "figC3_confusion", "figC2_flavor", "fig8_jetclass", "figE1_mass"]
+         "fig4_umap", "figC1_pairs", "fig6_qcd", "figC3_confusion", "figC2_flavor", "fig8_jetclass",
+         "figC8_benchmarks_size", "figE1_mass"]
 LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
-          "fig:umap", "fig:otherpairs", "fig:qcd", "fig:confusion", "fig:flavorcurves", "fig:jcclasses", "fig:mass"]
+          "fig:umap", "fig:otherpairs", "fig:qcd", "fig:confusion", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
+          "fig:mass"]
 N_MAIN = 5
 
 
@@ -242,9 +244,14 @@ def test_fig4_umap_two_models_and_the_settings(figures):
 
 
 def test_fig5_curves_and_rej90_against_accuracy(figures):
+    """Coordinator 2026-12-12: (a) X->bb vs cc and (b) QCD with b vs light, each curve panel over one ratio panel; (c)
+    Rej90 of X->bb vs cc against accuracy, under them, at least 6.1 cm wide."""
     fig = figures["fig5_bbcc"]
-    a, b = [ax for ax in fig.axes if ax.get_title() in ("(a)", "(b)")]
-    assert b.get_position().width * fig.get_figwidth() / S.CM >= 6.1 - 1e-6     # equal columns (coordinator)
+    a, q, b = _panels(fig)
+    assert [ax.get_title()[:4] for ax in (a, q, b)] == ["(a) ", "(b) ", "(c) "]
+    assert "QCD with $b$" in q.get_title() and "QCD" not in a.get_title() + b.get_title()
+    assert all(ax.get_position().width * fig.get_figwidth() / S.CM >= 6.1 - 1e-6 for ax in (a, q, b))
+    assert b.get_position().y1 < min(a.get_position().y0, q.get_position().y0)          # (c) below the curves
     acc, rej = V.accuracy_runs("JetClass-II")["probe"], V.pair_rej90()[V.BBCC]
     marks = {(round(float(ln.get_xdata()[0]), 9), round(float(ln.get_ydata()[0]), 6)) for ln in b.lines
              if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None)}
@@ -254,7 +261,14 @@ def test_fig5_curves_and_rej90_against_accuracy(figures):
                for n in V.NETS)
     assert all(t.get_text() == "" or re.fullmatch(r"\d+", t.get_text()) for t in b.get_xticklabels())
     assert b.get_yscale() == "log"
-    assert len([rx for rx in fig.axes if rx.get_shared_x_axes().joined(rx, a) and rx is not a]) == 1
+    for ax in (a, q):
+        assert len([rx for rx in fig.axes if rx.get_shared_x_axes().joined(rx, ax) and rx is not ax]) == 1
+
+
+def test_figC4_one_qcd_pair_without_a_letter(figures):
+    fig = figures["fig6_qcd"]
+    curves = [ax for ax in fig.axes if ax.get_yscale() == "log" and ax.lines and ax.get_title()]
+    assert len(curves) == 1 and not _panels(fig) and "c\\bar{c}" in curves[0].get_title()
 
 
 def test_fig8_jetclass_classes(figures):
@@ -307,10 +321,46 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures):
     assert not fig.texts
 
 
+def test_figC8_top_and_quark_gluon_against_size(figures):
+    """Coordinator 2026-12-12: fine-tuned top and quark/gluon accuracy as tab:size reads it (mlst_results._ft and
+    summary_scratch, through G._ft_value and G._scratch_value); 10^3 to 10^5 joined, the full set unjoined in open
+    markers past a dotted divider; lower panels paired by seed; no probes, no random groupings."""
+    fig = figures["figC8_benchmarks_size"]
+    panels = _panels(fig)
+    assert [ax.get_title() for ax in panels] == ["(a) Top tagging", "(b) Quark\u2013gluon tagging"]
+    lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
+    assert len(lowers) == 2 and np.allclose(_lower_share(fig), 0.4)
+    colours = _paper_series()
+    for ax, rx, (key, _) in zip(panels, lowers, V.BENCH_TASKS):
+        full = V.M.FULL_N[key]
+        assert not [ln for ln in ax.lines if ln.get_color() == colours["RAND"]]
+        joined = [ln for ln in ax.lines if len(ln.get_xdata()) > 2]
+        assert joined and all(max(ln.get_xdata()) < full for ln in joined)              # the full set not joined
+        line = [ln for ln in joined if ln.get_color() == colours["R16_Q1"]][0]
+        ns = list(line.get_xdata())
+        assert np.allclose(line.get_ydata(), [np.mean([100 * V.G._ft_value(key, int(n), key, "accuracy")(m)
+                                                       for m in V.M._pooled(V.C.RUNS)["R16_Q1"]]) for n in ns])
+        opens = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_markerfacecolor() == "white"]
+        assert len(opens) == len(V.SIZE_SETS) + 1 and all(ln.get_xdata()[0] > max(ns) for ln in opens)
+        scratch = [ln for ln in opens if ln.get_marker() == "X"][0]
+        assert np.isclose(scratch.get_ydata()[0],
+                          np.mean([100 * v for v in V.G._scratch_value(key, full, key, "accuracy")]))
+        dots = [ln for ln in ax.lines if ln.get_linestyle() == ":" and len(ln.get_xdata()) == 2]
+        assert len(dots) == 1 and max(ns) < dots[0].get_xdata()[0] < full                # the divider
+        low = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and len(ln.get_xdata()) > 2][0]
+        assert np.allclose(low.get_ydata(), [np.mean(V.bench_diff(key, int(n), "R16_Q1")) for n in ns])
+        assert any("ParT recipe" in t.get_text() for t in ax.texts)
+        fmt = rx.yaxis.get_major_formatter()
+        assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
+    with V.names():
+        labels = [t.get_text() for t in fig.legends[0].get_texts()]
+        assert labels == [S.LEGEND[n] for n in V.SIZE_SETS] + [S.LEGEND["SCRATCH"]]
+
+
 def test_the_appendix_figures(figures):
     ref = _paper_series()["L188"].lower()
     for stem in ("figC1_pairs", "fig6_qcd", "fig5_bbcc"):                 # every curve from where 188 classes starts
-        for ax in [a for a in _panels(figures[stem]) if a.get_yscale() == "log" and a.lines]:
+        for ax in [a for a in figures[stem].axes if a.get_title() and a.get_yscale() == "log" and a.lines]:
             refs = [ln for ln in ax.lines if ln.get_color().lower() == ref and len(ln.get_xdata()) > 1]
             if refs:
                 start = min(float(np.min(ln.get_xdata())) for ln in refs)
