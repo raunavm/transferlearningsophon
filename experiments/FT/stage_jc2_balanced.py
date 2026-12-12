@@ -134,6 +134,38 @@ def write(out: pathlib.Path, name: str, ids: np.ndarray, files: list, perm_rng) 
             "src_sha256": hashlib.sha256(table.column("jc2bal_src").to_numpy().tobytes()).hexdigest()}
 
 
+def src_sha256(ids: np.ndarray) -> str:
+    """write()'s src_sha256 of the rows `ids`, without reading them: sorted ids in write's permutation."""
+    ids = np.sort(np.asarray(ids, np.int64), kind="stable")
+    return hashlib.sha256(ids[rng("perm").permutation(ids.size)].tobytes()).hexdigest()
+
+
+def grow(out: pathlib.Path, census: dict, groups: dict, new: list, files: list) -> int:
+    """Training subsets at new sizes in a complete staging (user 2026-12-12: fine-tuning at half-decade sizes). Every
+    size already written must come out of the grown plan with the same rows (its manifest's src_sha256), or nothing is
+    written; existing files and manifest.json are never touched; the new sizes' record is manifest_grow.json."""
+    man = json.loads((out / "manifest.json").read_text())
+    have = [int(k[len("train_N"):-len("_s1.parquet")]) for k in man["outputs"] if k.startswith("train_N")]
+    if not new or set(new) & set(have) or max(new) > max(have):
+        raise SystemExit(f"FATAL: grow {new}: sizes must be new and below the largest staged ({sorted(have)})")
+    p = plan(census, groups, sorted(set(have) | set(new)))
+    for n in have:
+        name = f"train_N{n}_s1.parquet"
+        if src_sha256(p[name]) != man["outputs"][name]["src_sha256"]:
+            raise SystemExit(f"FATAL: the grown plan changes {name}; nothing written")
+    rec = {}
+    for n in sorted(new):
+        name = f"train_N{n}_s1.parquet"
+        if (out / name).exists():
+            raise SystemExit(f"FATAL: {out / name} exists")
+        rec[name] = write(out, name, p[name], files, rng("perm"))
+        rec[name]["sha256"] = sha256(out / name)
+        print(f"  {name}: {rec[name]['rows']:,} rows", flush=True)
+    old = json.loads((out / "manifest_grow.json").read_text()) if (out / "manifest_grow.json").exists() else {}
+    (out / "manifest_grow.json").write_text(json.dumps({**old, **rec}, indent=1) + "\n")
+    return 0
+
+
 def sha256(p: pathlib.Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -142,8 +174,10 @@ def sha256(p: pathlib.Path) -> str:
     return h.hexdigest()
 
 
-def plan(census: dict, groups: dict) -> dict:
-    """Every output's source ids, from the census alone (no data read): testable on its own."""
+def plan(census: dict, groups: dict, sizes=SIZES) -> dict:
+    """Every output's source ids, from the census alone (no data read): testable on its own. sizes: the training sizes
+    (--grow adds sizes below the largest; quotas draws a fresh generator per size and the nesting takes the
+    elementwise maximum, so the sizes already written keep their ids)."""
     out = {}
     te_src, te_lab = census["ft_test"]
     he_src, he_lab = census["ft_heldout"]
@@ -152,9 +186,9 @@ def plan(census: dict, groups: dict) -> dict:
     out["test.parquet"] = choose(per_class_order(te_src, te_lab, rng("test")),
                                  np.minimum(TEST_PER_CLASS, te_avail))
     order = per_class_order(he_src, he_lab, rng("train"))
-    big = quotas(max(SIZES), he_avail, rng("extra"))
+    big = quotas(max(sizes), he_avail, rng("extra"))
     prev = None
-    for n in SIZES:
+    for n in sorted(sizes):
         q = np.minimum(quotas(n, he_avail, rng("extra")), big)
         if prev is not None:
             q = np.maximum(q, prev)            # nested: a larger size never drops a jet
@@ -202,11 +236,14 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--root", default="/jc2/jet_data")
     ap.add_argument("--val-200k", action="store_true", help="only write val_200k.parquet into a complete staging")
+    ap.add_argument("--grow", type=int, nargs="+", default=None, help="only write training subsets at these new sizes")
     a = ap.parse_args(argv)
+    if a.grow and not (a.out / "DONE").exists():
+        raise SystemExit(f"FATAL: --grow needs a complete staging at {a.out}")
     if a.val_200k:
         if not (a.out / "DONE").exists() or (a.out / VAL_200K_NAME).exists():
             raise SystemExit(f"FATAL: {a.out} must be a complete staging without {VAL_200K_NAME}")
-    elif (a.out / "DONE").exists():
+    elif (a.out / "DONE").exists() and not a.grow:
         raise SystemExit(f"FATAL: {a.out} is complete; staged data is never rebuilt")
     t0 = time.time()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -229,6 +266,8 @@ def main(argv=None) -> int:
         lab = np.concatenate([res[f][1] for f in fl]).astype(np.int64)
         census[role] = (src, lab)
         counts[role] = np.bincount(lab, minlength=N_NATIVE).tolist()
+    if a.grow:
+        return grow(a.out, census, groups, a.grow, all_files)
     if a.val_200k:      # a complete staging: its census and outputs stay as they are
         ids = val_200k_ids(census)
         p = plan(census, groups)

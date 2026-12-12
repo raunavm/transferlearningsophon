@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # Training subsets at the half-decade sizes (user 2026-12-12): every size below each set's largest, added in place;
+  # the subsets on disk are never rewritten (make_subsets grows a grid downward only, stage_jc2_balanced --grow checks
+  # every staged subset against its manifest first). CPU only.
+  name: ft-sizes-stage-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 28800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        env:
+        - name: REPO_REF
+          value: "__REF__"
+        args:
+        - |
+          set -euo pipefail
+          git clone -q https://github.com/raunavm/transferlearningsophon.git /workspace/tls
+          cd /workspace/tls && git checkout -q ${REPO_REF}
+          pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1
+          USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9); df -h /data
+          [ "${USED}" -le 88 ] || { echo "FATAL: /data at ${USED}%"; exit 42; }
+          grown () { python3 -c "import json,sys; m=json.load(open(sys.argv[1])); print(' '.join(map(str, sorted(set(m['sizes']) | set(map(int, sys.argv[2:]))))))" "$@"; }
+          seeds () { python3 -c "import json,sys; print(' '.join(map(str, sorted(json.load(open(sys.argv[1]))['seeds']))))" "$1"; }
+          O=/data/finetune/jc1
+          python3 experiments/FT/make_subsets.py jc1 --train-dir /data/JetClass/Pythia/train_100M \
+            --val-dir /data/JetClass/Pythia/val_5M --out ${O} --sizes $(grown ${O}/manifest.json 1000 3000 30000 300000) \
+            --seeds $(seeds ${O}/manifest.json) --files-per-class 2 --val-per-class 20000
+          for D in top qg; do
+            S=/data/finetune/${D}; [ ${D} = qg ] && S=/data/finetune/qg_v2; O=${S}_sub
+            python3 experiments/FT/make_subsets.py bench --dataset ${D} --src ${S} --out ${O} \
+              --sizes $(grown ${O}/manifest.json 3000 30000 300000) --seeds $(seeds ${O}/manifest.json) --val-size 200000
+          done
+          python3 experiments/FT/stage_jc2_balanced.py --out /data/finetune/jc2_bal --grow 3000 30000 300000 --workers 8
+          for O in /data/finetune/jc1 /data/finetune/top_sub /data/finetune/qg_v2_sub /data/finetune/jc2_bal; do
+            ls -la ${O} | grep -E "train_N(1000|3000|30000|300000)_s1"; done
+          df -h /data; echo "SIZES STAGE COMPLETE"
+        resources:
+          requests: { memory: "96Gi", cpu: "8", ephemeral-storage: "20Gi" }
+          limits:   { memory: "96Gi", cpu: "8", ephemeral-storage: "20Gi" }
+        volumeMounts:
+        - { name: jc2, mountPath: /jc2, readOnly: true }
+        - { name: data, mountPath: /data }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+      volumes:
+      - name: jc2
+        persistentVolumeClaim:
+          claimName: tn-pvc-base-jetclass2
+          readOnly: true
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol

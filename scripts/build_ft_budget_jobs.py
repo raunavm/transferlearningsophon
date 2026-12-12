@@ -634,6 +634,47 @@ def fixed_search_plan() -> dict:
     return {row: dict(sorted(rates.items(), key=lambda x: float(x[0]))) for row, rates in sorted(plan.items())}
 
 
+# User 2026-12-12: fine-tuning at half-decade sizes. The one rule's steps (FIXED_STEPS: 20,000 / 3,000 / 20,000 / 80,000
+# at 1e3 / 1e4 / 1e5 / 1e6) follow no rule, so one is set that reproduces its 1e4 and 1e6 cells exactly: S(N) =
+# max(3,000, 0.08 N) steps (at least 3,000 steps and about 41 passes over the training set), a check every
+# max(25, S/160) steps, the one rule otherwise (FIXED_VAL in memory, no patience, the best check). 1e3 and 1e5 run under
+# it again (their old cells keep 20,000 steps); every best check of the one rule's 1e5 cells is at or before 6,500 steps.
+SIZES_ROOT, SIZES_SEARCH_ROOT = "/data/results/ft_v2/sizes", "/data/results/ft_v2/sizes_search"
+SIZES_KEPT = (10_000, 1_000_000)
+SIZES_NEW = {"jc2b": (1_000, 3_000, 30_000, 100_000, 300_000), "jc1": (1_000, 3_000, 30_000, 100_000, 300_000),
+             "top": (1_000, 3_000, 30_000, 100_000, 300_000), "qg": (1_000, 3_000, 30_000, 100_000, 300_000)}
+SIZES_RUNS = ("l188", "l162", "r42q1", "r16q1")      # the nested label sets, pretraining seeds 1-3; random at 1e6 only
+
+
+def sizes_steps(n: int) -> int:
+    return max(3_000, round(0.08 * n))
+
+
+def sizes_check(n: int) -> int:
+    return max(25, sizes_steps(n) // 160)
+
+
+def sizes_cell(task: str, init: str, n: int, s: int, lr: str, root: str = SIZES_ROOT) -> dict:
+    steps, chk = sizes_steps(n), sizes_check(n)
+    if steps % chk:
+        raise SystemExit(f"FATAL: {steps} steps are not whole checks of {chk}")
+    c = cell(task, init, n, s, lr, root)
+    return {**c, "epochs": steps // chk, "spe": chk * BATCH, "patience": FIXED_NO_PATIENCE, "val": FIXED_VAL,
+            "valf": FIXED_VAL_FILE.get(task, ""), "valmem": 1}
+
+
+def sizes_search_cell(task: str, init: str, n: int, lr: str) -> dict:
+    """A rate-search cell (seed 1), one directory per rate as fixed_sweep_cells."""
+    c = sizes_cell(task, init, n, 1, lr, SIZES_SEARCH_ROOT)
+    return {**c, "out": c["out"].replace(f"/N{n}/", f"_lr{lr}/N{n}/")}
+
+
+def sizes_smoke_cells() -> list:
+    """One cell a task at 3e5 (the longest new schedule): 188 classes, seed 1, at the rate its 1e5 row chose, which is
+    also the first point of the 3e5 row's search."""
+    return [sizes_search_cell(t, "l188-s1", 300_000, FIXED_ROW_RATE[(t, 100_000)]) for t in ("jc2b", "jc1", "top", "qg")]
+
+
 def fixed_sweep_all_cells() -> list:
     """The pretrained cells of the passing rows, then the from-scratch cells of every row not yet searched."""
     out = []
@@ -1170,7 +1211,7 @@ def main(argv=None) -> int:
                                                  "readout-pre-full", "fixed-1e5", "fixed-1e6", "fixed-rest", "fixed-bench", "fixed-sweep",
                                                  "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
                                                  "fixed-sweep-1e4", "fixed-sweep-edge3", "fixed-sweep-edge4", "fixed-sweep-edge5", "fixed-sweep-edge6", "fixed-sweep-edge7", "fixed-sweep-edge8", "fixed-sweep-edge9", "fixed-sweep-edge10", "fixed-sweep-edge11", "fixed-sweep-edge12", "fixed-sweep-edge13", "fixed-sweep-edge14", "fixed-sweep-edge15", "fixed-sweep-edge16", "fixed-sweep-edge17", "fixed-sweep-edge18", "fixed-sweep-edge19", "fixed-sweep-edge20", "fixed-smoke-diverge", "fixed-sweep-17", "fixed-smoke-1e3",
-                                                 "fixed-1e4", "fixed-1e3"))
+                                                 "fixed-1e4", "fixed-1e3", "fixed-sizes-smoke"))
     a = ap.parse_args(argv)
     if a.part and not a.indices:
         ap.error("--part needs --indices")
@@ -1228,7 +1269,8 @@ def main(argv=None) -> int:
                      "fixed-sweep-edge19": fixed_sweep_edge19_cells,
                      "fixed-sweep-edge20": fixed_sweep_edge20_cells,
                      "fixed-smoke-diverge": fixed_smoke_diverge_cells,
-                     "fixed-smoke-1e3": fixed_smoke_1e3_cells}[kind]()
+                     "fixed-smoke-1e3": fixed_smoke_1e3_cells,
+                     "fixed-sizes-smoke": sizes_smoke_cells}[kind]()
             # sized to measured use (NRP blocks accounts whose pods use little of what they request, 2026-11-10/15):
             # small cells ~16 GiB before the in-memory checks; 1e6 set from the smoke cell (fixed-bench index 2)
             mem = "24Gi"

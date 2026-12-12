@@ -272,3 +272,24 @@ def test_the_full_schedule_scratch_readout_waits_for_all_36_cells_and_never_over
     for root, f in (("budget_fulldecay", "budget_fulldecay_metrics.json"),
                     ("budget_long_fulldecay", "budget_long_fulldecay_metrics.json")):
         assert f'(FT / "{root}", "budget", "{f}")' in pull
+
+
+def test_the_sizes_rule_reproduces_the_one_rules_kept_sizes():
+    """User 2026-12-12: one rule for steps and checks at every size, S = max(3,000, 0.08 N), a check every
+    max(25, S/160); it gives the one rule's 1e4 and 1e6 schedules exactly, so those cells join the new sizes' curves."""
+    for n in bfb.SIZES_KEPT:
+        assert (bfb.sizes_steps(n), bfb.sizes_check(n)) == (bfb.FIXED_STEPS[n], bfb.FIXED_CHECK[n])
+    assert [(bfb.sizes_steps(n), bfb.sizes_check(n)) for n in (1_000, 3_000, 30_000, 100_000, 300_000)] == [
+        (3_000, 25), (3_000, 25), (3_000, 25), (8_000, 50), (24_000, 150)]
+    for t, sizes in bfb.SIZES_NEW.items():
+        assert not set(sizes) & set(bfb.SIZES_KEPT)
+        for n in sizes:
+            c = bfb.sizes_cell(t, "l188-s1", n, 1, "1e-3")
+            assert c["epochs"] * c["spe"] == bfb.sizes_steps(n) * bfb.BATCH and c["patience"] == bfb.FIXED_NO_PATIENCE
+            assert c["out"].startswith(bfb.SIZES_ROOT + "/") and c["val"] == bfb.FIXED_VAL
+
+
+def test_the_sizes_smoke_is_one_search_cell_a_task():
+    cells = bfb.sizes_smoke_cells()
+    assert [c["task"] for c in cells] == ["jc2b", "jc1", "top", "qg"] and {c["n"] for c in cells} == {300_000}
+    assert all(c["out"].startswith(bfb.SIZES_SEARCH_ROOT + "/") and f"_lr{c['lr']}/N300000/" in c["out"] for c in cells)

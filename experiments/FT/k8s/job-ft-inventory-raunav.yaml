@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # Read-only inventory of every fine-tuning cell on /data (user 2026-12-12, item 0); writes one small JSON-lines file.
+  name: ft-inventory-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 10800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        env:
+        - name: COMMIT
+          value: "8590e389"
+        args:
+        - |
+          set -uo pipefail
+          OUT=/data/results/inventory; mkdir -p ${OUT}
+          git clone -q https://github.com/raunavm/transferlearningsophon.git /workspace/repo && cd /workspace/repo && git checkout -q ${COMMIT} || exit 1
+          ls /data /data/results > ${OUT}/roots.txt
+          python3 scripts/ops/ft_inventory.py /data/results > ${OUT}/ft_inventory_${COMMIT}.jsonl || exit 1
+          wc -l ${OUT}/ft_inventory_${COMMIT}.jsonl; echo "INVENTORY COMPLETE"
+        resources:
+          requests: { memory: "4Gi", cpu: "2", ephemeral-storage: "5Gi" }
+          limits:   { memory: "4Gi", cpu: "2", ephemeral-storage: "5Gi" }
+        volumeMounts:
+        - { name: data, mountPath: /data }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["cph-dgx-node6.humboldt.edu"]
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol

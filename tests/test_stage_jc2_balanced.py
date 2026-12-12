@@ -17,7 +17,7 @@ def _census(per_class, offset):
     return src, lab
 
 
-def _plan():
+def _plan(sizes=sjb.SIZES):
     rich = np.full(N, 7_000)
     rich[[5, 170, 174]] = [40, 300, 9]                  # rare classes, like QCD bcs
     census = {"ft_heldout": _census(rich, 0), "ft_test": _census(rich, 1)}
@@ -25,7 +25,7 @@ def _plan():
     old = (sjb.TEST_PER_CLASS, sjb.PAIR_TRAIN_PER_SIDE, sjb.PAIR_TEST_PER_SIDE)
     sjb.TEST_PER_CLASS, sjb.PAIR_TRAIN_PER_SIDE, sjb.PAIR_TEST_PER_SIDE = 5_000, 1_000, 2_000
     try:
-        return sjb.plan(census, groups), census
+        return sjb.plan(census, groups, sizes), census
     finally:
         sjb.TEST_PER_CLASS, sjb.PAIR_TRAIN_PER_SIDE, sjb.PAIR_TEST_PER_SIDE = old
 
@@ -74,3 +74,18 @@ def test_pairs_are_capped_per_side_natural_within_side():
     assert len(rare[0]) == 9                           # all of a side smaller than the cap
     union = set(p["pairs_test.parquet"].tolist())
     assert all(set(s.tolist()) <= union for side in p["_pairs"]["test"].values() for s in side)
+
+
+def test_growing_the_sizes_keeps_every_staged_subset():
+    """User 2026-12-12 (half-decade fine-tuning sizes): the sizes added below the largest leave every staged subset's
+    rows unchanged (the src_sha256 its manifest records) and sit nested between their neighbours."""
+    p, _ = _plan()
+    g, c = _plan(sjb.SIZES + (3_000, 30_000, 300_000))
+    for n in sjb.SIZES:
+        name = f"train_N{n}_s1.parquet"
+        assert np.array_equal(np.sort(p[name]), np.sort(g[name]))
+        assert sjb.src_sha256(p[name]) == sjb.src_sha256(g[name])
+    order = sorted(sjb.SIZES + (3_000, 30_000, 300_000))
+    for a, b in zip(order, order[1:]):
+        assert set(g[f"train_N{a}_s1.parquet"].tolist()) <= set(g[f"train_N{b}_s1.parquet"].tolist())
+    assert len(g["train_N3000_s1.parquet"]) == 3_000
