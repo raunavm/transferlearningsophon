@@ -10,8 +10,8 @@ with Sophon gives \VLpJcTwoSophon\%.
 With the \Kcoarse-class features the accuracy falls to \VLpJcTwoCoarse\%.
 Merging the QCD classes into one costs only \absmean{\VPdLpJcTwoAccResFull} points, and the loss falls on the QCD
 classes themselves (table~\ref{tab:eone}).
-\vfig{fig2_accuracy}{Accuracy at \FtSizeESix{} training jets on JetClass-II (a, c) and JetClass (b, d), with a
-linear probe on the frozen features (a, b) or after fine-tuning (c, d). The dashed line is the network trained from
+\vfig{fig2_accuracy}{Accuracy on JetClass-II (a, c) and JetClass (b, d), with a linear probe on the frozen features
+(a, b) or after fine-tuning on \FtSizeESix{} jets (c, d). The dashed line is the network trained from
 scratch. Markers and bars are the mean and standard deviation over \VRunsWord{} seeds or \VRandWord{} random groupings. Bars smaller
 than a marker are hidden. The diamond right of the dotted line is the mean over the random groupings. The network trained
 from scratch is fine-tuned on the same jets in every panel and shown there for reference.}{fig:accuracy}
@@ -22,7 +22,7 @@ table~\ref{tab:eone}).
 The \VEOneMidLeptonN{} classes that the \Kmid-class set merges only across lepton flavor, electrons with muons or the two
 leptonic tau decays with each other, lose \absmean{\VEOneMidLeptonMean} points of recall on average, several times
 more than the classes it merges only across quark flavor, and an MLP probe on the same features recovers little of it.
-Without these classes the step to \Kmid{} classes costs far less accuracy, while the \Kcoarse-class set, which also
+Without the \VEOneMidLeptonAllN{} classes merged across lepton flavor, alone or together with quark flavor, the step to \Kmid{} classes costs far less accuracy, while the \Kcoarse-class set, which also
 merges bottom with charm, still costs \absmean{\EvLepExLinCoarseExCnt} points on the classes that remain.
 The accuracy on the pretraining classes thus mixes distinctions of very different weight, and the pairs of
 section~\ref{sec:pairs} measure the separations the labels remove more directly.
@@ -62,7 +62,7 @@ For $X\to b\bar b$ against $X\to c\bar c$ the loss is comparable to the test-sam
 efficiency. (b) Rejection of light QCD jets, without bottom, charm or strange quarks, against the efficiency for QCD
 jets with a bottom quark. Lower panels
 give the ratio to the \Kfull-class model. (c) Rejection of $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency against
-accuracy on the \Kfull{} classes. Of the nested sets, only the \Kcoarse-class set merges $X\to b\bar b$ with
+accuracy on the \Kfull{} classes, where the \Kfull- and \Kres-class markers coincide. Of the nested sets, only the \Kcoarse-class set merges $X\to b\bar b$ with
 $X\to c\bar c$, and all but the \Kfull-class set label QCD jets as one class. Lines, markers, bands and bars are the mean
 and standard deviation over \VRunsWord{} seeds or \VRandWord{} random groupings (values at 90\% in
 table~\ref{tab:rejninety}). Curves stop where fewer than \MlstMinBkgPass{} background jets pass the \Kfull-class
@@ -83,8 +83,8 @@ The recall of the QCD classes under a linear probe for the \Kfull{} classes show
 model, whose QCD label they share, it falls by \absmean{\VEOneMidFromResQcdMean} points at \Kmid{} classes and by
 \absmean{\VEOneCoarseFromResQcdMean} at \Kcoarse{} (table~\ref{tab:eone}).
 
-Gluons are the exception.
-The \Kmid- and \Kcoarse-class sets merge $X\to gg$ with $X\to q\bar q$, yet the rejection of this pair changes only from
+Merging gluons with light quarks costs little.
+The \Kmid- and \Kcoarse-class sets merge $X\to gg$ with $X\to q\bar q$, and the rejection of this pair changes only from
 \mean{\VRejNinetyGgFull} with the \Kfull-class features to \mean{\VRejNinetyGgCoarse} with the \Kcoarse-class features,
 a ratio of \VRejNinetyRatioGgCoarse.
 
@@ -123,8 +123,8 @@ On the heavy-flavor pairs the merge matters little beside the factor that separa
 \Kfull-class model; on $X\to bc$ against $X\to bq$ and $X\to cs$, where the random groupings keep
 \VRejNinetyRatioBcRand{} of the \Kfull-class rejection, it is a large part of the loss.
 
-A boundary between bottom and charm restores the separation where some classes require it, also for pairs it does not
-separate.
+A boundary between bottom and charm raises the separation where some classes require it, even for pairs that it leaves
+in one class.
 Of the \VBcPairsN{} pairs of resonant classes that differ only by exchanging bottom and charm quarks, the \Kmid-class set
 keeps \VBcShareMidPct\% in different classes, the random groupings \VBcShareRandRangePct\% and the \Kcoarse-class set
 none.
@@ -170,15 +170,13 @@ $X\to bs$ is a class of none of the label sets, but its distinctions are labeled
 signature.
 For $X\to b\bar b$ the two finest label sets also allow Sophon's own selection, a discriminant summed from the output
 scores, which reaches \VXbbDirectFullOne\% with the \Kfull-class model against \VXbbFull\% for the classifier.
-The classifier's hidden layer starts from the pretrained output layer, so a finer label set also brings a better-matched
-starting point.
 
 \subsection{Transfer and fine-tuning}\label{sec:finetuning}
 
 Fine-tuning narrows the gap between the label sets without closing it (figure~\ref{fig:accuracy} and
 table~\ref{tab:finetuned}).
 On JetClass-II it retrains the \Kfull-class model on its own pretraining task while it teaches the other models
-classes they were not pretrained to separate, so the comparison there is asymmetric, and JetClass, whose classes no
+classes they were not pretrained to separate; JetClass, whose classes no
 model was pretrained on, carries the transfer comparison.
 Trained on \FtSizeESix{} labeled jets of the pretraining classes, the \Kcoarse-class model reaches \VFtJcTwoCoarse\% and
 the \Kfull-class model \VFtJcTwoFull\%, a difference of \absmean{\VPdFtJcTwoAccCoarseFull} points where the frozen

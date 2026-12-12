@@ -4,7 +4,7 @@
 A jet is the detector signature of an energetic quark or gluon, or of a heavy particle whose decay
 products are collimated by its momentum.
 For a machine-learning model it is an unordered set of a few tens of reconstructed particles, each
-described here by \FillNFeatures{} numbers: its momentum relative to the jet, its electric charge and type and,
+described here by \FillNFeatures{} numbers: its momentum, also relative to the jet, its electric charge and type and,
 for charged particles, the displacement of its track from the collision point, which reveals the
 decays of the long-lived hadrons that contain bottom or charm quarks~\cite{cmsbtag,deepjet,gntwo,hfreview}.
 Quarks come in several types, or flavors: bottom ($b$), charm ($c$), strange ($s$), and the light
@@ -39,7 +39,8 @@ transverse momentum $p_{\mathrm T}$, the momentum perpendicular to the beams, an
 their relative frequencies in the dataset.
 
 The network is the one of Sophon~\cite{sophon}, a Particle Transformer~\cite{part} with \DesignParticleBlocks{} attention
-blocks over the particles, \DesignClassBlocks{} blocks that pool them into one class token of
+blocks over the particles, which use the pairwise interaction features of the Particle Transformer and return one
+vector per particle (the particle tokens), \DesignClassBlocks{} blocks of class attention that pool them into one class token of
 \DesignEmbedDim{} numbers, and an output layer with one hidden layer of \DesignHeadHidden{} units.
 The class token, the input of the output layer, is what we call the frozen features.
 Each model is evaluated at the epoch of its highest validation accuracy among the last ten (validation curves in
@@ -77,11 +78,12 @@ classes be merged in some groupings and kept apart in others (appendix~\ref{app:
 Three further \Kcoarse-class groupings, each pretrained twice, differ only in where a flavor boundary is drawn.
 We call a family the resonant classes that differ only in quark flavor, such as $X\to b\bar b$, $X\to c\bar c$ and the
 other two-quark decays.
-The grouping with no flavor boundary assigns whole families to the \RandVtwoNResGroups{} resonant groups, with the
-group shares of the \Kcoarse-class set, so no group boundary separates two quark flavors.
+The grouping with no flavor boundary assigns whole families to the \RandVtwoNResGroups{} resonant groups so that every
+group has the share of a \Kcoarse-class group but otherwise differs from the \Kcoarse-class set as much as possible;
+no group boundary separates two quark flavors.
 The $b$-quark boundary grouping moves the four-quark decays $X\to YY$ that contain a bottom quark out of their
-family's group, so that its labels separate bottom from the other flavors in these decays alone; $X\to b\bar b$ and
-$X\to c\bar c$ stay in one group.
+family's group into another, from which whole families of equal share move back, so that its labels separate bottom
+from the other flavors in these decays alone; $X\to b\bar b$ and $X\to c\bar c$ stay in one group.
 The random flavor-boundary grouping instead moves as many four-quark decays chosen at random, without separating any
 two that differ only by exchanging bottom and charm.
 Two label sets are also pretrained with an auxiliary regression of the jet mass (appendix~\ref{app:mass}).
@@ -121,7 +123,10 @@ Particle Transformer~\cite{part}, and on smaller sets with one fixed schedule (a
 \subsection{Tasks and metrics}\label{sec:tasks}
 JetClass~\cite{part} has ten classes of jets from Higgs bosons, $W$ and $Z$ bosons, top quarks and QCD; it was
 simulated without pileup and in a narrower range of transverse momentum.
-The top-tagging~\cite{toptag,topdata} and quark--gluon~\cite{efn,qgpythia} data come from other simulations and lack
+Its classes are not among the pretraining labels, although its Higgs-boson decays resemble resonant classes of
+JetClass-II.
+The top-tagging~\cite{toptag,topdata} and quark--gluon~\cite{efn,qgpythia} data come from other simulations, the
+quark--gluon jets with a radius of \LitQgJetRadius{} and no detector simulation, and lack
 inputs that the network was pretrained with: the first provides only the momenta of the particles, \FillTopNPresent{}
 of the \FillNFeatures{} inputs, and the second lacks the track displacements (table~\ref{tab:inputs}).
 In fine-tuning the absent inputs are set to zero.
@@ -144,14 +149,13 @@ The signal jets are separate simulated samples from the authors of Sophon, not p
 
 A label set also limits what its output layer can provide: a merged class's score is the sum of the scores of the
 classes it contains~\cite{richard}, so an analysis can select only on unions of the set's own classes~\cite{sophon}.
-Sophon selects $X\to b\bar b$ with such a sum over its signal classes, and $X\to bs$, which is not among its
+Sophon selects $X\to b\bar b$ with the score of that class divided by itself plus the summed QCD scores, and $X\to bs$, which is not among its
 classes, with a classifier trained on the frozen features: a network with one hidden layer, started from that of the
 pretrained output layer.
 Because $X\to b\bar b$ is its own class only in the two finest sets, we use this classifier for both decays and all
 label sets, averaging \MlstXbxHeadSeedsWord{} seeds per model.
 The reference without pretraining is Sophon's whole network, with an output layer of the same shape, trained from
 random weights on the particles of the same signal and QCD jets.
-Sophon's own test instead measures discovery significance against all simulated Standard Model backgrounds.
 
 \subsection{Uncertainties}\label{sec:uncertainties}
 Uncertainties are the standard deviation over independently pretrained models, each contributing one probe or

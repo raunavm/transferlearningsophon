@@ -36,16 +36,17 @@ We pretrain Sophon's network on the same JetClass-II jets with four nested label
 \Kmid{} and \Kcoarse{} classes (table~\ref{tab:sets}), which merge first the QCD classes, then lepton flavors and part of
 the quark flavors, then all remaining flavor; in the coarsest, a decay to two bottom quarks and a decay to two charm
 quarks are one class.
-We also pretrain on random groupings into \Kcoarse{} classes of the same sizes, and on three \Kcoarse-class groupings:
-one with no flavor boundary, one with a bottom boundary in the four-quark decays, and one that moves the same decays at
-random.
+We also pretrain on random groupings into \Kcoarse{} classes with the same shares of the training jets, and on three
+\Kcoarse-class groupings: one with no flavor boundary, one with a bottom boundary in the four-quark decays, and one that
+moves as many four-quark decays chosen at random.
 
 We evaluate each model in the two ways a pretrained model is used.
 With the network frozen, a linear classifier on its class token, the vector in which the network summarizes a jet
 (a linear probe)~\cite{alain}, measures what a linear
 readout recovers from the frozen features, for the \Kfull{} pretraining classes and for pairs of classes that differ in
 a single flavor; a small classifier on the same features repeats the benchmark with which Sophon was introduced, the
-tagging of a hypothetical heavy particle $X$ that decays to $b\bar b$ or to $bs$.
+tagging of a hypothetical heavy particle $X$ that decays to a bottom quark and antiquark ($b\bar b$) or to a bottom and a
+strange quark ($bs$).
 With the network fine-tuned, we measure how much of the difference between label sets remains, on the pretraining
 classes, on the ten classes of JetClass~\cite{part}, which were simulated with different settings, and on two public binary
 benchmarks, the identification of jets from top quarks (top tagging)~\cite{toptag} and the discrimination of quark jets
@@ -54,5 +55,5 @@ from gluon jets~\cite{efn,qgpythia}.
 Coarser labels cost accuracy on the pretraining classes, mostly where they merge lepton flavor, and cost far more in the
 separation of one heavy flavor from another, which random groupings of the same size lose although they keep the
 accuracy.
-A flavor distinction survives in the frozen features where some classes still require it, and fine-tuning recovers most
-of the difference on the pretraining classes and less on JetClass.
+A flavor distinction survives in the frozen features where some classes still require it, and fine-tuning closes most
+of the frozen-feature difference on the pretraining classes and less of it on JetClass.

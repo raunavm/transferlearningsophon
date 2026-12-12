@@ -182,3 +182,16 @@ def test_a_power_of_ten_macro_keeps_the_space_after_it():
         src = (ROOT / "paper/journal/v2" / doc).read_text()
         if "tables/numbers" in src or "tables/results_generated" in src:
             assert re.search(r"^\\usepackage\{xspace\}", src, re.M), doc
+
+
+def test_the_rate_table_reads_the_job_builder():
+    """Blind read 2 (A16): the chosen fine-tuning rates are in the paper, one row per task and kind, read from the job
+    builder's recorded rates; a size a task does not have is a dash."""
+    tex = V.table_rates()
+    rows = [ln for ln in tex.splitlines() if ln.rstrip().endswith(r"\\") and "&" in ln and "training jets" not in ln]
+    assert len(rows) == 2 * len(V.RATE_TASKS)
+    jc2 = next(ln for ln in rows if ln.startswith("JetClass-II, pretrained"))
+    assert [c.strip(" \\") for c in jc2.split("&")][1:] == ["--", r"$10^{-3}$", r"$10^{-4}$", r"$10^{-4}$"]
+    top = next(ln for ln in rows if ln.startswith("top tagging, from scratch"))
+    assert top.split("&")[1].strip() == r"$10^{-2}$" and top.rstrip(" \\").split("&")[-1].strip() == "--"
+    assert V._rate_tex("3e-4") == r"$3\times10^{-4}$"

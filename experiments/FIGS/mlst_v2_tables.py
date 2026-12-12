@@ -176,6 +176,39 @@ def _float(caption: str, label: str, tabular: list, numbered: bool = True) -> st
                       r"\begin{adjustbox}{max width=\linewidth}", *tabular, r"\end{adjustbox}", r"\end{table}", ""])
 
 
+RATES_CAPTION = (r"Fine-tuning learning rates, chosen on validation for each task and training size: one rate for the "
+                 r"pretrained weights of every pretrained model, and one for the network trained from scratch. The new "
+                 r"output layer of the pretrained models trains at \FtHeadCap. The full scan is in the data release.")
+RATE_TASKS = (("jc2b", "JetClass-II"), ("jc1", "JetClass"), ("top", "top tagging"), ("qg", "quark--gluon"))
+
+
+def _rate_tex(lr: str) -> str:
+    """A rate in LaTeX: '3e-4' as 3 times ten to the -4, '1e-3' as ten to the -3."""
+    m, e = lr.lower().split("e")
+    return rf"$10^{{{int(e)}}}$" if float(m) == 1 else rf"${m}\times10^{{{int(e)}}}$"
+
+
+def table_rates() -> str:
+    """Blind read 2 (A16) and PI 2026-11-24 (LEDGER RW-3, RW-4): the chosen fine-tuning rates, pretrained and from
+    scratch, for every task and size of the one schedule, read from the job builder (row_rate, else original_rate);
+    the full scan stays in the data release."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_ft_budget_jobs", REPO / "scripts" / "build_ft_budget_jobs.py")
+    bfb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bfb)
+    sizes = sorted({n for t, _ in RATE_TASKS for n in bfb.FIXED_SIZES[t]})
+    head = " & " + " & ".join(rf"$10^{{{len(str(n)) - 1}}}$" for n in sizes) + r" \\"
+    body = []
+    for t, title in RATE_TASKS:
+        for kind, word in (("pre", "pretrained"), ("scratch", "from scratch")):
+            cells = [_rate_tex(bfb.row_rate(t, n, kind) or bfb.original_rate(t, kind)) if n in bfb.FIXED_SIZES[t]
+                     else "--" for n in sizes]
+            body.append(f"{title}, {word} & " + " & ".join(cells) + r" \\")
+    return _float(RATES_CAPTION, "tab:rates", [r"\begin{tabular}{@{}l" + "c" * len(sizes) + "@{}}", r"\toprule",
+                                              r"training jets" + head, r"\midrule", *body, r"\bottomrule",
+                                              r"\end{tabular}"])
+
+
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
 
 
@@ -1389,6 +1422,7 @@ def main() -> int:
            "table_published.tex": reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION, "tab:published",
                                         r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo()),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
+           "table_rates.tex": table_rates(),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
@@ -1473,7 +1507,7 @@ def load_ovo() -> dict:
 
 PUBLISHED_CAPTION = (r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
                      r"paper reports them; ours are the mean $\pm$ standard deviation over three runs, with as many decimals as the most "
-                     r"precise published value of the column. AUC on "
+                     r"precise published value of the column, and more where the spread would otherwise round to zero. AUC on "
                      r"JetClass averages over pairs of classes, as published; with equal class counts it equals the "
                      r"average over classes against the rest. The quark--gluon rows that use particle types are each paper's variant with five types (charged and neutral hadrons, photons, electrons, muons), the types of our inputs (table~\ref{tab:inputs}). The row ``188 "
                      r"classes, kinematic inputs only'' is a single run; a dash marks a value the paper does not report.")
