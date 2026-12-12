@@ -435,23 +435,148 @@ def rand_table(csv_text: str) -> str:
         r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 
-def mass_ft_table(ft_vals) -> str:
-    """Ledger 38 F round 1 (A4): fine-tuned accuracy at 10^6 jets with and without the mass regression; mean +- SD
-    over the runs, two for the models with the regression (PI 2026-12-10)."""
-    def cell(col, arm):
-        v = [100 * float(x) for x in ft_vals(col, arm)]
-        return f"{np.mean(v):.2f}\\,$\\pm$\\,{np.std(v, ddof=1):.2f}"
-    cols = ("JetClass-II accuracy", "JetClass accuracy")
-    rows = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MASS"), ("17 classes", "R16_Q1"),
+# user 2026-12-12 (B2): the four-model ablation of the auxiliary mass regression, models as columns; the with-against-
+# without runs are paired (same seed, same initial trunk, same training jets in the same order: docs/ops/pair_check_1212)
+AUX_COLS = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MASS"), ("17 classes", "R16_Q1"),
             ("17 classes + mass regression", "R16_Q1_MASS"))
-    body = [n + " & " + " & ".join(cell(c, a) for c in cols) + r" \\" for n, a in rows]
+AUX_PAIRS = (("162 classes", "L162_MASS", "L162"), ("17 classes", "R16_Q1_MASS", "R16_Q1"))
+
+
+def _seed(model: str) -> int:
+    return int(re.search(r"-s(\d+)$", model).group(1))
+
+
+def aux_rows(R, got: dict, runs: dict, lp_vals, ft_vals, data: pathlib.Path) -> list:
+    """[(group, row, {arm: {seed: value}}, source)] for Table 4, each value the one its source table prints per run."""
+    arms = [a for _, a in AUX_COLS]
+    per = lambda arm, vs: dict(zip((_seed(m) for m in runs[arm]), vs))      # noqa: E731
+
+    def val_acc(arm):
+        out = {}
+        for m in runs[arm]:
+            ep = sorted(json.loads((data / f"compute/{m}.json").read_text())["epochs"], key=lambda e: e["epoch"])
+            out[_seed(m)] = 100 * max(ep[-10:], key=lambda e: e["val_acc"])["val_acc"]     # the first maximum
+        return out
+    atlas = R._load(data / R.MASS_RES)
+    group = R.MASS_GROUPS[0][0]
+
+    def mass(arm):
+        v = [R._ares(atlas, m, "mlp", group, "resolution") for m in runs[arm]]
+        if None in v:
+            raise SystemExit(f"FATAL: Table 4, mass resolution, {arm}: a run without its value")
+        return per(arm, [100 * x for x in v])
+    xbx = got["summary_kw"].get("xbx") or {}
+    XR, xfits = xbx.get("XR"), xbx.get("fits") or {}
+
+    def eff(sig):
+        def f(arm):
+            v = [XR.readout(xfits.get(m, {}).get(sig, {}), "head") if XR else None for m in runs[arm]]
+            if None in v:
+                raise SystemExit(f"FATAL: Table 4, {sig}, {arm}: a run without its transfer head")
+            return per(arm, [100 * r["eps_s_at_star"] for r in v])
+        return f
+    base = json.loads((data / "pairs_rej90/bb_vs_cc.json").read_text())["models"]
+    mass_rej = json.loads((data / "e38/rej90_mass_bb_vs_cc.json").read_text())["models"]
+
+    def rej90(arm):
+        src = mass_rej if "MASS" in arm else base
+        if any(m not in src for m in runs[arm]):
+            raise SystemExit(f"FATAL: Table 4, bb vs cc Rej90, {arm}: a run without its value")
+        return per(arm, [src[m]["rej90"] for m in runs[arm]])
+    pct = lambda get, col: (lambda arm: per(arm, [100 * x for x in get(col, arm)]))     # noqa: E731
+    raw = lambda get, col: (lambda arm: per(arm, list(get(col, arm))))                  # noqa: E731
+    spec = [
+        ("JetClass-II", "validation accuracy, own classes (\\%)", val_acc,
+         "compute/<run>.json, best of the last ten epochs (Fig. B1)"),
+        ("JetClass-II", "linear probe, accuracy on 188 classes (\\%)", pct(lp_vals, "JetClass-II accuracy"),
+         "linear-probe fits, Table 2's JetClass-II column"),
+        ("JetClass-II", "mass resolution, MLP probe (\\%)", mass, "head/atlas_res_v3 (Table E1, MLP probe)"),
+        ("JetClass-II", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)", pct(ft_vals, "JetClass-II accuracy"),
+         "fine-tuning read-out, Table 3's JetClass-II column"),
+        ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", rej90,
+         "pairs_rej90/bb_vs_cc.json (Table C3); e38/rej90_mass_bb_vs_cc.json for the mass regression"),
+        ("Resonance benchmark", "$X\\to b\\bar b$, signal efficiency (\\%)", eff("xbb"), "xbx_v5/xbb (Table C5)"),
+        ("Resonance benchmark", "$X\\to bs$, signal efficiency (\\%)", eff("xbs"), "xbx_v5/xbs (Table C5)"),
+        ("JetClass", "linear probe, accuracy (\\%)", pct(lp_vals, "JetClass accuracy"), "Table 2's JetClass column"),
+        ("JetClass", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)", pct(ft_vals, "JetClass accuracy"),
+         "Table 3's JetClass column"),
+        ("Top tagging", "linear probe, Rej$_{30\\%}$", raw(lp_vals, "top Rej30%"), "Table 2's top Rej30 column"),
+        ("Top tagging", "fine-tuned, full set, Rej$_{30\\%}$", raw(ft_vals, "top Rej30%"), "Table 3's top Rej30 column"),
+        ("Quark/gluon", "linear probe, Rej$_{30\\%}$", raw(lp_vals, "quark/gluon Rej30%"),
+         "Table 2's quark/gluon Rej30 column"),
+        ("Quark/gluon", "fine-tuned, full set, Rej$_{30\\%}$", raw(ft_vals, "quark/gluon Rej30%"),
+         "Table 3's quark/gluon Rej30 column")]
+    return [(g, row, {a: f(a) for a in arms}, src) for g, row, f, src in spec]
+
+
+def _mean_sd(v: list) -> str:
+    return _pm(float(np.mean(v)), float(np.std(v, ddof=1)))
+
+
+def _grouped(rows: list, cells, ncol: int) -> list:
+    body, last = [], None
+    for g, row, vals, _src in rows:
+        if g != last:
+            body += ([r"\midrule"] if last else []) + [rf"\multicolumn{{{ncol + 1}}}{{@{{}}l}}{{\textit{{{g}}}}} \\"]
+            last = g
+        body.append(rf"\quad {row} & " + " & ".join(cells(vals)) + r" \\")
+    return body
+
+
+def aux_table(rows: list) -> str:
+    """Table 4: the four models as columns, mean +- SD over the runs (three seeds without the regression, two with)."""
+    cells = lambda vals: [_mean_sd(list(vals[a].values())) for _, a in AUX_COLS]      # noqa: E731
+    head = (r" & \multicolumn{2}{c}{162 classes} & \multicolumn{2}{c}{17 classes} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}"
+            r" & without & with & without & with \\")
+    return "\n".join([
+        r"\begin{table}[t]\centering",
+        r"\caption{Pretraining with and without the auxiliary regression of the jet mass, at two label sets: the "
+        r"pretraining task, the jet mass and the downstream tasks, from frozen features and after fine-tuning. Mean "
+        r"$\pm$ standard deviation over the three seeds without the regression (the values of Tables~\ref{tab:probes}, "
+        r"\ref{tab:finetuned}, \ref{tab:resonance} and~\ref{tab:mass}) and the two runs with it. Rej$_{30\%}$ and "
+        r"Rej$_{90\%}$: background rejection at 30\% and 90\% signal efficiency. Paired differences are in "
+        r"Table~\ref{tab:massft}.}\label{tab:auxmass}",
+        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", head,
+        r"\midrule", *_grouped(rows, cells, 4), r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+
+
+def aux_diffs(rows: list) -> list:
+    """[(group, row, {label set: [with - without, per seed the runs share]})]; both runs of each pair must be there."""
+    out = []
+    for g, row, vals, src in rows:
+        d = {}
+        for name, w, wo in AUX_PAIRS:
+            seeds = sorted(vals[w])
+            if any(s not in vals[wo] for s in seeds):
+                raise SystemExit(f"FATAL: {row}: {w} seeds {seeds} without their twins in {wo}")
+            d[name] = [vals[w][s] - vals[wo][s] for s in seeds]
+        out.append((g, row, d, src))
+    return out
+
+
+def aux_diff_table(rows: list) -> str:
+    """The appendix table (tab:massft): with minus without, same seed, for every row of Table 4; mean +- SD."""
+    diffs = aux_diffs(rows)
+    cells = lambda d: [_mean_sd(d[n]) for n, _, _ in AUX_PAIRS]      # noqa: E731
     return "\n".join([
         r"\begin{table}[htbp]\centering",
-        r"\caption{Fine-tuned accuracy (\%) on \FtSizeESix{} jets with and without the mass regression in pretraining; "
-        r"mean $\pm$ standard deviation over the three seeds, or over the two runs of each model with the regression."
-        r"}\label{tab:massft}",
-        r"\fontsize{9}{11}\selectfont", r"\begin{tabular}{@{}lcc@{}}", r"\toprule", r" & JetClass-II & JetClass \\", r"\midrule", *body[:2],
-        r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+        r"\caption{Paired differences, pretrained with the mass regression minus without, for every row of "
+        r"Table~\ref{tab:auxmass}: each run with the regression against the run of the same seed without it (seeds 1 "
+        r"and 2), which shares its initial trunk and its training jets in the same order; mean $\pm$ standard deviation "
+        r"over the two seeds, in the row's units (accuracy and resolution in points of \%).}\label{tab:massft}",
+        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcc@{}}", r"\toprule",
+        r" & 162 classes & 17 classes \\", r"\midrule", *_grouped(diffs, cells, 2), r"\bottomrule", r"\end{tabular}",
+        r"\end{table}", ""])
+
+
+def aux_lines(rows: list) -> list:
+    """The report: every cell's source and its runs' values."""
+    out = []
+    for g, row, vals, src in rows:
+        out.append(f"{g} | {row} | {src}")
+        for _, a in AUX_COLS:
+            out.append(f"    {a}: " + ", ".join(f"s{s} {v:.6g}" for s, v in sorted(vals[a].items())))
+    return out
 
 
 def _pow10(x: float) -> str:
@@ -504,7 +629,9 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     o, ln, got.setdefault("extra_files", {})["pairs_rej90_runs_status.csv"] = e2(R, root, data, runs)
     out.update(o); lines += ["## E2"] + ln
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
-    got["extra_files"]["table_massft.tex"] = mass_ft_table(ft_vals)
+    rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)
+    got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows), aux_diff_table(rows)
+    lines += ["## Table 4 (auxiliary mass regression): source and runs of every cell"] + aux_lines(rows)
     out["VEOneMidQuarkMeanOneDec"] = one_decimal(out["VEOneMidQuarkMean"])
     out["VDLpJcTwoRandMid"] = diff_pts(lp_vals, "JetClass-II accuracy", "RAND", "R42_Q1")
     out.update(mlp_settings(root))

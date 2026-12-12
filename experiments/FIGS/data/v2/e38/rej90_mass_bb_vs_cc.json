@@ -1,0 +1,41 @@
+{
+ "eps_s": 0.9,
+ "models": {
+  "mtx-l162mass-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l162mass-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 190,
+   "n_sig": 200000,
+   "rej90": 1052.6315789473683,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-l162mass-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-l162mass-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 166,
+   "n_sig": 200000,
+   "rej90": 1204.8192771084337,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r16q1mass-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r16q1mass-s1/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 2226,
+   "n_sig": 200000,
+   "rej90": 89.84725965858041,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  },
+  "mtx-r16q1mass-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-r16q1mass-s2/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 1776,
+   "n_sig": 200000,
+   "rej90": 112.61261261261261,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  }
+ },
+ "pair": "bb_vs_cc",
+ "script": "experiments/EVAL/pairs_rej90.py",
+ "script_sha256": "ccf86920e1e58435005f21ea93d8d0ca2d14da97d31513bb3274dd84c17dd5c3",
+ "signal": "y == 1"
+}

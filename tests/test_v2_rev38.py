@@ -108,11 +108,28 @@ def test_per_grouping_table_marks_each_cell():
         V.rand_table("\n".join(lines[:-1]))
 
 
-def test_mass_rows_print_mean_and_sd_of_two_runs():
-    """PI 2026-12-10: two runs are mean +- SD (ddof 1) too, never both values."""
-    tex = V.mass_ft_table(lambda col, arm: [0.4321, 0.4333] if "MASS" in arm else [0.43, 0.44, 0.45])
-    assert "43.21, 43.33" not in tex and r"44.00\,$\pm$\,1.00" in tex
-    assert r"43.27\,$\pm$\,0.08" in tex and "both values" not in tex
+def _aux_rows():
+    vals = {"L162": {1: 43.0, 2: 44.0, 3: 45.0}, "L162_MASS": {1: 42.5, 2: 43.3},
+            "R16_Q1": {1: 41.0, 2: 41.2, 3: 40.9}, "R16_Q1_MASS": {1: 40.4, 2: 40.6}}
+    return [("JetClass-II", "fine-tuned accuracy", vals, "src")]
+
+
+def test_table4_prints_mean_and_sd_per_model_with_the_runs_of_each():
+    """User 2026-12-12 (B2): models as columns; two runs are mean +- SD (ddof 1) too (PI 2026-12-10)."""
+    tex = V.aux_table(_aux_rows())
+    assert r"\label{tab:auxmass}" in tex and r"\textit{JetClass-II}" in tex
+    assert r"44.0\,$\pm$\,1.0" in tex and r"42.9\,$\pm$\,0.6" in tex and "42.5, 43.3" not in tex
+
+
+def test_paired_differences_are_with_minus_without_at_the_same_seed():
+    d = V.aux_diffs(_aux_rows())[0][2]
+    assert [round(x, 6) for x in d["162 classes"]] == [-0.5, -0.7] and [round(x, 6) for x in d["17 classes"]] == [-0.6, -0.6]
+    tex = V.aux_diff_table(_aux_rows())
+    assert r"\label{tab:massft}" in tex and r"-0.60\,$\pm$\,0.14" in tex
+    rows = _aux_rows()
+    del rows[0][2]["L162"][2]
+    with pytest.raises(SystemExit):
+        V.aux_diffs(rows)
 
 
 def test_one_decimal_and_point_differences():
