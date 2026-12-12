@@ -440,6 +440,23 @@ def rand_table(csv_text: str) -> str:
 AUX_COLS = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MASS"), ("17 classes", "R16_Q1"),
             ("17 classes + mass regression", "R16_Q1_MASS"))
 AUX_PAIRS = (("162 classes", "L162_MASS", "L162"), ("17 classes", "R16_Q1_MASS", "R16_Q1"))
+# one decimal place per row, the place its source table prints (user 2026-12-12; Tables 2, 3, C5, E1); a cell whose
+# spread rounds to zero there gets the digits of its spread (pm_digits). Rej90: units, as the column has no one place.
+AUX_PLACES = {"validation accuracy, own classes (\\%)": 2, "linear probe, accuracy on 188 classes (\\%)": 2,
+              "mass resolution, MLP probe (\\%)": 1, "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)": 2,
+              "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe": 0,
+              "$X\\to b\\bar b$, signal efficiency (\\%)": 2, "$X\\to bs$, signal efficiency (\\%)": 2,
+              "linear probe, accuracy (\\%)": 2, ("Top tagging", "linear probe, Rej$_{30\\%}$"): 0,
+              ("Top tagging", "fine-tuned, full set, Rej$_{30\\%}$"): 0,
+              ("Quark/gluon", "linear probe, Rej$_{30\\%}$"): 1,
+              ("Quark/gluon", "fine-tuned, full set, Rej$_{30\\%}$"): 1}
+
+
+def _places(group: str, row: str) -> int:
+    p = AUX_PLACES.get((group, row), AUX_PLACES.get(row))
+    if p is None:
+        raise SystemExit(f"FATAL: Table 4, {group} / {row}: no decimal place set")
+    return p
 
 
 def _seed(model: str) -> int:
@@ -509,8 +526,9 @@ def aux_rows(R, got: dict, runs: dict, lp_vals, ft_vals, data: pathlib.Path) -> 
     return [(g, row, {a: f(a) for a in arms}, src) for g, row, f, src in spec]
 
 
-def _mean_sd(v: list) -> str:
-    return _pm(float(np.mean(v)), float(np.std(v, ddof=1)))
+def _mean_sd(v: list, places: int) -> str:
+    import mlst_v2_tables as MV
+    return MV.pm_digits(float(np.mean(v)), float(np.std(v, ddof=1)), places)
 
 
 def _grouped(rows: list, cells, ncol: int) -> list:
@@ -519,13 +537,13 @@ def _grouped(rows: list, cells, ncol: int) -> list:
         if g != last:
             body += ([r"\midrule"] if last else []) + [rf"\multicolumn{{{ncol + 1}}}{{@{{}}l}}{{\textit{{{g}}}}} \\"]
             last = g
-        body.append(rf"\quad {row} & " + " & ".join(cells(vals)) + r" \\")
+        body.append(rf"\quad {row} & " + " & ".join(cells(vals, _places(g, row))) + r" \\")
     return body
 
 
 def aux_table(rows: list) -> str:
     """Table 4: the four models as columns, mean +- SD over the runs (three seeds without the regression, two with)."""
-    cells = lambda vals: [_mean_sd(list(vals[a].values())) for _, a in AUX_COLS]      # noqa: E731
+    cells = lambda vals, p: [_mean_sd(list(vals[a].values()), p) for _, a in AUX_COLS]      # noqa: E731
     head = (r" & \multicolumn{2}{c}{162 classes} & \multicolumn{2}{c}{17 classes} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}"
             r" & without & with & without & with \\")
     return "\n".join([
@@ -557,7 +575,7 @@ def aux_diffs(rows: list) -> list:
 def aux_diff_table(rows: list) -> str:
     """The appendix table (tab:massft): with minus without, same seed, for every row of Table 4; mean +- SD."""
     diffs = aux_diffs(rows)
-    cells = lambda d: [_mean_sd(d[n]) for n, _, _ in AUX_PAIRS]      # noqa: E731
+    cells = lambda d, p: [_mean_sd(d[n], p) for n, _, _ in AUX_PAIRS]      # noqa: E731
     return "\n".join([
         r"\begin{table}[htbp]\centering",
         r"\caption{Paired differences, pretrained with the mass regression minus without, for every row of "

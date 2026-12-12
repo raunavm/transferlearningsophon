@@ -111,14 +111,14 @@ def test_per_grouping_table_marks_each_cell():
 def _aux_rows():
     vals = {"L162": {1: 43.0, 2: 44.0, 3: 45.0}, "L162_MASS": {1: 42.5, 2: 43.3},
             "R16_Q1": {1: 41.0, 2: 41.2, 3: 40.9}, "R16_Q1_MASS": {1: 40.4, 2: 40.6}}
-    return [("JetClass-II", "fine-tuned accuracy", vals, "src")]
+    return [("JetClass-II", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)", vals, "src")]
 
 
 def test_table4_prints_mean_and_sd_per_model_with_the_runs_of_each():
     """User 2026-12-12 (B2): models as columns; two runs are mean +- SD (ddof 1) too (PI 2026-12-10)."""
     tex = V.aux_table(_aux_rows())
     assert r"\label{tab:auxmass}" in tex and r"\textit{JetClass-II}" in tex
-    assert r"44.0\,$\pm$\,1.0" in tex and r"42.9\,$\pm$\,0.6" in tex and "42.5, 43.3" not in tex
+    assert r"44.00\,$\pm$\,1.00" in tex and r"42.90\,$\pm$\,0.57" in tex and "42.5, 43.3" not in tex
 
 
 def test_paired_differences_are_with_minus_without_at_the_same_seed():
@@ -130,6 +130,17 @@ def test_paired_differences_are_with_minus_without_at_the_same_seed():
     del rows[0][2]["L162"][2]
     with pytest.raises(SystemExit):
         V.aux_diffs(rows)
+
+
+def test_table4_prints_one_place_per_row_and_a_zero_spread_cell_to_its_spread():
+    """User 2026-12-12: the source table's place for every cell of a row; a spread that rounds to zero there is printed,
+    that cell alone, to its first significant digit (Table E1's 15.726 +- 0.003)."""
+    vals = {"L162": {1: 21.89, 2: 21.57, 3: 21.74}, "L162_MASS": {1: 15.7287, 2: 15.7242},
+            "R16_Q1": {1: 20.57, 2: 20.89, 3: 21.0}, "R16_Q1_MASS": {1: 15.60, 2: 15.57}}
+    tex = V.aux_table([("JetClass-II", "mass resolution, MLP probe (\\%)", vals, "src")])
+    assert r"21.7\,$\pm$\,0.2" in tex and r"15.726\,$\pm$\,0.003" in tex and r"15.58\,$\pm$\,0.02" in tex
+    with pytest.raises(SystemExit):
+        V.aux_table([("JetClass-II", "a row without a place", vals, "src")])
 
 
 def test_one_decimal_and_point_differences():
