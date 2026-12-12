@@ -195,3 +195,21 @@ def test_the_rate_table_reads_the_job_builder():
     top = next(ln for ln in rows if ln.startswith("top tagging, from scratch"))
     assert top.split("&")[1].strip() == r"$10^{-2}$" and top.rstrip(" \\").split("&")[-1].strip() == "--"
     assert V._rate_tex("3e-4") == r"$3\times10^{-4}$"
+
+
+@pytest.mark.parametrize("mean, sd, places, want", [(84.31817, 0.00029, 3, r"84.3182\,$\pm$\,0.0003"),
+                                                    (84.329, 0.020, 3, r"84.329\,$\pm$\,0.020"),
+                                                    (15.731, 0.0042, 2, r"15.731\,$\pm$\,0.004"),
+                                                    (0.5, 0.0, 2, "0.50")])
+def test_a_spread_that_rounds_to_zero_gets_its_first_digit(mean, sd, places, want):
+    """User 2026-12-12: a cell whose SD rounds to zero at its column's decimals is printed, that cell alone, to the first
+    significant digit of its SD; runs that agree exactly print the value alone."""
+    assert V.pm_digits(mean, sd, places) == want
+
+
+def test_a_split_table_continues_under_one_number():
+    """User 2026-12-12: Table D1's last row ran under the page number; its second tabular is a float of its own."""
+    tab = "\\begin{tabular}{l}\nROW \\\\\n\\end{tabular}"
+    tex = V.reuse({"k": tab.replace("ROW", "first") + "\n" + tab.replace("ROW", "second")}, "k", "Cap.", "tab:x", split=True)
+    assert tex.count(r"\begin{table}") == 2 and tex.count(r"\ContinuedFloat") == 1 and tex.count(r"\label{tab:x}") == 1
+    assert tex.index("first") < tex.index(r"\ContinuedFloat") < tex.index("second")

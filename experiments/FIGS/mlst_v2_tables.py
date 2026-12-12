@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import pathlib
 import re
 import sys
@@ -251,7 +252,6 @@ def value_table(columns, rows, empty: str) -> tuple:
         got = [_place(m, s) for (a, k), (m, s) in stats.items() if k == c and s]
         got = [p for p in got if p is not None]
         places[c] = max(set(got), key=lambda p: (got.count(p), p)) if got else 4
-        places[c] += column_bump([s for (a, k), (m, s) in stats.items() if k == c], places[c])
     cells = {k: pm_column(m, s, places[k[1]]) for k, (m, s) in stats.items()}
     body = [r"\midrule" if r is None else
             r[0] + " & " + " & ".join(cells.get((r[1], c)) or empty for c in range(len(columns))) + r" \\" for r in rows]
@@ -862,27 +862,19 @@ def cell_macros(out: dict) -> str:
     return "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in v.items())
 
 
-def column_bump(sds, places: int) -> int:
-    """User 2026-12-11: a column in which some spread rounds to zero is printed with one more decimal, the whole column,
-    never one cell: 1 if any SD of `sds` (None: no spread) rounds to zero at `places`, else 0."""
-    return int(any(s and round(s, places) == 0 for s in sds))
-
-
 def pm_column(mean: float, sd: float | None, places: int) -> str:
-    """mean +- sd at the column's decimals, a spread that still rounds to zero printed as zero (84.318 +- 0.000);
-    a lone value, or runs that agree exactly, print the value alone."""
+    """mean +- sd at the column's decimals; a lone value, or runs that agree exactly, print the value alone."""
     if not sd:
         return MT._fixed(mean, places)
-    return f"{MT._fixed(mean, places)}\\,$\\pm$\\,{MT._fixed(sd, places)}"
+    return pm_digits(mean, sd, places)
 
 
 def pm_digits(mean: float, sd: float, places: int) -> str:
-    """mean +- sd at `places` decimals, or at the first place where the spread is not zero (at most three more)."""
+    """mean +- sd at `places` decimals; a cell whose spread rounds to zero there is printed, that cell alone, to the
+    first significant digit of its spread (user 2026-12-12: 84.318 +- 0.000 -> 84.3182 +- 0.0003, no caption note)."""
     if sd == 0:          # runs that agree exactly: the common value alone (make_tables.fmt_pm)
         return MT._fixed(mean, places)
-    p = places
-    while round(sd, p) == 0 and p < places + 3:
-        p += 1
+    p = places if round(sd, places) else -math.floor(math.log10(sd))
     return f"{MT._fixed(mean, p)}\\,$\\pm$\\,{MT._fixed(sd, p)}"
 
 
@@ -1114,9 +1106,11 @@ def published_precision(tab: str, ovo: dict | None = None) -> str:
 
 
 def reuse(built: dict, key: str, caption: str, label: str, size: str = r"\fontsize{9}{11}\selectfont",
-          ovo: dict | None = None) -> str:
+          ovo: dict | None = None, split: bool = False) -> str:
     """A table the paper's build writes (its tabulars as they are: every cell is the build's), under the rewrite's
-    caption and row names, without bold and without the rows of the network the text does not use."""
+    caption and row names, without bold and without the rows of the network the text does not use. split: each
+    tabular after the first in a float of its own under the same number (ContinuedFloat), for a table taller than the
+    page (user 2026-12-12: Table D1's last row ran under the page number)."""
     old = built.get(key)
     if old is None:
         raise SystemExit(f"FATAL: the build wrote no {key}")
@@ -1134,8 +1128,12 @@ def reuse(built: dict, key: str, caption: str, label: str, size: str = r"\fontsi
         body.append("\n".join(ln for ln in t.split("\n") if not ln.lstrip().startswith(DROP_ROWS)))
     if AGREE_MARK in "".join(body):
         caption += r" $^{\P}$ marks a run spread below the last digit shown."
-    return "\n".join([r"\begin{table}[t]", r"\centering", rf"\caption{{{caption}}}\label{{{label}}}", size,
-                      r"\setlength{\tabcolsep}{4pt}", "\n\\par\\medskip\n".join(body), r"\end{table}", ""])
+    head = [r"\begin{table}[t]", r"\centering", rf"\caption{{{caption}}}\label{{{label}}}", size, r"\setlength{\tabcolsep}{4pt}"]
+    if not split:
+        return "\n".join(head + ["\n\\par\\medskip\n".join(body), r"\end{table}", ""])
+    more = [[r"\begin{table}[t]", r"\ContinuedFloat", r"\centering", r"\caption[]{(continued)}", size,
+             r"\setlength{\tabcolsep}{4pt}", t, r"\end{table}"] for t in body[1:]]
+    return "\n".join(head + [body[0], r"\end{table}"] + [ln for m in more for ln in m] + [""])
 
 
 def mass_values(R, runs: dict) -> dict:
@@ -1185,10 +1183,7 @@ def mass_columns(tex: str, vals: dict) -> str:
             rows.append((name, key))
             continue
         rows.append(ln)
-    keys = [r[1] for r in rows if isinstance(r, tuple)]
-    res = [None if vals[k][1] is None else 100 * vals[k][1] for k in keys]
-    pr = 1 + column_bump(res, 1)      # user 2026-12-11: one more decimal for the whole column, as in tables 2-3
-    pm = 3 + column_bump([vals[k][3] for k in keys], 3)
+    pr, pm = 1, 3
     out, seen = [], set()
     for r in rows:
         if isinstance(r, tuple):
@@ -1418,9 +1413,9 @@ def main() -> int:
            "table4.tex": mass_columns(reuse(built, "tables/mlst_mass.tex", TABLE4_CAPTION, "tab:mass"),
                                        mv := mass_values(R, runs)),
            "table_inputs.tex": reuse(built, "tables/mlst_inputs.tex", INPUTS_CAPTION, "tab:inputs"),
-           # 7.5 pt: at 8 pt the four blocks overran the page number (draft da28a31, p. 25)
+           # two floats under one number: in one float the blocks overran the page number (da28a31 p. 25, 72f1a76 p. 34)
            "table_published.tex": reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION, "tab:published",
-                                        r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo()),
+                                        r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo(), split=True),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
            "table_rates.tex": table_rates(),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
@@ -1507,7 +1502,7 @@ def load_ovo() -> dict:
 
 PUBLISHED_CAPTION = (r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
                      r"paper reports them; ours are the mean $\pm$ standard deviation over three runs, with as many decimals as the most "
-                     r"precise published value of the column, and more where the spread would otherwise round to zero. AUC on "
+                     r"precise published value of the column. AUC on "
                      r"JetClass averages over pairs of classes, as published; with equal class counts it equals the "
                      r"average over classes against the rest. The quark--gluon rows that use particle types are each paper's variant with five types (charged and neutral hadrons, photons, electrons, muons), the types of our inputs (table~\ref{tab:inputs}). The row ``188 "
                      r"classes, kinematic inputs only'' is a single run; a dash marks a value the paper does not report.")
