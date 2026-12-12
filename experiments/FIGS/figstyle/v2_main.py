@@ -143,8 +143,8 @@ def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=B
 def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.0, edge=None) -> tuple:
     """A curve at x: at each point the mean of its runs (runs_at[k], the runs at x[k]) and a band of their standard
     deviation; shift_at: less the mean of those runs (Fig. 5's differences); ref_at: mean and band over the mean of
-    those runs (the ratio panels). line: the mean's look (none: the band only). edge: the fill's opacity, with a thin
-    line in the band's colour along each of its limits, so that overlapping bands can be traced (Fig. C8's lower
+    those runs (the ratio panels). line: the mean's look (none: the band only). edge: the fill's opacity, with a fine
+    dotted line in the band's colour along each of its limits (lighter than the mean's), so that overlapping bands can be traced (Fig. C8's lower
     panels). Returns the mean and the SD drawn."""
     st = np.array([mean_sd(r) for r in runs_at])
     m, s = st[:, 0], st[:, 1]
@@ -156,7 +156,7 @@ def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.
     ax.fill_between(x, m - s, m + s, color=colour, alpha=L.BAND if edge is None else edge, linewidth=0, zorder=z)
     if edge is not None:
         for limit in (m - s, m + s):
-            ax.plot(x, limit, color=colour, linewidth=S.LW_THIN, zorder=z + 0.05)
+            ax.plot(x, limit, color=colour, linewidth=0.5, linestyle=":", alpha=0.7, zorder=z + 0.05)
     if line is not None:
         ax.plot(x, m, **line)
     return m, s
@@ -1059,6 +1059,7 @@ def draw_fig9_size(path: pathlib.Path) -> None:
 BENCH_TASKS = (("top", "Top tagging"), ("qg", "Quark–gluon discrimination"))
 BENCH_SHIFT = 0.25           # cm from the gap to the left margin: the lower axis labels are decimals ("−0.5")
 BENCH_EDGE = 0.08            # the lower bands' fill opacity; each band also has its limits drawn (_band's edge)
+BENCH_LOWER_STEP = 0.25      # the lower panels' tick step: three or four labels over their half-point range
 BENCH_LOWER = 1.0            # the lower panel as tall as the upper (Fig. 5: LOWER_OF_UPPER): three overlapping bands
 
 
@@ -1124,7 +1125,7 @@ def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
         lo_, hi_ = rx.get_ylim()
         span = hi_ - lo_
         rx.set_ylim(min(lo_, -0.1 * span), max(hi_, 0.1 * span))
-        rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+        rx.yaxis.set_major_locator(ticker.MultipleLocator(BENCH_LOWER_STEP))
         S.clear_edge_labels(rx, high=True)
         edge = rx.yaxis.get_major_formatter()
         rx.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, i, f=edge: f(v, i).replace("-", "\N{MINUS SIGN}")))

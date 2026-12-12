@@ -172,7 +172,8 @@ def clear_edge_labels(ax, low: bool = False, high: bool = False, share: float = 
             return was(v, None)
         locs = np.asarray(ax.yaxis.get_majorticklocs(), float)
         step = float(np.min(np.diff(locs))) if len(locs) > 1 else 1.0
-        return f"{v:.{max(0, int(np.ceil(-np.log10(step) - 1e-9)))}f}"
+        # the fewest decimals that print the step exactly (0.25 needs two; one would print -0.25 as -0.2)
+        return f"{v:.{next((d for d in range(6) if abs(step * 10 ** d - round(step * 10 ** d)) < 1e-6), 6)}f}"
     ax.yaxis.set_major_formatter(ticker.FuncFormatter(fmt))
 
 

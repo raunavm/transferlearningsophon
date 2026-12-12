@@ -350,8 +350,10 @@ def test_figC8_top_and_quark_gluon_against_size(figures):
         edges = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_marker() in ("None", None)]
         sd = [V.mean_sd(V.bench_diff(key, n, "R16_Q1"))[1] for n in ns]
         assert len(edges) == 2 and np.allclose(edges[1].get_ydata() - edges[0].get_ydata(), 2 * np.array(sd))
+        assert all(e.get_linestyle() == ":" and e.get_linewidth() < line.get_linewidth() for e in edges)  # limits, not data
         fmt = rx.yaxis.get_major_formatter()
         assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
+        assert np.allclose(np.diff(rx.get_yticks()), V.BENCH_LOWER_STEP) and fmt(-0.25, None) == "\N{MINUS SIGN}0.25"
     with V.names():
         labels = [t.get_text() for t in fig.legends[0].get_texts()]
         assert labels == [S.LEGEND[n] for n in V.SIZE_SETS] + [S.LEGEND["SCRATCH"]]
