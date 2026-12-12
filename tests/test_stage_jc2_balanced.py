@@ -80,12 +80,14 @@ def test_growing_the_sizes_keeps_every_staged_subset():
     """User 2026-12-12 (half-decade fine-tuning sizes): the sizes added below the largest leave every staged subset's
     rows unchanged (the src_sha256 its manifest records) and sit nested between their neighbours."""
     p, _ = _plan()
-    g, c = _plan(sjb.SIZES + (3_000, 30_000, 300_000))
+    new = (100, 300, 3_000, 30_000, 300_000)          # 100 and 300: the probe-scaling sizes
+    g, c = _plan(sjb.SIZES + new)
     for n in sjb.SIZES:
         name = f"train_N{n}_s1.parquet"
         assert np.array_equal(np.sort(p[name]), np.sort(g[name]))
         assert sjb.src_sha256(p[name]) == sjb.src_sha256(g[name])
-    order = sorted(sjb.SIZES + (3_000, 30_000, 300_000))
+    order = sorted(sjb.SIZES + new)
     for a, b in zip(order, order[1:]):
         assert set(g[f"train_N{a}_s1.parquet"].tolist()) <= set(g[f"train_N{b}_s1.parquet"].tolist())
     assert len(g["train_N3000_s1.parquet"]) == 3_000
+    assert len(g["train_N100_s1.parquet"]) == 100

@@ -38,9 +38,9 @@ spec:
             python3 experiments/FT/make_subsets.py bench --dataset ${D} --src ${S} --out ${O} \
               --sizes $(grown ${O}/manifest.json 3000 30000 300000) --seeds $(seeds ${O}/manifest.json) --val-size 200000
           done
-          python3 experiments/FT/stage_jc2_balanced.py --out /data/finetune/jc2_bal --grow 3000 30000 300000 --workers 8
+          python3 experiments/FT/stage_jc2_balanced.py --out /data/finetune/jc2_bal --grow 100 300 3000 30000 300000 --workers 8
           for O in /data/finetune/jc1 /data/finetune/top_sub /data/finetune/qg_v2_sub /data/finetune/jc2_bal; do
-            ls -la ${O} | grep -E "train_N(1000|3000|30000|300000)_s1"; done
+            ls -la ${O} | grep -E "train_N(100|300|1000|3000|30000|300000)_s1"; done
           df -h /data; echo "SIZES STAGE COMPLETE"
         resources:
           requests: { memory: "96Gi", cpu: "8", ephemeral-storage: "20Gi" }

@@ -127,7 +127,7 @@ def test_every_spec_is_ours_cpu_only_but_the_one_extraction_and_guards_at_the_fi
     b, s = specs
     assert set(s) == {"fit", "fill", "sib", "coarse", "qcdhf", "nat", "sophonx", "sophon", "xbx", "mlp", "atlas",
                       "atlas-part", "rebin", "boot", "bootl3", "bootall", "checks", "mlp-cpu", "mlp-init-cpu",
-                      "atlas-cpu", "atlas-part-cpu", "cpu-after", "bootall-ft"}
+                      "atlas-cpu", "atlas-part-cpu", "cpu-after", "bootall-ft", "scaling"}
     for kind, text in s.items():
         name = next(ln.split(":", 1)[1].strip() for ln in text.splitlines() if ln.strip().startswith("name: ")
                     and "raunav" in ln)
@@ -159,6 +159,12 @@ def test_the_refits_write_new_folders_only_on_the_v5_grid(specs):
     for m in ("mtx-l162mass-s1", "mtx-r16q1mass-s2", "mtx-rand2p5-s2", "mtx-l188-s1", "init-s3", "mtx-l188kin-s1"):
         assert f"MODEL={m};" in s["mlp"], m
     assert "--mlp --mlp-datasets ${DS} --out /data/results/eval/v2_linprobe_bal/fits_v5_mlp" in s["mlp"]
+    # user 2026-12-12, item 2: the twelve nested-set runs, after the staged sizes, into a folder of its own
+    for m in b.SCALING_MODELS:
+        assert f"MODEL={m}" in s["scaling"], m
+    assert len(b.SCALING_MODELS) == 12 and "completions: 12" in s["scaling"]
+    assert "probe_scaling.py --model ${MODEL} --out /data/results/eval/probe_scaling" in s["scaling"]
+    assert "/data/finetune/jc2_bal/train_N100_s1.parquet" in s["scaling"]
 
 
 def _family(d: pathlib.Path, docs: dict) -> None:
