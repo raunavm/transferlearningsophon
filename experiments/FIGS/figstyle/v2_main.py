@@ -140,12 +140,10 @@ def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=B
     return xm, ym
 
 
-def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.0, edge=None) -> tuple:
+def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.0) -> tuple:
     """A curve at x: at each point the mean of its runs (runs_at[k], the runs at x[k]) and a band of their standard
     deviation; shift_at: less the mean of those runs (Fig. 5's differences); ref_at: mean and band over the mean of
-    those runs (the ratio panels). line: the mean's look (none: the band only). edge: the fill's opacity, with a fine
-    dotted line in the band's colour along each of its limits (lighter than the mean's), so that overlapping bands can be traced (Fig. C8's lower
-    panels). Returns the mean and the SD drawn."""
+    those runs (the ratio panels). line: the mean's look (none: the band only). Returns the mean and the SD drawn."""
     st = np.array([mean_sd(r) for r in runs_at])
     m, s = st[:, 0], st[:, 1]
     if shift_at is not None:
@@ -153,10 +151,7 @@ def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.
     if ref_at is not None:
         ref = np.array([mean_sd(r)[0] for r in ref_at])
         m, s = m / ref, s / ref
-    ax.fill_between(x, m - s, m + s, color=colour, alpha=L.BAND if edge is None else edge, linewidth=0, zorder=z)
-    if edge is not None:
-        for limit in (m - s, m + s):
-            ax.plot(x, limit, color=colour, linewidth=0.5, linestyle=":", alpha=0.7, zorder=z + 0.05)
+    ax.fill_between(x, m - s, m + s, color=colour, alpha=L.BAND, linewidth=0, zorder=z)
     if line is not None:
         ax.plot(x, m, **line)
     return m, s
@@ -405,8 +400,11 @@ def draw_fig2(path: pathlib.Path) -> None:
     dot = dict(linestyle="none", marker="o", markersize=ACC_DOT, markeredgecolor=S.GREY_DARK, markeredgewidth=ACC_MEW)
     handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
                Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
-               Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=2.2, columnspacing=1.6)
+               Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"]),
+               Line2D([], [], linestyle="none", marker=S.MARKERS["RAND"], markersize=ACC_DOT * 0.92,
+                      markeredgecolor=S.SERIES["RAND"], markeredgewidth=ACC_MEW, markerfacecolor=S.SERIES["RAND"],
+                      label="random groupings")]           # blind read 1, A33: the diamond behind the dotted divider
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=2.2, columnspacing=1.6)
     S.save(fig, path)
 
 
@@ -561,6 +559,23 @@ def pair_curves(docs: dict, net: str, key: str):
 
 
 PAIR_YLABEL, PAIR_XLABEL, PAIR_RLABEL = "Background rejection", "Signal efficiency", "Ratio to 188"
+# blind read 1, A34: on the curve figures each label set also has its own marker shape, so that curves of close colours
+# are told apart where they overlap and in greyscale (S.MARKERS gives every nested set a circle: Figs. 2, 5 and C8)
+CURVE_MARKERS = {"L188": "o", "L162": "s", "R42_Q1": "^", "R16_Q1": "v", "RAND": "D", "FLAV_F0": "P", "FLAV_F1": "X",
+                 "FLAV_F1R": "*"}
+CURVE_MARKS = 5              # markers a curve carries, at fixed signal efficiencies, staggered between the label sets
+CURVE_MARKER_PT = 4.2
+
+
+def _curve_marks(eps, nets: tuple, net: str, start: float) -> dict:
+    """The marker of a label set's curve at CURVE_MARKS signal efficiencies from start to 1, shifted for each label set
+    by its share of the spacing so that no two sets put a marker at the same efficiency: plot(**_curve_marks(...))."""
+    step = (1.0 - start) / CURVE_MARKS
+    at = start + step * (np.arange(CURVE_MARKS) + (nets.index(net) + 0.5) / len(nets))
+    idx = sorted({int(np.argmin(np.abs(np.asarray(eps) - a))) for a in at})
+    size = CURVE_MARKER_PT * (S.STAR_SCALE if CURVE_MARKERS[net] == "*" else 1.0)
+    return {"marker": CURVE_MARKERS[net], "markevery": idx, "markersize": size, "markeredgewidth": 0.6,
+            "markerfacecolor": S.SERIES[net], "markeredgecolor": S.SERIES[net]}
 
 
 def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs: dict, key: str,
@@ -583,9 +598,10 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
         keep = eps >= start - 1e-9
         eps, rej = eps[keep], rej[:, keep]
         look = S.look(net, linewidth=S.LW_CURVE, zorder=2.0)
-        ax.plot(eps, _curve_mean(rej.T), **look)
+        ax.plot(eps, _curve_mean(rej.T), **look, **_curve_marks(eps, nets, net, start))
         common, a, b = np.intersect1d(np.round(eps, 9), np.round(ref_eps, 9), return_indices=True)
-        m, s = _band(rx, common, rej[:, a].T, look["color"], ref_at=ref_rej[:, b].T, line=look)
+        m, s = _band(rx, common, rej[:, a].T, look["color"], ref_at=ref_rej[:, b].T,
+                     line={**look, **_curve_marks(common, nets, net, start)})
         vals += list(m - s) + list(m + s)
     rx.tick_params(labelbottom=True)
     return ax, rx, vals
@@ -593,7 +609,9 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
 
 def _pair_legend(fig, nets: tuple = NETS) -> None:
     """The label sets in a row above the figure (coordinator 2026-12-11: legends in a row above)."""
-    handles = [Line2D([], [], **S.look(n), linewidth=S.LW_CURVE, label=S.LEGEND[n]) for n in nets]
+    handles = [Line2D([], [], **S.look(n), linewidth=S.LW_CURVE, label=S.LEGEND[n],
+                      **{k: v for k, v in _curve_marks([0.0], nets, n, 0.0).items() if k != "markevery"})
+               for n in nets]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
 
 
@@ -704,8 +722,9 @@ def draw_fig5_bbcc(path: pathlib.Path) -> None:
     acc = accuracy_runs("JetClass-II")["probe"]
     rej = pair_rej90()[BBCC]
     ends = []
-    for net in NETS:
-        _bar(bx, acc[net], list(rej[net].values()), S.SERIES[net], marker=S.MARKERS[net], size=5.0)
+    for net in NETS:          # the curves' shapes; 188 classes larger and under 162, whose mean lies on it (A34)
+        _bar(bx, acc[net], list(rej[net].values()), S.SERIES[net], marker=CURVE_MARKERS[net],
+             size=7.0 if net == "L188" else 5.0, z=2.5 if net == "L188" else 2.7)
         m, s_ = mean_sd(acc[net])
         ends += [m - s_, m + s_]
     pad = 0.1 * (max(ends) - min(ends))
@@ -760,7 +779,9 @@ def draw_figC2_flavor(path: pathlib.Path) -> None:
     S.labels(ax, ylabel=r"Rejection of $X\to c\bar{c}$")
     S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=PAIR_RLABEL)
     R._y_range([ax])
-    R._ratio_axis([rx], vals, "log")
+    # blind read 1, A38: the two-run bands reach near the axis's lower end; room of half a decade below the lowest edge,
+    # and as much above 1 as the extra decade takes from it, so that its label stays clear of the curve panel's 10^0
+    R._ratio_axis([rx], vals + [min(v for v in vals if v > 0) / 10 ** 0.5, 10 ** 0.25], "log")
     ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
     S.title(ax, "(a)")
     _start_at_188(fig)
@@ -1058,7 +1079,7 @@ def draw_fig9_size(path: pathlib.Path) -> None:
 # ------------------------------------------------------------------ Fig. C8: top and quark/gluon against training size
 BENCH_TASKS = (("top", "Top tagging"), ("qg", "Quark–gluon discrimination"))
 BENCH_SHIFT = 0.25           # cm from the gap to the left margin: the lower axis labels are decimals ("−0.5")
-BENCH_EDGE = 0.08            # the lower bands' fill opacity; each band also has its limits drawn (_band's edge)
+BENCH_DODGE = 0.05           # blind read 1, A35: the lower panels' markers and SD bars, +-5% in x between the sets
 BENCH_LOWER_STEP = 0.25      # the lower panels' tick step: three or four labels over their half-point range
 BENCH_LOWER = 1.0            # the lower panel as tall as the upper (Fig. 5: LOWER_OF_UPPER): three overlapping bands
 
@@ -1085,7 +1106,7 @@ def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
     number of training jets, 10^3 to 10^5 with one fixed schedule (the full training sets, fine-tuned with ParT's
     recipe, are in tab:size only), the layout of Fig. 5 (draw_fig9_size): the four nested sets and the network trained
     from scratch (grey, dashed), mean +- SD over the seeds; under each panel the nested sets' difference to 188 classes
-    paired by seed, each band with its limits drawn so that the overlapping bands can be traced."""
+    paired by seed, as markers with SD bars dodged by BENCH_DODGE in x and joined by their means (blind read 1, A35)."""
     per = G.I["per"]
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
     lh, top = BENCH_LOWER * h, SIZE_LEGEND_TOP
@@ -1116,8 +1137,12 @@ def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
                     "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[net], "markeredgewidth": 0.9,
                     "markerfacecolor": S.SERIES[net], "zorder": 2.6}
             _band(ax, ns, [list(bench_runs(key, n, net).values()) for n in ns], S.SERIES[net], line=look)
-            if net != "L188":
-                _band(rx, ns, [bench_diff(key, n, net) for n in ns], S.SERIES[net], line=look, edge=BENCH_EDGE)
+            if net != "L188":            # A35: markers with SD bars, dodged, joined by their means; no bands
+                j = SIZE_SETS.index(net) - 2                       # 162, 43, 17 classes at -1, 0, +1
+                xs = [n * (1 + BENCH_DODGE) ** j for n in ns]
+                means = [_bar(rx, x_, bench_diff(key, n, net), S.SERIES[net], marker=S.MARKERS[net],
+                              size=G.MARKER + 0.5, z=2.7)[1] for x_, n in zip(xs, ns)]
+                rx.plot(xs, means, color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.5)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
         S.data_ylim(ax)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
@@ -1178,8 +1203,10 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
         if not len(have):
             raise C.Absent(f"no validation accuracy per epoch for {row} (compute/)")
         x = np.arange(1, have.shape[1] + 1)
-        m, s = _band(ax, x, have.T, S.SERIES[row],
-                     line={**S.look(row), "linewidth": S.LW_CURVE, "label": S.LEGEND[row]})
+        base = row[:-len("_MASS")] if row.endswith("_MASS") else row     # A36: + mass regression dashed, same colour
+        m, s = _band(ax, x, have.T, S.SERIES[base],
+                     line={**S.look(base), "linestyle": "--" if base != row else "-", "linewidth": S.LW_CURVE,
+                           "label": S.LEGEND[row]})
         low.append(float(np.min(m - s)))
         high.append(float(np.max(m + s)))
     n_ep = len(next(iter(docs.values()))["epochs"])

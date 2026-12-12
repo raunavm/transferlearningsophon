@@ -200,7 +200,8 @@ def test_fig2_accuracy_of_each_label_set(figures):
         V.accuracy_ylims()["JetClass"] == panels[3].get_ylim()
     assert "Change from 188 classes (points)" not in _texts(fig)
     assert [t.get_text() for t in fig.legends[0].get_texts()] == ["linear probe", "fine-tuned",
-                                                                   "trained from scratch"]
+                                                                   "trained from scratch", "random groupings"]
+    assert fig.legends[0].legend_handles[3].get_marker() == "D"          # blind read 1, A33: the diamond explained
 
 
 def test_no_figure_draws_single_runs(figures):
@@ -263,6 +264,20 @@ def test_fig5_curves_and_rej90_against_accuracy(figures):
     assert b.get_yscale() == "log"
     for ax in (a, q):
         assert len([rx for rx in fig.axes if rx.get_shared_x_axes().joined(rx, ax) and rx is not ax]) == 1
+
+
+def test_the_curves_carry_their_label_sets_marker_shapes(figures):
+    """Blind read 1, A34: every pair curve has its label set's shape (CURVE_MARKERS) at a few staggered efficiencies,
+    in the curve panels and the ratio panels; no two sets mark the same efficiency."""
+    for stem in ("fig5_bbcc", "figC1_pairs", "fig6_qcd", "figC2_flavor"):
+        for ax in [a for a in figures[stem].axes if a.get_yscale() == "log" and len(a.lines) > 1]:
+            curves = [ln for ln in ax.lines if len(ln.get_xdata()) > 2]
+            if not curves:
+                continue
+            assert all(ln.get_marker() in V.CURVE_MARKERS.values() and ln.get_markevery() for ln in curves), stem
+            at = [round(float(ln.get_xdata()[i]), 4) for ln in curves for i in ln.get_markevery()]
+            assert len(at) == len(set(at)), stem
+            assert len({ln.get_marker() for ln in curves}) == len(curves), stem
 
 
 def test_figC4_one_qcd_pair_without_a_letter(figures):
@@ -345,12 +360,14 @@ def test_figC8_top_and_quark_gluon_against_size(figures):
         assert np.allclose(scratch.get_ydata(), [np.mean([100 * v for v in V.G._scratch_value(key, n, key, "accuracy")])
                                                  for n in ns])
         assert len([t for t in ax.get_yticks() if ax.get_ylim()[0] <= t <= ax.get_ylim()[1]]) >= 4
-        low = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_marker() not in ("None", None)][0]
-        assert np.allclose(low.get_ydata(), [np.mean(V.bench_diff(key, n, "R16_Q1")) for n in ns])
-        edges = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_marker() in ("None", None)]
-        sd = [V.mean_sd(V.bench_diff(key, n, "R16_Q1"))[1] for n in ns]
-        assert len(edges) == 2 and np.allclose(edges[1].get_ydata() - edges[0].get_ydata(), 2 * np.array(sd))
-        assert all(e.get_linestyle() == ":" and e.get_linewidth() < line.get_linewidth() for e in edges)  # limits, not data
+        # blind read 1, A35: markers with SD bars dodged in x, joined by their means; no bands below
+        assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
+        xs = [n * (1 + V.BENCH_DODGE) for n in ns]                                       # 17 classes: one step right
+        low = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and len(ln.get_xdata()) == len(ns)][0]
+        assert np.allclose(low.get_xdata(), xs)
+        assert np.allclose(low.get_ydata(), [V.mean_sd(V.bench_diff(key, n, "R16_Q1"))[0] for n in ns])
+        dots = sorted(float(ln.get_xdata()[0]) for ln in rx.lines if len(ln.get_xdata()) == 1)
+        assert len(dots) == 3 * len(ns) and len(set(np.round(dots, 3))) == len(dots)      # no two sets at one x
         fmt = rx.yaxis.get_major_formatter()
         assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
         assert np.allclose(np.diff(rx.get_yticks()), V.BENCH_LOWER_STEP) and fmt(-0.25, None) == "\N{MINUS SIGN}0.25"
@@ -370,6 +387,11 @@ def test_the_appendix_figures(figures):
     b1 = [ax for ax in figures["figB1_validation"].axes if ax.lines][0]
     assert not [ln for ln in b1.lines if ln.get_marker() == "|"]
     labels = [t.get_text() for t in figures["figB1_validation"].legends[0].get_texts()]
+    styles = {t.get_text(): h.get_linestyle() for t, h in zip(figures["figB1_validation"].legends[0].get_texts(),
+                                                            figures["figB1_validation"].legends[0].legend_handles)}
+    with V.names():
+        assert {r: styles[S.LEGEND[r]] for r in ("L162_MASS", "R16_Q1_MASS", "R16_Q1")} == {      # A36: dashed
+            "L162_MASS": "--", "R16_Q1_MASS": "--", "R16_Q1": "-"}
     with V.names():
         assert labels == [S.LEGEND[r] for r in V.SUMMARY_ROWS] + [f"last {V.LAST} epochs"]
     e1 = [ax for ax in figures["figE1_mass"].axes if ax.lines][0]
