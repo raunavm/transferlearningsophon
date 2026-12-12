@@ -73,7 +73,6 @@ PERCENT = 100.0                          # PI 2026-11-25 (ledger 32.3): accuracy
 SUMMARY_ROWS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "L162_MASS", "R16_Q1_MASS")     # Table 2's pretrained rows
 NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")       # the nested sets and the random grouping (its five groupings)
 XBX_NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")      # ledger 38, E9: the random groupings in Fig. 4
-XBX_MARKS = 4                # Fig. 4's curves have 21 points (5 a decade): 4 marks a set, on its points, 20 distinct
 XBX_ASPECT = 0.62            # Fig. 4's upper panels, height over width; its ratio panels as tall (ledger 38: at least half)
 X_EPS_B = r"Background efficiency ($\varepsilon_B$)"
 LOWER = 0.4            # ledger 36: a lower panel 40% of its panel's height, upper and lower parts together
@@ -562,25 +561,22 @@ def pair_curves(docs: dict, net: str, key: str):
 
 
 PAIR_YLABEL, PAIR_XLABEL, PAIR_RLABEL = "Background rejection", "Signal efficiency", "Ratio to 188"
-# blind read 1, A34: on the curve figures each label set also has its own marker shape, so that curves of close colours
-# are told apart where they overlap and in greyscale (S.MARKERS gives every nested set a circle: Figs. 2, 5 and C8)
+# blind read 1, A34: in Fig. 3(c) each label set has its own marker shape, so that close colours are told apart where they
+# overlap and in greyscale (S.MARKERS gives every nested set a circle: Figs. 2, 5 and C8)
 CURVE_MARKERS = {"L188": "o", "L162": "s", "R42_Q1": "^", "R16_Q1": "v", "RAND": "D", "FLAV_F0": "P", "FLAV_F1": "X",
                  "FLAV_F1R": "*"}
-CURVE_MARKS = 5              # markers a curve carries, at fixed signal efficiencies, staggered between the label sets
-CURVE_MARKER_PT = 4.2
+# user 2026-12-12 (coordinator): no markers on the efficiency curves, which suggest measured points; each label set its
+# line style and colour, the convention for such curves
+CURVE_LS = {"L188": "-", "L162": "--", "R42_Q1": "-.", "R16_Q1": ":", "RAND": (0, (8, 3)), "FLAV_F0": (0, (10, 2, 2, 2)),
+            "FLAV_F1": (0, (4, 1.5, 1, 1.5, 1, 1.5)), "FLAV_F1R": (0, (5, 2))}
+CURVE_REFERENCE = {"color": "#999999", "linestyle": "-", "linewidth": 0.6}     # Fig. 4's 1% line, unlike the dotted 17
 
 
-def _curve_marks(eps, nets: tuple, net: str, start: float, end: float = 1.0, marks: int = CURVE_MARKS,
-                 shift: float = 0.5) -> dict:
-    """The marker of a label set's curve at marks efficiencies from start to end, shifted for each label set
-    by its share of the spacing so that no two sets put a marker at the same efficiency: plot(**_curve_marks(...)).
-    On a logarithmic axis give the logarithms."""
-    step = (end - start) / marks
-    at = start + step * (np.arange(marks) + (nets.index(net) + shift) / len(nets))
-    idx = sorted({int(np.argmin(np.abs(np.asarray(eps) - a))) for a in at})
-    size = CURVE_MARKER_PT * (S.STAR_SCALE if CURVE_MARKERS[net] == "*" else 1.0)
-    return {"marker": CURVE_MARKERS[net], "markevery": idx, "markersize": size, "markeredgewidth": 0.6,
-            "markerfacecolor": S.SERIES[net], "markeredgecolor": S.SERIES[net]}
+def _marker_key(net: str) -> dict:
+    """A legend key's marker for net's Fig. 3(c) shape."""
+    size = G.MARKER * (S.STAR_SCALE if CURVE_MARKERS[net] == "*" else 1.0)
+    return {"marker": CURVE_MARKERS[net], "markersize": size, "markerfacecolor": S.SERIES[net],
+            "markeredgecolor": S.SERIES[net]}
 
 
 def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs: dict, key: str,
@@ -602,21 +598,21 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
         eps, rej = curves[net]
         keep = eps >= start - 1e-9
         eps, rej = eps[keep], rej[:, keep]
-        look = S.look(net, linewidth=S.LW_CURVE, zorder=2.0)
-        ax.plot(eps, _curve_mean(rej.T), **look, **_curve_marks(eps, nets, net, start))
+        look = S.look(net, linewidth=S.LW_CURVE, zorder=2.0, linestyle=CURVE_LS[net])
+        ax.plot(eps, _curve_mean(rej.T), **look)
         common, a, b = np.intersect1d(np.round(eps, 9), np.round(ref_eps, 9), return_indices=True)
         m, s = _band(rx, common, rej[:, a].T, look["color"], ref_at=ref_rej[:, b].T,
-                     line={**look, **_curve_marks(common, nets, net, start)})
+                     line=look)
         vals += list(m - s) + list(m + s)
     rx.tick_params(labelbottom=True)
     return ax, rx, vals
 
 
-def _pair_legend(fig, nets: tuple = NETS) -> None:
-    """The label sets in a row above the figure (coordinator 2026-12-11: legends in a row above)."""
-    handles = [Line2D([], [], **S.look(n), linewidth=S.LW_CURVE, label=S.LEGEND[n],
-                      **{k: v for k, v in _curve_marks([0.0], nets, n, 0.0).items() if k != "markevery"})
-               for n in nets]
+def _pair_legend(fig, nets: tuple = NETS, markers: bool = False) -> None:
+    """The label sets in a row above the figure (coordinator 2026-12-11: legends in a row above); with markers each
+    key also carries the set's Fig. 3(c) shape."""
+    handles = [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=S.LW_CURVE, label=S.LEGEND[n],
+                      **(_marker_key(n) if markers else {})) for n in nets]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
 
 
@@ -741,7 +737,7 @@ def draw_fig5_bbcc(path: pathlib.Path) -> None:
     S.labels(bx, xlabel="Accuracy on the 188 classes (%)", ylabel="Rejection at 90% efficiency")
     S.letter_panels([ax, qx, bx])
     _start_at_188(fig)
-    _pair_legend(fig)
+    _pair_legend(fig, markers=True)
     S.save(fig, path)
 
 
@@ -936,7 +932,7 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
     """Signal efficiency against background efficiency (both logarithmic) of X->bb and X->bs, from the curves of
     gallery_physics._xbx_series: the classifier on the frozen features of the four nested label sets, each curve the
     mean over runs with a band of their SD (ledger 37, 1.4). Under each panel the ratio to the 188-class mean on a
-    linear scale, its band each curve's SD over the 188-class mean; a dotted line at 1% background efficiency; the
+    linear scale, its band each curve's SD over the 188-class mean; a thin grey line at 1% background efficiency; the
     legend in a row above (coordinator 2026-12-11)."""
     XR = C.P._xr()
     panels = [PH._xbx_series(XR, sig, XBX_NETS, PH.CLASSIFIER, False, False) for sig, _ in XR.SIGNALS]
@@ -950,20 +946,18 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
             x, y, _ = C.P.xbx_curves(M, rs)
             curves[key] = (x, y * np.sqrt(x))                 # each run's signal efficiency at x
         ref_x, ref_eff = curves["L188"]
-        span = (float(np.log10(np.min(ref_x))), float(np.log10(np.max(ref_x))), XBX_MARKS, 0.0)
         for key, label, style, _ in reversed(series):
             x, eff = curves[key]
-            look = {**style, "linewidth": S.LW_CURVE}    # blind read 1: the curve markers on Fig. 4 too (coordinator)
-            m, s = _band(ax, x, eff.T, style["color"],
-                         line={**look, **_curve_marks(np.log10(x), XBX_NETS, key, *span), "label": label})
+            look = {**style, "linewidth": S.LW_CURVE, "linestyle": CURVE_LS[key]}
+            m, s = _band(ax, x, eff.T, style["color"], line={**look, "label": label})
             low.append(float(np.min(m - s)))
             xs += [float(np.min(x)), float(np.max(x))]
             common, i, j = np.intersect1d(np.round(x, 12), np.round(ref_x, 12), return_indices=True)
             r, rs_ = _band(rx, common, eff[:, i].T, style["color"], ref_at=ref_eff[:, j].T,
-                           line={**look, **_curve_marks(np.log10(common), XBX_NETS, key, *span)})
+                           line=look)
             rlo += list(r - rs_) + list(r + rs_)
         for a in (ax, rx):
-            a.axvline(1e-2, **S.REFERENCE, zorder=1.5)
+            a.axvline(1e-2, **CURVE_REFERENCE, zorder=1.5)
         rx.axhline(1.0, color="#000000", linewidth=S.LW_THIN, zorder=1.4)
     for ax, rx, what in zip(axes, raxes, (r"$X\rightarrow b\bar{b}$", r"$X\rightarrow bs$")):
         S.fine_grid(ax)
@@ -987,8 +981,7 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
     S.letter_panels(axes)
     hs, ls = axes[0].get_legend_handles_labels()
     order = [ls.index(S.LEGEND[n]) for n in XBX_NETS]
-    handles = [Line2D([], [], **{k: v for k, v in _curve_marks([0.0], XBX_NETS, n, 0.0).items() if k != "markevery"},
-                      color=hs[i].get_color(), linestyle=hs[i].get_linestyle(), linewidth=S.LW_CURVE, label=ls[i])
+    handles = [Line2D([], [], color=hs[i].get_color(), linestyle=CURVE_LS[n], linewidth=S.LW_CURVE, label=ls[i])
                for n, i in zip(XBX_NETS, order)]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
     S.save(fig, path)

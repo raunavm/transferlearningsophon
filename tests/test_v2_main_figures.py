@@ -267,18 +267,32 @@ def test_fig5_curves_and_rej90_against_accuracy(figures):
         assert len([rx for rx in fig.axes if rx.get_shared_x_axes().joined(rx, ax) and rx is not ax]) == 1
 
 
-def test_the_curves_carry_their_label_sets_marker_shapes(figures):
-    """Blind read 1, A34: every pair curve has its label set's shape (CURVE_MARKERS) at a few staggered efficiencies,
-    in the curve panels and the ratio panels; no two sets mark the same efficiency."""
+def test_the_curves_are_told_apart_by_line_style(figures):
+    """User 2026-12-12 (coordinator): no markers on the efficiency curves; each label set its line style (CURVE_LS) and
+    colour, in the curve panels, the ratio panels and the legend, no two sets alike; Fig. 4's 1% line thin, grey, solid;
+    only Fig. 3's keys carry markers, the shapes of its panel (c)."""
+    from matplotlib.lines import _get_dash_pattern
+    dash = {n: _get_dash_pattern(ls) for n, ls in V.CURVE_LS.items()}
+    assert len(set(map(str, dash.values()))) == len(dash)
+    of = {{**S.SERIES, **V.V2_SERIES}[n].lower(): n for n in V.CURVE_LS}         # the v2 palette (V.names)
     for stem in ("fig5_bbcc", "fig7_resonance", "figC1_pairs", "fig6_qcd", "figC2_flavor"):
-        for ax in [a for a in figures[stem].axes if a.get_yscale() == "log" and len(a.lines) > 1]:
-            curves = [ln for ln in ax.lines if len(ln.get_xdata()) > 2]
-            if not curves:
-                continue
-            assert all(ln.get_marker() in V.CURVE_MARKERS.values() and ln.get_markevery() for ln in curves), stem
-            at = [float(ln.get_xdata()[i]) for ln in curves for i in ln.get_markevery()]
-            assert len(at) == len(set(at)), stem
-            assert len({ln.get_marker() for ln in curves}) == len(curves), stem
+        fig, seen = figures[stem], 0
+        for ax in fig.axes:
+            for ln in ax.lines:
+                net = of.get(str(ln.get_color()).lower())
+                if net is None or len(ln.get_xdata()) <= 2:
+                    continue
+                assert ln.get_marker() in ("None", None, ""), stem
+                assert ln._unscaled_dash_pattern == dash[net], (stem, net)
+                seen += 1
+        assert seen, stem
+        keys = fig.legends[0].legend_handles
+        for h in keys:
+            net = of[str(h.get_color()).lower()]
+            assert h._unscaled_dash_pattern == dash[net], (stem, net)
+            assert (h.get_marker() == V.CURVE_MARKERS[net]) == (stem == "fig5_bbcc"), (stem, net)
+    refs = [ln for ax in figures["fig7_resonance"].axes for ln in ax.lines if list(ln.get_xdata()) == [1e-2, 1e-2]]
+    assert refs and all(ln.get_color() == V.CURVE_REFERENCE["color"] and ln.get_linestyle() == "-" for ln in refs)
 
 
 def test_figC4_one_qcd_pair_without_a_letter(figures):
