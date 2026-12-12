@@ -641,21 +641,23 @@ def fixed_search_plan() -> dict:
 # it again (their old cells keep 20,000 steps); every best check of the one rule's 1e5 cells is at or before 6,500 steps.
 SIZES_ROOT, SIZES_SEARCH_ROOT = "/data/results/ft_v2/sizes", "/data/results/ft_v2/sizes_search"
 SIZES_KEPT = (10_000, 1_000_000)
-SIZES_NEW = {"jc2b": (1_000, 3_000, 30_000, 100_000, 300_000), "jc1": (1_000, 3_000, 30_000, 100_000, 300_000),
-             "top": (1_000, 3_000, 30_000, 100_000, 300_000), "qg": (1_000, 3_000, 30_000, 100_000, 300_000)}
+# User 2026-12-12 (decisions): JetClass-II and JetClass only; top and quark-gluon keep their one-rule points.
+SIZES_NEW = {"jc2b": (1_000, 3_000, 30_000, 100_000, 300_000), "jc1": (1_000, 3_000, 30_000, 100_000, 300_000)}
 SIZES_RUNS = ("l188", "l162", "r42q1", "r16q1")      # the nested label sets, pretraining seeds 1-3; random at 1e6 only
+SIZES_FLOOR = 3_000         # raised if the 1e3 smoke shows 3,000 steps undertrain (user 2026-12-12)
 
 
 def sizes_steps(n: int) -> int:
-    return max(3_000, round(0.08 * n))
+    return max(SIZES_FLOOR, round(0.08 * n))
 
 
 def sizes_check(n: int) -> int:
     return max(25, sizes_steps(n) // 160)
 
 
-def sizes_cell(task: str, init: str, n: int, s: int, lr: str, root: str = SIZES_ROOT) -> dict:
-    steps, chk = sizes_steps(n), sizes_check(n)
+def sizes_cell(task: str, init: str, n: int, s: int, lr: str, root: str = SIZES_ROOT, steps: int | None = None) -> dict:
+    """steps: another number of steps in checks of 50 (the 1e3 smoke's 20,000-step reference only)."""
+    steps, chk = (steps, 50) if steps else (sizes_steps(n), sizes_check(n))
     if steps % chk:
         raise SystemExit(f"FATAL: {steps} steps are not whole checks of {chk}")
     c = cell(task, init, n, s, lr, root)
@@ -663,16 +665,51 @@ def sizes_cell(task: str, init: str, n: int, s: int, lr: str, root: str = SIZES_
             "valf": FIXED_VAL_FILE.get(task, ""), "valmem": 1}
 
 
-def sizes_search_cell(task: str, init: str, n: int, lr: str) -> dict:
+def sizes_search_cell(task: str, init: str, n: int, lr: str, steps: int | None = None) -> dict:
     """A rate-search cell (seed 1), one directory per rate as fixed_sweep_cells."""
-    c = sizes_cell(task, init, n, 1, lr, SIZES_SEARCH_ROOT)
-    return {**c, "out": c["out"].replace(f"/N{n}/", f"_lr{lr}/N{n}/")}
+    c = sizes_cell(task, init, n, 1, lr, SIZES_SEARCH_ROOT, steps)
+    tag = f"_lr{lr}" + (f"_steps{steps}" if steps else "")
+    return {**c, "out": c["out"].replace(f"/N{n}/", f"{tag}/N{n}/")}
+
+
+# The rate search of a new row (user 2026-12-12): two rates, those chosen at the neighbouring one-rule sizes; where the
+# neighbours chose the same rate (3e5: 1e5 and 1e6) or there is one neighbour (1e3, 3e3: 1e4), the second is the
+# runner-up of that neighbour's search (for 3e5 the 1e6 row's, whose schedule the rule keeps). One more rate only where
+# the best is at an edge; the same selection rule as now (experiments/FT/rate_search.py). Every pair below is a x3 or x10
+# step: pretrained (seed 1 of 188 and of 17 classes) and from scratch (seed 1).
+SIZES_SEARCH_START = {
+    # pretrained: 1e4 chose 1e-3 (runner-up 3e-3) in both tasks; 1e5 and 1e6 chose 1e-4 (1e6 runner-up 3e-5)
+    ("pre", 1_000): ("1e-3", "3e-3"), ("pre", 3_000): ("1e-3", "3e-3"), ("pre", 30_000): ("1e-4", "1e-3"),
+    ("pre", 100_000): ("1e-4", "1e-3"), ("pre", 300_000): ("3e-5", "1e-4"),
+    # from scratch: 1e4 chose 1e-2 (runner-up 3e-3); 1e5 and 1e6 chose 3e-3 (1e6 runner-up 1e-3)
+    ("scratch", 1_000): ("3e-3", "1e-2"), ("scratch", 3_000): ("3e-3", "1e-2"), ("scratch", 30_000): ("3e-3", "1e-2"),
+    ("scratch", 100_000): ("3e-3", "1e-2"), ("scratch", 300_000): ("1e-3", "3e-3")}
+
+
+def sizes_search_cells(sizes=None, skip=()) -> list:
+    """The first round of every new row's search (FIXED_SEARCH_INITS at SIZES_SEARCH_START), JetClass-II first; skip:
+    cells already run (the smoke)."""
+    done = {c["out"] for c in skip}
+    out = []
+    for t in ("jc2b", "jc1"):
+        for n in sizes or SIZES_NEW[t]:
+            for kind, inits in FIXED_SEARCH_INITS.items():
+                out += [sizes_search_cell(t, i, n, lr) for lr in SIZES_SEARCH_START[(kind, n)] for i in inits]
+    return [c for c in out if c["out"] not in done]
 
 
 def sizes_smoke_cells() -> list:
-    """One cell a task at 3e5 (the longest new schedule): 188 classes, seed 1, at the rate its 1e5 row chose, which is
-    also the first point of the 3e5 row's search."""
-    return [sizes_search_cell(t, "l188-s1", 300_000, FIXED_ROW_RATE[(t, 100_000)]) for t in ("jc2b", "jc1", "top", "qg")]
+    """User 2026-12-12: 188 classes, seed 1, on JetClass-II and JetClass at 3e5 and at 1e3 (search cells: each at a rate
+    of its row's first round), and the check that 3,000 steps do not undertrain at 1e3:
+      - JetClass-II and JetClass at 1e3 for 20,000 steps in checks of 50 (the one rule's 1e3 schedule; neither task
+        has a one-rule 1e3 cell to compare with), at the same rate;
+      - top and quark-gluon at 1e3 under the new rule at the row's recorded rate, against the existing 20,000-step paper
+        cells of the same network and their seed spread."""
+    out = []
+    for t in ("jc2b", "jc1"):
+        out += [sizes_search_cell(t, "l188-s1", 300_000, "1e-4"), sizes_search_cell(t, "l188-s1", 1_000, "1e-3"),
+                sizes_search_cell(t, "l188-s1", 1_000, "1e-3", steps=FIXED_STEPS[1_000])]
+    return out + [sizes_search_cell(t, "l188-s1", 1_000, FIXED_ROW_RATE[(t, 1_000)]) for t in ("top", "qg")]
 
 
 def fixed_sweep_all_cells() -> list:
@@ -1211,7 +1248,7 @@ def main(argv=None) -> int:
                                                  "readout-pre-full", "fixed-1e5", "fixed-1e6", "fixed-rest", "fixed-bench", "fixed-sweep",
                                                  "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
                                                  "fixed-sweep-1e4", "fixed-sweep-edge3", "fixed-sweep-edge4", "fixed-sweep-edge5", "fixed-sweep-edge6", "fixed-sweep-edge7", "fixed-sweep-edge8", "fixed-sweep-edge9", "fixed-sweep-edge10", "fixed-sweep-edge11", "fixed-sweep-edge12", "fixed-sweep-edge13", "fixed-sweep-edge14", "fixed-sweep-edge15", "fixed-sweep-edge16", "fixed-sweep-edge17", "fixed-sweep-edge18", "fixed-sweep-edge19", "fixed-sweep-edge20", "fixed-smoke-diverge", "fixed-sweep-17", "fixed-smoke-1e3",
-                                                 "fixed-1e4", "fixed-1e3", "fixed-sizes-smoke"))
+                                                 "fixed-1e4", "fixed-1e3", "fixed-sizes-smoke", "fixed-sizes-search"))
     a = ap.parse_args(argv)
     if a.part and not a.indices:
         ap.error("--part needs --indices")
@@ -1270,7 +1307,8 @@ def main(argv=None) -> int:
                      "fixed-sweep-edge20": fixed_sweep_edge20_cells,
                      "fixed-smoke-diverge": fixed_smoke_diverge_cells,
                      "fixed-smoke-1e3": fixed_smoke_1e3_cells,
-                     "fixed-sizes-smoke": sizes_smoke_cells}[kind]()
+                     "fixed-sizes-smoke": sizes_smoke_cells,
+                     "fixed-sizes-search": lambda: sizes_search_cells(skip=sizes_smoke_cells())}[kind]()
             # sized to measured use (NRP blocks accounts whose pods use little of what they request, 2026-11-10/15):
             # small cells ~16 GiB before the in-memory checks; 1e6 set from the smoke cell (fixed-bench index 2)
             mem = "24Gi"

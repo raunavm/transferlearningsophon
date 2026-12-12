@@ -289,7 +289,20 @@ def test_the_sizes_rule_reproduces_the_one_rules_kept_sizes():
             assert c["out"].startswith(bfb.SIZES_ROOT + "/") and c["val"] == bfb.FIXED_VAL
 
 
-def test_the_sizes_smoke_is_one_search_cell_a_task():
+def test_the_sizes_smoke_and_search_follow_the_users_decisions():
+    """User 2026-12-12: JetClass-II and JetClass only; smoke at 3e5 and 1e3 (with the 1e3 undertraining check against
+    20,000 steps, and on top and quark-gluon against their paper cells); two starting rates a row, the smoke's search
+    cells not run twice."""
+    assert set(bfb.SIZES_NEW) == {"jc2b", "jc1"}
     cells = bfb.sizes_smoke_cells()
-    assert [c["task"] for c in cells] == ["jc2b", "jc1", "top", "qg"] and {c["n"] for c in cells} == {300_000}
-    assert all(c["out"].startswith(bfb.SIZES_SEARCH_ROOT + "/") and f"_lr{c['lr']}/N300000/" in c["out"] for c in cells)
+    assert [(c["task"], c["n"]) for c in cells] == [("jc2b", 300_000), ("jc2b", 1_000), ("jc2b", 1_000), ("jc1", 300_000),
+                                                    ("jc1", 1_000), ("jc1", 1_000), ("top", 1_000), ("qg", 1_000)]
+    assert all(c["init"] == "l188-s1" and c["out"].startswith(bfb.SIZES_SEARCH_ROOT + "/") for c in cells)
+    ref = [c for c in cells if "_steps20000/" in c["out"]]
+    assert len(ref) == 2 and all(c["epochs"] * c["spe"] == 20_000 * bfb.BATCH for c in ref)
+    search = bfb.sizes_search_cells()
+    assert len(search) == 2 * 5 * 2 * 3                  # tasks x sizes x rates x (two pretrained, one scratch)
+    assert {c["out"] for c in cells if "_steps" not in c["out"] and c["task"] in ("jc2b", "jc1")} <= {c["out"] for c in search}
+    assert len(bfb.sizes_search_cells(skip=cells)) == len(search) - 4
+    for (kind, n), rates in bfb.SIZES_SEARCH_START.items():
+        assert len(rates) == 2 and n in bfb.SIZES_NEW["jc2b"]
