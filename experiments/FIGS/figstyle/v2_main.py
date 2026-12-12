@@ -73,6 +73,7 @@ PERCENT = 100.0                          # PI 2026-11-25 (ledger 32.3): accuracy
 SUMMARY_ROWS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "L162_MASS", "R16_Q1_MASS")     # Table 2's pretrained rows
 NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")       # the nested sets and the random grouping (its five groupings)
 XBX_NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")      # ledger 38, E9: the random groupings in Fig. 4
+XBX_MARKS = 4                # Fig. 4's curves have 21 points (5 a decade): 4 marks a set, on its points, 20 distinct
 XBX_ASPECT = 0.62            # Fig. 4's upper panels, height over width; its ratio panels as tall (ledger 38: at least half)
 X_EPS_B = r"Background efficiency ($\varepsilon_B$)"
 LOWER = 0.4            # ledger 36: a lower panel 40% of its panel's height, upper and lower parts together
@@ -569,12 +570,13 @@ CURVE_MARKS = 5              # markers a curve carries, at fixed signal efficien
 CURVE_MARKER_PT = 4.2
 
 
-def _curve_marks(eps, nets: tuple, net: str, start: float, end: float = 1.0) -> dict:
-    """The marker of a label set's curve at CURVE_MARKS efficiencies from start to end, shifted for each label set
+def _curve_marks(eps, nets: tuple, net: str, start: float, end: float = 1.0, marks: int = CURVE_MARKS,
+                 shift: float = 0.5) -> dict:
+    """The marker of a label set's curve at marks efficiencies from start to end, shifted for each label set
     by its share of the spacing so that no two sets put a marker at the same efficiency: plot(**_curve_marks(...)).
     On a logarithmic axis give the logarithms."""
-    step = (end - start) / CURVE_MARKS
-    at = start + step * (np.arange(CURVE_MARKS) + (nets.index(net) + 0.5) / len(nets))
+    step = (end - start) / marks
+    at = start + step * (np.arange(marks) + (nets.index(net) + shift) / len(nets))
     idx = sorted({int(np.argmin(np.abs(np.asarray(eps) - a))) for a in at})
     size = CURVE_MARKER_PT * (S.STAR_SCALE if CURVE_MARKERS[net] == "*" else 1.0)
     return {"marker": CURVE_MARKERS[net], "markevery": idx, "markersize": size, "markeredgewidth": 0.6,
@@ -948,7 +950,7 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
             x, y, _ = C.P.xbx_curves(M, rs)
             curves[key] = (x, y * np.sqrt(x))                 # each run's signal efficiency at x
         ref_x, ref_eff = curves["L188"]
-        span = (float(np.log10(np.min(ref_x))), float(np.log10(np.max(ref_x))))
+        span = (float(np.log10(np.min(ref_x))), float(np.log10(np.max(ref_x))), XBX_MARKS, 0.0)
         for key, label, style, _ in reversed(series):
             x, eff = curves[key]
             look = {**style, "linewidth": S.LW_CURVE}    # blind read 1: the curve markers on Fig. 4 too (coordinator)

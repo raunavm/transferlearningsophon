@@ -332,7 +332,7 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures):
         # blind read 2, A28: as Fig. C8, markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
         assert np.allclose(line.get_xdata(), [n * (1 + V.SIZE_DODGE) for n in sorted(diffs)])
-        assert ax.yaxis.labelpad >= 4.0 + V.SIZE_YPAD
+        assert ax.yaxis.labelpad == pytest.approx(rx.yaxis.labelpad + V.SIZE_YPAD)    # the style's pad + 1 pt
         fmt = rx.yaxis.get_major_formatter()
         assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
     with V.names():
@@ -368,7 +368,7 @@ def test_figC8_top_and_quark_gluon_against_size(figures):
         # blind read 1, A35: markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
         xs = [n * (1 + V.SIZE_DODGE) for n in ns]                                        # 17 classes: one step right
-        assert ax.yaxis.labelpad >= 4.0 + V.SIZE_YPAD                      # blind read 2, A28: clear of the top tick
+        assert ax.yaxis.labelpad == pytest.approx(rx.yaxis.labelpad + V.SIZE_YPAD)  # blind read 2, A28
         top = [v for v in ax.get_yticks() if ax.get_ylim()[0] <= v <= ax.get_ylim()[1]][-1]
         assert ax.yaxis.get_major_formatter()(top, None) == "" or \
             (top - ax.get_ylim()[0]) / np.ptp(ax.get_ylim()) < 0.93     # no tick label beside the y label's end
