@@ -124,6 +124,9 @@ We report the accuracy, the area under the receiver operating characteristic cur
 one-versus-rest problems when a task has more than two classes, and the background rejection $\mathrm{Rej}_{30\%}$,
 the inverse of the false-positive rate at a true-positive rate of $30\%$~\cite{part}; $\mathrm{Rej}_{50\%}$ and
 $\mathrm{Rej}_{90\%}$ are the same at $50\%$ and $90\%$.
+To show which classes a change in accuracy comes from, we also give the recall of a class, the fraction of its jets
+that the classifier assigns to it (its highest-scoring class); the accuracy is the mean of the recalls weighted by the
+classes' test jets.
 The resonance benchmark repeats Sophon's test~\cite{sophon}: a particle $X$ of mass \XbxMx~GeV decaying to $b\bar b$
 or to $bs$ is to be separated from QCD jets with a mass between \XbxWindowLo{} and \XbxWindowHi~GeV, and we quote the
 signal efficiency at a background efficiency of \VXbxEpsB\%.
