@@ -421,7 +421,7 @@ def rand_table(csv_text: str) -> str:
         r"pairs confused more when merged. The last rows keep only the pairs whose baseline confusion, the mean over the "
         r"groupings that keep the pair apart of the share of each class's test jets the probe assigns to the other, is at "
         r"least \EvEThreeConfLinePct\%.}\label{tab:randpairs}",
-        r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lccccc@{}}", r"\toprule", head, r"\midrule",
+        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lccccc@{}}", r"\toprule", head, r"\midrule",
         *body, r"\bottomrule", r"\end{tabular}\par\medskip",
         r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
         r"pairs & number & median ratio & IQR of log ratio & confused more when merged \\", r"\midrule",
@@ -449,7 +449,7 @@ def mass_ft_table(ft_vals) -> str:
         r"\caption{Fine-tuned accuracy (\%) on \FtSizeESix{} jets with and without the mass regression in pretraining; "
         r"mean $\pm$ standard deviation over the three seeds, or over the two runs of each model with the regression."
         r"}\label{tab:massft}",
-        r"\begin{tabular}{@{}lcc@{}}", r"\toprule", r" & JetClass-II & JetClass \\", r"\midrule", *body[:2],
+        r"\fontsize{9}{11}\selectfont", r"\begin{tabular}{@{}lcc@{}}", r"\toprule", r" & JetClass-II & JetClass \\", r"\midrule", *body[:2],
         r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 

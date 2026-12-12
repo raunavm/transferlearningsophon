@@ -80,28 +80,44 @@ checkpoint is the one of highest validation accuracy. On their own \Kcoarse{} cl
 
 \begin{table}[htbp]\centering
 \caption{Change in recall (points) of a linear probe for the \Kfull{} JetClass-II classes between the frozen features of two label sets, by what the coarser set merges a class with, with the number of classes in brackets: mean $\pm$ standard deviation over the \VRunsWord{} seeds, each model compared with the model of the same seed. Quark flavor and lepton flavor: merged with classes that differ from it only in quark flavor or only in lepton flavor; quark + lepton: in both; no flavor partner: kept apart from every class that differs only in flavor, which includes $X\to gg$ merged with light-quark decays (a
-gluon is not a quark-flavor partner). For the step from \Kmid{} to \Kcoarse{} classes the two rows below the kinds split the classes into those that first get a quark-flavor partner at \Kcoarse{} classes and all others. The totals weigh every class equally; the accuracy change weighs them by their test jets. A classifier that knew only a jet's \Kcoarse-class label and picked one of the classes in it at random would reach \VLabelOnlyCoarse\% on these test jets, the sum over classes of their test jets divided by the number of classes in their group. The second block repeats the change for the MLP probe of
+gluon is not a quark-flavor partner). For the step from \Kmid{} to \Kcoarse{} classes the two rows below the kinds split the classes into those that first get a quark-flavor partner at \Kcoarse{} classes and all others. The totals weigh every class equally; the accuracy change weighs them by their test jets. A classifier that knew only a jet's \Kcoarse-class label and picked one of the classes in it at random would reach \VLabelOnlyCoarse\% on these test jets, the sum over classes of their test jets divided by the number of classes in their group. The third block repeats the change for the MLP probe of
 section~\ref{sec:methods}; for the random groupings it is averaged over the \VRandWord{} groupings, whose kinds differ in
 size. The last block gives the accuracy change over all classes and without the \VEOneMidLeptonAllN{} classes merged
 across lepton flavor at \Kmid{} classes (\EvLepExLinMidExN{} classes kept), with the classes weighted equally or by their
 test jets.}\label{tab:eone}
-\footnotesize\setlength{\tabcolsep}{3pt}
+\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
- & \Kres$-$\Kfull & \Kmid$-$\Kfull & \Kcoarse$-$\Kfull & \Kmid$-$\Kres & \Kcoarse$-$\Kres & \Kcoarse$-$\Kmid \\
+ & \Kres$-$\Kfull & \Kmid$-$\Kfull & \Kcoarse$-$\Kfull \\
 \midrule
-QCD & \sgn{\VEOneResQcdMean} (\VEOneResQcdN) & \sgn{\VEOneMidQcdMean} (\VEOneMidQcdN) & \sgn{\VEOneCoarseQcdMean} (\VEOneCoarseQcdN) & \sgn{\VEOneMidFromResQcdMean} (\VEOneMidFromResQcdN) & \sgn{\VEOneCoarseFromResQcdMean} (\VEOneCoarseFromResQcdN) & \sgn{\VEOneCoarseFromMidQcdMean} (\VEOneCoarseFromMidQcdN) \\
-quark flavor & -- & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) & \sgn{\VEOneMidFromResQuarkMean} (\VEOneMidFromResQuarkN) & \sgn{\VEOneCoarseFromResQuarkMean} (\VEOneCoarseFromResQuarkN) & \sgn{\VEOneCoarseFromMidQuarkMean} (\VEOneCoarseFromMidQuarkN) \\
-lepton flavor & -- & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) & \sgn{\VEOneMidFromResLeptonMean} (\VEOneMidFromResLeptonN) & \sgn{\VEOneCoarseFromResLeptonMean} (\VEOneCoarseFromResLeptonN) & \sgn{\VEOneCoarseFromMidLeptonMean} (\VEOneCoarseFromMidLeptonN) \\
-quark + lepton & -- & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) & \sgn{\VEOneMidFromResBothMean} (\VEOneMidFromResBothN) & \sgn{\VEOneCoarseFromResBothMean} (\VEOneCoarseFromResBothN) & \sgn{\VEOneCoarseFromMidBothMean} (\VEOneCoarseFromMidBothN) \\
-no flavor partner & \sgn{\VEOneResNeitherMean} (\VEOneResNeitherN) & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) & \sgn{\VEOneMidFromResNeitherMean} (\VEOneMidFromResNeitherN) & \sgn{\VEOneCoarseFromResNeitherMean} (\VEOneCoarseFromResNeitherN) & \sgn{\VEOneCoarseFromMidNeitherMean} (\VEOneCoarseFromMidNeitherN) \\
+QCD & \sgn{\VEOneResQcdMean} (\VEOneResQcdN) & \sgn{\VEOneMidQcdMean} (\VEOneMidQcdN) & \sgn{\VEOneCoarseQcdMean} (\VEOneCoarseQcdN) \\
+quark flavor & -- & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) \\
+lepton flavor & -- & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) \\
+quark + lepton & -- & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) \\
+no flavor partner & \sgn{\VEOneResNeitherMean} (\VEOneResNeitherN) & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) \\
 \midrule
-first quark-merged at \Kcoarse{} classes & -- & -- & -- & -- & -- & \sgn{\VEOneCoarseFromMidQuarkNewMean} (\VEOneCoarseFromMidQuarkNewN) \\
-all other classes & -- & -- & -- & -- & -- & \sgn{\VEOneCoarseFromMidNotQuarkNewMean} (\VEOneCoarseFromMidNotQuarkNewN) \\
+total, classes weighted equally & \sgn{\VEOneResTotal} & \sgn{\VEOneMidTotal} & \sgn{\VEOneCoarseTotal} \\
+accuracy change & \sgn{\VEOneResTotalAcc} & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\par\medskip
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \Kmid$-$\Kres & \Kcoarse$-$\Kres & \Kcoarse$-$\Kmid \\
 \midrule
-total, classes weighted equally & \sgn{\VEOneResTotal} & \sgn{\VEOneMidTotal} & \sgn{\VEOneCoarseTotal} & \sgn{\VEOneMidFromResTotal} & \sgn{\VEOneCoarseFromResTotal} & \sgn{\VEOneCoarseFromMidTotal} \\
-accuracy change & \sgn{\VEOneResTotalAcc} & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} & \sgn{\VEOneMidFromResTotalAcc} & \sgn{\VEOneCoarseFromResTotalAcc} & \sgn{\VEOneCoarseFromMidTotalAcc} \\
+QCD & \sgn{\VEOneMidFromResQcdMean} (\VEOneMidFromResQcdN) & \sgn{\VEOneCoarseFromResQcdMean} (\VEOneCoarseFromResQcdN) & \sgn{\VEOneCoarseFromMidQcdMean} (\VEOneCoarseFromMidQcdN) \\
+quark flavor & \sgn{\VEOneMidFromResQuarkMean} (\VEOneMidFromResQuarkN) & \sgn{\VEOneCoarseFromResQuarkMean} (\VEOneCoarseFromResQuarkN) & \sgn{\VEOneCoarseFromMidQuarkMean} (\VEOneCoarseFromMidQuarkN) \\
+lepton flavor & \sgn{\VEOneMidFromResLeptonMean} (\VEOneMidFromResLeptonN) & \sgn{\VEOneCoarseFromResLeptonMean} (\VEOneCoarseFromResLeptonN) & \sgn{\VEOneCoarseFromMidLeptonMean} (\VEOneCoarseFromMidLeptonN) \\
+quark + lepton & \sgn{\VEOneMidFromResBothMean} (\VEOneMidFromResBothN) & \sgn{\VEOneCoarseFromResBothMean} (\VEOneCoarseFromResBothN) & \sgn{\VEOneCoarseFromMidBothMean} (\VEOneCoarseFromMidBothN) \\
+no flavor partner & \sgn{\VEOneMidFromResNeitherMean} (\VEOneMidFromResNeitherN) & \sgn{\VEOneCoarseFromResNeitherMean} (\VEOneCoarseFromResNeitherN) & \sgn{\VEOneCoarseFromMidNeitherMean} (\VEOneCoarseFromMidNeitherN) \\
+\midrule
+first quark-merged at \Kcoarse{} classes & -- & -- & \sgn{\VEOneCoarseFromMidQuarkNewMean} (\VEOneCoarseFromMidQuarkNewN) \\
+all other classes & -- & -- & \sgn{\VEOneCoarseFromMidNotQuarkNewMean} (\VEOneCoarseFromMidNotQuarkNewN) \\
+\midrule
+total, classes weighted equally & \sgn{\VEOneMidFromResTotal} & \sgn{\VEOneCoarseFromResTotal} & \sgn{\VEOneCoarseFromMidTotal} \\
+accuracy change & \sgn{\VEOneMidFromResTotalAcc} & \sgn{\VEOneCoarseFromResTotalAcc} & \sgn{\VEOneCoarseFromMidTotalAcc} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}\par\medskip
@@ -170,6 +186,7 @@ after the last particle block), with the gaps to the \Kfull-class model in point
 for $X\to b\bar b$ against $X\to c\bar c$ rejects background at 90\% signal efficiency by \EvPoolRejFull{} for \Kfull{}
 classes, \EvPoolRejMid{} for \Kmid{}, \EvPoolRejCoarse{} for \Kcoarse{} and \EvPoolRejRand{} for the random groupings
 (the class token's in table~\ref{tab:rejninety}).}\label{tab:mlpgap}
+\fontsize{9}{11}\selectfont
 \begin{tabular}{@{}lccc@{}}
 \toprule
  & \multicolumn{2}{c}{class token} & particle tokens \\
