@@ -355,7 +355,8 @@ def tables23(got: dict, maps: dict) -> tuple:
 # PI 2026-11-25 (LEDGER sections 28-31): the abstract and introduction of paper/journal/v2/pi_prose_1125.tex, and the
 # Methods, Results and Discussion written to them. Each clause names the tested differences it rests on: (clause,
 # heading of the build's table of tests, first network, second network, what must hold: "below" / "above" (first minus
-# second beyond 3 sigma) or "null" (within 3 sigma); "report": printed, never a stop). A missing or failing row stops
+# second beyond 3 sigma) or "null" (within 3 sigma); "report": printed, never a stop; "measure": the same, a pass not
+# counted among the label sets' AUC passes). A missing or failing row stops
 # the build; it is reported to the PI, never worded around.
 BINARY = (("top tagging", "top"), ("quark/gluon tagging (Pythia)", "qg"), ("quark/gluon tagging (Herwig)", "qg_herwig"))
 METRICS = (("accuracy", "accuracy"), ("AUC", "auc"), ("$R_{50}$", "r50"), ("$R_{30}$", "r30"))
@@ -449,6 +450,12 @@ def claims(R, tested: dict) -> tuple:
     add("after fine-tuning: about equal cost at both label sets, significant only at 17 classes",
         (r.jc2_six, "R16_Q1_MASS", "R16_Q1", "below"), (r.jc1_six, "R16_Q1_MASS", "R16_Q1", "below"),
         (r.jc2_six, "L162_MASS", "L162", "null"), (r.jc1_six, "L162_MASS", "L162", "null"))
+    # user 2026-12-12 (B2): every Table 4 difference with a stored test, measured until the 4.7 text states it
+    add("Table 4: the mass regression against the same label set, measured",
+        *[(h, m, b, "measure") for m, b in MASS for h in (
+            f"JetClass, accuracy, {R.HEADING['lp']}, label sets", *r.xbx.values(),
+            *(rf"{t}, $R_{{30}}$, {R.HEADING[k]}, full training set, mass regression"
+              for t in ("top tagging", "quark/gluon tagging (Pythia)") for k in ("lp", "ft")))])
     add("random groupings offer no advantage over the 17-class set on frozen JetClass and are below 188 classes",
         (r.jc1_lp, RAND, "R16_Q1", "null"), (r.jc1_lp, RAND, "L188", "below"))
     lpset = lambda m: f"JetClass, {m}, {R.HEADING['lp']}, label sets"                 # noqa: E731
@@ -497,14 +504,16 @@ def check_claims(R, tested: dict) -> tuple:
             z = v[0] / v[4]
             ok = z < -SIGMA if want == "below" else z > SIGMA if want == "above" else abs(z) < SIGMA
             verdict = "passes" if ok else "FAILS"
-            if want == "report":
+            if want == "measure":
+                verdict = "significant" if abs(z) > SIGMA else "not significant"
+            elif want == "report":
                 verdict = "significant" if abs(z) > SIGMA else "not significant"
                 if abs(z) > SIGMA:
                     auc_pass.append(f"{head} | {a} - {b} | {z:+.2f}")
             nums = f"delta {v[0]:.5g}  sigma {v[4]:.5g}  delta/sigma {z:+.2f}  "
         line = f"{clause} | {head} | {a} - {b} | wants {want} | {nums}{verdict}"
         lines.append(line)
-        if verdict != "passes" and (want != "report" or verdict.startswith(("MISSING", "PENDING"))):
+        if verdict != "passes" and (want not in ("report", "measure") or verdict.startswith(("MISSING", "PENDING"))):
             bad.append(line)
     # the text says one AUC difference passes: a second one is a failed sentence
     bad += [f"a second AUC difference among the label sets passes | {x}" for x in auc_pass]

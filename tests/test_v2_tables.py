@@ -213,3 +213,18 @@ def test_a_split_table_continues_under_one_number():
     tex = V.reuse({"k": tab.replace("ROW", "first") + "\n" + tab.replace("ROW", "second")}, "k", "Cap.", "tab:x", split=True)
     assert tex.count(r"\begin{table}") == 2 and tex.count(r"\ContinuedFloat") == 1 and tex.count(r"\label{tab:x}") == 1
     assert tex.index("first") < tex.index(r"\ContinuedFloat") < tex.index("second")
+
+
+def test_table4_differences_are_measured_and_a_significant_one_never_stops_the_build():
+    """User 2026-12-12 (B2): every Table 4 difference with a stored test is in the build's table of tests, each model
+    pretrained with the mass regression against the same label set; until the 4.7 text states it, a row is measured,
+    and neither a significant one nor one within the spread stops the build or counts as an AUC pass."""
+    import mlst_results as R
+    rows = [(h, a, b) for c, h, a, b, w in V.claims(R, {}) if w == "measure"]
+    assert len(rows) == 14 and {(a, b) for _, a, b in rows} == set(V.MASS)
+    spec = {(h, a, b) for h, rs in R.TESTS for a, b, _ in rs}
+    assert all(r in spec for r in rows), [r for r in rows if r not in spec]
+    tested = {r: (1.0, 0.1, 0.1, 0.1, 0.2) if i % 2 else (0.1, 0.1, 0.1, 0.1, 0.2) for i, r in enumerate(rows)}
+    lines, bad = V.check_claims(R, tested)
+    assert not [x for x in bad if "Table 4" in x]
+    assert sum("wants measure" in x and x.endswith("  significant") for x in lines) == 7

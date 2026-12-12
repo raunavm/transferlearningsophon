@@ -5158,7 +5158,9 @@ TESTS = (
     # the writer's request of 2026-11-25 (the rewrite's Table 2 sentence on JetClass): the label sets against 188 classes
     # on the frozen JetClass probe, accuracy and AUC (stats3; l3_v5/probe_jc1_N1000000.json, Table 2's probes). Under
     # their own heading: the old text's three accuracy rows left tab:tests by SP-13 and stay out of that block
-    *((rf"JetClass, {w}, {HEADING['lp']}, label sets", tuple((a, b, ("l3", "lp", "jc1", k, d, False)) for a, b, d in _LEVELS))
+    # user 2026-12-12 (B2, Table 4): the models pretrained with the mass regression against the same label set too
+    *((rf"JetClass, {w}, {HEADING['lp']}, label sets", tuple((a, b, ("l3", "lp", "jc1", k, d, False))
+                                                            for a, b, d in _LEVELS + _MASSES))
       for k, w in (("accuracy", "accuracy"), ("macro_auc_ovr", "AUC"))),
     # PI 2026-11-24 (LEDGER TX-7, RN1): the JetClass linear-probe accuracy of the partitions, with the full sigma
     # (stats2, bs3-boot-jc1parts, the stored fits_v5 scores of Table 2's probes)
@@ -5210,6 +5212,11 @@ TESTS = (
       for f, tw in (("top_N1200000", "top tagging"), ("qg_N1600000", "quark/gluon tagging (Pythia)"),
                     ("qg_herwig_N1600000", "quark/gluon tagging (Herwig)"))
       for mode in ("lp", "ft") for k, mw in (("accuracy", "accuracy"), ("auc", "AUC"), ("r50", "$R_{50}$"), ("r30", "$R_{30}$"))),
+    # user 2026-12-12 (B2, Table 4): the models pretrained with the mass regression against the same label set, R30 on the
+    # full top and quark/gluon sets, frozen and fine-tuned (the stored L3 bootstraps of Tables 2 and 3)
+    *((rf"{tw}, $R_{{30}}$, {HEADING[mode]}, full training set, mass regression",
+       tuple((a, b, ("l3", mode, key, "r30", d, False)) for a, b, d in _MASSES))
+      for key, tw in (("top", "top tagging"), ("qg", "quark/gluon tagging (Pythia)")) for mode in ("lp", "ft")),
     # PI 2026-11-25 (section 28 1.1 and 2): the fine-tuned mass-regression rows and 188 classes against from scratch at
     # 1e6, JetClass-II and JetClass (stats3; the one rule's cells, l3_fixed)
     *((rf"{w}, accuracy, {HEADING['ft']}, " + _power("1e+06") + " training jets, mass regression and from scratch",
@@ -5308,6 +5315,7 @@ TESTS = (
        # PI 2026-11-25 (LEDGER 30.2): Results states the 43-class result as it is, so its row is tested
        (("R16_Q1", "L188", _XBX_SRC(sig)), ("R42_Q1", "L188", _XBX_SRC(sig)))
        + tuple((a, "L188", _XBX_SRC(sig)) for a in FLAV)
+       + tuple((a, b, _XBX_SRC(sig)) for a, b, _ in _MASSES)      # user 2026-12-12 (B2, Table 4)
        + ((("L188", "SCRATCH", _XBX_SRC(sig)),) if sig == "xbs" else ())) for sig, h in SUMMARY_XBX),
 )
 # the sculpting nulls (M284, M306, M336; F10b): every difference of the bootstrap file at each working point, in its order,
