@@ -3,6 +3,7 @@ curves jobs of scripts/build_curve_jobs.py."""
 import importlib.util
 import json
 import pathlib
+import re
 import subprocess
 
 import numpy as np
@@ -232,6 +233,17 @@ def test_the_v4_pairs_and_balanced_set_are_read(tmp_path):
 BC = _load("build_curve_jobs", "scripts/build_curve_jobs.py")
 
 
+_NODES = re.compile(r"(key: kubernetes\.io/hostname\n\s+operator: NotIn\n\s+values: )(\[[^\]]*\])")
+
+
+def _as_built(disk: str, built: str) -> bool:
+    """The spec on disk is the build, but for nodes the builder excluded after it was written (46f63a2a, 22 Nov:
+    node-2-3.sdsc lost the volume): a spec that ran keeps the node list it ran with."""
+    d, b = _NODES.findall(disk), _NODES.findall(built)
+    return (len(d) == len(b) and all(set(json.loads(x)) <= set(json.loads(y)) for (_, x), (_, y) in zip(d, b))
+            and _NODES.sub(r"\1[]", disk) == _NODES.sub(r"\1[]", built))
+
+
 @pytest.fixture(scope="module")
 def specs():
     return BC.build(BC.PIN)
@@ -239,7 +251,7 @@ def specs():
 
 def test_the_specs_on_disk_are_the_generators(specs):
     for p, text in specs.items():
-        assert p.read_text() == text, f"{p} differs from scripts/build_curve_jobs.py; regenerate"
+        assert _as_built(p.read_text(), text), f"{p} differs from scripts/build_curve_jobs.py; regenerate"
 
 
 def test_every_job_is_ours_cpu_only_pinned_and_tried_once(specs):

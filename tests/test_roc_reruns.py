@@ -23,6 +23,9 @@ M = _load("mlst_results_rr", "experiments/FIGS/mlst_results.py")
 MT = _load("make_tables_mlst_rr", "experiments/FIGS/make_tables.py")
 HB = _load("build_head_jobs_rr", "scripts/build_head_jobs.py")
 GD = _load("build_gallery_data_job_rr", "scripts/build_gallery_data_job.py")
+# 2026-11-21 (61b5469d): each row's cells are read at its recorded rate, so JetClass-II and JetClass at 1e6 come from
+# the rerun tree (paper_root), every other row from ft_v2/fixed
+BF = _load("build_ft_budget_jobs_roc", "scripts/build_ft_budget_jobs.py")
 
 
 # ------------------------------------------------------------------ R50 and the lower-bound rule
@@ -56,7 +59,9 @@ def test_a_pair_curve_gives_its_rejection_at_the_grid_point_of_90_percent():
 
 def test_a_column_with_a_lower_limit_has_no_bold_and_the_caption_explains_the_mark():
     rec = lambda r, k: {"auc": 0.9, "r50": r, "r50_n_bkg_pass": k, "n_test_background": 200_000}      # noqa: E731
-    one = lambda r, k: {"cells": {"best70": {M.PAIR_DS: {M.PAIR_N: {p: rec(r, k) for p, *_ in M.PAIRS}}}}}  # noqa: E731
+    # X->ee vs mumu separated completely, as tab:pairs requires of a label set that keeps it apart (PI 2026-11-19, EE_NOTE)
+    one = lambda r, k: {"cells": {"best70": {M.PAIR_DS: {M.PAIR_N: {p: rec(r, k) if p != "ee_vs_mm" else rec(1e12, 0)  # noqa: E731
+                                                                   for p, *_ in M.PAIRS}}}}}
     fits = {"mtx-l188-s1": one(1e12, 0), "mtx-l162-s1": one(900.0, 222), "mtx-r42q1-s1": one(400.0, 500)}
     runs = {"L188": ["mtx-l188-s1"], "L162": ["mtx-l162-s1"], "R42_Q1": ["mtx-r42q1-s1"]}
     status = {a: {p: "apart" for p, *_ in M.PAIRS} for a in runs}
@@ -79,7 +84,7 @@ def test_a_column_with_a_lower_limit_has_no_bold_and_the_caption_explains_the_ma
 def test_the_fixed_head_job_refuses_each_cell_until_it_is_done():
     cells = HB.ft_head_fixed_cells()
     assert [m for m, _c in cells] == [f"mtx-{r}" for r in HB.BFB.paper_runs()] + ["scratch-s1", "scratch-s2", "scratch-s3"]
-    assert all(c.startswith("/data/results/ft_v2/fixed/leg_jc2b/") and "/N1000000/s" in c for _m, c in cells)
+    assert all(c.startswith(f"{BF.paper_root('jc2b', 1_000_000)}/leg_jc2b/") and "/N1000000/s" in c for _m, c in cells)
     d = yaml.safe_load(HB.ft_head_fixed_spec("TAG_TBD", 90))
     assert d["metadata"]["name"] == HB.FT_HEAD_FIXED_NAME and "raunav" in HB.FT_HEAD_FIXED_NAME
     assert d["spec"]["completions"] == len(cells) == 30
@@ -119,7 +124,7 @@ def test_the_rerun_curve_jobs_check_every_input_first_and_mark_their_families_do
 
 def test_the_fixed_curve_jobs_need_every_cell_done():
     jc1 = GD.fixed_cells("jc1")
-    assert len(jc1) == 30 and all(c["out"].startswith("/data/results/ft_v2/fixed/leg2/") for c in jc1)
+    assert len(jc1) == 30 and all(c["out"].startswith(f"{BF.paper_root('jc1', 1_000_000)}/leg2/") for c in jc1)
     first = GD.MODES["jc1-fixed"][0]().splitlines()[0]
     assert all(f"{c['out']}/DONE" in first for c in jc1)
     first = GD.MODES["ft-pairs-fixed"][0]().splitlines()[0]

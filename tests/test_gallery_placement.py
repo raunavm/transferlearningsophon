@@ -299,6 +299,8 @@ def test_the_book_boxes_only_a_provisional_figure_the_render_lacks(monkeypatch, 
     monkeypatch.setattr(book.G, "PROVISIONAL", {"F11": "waits for the samples"})
     pages = [{"id": k, "drawn": k != "F11"} for k, _, _ in G.FIGURES]
     (tmp_path / "pages.json").write_text(json.dumps(pages))
+    for d in (tmp_path, tmp_path / "tables"):            # the figures and the tables from one read-out (ce05c79e)
+        (d / "ft_source.txt").write_text("fixed_metrics.json\n")
     monkeypatch.setattr(book, "OUTPUTS", {**book.OUTPUTS, "main": ("main_only", (G.MAIN,))})
     book.build(tmp_path, "main")
     doc = (tmp_path / "main_only.tex").read_text()

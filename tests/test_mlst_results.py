@@ -161,6 +161,7 @@ def test_the_index_covers_every_kind_of_pulled_file():
         "head", "fillcontrol", "curves", "bootstrap", "xbx", "jc2_test", "linprobe/fits_v3_mlp2",
         "bs3_mlp",      # 2026-11-24: the statistics agent's MLP refit (LEDGER DL-9, CS-5b), each run's summary
         "checks",       # 2026-11-09: the TEST2M disjointness proof, pulled from /data/results/checks
+        "fig1_tree_jets.json",  # 2026-12-11: Fig. 1's eight jets (ledger fig1-jets-raunav; indexed in 3f894651)
         "linprobe/fits_v3_mlp2_initbn", "linprobe/fits_v3_initbn",
         # 2026-10-31 (pull_mlst_data.py v4): the v4 probes and the outputs beside them
         "linprobe/fits_v4", "linprobe/fits_v4_mlp", "jc2bal", "budget", "partrepro", "dup_check",

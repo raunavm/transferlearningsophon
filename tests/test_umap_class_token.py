@@ -32,6 +32,15 @@ def _bu():
     return BU
 
 
+def _paper_roots() -> dict:
+    """2026-11-21 (61b5469d): each row's cells are read at its recorded rate, so JetClass-II and JetClass at 1e6 come
+    from the rerun tree (paper_root)."""
+    spec = importlib.util.spec_from_file_location("build_ft_budget_jobs_uc", ROOT / "scripts/build_ft_budget_jobs.py")
+    BF = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(BF)
+    return {t: BF.paper_root(t, 1_000_000) for t in ("jc2b", "jc1")}
+
+
 def test_extractions_of_other_jets_are_refused(tmp_path):
     y, pt = np.repeat(np.arange(10), 5), np.arange(50.0)
     _ext(tmp_path / "a", y, pt)
@@ -93,6 +102,7 @@ def test_extractions_through_other_data_configs_are_refused(tmp_path):
 def test_the_umap_job_extracts_the_one_rule_cells_and_links_the_rest():
     import yaml
     BU = _bu()
+    AT_1E6 = _paper_roots()
     sha = "ab" * 20
     d = yaml.safe_load(BU.spec(sha, "umap_v4", "umap_v3", 90))
     c = d["spec"]["template"]["spec"]["containers"][0]
@@ -114,8 +124,8 @@ def test_the_umap_job_extracts_the_one_rule_cells_and_links_the_rest():
     jc2b = "configs/data/JetClassII_base.yaml 2 /data/finetune/jc2_bal/test.parquet"
     old = "/data/results/eval/umap_v3/features"
     for i, (m, k, reg) in enumerate(BU.MODELS):
-        for task, leg in (("jc2", "leg_jc2b"), ("jc1", "leg2")):
-            assert f"C_{task}_{i}=/data/results/ft_v2/fixed/{leg}/{m}/N1000000/s1; done_cell ${{C_{task}_{i}}}" in a
+        for task, leg, root in (("jc2", "leg_jc2b", AT_1E6["jc2b"]), ("jc1", "leg2", AT_1E6["jc1"])):
+            assert f"C_{task}_{i}={root}/{leg}/{m}/N1000000/s1; done_cell ${{C_{task}_{i}}}" in a
         assert f"x jc2 ft mtx-{m} ${{C_jc2_{i}}}/net_best_epoch_state.pt 188 0 {jc2b} ;;" in a
         assert f"x jc1 ft mtx-{m} ${{C_jc1_{i}}}/net_best_epoch_state.pt 10 0 " in a
         # every reused extraction must name the checkpoint this job would read

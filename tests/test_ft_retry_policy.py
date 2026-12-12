@@ -136,7 +136,9 @@ def test_no_other_spec_on_disk_carries_the_policy():
     v2.discard(ref_bench)
     assert ref_bench not in have
     hand = ({p.name for p in K8S.glob("job-ft-inspect-*.yaml")}
-            | {"job-ft-bench-v3-metrics-raunav.yaml", "job-ft-coverage-jc2-v1-raunav.yaml"})
+            | {"job-ft-bench-v3-metrics-raunav.yaml", "job-ft-coverage-jc2-v1-raunav.yaml"}
+            # the extraction memory probes on finished checkpoints (43c85bd6, 2026-11-16; ledger ft-extract-memprobe)
+            | {"job-ft-extract-memprobe-raunav.yaml", "job-ft-extract-memprobe2-raunav.yaml"})
     assert v2 <= have and hand <= have
     assert have - v2 - hand == {"job-ft-legs-baseline-scratch-v2-raunav.yaml",
                                 "job-ft-legs-baseline-mpm-s1-v2-raunav.yaml",

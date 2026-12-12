@@ -294,6 +294,17 @@ def test_the_flavour_tag_needs_what_the_working_tree_has():
 
 # ------------------------------------------- plan 2026-11-08 step 2: the fine-tuned networks on the same jets
 
+
+_NODES = re.compile(r"(key: kubernetes\.io/hostname\n\s+operator: NotIn\n\s+values: )(\[[^\]]*\])")
+
+
+def _as_built(disk: str, built: str) -> bool:
+    """The spec on disk is the build, but for nodes the builder excluded after it was written (46f63a2a, 22 Nov:
+    node-2-3.sdsc lost the volume): a spec that ran keeps the node list it ran with."""
+    d, b = _NODES.findall(disk), _NODES.findall(built)
+    return (len(d) == len(b) and all(set(json.loads(x)) <= set(json.loads(y)) for (_, x), (_, y) in zip(d, b))
+            and _NODES.sub(r"\1[]", disk) == _NODES.sub(r"\1[]", built))
+
 def test_the_fine_tuned_networks_are_two_jobs_the_pretrained_cells_and_from_scratch():
     """ft-head-x-raunav: the 27 pretrained cells, launchable now; ft-head-x-scratch-raunav: the three from-scratch
     seeds, each index refusing (exit 42) until its cell is DONE; together every cell of ft_head_cells once."""
@@ -309,7 +320,7 @@ def test_the_fine_tuned_networks_are_two_jobs_the_pretrained_cells_and_from_scra
     assert a.index('[ -f ${CELL}/DONE ]') < a.index("extract_v2.py") and "not DONE\"; exit 42; }" in a
     for i, (m, c) in enumerate(jobs[HB.FT_HEAD_SCRATCH_NAME]):
         assert f"  {i}) MODEL={m}; CELL={c};;\n" in a
-    assert (HB.OUT_DIR / "job-ft-head-x-scratch-raunav.yaml").read_text() == spec
+    assert _as_built((HB.OUT_DIR / "job-ft-head-x-scratch-raunav.yaml").read_text(), spec)
     assert "def head_loaded(" in HB.FT_HEAD_NEEDED["experiments/EVAL/extract_v2.py"]
 
 
@@ -343,7 +354,7 @@ def test_the_fine_tuned_networks_run_on_the_head_sculptings_jets_one_cell_per_in
     assert ex["nvidia.com/gpu.product"] == {"key": "nvidia.com/gpu.product", "operator": "In",
                                             "values": list(launch.V2_FT_GPU)}
     assert set(launch.V2_BAD_NODES) <= set(ex["kubernetes.io/hostname"]["values"])
-    assert (HB.OUT_DIR / "job-ft-head-x-raunav.yaml").read_text() == spec
+    assert _as_built((HB.OUT_DIR / "job-ft-head-x-raunav.yaml").read_text(), spec)
     assert HB.ft_planned_bytes() == 30 * 2_000_000 * (2 * 188 + 8 + 2 + 4 * len(xv.HEAD_OBSERVERS))
     for path, text in HB.FT_HEAD_NEEDED.items():
         assert text in (ROOT / path).read_text(), path

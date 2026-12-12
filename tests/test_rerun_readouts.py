@@ -27,6 +27,10 @@ BL = _load("build_boot_l3_jobs_rr", "scripts/build_boot_l3_jobs.py")
 GD = _load("build_gallery_data_job_rr", "scripts/build_gallery_data_job.py")
 SB = _load("sculpting_boot_rr", "experiments/EVAL/sculpting_boot.py")
 FIXED = "/data/results/ft_v2/fixed"
+# 2026-11-21 (61b5469d): each row's cells are read at its recorded rate, so JetClass-II and JetClass at 1e6 come from
+# the rerun tree (paper_root), every other row from ft_v2/fixed
+BF = _load("build_ft_budget_jobs_rr", "scripts/build_ft_budget_jobs.py")
+AT_1E6 = {t: BF.paper_root(t, 1_000_000) for t in ("jc2b", "jc1")}
 # the trees and probe fits the rerun replaced: none of them may be read by a rerun job
 SUPERSEDED = ("budget_long", "/budget/", "_fulldecay", "budget_prefull", "/best70/leg_jc2b", "/best70/leg2", "fits_v4")
 
@@ -59,13 +63,13 @@ def _touch(tmp: pathlib.Path, path: str) -> None:
 def test_the_one_rule_perf_pt_job_reads_all_60_cells_into_new_folders():
     s = _script(PT.spec("TAG_TBD", ["jc2fixed", "jc1fixed"], line=90))
     cells = PT.fixed_cells("jc2b") + PT.fixed_cells("jc1")
-    assert len(cells) == len(set(cells)) == 60 and all(c.startswith(f"{FIXED}/leg") for c in cells)
+    assert len(cells) == len(set(cells)) == 60 and all(c.startswith(f"{AT_1E6['jc2b']}/leg") for c in cells)
     assert sum("/scratch/N1000000/s" in c for c in cells) == 6
     guards = _guards(s)
     assert len(guards) == 2 and all(c in " ".join(guards) for c in cells)
     assert s.index(guards[-1]) < s.index("perf_vs_pt.py")              # nothing runs before every cell is DONE
     assert (f"perf_vs_pt.py jc2ft --out-dir {PT.OUT_FIXED}/jc2_ft --trees {FIXED}/leg_jc2b --scratch-tree "
-            f"{FIXED}/leg_jc2b --probe-dir {PT.OUT_V5}/jc2") in s
+            f"{FIXED}/leg_jc2b --probe-dir {PT.OUT_V5}/jc2 --paper-cells") in s      # the cells, not the trees, are read
     assert f"perf_vs_pt.py jc1 --tree {FIXED}/leg2 --out-dir {PT.OUT_FIXED}/jc1 --confusion-out {PT.CONF_FIXED}" in s
     assert s.index("perf_vs_pt.py jc2ft") < s.index(f"touch {PT.OUT_FIXED}/jc2_ft/DONE")
     assert s.index("perf_vs_pt.py jc1 ") < s.index(f"touch {PT.OUT_FIXED}/jc1/DONE {PT.CONF_FIXED}/DONE")
@@ -164,7 +168,7 @@ def test_the_one_rule_sculpting_refuses_until_every_cell_and_head_output_exists(
     lines = [ln.strip() for ln in fn().splitlines()]
     assert name == "gallery-data-sculpt-ft-fixed-raunav" and out == GD.SCULPT_FT_FIXED and "sculpt-ft-fixed" in GD.RERUNS
     assert not any(t in " ".join(lines) for t in SUPERSEDED)
-    assert lines[1].startswith(f"python3 experiments/EVAL/sculpting_ft.py --tree {FIXED}/leg_jc2b --n 1000000 --inits ")
+    assert lines[1].startswith(f"python3 experiments/EVAL/sculpting_ft.py --tree {AT_1E6['jc2b']}/leg_jc2b --n 1000000 --inits ")
     assert lines[1].split("--inits ")[1].split(" --head-root")[0].split()[-1] == "scratch"
     assert f"--head-root {HB.FT_HEAD_FIXED_ROOT} --out-dir {GD.SCULPT_FT_FIXED}" in lines[1]
     assert lines[2] == f"echo done > {GD.SCULPT_FT_FIXED}/DONE"

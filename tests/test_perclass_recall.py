@@ -20,6 +20,7 @@ def _load(name, rel):
 
 PR = _load("perclass_recall", "experiments/EVAL/perclass_recall.py")
 PB = _load("paired_bootstrap", "experiments/STATS/paired_bootstrap.py")
+BF = _load("build_ft_budget_jobs_pr", "scripts/build_ft_budget_jobs.py")
 
 
 def _preds(y, k, rate, seed):
@@ -124,16 +125,19 @@ def test_a_probe_whose_correct_count_differs_from_the_stored_accuracy_is_refused
 
 
 def test_fine_tuning_cells_without_done_are_listed_missing_never_read(tmp_path, monkeypatch):
-    monkeypatch.setattr(PR, "FT_ROOT", tmp_path)
-    for rel, done in (("leg2/l188-s1/N1000000/s1", True), ("leg2/l162-s1/N1000000/s1", False),
-                      ("leg2/scratch/N1000000/s2", True)):
+    # 2026-11-21 (61b5469d): each row is read at its recorded rate, JetClass at 1e6 from the rerun tree; FT_ROOT's
+    # parent stands for /data/results/ft_v2
+    monkeypatch.setattr(PR, "FT_ROOT", tmp_path / "fixed")
+    tree = pathlib.PurePosixPath(BF.paper_root("jc1", 1_000_000)).relative_to("/data/results/ft_v2")
+    for rel, done in ((f"{tree}/leg2/l188-s1/N1000000/s1", True), (f"{tree}/leg2/l162-s1/N1000000/s1", False),
+                      (f"{tree}/leg2/scratch/N1000000/s2", True)):
         (tmp_path / rel).mkdir(parents=True)
         if done:
             (tmp_path / rel / "DONE").write_text("")
     cells, missing = PR.ft_cells("jc1", 1_000_000, ["mtx-l188-s1", "mtx-l162-s1", "mtx-r16q1-s1"])
     assert set(cells) == {"mtx-l188-s1", "scratch-s2"}
-    assert set(missing) == {"leg2/l162-s1/N1000000/s1", "leg2/r16q1-s1/N1000000/s1", "leg2/scratch/N1000000/s1",
-                            "leg2/scratch/N1000000/s3"}
+    assert set(missing) == {f"{tree}/leg2/{c}/N1000000/s{k}" for c, k in (("l162-s1", 1), ("r16q1-s1", 1),
+                                                                         ("scratch", 1), ("scratch", 3))}
 
 
 def test_the_groups_are_the_paper_runs_with_the_random_partitions_pooled():
