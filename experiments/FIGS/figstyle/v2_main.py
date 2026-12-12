@@ -21,8 +21,8 @@ drawn with the rewrite's names (RW-5):
   figC1_pairs         Fig. C1: X->bbqq against ccqq and X->bc against bq, cs
   figC2_flavor        Fig. C2: X->bb against X->cc for the flavour-boundary groupings
   figC3_confusion     Fig. C3: accuracy on the 188 classes against the share of confused jets kept apart
-  figC8_benchmarks_size  Fig. C8: fine-tuned accuracy on top and quark/gluon tagging against the number of training
-                      jets, with the difference to 188 classes; the full set apart (ParT's recipe)
+  figC8_benchmarks_size  Fig. C8: fine-tuned accuracy on top tagging and quark-gluon discrimination against the number
+                      of training jets (10^3 to 10^5), with the difference to 188 classes
   figE1_mass          Fig. E1: mass resolution of each label set, probe, mass output and soft-drop mass
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
@@ -140,10 +140,12 @@ def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=B
     return xm, ym
 
 
-def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.0) -> tuple:
+def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.0, edge=None) -> tuple:
     """A curve at x: at each point the mean of its runs (runs_at[k], the runs at x[k]) and a band of their standard
     deviation; shift_at: less the mean of those runs (Fig. 5's differences); ref_at: mean and band over the mean of
-    those runs (the ratio panels). line: the mean's look (none: the band only). Returns the mean and the SD drawn."""
+    those runs (the ratio panels). line: the mean's look (none: the band only). edge: the fill's opacity, with a thin
+    line in the band's colour along each of its limits, so that overlapping bands can be traced (Fig. C8's lower
+    panels). Returns the mean and the SD drawn."""
     st = np.array([mean_sd(r) for r in runs_at])
     m, s = st[:, 0], st[:, 1]
     if shift_at is not None:
@@ -151,7 +153,10 @@ def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.
     if ref_at is not None:
         ref = np.array([mean_sd(r)[0] for r in ref_at])
         m, s = m / ref, s / ref
-    ax.fill_between(x, m - s, m + s, color=colour, alpha=L.BAND, linewidth=0, zorder=z)
+    ax.fill_between(x, m - s, m + s, color=colour, alpha=L.BAND if edge is None else edge, linewidth=0, zorder=z)
+    if edge is not None:
+        for limit in (m - s, m + s):
+            ax.plot(x, limit, color=colour, linewidth=S.LW_THIN, zorder=z + 0.05)
     if line is not None:
         ax.plot(x, m, **line)
     return m, s
@@ -1051,11 +1056,10 @@ def draw_fig9_size(path: pathlib.Path) -> None:
 
 
 # ------------------------------------------------------------------ Fig. C8: top and quark/gluon against training size
-BENCH_TASKS = (("top", "Top tagging"), ("qg", "Quark–gluon tagging"))
-BENCH_DODGE = 0.09           # decades between the full-set markers of neighbouring series, which sit within 0.1 points
-BENCH_GAP = 2.0              # the divider sits this factor past the last joined size, the full set centred beyond it
-BENCH_SHIFT = 0.25           # cm from the gap to the left margin: the lower axis labels are decimals ("\u22120.5")
-FULL_LABEL = "full set,\nParT recipe"
+BENCH_TASKS = (("top", "Top tagging"), ("qg", "Quark–gluon discrimination"))
+BENCH_SHIFT = 0.25           # cm from the gap to the left margin: the lower axis labels are decimals ("−0.5")
+BENCH_EDGE = 0.08            # the lower bands' fill opacity; each band also has its limits drawn (_band's edge)
+BENCH_LOWER = 1.0            # the lower panel as tall as the upper (Fig. 5: LOWER_OF_UPPER): three overlapping bands
 
 
 def bench_runs(key: str, n: int, net: str) -> dict:
@@ -1076,21 +1080,18 @@ def bench_diff(key: str, n: int, net: str) -> list:
 
 
 def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
-    """Fig. C8 (coordinator 2026-12-12): fine-tuned accuracy on top and quark/gluon tagging against the number of
-    training jets, the layout of Fig. 5 (draw_fig9_size): the four nested sets and the network trained from scratch
-    (grey, dashed), mean +- SD over the seeds; under each panel the nested sets' difference to 188 classes paired by
-    seed. 10^3 to 10^5 share one schedule and are joined; the full set is fine-tuned with ParT's recipe, so it stands
-    apart past a dotted divider, unjoined, in open markers."""
+    """Fig. C8 (coordinator 2026-12-12): fine-tuned accuracy on top tagging and quark-gluon discrimination against the
+    number of training jets, 10^3 to 10^5 with one fixed schedule (the full training sets, fine-tuned with ParT's
+    recipe, are in tab:size only), the layout of Fig. 5 (draw_fig9_size): the four nested sets and the network trained
+    from scratch (grey, dashed), mean +- SD over the seeds; under each panel the nested sets' difference to 188 classes
+    paired by seed, each band with its limits drawn so that the overlapping bands can be traced."""
     per = G.I["per"]
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
-    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
+    lh, top = BENCH_LOWER * h, SIZE_LEGEND_TOP
     fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.0)
     axes = []
-    series = ("SCRATCH",) + tuple(reversed(SIZE_SETS))
     for k, (key, title) in enumerate(BENCH_TASKS):
-        full = M.FULL_N[key]
-        small = sorted({n for init, by_n in per[key].items() if init != M.SCRATCH for n in by_n} - {full})
-        divide = small[-1] * BENCH_GAP
+        ns = sorted({n for init, by_n in per[key].items() if init != M.SCRATCH for n in by_n} - {M.FULL_N[key]})
         x = G.SIZE_LEFT + BENCH_SHIFT + k * (w + G.SIZE_WGAP - BENCH_SHIFT)
         ax = S.axes_cm(fig, x, top, w, h)
         rx = S.axes_cm(fig, x, top + h + 0.1, w, lh, sharex=ax)
@@ -1098,8 +1099,7 @@ def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
         ax.tick_params(labelbottom=False)
         axes.append(ax)
         ax.set_xscale("log")
-        ax.set_xlim(small[0] / G.SIZE_PAD, full * (full / divide))      # the full set centred in its region
-        rx.xaxis.set_major_locator(ticker.FixedLocator(small))
+        ax.set_xlim(ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END)
         rx.xaxis.set_major_formatter(ticker.FuncFormatter(S.pow10))
         rx.xaxis.set_minor_formatter(ticker.NullFormatter())
         S.title(ax, title)
@@ -1107,29 +1107,19 @@ def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
         S.labels(rx, G.X_JETS, SIZE_LOWER_Y if k == 0 else None)
         for a in (ax, rx):
             S.fine_grid(a)
-            a.axvline(divide, **S.REFERENCE, zorder=1.5)
-        for j, net in enumerate(series):
-            grey = net == "SCRATCH"
-            colour = S.GREY_DARK if grey else S.SERIES[net]
-            marker = "X" if grey else S.MARKERS[net]
-            look = {"color": colour, "linestyle": SCRATCH_LS if grey else "-", "linewidth": S.LW_CURVE,
-                    "marker": marker, "markersize": G.MARKER if grey else G.MARKER + 0.5, "markeredgecolor": colour,
-                    "markeredgewidth": 0.9, "markerfacecolor": colour, "zorder": 2.6}
-            _band(ax, small, [list(bench_runs(key, n, net).values()) for n in small], colour, line=look)
-            at = full * 10 ** (BENCH_DODGE * (j - (len(series) - 1) / 2))
-            _bar(ax, at, list(bench_runs(key, full, net).values()), colour, filled=False, marker=marker,
-                 size=look["markersize"])
-            if net not in ("SCRATCH", "L188"):
-                _band(rx, small, [bench_diff(key, n, net) for n in small], colour, line=look)
-                _bar(rx, at, bench_diff(key, full, net), colour, filled=False, marker=marker,
-                     size=look["markersize"])
+        _band(ax, ns, [list(bench_runs(key, n, "SCRATCH").values()) for n in ns], S.GREY_DARK,
+              line={"color": S.GREY_DARK, "linestyle": SCRATCH_LS, "linewidth": S.LW_CURVE, "marker": "X",
+                    "markersize": G.MARKER})
+        for net in reversed(SIZE_SETS):
+            look = {"color": S.SERIES[net], "linestyle": "-", "linewidth": S.LW_CURVE, "marker": S.MARKERS[net],
+                    "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[net], "markeredgewidth": 0.9,
+                    "markerfacecolor": S.SERIES[net], "zorder": 2.6}
+            _band(ax, ns, [list(bench_runs(key, n, net).values()) for n in ns], S.SERIES[net], line=look)
+            if net != "L188":
+                _band(rx, ns, [bench_diff(key, n, net) for n in ns], S.SERIES[net], line=look, edge=BENCH_EDGE)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
         S.data_ylim(ax)
-        lo_, hi_ = ax.get_ylim()
-        ax.set_ylim(lo_, hi_ + 0.12 * (hi_ - lo_))               # room for the full set's label
-        ax.text(math.sqrt(divide * ax.get_xlim()[1]), 0.985, FULL_LABEL, transform=ax.get_xaxis_transform(),
-                ha="center", va="top", fontsize=S.TICK_PT5, linespacing=1.0)
-        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
         S.data_ylim(rx, pad=0.12)
         lo_, hi_ = rx.get_ylim()
         span = hi_ - lo_

@@ -322,34 +322,34 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures):
 
 
 def test_figC8_top_and_quark_gluon_against_size(figures):
-    """Coordinator 2026-12-12: fine-tuned top and quark/gluon accuracy as tab:size reads it (mlst_results._ft and
-    summary_scratch, through G._ft_value and G._scratch_value); 10^3 to 10^5 joined, the full set unjoined in open
-    markers past a dotted divider; lower panels paired by seed; no probes, no random groupings."""
+    """Coordinator 2026-12-12: fine-tuned top and quark-gluon accuracy as tab:size reads it (mlst_results._ft and
+    summary_scratch, through G._ft_value and G._scratch_value), 10^3 to 10^5 only (the full sets are in the table);
+    Fig. 5's x range; lower panels paired by seed, as tall as the upper, each band with its limits drawn."""
     fig = figures["figC8_benchmarks_size"]
     panels = _panels(fig)
-    assert [ax.get_title() for ax in panels] == ["(a) Top tagging", "(b) Quark\u2013gluon tagging"]
+    assert [ax.get_title() for ax in panels] == ["(a) Top tagging", "(b) Quark\u2013gluon discrimination"]
     lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
-    assert len(lowers) == 2 and np.allclose(_lower_share(fig), 0.4)
+    assert len(lowers) == 2 and np.allclose(_lower_share(fig), 0.5)
     colours = _paper_series()
+    runs = V.M._pooled(V.C.RUNS)
     for ax, rx, (key, _) in zip(panels, lowers, V.BENCH_TASKS):
-        full = V.M.FULL_N[key]
         assert not [ln for ln in ax.lines if ln.get_color() == colours["RAND"]]
-        joined = [ln for ln in ax.lines if len(ln.get_xdata()) > 2]
-        assert joined and all(max(ln.get_xdata()) < full for ln in joined)              # the full set not joined
-        line = [ln for ln in joined if ln.get_color() == colours["R16_Q1"]][0]
-        ns = list(line.get_xdata())
-        assert np.allclose(line.get_ydata(), [np.mean([100 * V.G._ft_value(key, int(n), key, "accuracy")(m)
-                                                       for m in V.M._pooled(V.C.RUNS)["R16_Q1"]]) for n in ns])
-        opens = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_markerfacecolor() == "white"]
-        assert len(opens) == len(V.SIZE_SETS) + 1 and all(ln.get_xdata()[0] > max(ns) for ln in opens)
-        scratch = [ln for ln in opens if ln.get_marker() == "X"][0]
-        assert np.isclose(scratch.get_ydata()[0],
-                          np.mean([100 * v for v in V.G._scratch_value(key, full, key, "accuracy")]))
-        dots = [ln for ln in ax.lines if ln.get_linestyle() == ":" and len(ln.get_xdata()) == 2]
-        assert len(dots) == 1 and max(ns) < dots[0].get_xdata()[0] < full                # the divider
-        low = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and len(ln.get_xdata()) > 2][0]
-        assert np.allclose(low.get_ydata(), [np.mean(V.bench_diff(key, int(n), "R16_Q1")) for n in ns])
-        assert any("ParT recipe" in t.get_text() for t in ax.texts)
+        assert not [ln for ln in ax.lines if ln.get_markerfacecolor() == "white"] and not ax.texts
+        line = [ln for ln in ax.lines if ln.get_color() == colours["R16_Q1"] and ln.get_marker() not in ("None", None)][0]
+        ns = [int(n) for n in line.get_xdata()]
+        assert ns == [1000, 10000, 100000] and max(ns) < V.M.FULL_N[key]
+        assert np.allclose(ax.get_xlim(), (ns[0] / V.G.SIZE_PAD, ns[-1] * V.SIZE_X_END))
+        assert np.allclose(line.get_ydata(), [np.mean([100 * V.G._ft_value(key, n, key, "accuracy")(m)
+                                                       for m in runs["R16_Q1"]]) for n in ns])
+        scratch = [ln for ln in ax.lines if ln.get_marker() == "X"][0]
+        assert np.allclose(scratch.get_ydata(), [np.mean([100 * v for v in V.G._scratch_value(key, n, key, "accuracy")])
+                                                 for n in ns])
+        assert len([t for t in ax.get_yticks() if ax.get_ylim()[0] <= t <= ax.get_ylim()[1]]) >= 4
+        low = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_marker() not in ("None", None)][0]
+        assert np.allclose(low.get_ydata(), [np.mean(V.bench_diff(key, n, "R16_Q1")) for n in ns])
+        edges = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_marker() in ("None", None)]
+        sd = [V.mean_sd(V.bench_diff(key, n, "R16_Q1"))[1] for n in ns]
+        assert len(edges) == 2 and np.allclose(edges[1].get_ydata() - edges[0].get_ydata(), 2 * np.array(sd))
         fmt = rx.yaxis.get_major_formatter()
         assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
     with V.names():
