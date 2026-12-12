@@ -11,7 +11,7 @@ Quarks come in several types, or flavors: bottom ($b$), charm ($c$), strange ($s
 up and down quarks, written together as $q$.
 The classes of JetClass-II name what a jet came from.
 A resonant class is the decay of a heavy particle into a given set of quarks, gluons and leptons,
-each of which appears as one collimated prong of the jet; a QCD class is the ordinary production
+each visible one forming a collimated prong of the jet; a QCD (quantum chromodynamics) class is the ordinary production
 of quarks and gluons by the strong interaction, the background in most analyses.
 The two binary benchmarks are standard in the field: top tagging asks whether a jet contains the
 decay of a top quark~\cite{toptag,deeptop}, and quark--gluon discrimination whether it was initiated by a quark or by a
@@ -21,18 +21,22 @@ gluon~\cite{gallicchio,qgcolor,gras}.
 We pretrain on JetClass-II~\cite{sophon,jetclasstwo}, the dataset of the Sophon model, whose \Kfull{} classes are \LitJetClassTwoNResonantClasses{}
 resonant classes and \LitJetClassTwoNQcdClasses{} QCD classes.
 A resonant jet contains the decay of a hypothetical particle $X$, either directly into two quarks, gluons or
-leptons or through two intermediate particles $Y$ into three or four of them.
+leptons or through two intermediate particles $Y$ into three or four of them, with resonance masses up to
+\LitJetClassTwoMaxResonanceMass~GeV.
 The collisions are simulated with the event generators MadGraph and Pythia~\cite{madgraph,pythia} and a detector
-simulation~\cite{delphes}, including pileup, the additional collisions that overlap each event, which is removed with
-the PUPPI algorithm~\cite{puppi,cmspu}.
-The jets are large, with a radius of \LitJetClassTwoJetRadius{} in the angles around the jet axis, and after Sophon's
-selection there are about \VNTrainMillion{} million training jets (appendix~\ref{app:training}).
-A jet carries a resonant label when every decay product the label names lies within that radius of the jet axis, and
+simulation~\cite{delphes}, including pileup, the additional collisions that overlap each event, whose particles the
+pileup-per-particle-identification (PUPPI) algorithm down-weights~\cite{puppi,cmspu}.
+The jets are large, with a radius of \LitJetClassTwoJetRadius{} in pseudorapidity $\eta$ and azimuthal angle $\phi$
+around the jet axis, and after Sophon's selection on jet momentum and mass there are about \VNTrainMillion{} million training jets (appendix~\ref{app:training}).
+A jet carries a resonant label when every decay product the label names lies within that radius of the jet axis, so
+a decay through two $Y$ with one product outside the jet carries a label that names three, and
 a QCD jet is labeled by its numbers of bottom, charm and strange quarks within that radius, each counted as none, one or
-at least two, before hadronization~\cite[App.~A]{sophon}.
-In pretraining the classes keep their frequencies in the dataset, the natural mix.
-Jets are drawn with Sophon's sampling weights, which give every one of a fixed set of groups of classes the same
-distribution of mass and of transverse momentum $p_{\mathrm T}$, the momentum perpendicular to the beams.
+at least two, before hadronization, the binding of quarks and gluons into hadrons~\cite[App.~A]{sophon}.
+Pretraining jets are drawn with Sophon's sampling weights.
+These sort the classes into sampling groups by their decay products, with quark flavors not distinguished and all QCD
+classes in one group; each group receives a fixed share of the jets and the same flat distribution of jet mass and of
+transverse momentum $p_{\mathrm T}$, the momentum perpendicular to the beams, and within a group the classes keep
+their relative frequencies in the dataset.
 
 The network is the one of Sophon~\cite{sophon}, a Particle Transformer~\cite{part} with \DesignParticleBlocks{} attention
 blocks over the particles, \DesignClassBlocks{} blocks that pool them into one class token of
@@ -49,7 +53,8 @@ The four nested label sets are each obtained from the one before by merging clas
 (table~\ref{tab:sets} and figure~\ref{fig:design}; the full map is table~\ref{tab:classmap}).
 The \Kres-class set merges the QCD classes into one and keeps every resonant class.
 The \Kmid-class set then labels a decay only by whether it contains a bottom quark, else a charm quark, else neither,
-and no longer separates strange from up and down quarks, gluons from these light quarks, or electrons from muons.
+and no longer separates strange from up and down quarks, gluons from these light quarks, or electrons from muons,
+also in tau decays.
 The \Kcoarse-class set removes the remaining flavor and keeps what every set keeps: the number of decay products and
 which of five kinds each is, a quark or gluon, an electron or muon, a tau lepton decaying to hadrons, one decaying to an
 electron or muon, or a neutrino.
@@ -59,14 +64,15 @@ number of classes.
 \input{tables/table1}%
 \vfig{fig1_design}{The four nested label sets on example jets from eight of the \Kfull{} classes. Each row is a label set. Going down,
 brackets show what each set merges, first the QCD classes, then lepton flavor and part of the quark flavor, then all
-remaining flavor. Here $\ell$ is an electron or muon and $q$ an up or down quark.}{fig:design}
+remaining flavor. Each disc shows one simulated jet in the $\eta$--$\phi$ plane within the jet radius, a dot per
+particle with area growing with its $p_{\mathrm T}$. Here $\ell$ is an electron or muon and $q$ an up or down
+quark.}{fig:design}
 
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups and
 keeps the QCD jets as one class.
 The \VRandWord{} groupings were drawn at random among assignments that reproduce the \Kcoarse-class set's group shares
-of the training jets to within \RandVtwoShareTol, with the further requirement that each of seven named pairs of resonant
+of the training jets to within a relative \RandVtwoShareTol, with the further requirement that each of seven named pairs of resonant
 classes be merged in some groupings and kept apart in others (appendix~\ref{app:flavor}).
-Each grouping is pretrained once, so the spread between groupings mixes the grouping with the seed.
 
 Three further \Kcoarse-class groupings, each pretrained twice, differ only in where a flavor boundary is drawn.
 We call a family the resonant classes that differ only in quark flavor, such as $X\to b\bar b$, $X\to c\bar c$ and the
@@ -80,7 +86,7 @@ The random flavor-boundary grouping instead moves as many four-quark decays chos
 two that differ only by exchanging bottom and charm.
 Two label sets are also pretrained with an auxiliary regression of the jet mass (appendix~\ref{app:mass}).
 
-\subsection{Probes and fine-tuning}
+\subsection{Probes and fine-tuning}\label{sec:probes}
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, its L2 penalty
 chosen on validation~\cite{kornblithtransfer,simclr}.
 The MLP probe is a multilayer perceptron with one hidden layer of \VMlpHidden{} ReLU units and dropout
@@ -88,11 +94,12 @@ The MLP probe is a multilayer perceptron with one hidden layer of \VMlpHidden{} 
 rate \VMlpLr, weight decay \VMlpWd, batches of \VMlpBatch{} jets).
 Its learning rate is multiplied by \VMlpLrFactor{} after \VMlpLrPatience{} epochs in which the validation AUC does not
 improve, and training stops after \VMlpStopPatience{} consecutive epochs without improvement, with the weights of the
-best validation AUC restored; width, dropout and weight decay are fixed, not tuned, and the class probabilities are averaged
+best validation AUC restored, and the class probabilities are averaged
 over \VMlpSeedsWord{} initialization seeds.
 On JetClass-II the probes are trained and tested on approximately class-balanced jets, so that chance is
 $1/\Kfull$, or \VChance\%.
-Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, test single distinctions.
+Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, trained on up to
+\JcBalPairTrainPerSide{} jets of each class, test single distinctions.
 For figure~\ref{fig:umap} the standardized class token of the first pretraining run of each model is projected to two
 dimensions with UMAP~\cite{umap} (\MlstUmapNeighbors{} neighbors, minimum distance \MlstUmapMinDist, Euclidean metric), fitted separately for each
 model on the same test jets.
@@ -125,11 +132,13 @@ We report the accuracy, the area under the receiver operating characteristic cur
 one-versus-rest problems when a task has more than two classes, and the background rejection $\mathrm{Rej}_{30\%}$,
 the inverse of the false-positive rate at a true-positive rate of $30\%$~\cite{part}; $\mathrm{Rej}_{50\%}$ and
 $\mathrm{Rej}_{90\%}$ are the same at $50\%$ and $90\%$.
+In quark--gluon discrimination the quark jets are the signal.
 To show which classes a change in accuracy comes from, we also give the recall of a class, the fraction of its jets
 that the classifier assigns to it (its highest-scoring class); the accuracy is the mean of the recalls weighted by the
 classes' test jets.
 The resonance benchmark repeats Sophon's test~\cite{sophon}: a particle $X$ of mass \XbxMx~GeV decaying to $b\bar b$
-or to $bs$ is to be separated from QCD jets with a mass between \XbxWindowLo{} and \XbxWindowHi~GeV, and we quote the
+or to $bs$ is to be separated from QCD jets with a soft-drop mass, the jet mass after soft wide-angle particles are
+removed~\cite{softdrop}, between \XbxWindowLo{} and \XbxWindowHi~GeV, and we quote the
 signal efficiency at a background efficiency of \VXbxEpsB\%.
 The signal jets are separate simulated samples from the authors of Sophon, not part of JetClass-II.
 
@@ -142,12 +151,11 @@ Because $X\to b\bar b$ is its own class only in the two finest sets, we use this
 label sets, averaging \MlstXbxHeadSeedsWord{} seeds per model.
 The reference without pretraining is Sophon's whole network, with an output layer of the same shape, trained from
 random weights on the particles of the same signal and QCD jets.
-Our protocol differs from Sophon's, which measures discovery significance against all simulated Standard Model
-backgrounds, so our efficiencies are not comparable with the numbers of the Sophon paper.
+Sophon's own test instead measures discovery significance against all simulated Standard Model backgrounds.
 
 \subsection{Uncertainties}\label{sec:uncertainties}
-Uncertainties are the standard deviation over independently pretrained models, each followed by one probe or one
-fine-tuning: \VRunsWord{} models for each nested label set, the \VRandWord{} random groupings, one run each, and two
+Uncertainties are the standard deviation over independently pretrained models, each contributing one probe or
+fine-tuning result (for the MLP probe and the resonance classifier, the average over their initialization seeds): \VRunsWord{} models for each nested label set, the \VRandWord{} random groupings, one run each, and two
 for each flavor-boundary grouping and each model with the mass regression.
 Differences between nested label sets are taken between models of the same seed, which see the same jets in the same
 order, and quoted as the mean and standard deviation of these per-seed differences; the standard error of such a mean

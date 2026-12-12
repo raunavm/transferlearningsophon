@@ -417,7 +417,8 @@ def rand_table(csv_text: str) -> str:
         r"grouping (one run each), with the pair merged (m), kept apart (a) or partly merged (p) by that grouping. Below: "
         r"for pairs of resonant classes that some groupings merge and others keep apart, the ratio of how often a linear "
         r"probe for the \Kfull{} classes confuses the two classes in the groupings that merge them to how often it does "
-        r"in those that keep them apart; median over pairs, the interquartile range of its logarithm, and the share of "
+        r"in those that keep them apart, with half a jet added to every confusion count so that a pair no jet confuses has "
+        r"a ratio of one; median over pairs, the interquartile range of its logarithm, and the share of "
         r"pairs confused more when merged. The last rows keep only the pairs whose baseline confusion, the mean over the "
         r"groupings that keep the pair apart of the share of each class's test jets the probe assigns to the other, is at "
         r"least \EvEThreeConfLinePct\%.}\label{tab:randpairs}",

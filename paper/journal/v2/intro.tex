@@ -26,8 +26,8 @@ Whether such fine labels make the pretrained model better has not been tested fo
 In the comparisons published so far the training jets change together with the labels, so that a model trained on
 fewer classes has also seen fewer kinds of jets~\cite{sophon,glopartdp,datacomp,superjepa}, and the two effects cannot
 be told apart.
-Sophon itself compares its \Kfull-class model with one trained on the two-prong resonant and QCD classes
-alone~\cite{sophon}, but there too the jets change with the labels.
+Sophon itself compares its \Kfull-class model with one trained only on the decays into two visible particles and the
+QCD (quantum chromodynamics) classes of ordinary quark and gluon jets~\cite{sophon}, but there too the jets change with the labels.
 The answer bears on how much generator-level detail future pretraining datasets must record as labels, and whether
 analyses can read signals that are not among the classes from frozen features.
 
@@ -41,7 +41,8 @@ one with no flavor boundary, one with a bottom boundary in the four-quark decays
 random.
 
 We evaluate each model in the two ways a pretrained model is used.
-With the network frozen, a linear classifier on its class token (a linear probe)~\cite{alain} measures what a linear
+With the network frozen, a linear classifier on its class token, the vector in which the network summarizes a jet
+(a linear probe)~\cite{alain}, measures what a linear
 readout recovers from the frozen features, for the \Kfull{} pretraining classes and for pairs of classes that differ in
 a single flavor; a small classifier on the same features repeats the benchmark with which Sophon was introduced, the
 tagging of a hypothetical heavy particle $X$ that decays to $b\bar b$ or to $bs$.

@@ -13,7 +13,8 @@ classes themselves (table~\ref{tab:eone}).
 \vfig{fig2_accuracy}{Accuracy at \FtSizeESix{} training jets on JetClass-II (a, c) and JetClass (b, d), with a
 linear probe on the frozen features (a, b) or after fine-tuning (c, d). The dashed line is the network trained from
 scratch. Markers and bars are the mean and standard deviation over \VRunsWord{} seeds or \VRandWord{} random groupings. Bars smaller
-than a marker are hidden.}{fig:accuracy}
+than a marker are hidden. The diamond right of the dotted line is the mean over the random groupings. The network trained
+from scratch is fine-tuned on the same jets in every panel and shown there for reference.}{fig:accuracy}
 \input{tables/table2}
 
 The step to \Kmid{} classes falls mostly on the classes merged across lepton flavor (figure~\ref{fig:merges} and
@@ -33,9 +34,12 @@ classes already merged at \Kmid{} classes.
 The coarse features still hold far more than their labels require: a classifier that knew only a jet's
 \Kcoarse-class label and guessed among the classes in it would reach \VLabelOnlyCoarse\%, against \VLpJcTwoCoarse\% for
 the probe.
-The loss is mostly absent from the class token rather than hidden from a linear readout: an MLP probe narrows the gap
+What the coarse labels lose is mostly gone from the class token, not merely out of reach of a linear readout: an MLP
+probe narrows the gap
 between the \Kfull- and \Kcoarse-class models only from \EvLinGapFullCoarsePts{} to \EvMlpGapFullCoarsePts{} points
 (table~\ref{tab:mlpgap}).
+Before the class attention more survives: a linear probe on the mean of the particle tokens loses
+\EvPoolGapFullCoarsePts{} points between the two models.
 
 \subsection{Pairs of classes}\label{sec:pairs}
 
@@ -55,16 +59,19 @@ of their \Kfull-class rejection.
 For $X\to b\bar b$ against $X\to c\bar c$ the loss is comparable to the test-sample uncertainty of about
 \EvRejNinetyCountPct\% of these rejections (section~\ref{sec:uncertainties}); for the four-quark pair it is larger.
 \vfig{fig5_bbcc}{Linear probes on the frozen features. (a) Rejection of $X\to c\bar c$ against $X\to b\bar b$
-efficiency. (b) Rejection of light-quark QCD jets against the efficiency for QCD jets with a bottom quark. Lower panels
+efficiency. (b) Rejection of light QCD jets, without bottom, charm or strange quarks, against the efficiency for QCD
+jets with a bottom quark. Lower panels
 give the ratio to the \Kfull-class model. (c) Rejection of $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency against
 accuracy on the \Kfull{} classes. Of the nested sets, only the \Kcoarse-class set merges $X\to b\bar b$ with
 $X\to c\bar c$, and all but the \Kfull-class set label QCD jets as one class. Lines, markers, bands and bars are the mean
-and standard deviation over \VRunsWord{} seeds or \VRandWord{} random groupings. Curves stop where fewer than
-\MlstMinBkgPass{} background jets pass (table~\ref{tab:rejninety}).}{fig:pairs}
+and standard deviation over \VRunsWord{} seeds or \VRandWord{} random groupings (values at 90\% in
+table~\ref{tab:rejninety}). Curves stop where fewer than \MlstMinBkgPass{} background jets pass the \Kfull-class
+probe.}{fig:pairs}
 
 The QCD pairs show that a distinction need not be labeled where it is used (figure~\ref{fig:pairs}(b)).
 The \Kres-, \Kmid- and \Kcoarse-class sets all label QCD jets as one class.
-At 90\% signal efficiency, QCD jets with a bottom quark are separated from light-quark QCD jets with a rejection of
+At 90\% signal efficiency, QCD jets with a bottom quark are separated from light QCD jets, which contain no bottom, charm or strange quark, with a
+rejection of
 \mean{\VRejNinetyQcdBRes} and
 \mean{\VRejNinetyQcdBMid} by the first two, \VRejNinetyRatioQcdBRes{} of the \Kfull-class value, and of
 \mean{\VRejNinetyQcdBCoarse} by the third, which differs from the \Kmid-class set only in the labels of the resonant
@@ -121,15 +128,14 @@ separate.
 Of the \VBcPairsN{} pairs of resonant classes that differ only by exchanging bottom and charm quarks, the \Kmid-class set
 keeps \VBcShareMidPct\% in different classes, the random groupings \VBcShareRandRangePct\% and the \Kcoarse-class set
 none.
-The flavor-boundary groupings (section~\ref{sec:labelsets}) isolate the effect (figure~\ref{fig:flavorcurves}).
-Each of them was pretrained twice.
-With no flavor boundary in its labels, the grouping separates $X\to b\bar b$ from $X\to c\bar c$ with rejections of
-\andlist{\VRejNinetyTabBbFlavZero} in its two runs, too far apart to fix a level, both below the \Kcoarse-class set's
-\mean{\VRejNinetyBbCoarse} although its accuracy is higher (table~\ref{tab:flavor}).
+The flavor-boundary groupings (section~\ref{sec:labelsets}) isolate the effect (figure~\ref{fig:flavorcurves} and
+tables~\ref{tab:rejninety} and~\ref{tab:flavor}).
+With no flavor boundary in its labels, the grouping separates $X\to b\bar b$ from $X\to c\bar c$ with a rejection of
+\VRejNinetyTabBbFlavZero, below the \Kcoarse-class set's \mean{\VRejNinetyBbCoarse} although its accuracy is higher.
 One boundary between the four-quark decays with and without a bottom quark, which keeps \VBcShareFlavOnePct\% of the
-pairs apart and leaves $X\to b\bar b$ and $X\to c\bar c$ in one class, raises their rejection to
-\andlist{\VRejNinetyTabBbFlavOne}, about \VRejNinetyRatioBbFlavOne{} of the \Kfull-class value; moving the same number of
-four-quark decays at random, without separating bottom from charm, gives \andlist{\VRejNinetyTabBbFlavOneR}.
+bottom--charm pairs apart and leaves $X\to b\bar b$ and $X\to c\bar c$ in one class, raises their rejection to
+\VRejNinetyTabBbFlavOne; moving the same number of
+four-quark decays at random, without separating bottom from charm, gives \VRejNinetyTabBbFlavOneR.
 
 Away from the pretraining classes the random groupings lose the advantage they have there.
 At \VXbxEpsB\% background efficiency on the resonance benchmark of the next section they fall between the \Kfull- and
@@ -182,9 +188,6 @@ All of them stay far above the same network trained from scratch, at \VFtJcTwoSc
 points that pretraining provides the coarsest labels give up more than a third.
 The fine-tuned \Kfull-class model does not exceed its own linear probe (\VFtJcTwoFull\% against \VLpJcTwoFull\%), whose
 features were trained on these labels with a hundred times more jets.
-A new output layer started from random weights and trained at a learning rate \MlstFtHeadMult{} times larger can
-disturb pretrained features~\cite{kumar}; training it at the backbone's rate leaves the gap between the \Kfull- and
-\Kcoarse-class models unchanged (appendix~\ref{app:training}).
 \input{tables/table3}
 
 On JetClass, whose classes the pretraining never saw, the \Kcoarse-class model again falls below the others, at a
@@ -201,7 +204,8 @@ Fine-tuned on \FtSizeEFour{} jets of the pretraining classes, the \Kcoarse-class
 \absmean{\VPdSizeJcTwoCoarseFullEFour} points, and on \FtSizeEFive{} by \absmean{\VPdSizeJcTwoCoarseFullEFive}.
 \vfig{fig9_size}{Fine-tuned accuracy on JetClass-II (a) and JetClass (b) against the number of labeled training jets,
 with the network trained from scratch as a dashed line. Lower panels give the difference to the \Kfull-class model of
-the same seed (table~\ref{tab:size}). Lines and bands are the mean and standard deviation over \VRunsWord{} seeds. The
+the same seed. Lines and bands are the mean and standard deviation over \VRunsWord{} seeds; table~\ref{tab:size} gives
+the accuracies. The
 \Kres- and \Kfull-class lines coincide in (a).}{fig:size}
 
 \subsection{Top tagging and quark--gluon discrimination}\label{sec:top}
@@ -214,8 +218,8 @@ to \VBenchTopGainLargest{} and \VBenchQgGainLargest{} points at \VBenchLargestN{
 \VDFtQgAccGain{} on the full training sets.
 At every training size the mean of each coarser nested set stays within \VBenchTopDiffMax{} points of the \Kfull-class
 model on top tagging and within \VBenchQgDiffMax{} on quark--gluon discrimination, and on the full sets the four agree
-to within \VFtTopAccRange{} and \VFtQgAccRange{} points, although the \Kmid- and \Kcoarse-class sets merge gluons with
-light quarks.
+to within \VFtTopAccRange{} and \VFtQgAccRange{} points, although the \Kmid- and \Kcoarse-class sets merge the resonant decays to gluons
+with those to light quarks.
 With frozen features the nested sets differ by about \VDLpBinaryAccMax{} points at most, with no ordering by label set
 (table~\ref{tab:probes}).
 

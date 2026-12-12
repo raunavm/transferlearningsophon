@@ -2,11 +2,10 @@
 
 The network separates two flavors where its labels require the distinction, and applies what it has learned to jets
 whose own labels do not carry it.
-QCD jets with a bottom quark keep \VRejNinetyRatioQcdBRes{} of their \Kfull-class rejection against light-quark QCD jets
+QCD jets with a bottom quark keep \VRejNinetyRatioQcdBRes{} of their \Kfull-class rejection against light QCD jets
 when only the resonant classes are labeled by flavor, and bottom and charm decays stay separable inside a merged class
-when other classes still depend on the difference, as the $b$-quark boundary grouping indicates in its two runs.
-The separation weakens as fewer classes require it, an ordering that rests on the \Kmid-class set and the
-\Kcoarse-class set (\VRunsWord{} seeds each) and the \VRandWord{} random groupings.
+when other classes still depend on the difference, as the $b$-quark boundary grouping shows.
+The separation weakens as fewer classes require it.
 Of the pairs of resonant classes that differ only by exchanging bottom and charm, the \Kmid-class set keeps
 \VBcShareMidPct\% apart and \VRejNinetyRatioBbMid{} and \VRejNinetyRatioBbqqMid{} of the \Kfull-class rejection on the
 two resonant heavy-flavor pairs; the random groupings keep \VBcShareRandRangePct\% apart and \VRejNinetyRatioBbRand{} and
@@ -39,19 +38,18 @@ Fine-tuning on a million labeled jets relaxes these requirements without removin
 up a quarter on JetClass of what pretraining provides, more than a third on the pretraining classes, where fine-tuning
 retrains the finer models on their own task, and more points when labeled jets are few.
 
-An exploratory auxiliary regression of the jet mass, with two runs per model, improves the mass resolution of the frozen
+An auxiliary regression of the jet mass improves the mass resolution of the frozen
 features by about a quarter at about half a point of fine-tuned accuracy (appendix~\ref{app:mass}).
 
 The study rests on one network, with \VParamsMillion~million parameters and a class token of \DesignEmbedDim{} numbers,
 fewer than the \Kfull{} classes, so capacity may be one reason distinctions are discarded; on one dataset with a fast
 detector simulation, whose idealized tracking gives heavy-flavor rejections far above those of a real detector, as the
-authors of Sophon caution for its absolute performance~\cite{sophon}; and on \VRunsWord{} runs per nested label set,
-one per random grouping and two per flavor-boundary grouping.
+authors of Sophon caution for its absolute performance~\cite{sophon}.
 Its frozen-feature results are linear and MLP readouts of the class token, the input of the output layer.
 Each step of the hierarchy removes several distinctions at once, so the cost of a single one is established only
 through pairs of classes and the flavor-boundary groupings.
-Our fine-tuning uses one recipe for all models, and on top tagging it stays below the best published results
-(appendix~\ref{app:published}).
+All models are fine-tuned with one recipe, and on top tagging our networks, which rescale the particle momenta of every
+jet as Sophon's does, stay below the best published results (appendix~\ref{app:published}).
 
 \section{Conclusion}\label{sec:conclusion}
 

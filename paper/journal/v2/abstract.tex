@@ -1,7 +1,7 @@
 Supervised pretraining of jet taggers has moved to ever finer classes, on the expectation that finer labels give better
 features.
 We test this with the data held fixed: the Sophon network is pretrained on the same simulated jets under four nested
-label sets, from \Kfull{} classes down to \Kcoarse, which merge first the QCD classes, then lepton flavors and part of
+label sets, from \Kfull{} classes down to \Kcoarse, which merge first the QCD classes of ordinary quark and gluon jets, then lepton flavors and part of
 the quark flavors, then all flavor.
 A linear classifier on the frozen features identifies the \Kfull{} classes with \VAccFullPct\% accuracy for the finest
 labels and \VAccCoarsePct\% for the coarsest.

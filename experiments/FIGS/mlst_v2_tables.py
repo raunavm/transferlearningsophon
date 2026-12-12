@@ -43,7 +43,7 @@ DISTINCTIONS = (
     (("$s$ vs", "$u$, $d$"), "$s$ with $u$, $d$", (("X_ss", "X_qq"), ("X_cs", "X_cq"), ("X_YY_ssqq", "X_YY_qqqq"))),
     (("$g$ vs", "$u$, $d$, $s$"), "gluons with $u$, $d$, $s$",
      (("X_gg", "X_qq"), ("X_YY_qqgg", "X_YY_qqqq"), ("X_YY_bbg", "X_YY_bbq"))),
-    (("$e$ vs", r"$\mu$"), r"$e$ with $\mu$", (("X_ee", "X_mm"), ("X_YY_bbee", "X_YY_bbmm"), ("X_tauhtaue", "X_tauhtaum"))),
+    (("$e$ vs", r"$\mu$"), r"$e$ with $\mu$, also in $\tau$ decays", (("X_ee", "X_mm"), ("X_YY_bbee", "X_YY_bbmm"), ("X_tauhtaue", "X_tauhtaum"))),
     (("$b$, $c$ or", "neither"), "$b$, $c$ and light flavor",
      (("X_bb", "X_cc"), ("X_cc", "X_qq"), ("X_YY_bbqq", "X_YY_ccqq"), ("X_YY_bbe", "X_YY_qqe"))),
     (("prongs:", "number, type"), "prong number and type",
@@ -126,7 +126,9 @@ def name(maps: dict, arm: str) -> str:
     return f"{len(set(maps[arm].values()))} classes"
 
 
-TABLE1_CAPTION = "The label sets, what each merges from the finer set above it, and the number of pretraining runs."
+TABLE1_CAPTION = ("The nested label sets and the random groupings, what each merges from the finer set above it, and "
+                  "the number of pretraining runs; the flavor-boundary groupings are in table~\\ref{tab:flavor} and the "
+                  "models with mass regression in appendix~\\ref{app:mass}.")
 
 
 def short(maps: dict, arm: str) -> str:
@@ -1453,9 +1455,7 @@ def resonance_rows(tex: str, xscr: dict) -> str:
         raise SystemExit("FATAL: table C3 rows for the scratch runs and the random groupings not placed")
     return "\n".join(out).replace("deviation over runs.}", "deviation over the three seeds, or over the five random "
                                    "groupings, one run each; the three runs trained from scratch spread widely at this "
-                                   "working point although none failed: the lowest has the highest AUC of the three "
-                                   "and a normal training curve, and falls below the others only at the lowest background "
-                                   "efficiencies. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
+                                   "working point. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
 
 
 TABLE4_CAPTION = (r"Jet-mass resolution and median response of the estimated mass over the generator-level mass, on "
@@ -1472,9 +1472,10 @@ def load_ovo() -> dict:
 
 
 PUBLISHED_CAPTION = (r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
-                     r"paper reports them; ours are the mean $\pm$ standard deviation over three runs, at the published precision. AUC on "
+                     r"paper reports them; ours are the mean $\pm$ standard deviation over three runs, with as many decimals as the most "
+                     r"precise published value of the column. AUC on "
                      r"JetClass averages over pairs of classes, as published; with equal class counts it equals the "
-                     r"average over classes against the rest. The quark--gluon rows use the reduced particle-type inputs. The row ``188 "
+                     r"average over classes against the rest. The quark--gluon rows that use particle types are each paper's variant with five types (charged and neutral hadrons, photons, electrons, muons), the types of our inputs (table~\ref{tab:inputs}). The row ``188 "
                      r"classes, kinematic inputs only'' is a single run; a dash marks a value the paper does not report.")
 GROUPS_CAPTION = (r"Probes asked only for the group of the 17-class label set to which a jet belongs, on the frozen "
                   r"features of each model; mean $\pm$ standard deviation over runs.")
