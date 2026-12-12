@@ -687,7 +687,7 @@ def draw_fig5_bbcc(path: pathlib.Path) -> None:
     below them (c) each label set's Rej90 of X->bb vs cc against its linear-probe accuracy on the 188 classes, mean +-
     SD in both (pair_rej90, accuracy_runs); nested sets and random groupings; one legend above."""
     docs = R._family("pairs")
-    w, h, rh, gap, left, top = 6.1, 4.4, 1.9, 1.4, 1.3, 1.55     # the curve panels: equal columns, as Fig. C1
+    w, h, rh, gap, left, top = 6.1, 4.4, 1.9, 1.25, 1.2, 1.55    # the curve panels; (b)'s "1.00" inside the page
     wc, hc, below = 7.6, 5.0, 2.05                                # (c): one column, centred, under the curves' labels
     top_c = top + h + 0.1 + rh + below
     fig = S.figure_cm(S.PRINT_W, top_c + hc + 1.15)
