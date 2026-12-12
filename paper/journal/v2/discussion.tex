@@ -24,8 +24,8 @@ Lepton flavor and gluons sit at the two ends.
 The \VEOneMidLeptonAllN{} classes with a lepton-flavor partner at \Kmid{} classes, \VEOneMidBothN{} of them also merged
 in quark flavor, carry \absmean{\VEOneMidLeptonAllContrib} of the \absmean{\VEOneMidTotal} points lost at that step
 when every class is weighted equally, although the type of every particle is an input.
-Merging gluons with light quarks, on the other hand, costs little on every test we have, in the rejection of
-$X\to gg$ against $X\to q\bar q$ and in quark--gluon discrimination, frozen or fine-tuned; we do not know why, in a benchmark where pretraining itself adds little.
+Merging gluons with light quarks, on the other hand, costs little, both in the rejection of $X\to gg$ against
+$X\to q\bar q$ and in quark--gluon discrimination, frozen or fine-tuned.
 
 Read out from frozen features, or through class scores summed into a discriminant, a pretrained tagger offers the
 separations its labels required.
@@ -47,7 +47,7 @@ fewer than the \Kfull{} classes, so capacity may be one reason distinctions are 
 detector simulation, whose idealized tracking gives heavy-flavor rejections far above those of a real detector, as the
 authors of Sophon caution for its absolute performance~\cite{sophon}; and on \VRunsWord{} runs per nested label set,
 one per random grouping and two per flavor-boundary grouping.
-Its frozen-feature results are linear and MLP readouts of the class token, the last layer before the output.
+Its frozen-feature results are linear and MLP readouts of the class token, the input of the output layer.
 Each step of the hierarchy removes several distinctions at once, so the cost of a single one is established only
 through pairs of classes and the flavor-boundary groupings.
 Our fine-tuning uses one recipe for all models, and on top tagging it stays below the best published results

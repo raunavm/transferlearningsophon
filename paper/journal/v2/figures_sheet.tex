@@ -4,6 +4,7 @@
 \documentclass[12pt]{article}
 \usepackage[a4paper,textwidth=15cm,top=2.5cm,bottom=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
+\usepackage{xspace}     % the power-of-ten macros end in \xspace (mlst_v2_tables.space_after_powers)
 \usepackage{graphicx}
 \usepackage[font=small,labelsep=period]{caption}
 % the separation statistic is a build macro (tables/numbers.tex); a placeholder in this sheet
@@ -17,10 +18,10 @@ remaining flavor. Here $\ell$ is an electron or muon and $q$ an up or down quark
 linear probe on the frozen features (a, b) or after fine-tuning (c, d). The dashed line is the network trained from
 scratch. Markers and bars are the mean and standard deviation over three seeds or five random groupings. Bars smaller
 than a marker are hidden.}
-\mainfig{15cm}{fig5_bbcc}{(a) Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen
-features. (b) Rejection at 90\% efficiency against accuracy on the 188 classes. Only the 17-class set merges the two
-decays. Lines, markers, bands and bars are the mean and standard deviation over three seeds or five random
-groupings.}
+\mainfig{15cm}{fig5_bbcc}{Linear probes on the frozen features: rejection of $X\to c\bar c$ against $X\to b\bar b$
+efficiency (a) and of light-quark against $b$-quark QCD jets (b), with the ratio to the 188-class model below, and the
+$X\to b\bar b$ against $X\to c\bar c$ rejection at 90\% efficiency against accuracy (c). Mean and standard deviation
+over three seeds or five random groupings.}
 \mainfig{15cm}{fig7_resonance}{Sophon's resonance benchmark for $X\to b\bar b$ (a) and $X\to bs$ (b) against QCD jets, with a
 classifier on the frozen features. The 43- and 17-class sets merge strange with up and down quarks, and the 17-class
 set merges bottom with charm. Lines and bands are the mean and standard deviation over three seeds or five random
@@ -38,15 +39,15 @@ accuracy.}
 coarser set merges them with, with their number in brackets. Markers and bars are the mean and standard deviation
 over three seeds.}
 \mainfig{15cm}{fig4_umap}{UMAP projection of the frozen features of the 188-class (a) and 17-class (b) models, for the same 2,000
-test jets each of $X\to b\bar b$, $X\to c\bar c$, $X\to q\bar q$ and QCD. Only the 17-class set puts $X\to b\bar b$
+test jets each of $X\to b\bar b$, $X\to c\bar c$, $X\to q\bar q$ and QCD. Of the nested sets, only the 17-class set puts $X\to b\bar b$
 and $X\to c\bar c$ in one class.}
 \mainfig{15cm}{figC1_pairs}{Rejection of linear probes on the frozen features, for $X\to YY\to b\bar bqq$ against
-$c\bar cqq$ (a) and $X\to bc$ against $X\to bq, cs$ (b). Only the 17-class set merges the pair in (a). The 43-class set
-merges $X\to bc$ with $X\to bq$. Lines and bands are the mean and standard deviation over three seeds or five random
+$c\bar cqq$ (a) and $X\to bc$ against $X\to bq, cs$ (b). Of the nested sets, only the 17-class set merges (a);
+the 43-class set merges $X\to bc$ with $X\to bq$. Lines and bands are the mean and standard deviation over three seeds or five random
 groupings.}
-\mainfig{15cm}{fig6_qcd}{Background rejection of linear probes on the frozen features, for QCD jets with bottom quarks against
-light-quark QCD jets (a) and with $b\bar b$ against $c\bar c$ (b). The 162-, 43- and 17-class sets label all QCD jets
-as one class. Lines and bands are the mean and standard deviation over three seeds or five random groupings.}
+\mainfig{15cm}{fig6_qcd}{Background rejection of linear probes on the frozen features, for QCD jets with $b\bar b$ against
+QCD jets with $c\bar c$. The 162-, 43- and 17-class sets label all QCD jets as one class. Lines and bands are the
+mean and standard deviation over three seeds or five random groupings.}
 \mainfig{15cm}{figC3_confusion}{Accuracy of a linear probe on the 188 classes against the share of the 188-class probe's
 confusions between resonant classes that a 17-group grouping keeps in different groups. Markers and bars are the mean
 and standard deviation over three seeds, two runs or the five random groupings. The Spearman correlation over all nine
@@ -55,8 +56,12 @@ groupings is 0.82.}
 of the flavor-boundary groupings, which have 17 classes. Each of them puts $X\to b\bar b$ and $X\to c\bar c$ in one class.
 Lines and bands are the mean and standard deviation over two runs, or three seeds for the 188- and 17-class sets.}
 \mainfig{15cm}{fig8_jetclass}{Recall of each JetClass class with the 17-class model minus that with the 188-class model, under a
-linear probe on the frozen features (open) and fine-tuned on $10^6$ jets (filled). Only the 17-class set merges bottom
+linear probe on the frozen features (open) and fine-tuned on $10^6$ jets (filled). Of the nested sets, only the 17-class set merges bottom
 with charm. Markers and bars are the mean and standard deviation over three seeds of the change within each seed.}
+\mainfig{15cm}{figC8_benchmarks_size}{Fine-tuned accuracy on top tagging (a) and quark--gluon discrimination (b) against the
+number of training jets, with the network trained from scratch dashed; lower panels give the difference to the
+188-class model. Up to $10^5$ jets one fixed schedule; the open markers are the full training sets, with ParT's recipe,
+offset for visibility. Mean and standard deviation over three seeds.}
 \mainfig{15cm}{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of the
 networks pretrained with one (filled). The dashed line is the soft-drop mass. Markers and bars are the mean and standard
 deviation over three seeds, or two for the networks with a mass output.}

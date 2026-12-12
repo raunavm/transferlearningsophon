@@ -216,10 +216,8 @@ def value_table(columns, rows, empty: str) -> tuple:
         got = [_place(m, s) for (a, k), (m, s) in stats.items() if k == c and s]
         got = [p for p in got if p is not None]
         places[c] = max(set(got), key=lambda p: (got.count(p), p)) if got else 4
-    fx = lambda x, c: MT._fixed(x, places[c])  # noqa: E731
-    # ledger 38 A6.5 (replacing §31.3's bound): a spread that rounds to zero at the column's decimals is printed with
-    # the digits it needs, the mean to the same place: 84.320 +- 0.004
-    cells = {k: fx(m, k[1]) if s is None else pm_digits(m, s, places[k[1]]) for k, (m, s) in stats.items()}
+        places[c] += column_bump([s for (a, k), (m, s) in stats.items() if k == c], places[c])
+    cells = {k: pm_column(m, s, places[k[1]]) for k, (m, s) in stats.items()}
     body = [r"\midrule" if r is None else
             r[0] + " & " + " & ".join(cells.get((r[1], c)) or empty for c in range(len(columns))) + r" \\" for r in rows]
     return body, missing
@@ -311,8 +309,7 @@ def tables23(got: dict, maps: dict) -> tuple:
     body, pending = value_table(ft_cols, ft_rows, PENDING)
     t3 = _float(r"Fine-tuned models: accuracy and background rejection at a signal efficiency of 30\% (Rej$_{30\%}$); "
                 r"mean $\pm$ standard deviation over the three seeds of each nested label set, and for the random "
-                r"groupings over the five groupings, one run each. The quark--gluon accuracy of the 162-class set comes from "
-                r"three distinct runs that classify the same number of test jets correctly to within one.",
+                r"groupings over the five groupings, one run each.",
                 "tab:finetuned",
                 [r"\begin{tabular}{@{}l" + "c" * len(ft_cols) + "@{}}", r"\toprule", *FT_HEAD, *body, r"\bottomrule",
                  r"\end{tabular}"])
@@ -830,6 +827,20 @@ def cell_macros(out: dict) -> str:
     return "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in v.items())
 
 
+def column_bump(sds, places: int) -> int:
+    """User 2026-12-11: a column in which some spread rounds to zero is printed with one more decimal, the whole column,
+    never one cell: 1 if any SD of `sds` (None: no spread) rounds to zero at `places`, else 0."""
+    return int(any(s and round(s, places) == 0 for s in sds))
+
+
+def pm_column(mean: float, sd: float | None, places: int) -> str:
+    """mean +- sd at the column's decimals, a spread that still rounds to zero printed as zero (84.318 +- 0.000);
+    a lone value, or runs that agree exactly, print the value alone."""
+    if not sd:
+        return MT._fixed(mean, places)
+    return f"{MT._fixed(mean, places)}\\,$\\pm$\\,{MT._fixed(sd, places)}"
+
+
 def pm_digits(mean: float, sd: float, places: int) -> str:
     """mean +- sd at `places` decimals, or at the first place where the spread is not zero (at most three more)."""
     if sd == 0:          # runs that agree exactly: the common value alone (make_tables.fmt_pm)
@@ -1092,15 +1103,6 @@ def reuse(built: dict, key: str, caption: str, label: str, size: str = r"\fontsi
                       r"\setlength{\tabcolsep}{4pt}", "\n\\par\\medskip\n".join(body), r"\end{table}", ""])
 
 
-def mass_cell(mean: float, sd: float | None, scale: float, places: int) -> str:
-    """One Table 4 cell from the build's unrounded values: mean (and SD) times `scale`, at `places` decimals; a spread
-    that rounds to zero prints as a bound (PI 2026-11-26, LEDGER 34.4)."""
-    m = f"{scale * mean:.{places}f}"
-    if sd is None:
-        return m
-    return pm_digits(scale * mean, scale * sd, places)      # ledger 38 A6.5: no "< 0.1" bound
-
-
 def mass_values(R, runs: dict) -> dict:
     """{(block, row label as Table 4 prints it): (resolution mean, SD, response mean, SD)} from the build's mass file
     (the values mlst_results.table_mass prints), blocks "head" and "mlp", and ("sd", "soft-drop mass"), one evaluation,
@@ -1131,9 +1133,10 @@ def mass_values(R, runs: dict) -> dict:
 
 
 def mass_columns(tex: str, vals: dict) -> str:
-    """Table 4 (PI 2026-11-26, LEDGER 34.4): the resolution in percent with one decimal, the response with three,
-    every cell from the unrounded values (vals: mass_values), matched to its row by block and label."""
-    out, block, seen = [], None, set()
+    """Table 4 (PI 2026-11-26, LEDGER 34.4): the resolution in percent with one decimal, the response with three (one
+    more for a whole column where a spread rounds to zero), every cell from the unrounded values (vals: mass_values),
+    matched to its row by block and label."""
+    rows, block = [], None        # each a line to keep, or (row label, its key in vals) for a data row
     for ln in tex.split("\n"):
         if ln.strip() == r"& resolution & median response \\":
             ln = r" & resolution (\%) & median response \\"
@@ -1144,10 +1147,21 @@ def mass_columns(tex: str, vals: dict) -> str:
             key = ("sd", name) if name == "soft-drop mass" else (block, name)
             if key not in vals:
                 raise SystemExit(f"FATAL: table 4 row {key} has no value")
+            rows.append((name, key))
+            continue
+        rows.append(ln)
+    keys = [r[1] for r in rows if isinstance(r, tuple)]
+    res = [None if vals[k][1] is None else 100 * vals[k][1] for k in keys]
+    pr = 1 + column_bump(res, 1)      # user 2026-12-11: one more decimal for the whole column, as in tables 2-3
+    pm = 3 + column_bump([vals[k][3] for k in keys], 3)
+    out, seen = [], set()
+    for r in rows:
+        if isinstance(r, tuple):
+            name, key = r
             rm, rs, mm, ms = vals[key]
-            ln = f"{name} & {mass_cell(rm, rs, 100, 1)} & {mass_cell(mm, ms, 1, 3)} " + "\\\\"
+            r = f"{name} & {pm_column(100 * rm, None if rs is None else 100 * rs, pr)} & {pm_column(mm, ms, pm)} " + "\\\\"
             seen.add(key)
-        out.append(ln)
+        out.append(r)
     if r"resolution (\%)" not in "\n".join(out) or not seen:
         raise SystemExit("FATAL: table 4 header or rows not found")
     return "\n".join(out)
@@ -1250,17 +1264,30 @@ def appendix_tables(got: dict, maps: dict) -> dict:
         blocks += [rf"\textit{{{title}}}\par\smallskip",
                    *tab([(f"accuracy {n}", ftn(n, k)) for n in ns], four + scr,
                         [" & " + " & ".join(R._power(f"{n:e}") for n in ns) + r" \\"]), r"\par\medskip"]
+    # user 2026-12-11: top tagging and quark-gluon against size; below the full sets the fixed schedule (ft_v2/fixed,
+    # checked at its rows' recorded rates), the full sets ParT's recipe, marked with a dagger, never mixed silently
+    bench = {k: sorted(n for n in R._sizes(per, k) if n < sizes[k] and all(
+        R._ft(per, k, m, n, "accuracy") is not None for a in NESTED for m in runs[a])) for k in ("top", "qg")}
+    for k, title in (("top", "Top tagging"), ("qg", "Quark--gluon discrimination")):
+        ns = bench[k] + [sizes[k]]
+        blocks += [rf"\textit{{{title}}}\par\smallskip",
+                   *tab([(f"accuracy {n}", ftn(n, k)) for n in ns], four + scr,
+                        [" & " + " & ".join(R._power(f"{n:e}") for n in bench[k]) + " & "
+                         + R._power(f"{sizes[k]:e}") + r"$^{\dagger}$ \\"]), r"\par\medskip"]
     size = "\n".join([r"\begin{table}[t]", r"\centering",
-                       r"\caption{Fine-tuned accuracy (\%) on JetClass-II and JetClass against the number of training jets; "
-                       r"mean $\pm$ standard deviation over the three seeds.}\label{tab:size}",
+                       r"\caption{Fine-tuned accuracy (\%) against the number of training jets; mean $\pm$ standard "
+                       r"deviation over the three seeds. $^{\dagger}$The full top-tagging and quark--gluon training sets, "
+                       r"fine-tuned with the published recipe of the Particle Transformer; the smaller sets with one fixed "
+                       r"schedule (appendix~\ref{app:training}).}\label{tab:size}",
                        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", *blocks[:-1], r"\end{table}", ""])
+    size_macros = bench_size_macros(R, per, runs, bench, (sizes["top"], sizes["qg"]))
     xbx = got["summary_kw"].get("xbx") or {}
     XR, xfits, xscr = xbx.get("XR"), xbx.get("fits") or {}, xbx.get("scr") or {}
     eff = lambda sig: (lambda a: ([100 * x["eps_s_at_star"] for x in xscr.get(sig, [])] if a == S else   # noqa: E731
                                   [100 * rec["eps_s_at_star"] for m in runs[a]
                                    if (rec := XR.readout(xfits.get(m, {}).get(sig, {}), "head"))]))
-    res = one_tab(r"The resonance benchmark: signal efficiency in percent at the background efficiency of the text, by "
-                  r"transfer learning on the frozen features, for the same network trained from scratch, and for "
+    res = one_tab(r"The resonance benchmark: signal efficiency in percent at a background efficiency of \VXbxEpsB\%, for "
+                  r"a classifier on the frozen features, for the same network trained from scratch, and for "
                   r"Sophon's selection from the output scores where $X\to b\bar b$ is a class; mean $\pm$ standard "
                   r"deviation over runs.", "tab:resonance",
                   tab([("X->bb", only(("OUT_L188", "OUT_L162"), eff("xbb"))), ("X->bs", only((), eff("xbs")))],
@@ -1269,7 +1296,41 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                       [r" & $X\to b\bar b$ & $X\to bs$ \\"]))
     res = resonance_rows(res, xscr)
     return {"table_auc.tex": auc, "table_flavor.tex": flavor, "table_herwig.tex": herwig, "table_pairs.tex": split,
-            "table_size.tex": size, "table_resonance.tex": res}
+            "table_size.tex": size, "table_resonance.tex": res, "size_macros.tex": size_macros}
+
+
+def bench_size_macros(R, per: dict, runs: dict, bench: dict, full: tuple) -> str:
+    """The numbers the top-tagging text quotes from tab:size (user 2026-12-11), in points of accuracy: what the
+    188-class model gains over training from scratch at the smallest and largest size below the full set
+    (VBench<Task>Gain<Smallest|Largest>), and the largest |mean paired difference| of a coarser nested set from the
+    188-class model of the same seed at any of these sizes (VBench<Task>DiffMax); the sizes, the full sets' included."""
+    seed = lambda m: re.search(r"-s(\d+)$", m).group(1)      # noqa: E731
+    out = {}
+    for k, w in (("top", "Top"), ("qg", "Qg")):
+        ns = bench[k]
+        if not ns:
+            raise SystemExit(f"FATAL: tab:size has no {k} size below the full set")
+        for n, tag in ((ns[0], "Smallest"), (ns[-1], "Largest")):
+            pre = [100 * R._ft(per, k, m, n, "accuracy") for m in runs["L188"]]
+            scr = [100 * x for x in R.summary_scratch(per, k, n, "accuracy")]
+            if len(scr) < 2:
+                raise SystemExit(f"FATAL: {k} N={n}: fewer than two from-scratch seeds")
+            out[f"VBench{w}Gain{tag}"] = f"{np.mean(pre) - np.mean(scr):.1f}"
+        worst = 0.0
+        for n in ns:
+            ref = {seed(m): 100 * R._ft(per, k, m, n, "accuracy") for m in runs["L188"]}
+            for a in NESTED[1:]:
+                got = {seed(m): 100 * R._ft(per, k, m, n, "accuracy") for m in runs[a]}
+                if set(got) != set(ref):
+                    raise SystemExit(f"FATAL: {k} N={n} {a}: seeds {sorted(got)} differ from 188 classes {sorted(ref)}")
+                worst = max(worst, abs(float(np.mean([got[s] - ref[s] for s in ref]))))
+        out[f"VBench{w}DiffMax"] = f"{worst:.1f}"
+    if bench["top"][0] != bench["qg"][0] or bench["top"][-1] != bench["qg"][-1]:
+        raise SystemExit("FATAL: top tagging and quark-gluon differ in their sizes below the full set")
+    out["VBenchSmallestN"] = R._power(f"{bench['top'][0]:e}")
+    out["VBenchLargestN"] = R._power(f"{bench['top'][-1]:e}")
+    out["VBenchFullTopN"], out["VBenchFullQgN"] = (R._power(f"{n:e}") for n in full)
+    return "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in out.items())
 
 
 def one_tab(caption: str, label: str, tabular: list, sep: str = "4pt", size: str = "{9}{11}") -> str:
@@ -1327,7 +1388,7 @@ def main() -> int:
                                         r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo()),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
-    out["numbers.tex"] += mass_macros(mv) + cell_macros(out)
+    out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()
@@ -1337,10 +1398,27 @@ def main() -> int:
     out["pairs_rej50.csv"] = got["rej50_csv"]
     out["pairs_rej90.csv"], out["pairs_rej90_runs.csv"] = got["rej90_csv"], got["rej90_runs_csv"]
     out.update(got.get("extra_files", {}))       # ledger 38 evidence (v2_rev38): rev38.txt and its CSVs
+    for f in ("numbers.tex", "results_generated.tex"):
+        out[f] = space_after_powers(out[f])
     for f, text in out.items():
         (d / f).write_text(text)
     print("V2 TABLES COMPLETE")
     return 0
+
+
+MACRO_LINE = re.compile(r"^(\\newcommand\{\\[A-Za-z]+\}\{)(.*?)(\}\s*(?:%.*)?)$", re.M)
+POWER_OF_TEN = re.compile(r"10\^\{?-?\d")
+
+
+def space_after_powers(tex: str) -> str:
+    """User 2026-12-11: a macro whose value holds a power of ten (\\FtSizeESix = 10^6) swallowed the space after it
+    ("10^6jets"); every such macro ends in \\xspace (the xspace package, loaded by the documents that input these files)."""
+    def fix(m):
+        body = m.group(2)
+        if POWER_OF_TEN.search(body) and not body.endswith(r"\xspace"):
+            body += r"\xspace"
+        return m.group(1) + body + m.group(3)
+    return MACRO_LINE.sub(fix, tex)
 
 
 def no_empty_rows(tex: str) -> str:

@@ -95,18 +95,20 @@ def test_value_table_pending_one_place_per_column_no_bold():
     assert body[5] == r"O & 0.4340 \\"
 
 
-def test_a_spread_that_rounds_to_zero_gets_its_digits():
-    """Ledger 38 A6.5: a spread that rounds to zero at the column's decimals is printed with the digits it needs, the
-    mean to the same place; runs that agree exactly print the common value; never "0.0000" and never a bound."""
-    vals = {"p": [0.8432, 0.8436, 0.8429], "p2": [0.8402, 0.8406, 0.8399], "q": [0.843175, 0.843180, 0.843180],
-            "r": [0.8425, 0.8425]}
-    body, missing = V.value_table([("acc", lambda a: vals[a])], [("P", "p", 3), ("P2", "p2", 3), ("Q", "q", 3), ("R", "r", 2)],
-                                  V.PENDING)
+def test_a_spread_that_rounds_to_zero_adds_a_decimal_to_its_whole_column():
+    """User 2026-12-11 (replacing ledger 38 A6.5's one-cell digits): where a spread rounds to zero at the column's
+    decimals, the whole column gets one more decimal; a spread that still rounds to zero prints as zero; runs that
+    agree exactly print the common value; never a bound."""
+    vals = {"p": [0.787, 0.800, 0.813], "p2": [0.687, 0.700, 0.713], "p3": [0.587, 0.600, 0.613],
+            "q": [0.8430, 0.8433, 0.8436], "z": [0.9, 0.90002, 0.90004], "r": [0.8425, 0.8425]}
+    rows = [("P", "p", 3), ("P2", "p2", 3), ("P3", "p3", 3), ("Q", "q", 3), ("Z", "z", 3), ("R", "r", 2)]
+    body, missing = V.value_table([("x", lambda a: vals[a])], rows, V.PENDING)
     assert not missing
-    assert body[0] == r"P & 0.8432\,$\pm$\,0.0004 \\"
-    # two runs are mean +- SD too (PI 2026-12-10); two that agree exactly print the common value
-    assert body[2] == r"Q & 0.843178\,$\pm$\,0.000003 \\" and body[3] == r"R & 0.8425 \\"
-    assert r"\,0.0000 " not in "".join(body) and "$<$" not in "".join(body)
+    assert body[0] == r"P & 0.8000\,$\pm$\,0.0130 \\" and body[3] == r"Q & 0.8433\,$\pm$\,0.0003 \\"
+    assert body[4] == r"Z & 0.9000\,$\pm$\,0.0000 \\" and body[5] == r"R & 0.8425 \\"
+    assert "$<$" not in "".join(body)
+    body, _ = V.value_table([("x", lambda a: vals[a])], rows[:3], V.PENDING)     # no zero spread: no extra decimal
+    assert body[0] == r"P & 0.800\,$\pm$\,0.013 \\"
 
 
 def test_accuracy_in_percent_one_place_per_column():
@@ -136,7 +138,8 @@ def test_our_rows_follow_the_published_precision():
 
 def test_table4_resolution_in_percent_one_decimal_response_three():
     """PI 2026-11-26 (LEDGER 34.4): resolution in percent with one decimal, response with three, from the unrounded
-    values (a printed 0.0055 cannot be rounded to three decimals); a spread that rounds to zero is a bound."""
+    values (a printed 0.0055 cannot be rounded to three decimals); a spread that rounds to zero adds a decimal to the
+    whole column (user 2026-12-11)."""
     tex = "\n".join([r"\begin{tabular}{lcc}", r"\toprule", r" & resolution & median response \\", r"\midrule",
                      r"\multicolumn{3}{l}{\textit{MLP probe on the frozen features}} \\",
                      r"\Kfull{} classes & 0.21806\,$\pm$\,0.00189 & 0.9919\,$\pm$\,0.0021 \\",
@@ -148,9 +151,10 @@ def test_table4_resolution_in_percent_one_decimal_response_three():
     out = V.mass_columns(tex, vals).split("\n")
     assert out[2] == r" & resolution (\%) & median response \\"
     assert out[4].startswith(r"\multicolumn")
-    assert out[5] == r"\Kfull{} classes & 21.8\,$\pm$\,0.2 & 0.992\,$\pm$\,0.002 \\"
-    assert out[6] == r"\Kres{} classes + mass regression & 15.726\,$\pm$\,0.003 & 0.999\,$\pm$\,0.006 \\"
-    assert out[7] == r"soft-drop mass & 24.5 & 0.929 \\"
+    # user 2026-12-11: the 0.003 spread rounds to zero at one decimal, so the whole resolution column gets two
+    assert out[5] == r"\Kfull{} classes & 21.81\,$\pm$\,0.19 & 0.992\,$\pm$\,0.002 \\"
+    assert out[6] == r"\Kres{} classes + mass regression & 15.73\,$\pm$\,0.00 & 0.999\,$\pm$\,0.006 \\"
+    assert out[7] == r"soft-drop mass & 24.49 & 0.929 \\"
     with pytest.raises(SystemExit):
         V.mass_columns(tex, {})
 
@@ -159,3 +163,20 @@ def test_generated_tables_float_to_the_top():
     """PI 2026-11-26 (LEDGER 34.4): tables float to the top of a page."""
     for f in ("experiments/FIGS/mlst_v2_tables.py", "experiments/FIGS/perclass_jc1_table.py"):
         assert "[htbp]" not in (ROOT / f).read_text()
+
+
+def test_a_power_of_ten_macro_keeps_the_space_after_it():
+    """User 2026-12-11: "10^6 jets" printed as "106jets"; every macro holding a power of ten ends in \\xspace, other
+    macros are untouched, and every document that inputs the macro files loads xspace."""
+    tex = "\n".join([r"\newcommand{\FtSizeESix}{\ensuremath{10^{6}}}", r"\newcommand{\VMlpLr}{$10^{-3}$}  % lr {x}",
+                     r"\newcommand{\VLr}{\ensuremath{5\times10^{-4}}}", r"\newcommand{\VAcc}{43.48}",
+                     r"\newcommand{\VDone}{\ensuremath{10^{5}}\xspace}"])
+    out = V.space_after_powers(tex).split("\n")
+    assert out[0] == r"\newcommand{\FtSizeESix}{\ensuremath{10^{6}}\xspace}"
+    assert out[1] == r"\newcommand{\VMlpLr}{$10^{-3}$\xspace}  % lr {x}"
+    assert out[2] == r"\newcommand{\VLr}{\ensuremath{5\times10^{-4}}\xspace}"
+    assert out[3] == r"\newcommand{\VAcc}{43.48}" and out[4] == r"\newcommand{\VDone}{\ensuremath{10^{5}}\xspace}"
+    for doc in ("checkpoint.tex", "figures_sheet.tex"):
+        src = (ROOT / "paper/journal/v2" / doc).read_text()
+        if "tables/numbers" in src or "tables/results_generated" in src:
+            assert re.search(r"^\\usepackage\{xspace\}", src, re.M), doc

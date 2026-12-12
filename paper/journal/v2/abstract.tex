@@ -1,19 +1,15 @@
 Supervised pretraining of jet taggers has moved to ever finer classes, on the expectation that finer labels give better
-features, but this has not been tested for jets with the data held fixed.
-We pretrain the Sophon network on the same \VNTrainMillion{} million simulated jets under four nested label sets of
-\Kfull, \Kres, \Kmid{} and \Kcoarse{} classes, which merge first the QCD classes, then lepton flavors and part of the
-quark flavors, then all flavor.
+features.
+We test this with the data held fixed: the Sophon network is pretrained on the same simulated jets under four nested
+label sets, from \Kfull{} classes down to \Kcoarse, which merge first the QCD classes, then lepton flavors and part of
+the quark flavors, then all flavor.
 A linear classifier on the frozen features identifies the \Kfull{} classes with \VAccFullPct\% accuracy for the finest
 labels and \VAccCoarsePct\% for the coarsest.
-Most of this loss falls on classes merged across lepton flavor, a distinction any analysis reads directly from particle
-identification.
-The separation of bottom from charm decays suffers far more: their background rejection at 90\% signal efficiency falls
+The separation of bottom from charm decays suffers far more: its background rejection at 90\% signal efficiency falls
 from \mean{\VRejNinetyBbFull} to \mean{\VRejNinetyBbCoarse}.
-Random groupings into \Kcoarse{} classes keep \VAccRandPct\% accuracy but reach a rejection of only
-\mean{\VRejNinetyBbRand}, so the accuracy on the pretraining classes does not describe what a label set preserves.
-A flavor distinction survives where some classes still require it: QCD jets with bottom quarks keep
-\VRejNinetyRatioQcdBRes{} of their rejection when only the resonant classes are labeled by flavor, and
-\VRejNinetyRatioQcdBCoarse{} when none is.
-On JetClass, whose classes no model was pretrained on, fine-tuning on \FtSizeESix{} jets narrows the difference between
-the finest and coarsest labels from \absmean{\VPdLpJcOneAccCoarseFull} to \absmean{\VPdFtJcOneAccCoarseFull} points of
-accuracy without closing it.
+Random groupings into as many classes keep nearly the accuracy of the finest labels but less than half of this
+rejection, so the accuracy on the pretraining classes does not show what a label set preserves.
+A flavor distinction survives where some classes still require it: QCD jets, which share one label, stay well
+separated by bottom-quark content as long as the resonant classes are labeled by flavor.
+On JetClass, whose classes no model was pretrained on, fine-tuning narrows the difference between the finest and
+coarsest labels without closing it.

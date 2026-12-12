@@ -39,8 +39,7 @@ blocks over the particles, \DesignClassBlocks{} blocks that pool them into one c
 \DesignEmbedDim{} numbers, and an output layer with one hidden layer of \DesignHeadHidden{} units.
 The class token, the input of the output layer, is what we call the frozen features.
 Each model is evaluated at the epoch of its highest validation accuracy among the last ten (validation curves in
-figure~\ref{fig:validation}); these curves are flat over the last ten epochs for every label set, so the choice does not
-depend on how high a set's own accuracy lies.
+figure~\ref{fig:validation}).
 The jets used for fine-tuning and for the probes come from files that pretraining neither trained nor validated on,
 and the test jets from a further, separate set of files.
 
@@ -64,8 +63,8 @@ remaining flavor. Here $\ell$ is an electron or muon and $q$ an up or down quark
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups and
 keeps the QCD jets as one class.
 The \VRandWord{} groupings were drawn at random among assignments that reproduce the \Kcoarse-class set's group shares
-of the training jets to within \RandVtwoShareTol, with the further requirement that each of seven pairs of resonant
-classes chosen for probing be merged in some groupings and kept apart in others (appendix~\ref{app:flavor}).
+of the training jets to within \RandVtwoShareTol, with the further requirement that each of seven named pairs of resonant
+classes be merged in some groupings and kept apart in others (appendix~\ref{app:flavor}).
 Each grouping is pretrained once, so the spread between groupings mixes the grouping with the seed.
 
 Three further \Kcoarse-class groupings, each pretrained twice, differ only in where a flavor boundary is drawn.
@@ -83,12 +82,12 @@ Two label sets are also pretrained with an auxiliary regression of the jet mass 
 \subsection{Probes and fine-tuning}
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, its L2 penalty
 chosen on validation~\cite{kornblithtransfer,simclr}.
-The nonlinear probe is a multilayer perceptron (MLP) with one hidden layer of \VMlpHidden{} ReLU units and dropout
+The MLP probe is a multilayer perceptron with one hidden layer of \VMlpHidden{} ReLU units and dropout
 \VMlpDropout{} on the same standardized class token, trained on the same jets with the cross-entropy and AdamW (learning
 rate \VMlpLr, weight decay \VMlpWd, batches of \VMlpBatch{} jets).
-Its learning rate is multiplied by \VMlpLrFactor{} after \VMlpLrPatience{} epochs without a relative improvement of
-\VMlpMinGainPct\% in the validation $1-\mathrm{AUC}$, and training stops after \VMlpStopPatience{} such epochs with the best
-validation state restored; width, dropout and weight decay are fixed, not tuned, and the class probabilities are averaged
+Its learning rate is multiplied by \VMlpLrFactor{} after \VMlpLrPatience{} epochs in which the validation AUC does not
+improve, and training stops after \VMlpStopPatience{} consecutive epochs without improvement, with the weights of the
+best validation AUC restored; width, dropout and weight decay are fixed, not tuned, and the class probabilities are averaged
 over \VMlpSeedsWord{} initialization seeds.
 On JetClass-II the probes are trained and tested on approximately class-balanced jets, so that chance is
 $1/\Kfull$, or \VChance\%.
@@ -96,17 +95,18 @@ Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$
 For figure~\ref{fig:umap} the standardized class token of the first pretraining run of each model is projected to two
 dimensions with UMAP~\cite{umap} (\MlstUmapNeighbors{} neighbors, minimum distance \MlstUmapMinDist, Euclidean metric), fitted separately for each
 model on the same test jets.
-We also probe two references: an untrained network, with its input normalization computed on training jets, and the
-checkpoint released with Sophon~\cite{sophon}.
+We also probe two references: an untrained network in \VRunsWord{} random initializations, with its input
+normalization computed on training jets, and the checkpoint released with Sophon~\cite{sophon}.
 
 In fine-tuning every weight adapts, and the pretrained output layer is replaced by a new one of the same shape with
 random weights.
 The reference is the same network trained from random weights on the downstream task alone, with \VScratchRunsWord{}
 seeds.
-On JetClass-II and JetClass we fine-tune on \FtSizeESix{} approximately class-balanced jets, and on \FtSizeEFour{} and
-\FtSizeEFive{} jets for the scaling study; all pretrained models share one learning rate per task and training size, \MlstFtLr{} for
-the pretrained weights and \MlstFtHeadMult{} times more for the new output layer, the ratio used in fine-tuning the
-Particle Transformer~\cite{part} (appendix~\ref{app:training}).
+On JetClass-II and JetClass we fine-tune on \FtSizeESix{} approximately class-balanced jets, with a learning rate of
+\MlstFtLr{} for the pretrained weights and \MlstFtHeadMult{} times more for the new output layer, the ratio used in
+fine-tuning the Particle Transformer~\cite{part}, and on \FtSizeEFour{} and \FtSizeEFive{} jets for the scaling study.
+At every task and training size all pretrained models share one learning rate, chosen on validation
+(appendix~\ref{app:training}).
 On top tagging and quark--gluon discrimination we fine-tune on the full training sets with the published recipe of the
 Particle Transformer~\cite{part}, and on smaller sets with one fixed schedule (appendix~\ref{app:training}).
 
@@ -146,12 +146,13 @@ backgrounds, so our efficiencies are not comparable with the numbers of the Soph
 
 \subsection{Uncertainties}\label{sec:uncertainties}
 Uncertainties are the standard deviation over independently pretrained models, each followed by one probe or one
-fine-tuning: \VRunsWord{} models for each nested label set and the \VRandWord{} random groupings, one run each.
+fine-tuning: \VRunsWord{} models for each nested label set, the \VRandWord{} random groupings, one run each, and two
+for each flavor-boundary grouping and each model with the mass regression.
 Differences between nested label sets are taken between models of the same seed, which see the same jets in the same
 order, and quoted as the mean and standard deviation of these per-seed differences; the standard error of such a mean
 is the standard deviation divided by the square root of \VRunsWord. For the random groupings the spread is over the
 groupings.
-The test-sample uncertainty of an accuracy is \EvTestSdLpJcTwoPts{} points or less, below the spread between runs; that
-of the largest rejections, where \EvRejNinetyPassLo--\EvRejNinetyPassHi{} background jets pass, is about
+The test-sample uncertainty of an accuracy is \EvTestSdLpJcTwoPts{} points or less, comparable to the smallest spreads
+between runs; that of the largest rejections, where \EvRejNinetyPassLo--\EvRejNinetyPassHi{} background jets pass, is about
 \EvRejNinetyCountPct\%, above their run spread of \EvRejNinetyRunSdPct\%.
 The bars and bands we draw are the spread over runs.
