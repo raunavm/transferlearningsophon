@@ -651,6 +651,27 @@ def e38_spec(tag: str, mem: str) -> str:
                  "ledger 38 E2/E3: flavor-boundary Rej90 and the random groupings' 188-class confusion matrices")
 
 
+
+# User 2026-12-12 (item 3): the X->gg vs X->qq column of Table C3 for the flavor-boundary groupings, which had no stored
+# probe: the pair probe (probe_bal --gluon-pair, as the nested and random runs') on the six runs' frozen features, then
+# its Rej90 into the file e38_spec writes for the other pairs.
+GG_OUT = f"{R5.LP}/fits_v5_gg"
+
+
+def e38gg_spec(tag: str, mem: str) -> str:
+    """boot-e38gg-raunav: one CPU pod, the six probes then one pairs_rej90.py call (frozen features only)."""
+    ms = [m for a in E38_FLAV for m in models(a)]
+    fits = [f"[ -f {GG_OUT}/{m}.json ] || " + peak(f"python3 experiments/EVAL/probe_bal.py --model {m} --checkpoints best70 "
+                                                  f"--gluon-pair --grid v5 --out {GG_OUT} --probs-out {GG_PROBS}")
+            for m in ms]
+    out = e38_rej90_out("gg_vs_qq")
+    rej = (f"python3 experiments/EVAL/pairs_rej90.py --pair gg_vs_qq "
+           + " ".join(f"--model {m}={rej90_input('gg_vs_qq', m)}" for m in ms) + f" --out {out}")
+    row = "\n  ".join([check_inputs(f"{R5.LP}/{m}/DONE" for m in ms), f"mkdir -p {E38_DIR}"] + fits
+                      + [f"[ -e {out} ] || " + peak(rej)])
+    return _spec(tag, "boot-e38gg-raunav", [row], 1, mem,
+                 "X->gg vs X->qq probe and its Rej90 for the flavor-boundary groupings (user 2026-12-12)")
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tag", required=True, help="the pushed tag the pods clone")
@@ -661,6 +682,7 @@ def main(argv=None) -> int:
     ap.add_argument("--review", choices=("smoke", "a", "b"), help="the review rows: the smoke, or job a or b")
     ap.add_argument("--review2", choices=("smoke", "job"), help="the second review's rows from the cache")
     ap.add_argument("--e38", action="store_true", help="boot-e38-raunav, ledger 38 E2/E3 inputs")
+    ap.add_argument("--e38gg", action="store_true", help="boot-e38gg-raunav, X->gg vs X->qq for the flavor-boundary runs")
     ap.add_argument("--parte", action="store_true", help="boot-parte-raunav, the Part E read-out")
     ap.add_argument("--rej90", action="store_true", help="boot-rej90-raunav, Rej90 of the Fig. 3(c) pairs")
     ap.add_argument("--rej50", action="store_true", help="boot-rej50-raunav, Rej50 of the Fig. 3(c) pairs")
@@ -679,6 +701,7 @@ def main(argv=None) -> int:
                   else ("boot-rej90-raunav", rej90_spec(a.tag, a.mem)) if a.rej90
                   else ("boot-parte-raunav", part_e_spec(a.tag, a.mem)) if a.parte
                   else ("boot-e38-raunav", e38_spec(a.tag, a.mem)) if a.e38
+                  else ("boot-e38gg-raunav", e38gg_spec(a.tag, a.mem)) if a.e38gg
                   else ({"smoke": "boot-ftfix-smoke-acc-raunav", "job": "boot-ftfix-raunav",
                          "bench": "boot-ftfix-bench-raunav"}[a.ftfix],
                         ftfix_spec(a.tag, a.mem, a.ftfix == "smoke", a.ftfix == "bench")) if a.ftfix

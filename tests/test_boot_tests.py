@@ -299,3 +299,16 @@ def test_the_e38_job_reads_the_flavor_groupings_and_the_random_groupings_probes(
     assert "name: boot-e38-raunav\n" in text and "nvidia.com/gpu" not in text and text.count("pairs_rej90.py") == 6
     assert text.count("probe_confusion.py") == 1 and text.count("/best70/jc2bal_N1000000.npz") >= 5
     assert all(f"mtx-{r}=" in text for a in b.E38_FLAV for r in b.ARMS[a])
+
+
+def test_the_gluon_pair_job_fits_the_six_flavor_runs_then_their_rej90():
+    """User 2026-12-12 (Table C3's X->gg dashes): the pair probe on each flavor-boundary run's frozen features, then one
+    Rej90 file where e38_spec writes the other pairs'; CPU only."""
+    b = _load("build_boot_tests_jobs_t", "scripts/build_boot_tests_jobs.py")
+    text = b.e38gg_spec("mtx-s9.99", "16Gi")
+    ms = [f"mtx-{r}" for a in b.E38_FLAV for r in b.ARMS[a]]
+    assert len(ms) == 6 and "name: boot-e38gg-raunav\n" in text and "nvidia.com/gpu" not in text
+    assert text.count("--gluon-pair --grid v5 --out /data/results/eval/v2_linprobe_bal/fits_v5_gg ") == 6
+    assert all(f"--model {m}=/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/{m}/best70/jc2bal_pairs_gg_vs_qq.npz"
+               in text for m in ms)
+    assert text.count("pairs_rej90.py") == 1 and "--out /data/results/eval/e38/rej90_flav_gg_vs_qq.json" in text
