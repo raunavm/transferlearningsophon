@@ -684,10 +684,15 @@ SCALING_OUT = "/data/results/eval/probe_scaling"
 SCALING_MODELS = tuple(f"mtx-{r}-s{s}" for r in ("l188", "l162", "r42q1", "r16q1") for s in (1, 2, 3))
 
 
-def scaling_spec(tag: str, parallelism: int) -> str:
+# user 2026-12-12 (B3): the same for both runs of each model pretrained with the mass regression, a second job
+SCALING_MASS_MODELS = tuple(f"mtx-{r}-s{s}" for r in ("l162mass", "r16q1mass") for s in (1, 2))
+
+
+def scaling_spec(tag: str, parallelism: int, models: tuple = SCALING_MODELS, name: str = "probe-scaling-raunav") -> str:
     """Linear probes against training size (user 2026-12-12, item 2): experiments/EVAL/probe_scaling.py for the twelve
-    nested-set runs; the class-balanced sets at 100 ... 300,000 jets must be staged first (ft-sizes-stage-raunav)."""
-    rows = [f"MODEL={m}" for m in SCALING_MODELS]
+    nested-set runs (or `models`); the class-balanced sets at 100 ... 300,000 jets must be staged first
+    (ft-sizes-stage-raunav)."""
+    rows = [f"MODEL={m}" for m in models]
     need = " ".join(f"{JB.BAL}/train_N{n}_s1.parquet" for n in (100, 300, 3000, 30000, 300000))
     body = f"""set -euo pipefail
 {JB._start(tag)}
@@ -698,13 +703,14 @@ for F in {need}; do [ -f ${{F}} ] || {{ echo "FATAL: ${{F}} is not staged"; exit
 python3 experiments/EVAL/probe_scaling.py --model ${{MODEL}} --out {SCALING_OUT}
 echo "PROBE SCALING ${{MODEL}} COMPLETE"
 """
-    return indexed("probe-scaling-raunav", body, len(rows), parallelism, "20Gi", "8",
+    return indexed(name, body, len(rows), parallelism, "20Gi", "8",
                    "linear probes against training size, 1e2 to 1e6 jets (user 2026-12-12)")
 
 
 PINNED = {"fit": "linear", "fill": "linear", "sib": "linear", "coarse": "linear", "nat": "linear", "sophon": "linear",
           "xbx": "linear", "mlp": "mlp", "atlas": "atlas", "atlas-part": "atlas", "mlp-cpu": "mlp",
-          "mlp-init-cpu": "mlp", "atlas-cpu": "atlas", "atlas-part-cpu": "atlas", "scaling": "linear"}
+          "mlp-init-cpu": "mlp", "atlas-cpu": "atlas", "atlas-part-cpu": "atlas", "scaling": "linear",
+          "scaling-mass": "linear"}
 
 
 def build(tag: str, parallelism: int) -> dict[str, str]:
@@ -715,7 +721,8 @@ def build(tag: str, parallelism: int) -> dict[str, str]:
              "atlas-part": atlas_part_spec(tag, parallelism), "rebin": rebin_spec(tag),
              "boot": boot_spec(tag), "bootl3": bootl3_spec(tag), "bootall": bootall_spec(tag), "checks": checks_spec(tag),
              **cpu_refit_specs(parallelism), "cpu-after": cpu_after_spec(tag), "bootall-ft": bootall_ft_spec(tag),
-             "scaling": scaling_spec(tag, parallelism)}
+             "scaling": scaling_spec(tag, parallelism),
+             "scaling-mass": scaling_spec(tag, parallelism, SCALING_MASS_MODELS, "probe-scaling-mass-raunav")}
     return {k: pin_cpu(v, FAMILY_CPU[PINNED[k]]) if k in PINNED else v for k, v in specs.items()}
 
 
@@ -726,7 +733,8 @@ def main(argv=None) -> int:
     ap.add_argument("kinds", nargs="+", choices=("all", "fit", "fill", "sib", "coarse", "qcdhf", "nat", "sophonx",
                                                  "sophon", "xbx", "mlp", "atlas", "atlas-part", "rebin", "boot", "bootl3",
                                                  "bootall", "checks", "mlp-cpu", "mlp-init-cpu", "atlas-cpu",
-                                                 "atlas-part-cpu", "cpu-after", "bootall-ft", "scaling"))
+                                                 "atlas-part-cpu", "cpu-after", "bootall-ft", "scaling",
+                                                 "scaling-mass"))
     a = ap.parse_args(argv)
     if not re.fullmatch(r"mtx-s\d+\.\d+", a.tag):
         raise SystemExit(f"FATAL: --tag {a.tag} is not an mtx-sN.NN tag")
