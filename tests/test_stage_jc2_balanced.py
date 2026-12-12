@@ -89,5 +89,8 @@ def test_growing_the_sizes_keeps_every_staged_subset():
     order = sorted(sjb.SIZES + new)
     for a, b in zip(order, order[1:]):
         assert set(g[f"train_N{a}_s1.parquet"].tolist()) <= set(g[f"train_N{b}_s1.parquet"].tolist())
-    assert len(g["train_N3000_s1.parquet"]) == 3_000
+    # class 174 has 9 jets, short of its quota of 15 or 16 at 3,000: it keeps all 9 and the rest is not moved
+    src, lab = c["ft_heldout"]
+    n3k, c174 = g["train_N3000_s1.parquet"], set(src[lab == 174].tolist())
+    assert c174 <= set(n3k.tolist()) and 3_000 - 7 <= len(n3k) <= 3_000 - 6
     assert len(g["train_N100_s1.parquet"]) == 100

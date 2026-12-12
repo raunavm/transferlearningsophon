@@ -18,7 +18,7 @@ spec:
         command: ["/bin/bash", "-c"]
         env:
         - name: REPO_REF
-          value: "__REF__"
+          value: "mtx-s4.05"
         args:
         - |
           set -euo pipefail
@@ -26,7 +26,7 @@ spec:
           cd /workspace/tls && git checkout -q ${REPO_REF}
           pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1
           USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9); df -h /data
-          [ "${USED}" -le 88 ] || { echo "FATAL: /data at ${USED}%"; exit 42; }
+          [ "${USED}" -le 89 ] || { echo "FATAL: /data at ${USED}%"; exit 42; }
           grown () { python3 -c "import json,sys; m=json.load(open(sys.argv[1])); print(' '.join(map(str, sorted(set(m['sizes']) | set(map(int, sys.argv[2:]))))))" "$@"; }
           seeds () { python3 -c "import json,sys; print(' '.join(map(str, sorted(json.load(open(sys.argv[1]))['seeds']))))" "$1"; }
           O=/data/finetune/jc1

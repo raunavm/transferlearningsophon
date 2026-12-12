@@ -1166,9 +1166,9 @@ def mass_values(R, runs: dict) -> dict:
 
 
 def mass_columns(tex: str, vals: dict) -> str:
-    """Table 4 (PI 2026-11-26, LEDGER 34.4): the resolution in percent with one decimal, the response with three (one
-    more for a whole column where a spread rounds to zero), every cell from the unrounded values (vals: mass_values),
-    matched to its row by block and label."""
+    """Table 4 (PI 2026-11-26, LEDGER 34.4): the resolution in percent with one decimal, the response with three (a
+    spread that rounds to zero to its first significant digit, that cell alone: pm_digits), every cell from the
+    unrounded values (vals: mass_values), matched to its row by block and label."""
     rows, block = [], None        # each a line to keep, or (row label, its key in vals) for a data row
     for ln in tex.split("\n"):
         if ln.strip() == r"& resolution & median response \\":
