@@ -1,0 +1,57 @@
+{
+ "eps_s": 0.9,
+ "models": {
+  "mtx-flavf0-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/mtx-flavf0-s1/best70/jc2bal_pairs_gg_vs_qq.npz",
+   "n_bkg": 5000,
+   "n_bkg_pass": 795,
+   "n_sig": 5000,
+   "rej90": 6.289308176100628,
+   "rows_sha256": "787341ca198634f84029ea5cf6dd7288cc1b44dd302e489610e8a167a1013282"
+  },
+  "mtx-flavf0-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/mtx-flavf0-s2/best70/jc2bal_pairs_gg_vs_qq.npz",
+   "n_bkg": 5000,
+   "n_bkg_pass": 860,
+   "n_sig": 5000,
+   "rej90": 5.787037037037036,
+   "rows_sha256": "787341ca198634f84029ea5cf6dd7288cc1b44dd302e489610e8a167a1013282"
+  },
+  "mtx-flavf1-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/mtx-flavf1-s1/best70/jc2bal_pairs_gg_vs_qq.npz",
+   "n_bkg": 5000,
+   "n_bkg_pass": 850,
+   "n_sig": 5000,
+   "rej90": 5.861664712778429,
+   "rows_sha256": "787341ca198634f84029ea5cf6dd7288cc1b44dd302e489610e8a167a1013282"
+  },
+  "mtx-flavf1-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/mtx-flavf1-s2/best70/jc2bal_pairs_gg_vs_qq.npz",
+   "n_bkg": 5000,
+   "n_bkg_pass": 821,
+   "n_sig": 5000,
+   "rej90": 6.082725060827251,
+   "rows_sha256": "787341ca198634f84029ea5cf6dd7288cc1b44dd302e489610e8a167a1013282"
+  },
+  "mtx-flavf1r-s1": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/mtx-flavf1r-s1/best70/jc2bal_pairs_gg_vs_qq.npz",
+   "n_bkg": 5000,
+   "n_bkg_pass": 818,
+   "n_sig": 5000,
+   "rej90": 6.112469437652812,
+   "rows_sha256": "787341ca198634f84029ea5cf6dd7288cc1b44dd302e489610e8a167a1013282"
+  },
+  "mtx-flavf1r-s2": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/mtx-flavf1r-s2/best70/jc2bal_pairs_gg_vs_qq.npz",
+   "n_bkg": 5000,
+   "n_bkg_pass": 780,
+   "n_sig": 5000,
+   "rej90": 6.410256410256411,
+   "rows_sha256": "787341ca198634f84029ea5cf6dd7288cc1b44dd302e489610e8a167a1013282"
+  }
+ },
+ "pair": "gg_vs_qq",
+ "script": "experiments/EVAL/pairs_rej90.py",
+ "script_sha256": "ccf86920e1e58435005f21ea93d8d0ca2d14da97d31513bb3274dd84c17dd5c3",
+ "signal": "y == 1"
+}

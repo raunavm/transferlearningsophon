@@ -620,7 +620,7 @@ def part_e_spec(tag: str, mem: str) -> str:
 
 # ------------------------------------------------------------------ ledger 38 evidence (E2, E3), CPU, stored outputs only
 # E2: Rej90 of the six pairs with stored binary probes for the three flavor-boundary groupings (two runs each; X->gg vs
-# X->qq has no stored probe for them); E3: the 188-class probe's confusion matrix for the five random groupings.
+# X->qq from e38gg below); E3: the 188-class probe's confusion matrix for the five random groupings.
 E38_DIR = "/data/results/eval/e38"
 E38_FLAV = ("flavf0", "flavf1", "flavf1r")
 

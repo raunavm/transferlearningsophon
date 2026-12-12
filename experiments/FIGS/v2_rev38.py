@@ -131,9 +131,9 @@ def e1(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
 # ------------------------------------------------------------------ E2
 def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list, str]:
     """Rej90 for the seven pairs and every label set: the nested sets and the random groupings from pairs_rej90/, the
-    flavor-boundary groupings from e38/rej90_flav_<pair>.json (two runs each: both values, no +-). X->gg vs X->qq has no
-    stored probe of the flavor-boundary groupings. Status from the label maps (mlst_results.merge_status; X->gg vs X->qq
-    from the ledger 33 export)."""
+    flavor-boundary groupings from e38/rej90_flav_<pair>.json (two runs each), X->gg vs X->qq included (boot-e38gg,
+    user 2026-12-12). Status from the label maps (mlst_results.merge_status; X->gg vs X->qq from the ledger 33 export,
+    which has none for the flavor-boundary groupings: blank)."""
     import make_tables as MT
     status = R.merge_status(root)
     ggx = json.loads((data / "stats/ledger33_exports.json").read_text())["gg_vs_qq"]
