@@ -202,6 +202,7 @@ def test_fig2_accuracy_of_each_label_set(figures):
     assert [t.get_text() for t in fig.legends[0].get_texts()] == ["linear probe", "fine-tuned",
                                                                    "trained from scratch", "random groupings"]
     assert fig.legends[0].legend_handles[3].get_marker() == "D"          # blind read 1, A33: the diamond explained
+    assert fig.legends[0].legend_handles[3].get_fillstyle() == "left"    # blind read 2, A26: neither open nor filled
 
 
 def test_no_figure_draws_single_runs(figures):
@@ -328,6 +329,10 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures):
         line = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_linestyle() == "-"][0]
         diffs = V.size_diff_series(task, "fine-tuned", "R16_Q1")
         assert np.allclose(line.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
+        # blind read 2, A28: as Fig. C8, markers with SD bars dodged in x, joined by their means; no bands below
+        assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
+        assert np.allclose(line.get_xdata(), [n * (1 + V.SIZE_DODGE) for n in sorted(diffs)])
+        assert ax.yaxis.labelpad >= 4.0 + V.SIZE_YPAD
         fmt = rx.yaxis.get_major_formatter()
         assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
     with V.names():
@@ -362,7 +367,11 @@ def test_figC8_top_and_quark_gluon_against_size(figures):
         assert len([t for t in ax.get_yticks() if ax.get_ylim()[0] <= t <= ax.get_ylim()[1]]) >= 4
         # blind read 1, A35: markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
-        xs = [n * (1 + V.BENCH_DODGE) for n in ns]                                       # 17 classes: one step right
+        xs = [n * (1 + V.SIZE_DODGE) for n in ns]                                        # 17 classes: one step right
+        assert ax.yaxis.labelpad >= 4.0 + V.SIZE_YPAD                      # blind read 2, A28: clear of the top tick
+        top = [v for v in ax.get_yticks() if ax.get_ylim()[0] <= v <= ax.get_ylim()[1]][-1]
+        assert ax.yaxis.get_major_formatter()(top, None) == "" or \
+            (top - ax.get_ylim()[0]) / np.ptp(ax.get_ylim()) < 0.93     # no tick label beside the y label's end
         low = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and len(ln.get_xdata()) == len(ns)][0]
         assert np.allclose(low.get_xdata(), xs)
         assert np.allclose(low.get_ydata(), [V.mean_sd(V.bench_diff(key, n, "R16_Q1"))[0] for n in ns])

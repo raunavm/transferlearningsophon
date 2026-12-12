@@ -403,7 +403,9 @@ def draw_fig2(path: pathlib.Path) -> None:
                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"]),
                Line2D([], [], linestyle="none", marker=S.MARKERS["RAND"], markersize=ACC_DOT * 0.92,
                       markeredgecolor=S.SERIES["RAND"], markeredgewidth=ACC_MEW, markerfacecolor=S.SERIES["RAND"],
-                      label="random groupings")]           # blind read 1, A33: the diamond behind the dotted divider
+                      fillstyle="left", markerfacecoloralt="white",
+                      label="random groupings")]           # blind read 1, A33: the diamond behind the dotted divider;
+    # blind read 2, A26: half filled, as it is open in the probe row and filled in the fine-tuned row
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=2.2, columnspacing=1.6)
     S.save(fig, path)
 
@@ -1020,6 +1022,21 @@ def size_diff_series(task: str, mode: str, net: str) -> dict:
     return out
 
 
+SIZE_YPAD = 1.0              # blind read 2, A28: pt added to the upper panels' y-label pad (2 puts Fig. C8(b)'s into (a))
+SIZE_DODGE = 0.05            # blind read 1, A35 / 2, A28: the lower panels' markers and SD bars, +-5% in x between sets
+
+
+def _dodged_diffs(rx, runs_at: dict, net: str) -> None:
+    """A nested set's difference to 188 classes in a lower panel: at each training size {n: the runs}, the mean as its
+    marker with an SD bar (_bar), dodged by SIZE_DODGE in x (162, 43, 17 classes at -1, 0, +1), joined by the means."""
+    j = SIZE_SETS.index(net) - 2
+    ns = sorted(runs_at)
+    xs = [n * (1 + SIZE_DODGE) ** j for n in ns]
+    means = [_bar(rx, x_, runs_at[n], S.SERIES[net], marker=S.MARKERS[net], size=G.MARKER + 0.5, z=2.7)[1]
+             for x_, n in zip(xs, ns)]
+    rx.plot(xs, means, color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.5)
+
+
 def draw_fig9_size(path: pathlib.Path) -> None:
     """Fig. 9 (coordinator 2026-12-11): fine-tuned accuracy on JetClass-II and JetClass against the number of training
     jets, the four nested sets and the network trained from scratch (grey, dashed), each the mean over runs with a band
@@ -1042,6 +1059,7 @@ def draw_fig9_size(path: pathlib.Path) -> None:
         rx.xaxis.set_minor_formatter(ticker.NullFormatter())
         S.title(ax, title)
         S.labels(ax, ylabel="Accuracy (%)")
+        ax.yaxis.labelpad += SIZE_YPAD
         S.labels(rx, G.X_JETS, SIZE_LOWER_Y if k == 0 else None)     # (a) only: (b)'s ran into (a)'s frame
         for a in (ax, rx):
             S.fine_grid(a)
@@ -1059,10 +1077,8 @@ def draw_fig9_size(path: pathlib.Path) -> None:
                 series = size_series(task, mode, net)
                 ns = sorted(series)
                 _band(ax, [n * at for n in ns], [series[n] for n in ns], S.SERIES[net], line=look)
-                if net != "L188":
-                    diffs = size_diff_series(task, mode, net)
-                    ns = sorted(diffs)
-                    _band(rx, [n * at for n in ns], [diffs[n] for n in ns], S.SERIES[net], line=look)
+                if net != "L188":            # blind read 2, A28: as Fig. C8, markers with SD bars, dodged; no bands
+                    _dodged_diffs(rx, size_diff_series(task, mode, net), net)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
         S.data_ylim(ax)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
@@ -1086,7 +1102,6 @@ def draw_fig9_size(path: pathlib.Path) -> None:
 # ------------------------------------------------------------------ Fig. C8: top and quark/gluon against training size
 BENCH_TASKS = (("top", "Top tagging"), ("qg", "Quark–gluon discrimination"))
 BENCH_SHIFT = 0.25           # cm from the gap to the left margin: the lower axis labels are decimals ("−0.5")
-BENCH_DODGE = 0.05           # blind read 1, A35: the lower panels' markers and SD bars, +-5% in x between the sets
 BENCH_LOWER_STEP = 0.25      # the lower panels' tick step: three or four labels over their half-point range
 BENCH_LOWER = 1.0            # the lower panel as tall as the upper (Fig. 5: LOWER_OF_UPPER): three overlapping bands
 
@@ -1133,6 +1148,7 @@ def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
         rx.xaxis.set_minor_formatter(ticker.NullFormatter())
         S.title(ax, title)
         S.labels(ax, ylabel="Accuracy (%)")
+        ax.yaxis.labelpad += SIZE_YPAD
         S.labels(rx, G.X_JETS, SIZE_LOWER_Y if k == 0 else None)
         for a in (ax, rx):
             S.fine_grid(a)
@@ -1145,14 +1161,11 @@ def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
                     "markerfacecolor": S.SERIES[net], "zorder": 2.6}
             _band(ax, ns, [list(bench_runs(key, n, net).values()) for n in ns], S.SERIES[net], line=look)
             if net != "L188":            # A35: markers with SD bars, dodged, joined by their means; no bands
-                j = SIZE_SETS.index(net) - 2                       # 162, 43, 17 classes at -1, 0, +1
-                xs = [n * (1 + BENCH_DODGE) ** j for n in ns]
-                means = [_bar(rx, x_, bench_diff(key, n, net), S.SERIES[net], marker=S.MARKERS[net],
-                              size=G.MARKER + 0.5, z=2.7)[1] for x_, n in zip(xs, ns)]
-                rx.plot(xs, means, color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.5)
+                _dodged_diffs(rx, {n: bench_diff(key, n, net) for n in ns}, net)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
         S.data_ylim(ax)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
+        S.clear_edge_labels(ax, high=True)      # blind read 2, A28: no label at the top, where the y label ends
         S.data_ylim(rx, pad=0.12)
         lo_, hi_ = rx.get_ylim()
         span = hi_ - lo_
