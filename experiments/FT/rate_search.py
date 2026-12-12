@@ -15,6 +15,8 @@ Rules, applied to the raw per-cell facts of pull_mlst_data.rate_search_scan (bud
              lowest rate tried and that is the floor (FIXED_SEARCH_FLOOR, 1e-5)
 
     python3 experiments/FT/rate_search.py SCAN.json              # one line per row
+    python3 experiments/FT/rate_search.py SCAN.json --sizes      # the half-decade rows (user 2026-12-12): sizes_search_plan,
+                                                                 # sizes_steps/sizes_check, SIZES_ROW_RATE*; no original rate
 """
 from __future__ import annotations
 
@@ -42,19 +44,21 @@ def _rel(path: str) -> str:
     return path[len(FT_ROOT):]
 
 
-def cell_state(rec: dict | None, lr: str, n: int, b) -> tuple:
-    """(value: float | DIVERGED | None while it runs, [schedule errors]) of one cell's scan record."""
+def cell_state(rec: dict | None, lr: str, n: int, b, sched: tuple | None = None) -> tuple:
+    """(value: float | DIVERGED | None while it runs, [schedule errors]) of one cell's scan record; sched: (steps, check)
+    of the row's rule, the one rule's by default."""
     if rec is None:
         return None, []
+    steps, chk = sched or (b.FIXED_STEPS[n], b.FIXED_CHECK[n])
     errs = []
     for a in rec["attempts"]:
         m = a.get("manifest")
         if m is None:
             continue
         spe, ep = (int(m[k]) if m.get(k) not in (None, "") else 0 for k in ("steps_per_epoch", "max_epochs"))
-        if m.get("lr") != lr or spe != b.FIXED_CHECK[n] or ep * spe != b.FIXED_STEPS[n]:
+        if m.get("lr") != lr or spe != chk or ep * spe != steps:
             errs.append(f"{a['dir']}: lr {m.get('lr')}, {ep} checks of {spe} steps; the row's rule is lr {lr}, "
-                        f"{b.FIXED_STEPS[n]} steps in checks of {b.FIXED_CHECK[n]}")
+                        f"{steps} steps in checks of {chk}")
     if rec.get("superseded"):
         errs.append(f"{rec['attempts'][-1]['dir']}: SUPERSEDED, never read")
     if rec.get("diverged_record") or any(a.get("first_nonfinite_check") is not None for a in rec["attempts"]):
@@ -64,36 +68,38 @@ def cell_state(rec: dict | None, lr: str, n: int, b) -> tuple:
     return None, errs
 
 
-def evaluate(scan: dict, b=None) -> list:
-    """One dict per row of build_ft_budget_jobs.fixed_search_plan, in its order."""
+def evaluate(scan: dict, b=None, sizes: bool = False) -> list:
+    """One dict per row of build_ft_budget_jobs.fixed_search_plan (sizes: sizes_search_plan), in its order."""
     b = b or builder()
     cells = scan["cells"]
     paper = {}
-    for c in b.paper_fixed_cells():
+    for c in (b.sizes_row_cells() if sizes else b.paper_fixed_cells()):
         if c["task"] != "topkin":
             paper.setdefault((c["task"], c["n"], "pre" if c["init"] else "scratch"), []).append(c)
     rows = []
-    for (task, n, kind), rates in b.fixed_search_plan().items():
+    for (task, n, kind), rates in (b.sizes_search_plan() if sizes else b.fixed_search_plan()).items():
+        sched = (b.sizes_steps(n), b.sizes_check(n)) if sizes else None
         vals, errs = {}, []
         for lr, dirs in rates.items():
             states = []
             for d in dirs:
-                v, e = cell_state(cells.get(_rel(d)), lr, n, b)
+                v, e = cell_state(cells.get(_rel(d)), lr, n, b, sched)
                 states.append(v)
                 errs += e
             vals[lr] = DIVERGED if DIVERGED in states else (None if None in states else sum(states) / len(states))
-        recorded, original = b.row_rate(task, n, kind), b.original_rate(task, kind)
+        recorded, original = ((b.sizes_row_rate(task, n, kind), None) if sizes
+                              else (b.row_rate(task, n, kind), b.original_rate(task, kind)))
         rerun_diverged = []
         if recorded is not None:     # every paper cell at the recorded rate: one divergence fails the rate for the row
             for c in paper.get((task, n, kind), []):
-                v, e = cell_state(cells.get(_rel(c["out"])), recorded, n, b)
+                v, e = cell_state(cells.get(_rel(c["out"])), recorded, n, b, sched)
                 errs += e
                 if v == DIVERGED:
                     rerun_diverged.append(_rel(c["out"]))
             if rerun_diverged and recorded in vals:
                 vals[recorded] = DIVERGED
         # FT-10, recorded in the builder: a rate that diverged in the row's rerun stays failed after the row moves on
-        for lr in getattr(b, "FIXED_RERUN_DIVERGED", {}).get((task, n, kind), ()):
+        for lr in getattr(b, "SIZES_RERUN_DIVERGED" if sizes else "FIXED_RERUN_DIVERGED", {}).get((task, n, kind), ()):
             if lr in vals:
                 vals[lr] = DIVERGED
                 rerun_diverged.append(f"{lr} (rerun, FIXED_RERUN_DIVERGED)")
@@ -125,8 +131,8 @@ def evaluate(scan: dict, b=None) -> list:
             status = "edge: highest rate"
         settled = status.startswith("settled")
         if settled and recorded != best:
-            errs.append(f"selected {best}, recorded {recorded}: record the row's rate in FIXED_ROW_RATE"
-                        + ("_SCRATCH" if kind == "scratch" else ""))
+            errs.append(f"selected {best}, recorded {recorded}: record the row's rate in "
+                        + ("SIZES_ROW_RATE" if sizes else "FIXED_ROW_RATE") + ("_SCRATCH" if kind == "scratch" else ""))
         if not settled and recorded is not None:
             errs.append(f"recorded {recorded} but the row is {status}")
         rows.append({"task": task, "n": n, "kind": kind, "values": vals, "best": best, "status": status, "tied": tied,
@@ -142,7 +148,7 @@ def fmt(row: dict) -> str:
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    rows = evaluate(json.loads(pathlib.Path(argv[0]).read_text()))
+    rows = evaluate(json.loads(pathlib.Path(argv[0]).read_text()), sizes="--sizes" in argv[1:])
     for r in rows:
         print(fmt(r))
         for e in r["issues"]:

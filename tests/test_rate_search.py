@@ -364,3 +364,27 @@ def test_part_e_is_the_head_rate_cell_on_five_other_runs():
     text = B.spec("ft-budget-fixed-cs15-e-raunav", cells, "mtx-s9.99", 5, "58Gi", retries=B.PART_E_RETRIES)
     assert "backoffLimitPerIndex: 1\n" in text and "completions: 5\n" in text and "KEEPHEAD" not in text
     assert "backoffLimitPerIndex: 3\n" in B.spec("x-raunav", cells[:1], "mtx-s9.99", 1, "58Gi")
+
+
+def test_the_sizes_rows_are_read_on_their_own_schedule_and_never_fall_back_to_an_original_rate():
+    """User 2026-12-12: a half-decade row (3e4: 3,000 steps in checks of 25 under max(3,000, 0.08 N)) is read with
+    --sizes; a one-rule schedule there is an issue, and the record to fill is SIZES_ROW_RATE."""
+    n, rates = 30_000, ("1e-4", "3e-4", "1e-3")
+    plan = {("jc1", n, "pre"): {lr: [f"{RS.FT_ROOT}s/{lr}"] for lr in rates}}
+    fake = types.SimpleNamespace(sizes_search_plan=lambda: plan, sizes_row_cells=lambda: [],
+                                 sizes_row_rate=lambda t, n_, k: None, sizes_steps=B.sizes_steps,
+                                 sizes_check=B.sizes_check, FIXED_SEARCH_FLOOR="1e-5")
+    steps, chk = B.sizes_steps(n), B.sizes_check(n)
+    assert (steps, chk) == (3_000, 25)
+
+    def cell(lr, best, check=chk):
+        m = {"lr": lr, "steps_per_epoch": str(check), "max_epochs": str(steps // check)}
+        return {"done": True, "superseded": False, "diverged_record": None,
+                "attempts": [{"dir": "x", "manifest": m, "first_nonfinite_check": None, "best_metric": best}]}
+    row = RS.evaluate(_scan({"1e-4": cell("1e-4", 0.80), "3e-4": cell("3e-4", 0.85), "1e-3": cell("1e-3", 0.8)}),
+                      fake, sizes=True)[0]
+    assert row["status"] == "settled" and row["best"] == "3e-4" and row["original"] is None
+    assert any("record the row's rate in SIZES_ROW_RATE" in e for e in row["issues"])
+    row = RS.evaluate(_scan({"1e-4": cell("1e-4", 0.80), "3e-4": cell("3e-4", 0.85, check=50), "1e-3": cell("1e-3", 0.8)}),
+                      fake, sizes=True)[0]
+    assert any("checks of 50 steps" in e for e in row["issues"])
