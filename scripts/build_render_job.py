@@ -68,7 +68,7 @@ spec:
           cd /workspace/repo && git checkout -q ${{COMMIT}} || exit 1
           export DEBIAN_FRONTEND=noninteractive
           (apt-get update -qq && apt-get install -y -qq --no-install-recommends texlive-latex-base \\
-             texlive-latex-extra texlive-fonts-recommended cm-super dvipng) > ${{OUT}}/apt.txt 2>&1 \\
+             texlive-latex-extra texlive-fonts-recommended cm-super dvipng poppler-utils) > ${{OUT}}/apt.txt 2>&1 \\
              || {{ echo "FATAL: TeX Live did not install"; tail -5 ${{OUT}}/apt.txt; exit 1; }}
           pip install --no-cache-dir -q {pins} pyarrow || exit 1
           latex --version | head -1
@@ -208,6 +208,8 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
           # 2026-12-12: a compile that failed (a DNS error fetching tectonic's bundle at 82a15b7) fails the job
           cp -f paper/journal/v2/floats.pdf ${OUT}/floats.pdf 2>/dev/null \\
             || { echo "FATAL: no floats.pdf (tectonic did not compile it)"; exit 6; }
+          # user 2026-12-12 (A4): the text of every PDF beside it, for grep; layout is judged from rendered pages only
+          for f in checkpoint floats; do pdftotext -layout ${OUT}/${f}.pdf ${OUT}/${f}.txt || exit 7; done
 """,
               "check": """          python3 scripts/overfull_floats.py ${OUT}/tectonic.txt paper/journal/v2 > ${OUT}/overfull.txt 2>&1; rc=$?
           cat ${OUT}/overfull.txt
