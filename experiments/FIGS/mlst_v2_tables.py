@@ -129,7 +129,7 @@ def name(maps: dict, arm: str) -> str:
 
 TABLE1_CAPTION = ("The nested label sets and the random groupings, what each merges from the finer set above it, and "
                   "the number of pretraining runs; the flavor-boundary groupings are in table~\\ref{tab:flavor} and the "
-                  "models with mass regression in appendix~\\ref{app:mass}.")
+                  "models pretrained with the mass regression in section~\\ref{sec:labelsets}.")
 
 
 def short(maps: dict, arm: str) -> str:

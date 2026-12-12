@@ -39,6 +39,8 @@ quarks are one class.
 We also pretrain on random groupings into \Kcoarse{} classes with the same shares of the training jets, and on three
 \Kcoarse-class groupings: one with no flavor boundary, one with a bottom boundary in the four-quark decays, and one that
 moves as many four-quark decays chosen at random.
+We also ask what a target that no label set contains does to the features: the \Kres- and \Kcoarse-class sets are
+pretrained a second time with an auxiliary regression of the jet mass, as CMS taggers are trained.
 
 We evaluate each model in the two ways a pretrained model is used.
 With the network frozen, a linear classifier on its class token, the vector in which the network summarizes a jet
@@ -56,4 +58,5 @@ Coarser labels cost accuracy on the pretraining classes, mostly where they merge
 separation of one heavy flavor from another, which random groupings of the same size lose although they keep the
 accuracy.
 A flavor distinction survives in the frozen features where some classes still require it, and fine-tuning closes most
-of the frozen-feature difference on the pretraining classes and less of it on JetClass.
+of the frozen-feature difference on the pretraining classes and less of it on JetClass; an auxiliary regression of the
+jet mass sharpens the mass resolution of the frozen features at a small cost after fine-tuning.

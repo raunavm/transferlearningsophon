@@ -286,9 +286,8 @@ Our own network trained from scratch differs from the published one in its archi
 training recipe, so its rejection is not that of the published script.
 
 \section{Jet mass regression}\label{app:mass}
-Mass regression, used in CMS taggers to improve the jet mass scale and resolution over the soft-drop
-mass~\cite{cmsmassreg,glopartdp}, adds a target that no label set contains.
-The \Kres- and \Kcoarse-class models are pretrained a second time with one more output $\hat\theta$, trained to predict
+The models pretrained with the mass regression (section~\ref{sec:labelsets}) have one more output $\hat\theta$,
+trained to predict
 $\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$, where $m_{\mathrm{SD}}$ is the reconstructed jet mass computed after
 soft, wide-angle particles are removed (the soft-drop mass~\cite{softdrop,mmdt}) and $m_{\mathrm{gen}}$ the same mass
 of the matched jet before detector effects, with the loss
@@ -319,8 +318,8 @@ An MLP probe on the features of the \Kres-class model estimates the mass with a 
 \VResSoftDrop\% for the reconstructed soft-drop mass itself.
 With the regression in pretraining the same probe reaches \VResMlpResMass\%, and the regression output of the network
 \VResHeadResMass\%; at \Kcoarse{} classes the probe improves from \VResMlpCoarse\% to \VResMlpCoarseMass\%.
-After fine-tuning, the models pretrained with the regression are lower by about half a point on the pretraining classes (table~\ref{tab:massft})
-and by \VDFtJcOneMassResOne{} points on JetClass, at both label sets.
+Section~\ref{sec:mass} and table~\ref{tab:auxmass} compare the models with and without the regression on every
+task; table~\ref{tab:massft} gives the differences between runs of the same seed.
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with one (filled), for each label set. The dashed line is the soft-drop mass. Markers and bars
 are the mean and standard deviation over \VRunsWord{} seeds, or two for the networks with a mass output

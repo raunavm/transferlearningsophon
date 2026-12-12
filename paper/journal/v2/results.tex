@@ -230,3 +230,23 @@ And our top-tagging configuration is weaker than the published one: like Sophon,
 momenta of every jet to a common jet $p_{\mathrm T}$, which lowers the rejection of the Particle Transformer trained
 from scratch, and a \Kfull-class model pretrained on the kinematic inputs alone reaches the same rejection as ours
 (appendix~\ref{app:published}).
+
+\subsection{Auxiliary mass regression}\label{sec:mass}
+
+Pretraining with the auxiliary regression of the jet mass (section~\ref{sec:labelsets}) puts the mass into the frozen
+features and leaves what they hold about the classes unchanged within the spread of the runs (table~\ref{tab:auxmass}).
+An MLP probe on the frozen features estimates the jet mass with a resolution of \VResMlpResMass\% for the \Kres-class
+model pretrained with the mass regression and \VResMlpCoarseMass\% for the \Kcoarse-class one, against \VResMlpRes\%
+and \VResMlpCoarse\% for the same label sets without it.
+The linear probes on the \Kfull{} JetClass-II classes and on JetClass, the resonance benchmark and the frozen
+rejections on top tagging and quark--gluon discrimination are all within the spread of the runs, including the higher
+frozen top-tagging rejection of both models pretrained with the mass regression.
+\input{tables/table_auxmass}
+
+After fine-tuning on \FtSizeESix{} jets the models pretrained with the mass regression are lower by
+\VDFtJcTwoMassRes{} and \VDFtJcTwoMassCoarse{} points on JetClass-II and by \VDFtJcOneMassRes{} and
+\VDFtJcOneMassCoarse{} points on JetClass, at \Kres{} and \Kcoarse{} classes; the cost is about the same at both label
+sets but beyond the spread of the runs only at \Kcoarse{} classes, whose runs spread less.
+On the full top-tagging and quark--gluon sets the fine-tuned rejections are within the spread of the runs.
+Table~\ref{tab:massft} gives the differences between runs of the same seed, which share their initial weights and
+their training jets in the same order.

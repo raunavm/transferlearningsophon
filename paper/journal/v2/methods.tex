@@ -86,7 +86,17 @@ family's group into another, from which whole families of equal share move back,
 from the other flavors in these decays alone; $X\to b\bar b$ and $X\to c\bar c$ stay in one group.
 The random flavor-boundary grouping instead moves as many four-quark decays chosen at random, without separating any
 two that differ only by exchanging bottom and charm.
-Two label sets are also pretrained with an auxiliary regression of the jet mass (appendix~\ref{app:mass}).
+The \Kres- and \Kcoarse-class sets are also pretrained with an auxiliary regression of the jet mass, as CMS taggers
+are~\cite{cmsmassreg,glopartdp}.
+One more output $\hat\theta$ is trained to predict $\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$, where
+$m_{\mathrm{SD}}$ is the soft-drop mass of the reconstructed jet and $m_{\mathrm{gen}}$ that of the matched
+generator-level jet, with a log-cosh loss added to the cross-entropy at weight $\lambda = \MlstMassLambda$, as in the
+CMS Global Particle Transformer~\cite{glopartdp}.
+Each of the two models is pretrained twice, with seeds 1 and 2, and each run starts from the same initial weights,
+apart from the extra output, and sees the same training jets in the same order as the run of the same seed without
+the regression.
+For a mass estimate $m_{\mathrm{est}}$ we quote the resolution $\sigma_r$, the half-width of the central 68\% of the
+response $m_{\mathrm{est}}/m_{\mathrm{gen}}$ divided by its median (appendix~\ref{app:mass}).
 
 \subsection{Probes and fine-tuning}\label{sec:probes}
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, its L2 penalty

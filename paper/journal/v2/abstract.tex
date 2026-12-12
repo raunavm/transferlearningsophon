@@ -13,3 +13,6 @@ A flavor distinction survives where some classes still require it: QCD jets, whi
 separated by bottom-quark content as long as the resonant classes are labeled by flavor.
 On JetClass, a separate dataset whose classes no model was pretrained on, fine-tuning narrows the difference between the finest and
 coarsest labels without closing it.
+An auxiliary regression of the jet mass in pretraining improves the mass resolution recovered from the frozen features
+by about a quarter, while after fine-tuning it lowers the accuracy on the pretraining classes by about half a point for
+the coarsest labels.
