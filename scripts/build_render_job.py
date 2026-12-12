@@ -197,13 +197,17 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
 """,
               "collect": """          mkdir -p ${OUT}/paper/journal/v2
           cp -rf paper/journal/v2/tables ${OUT}/paper/journal/v2/ 2>/dev/null
-          cp -f paper/journal/v2/checkpoint.pdf ${OUT}/checkpoint.pdf 2>/dev/null
+          # 2026-12-12: a compile that failed (a DNS error fetching tectonic's bundle at 82a15b7) fails the job
+          cp -f paper/journal/v2/checkpoint.pdf ${OUT}/checkpoint.pdf 2>/dev/null \\
+            || { echo "FATAL: no checkpoint.pdf (tectonic did not compile it)"; exit 6; }
           # the figures and tables alone, numbered as in the paper (PI 2026-12-10): experiments/FIGS/floats_only.py
           (cd paper/journal/v2 && /workspace/tectonic/tectonic -X compile -k checkpoint.tex > /dev/null 2>&1 \\
             && python3 ../../../experiments/FIGS/floats_only.py \\
             && /workspace/tectonic/tectonic -X compile floats.tex > ${OUT}/tectonic_floats.txt 2>&1; echo "floats rc=$?")
           grep -i -E 'undefined|error|overfull' ${OUT}/tectonic_floats.txt | head -20
-          cp -f paper/journal/v2/floats.pdf ${OUT}/floats.pdf 2>/dev/null
+          # 2026-12-12: a compile that failed (a DNS error fetching tectonic's bundle at 82a15b7) fails the job
+          cp -f paper/journal/v2/floats.pdf ${OUT}/floats.pdf 2>/dev/null \\
+            || { echo "FATAL: no floats.pdf (tectonic did not compile it)"; exit 6; }
 """,
               "check": """          python3 scripts/overfull_floats.py ${OUT}/tectonic.txt paper/journal/v2 > ${OUT}/overfull.txt 2>&1; rc=$?
           cat ${OUT}/overfull.txt
@@ -222,7 +226,9 @@ V2FIGS = {"what": "rewrite's main figures", "suffix": "-v2figs", "texdir": "pape
 """,
           "collect": """          mkdir -p ${OUT}/figures
           cp -f paper/journal/v2/figures/* ${OUT}/figures/ 2>/dev/null
-          cp -f paper/journal/v2/figures_sheet.pdf ${OUT}/figures_sheet.pdf 2>/dev/null
+          # 2026-12-12: a compile that failed (a DNS error fetching tectonic's bundle at 82a15b7) fails the job
+          cp -f paper/journal/v2/figures_sheet.pdf ${OUT}/figures_sheet.pdf 2>/dev/null \\
+            || { echo "FATAL: no figures_sheet.pdf (tectonic did not compile it)"; exit 6; }
 """,
           "check": ""}
 
