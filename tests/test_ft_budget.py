@@ -307,15 +307,17 @@ def test_the_sizes_smoke_and_search_follow_the_users_decisions():
     for (kind, n), rates in bfb.SIZES_SEARCH_START.items():
         assert len(rates) == 2 and n in bfb.SIZES_NEW["jc2b"]
 
-def test_a_settled_sizes_row_runs_twelve_new_cells_and_reads_fifteen():
-    """User 2026-12-12: each new row is the nested label sets' pretraining seeds 1-3 and three from-scratch seeds at the
-    row's settled rate; the search's three seed-1 cells at that rate are the row's own and are not run again."""
+def test_a_settled_sizes_row_runs_sixteen_new_cells_and_reads_nineteen():
+    """User 2026-12-12: each new row is the nested label sets' pretraining seeds 1-3, both runs of each model with the
+    mass regression (B4) and three from-scratch seeds at the row's settled rate; the search's three seed-1 cells at that
+    rate are the row's own and are not run again."""
     B = bfb
     saved = dict(B.SIZES_ROW_RATE), dict(B.SIZES_ROW_RATE_SCRATCH)
     try:
         B.SIZES_ROW_RATE[("jc1", 30_000)], B.SIZES_ROW_RATE_SCRATCH[("jc1", 30_000)] = "1e-4", "3e-3"
         new, read = B.sizes_row_cells(), B.sizes_row_cells(with_search=True)
-        assert len(new) == 12 and len(read) == 15
+        assert len(new) == 16 and len(read) == 19
+        assert {c["init"] for c in new if "mass" in c["init"]} == {"l162mass-s1", "l162mass-s2", "r16q1mass-s1", "r16q1mass-s2"}
         search = {c["out"] for c in B.sizes_search_cells()}
         assert {c["out"] for c in read} - {c["out"] for c in new} <= search
         assert all(c["out"].startswith(B.SIZES_ROOT + "/") and c["epochs"] * c["spe"] == 3_000 * B.BATCH for c in new)

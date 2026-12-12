@@ -644,6 +644,7 @@ SIZES_KEPT = (10_000, 1_000_000)
 # User 2026-12-12 (decisions): JetClass-II and JetClass only; top and quark-gluon keep their one-rule points.
 SIZES_NEW = {"jc2b": (1_000, 3_000, 30_000, 100_000, 300_000), "jc1": (1_000, 3_000, 30_000, 100_000, 300_000)}
 SIZES_RUNS = ("l188", "l162", "r42q1", "r16q1")      # the nested label sets, pretraining seeds 1-3; random at 1e6 only
+SIZES_MASS_RUNS = ("l162mass", "r16q1mass")   # both runs of each, at the row's rate, no search (user 2026-12-12, B4)
 SIZES_FLOOR = 3_000         # raised if the 1e3 smoke shows 3,000 steps undertrain (user 2026-12-12)
 
 
@@ -736,14 +737,16 @@ def sizes_row_rate(task: str, n: int, kind: str):
 
 
 def sizes_row_cells(with_search: bool = False) -> list:
-    """Every cell of each settled new row at its rate: the nested label sets' pretraining seeds 1-3 (SIZES_RUNS) and
-    from scratch seeds 1-3. The search's seed-1 cells at that rate are the row's own: with_search lists them in their
+    """Every cell of each settled new row at its rate: the nested label sets' pretraining seeds 1-3 (SIZES_RUNS), both
+    runs of each model pretrained with the mass regression (SIZES_MASS_RUNS, the pretrained rate) and from scratch
+    seeds 1-3. The search's seed-1 cells at that rate are the row's own: with_search lists them in their
     search directories (the read-out), otherwise they are left out (the launch)."""
     out = []
     for t in ("jc2b", "jc1"):
         for n in SIZES_NEW[t]:
             pre, scr = sizes_row_rate(t, n, "pre"), sizes_row_rate(t, n, "scratch")
-            row = ([sizes_cell(t, f"{r}-s{k}", n, 1, pre) for r in SIZES_RUNS for k in (1, 2, 3)] if pre else []) \
+            row = ([sizes_cell(t, f"{r}-s{k}", n, 1, pre) for r in SIZES_RUNS for k in (1, 2, 3)]
+                   + [sizes_cell(t, f"{r}-s{k}", n, 1, pre) for r in SIZES_MASS_RUNS for k in (1, 2)] if pre else []) \
                 + ([sizes_cell(t, "", n, s, scr) for s in SCRATCH_SEEDS] if scr else [])
             for c in row:
                 if c["s"] == 1 and c["init"] in FIXED_SEARCH_INITS["pre" if c["init"] else "scratch"]:
