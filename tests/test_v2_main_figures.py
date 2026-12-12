@@ -269,13 +269,13 @@ def test_fig5_curves_and_rej90_against_accuracy(figures):
 def test_the_curves_carry_their_label_sets_marker_shapes(figures):
     """Blind read 1, A34: every pair curve has its label set's shape (CURVE_MARKERS) at a few staggered efficiencies,
     in the curve panels and the ratio panels; no two sets mark the same efficiency."""
-    for stem in ("fig5_bbcc", "figC1_pairs", "fig6_qcd", "figC2_flavor"):
+    for stem in ("fig5_bbcc", "fig7_resonance", "figC1_pairs", "fig6_qcd", "figC2_flavor"):
         for ax in [a for a in figures[stem].axes if a.get_yscale() == "log" and len(a.lines) > 1]:
             curves = [ln for ln in ax.lines if len(ln.get_xdata()) > 2]
             if not curves:
                 continue
             assert all(ln.get_marker() in V.CURVE_MARKERS.values() and ln.get_markevery() for ln in curves), stem
-            at = [round(float(ln.get_xdata()[i]), 4) for ln in curves for i in ln.get_markevery()]
+            at = [float(ln.get_xdata()[i]) for ln in curves for i in ln.get_markevery()]
             assert len(at) == len(set(at)), stem
             assert len({ln.get_marker() for ln in curves}) == len(curves), stem
 

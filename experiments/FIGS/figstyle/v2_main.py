@@ -567,10 +567,11 @@ CURVE_MARKS = 5              # markers a curve carries, at fixed signal efficien
 CURVE_MARKER_PT = 4.2
 
 
-def _curve_marks(eps, nets: tuple, net: str, start: float) -> dict:
-    """The marker of a label set's curve at CURVE_MARKS signal efficiencies from start to 1, shifted for each label set
-    by its share of the spacing so that no two sets put a marker at the same efficiency: plot(**_curve_marks(...))."""
-    step = (1.0 - start) / CURVE_MARKS
+def _curve_marks(eps, nets: tuple, net: str, start: float, end: float = 1.0) -> dict:
+    """The marker of a label set's curve at CURVE_MARKS efficiencies from start to end, shifted for each label set
+    by its share of the spacing so that no two sets put a marker at the same efficiency: plot(**_curve_marks(...)).
+    On a logarithmic axis give the logarithms."""
+    step = (end - start) / CURVE_MARKS
     at = start + step * (np.arange(CURVE_MARKS) + (nets.index(net) + 0.5) / len(nets))
     idx = sorted({int(np.argmin(np.abs(np.asarray(eps) - a))) for a in at})
     size = CURVE_MARKER_PT * (S.STAR_SCALE if CURVE_MARKERS[net] == "*" else 1.0)
@@ -945,14 +946,17 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
             x, y, _ = C.P.xbx_curves(M, rs)
             curves[key] = (x, y * np.sqrt(x))                 # each run's signal efficiency at x
         ref_x, ref_eff = curves["L188"]
+        span = (float(np.log10(np.min(ref_x))), float(np.log10(np.max(ref_x))))
         for key, label, style, _ in reversed(series):
             x, eff = curves[key]
-            look = {**style, "linewidth": S.LW_CURVE}
-            m, s = _band(ax, x, eff.T, style["color"], line={**look, "label": label})
+            look = {**style, "linewidth": S.LW_CURVE}    # blind read 1: the curve markers on Fig. 4 too (coordinator)
+            m, s = _band(ax, x, eff.T, style["color"],
+                         line={**look, **_curve_marks(np.log10(x), XBX_NETS, key, *span), "label": label})
             low.append(float(np.min(m - s)))
             xs += [float(np.min(x)), float(np.max(x))]
             common, i, j = np.intersect1d(np.round(x, 12), np.round(ref_x, 12), return_indices=True)
-            r, rs_ = _band(rx, common, eff[:, i].T, style["color"], ref_at=ref_eff[:, j].T, line=look)
+            r, rs_ = _band(rx, common, eff[:, i].T, style["color"], ref_at=ref_eff[:, j].T,
+                           line={**look, **_curve_marks(np.log10(common), XBX_NETS, key, *span)})
             rlo += list(r - rs_) + list(r + rs_)
         for a in (ax, rx):
             a.axvline(1e-2, **S.REFERENCE, zorder=1.5)
@@ -979,7 +983,10 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
     S.letter_panels(axes)
     hs, ls = axes[0].get_legend_handles_labels()
     order = [ls.index(S.LEGEND[n]) for n in XBX_NETS]
-    S.fig_legend(fig, [hs[i] for i in order], top_cm=S.LEGEND_TOP, ncol=3)
+    handles = [Line2D([], [], **{k: v for k, v in _curve_marks([0.0], XBX_NETS, n, 0.0).items() if k != "markevery"},
+                      color=hs[i].get_color(), linestyle=hs[i].get_linestyle(), linewidth=S.LW_CURVE, label=ls[i])
+               for n, i in zip(XBX_NETS, order)]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
     S.save(fig, path)
 
 
