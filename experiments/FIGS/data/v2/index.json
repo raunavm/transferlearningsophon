@@ -262,6 +262,7 @@
  "budget/jc1_acc_boot_N1000000.json": "7cccb7b0ff900fb86e595c46234be3f475bc0a4120526ccee591e454d079f083",
  "budget/lrsweep_metrics.json": "7cdc148054ca902c21b1faa3ead772ed4a963a21cb2612e22d73c9eb85060a17",
  "budget/rate_search.json": "4e5265c12c4c0bfd8ee5814d5ab3afe896bc4245e7f2d15f273d6ef6056a4c2d",
+ "budget/sizes_search_metrics.json": "5d4a8c8afc09dbfb16f3e54a46ec498c70e4f0efcd8351eccebe8cb579b95d9d",
  "checks/test_disjoint.json": "dd4a9c9b995419348cb3e23ef5207a59310a17df9e7ccbe0d8f29eb9eb9a60df",
  "ckpt_identity/identity.json": "f48a0165ae812b72725dc5ba16fa0e4812b346a65055820e2ad0d1995fdbe613",
  "compute/mtx-flavf0-s1.json": "24a22634e1387d948954853d9feda99f4b32933ccb8d76be0efc0acfca5f32ae",
