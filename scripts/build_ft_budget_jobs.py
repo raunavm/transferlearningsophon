@@ -720,13 +720,17 @@ def sizes_smoke_cells() -> list:
 SIZES_SEARCH_EXT = {                               # (task, n, kind): (rate, ...)
     ("jc1", 1_000, "pre"): ("1e-2",), ("jc1", 1_000, "scratch"): ("3e-2",), ("jc1", 30_000, "scratch"): ("3e-2",),
     ("jc2b", 1_000, "pre"): ("1e-2",), ("jc2b", 1_000, "scratch"): ("1e-3",), ("jc2b", 3_000, "scratch"): ("3e-2",),
-    ("jc2b", 30_000, "scratch"): ("3e-2",)}
-SIZES_ROW_RATE, SIZES_ROW_RATE_SCRATCH = {}, {}    # (task, n): rate
+    ("jc2b", 30_000, "scratch"): ("3e-2",),
+    # 13 Dec 21:45 (second read-out): JetClass 1e5 pretrained best at the lowest rate, JetClass-II 3e3 at the highest
+    ("jc1", 100_000, "pre"): ("3e-5",), ("jc2b", 3_000, "pre"): ("1e-2",)}
+# 13 Dec 21:45: settled (a lower value or a divergence on each side of the best)
+SIZES_ROW_RATE = {}                                 # (task, n): rate
+SIZES_ROW_RATE_SCRATCH = {("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2", ("jc2b", 30_000): "1e-2"}
 
 
 def sizes_ext_cells(lean: bool = True) -> list:
     """lean (user 2026-12-13, 17:54 report, 1): the cell writes pred_lean.npz, not pred.root or features/ (LEAN_LINES).
-    The four JetClass extensions launched at 18:34 (ft-budget-fixed-sizes-ext-jc1-raunav) were not lean."""
+    The four JetClass extensions launched at 18:34 were not lean; deleted while pending, relaunched lean at 20:18."""
     return [{**sizes_search_cell(t, i, n, lr), **({"lean": 1} if lean else {})}
             for (t, n, kind), rates in SIZES_SEARCH_EXT.items() for lr in rates for i in FIXED_SEARCH_INITS[kind]]
 
