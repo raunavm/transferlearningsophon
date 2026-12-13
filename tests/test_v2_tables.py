@@ -47,7 +47,8 @@ def test_table1_rows():
     # ledger 36 B1: no flavor-boundary row; ledger 38 B2.4: the mass-regression rows are in appendix E
     body = tex.split(r"\begin{tabular}")[1]   # the caption points to the flavor-boundary table (blind read 1)
     assert "5 groupings, 1 each" in tex and "flavor-boundary" not in body and "(resonant + QCD)" in tex
-    assert r"\ref{tab:flavor}" in tex and r"\ref{app:mass}" in tex
+    # user 2026-12-12 (B2): the caption points to the Methods paragraph on the mass regression (section 3.3)
+    assert r"\ref{tab:flavor}" in tex and r"\ref{sec:labelsets}" in tex and r"\ref{app:mass}" not in tex
     assert "Class containing" in tex and "two-parton" not in tex   # the caption no longer repeats section 3.3 (editor, 25)
 
 
