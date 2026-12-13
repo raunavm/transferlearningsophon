@@ -62,3 +62,30 @@ def test_a_stored_size_that_is_not_a_prefix_stops_the_job(tmp_path, monkeypatch)
 
 def test_the_sizes_are_half_a_decade_apart_up_to_a_million():
     assert ps.SIZES == (100, 300, 1_000, 3_000, 10_000, 30_000, 100_000, 300_000, 1_000_000)
+
+
+def test_jetclass_ii_takes_the_staged_set_of_each_size_even_when_it_holds_fewer_jets(tmp_path, monkeypatch):
+    """The class-balanced JetClass-II set of 3x10^5 holds 293,356 jets (B6); the probe at that size uses the staged set
+    as fine-tuning does and records the jets it holds (probe-scaling-raunav stopped on it, 2026-12-13)."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    r = np.random.default_rng(1)
+    n_big, short = 1_000, 280
+    y = r.integers(0, 4, n_big)
+    x = r.normal(size=(n_big, 128)) + y[:, None] * 0.3
+    base = tmp_path / "m" / "jc2bal"
+    _split(base / f"train_N{n_big}" / "best70", x, y)
+    yv = r.integers(0, 4, 2_000)
+    for s in ("val", "test"):
+        _split(base / s / "best70", r.normal(size=(2_000, 128)) + yv[:, None] * 0.3, yv)
+    bal = tmp_path / "bal"
+    bal.mkdir()
+    ids = np.arange(5_000, 5_000 + n_big)
+    pq.write_table(pa.table({"jc2bal_src": ids}), bal / f"train_N{n_big}_s1.parquet")
+    pq.write_table(pa.table({"jc2bal_src": ids[::-1][:short]}), bal / "train_N300_s1.parquet")
+    monkeypatch.setattr(ps.pb, "NEW_ROOT", tmp_path)
+    monkeypatch.setattr(ps.pb, "BAL", bal)
+    monkeypatch.setattr(ps, "SIZES", (300,))
+    ps.pb.set_grid("v5")
+    cells, _ = ps.task_cells("m", "jc2bal", "best70", {str(n_big): {"accuracy": 0.6, "C": 1.0, "converged": True}})
+    assert cells["300"]["n_train"] == short and cells["300"]["from"] == "probe_scaling"

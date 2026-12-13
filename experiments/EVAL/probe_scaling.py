@@ -99,12 +99,13 @@ def task_cells(model: str, task: str, ckpt: str, stored: dict) -> tuple[dict, di
         t0 = time.time()
         r = rows_for(task, n, big_src)
         xtr, ytr = xbig[r], ybig[r]
-        if ytr.size != n:
+        # jc2bal: the staged class-balanced set of that size, as fine-tuning uses it (3x10^5 holds 293,356: B6)
+        if task != "jc2bal" and ytr.size != n:
             raise SystemExit(f"FATAL: {model}/{task}/N{n} holds {ytr.size} jets")
         sc, clf, rec = lp.fit(xtr, ytr, xva, yva, k)
         p = lp.full_proba(clf, sc.transform(xte), k)
         cells[str(n)] = {"accuracy": accuracy(p, yte), "C": rec["C"], "converged": rec["converged"],
-                         "search": rec["search"], "n_train": n, "n_classes_in_train": int(np.unique(ytr).size),
+                         "search": rec["search"], "n_train": int(ytr.size), "n_classes_in_train": int(np.unique(ytr).size),
                          "from": "probe_scaling", "seconds": round(time.time() - t0, 1)}
         print(f"  {model} {task} N{n}: accuracy={cells[str(n)]['accuracy']:.5f} C={rec['C']} "
               f"({cells[str(n)]['seconds']} s)", flush=True)
