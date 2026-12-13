@@ -25,6 +25,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_tables as MT  # noqa: E402
 import rev35_stats as RV  # noqa: E402
+import v2_sizes as SZ  # noqa: E402
 
 OUT = "paper/journal/v2/tables"
 MAPS, RAND_MAPS = "configs/labelmaps/rung_label_maps.v1.csv", "configs/labelmaps/rand_label_map.v2.csv"
@@ -192,19 +193,23 @@ def _rate_tex(lr: str) -> str:
 def table_rates() -> str:
     """Blind read 2 (A16) and PI 2026-11-24 (LEDGER RW-3, RW-4): the chosen fine-tuning rates, pretrained and from
     scratch, for every task and size of the one schedule, read from the job builder (row_rate, else original_rate);
-    the full scan stays in the data release."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("build_ft_budget_jobs", REPO / "scripts" / "build_ft_budget_jobs.py")
-    bfb = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bfb)
-    sizes = sorted({n for t, _ in RATE_TASKS for n in bfb.FIXED_SIZES[t]})
-    head = " & " + " & ".join(rf"$10^{{{len(str(n)) - 1}}}$" for n in sizes) + r" \\"
-    body = []
+    the full scan stays in the data release. User 2026-12-13 18:40 (item 6): JetClass-II and JetClass at every
+    half-decade size, the new rows' rates (sizes_row_rate) replacing the one rule's at 10^5; a draft prints
+    SZ.DRAFT_CELL for a row not settled."""
+    bfb = SZ.builder()
+    sizes = SZ.rate_sizes(bfb, [t for t, _ in RATE_TASKS])
+    head = " & " + " & ".join(SZ.power(n) for n in sizes) + r" \\"
+    body, draft = [], 0
     for t, title in RATE_TASKS:
         for kind, word in (("pre", "pretrained"), ("scratch", "from scratch")):
-            cells = [_rate_tex(bfb.row_rate(t, n, kind) or bfb.original_rate(t, kind)) if n in bfb.FIXED_SIZES[t]
-                     else "--" for n in sizes]
+            lrs = [SZ.rate_cell(bfb, t, n, kind) for n in sizes]
+            draft += lrs.count(SZ.DRAFT_CELL)
+            cells = ["--" if lr is None else lr if lr == SZ.DRAFT_CELL else _rate_tex(lr) for lr in lrs]
             body.append(f"{title}, {word} & " + " & ".join(cells) + r" \\")
+    if draft and not SZ.preview():
+        raise SystemExit(f"FATAL: tab:rates: {draft} new rows without a recorded rate; {SZ.PREVIEW_ENV}=1 builds a draft")
+    if draft:
+        print(f"DRAFT TABLE: tab:rates ({draft} rates not recorded; {SZ.PREVIEW_ENV}=1)")
     return _float(RATES_CAPTION, "tab:rates", [r"\begin{tabular}{@{}l" + "c" * len(sizes) + "@{}}", r"\toprule",
                                               r"training jets" + head, r"\midrule", *body, r"\bottomrule",
                                               r"\end{tabular}"])
@@ -223,6 +228,14 @@ def paren(pm: str) -> str:
     if "." in s and float(s) < 1:
         s = str(int(s.replace(".", "")))
     return f"{m['m']}({s})"
+
+
+def paren_row(row: str) -> str:
+    """A tabular row with every "mean +- sd" cell in the concise form (paren); any other line as it is."""
+    if " & " not in row or not row.rstrip().endswith(r"\\"):
+        return row
+    cells = row.rstrip().removesuffix(r"\\").split(" & ")
+    return " & ".join([cells[0]] + [paren(c.strip()) for c in cells[1:]]) + r" \\"
 
 
 def _place(mean: float, sd: float) -> int | None:
@@ -1292,18 +1305,25 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                                      [r" & \multicolumn{2}{c}{All classes, AUC} & \multicolumn{3}{c}{Pairs of classes, AUC} \\",
                                       r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}",
                                       r" & Resonant & QCD & $b\bar b$ / $c\bar c$ & $b\bar bqq$ / $c\bar cqq$ & $bc$ / $bq$, $cs$ \\"]), sep="3pt", size="{8}{9.4}")
-    small = sorted(n for n in R._sizes(per, "jc2") if n < sizes["jc2"] and all(
-        R._ft(per, "jc2", m, n, "accuracy") is not None for a in NESTED for m in runs[a]))
     ftn = lambda n, k="jc2": (lambda a: (R.summary_scratch(per, k, n, "accuracy") if a == S         # noqa: E731
                                          else [R._ft(per, k, m, n, "accuracy") for m in runs[a]]))
-    # ledger 35, second pass (editor F10): JetClass beside JetClass-II, the two panels of the training-size figure
-    small1 = sorted(n for n in R._sizes(per, "jc1") if n < sizes["jc1"] and all(
-        R._ft(per, "jc1", m, n, "accuracy") is not None for a in NESTED for m in runs[a]))
-    blocks = []
-    for k, title, ns in (("jc2", "JetClass-II", small + [sizes["jc2"]]), ("jc1", "JetClass", small1 + [sizes["jc1"]])):
-        blocks += [rf"\textit{{{title}}}\par\smallskip",
-                   *tab([(f"accuracy {n}", ftn(n, k)) for n in ns], four + scr,
-                        [" & " + " & ".join(R._power(f"{n:e}") for n in ns) + r" \\"]), r"\par\medskip"]
+    # ledger 35, second pass (editor F10): JetClass beside JetClass-II, the two panels of the training-size figure.
+    # User 2026-12-13 18:40 (item 6): every half-decade size (v2_sizes: the kept sizes from per, the new from the rows'
+    # read-out, a draft's unread cells DRAFT_CELL); seven columns fit the text only as 39.22(15) (STYLE section 2)
+    SZ_ = SZ.Sizes(R, per, runs)
+    blocks, unread = [], []
+    for t, title in (("jc2b", "JetClass-II"), ("jc1", "JetClass")):
+        ns = SZ_.sizes(t)
+        body, miss = value_table([(f"accuracy {n}", SZ_.column(t, n)) for n in ns], four + scr,
+                                 SZ.DRAFT_CELL if not SZ_.final else "--")
+        unread += miss
+        blocks += [rf"\textit{{{title}}}\par\smallskip", r"\begin{tabular}{@{}l" + "c" * len(ns) + "@{}}", r"\toprule",
+                   " & " + " & ".join(R._power(f"{n:e}") for n in ns) + r" \\", r"\midrule", *body, r"\bottomrule",
+                   r"\end{tabular}", r"\par\medskip"]
+    if unread and SZ_.final:
+        raise SystemExit(f"FATAL: tab:size lacks {unread} in a final build")
+    if not SZ_.final:
+        print(f"DRAFT TABLE: tab:size ({len(unread)} JetClass-II and JetClass cells not read; {SZ.PREVIEW_ENV}=1)")
     # user 2026-12-11: top tagging and quark-gluon against size; below the full sets the fixed schedule (ft_v2/fixed,
     # checked at its rows' recorded rates), the full sets ParT's recipe, marked with a dagger, never mixed silently
     bench = {k: sorted(n for n in R._sizes(per, k) if n < sizes[k] and all(
@@ -1315,12 +1335,17 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                         [" & " + " & ".join(R._power(f"{n:e}") for n in bench[k]) + " & "
                          + R._power(f"{sizes[k]:e}") + r"$^{\dagger}$ \\"]), r"\par\medskip"]
     size = "\n".join([r"\begin{table}[t]", r"\centering",
-                       r"\caption{Fine-tuned accuracy (\%) against the number of training jets; mean $\pm$ standard "
-                       r"deviation over the three seeds. $^{\dagger}$The full top-tagging and quark--gluon training sets, "
-                       r"fine-tuned with the published recipe of the Particle Transformer; the smaller sets with one fixed "
-                       r"schedule (appendix~\ref{app:training}).}\label{tab:size}",
-                       r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", *blocks[:-1], r"\end{table}", ""])
-    size_macros = bench_size_macros(R, per, runs, bench, (sizes["top"], sizes["qg"]))
+                       r"\caption{Fine-tuned accuracy (\%) against the number of training jets; mean and standard "
+                       r"deviation over the three seeds, the deviation in units of the last digit in brackets. "
+                       r"$^{\dagger}$The full top-tagging and quark--gluon training sets, fine-tuned with the published "
+                       r"recipe of the Particle Transformer; the smaller sets with one fixed schedule for each task "
+                       r"(appendix~\ref{app:training}). The JetClass-II set of \VSzShortN{} jets holds "
+                       r"\VSzJcTwoShortJets.}\label{tab:size}",
+                       r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", *map(paren_row, blocks[:-1]),
+                       r"\end{table}", ""])
+    sz_macros, sz_lines = SZ.macros(SZ_)
+    print("\n".join(sz_lines))
+    size_macros = bench_size_macros(R, per, runs, bench, (sizes["top"], sizes["qg"])) + sz_macros
     xbx = got["summary_kw"].get("xbx") or {}
     XR, xfits, xscr = xbx.get("XR"), xbx.get("fits") or {}, xbx.get("scr") or {}
     eff = lambda sig: (lambda a: ([100 * x["eps_s_at_star"] for x in xscr.get(sig, [])] if a == S else   # noqa: E731
@@ -1336,7 +1361,8 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                       [r" & $X\to b\bar b$ & $X\to bs$ \\"]))
     res = resonance_rows(res, xscr)
     return {"table_auc.tex": auc, "table_flavor.tex": flavor, "table_herwig.tex": herwig, "table_pairs.tex": split,
-            "table_size.tex": size, "table_resonance.tex": res, "size_macros.tex": size_macros}
+            "table_size.tex": size, "table_resonance.tex": res, "size_macros.tex": size_macros,
+            "sizes.txt": "\n".join(sz_lines) + "\n"}
 
 
 def bench_size_macros(R, per: dict, runs: dict, bench: dict, full: tuple) -> str:

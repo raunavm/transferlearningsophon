@@ -197,9 +197,14 @@ table~\ref{tab:perclass_jc1}).
 After fine-tuning the two models differ by \absmean{\VPdFtJcOneAccCoarseFull} points, against a gain from pretraining of
 \VDFtJcOneGain, and no JetClass class differs between them by more than \VDFtRecallHcc{} points of recall.
 
-The label set matters more when labeled jets are few (figure~\ref{fig:size}).
-Fine-tuned on \FtSizeEFour{} jets of the pretraining classes, the \Kcoarse-class model trails the \Kfull-class model by
-\absmean{\VPdSizeJcTwoCoarseFullEFour} points, and on \FtSizeEFive{} by \absmean{\VPdSizeJcTwoCoarseFullEFive}.
+The label set matters more when labeled jets are few (figure~\ref{fig:size} and table~\ref{tab:size}).
+Fine-tuned on \VSzSmallestN{} jets of the pretraining classes, the \Kcoarse-class model trails the \Kfull-class model
+by \absmean{\VSzJcTwoCoarseFullSmallest} points, and on \VSzLargestNewN{} by \absmean{\VSzJcTwoCoarseFullLargest}.
+On JetClass it trails by \absmean{\VSzJcOneCoarseFullSmallest} points on \VSzSmallestN{} jets and by
+\absmean{\VSzJcOneCoarseFullLargest} on \VSzLargestNewN.
+Under a linear probe on the frozen features the \Kcoarse-class model trails the \Kfull-class model on JetClass-II at
+every training size from \VPsSmallestN{} to \VPsLargestN{} jets, by \VPsJcTwoCoarseMin{} to \VPsJcTwoCoarseMax{} points
+(figure~\ref{fig:probescaling}).
 \vfig{fig9_size}{Fine-tuned accuracy on JetClass-II (a) and JetClass (b) against the number of labeled training jets,
 with the network trained from scratch as a dashed line. Lower panels give the difference to the \Kfull-class model of
 the same seed. Lines and bands, and in the lower panels markers and bars, are the mean and standard deviation over

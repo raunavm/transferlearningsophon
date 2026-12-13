@@ -185,14 +185,16 @@ def test_a_power_of_ten_macro_keeps_the_space_after_it():
             assert re.search(r"^\\usepackage\{xspace\}", src, re.M), doc
 
 
-def test_the_rate_table_reads_the_job_builder():
+def test_the_rate_table_reads_the_job_builder(monkeypatch):
     """Blind read 2 (A16): the chosen fine-tuning rates are in the paper, one row per task and kind, read from the job
-    builder's recorded rates; a size a task does not have is a dash."""
+    builder's recorded rates; a size a task does not have is a dash. User 2026-12-13: every half-decade size on
+    JetClass-II and JetClass (the new rows in tests/test_v2_sizes.py); here the kept sizes 10^4 and 10^6."""
+    monkeypatch.setenv(V.SZ.PREVIEW_ENV, "1")
     tex = V.table_rates()
     rows = [ln for ln in tex.splitlines() if ln.rstrip().endswith(r"\\") and "&" in ln and "training jets" not in ln]
     assert len(rows) == 2 * len(V.RATE_TASKS)
-    jc2 = next(ln for ln in rows if ln.startswith("JetClass-II, pretrained"))
-    assert [c.strip(" \\") for c in jc2.split("&")][1:] == ["--", r"$10^{-3}$", r"$10^{-4}$", r"$10^{-4}$"]
+    jc2 = [c.strip() for c in next(ln for ln in rows if ln.startswith("JetClass-II, pretrained")).rstrip(" \\").split("&")]
+    assert len(jc2) == 8 and (jc2[3], jc2[7]) == (r"$10^{-3}$", r"$10^{-4}$")
     top = next(ln for ln in rows if ln.startswith("top tagging, from scratch"))
     assert top.split("&")[1].strip() == r"$10^{-2}$" and top.rstrip(" \\").split("&")[-1].strip() == "--"
     assert V._rate_tex("3e-4") == r"$3\times10^{-4}$"

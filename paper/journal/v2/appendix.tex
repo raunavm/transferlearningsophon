@@ -49,10 +49,16 @@ validation accuracy.
 At each task and training size one learning rate serves all pretrained models, chosen from a grid by the mean
 validation accuracy of the \Kfull- and \Kcoarse-class models, and the network trained from scratch has its own, chosen
 the same way (table~\ref{tab:rates}).
-Below the full top-tagging and quark--gluon training sets, every task and size uses one fixed schedule for all models:
-\FtStepsEThree, \FtStepsEFour{} and \FtStepsEFive{} optimizer steps at \FtSizeEThree, \FtSizeEFour{} and \FtSizeEFive{}
-jets, in batches of \FtBudgetBatch, a validation check every \FtCheckEThree, \FtCheckEFour{} and
-\FtCheckEFive{} steps on \FtValJetsFixed{} jets, and the weights of the best check kept.
+Below the full top-tagging and quark--gluon training sets, all models of a task and size share one fixed schedule,
+in batches of \FtBudgetBatch, with a validation check on \FtValJetsFixed{} jets and the weights of the best check kept.
+On top tagging and quark--gluon discrimination it is \FtStepsEThree, \FtStepsEFour{} and \FtStepsEFive{} optimizer
+steps at \FtSizeEThree, \FtSizeEFour{} and \FtSizeEFive{} jets, with a check every \FtCheckEThree, \FtCheckEFour{} and
+\FtCheckEFive{} steps.
+On JetClass-II and JetClass a training set of $N$ jets is trained for $S = \max(\VSzStepsFloor, \VSzStepsPerJet\,N)$
+optimizer steps, with a check every $\max(\VSzCheckMin, S/\VSzCheckDiv)$ steps.
+The class-balanced JetClass-II training sets take the same number of jets from every class and all the jets of a
+class that has fewer, so the sets of \VSzJcTwoShortFromN{} jets and more hold slightly fewer jets than their size; the
+set of \VSzShortN{} jets holds \VSzJcTwoShortJets.
 On the full top-tagging and quark--gluon training sets we follow the published recipe of the Particle
 Transformer~\cite{part}: \LitPartFtEpochs{} epochs at a learning rate of \MlstFtLr{} for the pretrained weights and
 \MlstFtHeadMult{} times more for the new output layer.
@@ -261,7 +267,8 @@ mean and standard deviation over \VRunsWord{} seeds of the change within each se
 number of labeled training jets, with the network trained from scratch as a dashed line. Lower panels give the
 difference to the \Kfull-class model of the same seed. Lines and bands, and in the lower panels markers and bars, are
 the mean and standard deviation over \VRunsWord{} seeds. All models are fine-tuned with one fixed schedule; table~\ref{tab:size} also gives the full
-training sets, fine-tuned with the published recipe of the Particle Transformer.}{fig:benchsize}
+training sets, fine-tuned with the published recipe of the Particle Transformer. Linear probes on both tasks from
+\VPsSmallestN{} jets to the full training sets are in figure~\ref{fig:probescaling}.}{fig:benchsize}
 
 \section{Comparison with published taggers}\label{app:published}
 \input{tables/table_published}
@@ -320,7 +327,8 @@ An MLP probe on the features of the \Kres-class model estimates the mass with a 
 With the regression in pretraining the same probe reaches \VResMlpResMass\%, and the regression output of the network
 \VResHeadResMass\%; at \Kcoarse{} classes the probe improves from \VResMlpCoarse\% to \VResMlpCoarseMass\%.
 Section~\ref{sec:mass} and table~\ref{tab:auxmass} compare the models with and without the regression on every
-task; table~\ref{tab:massft} gives the differences with their standard deviations.
+task; table~\ref{tab:massft} gives the differences with their standard deviations, and figure~\ref{fig:masssize} the
+accuracy on JetClass-II and JetClass with and without the regression against the number of training jets.
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with one (filled), for each label set. The dashed line is the soft-drop mass. Markers and bars
 are the mean and standard deviation over \VRunsWord{} seeds, or two for the networks with a mass output
@@ -333,4 +341,13 @@ negative of its change), for the \Kres-class and \Kcoarse-class models. Bars are
 table~\ref{tab:massft} divided by the value without the regression; filled markers are resolved differences
 (section~\ref{sec:uncertainties}), open markers are not. The axis is linear within $\pm1\%$ (shaded) and logarithmic
 beyond.}{fig:massdiff}
-
+\vfig{figE3_mass_size}{Accuracy of the \Kres- and \Kcoarse-class models without (solid) and with (dashed) the mass
+regression against the number of training jets: fine-tuned on JetClass-II (a) and JetClass (b), and under a linear
+probe on the frozen features on JetClass-II (c) and JetClass (d). Lower panels give the accuracy with the regression
+minus that without it, paired by seed (seeds 1 and 2). Lines and bands, and in the lower panels markers and bars, are
+the mean and standard deviation over \VRunsWord{} seeds without and two runs with the regression.}{fig:masssize}
+\vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the four nested label sets against the
+number of training jets, on JetClass-II with its \Kfull{} classes (a), JetClass (b), top tagging (c) and quark--gluon
+discrimination (d). Top tagging and quark--gluon discrimination end at their full training sets of \VPsFullTopN{} and
+\VPsFullQgN{} jets. Lower panels give the difference to the \Kfull-class model of the same seed. Lines and bands, and in
+the lower panels markers and bars, are the mean and standard deviation over \VRunsWord{} seeds.}{fig:probescaling}

@@ -124,7 +124,8 @@ The reference is the same network trained from random weights on the downstream 
 seeds.
 On JetClass-II and JetClass we fine-tune on \FtSizeESix{} approximately class-balanced jets, with a learning rate of
 \MlstFtLr{} for the pretrained weights and \MlstFtHeadMult{} times more for the new output layer, the ratio used in
-fine-tuning the Particle Transformer~\cite{part}, and on \FtSizeEFour{} and \FtSizeEFive{} jets for the scaling study.
+fine-tuning the Particle Transformer~\cite{part}, and on \VSzNSmallerWord{} smaller sets, from \VSzSmallestN{} to
+\VSzLargestNewN{} jets, for the scaling study.
 At every task and training size all pretrained models share one learning rate, chosen on validation
 (appendix~\ref{app:training}).
 On top tagging and quark--gluon discrimination we fine-tune on the full training sets with the published recipe of the
