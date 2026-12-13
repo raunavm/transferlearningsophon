@@ -353,7 +353,8 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
         by_net, final = V.ft_size_runs(task)
         diffs = V.paired_diffs(by_net, "R16_Q1")
         assert np.allclose(line.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
-        assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
+        if final:                         # a draft has the search's seed-1 sizes of 188, 17 classes and scratch only
+            assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
         # blind read 2, A28: as Fig. C8, markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
         assert np.allclose(line.get_xdata(), [n * (1 + V.SIZE_DODGE) for n in sorted(diffs)])

@@ -1210,7 +1210,7 @@ def draw_fig9_size(path: pathlib.Path) -> None:
     for k, (task, title) in enumerate(SIZE_TASKS):
         by_net, ok = ft_size_runs(task)
         final &= ok
-        ns = sorted(by_net["L188"])
+        ns = sorted({n for net in (*SIZE_SETS, "SCRATCH") for n in by_net[net]})     # every size drawn
         ax, rx = _size_axes(fig, G.SIZE_LEFT + k * (w + G.SIZE_WGAP), top, w, h, lh, title,
                             (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), k == 0)
         axes.append(ax)
@@ -1262,10 +1262,13 @@ def probe_scaling_runs(task: str, nets: tuple = SIZE_SETS) -> dict:
 
 
 def paired_diffs(by_net: dict, net: str, ref: str = "L188") -> dict:
-    """{n_train: the runs of net less the ref run of the same pretraining seed (points)}; FATAL if a seed has no ref."""
+    """{n_train: the runs of net less the ref run of the same pretraining seed (points)}; FATAL if a seed has no ref
+    (in a draft, MLST_SIZES_PREVIEW=1, a size the ref has not reached yet is left out)."""
     out = {}
     for n, have in by_net[net].items():
-        base = {_seed(m): v for m, v in by_net[ref][n].items()}
+        if n not in by_net[ref] and sizes_preview():
+            continue
+        base = {_seed(m): v for m, v in by_net[ref].get(n, {}).items()}
         if {_seed(m) for m in have} - set(base):
             raise SystemExit(f"FATAL: {net} N={n}: runs without a {ref} run of their seed")
         out[n] = [v - base[_seed(m)] for m, v in have.items()]
@@ -1368,7 +1371,7 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
                 final &= ok
             else:
                 by_net = probe_scaling_runs(PROBE_OF[task], nets + E3_MASS)
-            ns = sorted(by_net["L162"])
+            ns = sorted({n for net in nets + E3_MASS for n in by_net[net]})               # every size drawn
             ax, rx = _size_axes(fig, G.SIZE_LEFT + k * (w + G.SIZE_WGAP), top + r * cell, w, h, lh,
                                 f"{name}, {mode}", (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), False)
             if k == 0:
