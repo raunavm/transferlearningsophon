@@ -729,7 +729,8 @@ SIZES_SEARCH_EXT[("jc2b", 30_000, "pre")] = ("3e-3",)     # 23:06: 1e-3 best at 
 # 13 Dec 21:45: settled (a lower value or a divergence on each side of the best)
 SIZES_ROW_RATE = {("jc1", 1_000): "3e-3"}          # (task, n): rate; jc1 1e3 settled 22:20
 SIZES_ROW_RATE_SCRATCH = {("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2", ("jc2b", 30_000): "1e-2",
-                          ("jc1", 30_000): "1e-2"}   # jc1 3e4 settled 23:24 (3e-2 diverged)
+                          ("jc1", 30_000): "1e-2",   # jc1 3e4 settled 23:24 (3e-2 diverged)
+                          ("jc1", 1_000): "1e-2"}    # jc1 1e3 settled 23:48
 
 
 def sizes_ext_cells(lean: bool = True) -> list:
