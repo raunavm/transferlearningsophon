@@ -121,15 +121,54 @@ def test_table4_prints_mean_and_sd_per_model_with_the_runs_of_each():
     assert r"44.00\,$\pm$\,1.00" in tex and r"42.90\,$\pm$\,0.57" in tex and "42.5, 43.3" not in tex
 
 
-def test_paired_differences_are_with_minus_without_at_the_same_seed():
-    d = V.aux_diffs(_aux_rows())[0][2]
-    assert [round(x, 6) for x in d["162 classes"]] == [-0.5, -0.7] and [round(x, 6) for x in d["17 classes"]] == [-0.6, -0.6]
-    tex = V.aux_diff_table(_aux_rows())
-    assert r"\label{tab:massft}" in tex and r"$-$0.60\,$\pm$\,0.14" in tex
-    rows = _aux_rows()
-    del rows[0][2]["L162"][2]
+def _fake_R():
+    return types.SimpleNamespace(HEADING={"lp": "lp", "ft": "ft"}, _power=lambda x: "1e6", XBX_HEAD="head",
+                                 SUMMARY_XBX=(("xbb", "bb"), ("xbs", "bs")))
+
+
+FT_HEAD = "JetClass-II, accuracy, ft, 1e6 training jets, mass regression and from scratch"
+
+
+def test_table_e2_is_the_difference_of_table4_means_with_the_tested_sigma():
+    """User 2026-12-13 (review of ab0efa32, 1b; DECISIONS_LEDGER): with minus without, the difference of Table 4's column
+    means, +- the combined SD of the build's test; the validation accuracy on the run spreads alone (1c)."""
+    tested = {(FT_HEAD, "L162_MASS", "L162"): (-0.011, 0, 0, 0, 0.004),
+              (FT_HEAD, "R16_Q1_MASS", "R16_Q1"): (-0.005333, 0, 0, 0, 0.0015)}
+    val = {"L162": {1: 56.3, 2: 56.4, 3: 56.35}, "L162_MASS": {1: 55.8, 2: 56.1},
+           "R16_Q1": {1: 78.52, 2: 78.53, 3: 78.49}, "R16_Q1_MASS": {1: 78.34, 2: 78.36}}
+    rows = _aux_rows() + [("JetClass-II", "validation accuracy, own classes (\\%)", val, "src")]
+    diffs = V.aux_diffs(_fake_R(), rows, tested)
+    tex = V.aux_diff_table(diffs)
+    assert r"\label{tab:massft}" in tex and r"$-$1.10\,$\pm$\,0.40" in tex and r"$-$0.53\,$\pm$\,0.15" in tex
+    sd = lambda v: float(np.std(list(v.values()), ddof=1))      # noqa: E731
+    d17 = diffs[1][2]["17 classes"]
+    assert d17[1] == pytest.approx(math.hypot(sd(val["R16_Q1_MASS"]), sd(val["R16_Q1"])))
+    assert V.aux_diff_macros(diffs)["VEtwoFtJcTwoRes"] == r"$-$1.10\,$\pm$\,0.40"
+    for bad in ({**tested, (FT_HEAD, "L162_MASS", "L162"): (-0.02, 0, 0, 0, 0.004)},       # tested delta not Table 4's
+                {(FT_HEAD, "R16_Q1_MASS", "R16_Q1"): tested[(FT_HEAD, "R16_Q1_MASS", "R16_Q1")]}):    # no test
+        with pytest.raises(SystemExit):
+            V.aux_diffs(_fake_R(), rows, bad)
+
+
+def test_the_resolved_cells_are_the_ones_the_text_states():
+    """User 2026-12-13 (1d-e): section 4.7 states exactly the resolved differences; the build stops otherwise."""
+    diffs = [("g", "r", {"162 classes": (-6.0, 0.2), "17 classes": (-5.0, 0.2)}, "MassRes"),
+             ("g", "r", {"162 classes": (-0.5, 0.3), "17 classes": (-0.5, 0.1)}, "FtJcTwo"),
+             ("g", "r", {"162 classes": (-0.1, 0.1), "17 classes": (-0.1, 0.03)}, "FtJcOne"),
+             ("g", "r", {"162 classes": (-0.4, 0.2), "17 classes": (-0.17, 0.03)}, "Val"),
+             ("g", "r", {"162 classes": (-300, 157), "17 classes": (-6, 17)}, "RejNinety")]
+    V.check_resolved(diffs)
+    diffs[-1] = ("g", "r", {"162 classes": (-300, 90), "17 classes": (-6, 17)}, "RejNinety")
     with pytest.raises(SystemExit):
-        V.aux_diffs(rows)
+        V.check_resolved(diffs)
+
+
+def test_table4_rej90_row_prints_as_table_c3():
+    """User 2026-12-13 (item 2): the 162-class Rej90 as Table C3 prints it, 1,430 +- 90 (fmt_pm)."""
+    vals = {"L162": {1: 1342.28, 2: 1515.15, 3: 1428.57}, "L162_MASS": {1: 1052.63, 2: 1204.82},
+            "R16_Q1": {1: 102.25, 2: 107.01, 3: 113.44}, "R16_Q1_MASS": {1: 89.85, 2: 112.61}}
+    tex = V.aux_table([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", vals, "src")])
+    assert r"1{,}430\,$\pm$\,90" in tex
 
 
 def test_table4_prints_one_place_per_row_and_a_zero_spread_cell_to_its_spread():

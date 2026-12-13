@@ -79,9 +79,10 @@ Table~\ref{tab:inputs} lists the per-particle inputs and which of them the two b
 column is the value that an absent input, set to zero before the input normalization, takes after it.
 
 \vfig{figB1_validation}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so
-levels compare only between models with the same number of classes. For the mass-regression models of
-appendix~\ref{app:mass} the curve is that of their classification output, and the \Kcoarse-class curves with and
-without the regression coincide. These curves are measured on validation jets drawn with the sampling weights, so
+levels compare only between models with the same number of classes. For the models pretrained with the mass
+regression (section~\ref{sec:labelsets}) the curve is that of their classification output; at \Kcoarse{} classes the
+best of the last ten epochs differs by \VEtwoValCoarse{} points with the regression and without
+(table~\ref{tab:massft}). These curves are measured on validation jets drawn with the sampling weights, so
 their levels differ from the probe accuracies on class-balanced test jets (table~\ref{tab:probes}). Lines and bands are the mean and standard deviation over runs, three per nested set,
 two per mass-regression model and the \VRandWord{} random groupings. The step late in training is the learning-rate decay
 after the first \DesignLrFlatPercent{} of the epochs. The shading marks the last ten epochs, among which each run's
@@ -319,7 +320,7 @@ An MLP probe on the features of the \Kres-class model estimates the mass with a 
 With the regression in pretraining the same probe reaches \VResMlpResMass\%, and the regression output of the network
 \VResHeadResMass\%; at \Kcoarse{} classes the probe improves from \VResMlpCoarse\% to \VResMlpCoarseMass\%.
 Section~\ref{sec:mass} and table~\ref{tab:auxmass} compare the models with and without the regression on every
-task; table~\ref{tab:massft} gives the differences between runs of the same seed.
+task; table~\ref{tab:massft} gives the differences with their standard deviations.
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with one (filled), for each label set. The dashed line is the soft-drop mass. Markers and bars
 are the mean and standard deviation over \VRunsWord{} seeds, or two for the networks with a mass output

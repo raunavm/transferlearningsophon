@@ -175,6 +175,11 @@ Differences between nested label sets are taken between models of the same seed,
 order, and quoted as the mean and standard deviation of these per-seed differences; the standard error of such a mean
 is the standard deviation divided by the square root of \VRunsWord. For the random groupings the spread is over the
 groupings.
+A difference between two models is called resolved when it exceeds three times its standard deviation, combined from
+both models' run spreads and the test-sample uncertainty (a bootstrap of the test jets where their scores are stored,
+the binomial variance of the efficiencies for the resonance benchmark), in the same way for nested label sets and for
+the models with the mass regression; for the models with the mass regression, which have two runs, differences are
+quoted with this combined standard deviation, because two per-seed differences do not measure a spread.
 The test-sample uncertainty of an accuracy is \EvTestSdLpJcTwoPts{} points or less, comparable to the smallest spreads
 between runs; that of the largest rejections, where \EvRejNinetyPassLo--\EvRejNinetyPassHi{} background jets pass, is about
 \EvRejNinetyCountPct\%, above their run spread of \EvRejNinetyRunSdPct\%.

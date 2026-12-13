@@ -39,11 +39,13 @@ up a quarter on JetClass of what pretraining provides, more than a third on the 
 retrains the finer models on their own task, and more points when labeled jets are few.
 
 An auxiliary regression of the jet mass acts differently from a change of labels: it adds a quantity to the frozen
-features, improving the mass resolution of an MLP probe by about a quarter at both label sets, with every frozen
-classification result within the spread of the runs (section~\ref{sec:mass}).
-Its cost appears after fine-tuning, about half a point on the pretraining classes and a tenth of a point on JetClass,
-beyond the spread of the runs at \Kcoarse{} classes; with two runs of each model, smaller effects on the downstream
-tasks cannot be excluded.
+features, improving the mass resolution of an MLP probe by about a quarter at both label sets, a resolved difference
+(section~\ref{sec:mass}).
+Its other resolved effects are costs at \Kcoarse{} classes: after fine-tuning, about half a point on the pretraining
+classes and a tenth of a point on JetClass, and about two tenths of a point in the validation accuracy of pretraining.
+No difference in a frozen classification result is resolved; with two runs of each model, the largest differences
+that are not resolved, in the heavy-flavor rejection at \Kres{} classes and in the frozen top-tagging rejection, can be
+neither confirmed nor excluded.
 
 The study rests on one network, with \VParamsMillion~million parameters and a class token of \DesignEmbedDim{} numbers,
 fewer than the \Kfull{} classes, so capacity may be one reason distinctions are discarded; on one dataset with a fast
@@ -65,8 +67,8 @@ of the coarsest set keep the accuracy but not the heavy-flavor rejection.
 On JetClass, whose classes no model was pretrained on, fine-tuning on a million labeled jets narrows the difference
 between the finest and the coarsest labels from \absmean{\VPdLpJcOneAccCoarseFull} to \absmean{\VPdFtJcOneAccCoarseFull}
 points of accuracy without closing it.
-An auxiliary regression of the jet mass adds the mass to the frozen features with no loss beyond the spread of the
-runs there, at a small cost after fine-tuning.
+An auxiliary regression of the jet mass adds the mass to the frozen features and costs a little accuracy after
+fine-tuning.
 For this network and this simulation, pretraining labels should therefore require every distinction that later analyses
 may need, in as many classes as possible, and a label set should be judged by those distinctions and not by the accuracy
 on its own classes.

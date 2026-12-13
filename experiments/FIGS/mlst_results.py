@@ -5109,6 +5109,8 @@ EE_MLP = "l3_bs3/mlp_jc2bal_pairs_ee_vs_mm.json"      # R5-17 / fifth review B2:
 # PI 2026-11-25 (ledger 33, 2(b)): X->gg vs X->qq, the sibling protocol on the balanced sets (probe_bal --gluon-pair);
 # its values are the file's own (linprobe/fits_v5_gg holds the same fits)
 GG_PAIR = "l3_bs3/probe_jc2bal_pairs_gg_vs_qq.json"
+# user 2026-12-13 (review of ab0efa32, 1c): the paired test-jet bootstrap of Table 4's X->bb vs X->cc Rej90 row
+REJ90_MASS = f"{L3_FIXED}/pairs_rej90_mass_bb_vs_cc.json"
 _XBX_SRC = lambda sig: ("xbx_analytic", sig) if XBX_ANALYTIC else None       # noqa: E731  SC-2 (#1), easy to revert
 _MLP_NETS = (("L162", "l162-188"), ("R42_Q1", "r42q1-188"), ("R16_Q1", "r16q1-188"), ("L162_MASS", "l162mass-188"),
              ("R16_Q1_MASS", "r16q1mass-188"), ("FLAV_F0", "flavf0-188"), ("FLAV_F1", "flavf1-188"),
@@ -5217,6 +5219,9 @@ TESTS = (
     *((rf"{tw}, $R_{{30}}$, {HEADING[mode]}, full training set, mass regression",
        tuple((a, b, ("l3", mode, key, "r30", d, False)) for a, b, d in _MASSES))
       for key, tw in (("top", "top tagging"), ("qg", "quark/gluon tagging (Pythia)")) for mode in ("lp", "ft")),
+    # user 2026-12-13 (review of ab0efa32, 1c): Table 4's X->bb vs X->cc Rej90 row, the same pairs, bootstrapped over test jets
+    (rf"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{{90\%}}$, {HEADING['lp']}, mass regression",
+     tuple((a, b, ("file", REJ90_MASS, d, "r90")) for a, b, d in _MASSES)),
     # PI 2026-11-25 (section 28 1.1 and 2): the fine-tuned mass-regression rows and 188 classes against from scratch at
     # 1e6, JetClass-II and JetClass (stats3; the one rule's cells, l3_fixed)
     *((rf"{w}, accuracy, {HEADING['ft']}, " + _power("1e+06") + " training jets, mass regression and from scratch",
@@ -5500,6 +5505,10 @@ def table_tests(data: pathlib.Path, runs: dict, fits, fill, chosen, per, sculpt_
             return (lambda m: sc(m) if m.startswith(SCRATCH) else g(m) if g else None)
         if path.startswith("l3_bs3/go7_probe_"):    # GO-7 (stats3): Table 2's frozen probes on the full sets, every metric
             return summary_probe(fits, fill, chosen, bs3_task, mkey)
+        if path == REJ90_MASS:      # Table 4's cells: Table C3's runs and the mass-regression runs' file (v2_rev38.aux_rows)
+            own = {**json.loads((data / "pairs_rej90/bb_vs_cc.json").read_text())["models"],
+                   **json.loads((data / "e38/rej90_mass_bb_vs_cc.json").read_text())["models"]}
+            return lambda m: own[m]["rej90"]
         if path == GG_PAIR:         # ledger 33: no table holds it yet; the appendix pair figure draws the file's values
             own = json.loads((data / "bootstrap" / path).read_text())["models"]
             return lambda m: 1 - own[m][mkey]["one_minus_auc"]

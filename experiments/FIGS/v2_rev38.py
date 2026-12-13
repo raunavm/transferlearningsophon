@@ -441,10 +441,11 @@ AUX_COLS = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MAS
             ("17 classes + mass regression", "R16_Q1_MASS"))
 AUX_PAIRS = (("162 classes", "L162_MASS", "L162"), ("17 classes", "R16_Q1_MASS", "R16_Q1"))
 # one decimal place per row, the place its source table prints (user 2026-12-12; Tables 2, 3, C5, E1); a cell whose
-# spread rounds to zero there gets the digits of its spread (pm_digits). Rej90: units, as the column has no one place.
+# spread rounds to zero there gets the digits of its spread (pm_digits). Rej90: "pdg", Table C3's formatter (fmt_pm;
+# user 2026-12-13, review of ab0efa32, item 2).
 AUX_PLACES = {"validation accuracy, own classes (\\%)": 2, "linear probe, accuracy on 188 classes (\\%)": 2,
               "mass resolution, MLP probe (\\%)": 1, "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)": 2,
-              "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe": 0,
+              "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe": "pdg",
               "$X\\to b\\bar b$, signal efficiency (\\%)": 2, "$X\\to bs$, signal efficiency (\\%)": 2,
               "linear probe, accuracy (\\%)": 2, ("Top tagging", "linear probe, Rej$_{30\\%}$"): 0,
               ("Top tagging", "fine-tuned, full set, Rej$_{30\\%}$"): 0,
@@ -526,9 +527,14 @@ def aux_rows(R, got: dict, runs: dict, lp_vals, ft_vals, data: pathlib.Path) -> 
     return [(g, row, {a: f(a) for a in arms}, src) for g, row, f, src in spec]
 
 
-def _mean_sd(v: list, places: int) -> str:
+def _pm(mean: float, sd: float, places) -> str:
     import mlst_v2_tables as MV
-    return MV.pm_digits(float(np.mean(v)), float(np.std(v, ddof=1)), places)
+    import make_tables as MT
+    return MT.fmt_pm(mean, sd) if places == "pdg" else MV.pm_digits(mean, sd, places)
+
+
+def _mean_sd(v: list, places) -> str:
+    return _pm(float(np.mean(v)), float(np.std(v, ddof=1)), places)
 
 
 def _grouped(rows: list, cells, ncol: int) -> list:
@@ -551,40 +557,103 @@ def aux_table(rows: list) -> str:
         r"\caption{Pretraining with and without the auxiliary regression of the jet mass, at two label sets: the "
         r"pretraining task, the jet mass and the downstream tasks, from frozen features and after fine-tuning. Mean "
         r"$\pm$ standard deviation over the three seeds without the regression (the values of Tables~\ref{tab:probes}, "
-        r"\ref{tab:finetuned}, \ref{tab:rejninety}, \ref{tab:resonance} and~\ref{tab:mass}) and the two runs with it. Rej$_{30\%}$ and "
-        r"Rej$_{90\%}$: background rejection at 30\% and 90\% signal efficiency. Paired differences are in "
-        r"Table~\ref{tab:massft}.}\label{tab:auxmass}",
+        r"\ref{tab:finetuned}, \ref{tab:rejninety}, \ref{tab:resonance} and~\ref{tab:mass}) and the two runs with it. The "
+        r"validation accuracy is the best of the last ten epochs in the pretraining logs (figure~\ref{figB1_validation}). "
+        r"Rej$_{30\%}$ and Rej$_{90\%}$: background rejection at 30\% and 90\% signal efficiency. The differences and "
+        r"their standard deviations are in Table~\ref{tab:massft}.}\label{tab:auxmass}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", head,
         r"\midrule", *_grouped(rows, cells, 4), r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 
-def aux_diffs(rows: list) -> list:
-    """[(group, row, {label set: [with - without, per seed the runs share]})]; both runs of each pair must be there."""
-    out = []
-    for g, row, vals, src in rows:
+# user 2026-12-13 (review of ab0efa32, 1a-b): Table E2 is with minus without, the difference of Table 4's column means,
+# +- the combined standard deviation of the build's test (both models' run spreads and, where stored, the test-jet
+# bootstrap); the validation accuracy has no test sample and is tested on the run spreads alone. Each row: (tested
+# heading, factor to the row's units, macro key); the heading None is the run-spread test made here.
+def aux_tests(R) -> dict:
+    lp, ft = R.HEADING["lp"], R.HEADING["ft"]
+    six = R._power("1e+06") + " training jets, mass regression and from scratch"
+    full = lambda t, m: rf"{t}, $R_{{30}}$, {R.HEADING[m]}, full training set, mass regression"       # noqa: E731
+    xbx = {sig: rf"{h}, signal efficiency (\%), " + R.XBX_HEAD for sig, h in R.SUMMARY_XBX}
+    return {
+        ("JetClass-II", "validation accuracy, own classes (\\%)"): (None, 1, "Val"),
+        ("JetClass-II", "linear probe, accuracy on 188 classes (\\%)"): (f"JetClass-II, accuracy, {lp}", 100, "LpJcTwo"),
+        ("JetClass-II", "mass resolution, MLP probe (\\%)"):
+            ("jet mass, resolution, multilayer-perceptron probe on the frozen features", 100, "MassRes"),
+        ("JetClass-II", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)"): (f"JetClass-II, accuracy, {ft}, {six}", 100, "FtJcTwo"),
+        ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe"):
+            (rf"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{{90\%}}$, {lp}, mass regression", 1, "RejNinety"),
+        ("Resonance benchmark", "$X\\to b\\bar b$, signal efficiency (\\%)"): (xbx["xbb"], 1, "Xbb"),
+        ("Resonance benchmark", "$X\\to bs$, signal efficiency (\\%)"): (xbx["xbs"], 1, "Xbs"),
+        ("JetClass", "linear probe, accuracy (\\%)"): (f"JetClass, accuracy, {lp}, label sets", 100, "LpJcOne"),
+        ("JetClass", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)"): (f"JetClass, accuracy, {ft}, {six}", 100, "FtJcOne"),
+        ("Top tagging", "linear probe, Rej$_{30\\%}$"): (full("top tagging", "lp"), 1, "TopLp"),
+        ("Top tagging", "fine-tuned, full set, Rej$_{30\\%}$"): (full("top tagging", "ft"), 1, "TopFt"),
+        ("Quark/gluon", "linear probe, Rej$_{30\\%}$"): (full("quark/gluon tagging (Pythia)", "lp"), 1, "QgLp"),
+        ("Quark/gluon", "fine-tuned, full set, Rej$_{30\\%}$"): (full("quark/gluon tagging (Pythia)", "ft"), 1, "QgFt")}
+
+
+# the cells section 4.7 states as resolved; the build stops if the tests say otherwise (every other cell: not resolved)
+AUX_RESOLVED = {("MassRes", "Res"), ("MassRes", "Coarse"), ("FtJcTwo", "Coarse"), ("FtJcOne", "Coarse"),
+                ("Val", "Coarse")}
+AUX_SET_KEY = {"162 classes": "Res", "17 classes": "Coarse"}
+
+
+def aux_diffs(R, rows: list, tested: dict) -> list:
+    """[(group, row, {label set: (delta, sigma)})], delta the difference of Table 4's column means in the row's units and
+    sigma the test's combined standard deviation; the tested delta must agree with Table 4's to a quarter of sigma."""
+    spec, out = aux_tests(R), []
+    for g, row, vals, _src in rows:
+        if (g, row) not in spec:
+            raise SystemExit(f"FATAL: Table E2, {g} / {row}: no test named")
+        head, scale, _key = spec[(g, row)]
         d = {}
         for name, w, wo in AUX_PAIRS:
-            seeds = sorted(vals[w])
-            if any(s not in vals[wo] for s in seeds):
-                raise SystemExit(f"FATAL: {row}: {w} seeds {seeds} without their twins in {wo}")
-            d[name] = [vals[w][s] - vals[wo][s] for s in seeds]
-        out.append((g, row, d, src))
+            a, b = list(vals[w].values()), list(vals[wo].values())
+            delta = float(np.mean(a) - np.mean(b))
+            if head is None:        # no test sample: the run spreads alone
+                sigma = math.hypot(float(np.std(a, ddof=1)), float(np.std(b, ddof=1)))
+            else:
+                t = tested.get((head, w, wo))
+                if not isinstance(t, tuple):
+                    raise SystemExit(f"FATAL: Table E2, {row}, {w} - {wo}: no tested difference under '{head}' ({t})")
+                sigma = scale * t[4]
+                if abs(scale * t[0] - delta) > 0.25 * sigma:
+                    raise SystemExit(f"FATAL: Table E2, {row}, {w} - {wo}: tested {scale * t[0]:.6g} against Table 4's "
+                                     f"{delta:.6g}, more than a quarter of sigma {sigma:.3g} apart")
+            d[name] = (delta, sigma)
+        out.append((g, row, d, spec[(g, row)][2]))
     return out
 
 
-def aux_diff_table(rows: list) -> str:
-    """The appendix table (tab:massft): with minus without, same seed, for every row of Table 4; mean +- SD."""
-    diffs = aux_diffs(rows)
+def check_resolved(diffs: list) -> None:
+    """The cells resolved (|delta| > 3 sigma) must be the ones section 4.7 states (AUX_RESOLVED)."""
+    got = {(k, AUX_SET_KEY[n]) for _g, _r, d, k in diffs for n, (x, sg) in d.items() if abs(x) > 3 * sg}
+    if got != AUX_RESOLVED:
+        raise SystemExit(f"FATAL: Table E2: resolved {sorted(got)}, the text states {sorted(AUX_RESOLVED)}")
+
+
+def aux_diff_macros(diffs: list) -> dict:
+    """VEtwo<row><label set>: Table E2's cell as printed, for the text of section 4.7."""
     import make_tables as MT
-    cells = lambda d, p: [MT.text_minus(_mean_sd(d[n], p)) for n, _, _ in AUX_PAIRS]      # noqa: E731
+    out = {}
+    for g, row, d, key in diffs:
+        for name, (x, sg) in d.items():
+            out[f"VEtwo{key}{AUX_SET_KEY[name]}"] = MT.text_minus(_pm(x, sg, _places(g, row)))
+    return out
+
+
+def aux_diff_table(diffs: list) -> str:
+    """The appendix table (tab:massft): with minus without for every row of Table 4, +- the test's standard deviation."""
+    import make_tables as MT
+    cells = lambda d, p: [MT.text_minus(_pm(*d[n], p)) for n, _, _ in AUX_PAIRS]      # noqa: E731
+    body = _grouped([(g, row, d, None) for g, row, d, _k in diffs], cells, 2)
     return "\n".join([
         r"\begin{table}[htbp]\centering",
-        r"\caption{Paired differences, pretrained with the mass regression minus without, for every row of "
-        r"Table~\ref{tab:auxmass}: each run with the regression against the run of the same seed without it (seeds 1 "
-        r"and 2), which shares its initial weights and its training jets in the same order; mean $\pm$ standard deviation "
-        r"over the two seeds, in the row's units (accuracy and resolution in points of \%).}\label{tab:massft}",
+        r"\caption{Pretrained with the mass regression minus without, for every row of Table~\ref{tab:auxmass}: the "
+        r"difference of its column means $\pm$ the combined standard deviation of section~\ref{sec:uncertainties} (the "
+        r"validation accuracy, which has no test sample, from the run spreads alone), in the row's units.}\label{tab:massft}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcc@{}}", r"\toprule",
-        r" & 162 classes & 17 classes \\", r"\midrule", *_grouped(diffs, cells, 2), r"\bottomrule", r"\end{tabular}",
+        r" & 162 classes & 17 classes \\", r"\midrule", *body, r"\bottomrule", r"\end{tabular}",
         r"\end{table}", ""])
 
 
@@ -649,7 +718,10 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## E2"] + ln
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
     rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)
-    got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows), aux_diff_table(rows)
+    diffs = aux_diffs(R, rows, got["tested"])
+    check_resolved(diffs)
+    got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows), aux_diff_table(diffs)
+    out.update(aux_diff_macros(diffs))
     lines += ["## Table 4 (auxiliary mass regression): source and runs of every cell"] + aux_lines(rows)
     out["VEOneMidQuarkMeanOneDec"] = one_decimal(out["VEOneMidQuarkMean"])
     out["VDLpJcTwoRandMid"] = diff_pts(lp_vals, "JetClass-II accuracy", "RAND", "R42_Q1")

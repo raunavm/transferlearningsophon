@@ -454,6 +454,7 @@ def claims(R, tested: dict) -> tuple:
     add("Table 4: the mass regression against the same label set, measured",
         *[(h, m, b, "measure") for m, b in MASS for h in (
             f"JetClass, accuracy, {R.HEADING['lp']}, label sets", *r.xbx.values(),
+            rf"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{{90\%}}$, {R.HEADING['lp']}, mass regression",   # 2026-12-13, 1c
             *(rf"{t}, $R_{{30}}$, {R.HEADING[k]}, full training set, mass regression"
               for t in ("top tagging", "quark/gluon tagging (Pythia)") for k in ("lp", "ft")))])
     add("random groupings offer no advantage over the 17-class set on frozen JetClass and are below 188 classes",

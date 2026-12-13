@@ -222,10 +222,10 @@ def test_table4_differences_are_measured_and_a_significant_one_never_stops_the_b
     and neither a significant one nor one within the spread stops the build or counts as an AUC pass."""
     import mlst_results as R
     rows = [(h, a, b) for c, h, a, b, w in V.claims(R, {}) if w == "measure"]
-    assert len(rows) == 14 and {(a, b) for _, a, b in rows} == set(V.MASS)
+    assert len(rows) == 16 and {(a, b) for _, a, b in rows} == set(V.MASS)    # 16: + Rej90 (user 2026-12-13, 1c)
     spec = {(h, a, b) for h, rs in R.TESTS for a, b, _ in rs}
     assert all(r in spec for r in rows), [r for r in rows if r not in spec]
     tested = {r: (1.0, 0.1, 0.1, 0.1, 0.2) if i % 2 else (0.1, 0.1, 0.1, 0.1, 0.2) for i, r in enumerate(rows)}
     lines, bad = V.check_claims(R, tested)
     assert not [x for x in bad if "Table 4" in x]
-    assert sum("wants measure" in x and x.endswith("  significant") for x in lines) == 7
+    assert sum("wants measure" in x and x.endswith("  significant") for x in lines) == 8
