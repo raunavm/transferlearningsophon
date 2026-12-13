@@ -25,6 +25,8 @@ drawn with the rewrite's names (RW-5):
                       of training jets (10^3 to 10^5), with the difference to 188 classes
   figE1_mass          Fig. E1: mass resolution of each label set, probe, mass output and soft-drop mass
   figE2_massdiff      Fig. E2: every row of Table 4, its relative change with the mass regression (positive = better)
+  figE3_mass_size     Fig. E3: JetClass-II and JetClass against training size, with and without the mass regression
+  figE4_probe_scaling Fig. E4: linear-probe accuracy against training size, four tasks
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
 nothing else; it is drawn only by _bar, _band and _hband, which take the runs. No min-max, single runs, per-run ticks,
@@ -42,6 +44,7 @@ import contextlib
 import csv
 import json
 import math
+import os
 import pathlib
 import re
 
@@ -173,7 +176,6 @@ def _curve_mean(runs_at) -> np.ndarray:
 
 # ------------------------------------------------------------------ the runs against training size (E7) and pairing
 E7_CSV = C.P.DATA / "stats" / "e7_size_runs.csv"
-PAIRED = ("L162", "R42_Q1", "R16_Q1", "L162_MASS", "R16_Q1_MASS")     # pretrained with the 188-class run's seeds
 
 
 def size_runs() -> dict:
@@ -189,23 +191,6 @@ def size_runs() -> dict:
 
 def _seed(run: str) -> str:
     return re.search(r"-s(\d+)$", run).group(1)
-
-
-def diff_runs(runs: dict, key: tuple, ref: str = "L188") -> list:
-    """The runs of a label set less the 188-class model (ledger 38, A6.2): for the nested sets each run less the
-    188-class run of its pretraining seed; for the others (the random groupings, trained from scratch) each run less the
-    188-class mean. The runs of the difference, in points."""
-    task, mode, n, net = key
-    a, b = runs[key], runs[(task, mode, n, ref)]
-    if net == ref:
-        return [0.0 for _ in a]
-    if net in PAIRED:
-        by = {_seed(r): v for r, v in b.items()}
-        if {_seed(r) for r in a} - set(by):
-            raise SystemExit(f"FATAL: {key}: runs without a 188-class run of their seed")
-        return [v - by[_seed(r)] for r, v in a.items()]
-    ref_mean = mean_sd(list(b.values()))[0]
-    return [v - ref_mean for v in a.values()]
 
 
 # ------------------------------------------------------------------ Fig. 1: the label sets as a tree over real jets
@@ -1082,105 +1067,332 @@ SIZE_LOWER_Y = "Difference to\n188 classes (points)"      # ledger 36
 SIZE_X_END = 1.3             # ledger 37, part 3: the x axis ends just past the largest training set
 SIZE_SETS = ("L188", "L162", "R42_Q1", "R16_Q1")     # coordinator 2026-12-11: the nested sets only
 SIZE_TASKS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
-SIZE_MODES = (("fine-tuned", "-", True),)     # coordinator 2026-12-11: fine-tuned only, no linear probes
 SCRATCH_LS = "--"            # trained from scratch grey dashed, as in Fig. 2
 SIZE_LEGEND_TOP = S.LEGEND_TOP + 0.45 * 2 + 0.6     # cm above the panels: the legend's two rows
 
 
-def size_series(task: str, mode: str, net: str) -> dict:
-    """{n_train: the runs' accuracy (%)} of a label set (e7_size_runs.csv); the sizes with fewer than two runs left out
-    (fine-tuned JetClass-II at 10^4 and 10^5 does not exist for the random groupings)."""
-    runs = size_runs()
-    return {n: list(v.values()) for (t, m, n, s), v in sorted(runs.items())
-            if (t, m, s) == (task, mode, net) and len(v) >= 2}
+# HANDOFF SIZEFIGS (13 Dec): fine-tuning at every JetClass-II and JetClass size, the kept sizes (10^4, 10^6) from
+# e7_size_runs.csv (fixed_metrics.json, Table 3's cells) and the half-decade sizes from the rows' read-out; final only
+# when every row is settled and every cell of build_ft_budget_jobs.sizes_row_cells() is read, else FATAL, unless
+# MLST_SIZES_PREVIEW=1 (a draft, stamped: the search's seed-1 cells where a row is not settled)
+SIZES_METRICS = C.P.DATA / "budget" / "sizes_metrics.json"
+SIZES_SEARCH_METRICS = C.P.DATA / "budget" / "sizes_search_metrics.json"
+SIZES_PREVIEW_ENV = "MLST_SIZES_PREVIEW"
+FT_ROOT = "/data/results/ft_v2/"
+FT_TASKS = {"JetClass-II": "jc2b", "JetClass": "jc1"}
+ARM_NET = {"l188": "L188", "l162": "L162", "r42q1": "R42_Q1", "r16q1": "R16_Q1", "l162mass": "L162_MASS",
+           "r16q1mass": "R16_Q1_MASS"}
+DRAFT = "DRAFT"              # the stamp, and the gid of a draft's single-run marks
 
 
-def size_diff_series(task: str, mode: str, net: str) -> dict:
-    """{n_train: the runs of the label set's difference to 188 classes (diff_runs: paired by seed for the nested
-    sets)}, at the sizes both have."""
-    runs = size_runs()
+def sizes_preview() -> bool:
+    return os.environ.get(SIZES_PREVIEW_ENV) == "1"
+
+
+def _readout(path: pathlib.Path) -> tuple:
+    """(cells {key: record}, its missing list) of a budget_metrics.py read-out, or ({}, None) if there is none; a key
+    is the cell's path under /data/results/ft_v2/ (the read-out's root's name, then its own key). The new sizes' cells
+    are lean (user 13 Dec 18:40): accuracy only is read."""
+    if not path.exists():
+        return {}, None
+    doc = json.loads(path.read_text())
+    return {f"{pathlib.PurePosixPath(doc['root']).name}/{k}": v for k, v in doc["cells"].items()}, doc["missing"]
+
+
+def _cell_key(c: dict) -> str:
+    return c["out"].removeprefix(FT_ROOT)
+
+
+def _cell_net(c: dict) -> tuple:
+    """(label set, run) of a cell: the pretraining run, or scratch-<seed>."""
+    if not c["init"]:
+        return "SCRATCH", f"scratch-s{c['s']}"
+    return ARM_NET[re.sub(r"-s\d+$", "", c["init"])], f"mtx-{c['init']}"
+
+
+def ft_size_runs(task: str) -> tuple:
+    """({label set: {n_train: {run: accuracy (%)}}}, final): fine-tuned on task at every size (see above). Final: every
+    new size's rows settled and each of their cells read; otherwise FATAL, or with MLST_SIZES_PREVIEW=1 a draft from the
+    cells that exist, with the search's seed-1 cell at the best validation accuracy where a row is not settled."""
+    BF, t = M._rate_builder(), FT_TASKS[task]
     out = {}
-    for n in sorted({k[2] for k in runs if k[:2] == (task, mode)}):
-        key = (task, mode, n, net)
-        if key in runs and len(runs[key]) >= 2 and (task, mode, n, "L188") in runs:
-            out[n] = diff_runs(runs, key)
-    return out
+    for (tk, mode, n, net), v in size_runs().items():
+        if tk == task and mode == "fine-tuned" and n in BF.SIZES_KEPT and net in (*SIZE_SETS, "SCRATCH", *E3_MASS):
+            out.setdefault(net, {})[n] = dict(v)
+    rows, missing = _readout(SIZES_METRICS)
+    search, _ = _readout(SIZES_SEARCH_METRICS)
+    have = {**search, **rows}
+    want = [c for c in BF.sizes_row_cells(with_search=True) if c["task"] == t]
+    unsettled = [(n, k) for n in BF.SIZES_NEW[t] for k in ("pre", "scratch") if BF.sizes_row_rate(t, n, k) is None]
+    absent = [_cell_key(c) for c in want if _cell_key(c) not in have]
+    final = missing == [] and not unsettled and not absent
+    if not final and not sizes_preview():
+        raise SystemExit(f"FATAL: {task} fine-tuning sizes incomplete ({len(unsettled)} rows not settled, "
+                         f"{len(absent)} cells not read{', no read-out' if missing is None else ''}); "
+                         f"{SIZES_PREVIEW_ENV}=1 draws a draft")
+    for c in want:
+        if _cell_key(c) in have:
+            net, run = _cell_net(c)
+            out.setdefault(net, {}).setdefault(c["n"], {})[run] = PERCENT * have[_cell_key(c)]["accuracy"]
+    for n, k in unsettled:            # a draft only: the search's seed-1 cell with the best validation accuracy
+        for init in BF.FIXED_SEARCH_INITS[k]:
+            got = [have[_cell_key(c)] for c in BF.sizes_search_cells() if c["task"] == t and c["n"] == n
+                   and c["init"] == init and _cell_key(c) in have]
+            if got:
+                best = max(got, key=lambda r: r["early_stop"]["best_metric"])
+                net, run = _cell_net({"init": init, "s": 1})
+                out.setdefault(net, {}).setdefault(n, {})[run] = PERCENT * best["accuracy"]
+    return out, final
+
+
+def _single_ok(runs) -> None:
+    if len(runs) < 2 and not sizes_preview():
+        raise SystemExit(f"FATAL: a point of {len(runs)} run(s) outside a draft ({SIZES_PREVIEW_ENV}=1)")
+
+
+def _size_curve(ax, by_n: dict, colour: str, look: dict) -> None:
+    """A curve against size: the mean over runs with a band of their SD; in a draft, a size with one run is its marker
+    alone (gid DRAFT), no band."""
+    ns = sorted(by_n)
+    one = [n for n in ns if len(by_n[n]) < 2]
+    if not one:
+        _band(ax, ns, [list(by_n[n].values()) for n in ns], colour, line=look)
+        return
+    _single_ok(by_n[one[0]])
+    many = [n for n in ns if n not in one]
+    if many:
+        _band(ax, many, [list(by_n[n].values()) for n in many], colour)
+    ax.plot(ns, [float(np.mean(list(by_n[n].values()))) for n in ns], **look)
+    ax.plot(one, [float(np.mean(list(by_n[n].values()))) for n in one], linestyle="none", gid=DRAFT,
+            **{k: v for k, v in look.items() if k.startswith("marker") or k == "color"})
+
+
+def _draft_stamp(fig, stem: str) -> None:
+    fig.text(0.5, 0.5, DRAFT, ha="center", va="center", rotation=30, fontsize=72, color="#D55E00", alpha=0.18,
+             gid=DRAFT)
+    print(f"DRAFT FIGURE: {stem} (seed 1 where a row is not settled; {SIZES_PREVIEW_ENV}=1)")
 
 
 SIZE_YPAD = 1.0              # blind read 2, A28: pt added to the upper panels' y-label pad (2 puts Fig. C8(b)'s into (a))
 SIZE_DODGE = 0.05            # blind read 1, A35 / 2, A28: the lower panels' markers and SD bars, +-5% in x between sets
 
 
-def _dodged_diffs(rx, runs_at: dict, net: str) -> None:
-    """A nested set's difference to 188 classes in a lower panel: at each training size {n: the runs}, the mean as its
-    marker with an SD bar (_bar), dodged by SIZE_DODGE in x (162, 43, 17 classes at -1, 0, +1), joined by the means."""
-    j = SIZE_SETS.index(net) - 2
+def _dodged_diffs(rx, runs_at: dict, net: str, filled: bool = True, j: int | None = None) -> None:
+    """A label set's difference in a lower panel: at each training size {n: the runs}, the mean as its marker with an
+    SD bar (_bar), dodged by SIZE_DODGE in x (j; by default 162, 43, 17 classes at -1, 0, +1), joined by the means;
+    open markers for the linear probe (filled False). A draft's single run is its marker alone."""
+    j = SIZE_SETS.index(net) - 2 if j is None else j
     ns = sorted(runs_at)
     xs = [n * (1 + SIZE_DODGE) ** j for n in ns]
-    means = [_bar(rx, x_, runs_at[n], S.SERIES[net], marker=S.MARKERS[net], size=G.MARKER + 0.5, z=2.7)[1]
-             for x_, n in zip(xs, ns)]
+    for n in ns:
+        _single_ok(runs_at[n])
+    means = [_bar(rx, x_, runs_at[n] if len(runs_at[n]) > 1 else runs_at[n][0], S.SERIES[net], filled=filled,
+                  marker=S.MARKERS[net], size=G.MARKER + 0.5, z=2.7)[1] for x_, n in zip(xs, ns)]
     rx.plot(xs, means, color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.5)
 
 
+def _ft_look(net: str, dashed: bool = False) -> dict:
+    base = net.removesuffix("_MASS")
+    return {"color": S.SERIES[base], "linestyle": "--" if dashed else "-", "linewidth": S.LW_CURVE,
+            "marker": S.MARKERS[base], "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[base],
+            "markeredgewidth": 0.9, "markerfacecolor": S.SERIES[base], "zorder": 2.6}
+
+
 def draw_fig9_size(path: pathlib.Path) -> None:
-    """Fig. 9 (coordinator 2026-12-11): fine-tuned accuracy on JetClass-II and JetClass against the number of training
-    jets, the four nested sets and the network trained from scratch (grey, dashed), each the mean over runs with a band
-    of their SD; under each panel each label set's difference to 188 classes, paired by seed, mean +- SD; one legend
-    above both panels. No linear probes, no random grouping."""
+    """Fig. 5 (HANDOFF SIZEFIGS): fine-tuned accuracy on JetClass-II and JetClass against the number of training jets,
+    every size (ft_size_runs), the four nested sets and the network trained from scratch (grey, dashed), each the mean
+    over runs with a band of their SD; under each panel each label set's difference to 188 classes, paired by seed,
+    mean +- SD; one legend above both panels. No linear probes, no random grouping."""
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
     lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
     fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.0)
-    axes = []
+    axes, final = [], True
     for k, (task, title) in enumerate(SIZE_TASKS):
-        x = G.SIZE_LEFT + k * (w + G.SIZE_WGAP)
-        ax = S.axes_cm(fig, x, top, w, h)
-        rx = S.axes_cm(fig, x, top + h + 0.1, w, lh, sharex=ax)
-        rx.set_label(RATIO_LABEL)
-        ax.tick_params(labelbottom=False)
+        by_net, ok = ft_size_runs(task)
+        final &= ok
+        ns = sorted(by_net["L188"])
+        ax, rx = _size_axes(fig, G.SIZE_LEFT + k * (w + G.SIZE_WGAP), top, w, h, lh, title,
+                            (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), k == 0)
         axes.append(ax)
-        ax.set_xscale("log")
-        ax.set_xlim(1e4 / G.SIZE_PAD, 1e6 * SIZE_X_END)
-        rx.xaxis.set_major_formatter(ticker.FuncFormatter(S.pow10))
-        rx.xaxis.set_minor_formatter(ticker.NullFormatter())
-        S.title(ax, title)
-        S.labels(ax, ylabel="Accuracy (%)")
-        ax.yaxis.labelpad += SIZE_YPAD
-        S.labels(rx, G.X_JETS, SIZE_LOWER_Y if k == 0 else None)     # (a) only: (b)'s ran into (a)'s frame
-        for a in (ax, rx):
-            S.fine_grid(a)
-        scratch = size_series(task, "fine-tuned", "SCRATCH")
-        ns = sorted(scratch)
-        _band(ax, ns, [scratch[n] for n in ns], S.GREY_DARK, line={"color": S.GREY_DARK, "linestyle": SCRATCH_LS,
-                                                                    "linewidth": S.LW_CURVE, "marker": "X",
-                                                                    "markersize": G.MARKER})
+        _size_curve(ax, by_net["SCRATCH"], S.GREY_DARK, {"color": S.GREY_DARK, "linestyle": SCRATCH_LS,
+                                                         "linewidth": S.LW_CURVE, "marker": "X",
+                                                         "markersize": G.MARKER})
         for net in reversed(SIZE_SETS):
-            for mode, ls, filled in SIZE_MODES:
-                look = {"color": S.SERIES[net], "linestyle": ls, "linewidth": S.LW_CURVE, "marker": S.MARKERS[net],
-                        "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[net], "markeredgewidth": 0.9,
-                        "markerfacecolor": S.SERIES[net] if filled else "white", "zorder": 2.6 if filled else 2.5}
-                at = 1.0
-                series = size_series(task, mode, net)
-                ns = sorted(series)
-                _band(ax, [n * at for n in ns], [series[n] for n in ns], S.SERIES[net], line=look)
-                if net != "L188":            # blind read 2, A28: as Fig. C8, markers with SD bars, dodged; no bands
-                    _dodged_diffs(rx, size_diff_series(task, mode, net), net)
+            _size_curve(ax, by_net[net], S.SERIES[net], _ft_look(net))
+            if net != "L188":            # blind read 2, A28: as Fig. C8, markers with SD bars, dodged; no bands
+                _dodged_diffs(rx, paired_diffs(by_net, net), net)
         rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
-        S.data_ylim(ax)
-        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
-        S.data_ylim(rx, pad=0.12)
-        lo_, hi_ = rx.get_ylim()
-        span = hi_ - lo_
-        rx.set_ylim(min(lo_, -0.1 * span), max(hi_, 0.1 * span))      # the 188-class line inside
-        rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))     # no 2.5: labels are whole
-        S.clear_edge_labels(rx, high=True)
-        edge = rx.yaxis.get_major_formatter()
-        rx.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, i, f=edge: f(v, i).replace("-", "\N{MINUS SIGN}")))
+        _size_ylims(ax, rx)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n], markersize=G.MARKER + 0.5,
                       label=S.LEGEND[n]) for n in SIZE_SETS]
     handles += [Line2D([], [], color=S.GREY_DARK, linestyle=SCRATCH_LS, marker="X", markersize=G.MARKER,
                        linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
     S.letter_panels(axes)
+    if not final:
+        _draft_stamp(fig, pathlib.Path(path).stem)
+    S.save(fig, path)
+
+
+# ------------------------------------------------------------------ Fig. E4: linear probes against training size
+# HANDOFF SIZEFIGS (13 Dec): experiments/EVAL/probe_scaling.py, 10^2 to 10^6 jets in half decades (top and q/g also at
+# their full training sets, Table 2's fits); Fig. 5's layout, two rows of two panels
+PROBE_SCALING = C.P.DATA / "probe_scaling"
+PROBE_TASKS = (("jc2bal", "JetClass-II, 188 classes"), ("jc1", "JetClass"), ("top", "Top tagging"),
+               ("qg", "Quark–gluon discrimination"))
+SIZE_ROW_GAP = 1.55          # cm between a row's lower panel and the next row's title: the x label and tick labels
+
+
+def probe_scaling_runs(task: str, nets: tuple = SIZE_SETS) -> dict:
+    """{label set: {n_train: {run: accuracy (%)}}} of the linear probes on task; FATAL if a run's file is missing, a fit
+    did not converge, or the runs do not share their training sizes (nothing is dropped)."""
+    runs, out, sizes = M._pooled(C.RUNS), {}, None
+    for net in nets:
+        for m in runs[net]:
+            cells = json.loads((PROBE_SCALING / f"{m}.json").read_text())["cells"][task]
+            if [n for n, c in cells.items() if not c["converged"]]:
+                raise SystemExit(f"FATAL: {m} {task}: probe fits that did not converge")
+            ns = sorted(int(n) for n in cells)
+            if sizes is not None and ns != sizes:
+                raise SystemExit(f"FATAL: {m} {task}: sizes {ns}, the other runs {sizes}")
+            sizes = ns
+            for n in ns:
+                out.setdefault(net, {}).setdefault(n, {})[m] = PERCENT * cells[str(n)]["accuracy"]
+    return out
+
+
+def paired_diffs(by_net: dict, net: str, ref: str = "L188") -> dict:
+    """{n_train: the runs of net less the ref run of the same pretraining seed (points)}; FATAL if a seed has no ref."""
+    out = {}
+    for n, have in by_net[net].items():
+        base = {_seed(m): v for m, v in by_net[ref][n].items()}
+        if {_seed(m) for m in have} - set(base):
+            raise SystemExit(f"FATAL: {net} N={n}: runs without a {ref} run of their seed")
+        out[n] = [v - base[_seed(m)] for m, v in have.items()]
+    return out
+
+
+def _size_axes(fig, x: float, top: float, w: float, h: float, lh: float, title: str, xlim: tuple,
+               lower_ylabel: bool) -> tuple:
+    """A panel against the number of training jets (log x) and its lower panel, Fig. 5's form."""
+    ax = S.axes_cm(fig, x, top, w, h)
+    rx = S.axes_cm(fig, x, top + h + 0.1, w, lh, sharex=ax)
+    rx.set_label(RATIO_LABEL)
+    ax.tick_params(labelbottom=False)
+    ax.set_xscale("log")
+    ax.set_xlim(*xlim)
+    rx.xaxis.set_major_formatter(ticker.FuncFormatter(S.pow10))
+    rx.xaxis.set_minor_formatter(ticker.NullFormatter())
+    S.title(ax, title)
+    S.labels(ax, ylabel="Accuracy (%)")
+    ax.yaxis.labelpad += SIZE_YPAD
+    S.labels(rx, G.X_JETS, SIZE_LOWER_Y if lower_ylabel else None)
+    for a in (ax, rx):
+        S.fine_grid(a)
+    return ax, rx
+
+
+def _size_ylims(ax, rx) -> None:
+    """Fig. 5's y ranges: the data's above; below, the zero line inside, whole-number steps, true minus signs."""
+    S.data_ylim(ax)
+    ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+    S.data_ylim(rx, pad=0.12)
+    lo_, hi_ = rx.get_ylim()
+    span = hi_ - lo_
+    rx.set_ylim(min(lo_, -0.1 * span), max(hi_, 0.1 * span))
+    rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+    S.clear_edge_labels(rx, high=True)
+    edge = rx.yaxis.get_major_formatter()
+    rx.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, i, f=edge: f(v, i).replace("-", "\N{MINUS SIGN}")))
+
+
+def draw_figE4_probe_scaling(path: pathlib.Path) -> None:
+    """Fig. E4 (HANDOFF SIZEFIGS): linear-probe accuracy against the number of training jets on JetClass-II (188
+    classes), JetClass, top tagging and quark-gluon discrimination, the four nested sets, mean over the pretraining
+    runs with a band of their SD; under each panel each set's difference to 188 classes paired by seed, markers with SD
+    bars dodged in x and joined by their means; one legend above."""
+    w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
+    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
+    cell = h + 0.1 + lh + SIZE_ROW_GAP
+    fig = S.figure_cm(S.PRINT_W, top + 2 * cell - SIZE_ROW_GAP + 1.0)
+    axes = []
+    for k, (task, title) in enumerate(PROBE_TASKS):
+        by_net = probe_scaling_runs(task)
+        ns = sorted(by_net["L188"])
+        ax, rx = _size_axes(fig, G.SIZE_LEFT + (k % 2) * (w + G.SIZE_WGAP), top + (k // 2) * cell, w, h, lh, title,
+                            (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), k % 2 == 0)
+        axes.append(ax)
+        for net in reversed(SIZE_SETS):
+            look = {"color": S.SERIES[net], "linestyle": "-", "linewidth": S.LW_CURVE, "marker": S.MARKERS[net],
+                    "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[net], "markeredgewidth": 0.9,
+                    "markerfacecolor": "white", "zorder": 2.5}
+            _band(ax, ns, [list(by_net[net][n].values()) for n in ns], S.SERIES[net], line=look)
+            if net != "L188":
+                _dodged_diffs(rx, paired_diffs(by_net, net), net, filled=False)
+        rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
+        _size_ylims(ax, rx)
+    handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
+                      markersize=G.MARKER + 0.5, markerfacecolor="white", label=S.LEGEND[n]) for n in SIZE_SETS]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6)
+    S.letter_panels(axes)
+    S.save(fig, path)
+
+
+# ------------------------------------------------------------------ Fig. E3: with and without the mass regression
+E3_MASS = ("L162_MASS", "R16_Q1_MASS")
+E3_ROWS = (("fine-tuned", True), ("linear probe", False))       # (mode, filled)
+E3_LOWER_Y = "With minus\nwithout (points)"
+PROBE_OF = {"JetClass-II": "jc2bal", "JetClass": "jc1"}       # the probe-scaling task of a fine-tuning task
+
+
+def mass_pair_diffs(by_net: dict, net: str) -> dict:
+    """{n_train: the runs of net + mass regression less the run of net with the same pretraining seed (points)}."""
+    return paired_diffs(by_net, f"{net}_MASS", ref=net)
+
+
+def draw_figE3_mass_size(path: pathlib.Path) -> None:
+    """Fig. E3 (HANDOFF SIZEFIGS): JetClass-II and JetClass accuracy against the number of training jets for 162 and
+    17 classes without (solid) and with the mass regression (dashed, the same colour, as Fig. B1), fine-tuned (filled;
+    ft_size_runs) above, the linear probe (open; probe_scaling) below; under each panel the runs with the regression
+    less those without of the same pretraining seed, mean +- SD. Mean over the three runs without and the two with."""
+    w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
+    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
+    cell = h + 0.1 + lh + SIZE_ROW_GAP
+    fig = S.figure_cm(S.PRINT_W, top + 2 * cell - SIZE_ROW_GAP + 1.0)
+    axes, final = [], True
+    nets = ("L162", "R16_Q1")
+    for r, (mode, filled) in enumerate(E3_ROWS):
+        for k, (task, name) in enumerate(SIZE_TASKS):
+            if mode == "fine-tuned":
+                by_net, ok = ft_size_runs(task)
+                final &= ok
+            else:
+                by_net = probe_scaling_runs(PROBE_OF[task], nets + E3_MASS)
+            ns = sorted(by_net["L162"])
+            ax, rx = _size_axes(fig, G.SIZE_LEFT + k * (w + G.SIZE_WGAP), top + r * cell, w, h, lh,
+                                f"{name}, {mode}", (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), False)
+            if k == 0:
+                S.labels(rx, None, E3_LOWER_Y)
+            axes.append(ax)
+            for j, net in zip((-1, 1), nets):
+                for m, dashed in ((net, False), (f"{net}_MASS", True)):
+                    look = {**_ft_look(m, dashed), "markerfacecolor": S.SERIES[net] if filled else "white"}
+                    _size_curve(ax, by_net[m], S.SERIES[net], look)
+                _dodged_diffs(rx, mass_pair_diffs(by_net, net), net, filled=filled, j=j)
+            rx.axhline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=2.0)
+            _size_ylims(ax, rx)
+    handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
+                      markersize=G.MARKER + 0.5, label=S.LEGEND[n]) for n in nets]
+    handles += [Line2D([], [], color=S.GREY_DARK, linestyle="-", linewidth=S.LW_CURVE, label="without mass regression"),
+                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="with mass regression"),
+                Line2D([], [], color=S.GREY_DARK, linestyle="none", marker="o", markersize=G.MARKER + 0.5,
+                       label="fine-tuned"),
+                Line2D([], [], color=S.GREY_DARK, linestyle="none", marker="o", markersize=G.MARKER + 0.5,
+                       markerfacecolor="white", label="linear probe")]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
+    S.letter_panels(axes)
+    if not final:
+        _draft_stamp(fig, pathlib.Path(path).stem)
     S.save(fig, path)
 
 
@@ -1346,14 +1558,16 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 1
            ("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
            ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1),
-           ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1))
+           ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1), ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
+           ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig5_bbcc": "fig:pairs",
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
                 "fig6_qcd": "fig:qcd", "figC3_confusion": "fig:confusion", "figC2_flavor": "fig:flavorcurves",
                 "fig8_jetclass": "fig:jcclasses", "figC8_benchmarks_size": "fig:benchsize", "figE1_mass": "fig:mass",
-                "figE2_massdiff": "fig:massdiff"}
+                "figE2_massdiff": "fig:massdiff", "figE3_mass_size": "fig:masssize",
+                "figE4_probe_scaling": "fig:probescaling"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig6_qcd": (0.5, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}

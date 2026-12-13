@@ -7,6 +7,7 @@ figures from the committed data."""
 import csv
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import sys
@@ -31,18 +32,20 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
          "fig4_umap", "figC1_pairs", "fig6_qcd", "figC3_confusion", "figC2_flavor", "fig8_jetclass",
-         "figC8_benchmarks_size", "figE1_mass", "figE2_massdiff"]
+         "figC8_benchmarks_size", "figE1_mass", "figE2_massdiff", "figE3_mass_size", "figE4_probe_scaling"]
 LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
           "fig:umap", "fig:otherpairs", "fig:qcd", "fig:confusion", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
-          "fig:mass", "fig:massdiff"]
+          "fig:mass", "fig:massdiff", "fig:masssize", "fig:probescaling"]
 N_MAIN = 5
 
 
 @pytest.fixture(scope="module")
 def figures():
-    """{file stem: the figure as drawn}, caught at the save."""
-    caught, save = {}, S.save
+    """{file stem: the figure as drawn}, caught at the save; the size figures as drafts while their rows run
+    (MLST_SIZES_PREVIEW=1; test_the_size_figures_stop_outside_a_draft checks the stop without it)."""
+    caught, save, env = {}, S.save, os.environ.get(V.SIZES_PREVIEW_ENV)
     S.save = lambda fig, path: caught.__setitem__(pathlib.Path(path).stem, fig)
+    os.environ[V.SIZES_PREVIEW_ENV] = "1"
     try:
         with V.names():
             for stem, draw, _, _ in V.FIGURES:
@@ -50,6 +53,10 @@ def figures():
                 draw(pathlib.Path(stem))
     finally:
         S.save = save
+        if env is None:
+            os.environ.pop(V.SIZES_PREVIEW_ENV)
+        else:
+            os.environ[V.SIZES_PREVIEW_ENV] = env
     return caught
 
 
@@ -327,9 +334,11 @@ def test_fig7_random_groupings_and_tall_ratio_panels(figures):
             S.LEGEND[n] for n in V.XBX_NETS]
 
 
-def test_fig9_fine_tuned_and_paired_lower_panels(figures):
+def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
     """Coordinator 2026-12-11: fine-tuned only, the nested sets and trained from scratch, no probes and no random
-    grouping; the lower panels the per-seed differences to 188 classes, with true minus signs."""
+    grouping; the lower panels the per-seed differences to 188 classes, with true minus signs. HANDOFF SIZEFIGS: every
+    size of ft_size_runs (a draft is stamped)."""
+    monkeypatch.setenv(V.SIZES_PREVIEW_ENV, "1")
     fig = figures["fig9_size"]
     panels = _panels(fig)
     assert [ax.get_title() for ax in panels] == ["(a) JetClass-II", "(b) JetClass"]
@@ -341,8 +350,10 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures):
         assert not [ln for ln in ax.lines if ln.get_color() == colours["RAND"]]
         assert 1e6 < ax.get_xlim()[1] <= 1.5e6
         line = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and ln.get_linestyle() == "-"][0]
-        diffs = V.size_diff_series(task, "fine-tuned", "R16_Q1")
+        by_net, final = V.ft_size_runs(task)
+        diffs = V.paired_diffs(by_net, "R16_Q1")
         assert np.allclose(line.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
+        assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
         # blind read 2, A28: as Fig. C8, markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
         assert np.allclose(line.get_xdata(), [n * (1 + V.SIZE_DODGE) for n in sorted(diffs)])
@@ -352,7 +363,7 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures):
     with V.names():
         labels = [t.get_text() for t in fig.legends[0].get_texts()]
         assert labels == [S.LEGEND[n] for n in V.SIZE_SETS] + [S.LEGEND["SCRATCH"]]
-    assert not fig.texts
+    assert [t.get_text() for t in fig.texts] == ([] if final else [V.DRAFT])
 
 
 def test_figC8_top_and_quark_gluon_against_size(figures):
@@ -467,6 +478,104 @@ def test_figE2_stops_on_a_stale_copy(tmp_path, monkeypatch):
                                              else lines[-1].replace("False", "True")]) + "\n")
     with pytest.raises(SystemExit, match="stale"):
         V.massdiff_rows()
+
+
+def test_figE4_linear_probes_against_size(figures):
+    """HANDOFF SIZEFIGS: four tasks, the nested sets' probes (open) at every size of probe_scaling, the full sets of top
+    and q/g last; the lower panels the differences to 188 classes paired by seed, open."""
+    fig = figures["figE4_probe_scaling"]
+    panels = _panels(fig)
+    assert [ax.get_title() for ax in panels] == [f"({c}) {name}" for c, (_, name) in zip("abcd", V.PROBE_TASKS)]
+    lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
+    colours = _paper_series()
+    for ax, rx, (task, _) in zip(panels, lowers, V.PROBE_TASKS):
+        by_net = V.probe_scaling_runs(task)
+        ns = sorted(by_net["L188"])
+        assert ns[0] == 100 and ns[-1] == {"jc2bal": 10**6, "jc1": 10**6, "top": 1_200_000, "qg": 1_600_000}[task]
+        for net in V.SIZE_SETS:
+            line = [ln for ln in ax.lines if ln.get_color() == colours[net] and len(ln.get_xdata()) == len(ns)][0]
+            assert line.get_markerfacecolor() == "white"
+            assert np.allclose(line.get_ydata(), [np.mean(list(by_net[net][n].values())) for n in ns])
+        low = [ln for ln in rx.lines if ln.get_color() == colours["R16_Q1"] and len(ln.get_xdata()) == len(ns)][0]
+        diffs = V.paired_diffs(by_net, "R16_Q1")
+        assert np.allclose(low.get_ydata(), [np.mean(diffs[n]) for n in ns])
+        assert all(ln.get_markerfacecolor() == "white" for ln in rx.lines if len(ln.get_xdata()) == 1)
+    assert not fig.texts
+
+
+def test_figE3_with_and_without_the_mass_regression(figures):
+    """HANDOFF SIZEFIGS: 162 and 17 classes, solid without and dashed with the mass regression, fine-tuned (filled)
+    above and the linear probe (open) below; the lower panels with minus without, paired by seed."""
+    fig = figures["figE3_mass_size"]
+    panels = _panels(fig)
+    assert [ax.get_title() for ax in panels] == ["(a) JetClass-II, fine-tuned", "(b) JetClass, fine-tuned",
+                                                 "(c) JetClass-II, linear probe", "(d) JetClass, linear probe"]
+    lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
+    colours = _paper_series()
+    for i, (ax, rx) in enumerate(zip(panels, lowers)):
+        task = V.SIZE_TASKS[i % 2][0]
+        by_net = V.ft_size_runs(task)[0] if i < 2 else V.probe_scaling_runs(V.PROBE_OF[task], ("L162", "R16_Q1",
+                                                                                               *V.E3_MASS))
+        for net in ("L162", "R16_Q1"):
+            ns = sorted(by_net[f"{net}_MASS"])
+            dashed = [ln for ln in ax.lines if ln.get_color() == colours[net] and ln.get_linestyle() == "--"
+                      and len(ln.get_xdata()) == len(ns)][0]
+            assert np.allclose(dashed.get_ydata(), [np.mean(list(by_net[f"{net}_MASS"][n].values())) for n in ns])
+            assert (dashed.get_markerfacecolor() == "white") == (i >= 2)
+            diffs = V.mass_pair_diffs(by_net, net)
+            low = [ln for ln in rx.lines if ln.get_color() == colours[net] and len(ln.get_xdata()) == len(diffs)][0]
+            assert np.allclose(low.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
+            assert all(len(v) == 2 for v in diffs.values())            # the two runs with the regression, paired
+
+
+def _complete_sizes(tmp_path, monkeypatch, drop: int = 0):
+    """Every row settled and every cell of sizes_row_cells() read (a synthetic read-out), less the last drop cells."""
+    B = V.M._rate_builder()
+    for t_ in ("jc2b", "jc1"):
+        for n in B.SIZES_NEW[t_]:
+            B.SIZES_ROW_RATE[(t_, n)], B.SIZES_ROW_RATE_SCRATCH[(t_, n)] = "1e-3", "1e-3"
+    monkeypatch.setattr(V.M, "_rate_builder", lambda: B)
+    cells = B.sizes_row_cells(with_search=True)
+    docs = {}
+    for k, c in enumerate(cells[:len(cells) - drop]):
+        root, key = c["out"].removeprefix(V.FT_ROOT).split("/", 1)
+        docs.setdefault(root, {})[key] = {"accuracy": 0.5 + 1e-4 * k}
+    for name, root in (("sizes_metrics.json", "sizes"), ("sizes_search_metrics.json", "sizes_search")):
+        (tmp_path / name).write_text(json.dumps({"root": f"/data/results/ft_v2/{root}", "missing": [],
+                                                 "cells": docs.get(root, {})}))
+    monkeypatch.setattr(V, "SIZES_METRICS", tmp_path / "sizes_metrics.json")
+    monkeypatch.setattr(V, "SIZES_SEARCH_METRICS", tmp_path / "sizes_search_metrics.json")
+    return B, cells
+
+
+def test_the_size_figures_are_final_from_a_complete_readout(tmp_path, monkeypatch):
+    """Every row's cells read: final, no preview needed, each cell's accuracy at its size, seeds 1-3 (two with the mass
+    regression) at every new size."""
+    monkeypatch.delenv(V.SIZES_PREVIEW_ENV, raising=False)
+    B, cells = _complete_sizes(tmp_path, monkeypatch)
+    for task, t_ in V.FT_TASKS.items():
+        by_net, final = V.ft_size_runs(task)
+        assert final
+        assert sorted(by_net["L188"]) == sorted({*B.SIZES_KEPT, *B.SIZES_NEW[t_]})
+        for n in B.SIZES_NEW[t_]:
+            assert {net: len(by_net[net][n]) for net in (*V.SIZE_SETS, "SCRATCH", *V.E3_MASS)} == {
+                **{net: 3 for net in (*V.SIZE_SETS, "SCRATCH")}, **{net: 2 for net in V.E3_MASS}}
+        c = next(c for c in cells if c["task"] == t_ and c["init"] == "r16q1-s2")
+        assert by_net["R16_Q1"][c["n"]]["mtx-r16q1-s2"] == pytest.approx(100 * (0.5 + 1e-4 * cells.index(c)))
+
+
+def test_the_size_figures_stop_outside_a_draft(tmp_path, monkeypatch):
+    """A cell not read, or no settled rows: FATAL without MLST_SIZES_PREVIEW=1 (nothing is dropped silently); with it,
+    a draft (not final)."""
+    monkeypatch.delenv(V.SIZES_PREVIEW_ENV, raising=False)
+    _complete_sizes(tmp_path, monkeypatch, drop=1)
+    with pytest.raises(SystemExit, match="FATAL.*incomplete"):
+        V.ft_size_runs("JetClass")
+    monkeypatch.setenv(V.SIZES_PREVIEW_ENV, "1")
+    assert V.ft_size_runs("JetClass")[1] is False
+    monkeypatch.delenv(V.SIZES_PREVIEW_ENV)
+    with pytest.raises(SystemExit, match="FATAL.*run"):
+        V._single_ok([1.0])
 
 
 def test_the_render_mode_draws_them_all():
