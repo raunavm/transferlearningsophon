@@ -320,3 +320,20 @@ def test_the_l3_job_covers_the_three_new_pairs_in_every_mode():
     assert "best70.itop4/top_N1200000.npz" in a and "best70.nqg/qg_herwig_N1600000.npz" in a
     assert "sculpting_boot.py" in a and f"--out {BL.OUT}/sculpting_boot_l3.json" in a
     assert "jc1_acc_boot.py --root /data/results/ft_v2/budget_long --n 1000000" in a
+
+
+def test_r90_is_a_headline_metric_only_when_asked(tmp_path):
+    """User 2026-12-13 (item 1c): --r90 adds Rej90 (RejScorer at 90% signal efficiency) to a two-class score's headline
+    metrics and to its differences; without it the outputs keep accuracy, R50 and R30 only."""
+    y, s = _binary(4000, seed=7)
+    rng = np.random.default_rng(8)
+    m = {f"a{k}": _npz(tmp_path / f"a{k}.npz", y, s=(s + 0.1 * rng.normal(size=y.size)).astype(np.float32)) for k in (1, 2)}
+    m |= {f"b{k}": _npz(tmp_path / f"b{k}.npz", y, s=(s + 0.5 * rng.normal(size=y.size)).astype(np.float32)) for k in (1, 2)}
+    args = [x for v in m.values() for x in ("--model", v)] + ["--headline", "--b", "20", "--diff", "b-a=b1,b2/a1,a2"]
+    PB.main(args + ["--r90", "--out", str(tmp_path / "r90.json")])
+    PB.main(args + ["--out", str(tmp_path / "plain.json")])
+    d, p = (json.loads((tmp_path / f).read_text()) for f in ("r90.json", "plain.json"))
+    assert "r90" in d["models"]["a1"] and "r90" not in p["models"]["a1"] and "r90" in d["diffs"]["b-a"]
+    z = np.load(m["a1"].split("=", 1)[1])
+    assert d["models"]["a1"]["r90"]["value"] == pytest.approx(PB.RejScorer(z["y"] == 1, z["s"].astype(np.float64), 0.9)())
+    assert d["models"]["a1"]["r30"] == p["models"]["a1"]["r30"]

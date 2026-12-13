@@ -588,6 +588,24 @@ def rej90_spec(tag: str, mem: str) -> str:
                  "Rej90 of the binary pair probes of Fig. 3(c), every nested and random run (PI 2026-12-01)")
 
 
+# ------------------------------------------------------------------ Rej90 of X->bb vs X->cc, mass regression (user 2026-12-13)
+# The paired test-jet bootstrap of Table 4's Rej90 row (item 1c): the four runs pretrained with the mass regression and
+# the three runs of each label set without it, on the stored scores of Table C3 (fits_v5_probs), Rej90 by --r90.
+REJ90_MASS_OUT = f"{L3_FIXED}/pairs_rej90_mass_bb_vs_cc.json"
+
+
+def rej90mass_spec(tag: str, mem: str) -> str:
+    """boot-rej90mass-raunav: one pod, one paired_bootstrap call (CPU, stored scores only)."""
+    d = {m: pair_path("bb_vs_cc", m) for a in ("l162", "l162mass", "r16q1", "r16q1mass") for m in models(a)}
+    diffs = " ".join(f"--diff {n}={','.join(models(w))}/{','.join(models(wo))}"
+                     for n, w, wo in (("162mass-162", "l162mass", "l162"), ("17mass-17", "r16q1mass", "r16q1")))
+    cmd = pb(REJ90_MASS_OUT, [f"--model {m}={p}" for m, p in d.items()], f"--headline --r90 {diffs}")
+    row = "\n  ".join([check_inputs(list(d.values())), f"mkdir -p {L3_FIXED}",
+                       " || ".join((lambda a, b: (a, peak(b)))(*cmd.split(" || ", 1)))])
+    return _spec(tag, "boot-rej90mass-raunav", [row], 1, mem,
+                 "Rej90 of X->bb vs X->cc, the mass-regression runs and their label sets, paired bootstrap (user 2026-12-13)")
+
+
 # ------------------------------------------------------------------ Part E read-out (PI 2026-12-01, LEDGER 37 1.11)
 # The fine-tuned JetClass-II 1e6 accuracy of 188 and 17 classes, runs 1-3, under Table 3's recipe (paper_fixed_cells) and
 # under the head at the backbone's rate (CS-15's head1x cell for 188 run 1, Part E's five cells for the rest), from each
@@ -685,6 +703,7 @@ def main(argv=None) -> int:
     ap.add_argument("--e38gg", action="store_true", help="boot-e38gg-raunav, X->gg vs X->qq for the flavor-boundary runs")
     ap.add_argument("--parte", action="store_true", help="boot-parte-raunav, the Part E read-out")
     ap.add_argument("--rej90", action="store_true", help="boot-rej90-raunav, Rej90 of the Fig. 3(c) pairs")
+    ap.add_argument("--rej90mass", action="store_true", help="boot-rej90mass-raunav, Table 4's Rej90 row")
     ap.add_argument("--rej50", action="store_true", help="boot-rej50-raunav, Rej50 of the Fig. 3(c) pairs")
     ap.add_argument("--cs15", action="store_true", help="boot-cs15-raunav, the CS-15 read-out")
     ap.add_argument("--ftfix", choices=("smoke", "job", "bench"), help="the fine-tuned rows on the fixed-schedule rerun cells")
@@ -699,6 +718,7 @@ def main(argv=None) -> int:
                   else ("boot-cs15-raunav", cs15_spec(a.tag, a.mem)) if a.cs15
                   else ("boot-rej50-raunav", rej50_spec(a.tag, a.mem)) if a.rej50
                   else ("boot-rej90-raunav", rej90_spec(a.tag, a.mem)) if a.rej90
+                  else ("boot-rej90mass-raunav", rej90mass_spec(a.tag, a.mem)) if a.rej90mass
                   else ("boot-parte-raunav", part_e_spec(a.tag, a.mem)) if a.parte
                   else ("boot-e38-raunav", e38_spec(a.tag, a.mem)) if a.e38
                   else ("boot-e38gg-raunav", e38gg_spec(a.tag, a.mem)) if a.e38gg

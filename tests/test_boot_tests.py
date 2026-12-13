@@ -312,3 +312,14 @@ def test_the_gluon_pair_job_fits_the_six_flavor_runs_then_their_rej90():
     assert all(f"--model {m}=/data/results/eval/v2_linprobe_bal/fits_v5_gg_probs/{m}/best70/jc2bal_pairs_gg_vs_qq.npz"
                in text for m in ms)
     assert text.count("pairs_rej90.py") == 1 and "--out /data/results/eval/e38/rej90_flav_gg_vs_qq.json" in text
+
+
+def test_rej90_mass_bootstrap_pairs_each_mass_model_with_its_label_set():
+    """User 2026-12-13 (item 1c): the paired test-jet bootstrap of Table 4's X->bb vs X->cc Rej90 row, the two runs of each
+    model with the mass regression against the three of its label set, on Table C3's stored scores, Rej90 by --r90."""
+    b = _load("build_boot_tests_jobs_m", "scripts/build_boot_tests_jobs.py")
+    text = b.rej90mass_spec("mtx-s4.06", "8Gi")
+    assert "--headline --r90" in text and b.REJ90_MASS_OUT in text and "--branch mtx-s4.06" in text
+    assert "--diff 162mass-162=mtx-l162mass-s1,mtx-l162mass-s2/mtx-l162-s1,mtx-l162-s2,mtx-l162-s3" in text
+    assert "--diff 17mass-17=mtx-r16q1mass-s1,mtx-r16q1mass-s2/mtx-r16q1-s1,mtx-r16q1-s2,mtx-r16q1-s3" in text
+    assert text.count("jc2bal_pairs_bb_vs_cc.npz") >= 10 and "raunav" in text and "nvidia.com/gpu" not in text

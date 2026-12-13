@@ -80,6 +80,10 @@ TASKS = ("jc1", "jc1_all", "top", "qg", "qg_herwig", "jc2_188", "jc2b", "npz")
 EPS_S_R30 = 0.3
 HEADLINE = ("accuracy", "r50", "r30")   # not ratios of 1 - AUC: kept out of the pairs
 EPS_S_R50 = 0.5
+# user 2026-12-13 (item 1c): --r90 adds the rejection at 90% signal efficiency (Table C3's Rej90) to a two-class score's
+# headline metrics; off by default, so every earlier output and cache keeps its metrics
+EPS_S_R90 = 0.9
+REJ = [("r50", EPS_S_R50), ("r30", EPS_S_R30)]
 
 
 @functools.cache
@@ -183,7 +187,7 @@ def headline(y: np.ndarray, s: np.ndarray, c: np.ndarray) -> dict:
     tables print (PI 2026-11-21): accuracy (the argmax of the two outputs, signal when s > 0.5), R50 and R30."""
     if s.ndim == 1:
         out = {}
-        for key, eps in (("r50", EPS_S_R50), ("r30", EPS_S_R30)):
+        for key, eps in REJ:
             sc = RejScorer(y == 1, s, eps)
             out[key] = (sc(), np.array([sc(c[k]) for k in range(c.shape[0])]))
         ok = ((s > 0.5) == (y == 1)).astype(np.float64)
@@ -318,6 +322,7 @@ def main(argv=None) -> int:
     ap.add_argument("--per-class", action="store_true")
     ap.add_argument("--headline", action="store_true", help="accuracy (probabilities) or R30 (a score) beside the AUC")
     ap.add_argument("--headline-only", action="store_true", help="the headline metrics alone, no AUC")
+    ap.add_argument("--r90", action="store_true", help="also Rej90 (90%% signal efficiency) among the headline metrics")
     ap.add_argument("--native-groups", action="store_true", help="JetClass-II's macro AUC over its resonant, QCD classes")
     ap.add_argument("--diff", action="append", default=[], metavar="NAME=A1,A2/B1,B2",
                     help="mean over models A minus mean over models B, per metric (decision L3)")
@@ -330,6 +335,7 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=SEED_DEFAULT)
     ap.add_argument("--out", type=pathlib.Path)
     a = ap.parse_args(argv)
+    REJ[:] = [("r50", EPS_S_R50), ("r30", EPS_S_R30)] + ([("r90", EPS_S_R90)] if a.r90 else [])
     if (a.out is None) != a.cache_only or (a.cache_only and a.cache is None):
         raise SystemExit("FATAL: --out, or --cache-only with --cache")
     if a.out is not None and a.out.exists():
@@ -357,7 +363,7 @@ def main(argv=None) -> int:
     opts = {"task": a.task, "second_task": a.second_task, "b": a.b, "seed": a.seed, "take_rows_of": a.take_rows_of,
             "per_class": a.per_class, "headline": a.headline, "headline_only": a.headline_only,
             "native_groups": a.native_groups, "jets_sha256": _jets(rows, y),
-            "jets2_sha256": _jets(*second[:2]) if second else None}
+            "jets2_sha256": _jets(*second[:2]) if second else None, **({"r90": True} if a.r90 else {})}
     c = c2 = None
     res = {}
     for n in paths:
