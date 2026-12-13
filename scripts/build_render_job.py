@@ -255,7 +255,8 @@ def main() -> int:
         mode = {**mode, "suffix": ("-bookpreview" if mode is BOOK else "-releasepreview" if release
                                    else "-checkpoint" if mode is CHECKPOINT else "-preview"),
                 "what": f"{mode['what']} (preview of partial results)",
-                "draw": "          export MLST_FT_PREVIEW=1\n" + mode["draw"]}
+                # SIZEFIGS (13 Dec): the half-decade sizes' figures are drawn as stamped drafts only in a preview
+                "draw": "          export MLST_FT_PREVIEW=1\n          export MLST_SIZES_PREVIEW=1\n" + mode["draw"]}
     line = storage_line.check(a.storage_line)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
                             text=True, check=True).stdout.strip()
