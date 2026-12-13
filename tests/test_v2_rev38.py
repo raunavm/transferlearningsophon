@@ -206,9 +206,8 @@ def test_fig_e2_data_is_the_relative_change_positive_when_better():
     diffs = [("JetClass-II", "mass resolution, MLP probe (\\%)", {"162 classes": (-6.0, 0.2), "17 classes": (-5.2, 0.2)},
               "MassRes"),
              ("JetClass-II", "fine-tuned accuracy", {"162 classes": (-1.1, 0.4), "17 classes": (-0.5333, 0.15)}, "FtJcTwo")]
-    lines = V.aux_rel_csv(rows, diffs).splitlines()
-    head = lines[1].split(",")
-    recs = [dict(zip(head, ln.split(","))) for ln in lines[2:]]
+    import csv
+    recs = list(csv.DictReader(V.aux_rel_csv(rows, diffs).splitlines()[1:]))
     assert len(recs) == 4 and [r["key"] for r in recs] == ["MassRes", "MassRes", "FtJcTwo", "FtJcTwo"]
     m = recs[0]
     assert m["sign"] == "-1" and float(m["rel_pct"]) == pytest.approx(100 * 6.0 / 21.7, rel=1e-4)
