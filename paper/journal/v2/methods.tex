@@ -101,10 +101,11 @@ response $m_{\mathrm{est}}/m_{\mathrm{gen}}$ divided by its median (appendix~\re
 \subsection{Probes and fine-tuning}\label{sec:probes}
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, its L2 penalty
 chosen on validation~\cite{kornblithtransfer,simclr}.
-The MLP probe is a multilayer perceptron with one hidden layer of \VMlpHidden{} ReLU units and dropout
+The multilayer-perceptron (MLP) probe has one hidden layer of \VMlpHidden{} rectified linear units (ReLU) and dropout
 \VMlpDropout{} on the same standardized class token, trained on the same jets with the cross-entropy and AdamW (learning
 rate \VMlpLr, weight decay \VMlpWd, batches of \VMlpBatch{} jets).
-Its learning rate is multiplied by \VMlpLrFactor{} after \VMlpLrPatience{} epochs in which the validation AUC does not
+Its learning rate is multiplied by \VMlpLrFactor{} after \VMlpLrPatience{} epochs in which the area under the receiver operating
+characteristic curve (AUC) on validation jets does not
 improve, and training stops after \VMlpStopPatience{} consecutive epochs without improvement, with the weights of the
 best validation AUC restored, and the class probabilities are averaged
 over \VMlpSeedsWord{} initialization seeds.
@@ -113,7 +114,7 @@ $1/\Kfull$, or \VChance\%.
 Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, trained on up to
 \JcBalPairTrainPerSide{} jets of each class, test single distinctions.
 For figure~\ref{fig:umap} the standardized class token of the first pretraining run of each model is projected to two
-dimensions with UMAP~\cite{umap} (\MlstUmapNeighbors{} neighbors, minimum distance \MlstUmapMinDist, Euclidean metric), fitted separately for each
+dimensions with uniform manifold approximation and projection (UMAP)~\cite{umap} (\MlstUmapNeighbors{} neighbors, minimum distance \MlstUmapMinDist, Euclidean metric), fitted separately for each
 model on the same test jets.
 We also probe two references: an untrained network in \VRunsWord{} random initializations, with its input
 normalization computed on training jets, and the checkpoint released with Sophon~\cite{sophon}.
@@ -143,7 +144,7 @@ In fine-tuning the absent inputs are set to zero.
 For the probes, which cannot adapt, they are filled with \LpSubstitutionTop{} of JetClass-II particles for top tagging
 and with \LpSubstitutionQg{} for quark--gluon discrimination (appendix~\ref{app:training}).
 
-We report the accuracy, the area under the receiver operating characteristic curve (AUC), averaged over
+We report the accuracy, the AUC, averaged over
 one-versus-rest problems when a task has more than two classes, and the background rejection $\mathrm{Rej}_{30\%}$,
 the inverse of the false-positive rate at a true-positive rate of $30\%$~\cite{part}; $\mathrm{Rej}_{50\%}$ and
 $\mathrm{Rej}_{90\%}$ are the same at $50\%$ and $90\%$.

@@ -19,7 +19,7 @@ the simulated physics allows.
 Networks pretrained on large sets of simulated jets for reuse in other tasks use self-supervised~\cite{jetclr,rs3l,mpm,hepjepa},
 generative~\cite{omnijet} and supervised or combined~\cite{part,omnilearn,omnilearned} objectives.
 The Signature-Oriented Pre-training for Heavy-resonance ObservatioN (Sophon) model~\cite{sophon}, a Particle
-Transformer pretrained by classification, exploits this: it sorts the jets of the JetClass-II dataset~\cite{jetclasstwo}
+Transformer (ParT)~\cite{part} pretrained by classification, exploits this: it sorts the jets of the JetClass-II dataset~\cite{jetclasstwo}
 into \Kfull{} classes, which specify the particle that decayed and what it decayed into.
 
 Whether such fine labels make the pretrained model better has not been tested for jets in a controlled way.
@@ -27,7 +27,7 @@ In the comparisons published so far the training jets change together with the l
 fewer classes has also seen fewer kinds of jets~\cite{sophon,glopartdp,datacomp,superjepa}, and the two effects cannot
 be told apart.
 Sophon itself compares its \Kfull-class model with one trained only on the decays into two visible particles and the
-QCD (quantum chromodynamics) classes of ordinary quark and gluon jets~\cite{sophon}, but there too the jets change with the labels.
+quantum chromodynamics (QCD) classes of ordinary quark and gluon jets~\cite{sophon}, but there too the jets change with the labels.
 The answer bears on how much generator-level detail future pretraining datasets must record as labels, and whether
 analyses can read signals that are not among the classes from frozen features.
 
@@ -40,7 +40,7 @@ We also pretrain on random groupings into \Kcoarse{} classes with the same share
 \Kcoarse-class groupings: one with no flavor boundary, one with a bottom boundary in the four-quark decays, and one that
 moves as many four-quark decays chosen at random.
 We also ask what a target that no label set contains does to the features: the \Kres- and \Kcoarse-class sets are
-pretrained a second time with an auxiliary regression of the jet mass, as CMS taggers are trained.
+pretrained a second time with an auxiliary regression of the jet mass, as the taggers of the Compact Muon Solenoid (CMS) experiment are trained.
 
 We evaluate each model in the two ways a pretrained model is used.
 With the network frozen, a linear classifier on its class token, the vector in which the network summarizes a jet

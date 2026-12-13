@@ -47,9 +47,9 @@ In these studies the classes of the supervised objective are fixed, or change to
 pretraining.
 
 Production taggers also add auxiliary targets to the classification, with effects that point both ways.
-Removing the two auxiliary track objectives of the ATLAS flavor tagger GN2 lowers its rejection of $c$ jets and of
+Removing the two auxiliary track objectives of the ATLAS experiment's flavor tagger GN2 lowers its rejection of $c$ jets and of
 light-flavor jets by up to \LitGnTwoAuxRejectionDropPercent\%~\cite[Discussion]{gntwo}.
-GloParT adds log-cosh regressions of the jet mass to its classification loss, with the weight our models use, and
+The CMS Global Particle Transformer (GloParT) adds log-cosh regressions of the jet mass to its classification loss, with the weight our models use, and
 argues without a measurement that the minimum of the combined loss is optimal for both tasks~\cite[Sec.~11.2.1]{glopart};
 CMS also regresses the mass of boosted jets with a dedicated graph network~\cite{cmsmassreg}.
 ATLAS measured a cost instead: a network for boosted Higgs bosons trained for classification and for regression of the jet
