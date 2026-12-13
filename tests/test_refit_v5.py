@@ -267,4 +267,4 @@ def test_probe_scaling_is_one_family_on_one_intel_model(specs):
     assert b.PINNED["scaling"] == b.PINNED["scaling-mass"] == "scaling" and b.FAMILY_CPU["scaling"] == cpu
     for kind in ("scaling", "scaling-mass"):
         assert f'[ "${{CPU}}" = "{cpu}" ] || {{' in s[kind] and "cpu-model.vendor_id" not in s[kind], kind
-        assert "OMP_NUM_THREADS=8 " in s[kind] and 'cpu: "8"' in s[kind], kind
+        assert "OMP_NUM_THREADS=4 " in s[kind] and 'cpu: "4"' in s[kind], kind

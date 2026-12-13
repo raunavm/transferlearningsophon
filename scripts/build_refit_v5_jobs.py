@@ -693,6 +693,11 @@ SCALING_MODELS = tuple(f"mtx-{r}-s{s}" for r in ("l188", "l162", "r42q1", "r16q1
 SCALING_MASS_MODELS = tuple(f"mtx-{r}-s{s}" for r in ("l162mass", "r16q1mass") for s in (1, 2))
 
 
+# user 2026-12-13 (item 3): one thread count for the family; 4 schedules on the FC630 nodes, 8 did not (9 nodes short
+# of CPU, 00:46 UTC)
+SCALING_THREADS = "4"
+
+
 def scaling_spec(tag: str, parallelism: int, models: tuple = SCALING_MODELS, name: str = "probe-scaling-raunav") -> str:
     """Linear probes against training size (user 2026-12-12, item 2): experiments/EVAL/probe_scaling.py for the twelve
     nested-set runs (or `models`); the class-balanced sets at 100 ... 300,000 jets must be staged first
@@ -701,14 +706,14 @@ def scaling_spec(tag: str, parallelism: int, models: tuple = SCALING_MODELS, nam
     need = " ".join(f"{JB.BAL}/train_N{n}_s1.parquet" for n in (100, 300, 3000, 30000, 300000))
     body = f"""set -euo pipefail
 {JB._start(tag)}
-{threads("8")}
+{threads(SCALING_THREADS)}
 {case_block(rows)}[ -f {SCALING_OUT}/${{MODEL}}.json ] && {{ echo "${{MODEL}} done"; exit 0; }}
 for F in {need}; do [ -f ${{F}} ] || {{ echo "FATAL: ${{F}} is not staged"; exit 42; }}; done
 {guard()}
 python3 experiments/EVAL/probe_scaling.py --model ${{MODEL}} --out {SCALING_OUT}
 echo "PROBE SCALING ${{MODEL}} COMPLETE"
 """
-    return indexed(name, body, len(rows), parallelism, "20Gi", "8",
+    return indexed(name, body, len(rows), parallelism, "20Gi", SCALING_THREADS,
                    "linear probes against training size, 1e2 to 1e6 jets (user 2026-12-12)")
 
 
