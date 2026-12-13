@@ -642,6 +642,32 @@ def aux_diff_macros(diffs: list) -> dict:
     return out
 
 
+# user 2026-12-13 (decisions on the 01:40 report, 1): Fig. E2 draws every row of Table E2 as a relative change, positive
+# = better; lower is better only for the mass resolution. The read-out each row comes from, for a split by mode.
+AUX_LOWER_BETTER = {"MassRes"}
+AUX_MODE = {"Val": "pretraining", "LpJcTwo": "frozen", "MassRes": "frozen", "RejNinety": "frozen", "Xbb": "frozen",
+            "Xbs": "frozen", "LpJcOne": "frozen", "TopLp": "frozen", "QgLp": "frozen", "FtJcTwo": "fine-tuned",
+            "FtJcOne": "fine-tuned", "TopFt": "fine-tuned", "QgFt": "fine-tuned"}
+
+
+def aux_rel_csv(rows: list, diffs: list) -> str:
+    """Fig. E2's data, one line per row of Table 4 and label set, in Table 4's order: the relative change with the
+    regression in percent of the mean without it, signed so that positive is better, and its bar, the combined SD of
+    Table E2 over the same mean (the mean without taken as exact: its run spread is already in the SD)."""
+    out = ["# Fig. E2 data (v2_rev38.aux_rel_csv): rel_pct = sign * 100 * delta / without; rel_sd_pct = 100 * sigma / "
+           "|without|; sign -1 where lower is better (mass resolution); resolved = |delta| > 3 sigma (Table E2)",
+           "group,row,key,mode,label_set,without,with,delta,sigma,sign,rel_pct,rel_sd_pct,resolved"]
+    for (g, row, vals, _src), (_g, _r, d, key) in zip(rows, diffs):
+        sign = -1 if key in AUX_LOWER_BETTER else 1
+        for name, w, wo in AUX_PAIRS:
+            a, b = float(np.mean(list(vals[w].values()))), float(np.mean(list(vals[wo].values())))
+            delta, sigma = d[name]
+            cells = [g, row, key, AUX_MODE[key], name, f"{b:.8g}", f"{a:.8g}", f"{delta:.8g}", f"{sigma:.8g}", str(sign),
+                     f"{sign * 100 * delta / b:.6g}", f"{100 * sigma / abs(b):.6g}", str(abs(delta) > 3 * sigma)]
+            out.append(",".join(f'"{c}"' if "," in c else c for c in cells))
+    return "\n".join(out) + "\n"
+
+
 def aux_diff_table(diffs: list) -> str:
     """The appendix table (tab:massft): with minus without for every row of Table 4, +- the test's standard deviation."""
     import make_tables as MT
@@ -722,6 +748,7 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     check_resolved(diffs)
     got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows), aux_diff_table(diffs)
     out.update(aux_diff_macros(diffs))
+    got["extra_files"]["massdiff_rel.csv"] = aux_rel_csv(rows, diffs)
     lines += ["## Table 4 (auxiliary mass regression): source and runs of every cell"] + aux_lines(rows)
     out["VEOneMidQuarkMeanOneDec"] = one_decimal(out["VEOneMidQuarkMean"])
     out["VDLpJcTwoRandMid"] = diff_pts(lp_vals, "JetClass-II accuracy", "RAND", "R42_Q1")

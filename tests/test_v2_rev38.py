@@ -194,3 +194,25 @@ def test_mlp_settings_are_read_from_the_probe_code():
     assert m["VMlpWd"] == "$10^{-4}$" and m["VMlpBatch"] == "4{,}096" and m["VMlpStopPatience"] == "33"
     assert m["VMlpLrFactor"] == "0.1" and m["VMlpLrPatience"] == "10" and m["VMlpMinGainPct"] == "0.1"
     assert m["VMlpSeedsWord"] == "three"
+
+
+def test_fig_e2_data_is_the_relative_change_positive_when_better():
+    """User 2026-12-13 (decisions on the 01:40 report, 1): Fig. E2 draws each row of Table E2 as a relative change in
+    percent of the value without the regression, positive = better (the mass resolution's sign flipped), bars the
+    combined SD over the same value, resolved where |delta| > 3 sigma."""
+    res = {"L162": {1: 21.8, 2: 21.6, 3: 21.7}, "L162_MASS": {1: 15.7, 2: 15.7},
+           "R16_Q1": {1: 20.8, 2: 20.8, 3: 20.8}, "R16_Q1_MASS": {1: 15.6, 2: 15.6}}
+    rows = [("JetClass-II", "mass resolution, MLP probe (\\%)", res, "src")] + _aux_rows()
+    diffs = [("JetClass-II", "mass resolution, MLP probe (\\%)", {"162 classes": (-6.0, 0.2), "17 classes": (-5.2, 0.2)},
+              "MassRes"),
+             ("JetClass-II", "fine-tuned accuracy", {"162 classes": (-1.1, 0.4), "17 classes": (-0.5333, 0.15)}, "FtJcTwo")]
+    lines = V.aux_rel_csv(rows, diffs).splitlines()
+    head = lines[1].split(",")
+    recs = [dict(zip(head, ln.split(","))) for ln in lines[2:]]
+    assert len(recs) == 4 and [r["key"] for r in recs] == ["MassRes", "MassRes", "FtJcTwo", "FtJcTwo"]
+    m = recs[0]
+    assert m["sign"] == "-1" and float(m["rel_pct"]) == pytest.approx(100 * 6.0 / 21.7, rel=1e-4)
+    assert float(m["rel_sd_pct"]) == pytest.approx(100 * 0.2 / 21.7, rel=1e-4) and m["resolved"] == "True"
+    f = recs[2]
+    assert f["mode"] == "fine-tuned" and float(f["rel_pct"]) == pytest.approx(-100 * 1.1 / 44.0, rel=1e-4)
+    assert f["resolved"] == "False" and recs[3]["resolved"] == "True"
