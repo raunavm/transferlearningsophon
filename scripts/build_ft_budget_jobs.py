@@ -724,9 +724,11 @@ SIZES_SEARCH_EXT = {                               # (task, n, kind): (rate, ...
 SIZES_ROW_RATE, SIZES_ROW_RATE_SCRATCH = {}, {}    # (task, n): rate
 
 
-def sizes_ext_cells() -> list:
-    return [sizes_search_cell(t, i, n, lr) for (t, n, kind), rates in SIZES_SEARCH_EXT.items()
-            for lr in rates for i in FIXED_SEARCH_INITS[kind]]
+def sizes_ext_cells(lean: bool = True) -> list:
+    """lean (user 2026-12-13, 17:54 report, 1): the cell writes pred_lean.npz, not pred.root or features/ (LEAN_LINES).
+    The four JetClass extensions launched at 18:34 (ft-budget-fixed-sizes-ext-jc1-raunav) were not lean."""
+    return [{**sizes_search_cell(t, i, n, lr), **({"lean": 1} if lean else {})}
+            for (t, n, kind), rates in SIZES_SEARCH_EXT.items() for lr in rates for i in FIXED_SEARCH_INITS[kind]]
 
 
 def sizes_search_plan() -> dict:
@@ -758,8 +760,13 @@ def sizes_row_cells(with_search: bool = False) -> list:
                     if with_search:
                         out.append(sizes_search_cell(t, c["init"], n, c["lr"]))
                 else:
-                    out.append(c)
+                    out.append({**c, "lean": 1})       # user 2026-12-13, 17:54 report, 1
     return out
+
+
+def longest_first(cells: list) -> list:
+    """User 2026-12-13, 17:54 report, 3: the longest cells first in the queue (an indexed job starts low indices first)."""
+    return sorted(cells, key=lambda c: -c["epochs"] * c["spe"])
 
 
 def fixed_sweep_all_cells() -> list:
@@ -1173,11 +1180,44 @@ def task_cases() -> str:
     return "".join(out)
 
 
+# User 2026-12-13 (17:54 report, 1): a lean cell writes only what the paper reads: pred_lean.npz (per test jet the
+# predicted class and the true label; experiments/FT/lean_preds.py), early_stop.json, the manifests, train.log and the
+# gzipped stdout.log, and the best check's checkpoint; no pred.root, no features/, no last checkpoint
+# (docs/ops/lean_outputs_audit_1213.txt). The test outputs are written on the pod's disk and reduced there.
+# Substituted into a job's script only when it holds a lean cell, so no other spec's text moves.
+LEAN_LINES = (
+    ("cp ${RUN}/train.log ${RUN}/stdout.log ${CELL}/\n",
+     'if [ "${LEAN:-0}" = 1 ]; then cp ${RUN}/train.log ${CELL}/; gzip -c ${RUN}/stdout.log > ${CELL}/stdout.log.gz; '
+     "else cp ${RUN}/train.log ${RUN}/stdout.log ${CELL}/; fi\n"),
+    ("cp ${RUN}/net_epoch-${LAST}_state.pt ${CELL}/net_last_epoch_state.pt\ncase ${TASK} in\n",
+     '[ "${LEAN:-0}" = 1 ] || cp ${RUN}/net_epoch-${LAST}_state.pt ${CELL}/net_last_epoch_state.pt\n'
+     'if [ "${LEAN:-0}" = 1 ]; then\n'
+     "  case ${TASK} in\n"
+     "    jc1)\n"
+     "      weaver --predict --data-test ${TEST} --data-config ${CFG} --network-config ${NET} -o num_classes ${K} \\\n"
+     "        -o fc_params '[(512,0.1)]' --predict-gpus 0 --batch-size 512 --num-workers 2 --fetch-by-files --fetch-step 1 \\\n"
+     "        --model-prefix ${CELL}/net_best_epoch_state.pt --predict-output ${RUN}/pred.root 2>&1 | tee ${CELL}/predict.log | tail -3\n"
+     '      [ -f ${RUN}/pred.root ] || { echo "FATAL: no pred.root for ${CELL}"; exit 1; }\n'
+     "      python3 experiments/FT/lean_preds.py jc1 --src ${RUN}/pred.root --out ${CELL}/pred_lean.npz || exit ${HALT};;\n"
+     "    jc2b)\n"
+     "      python3 experiments/EVAL/extract_features.py --checkpoint ${CELL}/net_best_epoch_state.pt --num-classes ${K} \\\n"
+     "        --arm FTB_${TASK}_${INIT:-scratch}_N${N}_s${S} --data-config ${TCFG} --data-test ${TEST} \\\n"
+     "        --observers jet_pt jet_energy --out ${RUN}/features --batch-size 512 --num-workers 1 --fetch-step 1 --save-logits\n"
+     "      python3 experiments/FT/lean_preds.py jc2b --src ${RUN}/features --out ${CELL}/pred_lean.npz || exit ${HALT}\n"
+     "      cp ${RUN}/features/extract_manifest.json ${CELL}/;;\n"
+     '    *) echo "FATAL: no lean output for ${TASK}"; exit ${HALT};;\n'
+     "  esac\n"
+     "else\n"
+     "case ${TASK} in\n"),
+    ("esac\ncat /sys/fs/cgroup/memory.peak", "esac\nfi\ncat /sys/fs/cgroup/memory.peak"))
+
+
 def cell_cases(cells: list) -> str:
     return "".join(f"  {i}) TASK={c['task']}; INIT={c['init']}; RUN_DIR={c['run_dir']}; N={c['n']}; S={c['s']}; "
                    f"LR={c['lr']}; MULT={c['mult']}; EP={c['epochs']}; SPE={c['spe']}; PAT={c['patience']}; "
                    f"VAL={c['val']}; PATFROM={c.get('patience_from', 0)}; VALF={c.get('valf', '')}; VALMEM={c.get('valmem', 0)}; "
-                   f"{'KEEPHEAD=1; ' if c.get('keephead') else ''}CELL={c['out']};;\n" for i, c in enumerate(cells))
+                   f"{'KEEPHEAD=1; ' if c.get('keephead') else ''}{'LEAN=1; ' if c.get('lean') else ''}"
+                   f"CELL={c['out']};;\n" for i, c in enumerate(cells))
 
 
 GPU_POOLS = ("gpu", "a100")     # nvidia.com/<pool>: NRP's A100s are their own resource (cms-ml quota 26, shared)
@@ -1185,12 +1225,17 @@ GPU_POOLS = ("gpu", "a100")     # nvidia.com/<pool>: NRP's A100s are their own r
 
 def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: int = 4,
          line: int = storage_line.GENERAL, pool: str = "gpu", product: str = "", retries: int = 3,
-         regions: tuple = ("us-west",)) -> str:
+         regions: tuple = ("us-west",), line_cap: int = storage_line.MAX) -> str:
     if pool not in GPU_POOLS:
         raise SystemExit(f"FATAL: GPU pool {pool}: one of {GPU_POOLS}")
     launch = _launch()
-    script = (CELL_SCRIPT.replace("__LINE__", str(storage_line.check(line))).replace("__CASES__", cell_cases(cells)).replace("__TASKS__", task_cases())
+    script = (CELL_SCRIPT.replace("__LINE__", str(storage_line.check(line, line_cap))).replace("__CASES__", cell_cases(cells)).replace("__TASKS__", task_cases())
               .replace("__BATCH__", str(BATCH)).replace("__HERWIG__", " ".join(HERWIG_TEST)))
+    if any(c.get("lean") for c in cells):
+        for old, new in LEAN_LINES:
+            if script.count(old) != 1:
+                raise SystemExit(f"FATAL: the cell script no longer holds the line a lean cell changes: {old!r}")
+            script = script.replace(old, new)
     if any(c.get("keephead") for c in cells):
         for old, new in KEEPHEAD_LINES:
             if script.count(old) != 1:
@@ -1364,6 +1409,8 @@ def main(argv=None) -> int:
                      "fixed-sizes-smoke": sizes_smoke_cells,
                      "fixed-sizes-search": lambda: sizes_search_cells(skip=sizes_smoke_cells()),
                      "fixed-sizes-ext": sizes_ext_cells, "fixed-sizes-rows": sizes_row_cells}[kind]()
+            if kind in ("fixed-sizes-ext", "fixed-sizes-rows"):
+                cells = longest_first(cells)
             # sized to measured use (NRP blocks accounts whose pods use little of what they request, 2026-11-10/15):
             # small cells ~16 GiB before the in-memory checks; 1e6 set from the smoke cell (fixed-bench index 2)
             mem = "24Gi"
@@ -1399,7 +1446,8 @@ def main(argv=None) -> int:
             name = name.replace("-raunav", f"-{a.name_suffix}-raunav")
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(spec(name, cells, a.tag, a.parallelism, mem, a.cpu, a.storage_line, a.gpu_pool, a.gpu_product,
-                          retries=PART_E_RETRIES if kind == "fixed-cs15-e" else 3, regions=tuple(a.regions.split(","))))
+                          retries=PART_E_RETRIES if kind == "fixed-cs15-e" else 3, regions=tuple(a.regions.split(",")),
+                          line_cap=storage_line.ROWS_MAX if kind == "fixed-sizes-rows" else storage_line.MAX))
         print(p, len(cells), "cells")
     return 0
 

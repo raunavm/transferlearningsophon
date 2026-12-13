@@ -51,7 +51,13 @@ ARM_RUNS = {**{a: RUNS for a in (REF,) + CONFIGS}, "l162mass": (1, 2), "r16q1mas
 
 
 def correct(path: pathlib.Path) -> tuple[np.ndarray, np.ndarray]:
-    """Per jet: whether the highest score is the true class (budget_metrics.jc1_metrics), and the true class."""
+    """Per jet: whether the highest score is the true class (budget_metrics.jc1_metrics), and the true class. A lean cell
+    (experiments/FT/lean_preds.py: the half-decade sizes) has pred_lean.npz beside where pred.root would be."""
+    lean = path.parent / "pred_lean.npz"
+    if not path.exists() and lean.exists():
+        d = np.load(lean)
+        y = d["label"].astype(np.int64)
+        return d["pred"].astype(np.int64) == y, y
     import uproot
     t = uproot.open(path)["Events"]
     p = np.stack([t[f"score_{c}"].array(library="np") for c in JC1_CLASSES], 1).astype(np.float64)

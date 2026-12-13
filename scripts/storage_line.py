@@ -6,11 +6,14 @@ the read-outs, the test suite, and the gallery and paper renders. No builder emi
 decides (PI 2026-11-09: "If /data reaches 90%, stop and ask me").
 """
 GENERAL, FINISHING, MAX = 85, 90, 90
+# User 2026-12-13 (17:54 report, 1): the half-decade sizes' row jobs only, if their lean outputs cannot fit under 90%;
+# back to 90% when they finish, both logged in RUNS.csv
+ROWS_MAX = 92
 
 
-def check(line: int) -> int:
-    if not GENERAL <= line <= MAX:
-        raise SystemExit(f"FATAL: storage line {line}%: between {GENERAL}% and {MAX}% (PI 2026-11-09)")
+def check(line: int, cap: int = MAX) -> int:
+    if cap not in (MAX, ROWS_MAX) or not GENERAL <= line <= cap:
+        raise SystemExit(f"FATAL: storage line {line}%: between {GENERAL}% and {cap}% (PI 2026-11-09; rows: user 2026-12-13)")
     return line
 
 

@@ -43,6 +43,9 @@ def _load(name, rel):
     return m
 
 
+LEAN = _load("lean_preds", "experiments/FT/lean_preds.py")
+
+
 def softmax(z: np.ndarray) -> np.ndarray:
     z = z - z.max(1, keepdims=True)
     e = np.exp(z)
@@ -83,6 +86,13 @@ def jc2b_metrics(cell: pathlib.Path, lp) -> dict:
         return lp.native_metrics(softmax(z), y, np.arange(188))
     finally:
         lp.AUC_STRIDE = old
+
+
+def lean_metrics(cell: pathlib.Path) -> dict:
+    """A lean cell (experiments/FT/lean_preds.py, the half-decade sizes): accuracy only, from the per-jet predicted class
+    and true label; no AUC (nothing reads one at those sizes, docs/ops/lean_outputs_audit_1213.txt)."""
+    pred, y = LEAN.load(cell / "pred_lean.npz")
+    return {"accuracy": float((pred == y).mean()), "n_jets": int(y.size), "outputs": "lean"}
 
 
 def fixed_keys() -> dict:
@@ -137,12 +147,15 @@ def main(argv=None) -> int:
             if not (cell / "DONE").exists():
                 doc["missing"].append(key)
                 continue
-            if tree == "leg_jc2b" and not (cell / "features" / "logits.npy").exists():
+            lean = (cell / "pred_lean.npz").exists()
+            if tree == "leg_jc2b" and not lean and not (cell / "features" / "logits.npy").exists():
                 # a superseded cell whose test logits were removed (features_manifest.py --set jc2b-1e-2-logits): never
                 # read again, listed as missing so a preview leaves it out
                 doc["missing"].append(key)
                 continue
-            if tree in ("leg_top", "leg_qg"):
+            if lean:
+                m = lean_metrics(cell)
+            elif tree in ("leg_top", "leg_qg"):
                 m = bm.cell_metrics(cell, probe)
                 if tree == "leg_qg":
                     m["herwig"] = bm.cell_metrics(cell, probe, test_set="herwig")
