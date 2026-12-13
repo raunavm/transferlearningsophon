@@ -503,9 +503,10 @@ def test_figE4_linear_probes_against_size(figures):
     assert not fig.texts
 
 
-def test_figE3_with_and_without_the_mass_regression(figures):
+def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
     """HANDOFF SIZEFIGS: 162 and 17 classes, solid without and dashed with the mass regression, fine-tuned (filled)
     above and the linear probe (open) below; the lower panels with minus without, paired by seed."""
+    monkeypatch.setenv(V.SIZES_PREVIEW_ENV, "1")
     fig = figures["figE3_mass_size"]
     panels = _panels(fig)
     assert [ax.get_title() for ax in panels] == ["(a) JetClass-II, fine-tuned", "(b) JetClass, fine-tuned",
