@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cpumodel-fc630-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  completions: 2
+  parallelism: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: c
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["bash", "-c", "echo NODE=$NODE; grep -m1 'model name' /proc/cpuinfo; grep -c '^processor' /proc/cpuinfo"]
+        env:
+        - name: NODE
+          valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+        resources:
+          requests: {cpu: "1", memory: 1Gi}
+          limits: {cpu: "1", memory: 1Gi}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values: ["nautilus-it-cpu01.fullerton.edu", "nautilus-it-cpu02.fullerton.edu", "nautilus-it-cpu03.fullerton.edu", "nautilus-it-cpu04.fullerton.edu", "nautilus-it-cpu05.fullerton.edu", "nautilus-it-cpu06.fullerton.edu", "nautilus-it-cpu07.fullerton.edu", "nautilus-it-cpu08.fullerton.edu", "nautilus-it-cpu09.fullerton.edu", "nautilus-it-cpu11.fullerton.edu", "nautilus-it-cpu12.fullerton.edu"]

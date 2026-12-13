@@ -102,11 +102,16 @@ CPU_NODES = {
                                          "pas.sunn.net.internet2.edu"),
     "AMD EPYC 7742 64-Core Processor": ("node-2-6.sdsc.optiputer.net", "node-2-7.sdsc.optiputer.net",
                                         "node-2-8.sdsc.optiputer.net", "node-2-9.sdsc.optiputer.net"),
+    # user 2026-12-13 (item 3): probe scaling is a new family, on the one model that schedules now. The Dell FC630 nodes
+    # at Fullerton (56 threads at 3.6 GHz in the public Prometheus); /proc/cpuinfo read on cpu11 and cpu12 by
+    # cpumodel-fc630-raunav, 2026-12-13
+    "Intel(R) Xeon(R) CPU E5-2697 v3 @ 2.60GHz": tuple(f"nautilus-it-cpu{k:02d}.fullerton.edu"
+                                                      for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12)),
 }
 # each family's model: the majority of its fit (the MLP and mass families); the linear-probe families recorded none, and
 # a refit of one takes the 7742, the SDSC nodes beside the volume
 FAMILY_CPU = {"mlp": "AMD EPYC 7402P 24-Core Processor", "atlas": "AMD EPYC 7742 64-Core Processor",
-              "linear": "AMD EPYC 7742 64-Core Processor"}
+              "linear": "AMD EPYC 7742 64-Core Processor", "scaling": "Intel(R) Xeon(R) CPU E5-2697 v3 @ 2.60GHz"}
 # the networks first fitted on another model (refit_checks 2026-11-21T19:46Z), refitted on the family's model at the tag
 # the majority ran at, so nothing else changes: probe_bal.py --mlp at mtx-s2.98 (latent_scale_probe.py has changed since
 # in fit_ridge only, which the classification MLP does not call), atlas_resolution.py at mtx-s3.04 and, for the
@@ -407,7 +412,7 @@ def pin_cpu(text: str, cpu: str) -> str:
         raise SystemExit("FATAL: the spec's region term changed")
     nodes = ", ".join(f'"{n}"' for n in CPU_NODES[cpu])
     text = text.replace(old, old + "".join(f"              - key: {k}\n                operator: In\n                values: [\"{v}\"]\n"
-                                           for k, v in CPU_PIN.items())
+                                           for k, v in (CPU_PIN.items() if cpu.startswith("AMD") else ()))
                         + f"              - key: kubernetes.io/hostname\n                operator: In\n                values: [{nodes}]\n")
     hits = re.findall(r"^( *)cd /workspace/tls\n", text, flags=re.M)
     if len(hits) != 1:
@@ -709,8 +714,8 @@ echo "PROBE SCALING ${{MODEL}} COMPLETE"
 
 PINNED = {"fit": "linear", "fill": "linear", "sib": "linear", "coarse": "linear", "nat": "linear", "sophon": "linear",
           "xbx": "linear", "mlp": "mlp", "atlas": "atlas", "atlas-part": "atlas", "mlp-cpu": "mlp",
-          "mlp-init-cpu": "mlp", "atlas-cpu": "atlas", "atlas-part-cpu": "atlas", "scaling": "linear",
-          "scaling-mass": "linear"}
+          "mlp-init-cpu": "mlp", "atlas-cpu": "atlas", "atlas-part-cpu": "atlas", "scaling": "scaling",
+          "scaling-mass": "scaling"}
 
 
 def build(tag: str, parallelism: int) -> dict[str, str]:

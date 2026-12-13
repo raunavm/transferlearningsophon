@@ -256,3 +256,14 @@ def test_aside_moves_only_a_fit_from_another_cpu_and_keeps_it(specs, tmp_path):
     assert (tmp_path / "fine.cpu_aside" / "a.json").exists() and not (fine / "a.json").exists()
     rows = [ln.split("\t") for ln in (tmp_path / "fam.cpu_aside" / "MANIFEST.tsv").read_text().splitlines()]
     assert [r[0] for r in rows] == ["a.json", "a_perjet.npz"] and rows[0][2] == "AMD EPYC 7402P 24-Core Processor"
+
+
+def test_probe_scaling_is_one_family_on_one_intel_model(specs):
+    """User 2026-12-13 (item 3): probe scaling is its own family of fits, both jobs pinned to the one CPU model that
+    schedules (the FC630 nodes' Xeon E5-2697 v3), one thread count for all; no AMD labels on an Intel pin."""
+    b, s = specs
+    cpu = "Intel(R) Xeon(R) CPU E5-2697 v3 @ 2.60GHz"
+    assert b.PINNED["scaling"] == b.PINNED["scaling-mass"] == "scaling" and b.FAMILY_CPU["scaling"] == cpu
+    for kind in ("scaling", "scaling-mass"):
+        assert f'[ "${{CPU}}" = "{cpu}" ] || {{' in s[kind] and "cpu-model.vendor_id" not in s[kind], kind
+        assert "OMP_NUM_THREADS=8 " in s[kind] and 'cpu: "8"' in s[kind], kind
