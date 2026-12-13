@@ -92,9 +92,8 @@ One more output $\hat\theta$ is trained to predict $\theta = \ln(m_{\mathrm{gen}
 $m_{\mathrm{SD}}$ is the soft-drop mass of the reconstructed jet and $m_{\mathrm{gen}}$ that of the matched
 generator-level jet, with a log-cosh loss added to the cross-entropy at weight $\lambda = \MlstMassLambda$, as in the
 CMS Global Particle Transformer~\cite{glopartdp}.
-Each of the two models is pretrained twice, with seeds 1 and 2, and each run starts from the same initial weights,
-apart from the extra output, and sees the same training jets in the same order as the run of the same seed without
-the regression.
+Each of the two models is pretrained twice. Each run starts from the same initial weights as the run of the same seed
+without the regression (seeds 1 and 2), apart from the extra output, and sees the same training jets in the same order.
 For a mass estimate $m_{\mathrm{est}}$ we quote the resolution $\sigma_r$, the half-width of the central 68\% of the
 response $m_{\mathrm{est}}/m_{\mathrm{gen}}$ divided by its median (appendix~\ref{app:mass}).
 

@@ -99,7 +99,7 @@ ALLOWED = {
     "0": "LaTeX lengths and counters",
     "1": "LaTeX lengths, counters, \\linewidth fractions, and the 1 of a definition "
          "(1-AUC, x/(1+x), +-1 standard deviation)",
-    "2": "column counts in table preambles",
+    "2": "column counts in table preambles; the seed labels of the two mass-regression runs (seeds 1 and 2, fixed by design)",
     "5": "column counts in table preambles",
     "10": "font sizes and \\pt lengths",
     "11": "font sizes",
@@ -183,6 +183,7 @@ ALLOWED_WORDS = [
     (r"\bmax SIC of one\b",
      "an identity: with no discrimination eps_S = eps_B, so eps_S/sqrt(eps_B) <= 1"),
     (r"\bhalf the smallest interval\b", "the definition of sigma_eff"),
+    (r"\bthe\s+half-width\s+of\s+the\s+central\b", "the definition of the mass resolution sigma_r (methods 3.3)"),
     (r"\btens to hundreds of millions of simulated jets\b",
      "the order of magnitude of the cited models' pretraining sets (JetClass, JetClass-II), a fixed fact of the literature"),
 ]
