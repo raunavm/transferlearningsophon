@@ -3479,3 +3479,4 @@ mtx2-tests-mannum-e62601e-raunav,2026-12-13T03:55:00Z,launched,"test_manuscript_
 mtx2-tests-mannum-e62601e-raunav,2026-12-13T04:00:00Z,complete,"test_manuscript_numbers at e62601e3: 69 passed, 0 failed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-mannum-e62601e-raunav.yaml
 mtx2-tests-pin-c693ed3-raunav,2026-12-13T03:46:21Z,passed,"test_paper_figures_final at c693ed30 (render spec pin cfd59bc8): 19 passed, 0 failed.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-pin-c693ed3-raunav.yaml
 pull-host-raunav,2026-12-13T03:49:01Z,deleted,"Pull pod deleted by name after reading the six suite parts, render 58a98d0's massdiff_rel.csv and the 61bd694 tables.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+render-checkpoint-fd832a2-raunav,2026-12-13T04:24:55Z,launched,"Render of fd832a2a: new title (user delegated the choice, no colon; blind panel docs/ops/title_panel_1213), methods seed sentence (e62601e3).",experiments/FIGS/k8s/job-render-checkpoint-fd832a2-raunav.yaml
