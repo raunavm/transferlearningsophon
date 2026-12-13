@@ -558,7 +558,7 @@ def aux_table(rows: list) -> str:
         r"pretraining task, the jet mass and the downstream tasks, from frozen features and after fine-tuning. Mean "
         r"$\pm$ standard deviation over the three seeds without the regression (the values of Tables~\ref{tab:probes}, "
         r"\ref{tab:finetuned}, \ref{tab:rejninety}, \ref{tab:resonance} and~\ref{tab:mass}) and the two runs with it. The "
-        r"validation accuracy is the best of the last ten epochs in the pretraining logs (figure~\ref{figB1_validation}). "
+        r"validation accuracy is the best of the last ten epochs in the pretraining logs (figure~\ref{fig:validation}). "
         r"Rej$_{30\%}$ and Rej$_{90\%}$: background rejection at 30\% and 90\% signal efficiency. The differences and "
         r"their standard deviations are in Table~\ref{tab:massft}.}\label{tab:auxmass}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", head,
