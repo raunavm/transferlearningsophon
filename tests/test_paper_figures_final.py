@@ -20,8 +20,9 @@ SIZES = {"jc2bal": ("1000", N6), "jc1": ("1000", N6), "top": ("1000", "1200000")
 FT_SIZES = {"jc2": (10_000, 1_000_000), "jc1": (10_000, 1_000_000), "top": (1_000, 1_200_000),
             "qg": (1_000, 1_600_000), "qg_herwig": (1_000, 1_600_000)}
 # the commit the mock-up spec is compared with: 39f88740, its last deliberate change (no stale PDF after a failed
-# compile, 2026-11-22); the paper build was added after 62fdbb5 (ledger section 23, RR-7: the pin updated)
-BASE = "39f88740"
+# compile, 2026-11-22); the paper build was added after 62fdbb5 (ledger section 23, RR-7: the pin updated); cfd59bc8
+# installs poppler-utils for every render (user 2026-12-12, A4: the text of each PDF), the pin updated
+BASE = "cfd59bc8"
 
 
 def _mod(name, rel):
