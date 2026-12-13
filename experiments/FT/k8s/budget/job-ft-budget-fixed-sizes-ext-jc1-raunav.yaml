@@ -25,7 +25,7 @@ spec:
         command: ["/bin/bash", "-c"]
         env:
         - name: REPO_REF
-          value: "mtx-s4.05"
+          value: "mtx-s4.08"
         - name: NODE_NAME
           valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
         - name: POD_NAME
@@ -40,10 +40,10 @@ spec:
           HALT=42
           IDX=${JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}
           case ${IDX} in
-            0) TASK=jc1; INIT=l188-s1; RUN_DIR=/data/results/mtx_v2/mtx-l188-s1; N=1000; S=1; LR=1e-2; MULT=0.5; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; CELL=/data/results/ft_v2/sizes_search/leg2/l188-s1_lr1e-2/N1000/s1;;
-            1) TASK=jc1; INIT=r16q1-s1; RUN_DIR=/data/results/mtx_v2/mtx-r16q1-s1; N=1000; S=1; LR=1e-2; MULT=0.5; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; CELL=/data/results/ft_v2/sizes_search/leg2/r16q1-s1_lr1e-2/N1000/s1;;
-            2) TASK=jc1; INIT=; RUN_DIR=; N=1000; S=1; LR=3e-2; MULT=; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; CELL=/data/results/ft_v2/sizes_search/leg2/scratch_lr3e-2/N1000/s1;;
-            3) TASK=jc1; INIT=; RUN_DIR=; N=30000; S=1; LR=3e-2; MULT=; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; CELL=/data/results/ft_v2/sizes_search/leg2/scratch_lr3e-2/N30000/s1;;
+            0) TASK=jc1; INIT=l188-s1; RUN_DIR=/data/results/mtx_v2/mtx-l188-s1; N=1000; S=1; LR=1e-2; MULT=0.5; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes_search/leg2/l188-s1_lr1e-2/N1000/s1;;
+            1) TASK=jc1; INIT=r16q1-s1; RUN_DIR=/data/results/mtx_v2/mtx-r16q1-s1; N=1000; S=1; LR=1e-2; MULT=0.5; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes_search/leg2/r16q1-s1_lr1e-2/N1000/s1;;
+            2) TASK=jc1; INIT=; RUN_DIR=; N=1000; S=1; LR=3e-2; MULT=; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes_search/leg2/scratch_lr3e-2/N1000/s1;;
+            3) TASK=jc1; INIT=; RUN_DIR=; N=30000; S=1; LR=3e-2; MULT=; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes_search/leg2/scratch_lr3e-2/N30000/s1;;
             *) echo "FATAL: no cell for index ${IDX}"; exit ${HALT};;
           esac
           [ -f ${CELL}/DONE ] && { echo "skip ${CELL} (DONE)"; exit 0; }
@@ -106,7 +106,7 @@ spec:
           python3 experiments/FT/early_stop.py watch --log ${RUN}/train.log --pid ${PID} --patience ${PAT} --patience-from ${PATFROM} \
             --max-epochs ${EP} ${PRUNE[@]+"${PRUNE[@]}"} --out ${CELL}/early_stop.json || ES=$?
           wait ${PID} || true
-          cp ${RUN}/train.log ${RUN}/stdout.log ${CELL}/
+          if [ "${LEAN:-0}" = 1 ]; then cp ${RUN}/train.log ${CELL}/; gzip -c ${RUN}/stdout.log > ${CELL}/stdout.log.gz; else cp ${RUN}/train.log ${RUN}/stdout.log ${CELL}/; fi
           # PI 2026-11-21, one divergence rule: a non-finite training loss is the rate's outcome, not a fault: recorded, never retried
           if [ "${ES}" -eq 3 ] || grep -Eq "AvgLoss: (nan|inf|-inf)" ${RUN}/train.log; then
             cp ${CELL}/early_stop.json ${CELL}/DIVERGED 2>/dev/null || echo '{"diverged": true}' > ${CELL}/DIVERGED
@@ -125,7 +125,24 @@ spec:
             NV=$(grep -c "Processed ${VAL} entries" ${RUN}/train.log); [ "${NV}" -ge "${EP}" ] || { echo "FATAL: ${NV} of ${EP} checks scored ${VAL} jets"; exit ${HALT}; }
           fi
           cp ${RUN}/net_best_epoch_state.pt ${CELL}/net_best_epoch_state.pt
-          cp ${RUN}/net_epoch-${LAST}_state.pt ${CELL}/net_last_epoch_state.pt
+          [ "${LEAN:-0}" = 1 ] || cp ${RUN}/net_epoch-${LAST}_state.pt ${CELL}/net_last_epoch_state.pt
+          if [ "${LEAN:-0}" = 1 ]; then
+            case ${TASK} in
+              jc1)
+                weaver --predict --data-test ${TEST} --data-config ${CFG} --network-config ${NET} -o num_classes ${K} \
+                  -o fc_params '[(512,0.1)]' --predict-gpus 0 --batch-size 512 --num-workers 2 --fetch-by-files --fetch-step 1 \
+                  --model-prefix ${CELL}/net_best_epoch_state.pt --predict-output ${RUN}/pred.root 2>&1 | tee ${CELL}/predict.log | tail -3
+                [ -f ${RUN}/pred.root ] || { echo "FATAL: no pred.root for ${CELL}"; exit 1; }
+                python3 experiments/FT/lean_preds.py jc1 --src ${RUN}/pred.root --out ${CELL}/pred_lean.npz || exit ${HALT};;
+              jc2b)
+                python3 experiments/EVAL/extract_features.py --checkpoint ${CELL}/net_best_epoch_state.pt --num-classes ${K} \
+                  --arm FTB_${TASK}_${INIT:-scratch}_N${N}_s${S} --data-config ${TCFG} --data-test ${TEST} \
+                  --observers jet_pt jet_energy --out ${RUN}/features --batch-size 512 --num-workers 1 --fetch-step 1 --save-logits
+                python3 experiments/FT/lean_preds.py jc2b --src ${RUN}/features --out ${CELL}/pred_lean.npz || exit ${HALT}
+                cp ${RUN}/features/extract_manifest.json ${CELL}/;;
+              *) echo "FATAL: no lean output for ${TASK}"; exit ${HALT};;
+            esac
+          else
           case ${TASK} in
             jc1)
               weaver --predict --data-test ${TEST} --data-config ${CFG} --network-config ${NET} -o num_classes ${K} \
@@ -149,6 +166,7 @@ spec:
               python3 -c "import numpy as np, sys; d = sys.argv[1]; F = np.load(d + '/features.npy', mmap_mode='r'); G = np.load(d + '/logits.npy', mmap_mode='r'); L = np.load(d + '/label188.npy', mmap_mode='r'); ok = F.shape[0] == G.shape[0] == L.shape[0] and np.isfinite(F).all() and np.isfinite(G).all(); sys.exit(0 if ok else 'FAIL features: ' + str((F.shape, G.shape, L.shape)))" ${CELL}/features || exit ${HALT}
               rm -f ${CELL}/features/features.npy ${CELL}/features_herwig/features.npy;;
           esac
+          fi
           cat /sys/fs/cgroup/memory.peak > ${CELL}/memory_peak_bytes 2>/dev/null || true    # the pod's peak, to size requests
           touch ${CELL}/DONE
           echo "FT BUDGET CELL ${IDX} DONE: ${CELL}"
@@ -167,7 +185,7 @@ spec:
             - matchExpressions:
               - key: topology.kubernetes.io/region
                 operator: In
-                values: ["us-west"]
+                values: ["us-west", "us-central"]
               - key: nvidia.com/gpu.product
                 operator: In
                 values: ["NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-GeForce-RTX-4090", "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB", "NVIDIA-A10", "NVIDIA-RTX-5000-Ada-Generation", "NVIDIA-L4", "NVIDIA-TITAN-RTX", "Quadro-RTX-6000"]
