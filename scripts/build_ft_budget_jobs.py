@@ -723,6 +723,7 @@ SIZES_SEARCH_EXT = {                               # (task, n, kind): (rate, ...
     ("jc2b", 30_000, "scratch"): ("3e-2",),
     # 13 Dec 21:45 (second read-out): JetClass 1e5 pretrained best at the lowest rate, JetClass-II 3e3 at the highest
     ("jc1", 100_000, "pre"): ("3e-5",), ("jc2b", 3_000, "pre"): ("1e-2",)}
+SIZES_SEARCH_EXT[("jc2b", 1_000, "pre")] += ("3e-2",)   # 21:56: 1e-2 best, again at the high edge
 # 13 Dec 21:45: settled (a lower value or a divergence on each side of the best)
 SIZES_ROW_RATE = {}                                 # (task, n): rate
 SIZES_ROW_RATE_SCRATCH = {("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2", ("jc2b", 30_000): "1e-2"}
