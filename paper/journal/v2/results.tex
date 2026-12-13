@@ -235,7 +235,8 @@ from scratch, and a \Kfull-class model pretrained on the kinematic inputs alone 
 
 Table~\ref{tab:auxmass} compares the models pretrained with the auxiliary regression of the jet mass
 (section~\ref{sec:labelsets}) with the models pretrained on the same label set without it, and table~\ref{tab:massft}
-gives the differences with their standard deviations (section~\ref{sec:uncertainties}).
+gives the differences with their standard deviations (section~\ref{sec:uncertainties}), which
+figure~\ref{fig:massdiff} shows relative to the models without the regression.
 The regression puts the mass into the frozen features: an MLP probe estimates the jet mass with a resolution of
 \VResMlpResMass\% for the \Kres-class model pretrained with the mass regression and \VResMlpCoarseMass\% for the
 \Kcoarse-class one, against \VResMlpRes\% and \VResMlpCoarse\% without it, differences of \VEtwoMassResRes{} and

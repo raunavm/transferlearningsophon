@@ -677,7 +677,8 @@ def aux_diff_table(diffs: list) -> str:
         r"\begin{table}[htbp]\centering",
         r"\caption{Pretrained with the mass regression minus without, for every row of Table~\ref{tab:auxmass}: the "
         r"difference of its column means $\pm$ the combined standard deviation of section~\ref{sec:uncertainties} (the "
-        r"validation accuracy, which has no test sample, from the run spreads alone), in the row's units.}\label{tab:massft}",
+        r"validation accuracy, which has no test sample, from the run spreads alone), in the row's units. "
+        r"Figure~\ref{fig:massdiff} shows them relative to the value without the regression.}\label{tab:massft}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcc@{}}", r"\toprule",
         r" & 162 classes & 17 classes \\", r"\midrule", *body, r"\bottomrule", r"\end{tabular}",
         r"\end{table}", ""])
