@@ -24,6 +24,7 @@ drawn with the rewrite's names (RW-5):
   figC8_benchmarks_size  Fig. C8: fine-tuned accuracy on top tagging and quark-gluon discrimination against the number
                       of training jets (10^3 to 10^5), with the difference to 188 classes
   figE1_mass          Fig. E1: mass resolution of each label set, probe, mass output and soft-drop mass
+  figE2_massdiff      Fig. E2: every row of Table 4, its relative change with the mass regression (positive = better)
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
 nothing else; it is drawn only by _bar, _band and _hband, which take the runs. No min-max, single runs, per-run ticks,
@@ -881,6 +882,95 @@ def draw_figE1_mass(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
+# ------------------------------------------------------------------ Fig. E2: every row of Table 4, relative change
+# user 2026-12-13 (HANDOFF MASSDIFF): drawn from the committed copy of the build's CSV (v2_rev38.aux_rel_csv); where the
+# build has just written its own (the checkpoint render, the tests after test_v2_generation), the two must agree
+MASSDIFF_COPY = C.P.DATA / "stats" / "massdiff_rel.csv"
+MASSDIFF_BUILT = C.P.REPO / "paper/journal/v2/tables/massdiff_rel.csv"
+MASSDIFF_SETS = {"162 classes": "L162", "17 classes": "R16_Q1"}
+MASSDIFF_LIN = 1.0           # %: the axis is linear within +-1% and logarithmic beyond (mass resolution +26%, rows <1%)
+MASSDIFF_OFFSET = 0.18       # rows: 162 classes above, 17 below the row's line
+
+
+def massdiff_rows() -> list:
+    """The CSV's records in Table 4's order; FATAL if the build's fresh CSV and the committed copy differ in a cell."""
+    def data(p):
+        return [ln for ln in p.read_text().splitlines() if not ln.startswith("#")]
+    copy = data(MASSDIFF_COPY)
+    if MASSDIFF_BUILT.exists() and data(MASSDIFF_BUILT) != copy:
+        raise SystemExit(f"FATAL: {MASSDIFF_COPY} is stale: the build's {MASSDIFF_BUILT.name} differs; copy it over")
+    return list(csv.DictReader(copy))
+
+
+def _massdiff_label(row: str) -> str:
+    """Table 4's row name (LaTeX) as matplotlib draws it: \\% stays only inside math."""
+    parts = row.replace(r"\FtSizeESix{}", "$10^6$").split("$")
+    return "$".join(s if k % 2 else s.replace(r"\%", "%") for k, s in enumerate(parts))
+
+
+def draw_figE2_massdiff(path: pathlib.Path) -> None:
+    """Fig. E2 (user 2026-12-13): every row of Table 4 in its order, grouped by task, as the relative change with the
+    mass regression in percent of the value without it, positive = better (the CSV's sign); 162 and 17 classes in their
+    colours (as Fig. E1), filled where resolved, open where not; bars the combined standard deviation of Table E2 over
+    the value without (the user's rule for this figure, not a spread over runs); a zero line; the axis linear within
+    +-MASSDIFF_LIN % (shaded) and logarithmic beyond, so the rows under 1% stay readable beside the mass resolution."""
+    recs = massdiff_rows()
+    lines, ys, group = [], {}, None        # lines: (y, text, a group heading or not); ys: each row's y
+    for r in recs:
+        if r["group"] != group:
+            group = r["group"]
+            lines.append((len(lines), group, True))
+        if (group, r["row"]) not in ys:
+            ys[(group, r["row"])] = len(lines)
+            lines.append((len(lines), _massdiff_label(r["row"]), False))
+    y = len(lines)
+    step, top, w, left = 0.42, 1.0, 8.4, 6.3
+    h = step * y
+    fig = S.figure_cm(S.PRINT_W, top + h + 1.6)
+    ax = S.axes_cm(fig, left, top, w, h)
+    ax.set_xscale("symlog", linthresh=MASSDIFF_LIN, linscale=1.0)
+    ax.axvspan(-MASSDIFF_LIN, MASSDIFF_LIN, color=S.GREY_LIGHT, alpha=0.45, linewidth=0, zorder=0.5)
+    ax.axvline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=1.5)
+    lo, hi = [], []
+    for r in recs:
+        net = MASSDIFF_SETS[r["label_set"]]
+        x, sd = float(r["rel_pct"]), float(r["rel_sd_pct"])
+        yy = ys[(r["group"], r["row"])] + (-1 if net == "L162" else 1) * MASSDIFF_OFFSET
+        ax.errorbar(x, yy, xerr=sd, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
+        ax.plot([x], [yy], linestyle="none", marker=S.MARKERS[net], markersize=5.0, markeredgecolor=S.SERIES[net],
+                markeredgewidth=0.9, markerfacecolor=S.SERIES[net] if r["resolved"] == "True" else "white", zorder=2.7)
+        lo.append(x - sd)
+        hi.append(x + sd)
+    ax.set_xlim(min(1.25 * min(lo), -1.5 * MASSDIFF_LIN), max(1.25 * max(hi), 1.5 * MASSDIFF_LIN))
+    a, b = ax.get_xlim()
+    ticks = [0.0] + [s * v for v in (1, 3, 10, 30, 100) for s in (-1, 1) if a <= s * v <= b]
+    ax.xaxis.set_major_locator(ticker.FixedLocator(sorted(ticks)))
+    ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:g}".replace("-", "−")))
+    ax.xaxis.set_minor_locator(ticker.NullLocator())
+    ax.xaxis.grid(True, which="major", linestyle="--", linewidth=0.4)
+    ax.set_axisbelow(True)
+    ax.set_ylim(y - 0.5, -0.5)
+    ax.yaxis.set_major_locator(ticker.NullLocator())
+    ax.yaxis.set_minor_locator(ticker.NullLocator())
+    for yy, _, head in lines[1:]:
+        if head:
+            ax.axhline(yy - 0.5, color=S.GREY_MID, linewidth=0.5, zorder=0.6)
+    to = matplotlib.transforms.blended_transform_factory(fig.transFigure, ax.transData)
+    for yy, text, head in lines:
+        ax.text((0.25 if head else 0.55) / S.PRINT_W, yy, text, transform=to, ha="left", va="center",
+                fontsize=S.TICK_PT5, style="italic" if head else "normal")
+    ax.tick_params(axis="x", labelsize=S.TICK_PT5)
+    ax.set_xlabel("Change with the mass regression (%)\npositive is better", loc="center", fontsize=S.LABEL_PT5)
+    grey = S.GREY_DARK
+    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=5.0, color=S.SERIES[n], label=name)
+               for name, n in MASSDIFF_SETS.items()]
+    handles += [Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, label="resolved"),
+                Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, markerfacecolor="white",
+                       label="not resolved")]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4)
+    S.save(fig, path)
+
+
 # ------------------------------------------------------------------ Fig. 8: JetClass class by class
 JC1_RECALL = (("probe_jc1.json", "linear probe", False), ("ft_jc1_N1000000.json", "fine-tuned", True))
 JC1_ARM = "R16_Q1"           # coordinator 2026-12-11: 17 against 188 classes only, as table perclass_jc1
@@ -1255,13 +1345,15 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 1
            ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("fig6_qcd", draw_fig6_qcd, 15.0, 6.1),
            ("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
-           ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1))
+           ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1),
+           ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig5_bbcc": "fig:pairs",
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
                 "fig6_qcd": "fig:qcd", "figC3_confusion": "fig:confusion", "figC2_flavor": "fig:flavorcurves",
-                "fig8_jetclass": "fig:jcclasses", "figC8_benchmarks_size": "fig:benchsize", "figE1_mass": "fig:mass"}
+                "fig8_jetclass": "fig:jcclasses", "figC8_benchmarks_size": "fig:benchsize", "figE1_mass": "fig:mass",
+                "figE2_massdiff": "fig:massdiff"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig6_qcd": (0.5, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}

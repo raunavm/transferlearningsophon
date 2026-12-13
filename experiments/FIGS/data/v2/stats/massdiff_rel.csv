@@ -1,0 +1,28 @@
+# Fig. E2 data (v2_rev38.aux_rel_csv): rel_pct = sign * 100 * delta / without; rel_sd_pct = 100 * sigma / |without|; sign -1 where lower is better (mass resolution); resolved = |delta| > 3 sigma (Table E2)
+group,row,key,mode,label_set,without,with,delta,sigma,sign,rel_pct,rel_sd_pct,resolved
+JetClass-II,"validation accuracy, own classes (\%)",Val,pretraining,162 classes,56.346828,55.93938,-0.40744787,0.21461856,1,-0.723107,0.380888,False
+JetClass-II,"validation accuracy, own classes (\%)",Val,pretraining,17 classes,78.516178,78.347843,-0.16833498,0.026722938,1,-0.214395,0.0340349,True
+JetClass-II,"linear probe, accuracy on 188 classes (\%)",LpJcTwo,frozen,162 classes,43.279361,42.883733,-0.39562779,0.25289596,1,-0.914126,0.584334,False
+JetClass-II,"linear probe, accuracy on 188 classes (\%)",LpJcTwo,frozen,17 classes,33.413834,33.106175,-0.30765929,2.7219498,1,-0.920754,8.14618,False
+JetClass-II,"mass resolution, MLP probe (\%)",MassRes,frozen,162 classes,21.731476,15.726472,-6.0050047,0.16430991,-1,27.6328,0.756092,True
+JetClass-II,"mass resolution, MLP probe (\%)",MassRes,frozen,17 classes,20.821736,15.58393,-5.2378061,0.2294113,-1,25.1555,1.10179,True
+JetClass-II,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcTwo,fine-tuned,162 classes,43.200372,42.650361,-0.55001058,0.35506921,1,-1.27316,0.821912,False
+JetClass-II,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcTwo,fine-tuned,17 classes,41.005935,40.482586,-0.52334899,0.14264629,1,-1.27628,0.347867,True
+JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, linear probe",RejNinety,frozen,162 classes,1428.6683,1128.7254,-299.94285,156.82863,1,-20.9946,10.9773,False
+JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, linear probe",RejNinety,frozen,17 classes,107.56719,101.22994,-6.337257,17.12353,1,-5.89144,15.9189,False
+Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,162 classes,71.68558,71.071608,-0.61397134,0.88127204,1,-0.856478,1.22936,False
+Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,17 classes,65.917603,66.781262,0.86365923,1.2270657,1,1.31021,1.86151,False
+Resonance benchmark,"$X\to bs$, signal efficiency (\%)",Xbs,frozen,162 classes,68.901388,68.032677,-0.86871122,0.65357228,1,-1.2608,0.948562,False
+Resonance benchmark,"$X\to bs$, signal efficiency (\%)",Xbs,frozen,17 classes,59.367885,59.887505,0.51961966,2.066511,1,0.875254,3.48086,False
+JetClass,"linear probe, accuracy (\%)",LpJcOne,frozen,162 classes,77.087133,77.387625,0.30049167,0.30017715,1,0.389808,0.3894,False
+JetClass,"linear probe, accuracy (\%)",LpJcOne,frozen,17 classes,76.05505,76.183325,0.128275,0.28000246,1,0.168661,0.368158,False
+JetClass,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcOne,fine-tuned,162 classes,84.994833,84.8835,-0.11133333,0.07547616,1,-0.130988,0.0888009,False
+JetClass,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcOne,fine-tuned,17 classes,84.427417,84.305325,-0.12209167,0.033565289,1,-0.144611,0.0397564,True
+Top tagging,"linear probe, Rej$_{30\%}$",TopLp,frozen,162 classes,199.1162,282.96205,83.845853,42.188983,1,42.109,21.1881,False
+Top tagging,"linear probe, Rej$_{30\%}$",TopLp,frozen,17 classes,254.71521,343.09133,88.376119,55.857126,1,34.6961,21.9292,False
+Top tagging,"fine-tuned, full set, Rej$_{30\%}$",TopFt,fine-tuned,162 classes,1793.3032,1765.6774,-27.625776,272.2969,1,-1.5405,15.1841,False
+Top tagging,"fine-tuned, full set, Rej$_{30\%}$",TopFt,fine-tuned,17 classes,1743.5412,1655.4777,-88.063488,172.27695,1,-5.05084,9.88087,False
+Quark/gluon,"linear probe, Rej$_{30\%}$",QgLp,frozen,162 classes,70.97306,72.290604,1.3175437,2.5553699,1,1.8564,3.60048,False
+Quark/gluon,"linear probe, Rej$_{30\%}$",QgLp,frozen,17 classes,74.292832,70.166895,-4.1259369,3.7494086,1,-5.55361,5.0468,False
+Quark/gluon,"fine-tuned, full set, Rej$_{30\%}$",QgFt,fine-tuned,162 classes,108.00374,106.78084,-1.2229041,1.9300624,1,-1.13228,1.78703,False
+Quark/gluon,"fine-tuned, full set, Rej$_{30\%}$",QgFt,fine-tuned,17 classes,106.53816,105.26421,-1.2739491,1.5301468,1,-1.19577,1.43624,False

@@ -31,10 +31,10 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
          "fig4_umap", "figC1_pairs", "fig6_qcd", "figC3_confusion", "figC2_flavor", "fig8_jetclass",
-         "figC8_benchmarks_size", "figE1_mass"]
+         "figC8_benchmarks_size", "figE1_mass", "figE2_massdiff"]
 LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
           "fig:umap", "fig:otherpairs", "fig:qcd", "fig:confusion", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
-          "fig:mass"]
+          "fig:mass", "fig:massdiff"]
 N_MAIN = 5
 
 
@@ -422,6 +422,51 @@ def test_the_appendix_figures(figures):
     soft = [ln for ln in e1.lines if ln.get_linestyle() == "--"]
     assert len(soft) == 1 and 10.0 < float(soft[0].get_ydata()[0]) < 50.0
     assert not [t for t in _texts(figures["figC3_confusion"]) if INTERNAL.search(t)]
+
+
+def test_figE2_every_row_of_table4_as_a_relative_change(figures):
+    """User 2026-12-13 (HANDOFF MASSDIFF): one marker per row of the CSV at its rel_pct with a bar of rel_sd_pct, in its
+    label set's colour, filled where resolved; rows in the CSV's (Table 4's) order under their task's heading, 162
+    classes above 17; a zero line; the axis linear within +-1% and logarithmic beyond."""
+    recs = V.massdiff_rows()
+    assert {r["label_set"] for r in recs} == set(V.MASSDIFF_SETS)
+    assert len(recs) == 2 * len({(r["group"], r["row"]) for r in recs})            # both label sets in every row
+    ax = [a for a in figures["figE2_massdiff"].axes if a.lines][0]
+    assert ax.get_xscale() == "symlog" and ax.xaxis.get_transform().linthresh == V.MASSDIFF_LIN
+    colours = _paper_series()
+    marks = [ln for ln in ax.lines if ln.get_marker() not in ("None", None, "")]
+    assert len(marks) == len(recs)
+    for ln, r in zip(marks, recs):
+        colour = colours[V.MASSDIFF_SETS[r["label_set"]]]
+        assert matplotlib.colors.same_color(ln.get_markeredgecolor(), colour)
+        assert float(ln.get_xdata()[0]) == pytest.approx(float(r["rel_pct"]))
+        assert (ln.get_markerfacecolor() != "white") == (r["resolved"] == "True")
+    bars = [c for c in ax.collections if type(c).__name__ == "LineCollection"]
+    assert len(bars) == len(recs)
+    for c, r in zip(bars, recs):
+        (x0, _), (x1, _) = c.get_segments()[0]
+        assert (x1 - x0) / 2 == pytest.approx(float(r["rel_sd_pct"]))
+        assert (x1 + x0) / 2 == pytest.approx(float(r["rel_pct"]))
+    ys = [float(ln.get_ydata()[0]) for ln in marks]
+    assert all(a < b for a, b in zip(ys, ys[1:]))                       # Table 4's order, 162 above 17 in each row
+    texts = [t.get_text() for t in ax.texts]
+    groups = list(dict.fromkeys(r["group"] for r in recs))
+    assert [t for t in texts if t in groups] == groups and len(texts) == len(groups) + len(recs) // 2
+    assert not [t for t in texts if "\\FtSizeESix" in t or "(\\%)" in t]
+    assert [ln for ln in ax.lines if list(ln.get_xdata()) == [0.0, 0.0]]                          # the zero line
+
+
+def test_figE2_stops_on_a_stale_copy(tmp_path, monkeypatch):
+    """The build's fresh CSV and the committed copy must agree cell for cell (the comment line aside)."""
+    lines = V.MASSDIFF_COPY.read_text().splitlines()
+    built = tmp_path / "massdiff_rel.csv"
+    monkeypatch.setattr(V, "MASSDIFF_BUILT", built)
+    built.write_text("\n".join(["# another comment"] + lines[1:]) + "\n")
+    assert V.massdiff_rows()                                            # the comment line may differ
+    built.write_text("\n".join(lines[:-1] + [lines[-1].replace("True", "False") if "True" in lines[-1]
+                                             else lines[-1].replace("False", "True")]) + "\n")
+    with pytest.raises(SystemExit, match="stale"):
+        V.massdiff_rows()
 
 
 def test_the_render_mode_draws_them_all():
