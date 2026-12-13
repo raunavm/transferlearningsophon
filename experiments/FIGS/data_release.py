@@ -1248,7 +1248,7 @@ def items(built: dict, rec: Recorder, figs: dict, fig_notes: dict) -> list:
 
 
 README_HEAD = """DATA RELEASE
-How label granularity in supervised pretraining shapes heavy-flavor separation in jet tagging
+Label granularity in supervised pretraining for jet tagging
 
 Version: commit {commit} of the analysis repository; written {date} by experiments/FIGS/data_release.py.{preview}
 
