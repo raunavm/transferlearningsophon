@@ -127,7 +127,8 @@ def test_every_spec_is_ours_cpu_only_but_the_one_extraction_and_guards_at_the_fi
     b, s = specs
     assert set(s) == {"fit", "fill", "sib", "coarse", "qcdhf", "nat", "sophonx", "sophon", "xbx", "mlp", "atlas",
                       "atlas-part", "rebin", "boot", "bootl3", "bootall", "checks", "mlp-cpu", "mlp-init-cpu",
-                      "atlas-cpu", "atlas-part-cpu", "cpu-after", "bootall-ft", "scaling"}
+                      "atlas-cpu", "atlas-part-cpu", "cpu-after", "bootall-ft", "scaling",
+                      "scaling-mass"}      # user 2026-12-12 (B3): probe scaling for the mass-regression runs
     for kind, text in s.items():
         name = next(ln.split(":", 1)[1].strip() for ln in text.splitlines() if ln.strip().startswith("name: ")
                     and "raunav" in ln)
