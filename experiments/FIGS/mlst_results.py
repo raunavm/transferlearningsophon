@@ -5109,8 +5109,9 @@ EE_MLP = "l3_bs3/mlp_jc2bal_pairs_ee_vs_mm.json"      # R5-17 / fifth review B2:
 # PI 2026-11-25 (ledger 33, 2(b)): X->gg vs X->qq, the sibling protocol on the balanced sets (probe_bal --gluon-pair);
 # its values are the file's own (linprobe/fits_v5_gg holds the same fits)
 GG_PAIR = "l3_bs3/probe_jc2bal_pairs_gg_vs_qq.json"
-# user 2026-12-13 (review of ab0efa32, 1c): the paired test-jet bootstrap of Table 4's X->bb vs X->cc Rej90 row
-REJ90_MASS = f"{L3_FIXED}/pairs_rej90_mass_bb_vs_cc.json"
+# user 2026-12-13 (review of ab0efa32, 1c): the paired test-jet bootstrap of Table 4's X->bb vs X->cc Rej90 row, a
+# linear-probe pair file beside the others of l3_v5 (written by boot-rej90mass to /data/results/bootstrap/l3_fixed)
+REJ90_MASS = "l3_v5/pairs_rej90_mass_bb_vs_cc.json"
 _XBX_SRC = lambda sig: ("xbx_analytic", sig) if XBX_ANALYTIC else None       # noqa: E731  SC-2 (#1), easy to revert
 _MLP_NETS = (("L162", "l162-188"), ("R42_Q1", "r42q1-188"), ("R16_Q1", "r16q1-188"), ("L162_MASS", "l162mass-188"),
              ("R16_Q1_MASS", "r16q1mass-188"), ("FLAV_F0", "flavf0-188"), ("FLAV_F1", "flavf1-188"),

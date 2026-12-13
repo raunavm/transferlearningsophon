@@ -527,14 +527,14 @@ def aux_rows(R, got: dict, runs: dict, lp_vals, ft_vals, data: pathlib.Path) -> 
     return [(g, row, {a: f(a) for a in arms}, src) for g, row, f, src in spec]
 
 
-def _pm(mean: float, sd: float, places) -> str:
+def _pm_cell(mean: float, sd: float, places) -> str:
     import mlst_v2_tables as MV
     import make_tables as MT
     return MT.fmt_pm(mean, sd) if places == "pdg" else MV.pm_digits(mean, sd, places)
 
 
 def _mean_sd(v: list, places) -> str:
-    return _pm(float(np.mean(v)), float(np.std(v, ddof=1)), places)
+    return _pm_cell(float(np.mean(v)), float(np.std(v, ddof=1)), places)
 
 
 def _grouped(rows: list, cells, ncol: int) -> list:
@@ -638,14 +638,14 @@ def aux_diff_macros(diffs: list) -> dict:
     out = {}
     for g, row, d, key in diffs:
         for name, (x, sg) in d.items():
-            out[f"VEtwo{key}{AUX_SET_KEY[name]}"] = MT.text_minus(_pm(x, sg, _places(g, row)))
+            out[f"VEtwo{key}{AUX_SET_KEY[name]}"] = MT.text_minus(_pm_cell(x, sg, _places(g, row)))
     return out
 
 
 def aux_diff_table(diffs: list) -> str:
     """The appendix table (tab:massft): with minus without for every row of Table 4, +- the test's standard deviation."""
     import make_tables as MT
-    cells = lambda d, p: [MT.text_minus(_pm(*d[n], p)) for n, _, _ in AUX_PAIRS]      # noqa: E731
+    cells = lambda d, p: [MT.text_minus(_pm_cell(*d[n], p)) for n, _, _ in AUX_PAIRS]      # noqa: E731
     body = _grouped([(g, row, d, None) for g, row, d, _k in diffs], cells, 2)
     return "\n".join([
         r"\begin{table}[htbp]\centering",
