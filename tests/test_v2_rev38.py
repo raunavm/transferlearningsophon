@@ -125,7 +125,7 @@ def test_paired_differences_are_with_minus_without_at_the_same_seed():
     d = V.aux_diffs(_aux_rows())[0][2]
     assert [round(x, 6) for x in d["162 classes"]] == [-0.5, -0.7] and [round(x, 6) for x in d["17 classes"]] == [-0.6, -0.6]
     tex = V.aux_diff_table(_aux_rows())
-    assert r"\label{tab:massft}" in tex and r"-0.60\,$\pm$\,0.14" in tex
+    assert r"\label{tab:massft}" in tex and r"$-$0.60\,$\pm$\,0.14" in tex
     rows = _aux_rows()
     del rows[0][2]["L162"][2]
     with pytest.raises(SystemExit):

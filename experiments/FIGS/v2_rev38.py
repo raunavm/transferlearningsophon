@@ -551,7 +551,7 @@ def aux_table(rows: list) -> str:
         r"\caption{Pretraining with and without the auxiliary regression of the jet mass, at two label sets: the "
         r"pretraining task, the jet mass and the downstream tasks, from frozen features and after fine-tuning. Mean "
         r"$\pm$ standard deviation over the three seeds without the regression (the values of Tables~\ref{tab:probes}, "
-        r"\ref{tab:finetuned}, \ref{tab:resonance} and~\ref{tab:mass}) and the two runs with it. Rej$_{30\%}$ and "
+        r"\ref{tab:finetuned}, \ref{tab:rejninety}, \ref{tab:resonance} and~\ref{tab:mass}) and the two runs with it. Rej$_{30\%}$ and "
         r"Rej$_{90\%}$: background rejection at 30\% and 90\% signal efficiency. Paired differences are in "
         r"Table~\ref{tab:massft}.}\label{tab:auxmass}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", head,
@@ -575,12 +575,13 @@ def aux_diffs(rows: list) -> list:
 def aux_diff_table(rows: list) -> str:
     """The appendix table (tab:massft): with minus without, same seed, for every row of Table 4; mean +- SD."""
     diffs = aux_diffs(rows)
-    cells = lambda d, p: [_mean_sd(d[n], p) for n, _, _ in AUX_PAIRS]      # noqa: E731
+    import make_tables as MT
+    cells = lambda d, p: [MT.text_minus(_mean_sd(d[n], p)) for n, _, _ in AUX_PAIRS]      # noqa: E731
     return "\n".join([
         r"\begin{table}[htbp]\centering",
         r"\caption{Paired differences, pretrained with the mass regression minus without, for every row of "
         r"Table~\ref{tab:auxmass}: each run with the regression against the run of the same seed without it (seeds 1 "
-        r"and 2), which shares its initial trunk and its training jets in the same order; mean $\pm$ standard deviation "
+        r"and 2), which shares its initial weights and its training jets in the same order; mean $\pm$ standard deviation "
         r"over the two seeds, in the row's units (accuracy and resolution in points of \%).}\label{tab:massft}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcc@{}}", r"\toprule",
         r" & 162 classes & 17 classes \\", r"\midrule", *_grouped(diffs, cells, 2), r"\bottomrule", r"\end{tabular}",
