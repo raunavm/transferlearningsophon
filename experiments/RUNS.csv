@@ -3452,3 +3452,5 @@ mtx2-tests-scal3-de5d5b7-raunav,2026-12-13T01:35:51Z,launched,"test_probe_scalin
 mtx2-tests-scal3-de5d5b7-raunav,2026-12-13T01:37:00Z,complete,"Time approximate. 20 passed at de5d5b7c.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-scal3-de5d5b7-raunav.yaml
 probe-scaling-raunav,2026-12-13T01:37:02Z,launched,"Relaunch at tag mtx-s4.07 (de5d5b7c: jc2bal staged set size). Same family CPU Intel Xeon E5-2697 v3, 4 threads, 12 indexed.",experiments/EVAL/k8s/v2/refit_v5/job-refit5-scaling-raunav.yaml
 probe-scaling-mass-raunav,2026-12-13T01:38:13Z,launched,"Relaunch at tag mtx-s4.07; same family, model and threads; 4 indexed.",experiments/EVAL/k8s/v2/refit_v5/job-refit5-scaling-mass-raunav.yaml
+mtx2-tests-abbr-ee06bc8-raunav,2026-12-13T02:11:28Z,launched,"test_appendix_tables, test_overfull_floats at ee06bc81 (abbreviations at first use). 4 CPU / 16Gi.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-abbr-ee06bc8-raunav.yaml
+render-checkpoint-ee06bc8-raunav,2026-12-13T02:12:29Z,launched,"Checkpoint render of ee06bc81 (abbreviations defined at first use; user 13 Dec).",experiments/FIGS/k8s/job-render-checkpoint-ee06bc8-raunav.yaml
