@@ -715,7 +715,12 @@ def sizes_smoke_cells() -> list:
 
 # Read with `rate_search.py --sizes`. A row whose best first-round rate is at an edge gets one more rate past it
 # (SIZES_SEARCH_EXT); a settled row's rate is recorded here, the single source of each new row's rate.
-SIZES_SEARCH_EXT = {}                              # (task, n, kind): (rate, ...)
+# 13 Dec 18:5x (rate_search.py --sizes on the first round; user 17:54 report, 2: extensions as soon as a row's best is at
+# an edge): the next rate on the half-decade grid past the edge.
+SIZES_SEARCH_EXT = {                               # (task, n, kind): (rate, ...)
+    ("jc1", 1_000, "pre"): ("1e-2",), ("jc1", 1_000, "scratch"): ("3e-2",), ("jc1", 30_000, "scratch"): ("3e-2",),
+    ("jc2b", 1_000, "pre"): ("1e-2",), ("jc2b", 1_000, "scratch"): ("1e-3",), ("jc2b", 3_000, "scratch"): ("3e-2",),
+    ("jc2b", 30_000, "scratch"): ("3e-2",)}
 SIZES_ROW_RATE, SIZES_ROW_RATE_SCRATCH = {}, {}    # (task, n): rate
 
 
@@ -1179,7 +1184,8 @@ GPU_POOLS = ("gpu", "a100")     # nvidia.com/<pool>: NRP's A100s are their own r
 
 
 def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: int = 4,
-         line: int = storage_line.GENERAL, pool: str = "gpu", product: str = "", retries: int = 3) -> str:
+         line: int = storage_line.GENERAL, pool: str = "gpu", product: str = "", retries: int = 3,
+         regions: tuple = ("us-west",)) -> str:
     if pool not in GPU_POOLS:
         raise SystemExit(f"FATAL: GPU pool {pool}: one of {GPU_POOLS}")
     launch = _launch()
@@ -1255,7 +1261,7 @@ spec:
             - matchExpressions:
               - key: topology.kubernetes.io/region
                 operator: In
-                values: ["us-west"]
+                values: [{", ".join(f'"{r}"' for r in regions)}]
 {products}              - key: kubernetes.io/hostname
                 operator: NotIn
                 values: [{exclude}]
@@ -1287,6 +1293,9 @@ def main(argv=None) -> int:
                     help="comma-separated indices of the full kind's job: a -retry job of those cells only")
     ap.add_argument("--rerun", action="append", default=[], metavar="TASK:N",
                     help="pre-full-rerun / readout-pre-full: a (task, size) of PRE_FULL_SIZES that moved, e.g. top:1000")
+    ap.add_argument("--regions", default="us-west",
+                    help="comma-separated topology regions (user 2026-12-13, 5: others only once a test cell runs within "
+                         "1.3x of its us-west wall time)")
     storage_line.add_argument(ap)
     ap.add_argument("kinds", nargs="+", choices=("lrsweep", "bench", "jc1", "jc2b", "kin", "fillcheck", "long-jc2b", "long-jc1", "long-jc2b-ctrl", "long-jc2b-rest",
                                                  "long-scratch-full", "scratch-full", "pre-full", "pre-full-rerun",
@@ -1390,7 +1399,7 @@ def main(argv=None) -> int:
             name = name.replace("-raunav", f"-{a.name_suffix}-raunav")
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(spec(name, cells, a.tag, a.parallelism, mem, a.cpu, a.storage_line, a.gpu_pool, a.gpu_product,
-                          retries=PART_E_RETRIES if kind == "fixed-cs15-e" else 3))
+                          retries=PART_E_RETRIES if kind == "fixed-cs15-e" else 3, regions=tuple(a.regions.split(","))))
         print(p, len(cells), "cells")
     return 0
 

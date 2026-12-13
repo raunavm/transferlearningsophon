@@ -54,6 +54,8 @@ Runs in one of our pods (it reads /data) and writes a gzipped tar to stdout:
   budget/fixed_metrics.json        the one fine-tuning rule's 341 cells (PI 2026-11-15; job-budget-readout-fixed),
                                    fixed_metrics_partial.json its preview read-out (job-budget-readout-fixed-preview),
                                    best70_kin_metrics.json the kinematic-only network on the full top set
+  budget/sizes_search_metrics.json, sizes_metrics.json  the half-decade sizes' search and rows (budget_metrics.py)
+  probe_scaling/<model>.json       linear probes against training size (experiments/EVAL/probe_scaling.py)
   budget/fixed_sweep.json          the one rule's rate sweep at 1e4 jets (fixed_sweep below, from each cell's files)
   head/mass_sd_boot.json           each mass estimator against the soft-drop mass, paired bootstrap (mass_sd_boot.py)
   stats/confusion_share.json       the confusion-share test of the 17-group label sets (confusion_share.py)
@@ -385,6 +387,11 @@ def main() -> int:
               (FT / "fixed", "budget", "fixed_metrics.json"),
               (FT / "fixed", "budget", "fixed_metrics_partial.json"),
               (FT / "best70_kin", "budget", "best70_kin_metrics.json"),
+              # the half-decade sizes (user 2026-12-12/13): the search's read-out (a preview while rows run; drafts only)
+              # and the rows' read-out, and the linear probes against training size (experiments/EVAL/probe_scaling.py)
+              (FT / "sizes_search", "budget", "sizes_search_metrics.json"),
+              (FT / "sizes", "budget", "sizes_metrics.json"),
+              (EVAL / "probe_scaling", "probe_scaling", "mtx-*.json"),
               # the TEST2M disjointness proof (experiments/EVAL/check_test_disjoint.py, 2026-11-09: all 30 fine-tuned heads)
               (pathlib.Path("/data/results/checks"), "checks", "test_disjoint.json"),
               (FT / "lrsweep_v2", "budget", "lrsweep_metrics.json"),     # 50-step checks (2026-11-01)
