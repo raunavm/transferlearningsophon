@@ -729,7 +729,8 @@ SIZES_SEARCH_EXT[("jc2b", 30_000, "pre")] = ("3e-3",)     # 23:06: 1e-3 best at 
 SIZES_SEARCH_EXT[("jc1", 3_000, "scratch")] = ("3e-2",)   # 23:58: 1e-2 best at the high edge
 # 13 Dec 21:45: settled (a lower value or a divergence on each side of the best)
 SIZES_ROW_RATE = {("jc1", 1_000): "3e-3",          # (task, n): rate; jc1 1e3 settled 22:20
-                  ("jc2b", 3_000): "3e-3"}         # jc2b 3e3 settled 00:22 14 Dec
+                  ("jc2b", 3_000): "3e-3",         # jc2b 3e3 settled 00:22 14 Dec
+                  ("jc1", 100_000): "1e-4"}        # jc1 1e5 settled 00:31
 SIZES_ROW_RATE_SCRATCH = {("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2", ("jc2b", 30_000): "1e-2",
                           ("jc1", 30_000): "1e-2",   # jc1 3e4 settled 23:24 (3e-2 diverged)
                           ("jc1", 1_000): "1e-2"}    # jc1 1e3 settled 23:48
