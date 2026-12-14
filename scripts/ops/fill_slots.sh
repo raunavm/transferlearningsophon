@@ -11,6 +11,8 @@
 # as running, so lowering parallelism never removes one. A100 jobs (own quota) go last in fill_jobs.txt.
 # 14 Dec 04:2x: a Pending pod blocks a lower-tier job only if that job's pods request at least as much memory (they would
 # take the same nodes): one 48Gi JetClass-II cell waiting 92 min had held every 24Gi JetClass row cell back (23 running).
+# 14 Dec 06:1x: only the critical path (3e5) blocks (---); other gating cells come first but block nothing (...): one
+# 24Gi JetClass cell waiting 64 min had left 13 of 40 slots idle (GPUs went to other users, not to it).
 CAP=40
 DIR=$(cd "$(dirname "$0")" && pwd)
 # one run at a time (the pod watch and a manual run could both grant the same free slots)
@@ -31,6 +33,7 @@ UP=
 for J in $JOBS; do
   if [ "$J" = --- ]; then [ $tiermin -lt $minpend ] && minpend=$tiermin; continue; fi
   if [ "$J" = === ]; then minpend=99999; tiermin=99999; continue; fi    # === : a separate pool (A100 quota) below
+  if [ "$J" = ... ]; then tiermin=99999; continue; fi                  # ... : order only; the tier above blocks nothing
   par=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.parallelism}' 2>/dev/null) || continue
   comp=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.completions}')
   ok=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.status.succeeded}'); ok=${ok:-0}
