@@ -33,6 +33,7 @@ FT_ROOT = "/data/results/ft_v2/"
 # (builder task, the build's fine-tuning key, macro word)
 TASKS = (("jc2b", "jc2", "JcTwo"), ("jc1", "jc1", "JcOne"))
 NETS = {"l188": "L188", "l162": "L162", "r42q1": "R42_Q1", "r16q1": "R16_Q1"}   # the mass-regression models: Fig. E3
+MASS_NETS = {"l162mass": "L162_MASS", "r16q1mass": "R16_Q1_MASS"}   # read for claims_report only (tab:size omits them)
 SCRATCH = "trained from scratch"      # the row of tab:size (mlst_v2_tables.appendix_tables)
 DRAFT_CELL = r"\pending{--}"
 DRAFT_MACRO = r"\pending{draft}"
@@ -91,7 +92,8 @@ def new_cells(B) -> tuple:
                 or str(got.get("steps_per_epoch")) != str(c["spe"] // B.BATCH) or f"_N{c['n']}_" not in str(got.get("subset"))):
             raise SystemExit(f"FATAL: {c['out']}: read at {got}; its row's rate is {c['lr']}, {c['epochs']} checks of "
                              f"{c['spe'] // B.BATCH} steps on N={c['n']}")
-        net = "SCRATCH" if not c["init"] else NETS.get(re.sub(r"-s\d+$", "", c["init"]))
+        arm = re.sub(r"-s\d+$", "", c["init"])
+        net = "SCRATCH" if not c["init"] else NETS.get(arm) or MASS_NETS.get(arm)
         if net is not None:
             run = f"mtx-{c['init']}" if c["init"] else f"scratch-s{c['s']}"
             out.setdefault((c["task"], c["n"]), {}).setdefault(net, {})[run] = rec
@@ -117,7 +119,7 @@ class Sizes:
         if net == "SCRATCH":
             recs = self.per.get(key, {}).get(self.R.SCRATCH, {}).get(n, [])
             return {f"scratch-{i}": r for i, r in enumerate(recs, 1)}
-        return {m: r for m in self.runs[net] if (r := self.R._ft_rec(self.per, key, m, n)) is not None}
+        return {m: r for m in self.runs.get(net, []) if (r := self.R._ft_rec(self.per, key, m, n)) is not None}
 
     def column(self, t: str, n: int):
         """tab:size's f(row) -> its run values at size n (value_table prints a cell only when every run is read)."""
@@ -193,6 +195,64 @@ def text_macros(S: Sizes) -> tuple:
     clause(f"jc2b: the 17 - 188 gap at N={small} is larger than at N={six}",
            None if g is None or h is None else (g[0], g[1] ** 2), None if g is None or h is None else (h[0], h[1] ** 2))
     return out, lines, bad
+
+
+JC1_PROBE_TEST = 2_000_000     # JetClass test jets of the probes' binomial term (the fine-tuned cells' test set)
+
+
+def _probe_sides(t: str) -> dict:
+    """{n: {net: (mean, variance)}} of the linear probes against size (Fig. E4) on JetClass-II or JetClass, 188 and 17."""
+    key = {"jc2b": "jc2bal", "jc1": "jc1"}[t]
+    n_test = json.loads((JC2BAL / "manifest.json").read_text())["outputs"]["test.parquet"]["rows"] if t == "jc2b" \
+        else JC1_PROBE_TEST
+    runs = {}
+    for p in sorted(PROBE_SCALING.glob("mtx-*.json")):
+        net = NETS.get(re.sub(r"^mtx-|-s\d+$", "", p.stem))
+        if net in ("L188", "R16_Q1"):
+            runs.setdefault(net, {})[p.stem] = json.loads(p.read_text())["cells"][key]
+    ns = sorted({int(n) for c in runs["L188"].values() for n in c})
+    return {n: {net: side({m: c[str(n)] for m, c in rr.items()}, n_test) for net, rr in runs.items()} for n in ns}
+
+
+def claims_report(S: Sizes) -> list:
+    """User 14 Dec ~18:15 (2): every fine-tuning statement of the abstract, introduction and conclusion, at every size
+    (report lines, read before the text is final; nothing here stops the build). Per task and size: the fine-tuned gap
+    17 - 188 (paired mean, delta/sigma: "without closing it"), the linear probe's at the same size and the fraction of it
+    fine-tuning closes ("narrows"; "most ... on the pretraining classes and less ... on JetClass"), the gap against the
+    one at 10^6 ("more points when labeled jets are few"), and the mass regression after fine-tuning at 17 and 162
+    classes ("lowers the accuracy ... by about half a point", "a small cost")."""
+    out, six = [], max(S.B.SIZES_KEPT)
+    for t, *_ in TASKS:
+        lp = _probe_sides(t)
+        g6 = None
+        for n in reversed(S.sizes(t)):
+            fine, coarse = S.records(t, n, "L188"), S.records(t, n, "R16_Q1")
+            if not _complete(fine, coarse):
+                out.append(f"{t} N={n}: fine-tuned 188/17 not complete; UNTESTED")
+                continue
+            pd = paired(coarse, fine)
+            d, sg = test(side(coarse), side(fine))
+            g6 = (d, sg) if n == six else g6
+            line = (f"{t} N={n}: fine-tuned 17-188 {np.mean(pd):+.3f}+-{np.std(pd, ddof=1):.3f} pt, "
+                    f"delta/sigma {d / sg:+.2f} ({'resolved' if d < -SIGMA * sg else 'NOT resolved'})")
+            if n in lp:
+                ld, ls = test(lp[n]["R16_Q1"], lp[n]["L188"])
+                z = (d - ld) / np.hypot(sg, ls)
+                line += (f"; probe {ld:+.3f}, fine-tuning closes {1 - d / ld:.0%} of it, narrower by "
+                         f"{(d - ld) / np.hypot(sg, ls):+.2f} sigma ({'resolved' if z > SIGMA else 'NOT resolved'})")
+            if g6 and n != six:
+                z = (g6[0] - d) / np.hypot(g6[1], sg)
+                line += f"; larger than at 10^6 by {g6[0] - d:+.3f} pt, {z:+.2f} sigma"
+            for m, base in (("R16_Q1_MASS", "R16_Q1"), ("L162_MASS", "L162")):
+                a, b = S.records(t, n, m), S.records(t, n, base)
+                b = {k: v for k, v in b.items() if _seed(k) in {_seed(x) for x in a}}
+                if len(a) >= 2 and len(b) == len(a):
+                    md = paired(a, b)
+                    dd, ss = test(side(a), side(b))
+                    line += (f"; {m[:-5]} mass-regression {np.mean(md):+.3f} pt ({dd / ss:+.2f} sigma, "
+                             f"{'resolved' if abs(dd) > SIGMA * ss else 'not resolved'})")
+            out.append(line)
+    return out
 
 
 def schedule_macros(B) -> dict:
@@ -297,5 +357,5 @@ def macros(S: Sizes) -> tuple:
     out = {**text, **schedule_macros(S.B), **set_macros(), **pm}
     if pbad or (bad and S.final):
         raise SystemExit("FATAL: a clause of the training-size text fails its test:\n" + "\n".join(pbad + bad))
-    lines = lines + plines + [f"DRAFT CLAUSE FAILS: {x}" for x in bad]
+    lines = lines + plines + [f"DRAFT CLAUSE FAILS: {x}" for x in bad] + [f"CLAIM {x}" for x in claims_report(S)]
     return "".join(rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in out.items()), lines

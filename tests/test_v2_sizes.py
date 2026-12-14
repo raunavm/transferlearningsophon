@@ -243,3 +243,23 @@ def test_the_probe_clauses_pass_on_the_committed_probes():
     assert out["VPsSmallestN"] == r"\ensuremath{10^{2}}" and out["VPsLargestN"] == r"\ensuremath{10^{6}}"
     assert out["VPsFullTopN"] == r"\ensuremath{1.2\times10^{6}}" and out["VPsFullQgN"] == r"\ensuremath{1.6\times10^{6}}"
     assert float(out["VPsJcTwoCoarseMin"]) < float(out["VPsJcTwoCoarseMax"])
+
+
+def test_the_claims_report_covers_every_size_and_the_mass_regression(tmp_path, monkeypatch):
+    """User 14 Dec ~18:15 (2): each fine-tuning statement of the abstract, introduction and conclusion is read at every
+    size: one line per task and size with the fine-tuned gap, the probe's at the sizes it has, and, at the new sizes,
+    the two mass-regression models against their label sets (paired by seed)."""
+    monkeypatch.delenv(SZ.PREVIEW_ENV, raising=False)
+    B, *_ = _readout(tmp_path, monkeypatch)
+    S = SZ.Sizes(FakeR, *_kept(B), B)
+    lines = SZ.claims_report(S)
+    for t in ("jc2b", "jc1"):
+        mine = [ln for ln in lines if ln.startswith(f"{t} N=")]
+        assert [int(ln.split("N=")[1].split(":")[0]) for ln in mine] == sorted(S.sizes(t), reverse=True)
+        for ln in mine:
+            n = int(ln.split("N=")[1].split(":")[0])
+            assert "fine-tuned 17-188" in ln and "resolved" in ln and "probe" in ln
+            assert ("R16_Q1 mass-regression" in ln and "L162 mass-regression" in ln) == (n in B.SIZES_NEW[t])
+            assert ("larger than at 10^6" in ln) == (n != max(B.SIZES_KEPT))
+    _, rep = SZ.macros(S)
+    assert sum(r.startswith("CLAIM ") for r in rep) == len(lines)
