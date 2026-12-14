@@ -1,7 +1,9 @@
 # Sizes jobs sharing our pod slots, in priority order (longest chain first). Read by fill_slots.sh.
 # --- ends a blocking tier: its Pending pods block new pods of lower jobs requesting at least as much memory.
 # ... ends a priority-only tier (blocks nothing). === starts a separate pool (A100 quota).
-# Tiers: critical path (3e5) --- other cells that gate rows ... rows === A100.
+# Tiers: A100 pool first (own quota: takes a slot, no general-pool GPU) === critical path (3e5) --- other cells that gate rows ... rows.
+ft-budget-fixed-sizes-rows-jc2bscr-raunav
+===
 ft-budget-fixed-sizes-rows-jc1scr3e5-raunav
 ft-budget-fixed-sizes-ext-jc2b3e5both-raunav
 ft-budget-fixed-sizes-ext-jc13e5both-raunav
@@ -19,5 +21,3 @@ ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav
 ft-budget-fixed-sizes-rows-jc1pre3e3-raunav
 ft-budget-fixed-sizes-rows-jc1scr3e3-raunav
 ft-budget-fixed-sizes-rows-jc1pre1e3-raunav
-===
-ft-budget-fixed-sizes-rows-jc2bscr-raunav
