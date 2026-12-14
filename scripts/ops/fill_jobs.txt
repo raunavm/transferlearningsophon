@@ -3,6 +3,7 @@
 # ... ends a priority-only tier (blocks nothing). === starts a separate pool (A100 quota).
 # Tiers: A100 pool first (own quota: takes a slot, no general-pool GPU) === critical path (3e5) --- other cells that gate rows ... rows.
 ft-budget-fixed-sizes-rows-jc2bscr-raunav
+ft-budget-fixed-sizes-rows-jc2bpre3e4a100-raunav
 ===
 ft-budget-fixed-sizes-rows-jc1scr3e5-raunav
 ft-budget-fixed-sizes-rows-jc1pre3e5-raunav
