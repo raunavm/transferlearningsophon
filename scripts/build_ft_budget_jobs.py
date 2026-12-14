@@ -1289,11 +1289,27 @@ LEAN_LINES = (
     ("esac\ncat /sys/fs/cgroup/memory.peak", "esac\nfi\ncat /sys/fs/cgroup/memory.peak"))
 
 
+# User 14 Dec (decisions on the 00:58 report, 2): a copy of a cell still pending in another job trains into
+# ft_v2/copies/<same path> and is moved into place, DONE included, only if the original folder does not exist when it
+# finishes; otherwise it discards its own output. The original job exits on DONE, so it never runs the cell twice.
+COPY_LINES = (
+    ('[ -f ${CELL}/DONE ] && { echo "skip ${CELL} (DONE)"; exit 0; }\n',
+     'if [ "${COPY:-0}" = 1 ]; then REAL=${CELL}; [ -f ${REAL}/DONE ] && { echo "skip ${REAL} (DONE)"; exit 0; }; '
+     'CELL=/data/results/ft_v2/copies${REAL#/data/results/ft_v2}; mkdir -p $(dirname ${CELL}); fi\n'
+     '[ -f ${CELL}/DONE ] && { echo "skip ${CELL} (DONE)"; exit 0; }\n'),
+    ('echo "FT BUDGET CELL ${IDX} DONE: ${CELL}"\n',
+     'echo "FT BUDGET CELL ${IDX} DONE: ${CELL}"\n'
+     'if [ "${COPY:-0}" = 1 ]; then\n'
+     '  if [ -e ${REAL} ]; then echo "COPY DISCARDED: ${REAL} exists"; rm -rf ${CELL}\n'
+     '  else mkdir -p $(dirname ${REAL}); mv ${CELL} ${REAL} && echo "COPY MOVED INTO PLACE: ${REAL}"; fi\n'
+     'fi\n'))
+
+
 def cell_cases(cells: list) -> str:
     return "".join(f"  {i}) TASK={c['task']}; INIT={c['init']}; RUN_DIR={c['run_dir']}; N={c['n']}; S={c['s']}; "
                    f"LR={c['lr']}; MULT={c['mult']}; EP={c['epochs']}; SPE={c['spe']}; PAT={c['patience']}; "
                    f"VAL={c['val']}; PATFROM={c.get('patience_from', 0)}; VALF={c.get('valf', '')}; VALMEM={c.get('valmem', 0)}; "
-                   f"{'KEEPHEAD=1; ' if c.get('keephead') else ''}{'LEAN=1; ' if c.get('lean') else ''}"
+                   f"{'KEEPHEAD=1; ' if c.get('keephead') else ''}{'LEAN=1; ' if c.get('lean') else ''}{'COPY=1; ' if c.get('copy') else ''}"
                    f"CELL={c['out']};;\n" for i, c in enumerate(cells))
 
 
@@ -1312,6 +1328,11 @@ def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: i
         for old, new in LEAN_LINES:
             if script.count(old) != 1:
                 raise SystemExit(f"FATAL: the cell script no longer holds the line a lean cell changes: {old!r}")
+            script = script.replace(old, new)
+    if any(c.get("copy") for c in cells):
+        for old, new in COPY_LINES:
+            if script.count(old) != 1:
+                raise SystemExit(f"FATAL: the cell script no longer holds the line a copy changes: {old!r}")
             script = script.replace(old, new)
     if any(c.get("keephead") for c in cells):
         for old, new in KEEPHEAD_LINES:
@@ -1411,6 +1432,8 @@ def main(argv=None) -> int:
     ap.add_argument("--gpu-pool", default="gpu", choices=GPU_POOLS,
                     help="a100: request nvidia.com/a100 (NRP's separate A100 pool) instead of nvidia.com/gpu")
     ap.add_argument("--part", default=None, help="with --indices: the name of one part of a kind split over GPU pools")
+    ap.add_argument("--copy", action="store_true",
+                    help="with --indices: lean copies of cells pending in another job (COPY_LINES; user 14 Dec, 2)")
     ap.add_argument("--indices", default=None,
                     help="comma-separated indices of the full kind's job: a -retry job of those cells only")
     ap.add_argument("--rerun", action="append", default=[], metavar="TASK:N",
@@ -1524,6 +1547,8 @@ def main(argv=None) -> int:
         name = f"ft-budget-{kind}-raunav"
         if a.indices:
             cells = [cells[int(i)] for i in a.indices.split(",")]
+            if a.copy:
+                cells = [{**c, "copy": 1, "lean": 1} for c in cells]
             # --part: one part of a kind split over GPU pools (disjoint indices, never also run by another job)
             name = f"ft-budget-{kind}-{a.part}-raunav" if a.part else f"ft-budget-{kind}-retry-raunav"
         if a.name_suffix:
