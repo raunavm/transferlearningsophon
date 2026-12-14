@@ -13,6 +13,9 @@
 # take the same nodes): one 48Gi JetClass-II cell waiting 92 min had held every 24Gi JetClass row cell back (23 running).
 CAP=40
 DIR=$(cd "$(dirname "$0")" && pwd)
+# one run at a time (the pod watch and a manual run could both grant the same free slots)
+mkdir "$DIR/.fill_lock" 2>/dev/null || { echo "fill_slots: another run holds $DIR/.fill_lock"; exit 0; }
+trap 'rmdir "$DIR/.fill_lock"' EXIT
 JOBS=$(grep -v '^#' "$DIR/fill_jobs.txt")
 PODS=$(kubectl get pods -n cms-ml --no-headers 2>/dev/null | grep raunav | grep -E "Running|Pending|ContainerCreating")
 fixed=$(echo "$PODS" | grep -c . )
@@ -23,6 +26,8 @@ for J in $JOBS; do running=$((running + $(echo "$PODS" | grep "^$J-" | grep -c -
 budget=$((CAP - fixed - running))
 minpend=99999
 tiermin=99999
+DOWN=
+UP=
 for J in $JOBS; do
   if [ "$J" = --- ]; then [ $tiermin -lt $minpend ] && minpend=$tiermin; continue; fi
   if [ "$J" = === ]; then minpend=99999; tiermin=99999; continue; fi    # === : a separate pool (A100 quota) below
@@ -34,10 +39,15 @@ for J in $JOBS; do
   mem=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.template.spec.containers[0].resources.requests.memory}'); mem=${mem%Gi}
   left=$((comp - ok)); extra=$((left - run)); [ $extra -gt $budget ] && extra=$budget; [ $extra -lt 0 ] && extra=0; [ $mem -ge $minpend ] && extra=0
   new=$((run + extra))
-  if [ "$new" != "$par" ]; then
-    kubectl patch job -n cms-ml "$J" --type=merge -p "{\"spec\":{\"parallelism\":$new}}" >/dev/null \
-      && echo "$J parallelism $par -> $new (running $run, left $left)"
-  fi
+  # decreases are applied before increases (below), so a raise never creates pods before a lower job's are removed
+  [ "$new" -lt "$par" ] && DOWN="$DOWN $J:$par:$new:$run:$left"
+  [ "$new" -gt "$par" ] && UP="$UP $J:$par:$new:$run:$left"
   budget=$((budget - extra))
   [ $pend -gt 0 ] && [ $mem -lt $tiermin ] && tiermin=$mem
+done
+# 14 Dec 04:3x: patches in list order raised a higher job before lowering the jobs below it: 43 pods for seconds.
+for P in $DOWN $UP; do
+  IFS=: read -r J par new run left <<< "$P"
+  kubectl patch job -n cms-ml "$J" --type=merge -p "{\"spec\":{\"parallelism\":$new}}" >/dev/null \
+    && echo "$J parallelism $par -> $new (running $run, left $left)"
 done
