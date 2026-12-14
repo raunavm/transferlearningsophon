@@ -40,6 +40,7 @@ for J in $JOBS; do
   run=$(echo "$PODS" | grep "^$J-" | grep -c -E " (Running|ContainerCreating) ")
   pend=$(echo "$PODS" | grep "^$J-" | grep -c " Pending ")
   mem=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.template.spec.containers[0].resources.requests.memory}'); mem=${mem%Gi}
+  [ -n "$par" ] && [ -n "$comp" ] && [ -n "$mem" ] || { echo "fill_slots: $J not read (API error), skipped"; continue; }
   left=$((comp - ok)); extra=$((left - run)); [ $extra -gt $budget ] && extra=$budget; [ $extra -lt 0 ] && extra=0; [ $mem -ge $minpend ] && extra=0
   new=$((run + extra))
   # decreases are applied before increases (below), so a raise never creates pods before a lower job's are removed
