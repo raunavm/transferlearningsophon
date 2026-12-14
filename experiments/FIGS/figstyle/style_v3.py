@@ -172,7 +172,8 @@ def save(fig, path: pathlib.Path) -> list:
             print(f"{path.name}, {ax.get_title()!r}: {n} curve points under the legend")
     path.parent.mkdir(parents=True, exist_ok=True)
     out = []
-    for suffix, kw in ((".pdf", {}), (".png", {"dpi": 200})):
+    # HANDOFF FIGFIX: 600 dpi for the rasterized artists (the UMAP scatter) in the PDF; vectors are unchanged
+    for suffix, kw in ((".pdf", {"dpi": 600}), (".png", {"dpi": 200})):
         fig.savefig(path.with_suffix(suffix), bbox_inches=None if getattr(fig, "exact_size", False) else "tight", **kw)
         out.append(path.with_suffix(suffix))
     plt.close(fig)

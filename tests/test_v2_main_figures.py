@@ -250,6 +250,10 @@ def test_fig4_umap_two_models_and_the_settings(figures):
     for ax in _panels(fig):                    # the grey groups, then X->bb and X->cc over them; no ticks
         assert len(ax.collections) == 2 and not len(ax.get_xticks()) and not len(ax.get_yticks())
         assert sum(len(c.get_offsets()) for c in ax.collections) == 4 * 2000
+        grey, decays = ax.collections        # HANDOFF FIGFIX: QCD alone grey, X->qq in its own colour
+        assert len(grey.get_offsets()) == 2000 and matplotlib.colors.same_color(grey.get_facecolor()[0], V.UMAP_GREY)
+        drawn = {matplotlib.colors.to_hex(c) for c in decays.get_facecolor()}
+        assert drawn == {matplotlib.colors.to_hex(V.G.GROUP_COLOUR[g]) for g in ("bb", "cc", "qq")}
 
 
 def test_fig5_curves_and_rej90_against_accuracy(figures):
@@ -437,35 +441,43 @@ def test_the_appendix_figures(figures):
 
 
 def test_figE2_every_row_of_table4_as_a_relative_change(figures):
-    """User 2026-12-13 (HANDOFF MASSDIFF): one marker per row of the CSV at its rel_pct with a bar of rel_sd_pct, in its
-    label set's colour, filled where resolved; rows in the CSV's (Table 4's) order under their task's heading, 162
-    classes above 17; a zero line; the axis linear within +-1% and logarithmic beyond."""
+    """User 2026-12-13 (HANDOFF MASSDIFF; two panels, HANDOFF FIGFIX): (a) 162 and (b) 17 classes, one marker per row
+    of the CSV at its rel_pct with a bar of rel_sd_pct, in the panel's colour, filled where resolved; rows in the CSV's
+    (Table 4's) order under their task's heading, named left of (a) only; a zero line; the axis linear within +-1%
+    (marked "linear") and logarithmic beyond, the same range in both panels."""
     recs = V.massdiff_rows()
     assert {r["label_set"] for r in recs} == set(V.MASSDIFF_SETS)
     assert len(recs) == 2 * len({(r["group"], r["row"]) for r in recs})            # both label sets in every row
-    ax = [a for a in figures["figE2_massdiff"].axes if a.lines][0]
-    assert ax.get_xscale() == "symlog" and ax.xaxis.get_transform().linthresh == V.MASSDIFF_LIN
+    axes = [a for a in figures["figE2_massdiff"].axes if a.lines]
+    assert [ax.get_title() for ax in axes] == [f"({l}) {name}" for l, name in zip("ab", V.MASSDIFF_SETS)]
+    assert axes[0].get_xlim() == axes[1].get_xlim() and axes[0].get_ylim() == axes[1].get_ylim()
     colours = _paper_series()
-    marks = [ln for ln in ax.lines if ln.get_marker() not in ("None", None, "")]
-    assert len(marks) == len(recs)
-    for ln, r in zip(marks, recs):
-        colour = colours[V.MASSDIFF_SETS[r["label_set"]]]
-        assert matplotlib.colors.same_color(ln.get_markeredgecolor(), colour)
-        assert float(ln.get_xdata()[0]) == pytest.approx(float(r["rel_pct"]))
-        assert (ln.get_markerfacecolor() != "white") == (r["resolved"] == "True")
-    bars = [c for c in ax.collections if type(c).__name__ == "LineCollection"]
-    assert len(bars) == len(recs)
-    for c, r in zip(bars, recs):
-        (x0, _), (x1, _) = c.get_segments()[0]
-        assert (x1 - x0) / 2 == pytest.approx(float(r["rel_sd_pct"]))
-        assert (x1 + x0) / 2 == pytest.approx(float(r["rel_pct"]))
-    ys = [float(ln.get_ydata()[0]) for ln in marks]
-    assert all(a < b for a, b in zip(ys, ys[1:]))                       # Table 4's order, 162 above 17 in each row
-    texts = [t.get_text() for t in ax.texts]
+    ys = {}
+    for ax, (name, net) in zip(axes, V.MASSDIFF_SETS.items()):
+        assert ax.get_xscale() == "symlog" and ax.xaxis.get_transform().linthresh == V.MASSDIFF_LIN
+        mine = [r for r in recs if r["label_set"] == name]
+        marks = [ln for ln in ax.lines if ln.get_marker() not in ("None", None, "")]
+        assert len(marks) == len(mine)
+        for ln, r in zip(marks, mine):
+            assert matplotlib.colors.same_color(ln.get_markeredgecolor(), colours[net])
+            assert float(ln.get_xdata()[0]) == pytest.approx(float(r["rel_pct"]))
+            assert (ln.get_markerfacecolor() != "white") == (r["resolved"] == "True")
+        bars = [c for c in ax.collections if type(c).__name__ == "LineCollection"]
+        assert len(bars) == len(mine)
+        for c, r in zip(bars, mine):
+            (x0, _), (x1, _) = c.get_segments()[0]
+            assert (x1 - x0) / 2 == pytest.approx(float(r["rel_sd_pct"]))
+            assert (x1 + x0) / 2 == pytest.approx(float(r["rel_pct"]))
+        ys[name] = [float(ln.get_ydata()[0]) for ln in marks]
+        assert all(a < b for a, b in zip(ys[name], ys[name][1:]))                 # Table 4's order
+        assert "linear" in [t.get_text() for t in ax.texts]
+        assert [ln for ln in ax.lines if list(ln.get_xdata()) == [0.0, 0.0]]                      # the zero line
+    assert ys["162 classes"] == ys["17 classes"]                                   # one row, one y, both panels
+    texts = [t.get_text() for t in axes[0].texts if t.get_text() != "linear"]
     groups = list(dict.fromkeys(r["group"] for r in recs))
     assert [t for t in texts if t in groups] == groups and len(texts) == len(groups) + len(recs) // 2
+    assert [t.get_text() for t in axes[1].texts] == ["linear"]                     # row names on (a) only
     assert not [t for t in texts if "\\FtSizeESix" in t or "(\\%)" in t]
-    assert [ln for ln in ax.lines if list(ln.get_xdata()) == [0.0, 0.0]]                          # the zero line
 
 
 def test_figE2_stops_on_a_stale_copy(tmp_path, monkeypatch):

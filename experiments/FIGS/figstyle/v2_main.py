@@ -630,14 +630,14 @@ def _pairs_figure(path: pathlib.Path, keys: tuple, titles: tuple) -> None:
 # ------------------------------------------------------------------ Fig. 4: X->bb and X->cc in the frozen features
 UMAP_SET = "two_prong"
 UMAP_MODELS = (("mtx-l188-s1", "L188"), ("mtx-r16q1-s1", "R16_Q1"))     # pretraining run 1, as the gallery's (L12)
-UMAP_SHOWN = ("bb", "cc")       # the two decays in colour, the other groups (X->qq, QCD) grey
+UMAP_SHOWN = ("bb", "cc", "qq")  # HANDOFF FIGFIX: the three decays in colour, QCD (27 classes) grey under them
 UMAP_GREY = "#C8C8C8"
 
 
 def draw_fig4_umap(path: pathlib.Path) -> None:
     """Fig. 4 (coordinator 2026-12-11): the UMAP of the frozen class token of the 188- and 17-class models (run 1, one
-    fit each, umap_v3) for the same test jets, X->bb and X->cc in the gallery's colours (G.GROUP_COLOUR), the rest grey,
-    drawn in one shuffled order so that no group hides another; no axes; a picture, no numbers."""
+    fit each, umap_v3) for the same test jets, X->bb, X->cc and X->qq in the gallery's colours (G.GROUP_COLOUR), QCD
+    grey under them, the decays in one shuffled order so that no decay hides another; no axes; a picture, no numbers."""
     w, gap, left, top = 6.6, 0.6, 0.6, 1.25
     fig = S.figure_cm(S.PRINT_W, top + w + 0.25)
     order = np.random.default_rng(0)
@@ -660,9 +660,8 @@ def draw_fig4_umap(path: pathlib.Path) -> None:
         S.title(ax, S.LEGEND[net])
         axes.append(ax)
     handles = [Line2D([], [], color=c, marker="o", markersize=5, linestyle="none", label=lab) for c, lab in
-               ((G.GROUP_COLOUR["bb"], G.EMBED_NAMES["bb"]), (G.GROUP_COLOUR["cc"], G.EMBED_NAMES["cc"]),
-                (UMAP_GREY, r"$X\to q\bar{q}$ and QCD"))]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
+               [(G.GROUP_COLOUR[g], G.EMBED_NAMES[g]) for g in UMAP_SHOWN] + [(UMAP_GREY, "QCD")]]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4)
     S.letter_panels(axes)
     S.save(fig, path)
 
@@ -874,7 +873,6 @@ MASSDIFF_COPY = C.P.DATA / "stats" / "massdiff_rel.csv"
 MASSDIFF_BUILT = C.P.REPO / "paper/journal/v2/tables/massdiff_rel.csv"
 MASSDIFF_SETS = {"162 classes": "L162", "17 classes": "R16_Q1"}
 MASSDIFF_LIN = 1.0           # %: the axis is linear within +-1% and logarithmic beyond (mass resolution +26%, rows <1%)
-MASSDIFF_OFFSET = 0.18       # rows: 162 classes above, 17 below the row's line
 
 
 def massdiff_rows() -> list:
@@ -894,11 +892,12 @@ def _massdiff_label(row: str) -> str:
 
 
 def draw_figE2_massdiff(path: pathlib.Path) -> None:
-    """Fig. E2 (user 2026-12-13): every row of Table 4 in its order, grouped by task, as the relative change with the
-    mass regression in percent of the value without it, positive = better (the CSV's sign); 162 and 17 classes in their
-    colours (as Fig. E1), filled where resolved, open where not; bars the combined standard deviation of Table E2 over
-    the value without (the user's rule for this figure, not a spread over runs); a zero line; the axis linear within
-    +-MASSDIFF_LIN % (shaded) and logarithmic beyond, so the rows under 1% stay readable beside the mass resolution."""
+    """Fig. E2 (user 2026-12-13; two panels, HANDOFF FIGFIX 14 Dec): every row of Table 4 in its order, grouped by task,
+    as the relative change with the mass regression in percent of the value without it, positive = better (the CSV's
+    sign); (a) 162 and (b) 17 classes side by side, rows shared (named left of (a) only), one marker per row in the
+    panel's colour, filled where resolved, open where not; bars the combined standard deviation of Table E2 over the
+    value without (the user's rule for this figure, not a spread over runs); a zero line; the axis linear within
+    +-MASSDIFF_LIN % (shaded, marked "linear") and logarithmic beyond, the same range in both panels."""
     recs = massdiff_rows()
     lines, ys, group = [], {}, None        # lines: (y, text, a group heading or not); ys: each row's y
     for r in recs:
@@ -909,50 +908,58 @@ def draw_figE2_massdiff(path: pathlib.Path) -> None:
             ys[(group, r["row"])] = len(lines)
             lines.append((len(lines), _massdiff_label(r["row"]), False))
     y = len(lines)
-    step, top, w, left = 0.42, 1.0, 8.4, 6.3
+    step, top, w, gap, left = 0.42, 1.25, 4.1, 0.35, 6.3
     h = step * y
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.6)
-    ax = S.axes_cm(fig, left, top, w, h)
-    ax.set_xscale("symlog", linthresh=MASSDIFF_LIN, linscale=1.0)
-    ax.axvspan(-MASSDIFF_LIN, MASSDIFF_LIN, color=S.GREY_LIGHT, alpha=0.45, linewidth=0, zorder=0.5)
-    ax.axvline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=1.5)
-    lo, hi = [], []
-    for r in recs:
-        net = MASSDIFF_SETS[r["label_set"]]
-        x, sd = float(r["rel_pct"]), float(r["rel_sd_pct"])
-        yy = ys[(r["group"], r["row"])] + (-1 if net == "L162" else 1) * MASSDIFF_OFFSET
-        ax.errorbar(x, yy, xerr=sd, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
-        ax.plot([x], [yy], linestyle="none", marker=S.MARKERS[net], markersize=5.0, markeredgecolor=S.SERIES[net],
-                markeredgewidth=0.9, markerfacecolor=S.SERIES[net] if r["resolved"] == "True" else "white", zorder=2.7)
-        lo.append(x - sd)
-        hi.append(x + sd)
-    ax.set_xlim(min(1.25 * min(lo), -1.5 * MASSDIFF_LIN), max(1.25 * max(hi), 1.5 * MASSDIFF_LIN))
-    a, b = ax.get_xlim()
-    ticks = [0.0] + [s * v for v in (1, 3, 10, 30, 100) for s in (-1, 1) if a <= s * v <= b]
-    ax.xaxis.set_major_locator(ticker.FixedLocator(sorted(ticks)))
-    ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:g}".replace("-", "−")))
-    ax.xaxis.set_minor_locator(ticker.NullLocator())
-    ax.xaxis.grid(True, which="major", linestyle="--", linewidth=0.4)
-    ax.set_axisbelow(True)
-    ax.set_ylim(y - 0.5, -0.5)
-    ax.yaxis.set_major_locator(ticker.NullLocator())
-    ax.yaxis.set_minor_locator(ticker.NullLocator())
-    for yy, _, head in lines[1:]:
-        if head:
-            ax.axhline(yy - 0.5, color=S.GREY_MID, linewidth=0.5, zorder=0.6)
-    to = matplotlib.transforms.blended_transform_factory(fig.transFigure, ax.transData)
+    fig = S.figure_cm(S.PRINT_W, top + h + 1.2)
+    lo = min(float(r["rel_pct"]) - float(r["rel_sd_pct"]) for r in recs)
+    hi = max(float(r["rel_pct"]) + float(r["rel_sd_pct"]) for r in recs)
+    xlim = (min(1.25 * lo, -1.5 * MASSDIFF_LIN), max(1.25 * hi, 1.5 * MASSDIFF_LIN))
+    axes = []
+    for j, (name, net) in enumerate(MASSDIFF_SETS.items()):
+        ax = S.axes_cm(fig, left + j * (w + gap), top, w, h)
+        ax.set_xscale("symlog", linthresh=MASSDIFF_LIN, linscale=1.0)
+        ax.axvspan(-MASSDIFF_LIN, MASSDIFF_LIN, color=S.GREY_LIGHT, alpha=0.45, linewidth=0, zorder=0.5)
+        shade = 0.55 + 0.45 * np.array(matplotlib.colors.to_rgb(S.GREY_LIGHT))      # the shading over white
+        ax.text(0.0, -0.45, "linear", ha="center", va="top", fontsize=S.TICK_PT5, color=S.GREY_DARK, zorder=1.6,
+                bbox=dict(facecolor=shade, edgecolor="none", pad=0.6))
+        ax.axvline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=1.5)
+        for r in recs:
+            if r["label_set"] != name:
+                continue
+            x, sd, yy = float(r["rel_pct"]), float(r["rel_sd_pct"]), ys[(r["group"], r["row"])]
+            ax.errorbar(x, yy, xerr=sd, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
+            ax.plot([x], [yy], linestyle="none", marker="o", markersize=5.0, markeredgecolor=S.SERIES[net],
+                    markeredgewidth=0.9, markerfacecolor=S.SERIES[net] if r["resolved"] == "True" else "white",
+                    zorder=2.7)
+        ax.set_xlim(*xlim)
+        ticks = [0.0] + [s_ * v for v in (1, 10, 100) for s_ in (-1, 1) if xlim[0] <= s_ * v <= xlim[1]]
+        ax.xaxis.set_major_locator(ticker.FixedLocator(sorted(ticks)))
+        ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:g}".replace("-", "−")))
+        ax.xaxis.set_minor_locator(ticker.NullLocator())
+        ax.xaxis.grid(True, which="major", linestyle="--", linewidth=0.4)
+        ax.set_axisbelow(True)
+        ax.set_ylim(y - 0.5, -0.5)
+        ax.yaxis.set_major_locator(ticker.NullLocator())
+        ax.yaxis.set_minor_locator(ticker.NullLocator())
+        for yy, _, head in lines[1:]:
+            if head:
+                ax.axhline(yy - 0.5, color=S.GREY_MID, linewidth=0.5, zorder=0.6)
+        ax.tick_params(axis="x", labelsize=S.TICK_PT5)
+        ax.set_title(name, fontsize=S.TITLE_PT5, pad=4.0, color=S.SERIES[net])
+        axes.append(ax)
+    to = matplotlib.transforms.blended_transform_factory(fig.transFigure, axes[0].transData)
     for yy, text, head in lines:
-        ax.text((0.25 if head else 0.55) / S.PRINT_W, yy, text, transform=to, ha="left", va="center",
-                fontsize=S.TICK_PT5, style="italic" if head else "normal")
-    ax.tick_params(axis="x", labelsize=S.TICK_PT5)
-    ax.set_xlabel("Change with the mass regression (%)\npositive is better", loc="center", fontsize=S.LABEL_PT5)
+        axes[0].text((0.25 if head else 0.55) / S.PRINT_W, yy, text, transform=to, ha="left", va="center",
+                     fontsize=S.TICK_PT5, style="italic" if head else "normal")
+    fig.text((left + w + gap / 2) / S.PRINT_W, 0.15 * S.CM / fig.get_figheight(),
+             "Change with the mass regression (%), positive is better", ha="center", va="bottom",
+             fontsize=S.LABEL_PT5)
+    S.letter_panels(axes)
     grey = S.GREY_DARK
-    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=5.0, color=S.SERIES[n], label=name)
-               for name, n in MASSDIFF_SETS.items()]
-    handles += [Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, label="resolved"),
-                Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, markerfacecolor="white",
-                       label="not resolved")]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4)
+    handles = [Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, label="resolved"),
+               Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, markerfacecolor="white",
+                      label="not resolved")]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=2)
     S.save(fig, path)
 
 
