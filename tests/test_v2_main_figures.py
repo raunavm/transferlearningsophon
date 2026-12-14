@@ -473,11 +473,39 @@ def test_figE2_every_row_of_table4_as_a_relative_change(figures):
         assert "linear" in [t.get_text() for t in ax.texts]
         assert [ln for ln in ax.lines if list(ln.get_xdata()) == [0.0, 0.0]]                      # the zero line
     assert ys["162 classes"] == ys["17 classes"]                                   # one row, one y, both panels
+
     texts = [t.get_text() for t in axes[0].texts if t.get_text() != "linear"]
     groups = list(dict.fromkeys(r["group"] for r in recs))
     assert [t for t in texts if t in groups] == groups and len(texts) == len(groups) + len(recs) // 2
     assert [t.get_text() for t in axes[1].texts] == ["linear"]                     # row names on (a) only
     assert not [t for t in texts if "\\FtSizeESix" in t or "(\\%)" in t]
+
+
+def test_figE2_every_marker_and_bar_inside_and_ticks_apart(figures):
+    """HANDOFF FIGFIX: every marker's edge and every bar end at least 2 pt inside its panel; the x tick labels of both
+    panels do not touch and lie inside the figure; every bar one width."""
+    fig = figures["figE2_massdiff"]
+    fig.canvas.draw()
+    pt = fig.dpi / 72.0
+    boxes = []
+    for ax in [a for a in fig.axes if a.lines]:
+        x0, x1 = ax.get_window_extent().x0, ax.get_window_extent().x1
+        for ln in ax.lines:
+            if ln.get_marker() in ("None", None, ""):
+                continue
+            xd = ax.transData.transform((float(ln.get_xdata()[0]), float(ln.get_ydata()[0])))[0]
+            r = ln.get_markersize() / 2 * pt
+            assert x0 + 2 * pt <= xd - r and xd + r <= x1 - 2 * pt
+        bars = [c for c in ax.collections if type(c).__name__ == "LineCollection"]
+        assert {float(w) for c in bars for w in c.get_linewidths()} == {V.BAR}
+        for c in bars:
+            (a, y), (b, _) = c.get_segments()[0]
+            da, db = ax.transData.transform([(a, y), (b, y)])[:, 0]
+            assert x0 + 2 * pt <= da and db <= x1 - 2 * pt
+        boxes += [t.get_window_extent() for t in ax.get_xticklabels() if t.get_text()]
+    boxes.sort(key=lambda b: b.x0)
+    assert len(boxes) >= 10 and all(p.x1 < q.x0 for p, q in zip(boxes, boxes[1:]))
+    assert 0 <= boxes[0].x0 and boxes[-1].x1 <= fig.bbox.x1
 
 
 def test_figE2_stops_on_a_stale_copy(tmp_path, monkeypatch):

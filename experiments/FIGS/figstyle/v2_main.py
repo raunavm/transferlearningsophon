@@ -897,7 +897,8 @@ def draw_figE2_massdiff(path: pathlib.Path) -> None:
     sign); (a) 162 and (b) 17 classes side by side, rows shared (named left of (a) only), one marker per row in the
     panel's colour, filled where resolved, open where not; bars the combined standard deviation of Table E2 over the
     value without (the user's rule for this figure, not a spread over runs); a zero line; the axis linear within
-    +-MASSDIFF_LIN % (shaded, marked "linear") and logarithmic beyond, the same range in both panels."""
+    +-MASSDIFF_LIN % (shaded, marked "linear") and logarithmic beyond, the same symmetric range in both panels, out
+    to the decade past every bar end, ticks at the decades (+-30 labels would overlap +-10 at this width)."""
     recs = massdiff_rows()
     lines, ys, group = [], {}, None        # lines: (y, text, a group heading or not); ys: each row's y
     for r in recs:
@@ -908,12 +909,12 @@ def draw_figE2_massdiff(path: pathlib.Path) -> None:
             ys[(group, r["row"])] = len(lines)
             lines.append((len(lines), _massdiff_label(r["row"]), False))
     y = len(lines)
-    step, top, w, gap, left = 0.42, 1.25, 4.1, 0.35, 6.3
+    step, top, w, gap, left = 0.42, 1.25, 4.1, 0.7, 5.8      # gap: (a)'s 100 clear of (b)'s -100
     h = step * y
     fig = S.figure_cm(S.PRINT_W, top + h + 1.2)
-    lo = min(float(r["rel_pct"]) - float(r["rel_sd_pct"]) for r in recs)
-    hi = max(float(r["rel_pct"]) + float(r["rel_sd_pct"]) for r in recs)
-    xlim = (min(1.25 * lo, -1.5 * MASSDIFF_LIN), max(1.25 * hi, 1.5 * MASSDIFF_LIN))
+    end = max(abs(float(r["rel_pct"])) + float(r["rel_sd_pct"]) for r in recs)
+    edge = 10.0 ** math.ceil(math.log10(1.2 * end))     # FIGFIX: the decade past every bar end, symmetric
+    xlim = (-edge, edge)
     axes = []
     for j, (name, net) in enumerate(MASSDIFF_SETS.items()):
         ax = S.axes_cm(fig, left + j * (w + gap), top, w, h)
@@ -932,7 +933,7 @@ def draw_figE2_massdiff(path: pathlib.Path) -> None:
                     markeredgewidth=0.9, markerfacecolor=S.SERIES[net] if r["resolved"] == "True" else "white",
                     zorder=2.7)
         ax.set_xlim(*xlim)
-        ticks = [0.0] + [s_ * v for v in (1, 10, 100) for s_ in (-1, 1) if xlim[0] <= s_ * v <= xlim[1]]
+        ticks = [0.0] + [s_ * 10.0 ** k for k in range(round(math.log10(edge)) + 1) for s_ in (-1, 1)]
         ax.xaxis.set_major_locator(ticker.FixedLocator(sorted(ticks)))
         ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:g}".replace("-", "−")))
         ax.xaxis.set_minor_locator(ticker.NullLocator())
