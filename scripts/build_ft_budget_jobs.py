@@ -779,9 +779,10 @@ def sizes_row_rate(task: str, n: int, kind: str):
 
 
 # Budget rule (user 14 Dec, CLAUDE.md): over 650 GPU-h, the 3x10^3 mass-regression cells that have not started are dropped.
-# 14 Dec 10:1x: JetClass-II 3e5 from scratch at the high edge (1e-2 best) -> one more cell (3e-2) -> ~652 > 650: dropped
-# at both tasks (none had started; ~16 GPU-h).
-SIZES_MASS_DROPPED = {("jc2b", 3_000), ("jc1", 3_000)}
+# 14 Dec 10:1x: JetClass-II 3e5 from scratch at the high edge -> one more cell (3e-2) -> ~652 > 650: dropped at both tasks.
+# 10:2x: that cell diverged at check 10 (0.3 GPU-h, not 3.8) -> projection from measured use ~640 with them (worst ~649):
+# restored (user 14 Dec: keep the 3x10^3 mass cells), in their own jobs at the end of the queue.
+SIZES_MASS_DROPPED = set()
 
 
 def sizes_row_cells(with_search: bool = False) -> list:
