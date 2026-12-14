@@ -744,9 +744,10 @@ SIZES_ROW_RATE = {("jc1", 1_000): "3e-3",          # (task, n): rate; jc1 1e3 se
                   ("jc2b", 1_000): "1e-2",         # jc2b 1e3 settled 03:1x 14 Dec (3e-2 0.2374 below)
                   ("jc2b", 30_000): "1e-3",        # jc2b 3e4 settled 04:4x 14 Dec (3e-3 0.3902 below)
                   ("jc1", 3_000): "3e-3",          # jc1 3e3 settled 05:15 14 Dec (1e-2 0.7644 below)
-                  ("jc1", 300_000): "1e-4",        # jc1 3e5 settled 06:5x 14 Dec (1e-5 0.8395, 3e-5 0.8424, 3e-4 0.8423 below)
+                  ("jc1", 300_000): "1e-4",        # jc1 3e5 settled 06:4x 14 Dec (1e-5 0.8395, 3e-5 0.8424, 3e-4 0.8423 below)
                   ("jc2b", 100_000): "1e-4",       # jc2b 1e5 settled 08:0x 14 Dec (3e-5 0.4121, 1e-3 0.4099 below)
-                  ("jc2b", 300_000): "3e-5"}       # jc2b 3e5 settled 08:49 14 Dec (1e-5 0.4201, 1e-4 0.4212, 3e-4 0.4187 below)
+                  ("jc2b", 300_000): "3e-5",       # jc2b 3e5 settled 08:49 14 Dec (1e-5 0.4201, 1e-4 0.4212, 3e-4 0.4187 below)
+                  ("jc1", 30_000): "3e-3"}         # jc1 3e4 settled 10:0x 14 Dec (1e-3 0.8234, 1e-2 0.8171 below)
 SIZES_ROW_RATE_SCRATCH = {("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2", ("jc2b", 30_000): "1e-2",
                           ("jc1", 30_000): "1e-2",   # jc1 3e4 settled 23:24 (3e-2 diverged)
                           ("jc1", 1_000): "1e-2",    # jc1 1e3 settled 23:48
