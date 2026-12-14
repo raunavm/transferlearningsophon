@@ -728,7 +728,7 @@ SIZES_SEARCH_EXT[("jc1", 100_000, "scratch")] = ("3e-2",)  # 22:27: 1e-2 best at
 SIZES_SEARCH_EXT[("jc2b", 30_000, "pre")] = ("3e-3",)     # 23:06: 1e-3 best at the high edge
 SIZES_SEARCH_EXT[("jc1", 3_000, "scratch")] = ("3e-2",)   # 23:58: 1e-2 best at the high edge
 SIZES_SEARCH_EXT[("jc1", 3_000, "pre")] = ("1e-2",)       # 14 Dec 02:2x: 3e-3 best at the high edge (cap 650)
-SIZES_SEARCH_EXT[("jc1", 30_000, "pre")] = ("3e-3",)      # 14 Dec 01:3x: 1e-3 best at the high edge (cap 650)
+SIZES_SEARCH_EXT[("jc1", 30_000, "pre")] = ("3e-3", "1e-2")  # 14 Dec 01:3x: 1e-3 best at the high edge (cap 650); 05:08: 3e-3 best again
 SIZES_SEARCH_EXT[("jc2b", 100_000, "scratch")] = ("1e-3",) # 14 Dec 02:5x: 3e-3 best at the low edge (cap 650 rule)
 SIZES_SEARCH_EXT[("jc2b", 100_000, "pre")] = ("3e-5",)     # 14 Dec 04:39: 1e-4 best at the low edge (cap 650 rule)
 # User 14 Dec (decisions on the 00:58 report, 1): a row whose first round is still running gets the rate on both sides of
