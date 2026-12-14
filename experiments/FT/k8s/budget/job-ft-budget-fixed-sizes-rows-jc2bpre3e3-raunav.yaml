@@ -6,8 +6,8 @@ metadata:
   namespace: cms-ml
 spec:
   completionMode: Indexed
-  completions: 14
-  parallelism: 2
+  completions: 8
+  parallelism: 0
   backoffLimitPerIndex: 3
   podFailurePolicy:
     rules:
@@ -42,18 +42,12 @@ spec:
           case ${IDX} in
             0) TASK=jc2b; INIT=l188-s2; RUN_DIR=/data/results/mtx_v2/mtx-l188-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l188-s2/N3000/s1;;
             1) TASK=jc2b; INIT=l188-s3; RUN_DIR=/data/results/mtx_v2/mtx-l188-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l188-s3/N3000/s1;;
-            2) TASK=jc2b; INIT=l162-s1; RUN_DIR=/data/results/mtx_v2/mtx-l162-s1; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l162-s1/N3000/s1;;
-            3) TASK=jc2b; INIT=l162-s2; RUN_DIR=/data/results/mtx_v2/mtx-l162-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l162-s2/N3000/s1;;
-            4) TASK=jc2b; INIT=l162-s3; RUN_DIR=/data/results/mtx_v2/mtx-l162-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l162-s3/N3000/s1;;
-            5) TASK=jc2b; INIT=r42q1-s1; RUN_DIR=/data/results/mtx_v2/mtx-r42q1-s1; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r42q1-s1/N3000/s1;;
-            6) TASK=jc2b; INIT=r42q1-s2; RUN_DIR=/data/results/mtx_v2/mtx-r42q1-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r42q1-s2/N3000/s1;;
-            7) TASK=jc2b; INIT=r42q1-s3; RUN_DIR=/data/results/mtx_v2/mtx-r42q1-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r42q1-s3/N3000/s1;;
-            8) TASK=jc2b; INIT=r16q1-s2; RUN_DIR=/data/results/mtx_v2/mtx-r16q1-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r16q1-s2/N3000/s1;;
-            9) TASK=jc2b; INIT=r16q1-s3; RUN_DIR=/data/results/mtx_v2/mtx-r16q1-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r16q1-s3/N3000/s1;;
-            10) TASK=jc2b; INIT=l162mass-s1; RUN_DIR=/data/results/mtx_v2/mtx-l162mass-s1; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l162mass-s1/N3000/s1;;
-            11) TASK=jc2b; INIT=l162mass-s2; RUN_DIR=/data/results/mtx_v2/mtx-l162mass-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l162mass-s2/N3000/s1;;
-            12) TASK=jc2b; INIT=r16q1mass-s1; RUN_DIR=/data/results/mtx_v2/mtx-r16q1mass-s1; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r16q1mass-s1/N3000/s1;;
-            13) TASK=jc2b; INIT=r16q1mass-s2; RUN_DIR=/data/results/mtx_v2/mtx-r16q1mass-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r16q1mass-s2/N3000/s1;;
+            2) TASK=jc2b; INIT=l162-s2; RUN_DIR=/data/results/mtx_v2/mtx-l162-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l162-s2/N3000/s1;;
+            3) TASK=jc2b; INIT=l162-s3; RUN_DIR=/data/results/mtx_v2/mtx-l162-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/l162-s3/N3000/s1;;
+            4) TASK=jc2b; INIT=r42q1-s1; RUN_DIR=/data/results/mtx_v2/mtx-r42q1-s1; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r42q1-s1/N3000/s1;;
+            5) TASK=jc2b; INIT=r42q1-s2; RUN_DIR=/data/results/mtx_v2/mtx-r42q1-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r42q1-s2/N3000/s1;;
+            6) TASK=jc2b; INIT=r42q1-s3; RUN_DIR=/data/results/mtx_v2/mtx-r42q1-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r42q1-s3/N3000/s1;;
+            7) TASK=jc2b; INIT=r16q1-s2; RUN_DIR=/data/results/mtx_v2/mtx-r16q1-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg_jc2b/r16q1-s2/N3000/s1;;
             *) echo "FATAL: no cell for index ${IDX}"; exit ${HALT};;
           esac
           [ -f ${CELL}/DONE ] && { echo "skip ${CELL} (DONE)"; exit 0; }

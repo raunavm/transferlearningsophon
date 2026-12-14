@@ -6,7 +6,7 @@ metadata:
   namespace: cms-ml
 spec:
   completionMode: Indexed
-  completions: 14
+  completions: 10
   parallelism: 0
   backoffLimitPerIndex: 3
   podFailurePolicy:
@@ -50,10 +50,6 @@ spec:
             7) TASK=jc1; INIT=r42q1-s3; RUN_DIR=/data/results/mtx_v2/mtx-r42q1-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg2/r42q1-s3/N3000/s1;;
             8) TASK=jc1; INIT=r16q1-s2; RUN_DIR=/data/results/mtx_v2/mtx-r16q1-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg2/r16q1-s2/N3000/s1;;
             9) TASK=jc1; INIT=r16q1-s3; RUN_DIR=/data/results/mtx_v2/mtx-r16q1-s3; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg2/r16q1-s3/N3000/s1;;
-            10) TASK=jc1; INIT=l162mass-s1; RUN_DIR=/data/results/mtx_v2/mtx-l162mass-s1; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg2/l162mass-s1/N3000/s1;;
-            11) TASK=jc1; INIT=l162mass-s2; RUN_DIR=/data/results/mtx_v2/mtx-l162mass-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg2/l162mass-s2/N3000/s1;;
-            12) TASK=jc1; INIT=r16q1mass-s1; RUN_DIR=/data/results/mtx_v2/mtx-r16q1mass-s1; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg2/r16q1mass-s1/N3000/s1;;
-            13) TASK=jc1; INIT=r16q1mass-s2; RUN_DIR=/data/results/mtx_v2/mtx-r16q1mass-s2; N=3000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/sizes/leg2/r16q1mass-s2/N3000/s1;;
             *) echo "FATAL: no cell for index ${IDX}"; exit ${HALT};;
           esac
           [ -f ${CELL}/DONE ] && { echo "skip ${CELL} (DONE)"; exit 0; }

@@ -737,6 +737,7 @@ SIZES_SEARCH_EXT[("jc2b", 100_000, "pre")] = ("3e-5",)     # 14 Dec 04:39: 1e-4 
 for _t in ("jc1", "jc2b"):
     SIZES_SEARCH_EXT[(_t, 300_000, "pre")] = ("1e-5", "3e-4")
     SIZES_SEARCH_EXT[(_t, 300_000, "scratch")] = ("3e-4", "1e-2")
+SIZES_SEARCH_EXT[("jc2b", 300_000, "scratch")] += ("3e-2",)  # 14 Dec 10:1x: 1e-2 best at the high edge (cap 650 rule)
 # 13 Dec 21:45: settled (a lower value or a divergence on each side of the best)
 SIZES_ROW_RATE = {("jc1", 1_000): "3e-3",          # (task, n): rate; jc1 1e3 settled 22:20
                   ("jc2b", 3_000): "3e-3",         # jc2b 3e3 settled 00:22 14 Dec
@@ -776,6 +777,12 @@ def sizes_row_rate(task: str, n: int, kind: str):
     return (SIZES_ROW_RATE if kind == "pre" else SIZES_ROW_RATE_SCRATCH).get((task, n))
 
 
+# Budget rule (user 14 Dec, CLAUDE.md): over 650 GPU-h, the 3x10^3 mass-regression cells that have not started are dropped.
+# 14 Dec 10:1x: JetClass-II 3e5 from scratch at the high edge (1e-2 best) -> one more cell (3e-2) -> ~652 > 650: dropped
+# at both tasks (none had started; ~16 GPU-h).
+SIZES_MASS_DROPPED = {("jc2b", 3_000), ("jc1", 3_000)}
+
+
 def sizes_row_cells(with_search: bool = False) -> list:
     """Every cell of each settled new row at its rate: the nested label sets' pretraining seeds 1-3 (SIZES_RUNS), both
     runs of each model pretrained with the mass regression (SIZES_MASS_RUNS, the pretrained rate) and from scratch
@@ -786,7 +793,8 @@ def sizes_row_cells(with_search: bool = False) -> list:
         for n in SIZES_NEW[t]:
             pre, scr = sizes_row_rate(t, n, "pre"), sizes_row_rate(t, n, "scratch")
             row = ([sizes_cell(t, f"{r}-s{k}", n, 1, pre) for r in SIZES_RUNS for k in (1, 2, 3)]
-                   + [sizes_cell(t, f"{r}-s{k}", n, 1, pre) for r in SIZES_MASS_RUNS for k in (1, 2)] if pre else []) \
+                   + [sizes_cell(t, f"{r}-s{k}", n, 1, pre) for r in SIZES_MASS_RUNS for k in (1, 2)
+                      if (t, n) not in SIZES_MASS_DROPPED] if pre else []) \
                 + ([sizes_cell(t, "", n, s, scr) for s in SCRATCH_SEEDS] if scr else [])
             for c in row:
                 if c["s"] == 1 and c["init"] in FIXED_SEARCH_INITS["pre" if c["init"] else "scratch"]:
