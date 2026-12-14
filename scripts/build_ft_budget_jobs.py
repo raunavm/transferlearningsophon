@@ -727,6 +727,12 @@ SIZES_SEARCH_EXT[("jc2b", 1_000, "pre")] += ("3e-2",)   # 21:56: 1e-2 best, agai
 SIZES_SEARCH_EXT[("jc1", 100_000, "scratch")] = ("3e-2",)  # 22:27: 1e-2 best at the high edge
 SIZES_SEARCH_EXT[("jc2b", 30_000, "pre")] = ("3e-3",)     # 23:06: 1e-3 best at the high edge
 SIZES_SEARCH_EXT[("jc1", 3_000, "scratch")] = ("3e-2",)   # 23:58: 1e-2 best at the high edge
+# User 14 Dec (decisions on the 00:58 report, 1): a row whose first round is still running gets the rate on both sides of
+# its two searched rates now, so the best is interior when the search ends. Projection 657.5 GPU-h for every open row
+# > 625, so the 3x10^5 rows only (622.6).
+for _t in ("jc1", "jc2b"):
+    SIZES_SEARCH_EXT[(_t, 300_000, "pre")] = ("1e-5", "3e-4")
+    SIZES_SEARCH_EXT[(_t, 300_000, "scratch")] = ("3e-4", "1e-2")
 # 13 Dec 21:45: settled (a lower value or a divergence on each side of the best)
 SIZES_ROW_RATE = {("jc1", 1_000): "3e-3",          # (task, n): rate; jc1 1e3 settled 22:20
                   ("jc2b", 3_000): "3e-3",         # jc2b 3e3 settled 00:22 14 Dec
