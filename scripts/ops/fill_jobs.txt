@@ -15,6 +15,7 @@ ft-budget-fixed-sizes-ext-jc2bg-raunav
 ft-budget-fixed-sizes-ext-jc2bh-raunav
 ft-budget-fixed-sizes-ext-jc1f-raunav
 ...
+ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav
 ft-budget-fixed-sizes-rows-jc1pre1e5-raunav
 ft-budget-fixed-sizes-rows-jc1scr1e5-raunav
 ft-budget-fixed-sizes-rows-jc2bscr1e5-raunav
