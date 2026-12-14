@@ -45,11 +45,20 @@ def _kept(B):
     return per, runs
 
 
+def _unsettle(B):
+    """No new row settled, whatever the live rate tables hold (B is a fresh copy of the builder)."""
+    for t in ("jc2b", "jc1"):
+        for n in B.SIZES_NEW[t]:
+            B.SIZES_ROW_RATE.pop((t, n), None); B.SIZES_ROW_RATE_SCRATCH.pop((t, n), None)
+
+
 def _readout(tmp_path, monkeypatch, drop: int = 0, settle: bool = True):
     """Every new row settled at 1e-3 and every cell of sizes_row_cells(with_search=True) read (a synthetic read-out with
-    each cell's recipe), less the last drop cells."""
+    each cell's recipe), less the last drop cells; settle=False: no new row settled."""
     B = SZ.builder()
-    if settle:
+    if not settle:
+        _unsettle(B)
+    else:
         for t in ("jc2b", "jc1"):
             for n in B.SIZES_NEW[t]:
                 B.SIZES_ROW_RATE[(t, n)], B.SIZES_ROW_RATE_SCRATCH[(t, n)] = "1e-3", "3e-3"
@@ -131,6 +140,7 @@ def test_a_draft_prints_placeholders_and_never_a_single_seed(tmp_path, monkeypat
     assert rf"\newcommand{{\VSzJcTwoCoarseFullSmallest}}{{{SZ.DRAFT_MACRO}}}" in tex
     assert any("UNTESTED" in ln for ln in lines)
     B2 = SZ.builder()
+    _unsettle(B2)
     monkeypatch.setattr(SZ, "builder", lambda: B2)
     tab = V.table_rates()
     jc2 = next(ln for ln in tab.splitlines() if ln.startswith("JetClass-II, pretrained")).rstrip(" \\").split(" & ")

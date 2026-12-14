@@ -314,6 +314,7 @@ def test_a_settled_sizes_row_runs_sixteen_new_cells_and_reads_nineteen():
     B = bfb
     saved = dict(B.SIZES_ROW_RATE), dict(B.SIZES_ROW_RATE_SCRATCH)
     try:
+        B.SIZES_ROW_RATE.clear(); B.SIZES_ROW_RATE_SCRATCH.clear()      # one row settled, whatever the live tables hold
         B.SIZES_ROW_RATE[("jc1", 30_000)], B.SIZES_ROW_RATE_SCRATCH[("jc1", 30_000)] = "1e-4", "3e-3"
         new, read = B.sizes_row_cells(), B.sizes_row_cells(with_search=True)
         assert len(new) == 16 and len(read) == 19
