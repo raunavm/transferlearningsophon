@@ -1,8 +1,8 @@
-# Sizes jobs that get free pod slots, in this order (longest cells first). Read by fill_slots.sh.
-ft-budget-fixed-sizes-search-copy27-raunav
+# Sizes jobs sharing our pod slots, in this order (longest cells first). Read by fill_slots.sh.
 ft-budget-fixed-sizes-ext-jc2b3e5both-raunav
+ft-budget-fixed-sizes-search-copy27-raunav
 ft-budget-fixed-sizes-ext-jc13e5both-raunav
 ft-budget-fixed-sizes-rows-jc1pre1e5-raunav
 ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav
-ft-budget-fixed-sizes-rows-jc1pre1e3-raunav
 ft-budget-fixed-sizes-rows-jc2bscr-raunav
+ft-budget-fixed-sizes-rows-jc1pre1e3-raunav

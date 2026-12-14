@@ -1,31 +1,30 @@
 #!/bin/bash
-# Give free pod slots to our sizes jobs, in the order listed in scripts/ops/fill_jobs.txt (longest cells first),
-# never above the pod cap (40, user). Raises a job's parallelism only; never lowers it.
-# The free count is taken once and spent as slots are handed out: pods from an earlier raise may not exist yet when
-# counted (14 Dec 01:1x: counting after every raise put 45 pods up).
-# Usage: scripts/ops/fill_slots.sh            (jobs from fill_jobs.txt)
+# Share our pod slots (cap 40, user) among the sizes jobs listed in scripts/ops/fill_jobs.txt, in that order (longest
+# cells first, user 13 Dec 3). Running pods are kept; the slots left are given in that order, each job up to its cells
+# left, so a lower job only ever loses pods that have not started (Pending), and a job whose parallelism is below its
+# cells left can no longer refill a freed slot ahead of a higher job.
+# Pods of jobs not listed (search, older extensions, the pull pod) are counted as fixed.
+# 14 Dec 01:1x: the first version counted pods after each raise, before they existed, and put 45 up.
 CAP=40
 DIR=$(cd "$(dirname "$0")" && pwd)
-act=$(kubectl get pods -n cms-ml --no-headers 2>/dev/null | grep raunav | grep -cE "Running|Pending|ContainerCreating")
-# pods the controller still owes: parallelism raised above the active pods of each listed job
-owed=0
-for J in $(grep -v '^#' "$DIR/fill_jobs.txt"); do
+JOBS=$(grep -v '^#' "$DIR/fill_jobs.txt")
+PODS=$(kubectl get pods -n cms-ml --no-headers 2>/dev/null | grep raunav | grep -E "Running|Pending|ContainerCreating")
+fixed=$(echo "$PODS" | grep -c . )
+for J in $JOBS; do fixed=$((fixed - $(echo "$PODS" | grep -c "^$J-"))); done
+# running pods of every listed job are kept; the slots left are shared in order
+running=0
+for J in $JOBS; do running=$((running + $(echo "$PODS" | grep "^$J-" | grep -c " Running "))); done
+budget=$((CAP - fixed - running))
+for J in $JOBS; do
   par=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.parallelism}' 2>/dev/null) || continue
   comp=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.completions}')
   ok=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.status.succeeded}'); ok=${ok:-0}
-  a=$(kubectl get pods -n cms-ml --no-headers 2>/dev/null | grep "^$J-" | grep -cE "Running|Pending|ContainerCreating")
-  want=$((comp - ok)); [ "${par:-0}" -lt $want ] && want=$par
-  [ $want -gt $a ] && owed=$((owed + want - a))
-done
-free=$((CAP - act - owed))
-for J in $(grep -v '^#' "$DIR/fill_jobs.txt"); do
-  [ $free -le 0 ] && break
-  par=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.parallelism}' 2>/dev/null) || continue
-  comp=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.completions}')
-  ok=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.status.succeeded}'); ok=${ok:-0}
-  left=$((comp - ok)); new=$((par + free)); [ $new -gt $left ] && new=$left
-  if [ $new -gt $par ]; then
+  run=$(echo "$PODS" | grep "^$J-" | grep -c " Running ")
+  left=$((comp - ok)); extra=$((left - run)); [ $extra -gt $budget ] && extra=$budget; [ $extra -lt 0 ] && extra=0
+  new=$((run + extra))
+  if [ "$new" != "$par" ]; then
     kubectl patch job -n cms-ml "$J" --type=merge -p "{\"spec\":{\"parallelism\":$new}}" >/dev/null \
-      && echo "$J parallelism $par -> $new (active $act, owed $owed)" && free=$((free - (new - par)))
+      && echo "$J parallelism $par -> $new (running $run, left $left)"
   fi
+  budget=$((budget - extra))
 done
