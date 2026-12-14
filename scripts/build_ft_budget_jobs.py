@@ -755,7 +755,8 @@ SIZES_ROW_RATE_SCRATCH = {("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2", ("jc
                           ("jc1", 100_000): "1e-2",  # jc1 1e5 settled 01:4x 14 Dec (3e-2 diverged)
                           ("jc1", 3_000): "1e-2",    # jc1 3e3 settled 02:5x 14 Dec (3e-2 diverged)
                           ("jc1", 300_000): "3e-3",  # jc1 3e5 settled 05:25 14 Dec (3e-4 0.8045 below, 1e-2 diverged)
-                          ("jc2b", 100_000): "3e-3"} # jc2b 1e5 settled 07:2x 14 Dec (1e-3 0.3020, 1e-2 0.3062 below)
+                          ("jc2b", 100_000): "3e-3", # jc2b 1e5 settled 07:2x 14 Dec (1e-3 0.3020, 1e-2 0.3062 below)
+                          ("jc2b", 300_000): "1e-2"} # jc2b 3e5 settled 10:2x 14 Dec (3e-3 0.3503 below, 3e-2 diverged)
 
 
 def sizes_ext_cells(lean: bool = True) -> list:
