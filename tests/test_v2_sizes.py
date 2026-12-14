@@ -1,6 +1,7 @@
 """The half-decade fine-tuning sizes in the tables and the text (experiments/FIGS/v2_sizes.py; user 2026-12-13 18:40,
 item 6): final from a complete read-out, FATAL when a cell is missing, placeholders in a draft."""
 import json
+import math
 import pathlib
 import sys
 
@@ -50,6 +51,36 @@ def _unsettle(B):
     for t in ("jc2b", "jc1"):
         for n in B.SIZES_NEW[t]:
             B.SIZES_ROW_RATE.pop((t, n), None); B.SIZES_ROW_RATE_SCRATCH.pop((t, n), None)
+
+
+def _scan(B, peak: dict | None = None) -> dict:
+    """A rate scan (pull_mlst_data.rate_search_scan's form) of every row Table B1 prints: each cell of both search plans
+    DONE on its row's schedule, the value highest at the row's recorded rate (1e-3 where none), or at peak[(t, n, kind)]."""
+    cells = {}
+    for plan, new in ((B.sizes_search_plan(), True), (B.fixed_search_plan(), False)):
+        for (t, n, kind), rates in plan.items():
+            rec = (peak or {}).get((t, n, kind)) or (B.sizes_row_rate(t, n, kind) if new
+                                                      else B.row_rate(t, n, kind) or B.original_rate(t, kind)) or "1e-3"
+            steps, chk = (B.sizes_steps(n), B.sizes_check(n)) if new else (B.FIXED_STEPS[n], B.FIXED_CHECK[n])
+            for lr, dirs in rates.items():
+                v = 0.5 - abs(math.log10(float(lr)) - math.log10(float(rec))) / 100
+                for d in dirs:
+                    rel = d.removeprefix(SZ.FT_ROOT)
+                    cells[rel] = {"done": True, "superseded": False, "diverged_record": None, "attempts": [
+                        {"dir": rel, "first_nonfinite_check": None, "best_metric": v,
+                         "manifest": {"lr": lr, "steps_per_epoch": str(chk), "max_epochs": str(steps // chk)}}]}
+    return {"root": SZ.FT_ROOT, "cells": cells}
+
+
+def _rate_lines(tab: str) -> list:
+    """Table B1's body lines as [task, jets, model, mark per grid rate], the task and jets carried down."""
+    out, task, jets = [], "", ""
+    for ln in tab.splitlines():
+        if ln.rstrip().endswith(r"\\") and " & " in ln and not ln.startswith("Task &"):
+            c = [x.strip() for x in ln.rstrip().removesuffix(r"\\").split(" & ")]
+            task, jets = c[0] or task, c[1] or jets
+            out.append([task, jets, *c[2:]])
+    return out
 
 
 def _readout(tmp_path, monkeypatch, drop: int = 0, settle: bool = True):
@@ -118,7 +149,7 @@ def test_rows_not_settled_stop_the_build_and_the_rate_table(tmp_path, monkeypatc
         SZ.Sizes(FakeR, *_kept(B), B)
     monkeypatch.setattr(SZ, "builder", lambda: B)
     with pytest.raises(SystemExit, match="FATAL: tab:rates"):
-        V.table_rates()
+        V.table_rates(_scan(B))
 
 
 def test_a_draft_prints_placeholders_and_never_a_single_seed(tmp_path, monkeypatch):
@@ -142,10 +173,11 @@ def test_a_draft_prints_placeholders_and_never_a_single_seed(tmp_path, monkeypat
     B2 = SZ.builder()
     _unsettle(B2)
     monkeypatch.setattr(SZ, "builder", lambda: B2)
-    tab = V.table_rates()
-    jc2 = next(ln for ln in tab.splitlines() if ln.startswith("JetClass-II, pretrained")).rstrip(" \\").split(" & ")
-    sizes = SZ.rate_sizes(B2, [k for k, _ in V.RATE_TASKS])
-    assert [c == SZ.DRAFT_CELL for c in jc2[1:]] == [k in B2.SIZES_NEW["jc2b"] for k in sizes]
+    tab = V.table_rates(_scan(B2))
+    jc2 = [ln for ln in _rate_lines(tab) if ln[0] == "JetClass-II" and ln[2] == "pretrained"]
+    sizes = SZ.rate_sizes(B2, ["jc2b"])
+    assert len(jc2) == len(sizes)
+    assert [r"$\bullet$" not in ln for ln in jc2] == [k in B2.SIZES_NEW["jc2b"] for k in sizes]
 
 
 def test_a_cell_read_at_another_rate_stops_the_build(tmp_path, monkeypatch):
@@ -158,25 +190,37 @@ def test_a_cell_read_at_another_rate_stops_the_build(tmp_path, monkeypatch):
         SZ.Sizes(FakeR, *_kept(B), B)
 
 
-def test_the_rate_table_reads_every_size_and_the_new_rates(tmp_path, monkeypatch):
-    """Settled rows: JetClass-II and JetClass at 10^3 ... 10^6, the new rows' rates (10^5 included), the kept sizes'
-    recorded rates; top and quark-gluon keep 10^3, 10^4, 10^5 and dashes elsewhere."""
+def test_the_rate_table_lists_the_rates_tried_and_the_one_chosen(monkeypatch):
+    """User 14 Dec ~18:15 (2): Table B1, per task, size and model, the rates tried (circle), the chosen one (bullet, the
+    builder's recorded rate) and the diverged ones (cross), on the factor-of-3 grid; top and quark-gluon at 10^3-10^5."""
     monkeypatch.delenv(SZ.PREVIEW_ENV, raising=False)
-    B, *_ = _readout(tmp_path, monkeypatch)
+    B = SZ.builder()
     monkeypatch.setattr(SZ, "builder", lambda: B)
-    tab = V.table_rates()
-    sizes = SZ.rate_sizes(B, [k for k, _ in V.RATE_TASKS])
-    assert sizes == [1_000, 3_000, 10_000, 30_000, 100_000, 300_000, 1_000_000]
-    row = lambda name: next(ln for ln in tab.splitlines() if ln.startswith(name)).rstrip(" \\").split(" & ")[1:]  # noqa: E731
-    pre, scr = row("JetClass, pretrained"), row("JetClass, from scratch")
-    for n, a, b in zip(sizes, pre, scr):
-        if n in B.SIZES_NEW["jc1"]:
-            assert (a, b) == (r"$10^{-3}$", r"$3\times10^{-3}$")
-        else:
-            assert a == V._rate_tex(B.row_rate("jc1", n, "pre") or B.original_rate("jc1", "pre"))
-    top = row("top tagging, pretrained")
-    assert [c == "--" for c in top] == [n not in B.FIXED_SIZES["top"] for n in sizes]
+    lines = _rate_lines(V.table_rates(_scan(B)))
+    sizes = {t: SZ.rate_sizes(B, [t]) for t, _ in V.RATE_TASKS}
+    assert sizes["jc2b"] == [1_000, 3_000, 10_000, 30_000, 100_000, 300_000, 1_000_000]
+    assert sizes["top"] == [1_000, 10_000, 100_000]
+    assert len(lines) == 2 * sum(len(v) for v in sizes.values())
+    titles = dict(V.RATE_TASKS)
+    for t, _ in V.RATE_TASKS:
+        for n in sizes[t]:
+            for kind, word in (("pre", "pretrained"), ("scratch", "from scratch")):
+                ln = next(x for x in lines if x[0] == titles[t] and x[1] == SZ.power(n) and x[2] == word)
+                marks = ln[3:]
+                assert len(marks) == len(V.RATE_GRID) and marks.count(r"$\bullet$") == 1
+                assert V.RATE_GRID[marks.index(r"$\bullet$")] == SZ.rate_cell(B, t, n, kind)
+                assert sum(m != "" for m in marks) >= 3      # a lower-scoring rate on each side of the chosen one
+    assert V._rate_tex("3e-4") == r"$3\times10^{-4}$"
 
+
+def test_a_search_that_selects_another_rate_stops_the_rate_table(monkeypatch):
+    monkeypatch.delenv(SZ.PREVIEW_ENV, raising=False)
+    B = SZ.builder()
+    monkeypatch.setattr(SZ, "builder", lambda: B)
+    rates = B.sizes_search_plan()[("jc1", 3_000, "pre")]
+    other = next(lr for lr in rates if lr != B.sizes_row_rate("jc1", 3_000, "pre"))
+    with pytest.raises(SystemExit, match="FATAL: tab:rates: 1 rows not settled at their recorded rate"):
+        V.table_rates(_scan(B, {("jc1", 3_000, "pre"): other}))
 
 def test_the_stated_schedule_is_the_builders():
     tex = SZ.schedule_macros(SZ.builder())

@@ -46,9 +46,16 @@ Fine-tuning on JetClass-II and JetClass uses a learning rate of \MlstFtLr{} for 
 \MlstFtHeadMult{} times larger for the new output layer, a weight decay of \MlstFtWeightDecay{} and batches of
 \MlstFtBatch{} jets, for \FtStepsESix{} steps at \FtSizeESix{} jets, and keeps the weights with the best
 validation accuracy.
-At each task and training size one learning rate serves all pretrained models, chosen from a grid by the mean
-validation accuracy of the \Kfull- and \Kcoarse-class models, and the network trained from scratch has its own, chosen
-the same way (table~\ref{tab:rates}).
+At each task and training size one learning rate serves all pretrained models, and the network trained from scratch
+has its own.
+The rates come from a grid spaced by factors of about 3 ($10^{-5}$, $3\times10^{-5}$, $10^{-4}$, \dots).
+A pretrained rate is scored by the best validation accuracy averaged over seed~1 of the \Kfull- and \Kcoarse-class
+models, a from-scratch rate by seed~1 of that network, and the rate with the highest score is chosen.
+Rates are added beyond the chosen one until it has a lower-scoring rate on each side; a rate at which the training loss
+becomes non-finite counts as lower-scoring.
+At the JetClass-II and JetClass sizes added for the scaling study the search started from two rates taken from the
+searches at the neighbouring sizes, and at $3\times10^{5}$ jets the next rate on each side was tried at the same time.
+Table~\ref{tab:rates} lists every rate tried and the rate chosen.
 Below the full top-tagging and quark--gluon training sets, all models of a task and size share one fixed schedule,
 in batches of \FtBudgetBatch, with a validation check on \FtValJetsFixed{} jets and the weights of the best check kept.
 On top tagging and quark--gluon discrimination it is \FtStepsEThree, \FtStepsEFour{} and \FtStepsEFive{} optimizer

@@ -178,10 +178,19 @@ def _float(caption: str, label: str, tabular: list, numbered: bool = True) -> st
                       r"\begin{adjustbox}{max width=\linewidth}", *tabular, r"\end{adjustbox}", r"\end{table}", ""])
 
 
-RATES_CAPTION = (r"Fine-tuning learning rates, chosen on validation for each task and training size: one rate for the "
-                 r"pretrained weights of every pretrained model, and one for the network trained from scratch. The new "
-                 r"output layer of the pretrained models trains at \FtHeadCap. The full scan is in the data release.")
+# User 14 Dec ~18:15 (2): Table B1 lists, per row, the rates tried and the rate chosen. A grid: one line per task, size and
+# model, one column per rate of the factor-of-3 grid; the chosen rate is the builder's recorded one and must be the rate
+# the search selects (experiments/FT/rate_search.py on the scan the data pull writes, budget/rate_search.json).
+RATES_CAPTION = (r"Fine-tuning learning rates tried ($\circ$) and chosen ($\bullet$) for each task and training size, "
+                 r"for the pretrained weights of the pretrained models and for the network trained from scratch; "
+                 r"$\times$: the training loss became non-finite. A pretrained rate is scored by the best validation "
+                 r"accuracy averaged over seed~1 of the \Kfull- and \Kcoarse-class models, a from-scratch rate by "
+                 r"seed~1 of that network; the chosen rate serves every model of its row. The new output layer of the "
+                 r"pretrained models trains at \FtHeadCap. The full top-tagging and quark--gluon training sets use the "
+                 r"published recipe and have no search.")
 RATE_TASKS = (("jc2b", "JetClass-II"), ("jc1", "JetClass"), ("top", "top tagging"), ("qg", "quark--gluon"))
+RATE_GRID = ("1e-5", "3e-5", "1e-4", "3e-4", "1e-3", "3e-3", "1e-2", "3e-2", "1e-1")
+RATE_SCAN = REPO / "experiments/FIGS/data/v2/budget/rate_search.json"
 
 
 def _rate_tex(lr: str) -> str:
@@ -190,29 +199,69 @@ def _rate_tex(lr: str) -> str:
     return rf"$10^{{{int(e)}}}$" if float(m) == 1 else rf"${m}\times10^{{{int(e)}}}$"
 
 
-def table_rates() -> str:
-    """Blind read 2 (A16) and PI 2026-11-24 (LEDGER RW-3, RW-4): the chosen fine-tuning rates, pretrained and from
-    scratch, for every task and size of the one schedule, read from the job builder (row_rate, else original_rate);
-    the full scan stays in the data release. User 2026-12-13 18:40 (item 6): JetClass-II and JetClass at every
-    half-decade size, the new rows' rates (sizes_row_rate) replacing the one rule's at 10^5; a draft prints
-    SZ.DRAFT_CELL for a row not settled."""
+def _rate_search():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("rate_search", REPO / "experiments/FT/rate_search.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def rates_tried(bfb, scan: dict) -> dict:
+    """{(task, n, kind): evaluated row} of every row Table B1 prints: the new rows' search (sizes_search_plan) at their
+    sizes, the one rule's (fixed_search_plan) at the others."""
+    RS = _rate_search()
+    new = {(r["task"], r["n"], r["kind"]): r for r in RS.evaluate(scan, bfb, sizes=True)}
+    old = {(r["task"], r["n"], r["kind"]): r for r in RS.evaluate(scan, bfb)}
+    out = {}
+    for t, _ in RATE_TASKS:
+        for n in SZ.rate_sizes(bfb, [t]):
+            for kind in ("pre", "scratch"):
+                k = (t, n, kind)
+                row = new.get(k) if t in bfb.SIZES_NEW and n in bfb.SIZES_NEW[t] else old.get(k)
+                if row is not None:
+                    out[k] = row
+    return out
+
+
+def table_rates(scan: dict | None = None) -> str:
+    """Table B1 (tab:rates): per task, size and model the rates tried and the one chosen, read from the job builder
+    (SZ.rate_cell) and checked against the search (the selected rate, settled, no issue). A draft prints SZ.DRAFT_CELL
+    on a row not settled or not in the scan; a final build stops (FATAL)."""
     bfb = SZ.builder()
-    sizes = SZ.rate_sizes(bfb, [t for t, _ in RATE_TASKS])
-    head = " & " + " & ".join(SZ.power(n) for n in sizes) + r" \\"
-    body, draft = [], 0
+    if scan is None:
+        scan = json.loads(RATE_SCAN.read_text()) if RATE_SCAN.exists() else {"cells": {}}
+    rows = rates_tried(bfb, scan)
+    head = r"Task & Training jets & Model & " + " & ".join(_rate_tex(r) for r in RATE_GRID) + r" \\"
+    body, bad = [], []
     for t, title in RATE_TASKS:
-        for kind, word in (("pre", "pretrained"), ("scratch", "from scratch")):
-            lrs = [SZ.rate_cell(bfb, t, n, kind) for n in sizes]
-            draft += lrs.count(SZ.DRAFT_CELL)
-            cells = ["--" if lr is None else lr if lr == SZ.DRAFT_CELL else _rate_tex(lr) for lr in lrs]
-            body.append(f"{title}, {word} & " + " & ".join(cells) + r" \\")
-    if draft and not SZ.preview():
-        raise SystemExit(f"FATAL: tab:rates: {draft} new rows without a recorded rate; {SZ.PREVIEW_ENV}=1 builds a draft")
-    if draft:
-        print(f"DRAFT TABLE: tab:rates ({draft} rates not recorded; {SZ.PREVIEW_ENV}=1)")
-    return _float(RATES_CAPTION, "tab:rates", [r"\begin{tabular}{@{}l" + "c" * len(sizes) + "@{}}", r"\toprule",
-                                              r"training jets" + head, r"\midrule", *body, r"\bottomrule",
-                                              r"\end{tabular}"])
+        body.append(r"\midrule")
+        first = True
+        for n in SZ.rate_sizes(bfb, [t]):
+            for kind, word in (("pre", "pretrained"), ("scratch", "from scratch")):
+                chosen, row = SZ.rate_cell(bfb, t, n, kind), rows.get((t, n, kind))
+                ok = (row is not None and chosen != SZ.DRAFT_CELL and row["status"].startswith("settled")
+                      and not row["issues"] and row["best"] == chosen)
+                if not ok:
+                    bad.append(f"{t} {n} {kind}: recorded {chosen}, search "
+                               + ("missing" if row is None else f"{row['status']} best {row['best']} {row['issues'][:1]}"))
+                vals = row["values"] if row else {}
+                off = [lr for lr in vals if lr not in RATE_GRID]
+                if off:
+                    raise SystemExit(f"FATAL: tab:rates: {t} {n} {kind} tried {off}, off the grid {RATE_GRID}")
+                mark = lambda lr: ("" if lr not in vals else r"$\times$" if vals[lr] == "diverged"  # noqa: E731
+                                   else r"$\bullet$" if lr == chosen and ok else r"$\circ$")
+                cells = [mark(lr) for lr in RATE_GRID] if ok or row else [SZ.DRAFT_CELL] * len(RATE_GRID)
+                lead = (title if first else "") + " & " + (SZ.power(n) if kind == "pre" else "")
+                body.append(f"{lead} & {word} & " + " & ".join(cells) + r" \\")
+                first = False
+    if bad and not SZ.preview():
+        raise SystemExit(f"FATAL: tab:rates: {len(bad)} rows not settled at their recorded rate; {SZ.PREVIEW_ENV}=1 "
+                         "builds a draft: " + "; ".join(bad[:6]))
+    if bad:
+        print(f"DRAFT TABLE: tab:rates ({len(bad)} rows not settled; {SZ.PREVIEW_ENV}=1)")
+    return _float(RATES_CAPTION, "tab:rates", [r"\begin{tabular}{@{}lll" + "c" * len(RATE_GRID) + "@{}}", r"\toprule",
+                                              head, *body, r"\bottomrule", r"\end{tabular}"])
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
