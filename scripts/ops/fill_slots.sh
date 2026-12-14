@@ -9,6 +9,8 @@
 # node (Pending), every job of the tiers below gets no extra pods (and loses its own Pending ones): the scheduler tends to place freshly created pods ahead of pods in back-off, so the
 # 3e5 extensions waited 77 min while new row pods took the freed GPUs. Pods already on a node (ContainerCreating) count
 # as running, so lowering parallelism never removes one. A100 jobs (own quota) go last in fill_jobs.txt.
+# 14 Dec 04:2x: a Pending pod blocks a lower-tier job only if that job's pods request at least as much memory (they would
+# take the same nodes): one 48Gi JetClass-II cell waiting 92 min had held every 24Gi JetClass row cell back (23 running).
 CAP=40
 DIR=$(cd "$(dirname "$0")" && pwd)
 JOBS=$(grep -v '^#' "$DIR/fill_jobs.txt")
@@ -19,21 +21,23 @@ for J in $JOBS; do fixed=$((fixed - $(echo "$PODS" | grep -c "^$J-"))); done
 running=0
 for J in $JOBS; do running=$((running + $(echo "$PODS" | grep "^$J-" | grep -c -E " (Running|ContainerCreating) "))); done
 budget=$((CAP - fixed - running))
-starved=0
-tierpend=0
+minpend=99999
+tiermin=99999
 for J in $JOBS; do
-  if [ "$J" = --- ]; then [ $tierpend -gt 0 ] && starved=1; continue; fi
+  if [ "$J" = --- ]; then [ $tiermin -lt $minpend ] && minpend=$tiermin; continue; fi
+  if [ "$J" = === ]; then minpend=99999; tiermin=99999; continue; fi    # === : a separate pool (A100 quota) below
   par=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.parallelism}' 2>/dev/null) || continue
   comp=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.completions}')
   ok=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.status.succeeded}'); ok=${ok:-0}
   run=$(echo "$PODS" | grep "^$J-" | grep -c -E " (Running|ContainerCreating) ")
   pend=$(echo "$PODS" | grep "^$J-" | grep -c " Pending ")
-  left=$((comp - ok)); extra=$((left - run)); [ $extra -gt $budget ] && extra=$budget; [ $extra -lt 0 ] && extra=0; [ $starved = 1 ] && extra=0
+  mem=$(kubectl get job -n cms-ml "$J" -o jsonpath='{.spec.template.spec.containers[0].resources.requests.memory}'); mem=${mem%Gi}
+  left=$((comp - ok)); extra=$((left - run)); [ $extra -gt $budget ] && extra=$budget; [ $extra -lt 0 ] && extra=0; [ $mem -ge $minpend ] && extra=0
   new=$((run + extra))
   if [ "$new" != "$par" ]; then
     kubectl patch job -n cms-ml "$J" --type=merge -p "{\"spec\":{\"parallelism\":$new}}" >/dev/null \
       && echo "$J parallelism $par -> $new (running $run, left $left)"
   fi
   budget=$((budget - extra))
-  tierpend=$((tierpend + pend))
+  [ $pend -gt 0 ] && [ $mem -lt $tiermin ] && tiermin=$mem
 done

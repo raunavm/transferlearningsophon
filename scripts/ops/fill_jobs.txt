@@ -1,5 +1,6 @@
 # Sizes jobs sharing our pod slots, in this order (longest cells first). Read by fill_slots.sh. Tiers split by ---:
-# a tier with pods waiting for a node (Pending) blocks new pods in every tier below (1: cells that gate rows; 2: rows; 3: A100).
+# a tier with Pending pods blocks new pods of lower-tier jobs requesting at least as much memory (1: cells that gate rows;
+# 2: rows); === starts a separate pool (A100 quota), not blocked by the general pool.
 ft-budget-fixed-sizes-ext-jc2b3e5both-raunav
 ft-budget-fixed-sizes-ext-jc13e5both-raunav
 ft-budget-fixed-sizes-ext-jc2bg-raunav
@@ -11,5 +12,5 @@ ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav
 ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav
 ft-budget-fixed-sizes-rows-jc1scr3e3-raunav
 ft-budget-fixed-sizes-rows-jc1pre1e3-raunav
----
+===
 ft-budget-fixed-sizes-rows-jc2bscr-raunav
