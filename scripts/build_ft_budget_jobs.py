@@ -741,7 +741,8 @@ for _t in ("jc1", "jc2b"):
 SIZES_ROW_RATE = {("jc1", 1_000): "3e-3",          # (task, n): rate; jc1 1e3 settled 22:20
                   ("jc2b", 3_000): "3e-3",         # jc2b 3e3 settled 00:22 14 Dec
                   ("jc1", 100_000): "1e-4",        # jc1 1e5 settled 00:31
-                  ("jc2b", 1_000): "1e-2"}         # jc2b 1e3 settled 03:1x 14 Dec (3e-2 0.2374 below)
+                  ("jc2b", 1_000): "1e-2",         # jc2b 1e3 settled 03:1x 14 Dec (3e-2 0.2374 below)
+                  ("jc2b", 30_000): "1e-3"}        # jc2b 3e4 settled 04:4x 14 Dec (3e-3 0.3902 below)
 SIZES_ROW_RATE_SCRATCH = {("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2", ("jc2b", 30_000): "1e-2",
                           ("jc1", 30_000): "1e-2",   # jc1 3e4 settled 23:24 (3e-2 diverged)
                           ("jc1", 1_000): "1e-2",    # jc1 1e3 settled 23:48
