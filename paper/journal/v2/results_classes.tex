@@ -37,5 +37,6 @@ The accuracy therefore averages distinctions of very different weight.
 An MLP probe narrows the gap between the \Kfull- and \Kcoarse-class features only from
 \absv{\TpVPdLpJcTwoAccCoarseFull} to \TpEvMlpGapFullCoarsePmPts{} points (table~\ref{tab:mlpgap}), so the lost
 information is mostly gone from the class token, not merely out of reach of a linear readout.
-More of it survives earlier in the network: a linear probe on the particle tokens before class attention loses
+More of it survives earlier in the network: a linear probe on the mean over particles of the last attention block's outputs, before class
+attention, loses
 \TpEvPoolGapFullCoarsePmPts{} points between the two models.
