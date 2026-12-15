@@ -1013,9 +1013,9 @@ def sizes_readout_spec(name: str, tag: str, line: int, final: bool) -> str:
         (SIZES_SEARCH_ROOT, f"{SIZES_SEARCH_ROOT}/sizes_search_metrics.json")
     cells = [c["out"] for c in sizes_row_cells()] if final else []
     gate = (f"for c in {' '.join(cells)}; do [ -f \"${{c}}/DONE\" ] || {{ echo \"FATAL: ${{c}} not DONE\"; exit 42; }}; done\n"
-            f"          if [ -e {out} ]; then echo \"skip {out}: exists\"; exit 0; fi\n") if final else ""
+            f"          if [ -e {out} ]; then echo \"skip {out}: exists\"; exit 0; fi\n          ") if final else ""
     check = ("python3 -c \"import json,sys;d=json.load(open(sys.argv[1]));sys.exit(0 if not d['missing'] else "
-             "'FATAL: missing %s'%d['missing'])\" " + out + ".new\n") if final else ""
+             "'FATAL: missing %s'%d['missing'])\" " + out + ".new\n          ") if final else ""
     return f"""apiVersion: batch/v1
 kind: Job
 metadata:
