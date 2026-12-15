@@ -173,6 +173,9 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
             if arm in vals:
                 ratios[(pair, arm)] = float(np.mean(vals[arm])) / ref
                 out[f"VRejNinetyRatio{pw}{w}"] = f"{ratios[(pair, arm)]:.2f}"
+                # RW-C 3 (user 2026-12-15): the finest set's rejection over this set's, "falls by a factor of 14"
+                out[f"VRejNinetyFactor{pw}{w}"] = f"{1 / ratios[(pair, arm)]:.0f}" if ratios[(pair, arm)] <= 0.1 else \
+                    f"{1 / ratios[(pair, arm)]:.1f}"
         mg = [v for a, v in rand.items() if st(a) == "merged"]
         ap = [v for a, v in rand.items() if st(a) == "apart"]
         rng = lambda v: (f"{MT.fmt_one(min(v))}--{MT.fmt_one(max(v))}" if len(v) > 1  # noqa: E731

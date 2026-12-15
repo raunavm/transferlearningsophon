@@ -16,6 +16,7 @@
 \usepackage{capt-of}
 \usepackage{xparse}
 \usepackage{xstring}
+\usepackage{cite}       % numeric citations sorted and compressed, [9--12] (user RW-C 7)
 \usepackage{xspace}     % the power-of-ten macros end in \xspace (mlst_v2_tables.space_after_powers)
 \widowpenalty=10000 \clubpenalty=10000   % no single line of a paragraph alone on a page (10000, not \maxdimen:
 % club + widow of a two-line paragraph overflowed TeX's integers and lost a page, 2026-12-15)
@@ -73,6 +74,9 @@
 \maketitle
 \begin{abstract}
 \noindent\input{abstract}
+
+\medskip\noindent\textit{Keywords}: supervised pretraining, label granularity, jet tagging, transfer learning, foundation
+models, particle physics
 \end{abstract}
 
 \input{intro}
@@ -86,19 +90,18 @@
 \input{endmatter}
 
 \FloatBarrier
+\clearpage
 \appendix
 % Appendix floats are numbered by section: A1, B1, ... (LEDGER RW-3)
 \counterwithin{table}{section}
 \counterwithin{figure}{section}
 \renewcommand{\thetable}{\Alph{section}\arabic{table}}
 \renewcommand{\thefigure}{\Alph{section}\arabic{figure}}
-% In the appendix a float may also stand where it is cited (h), so no section heading is left alone on a page and
-% no page is half empty (ledger 35, review of draft 4c045c9).
+% In the appendix each float stands where its text introduces it, followed by \FloatBarrier in appendix.tex, as in
+% the appendix of RINO (user 2026-12-15, RW-C 6; the 15-page cap of RW-T 4 withdrawn)
 \let\AppOrigTable\table \let\AppOrigEndTable\endtable
-\renewenvironment{table}[1][]{\AppOrigTable[htbp]}{\AppOrigEndTable}
-\RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
-% user 2026-12-15 (RW-T 4): the appendix within 15 pages; tighter space between floats there
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewenvironment{table}[1][]{\AppOrigTable[!ht]}{\AppOrigEndTable}
+\RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!ht]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
 \input{appendix}
 
 \FloatBarrier

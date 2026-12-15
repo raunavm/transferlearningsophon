@@ -23,8 +23,7 @@ With \FtSizeESix{} labeled jets the gap between the finest and coarsest labels s
 \absv{\TpVPdLpJcTwoAccCoarseFull} to \absv{\TpVPdFtJcTwoAccCoarseFull} points.
 Every pretrained model stays well above the network trained from scratch (\TaVFtJcTwoScratch\%).
 The fine-tuned \Kfull-class model, at \TaVFtJcTwoFull\%, does not exceed its own linear probe.
-On the \Kfull{} pretraining classes, a million labeled jets thus restore most, but not all, of what the finer labels
-provided.
+A million labeled jets restore most, but not all, of what the finer labels provided.
 
 Which classes lose recall with the frozen features shows what each merge removes (figure~\ref{fig:merges} and table~\ref{tab:eone}).
 Relative to the \Kfull-class features, the \VEOneMidLeptonN{} classes that the \Kmid-class set merges only with classes
@@ -34,9 +33,11 @@ Classes whose labels do not change lose as well: relative to the \Kres-class fea
 already share one label, the QCD classes lose \absv{\TpVEOneMidFromResQcdMeanRaw} points of recall with the
 \Kmid-class features and \absv{\TpVEOneCoarseFromResQcdMeanRaw} with the \Kcoarse-class features.
 The accuracy therefore averages distinctions of very different weight.
+
+A nonlinear readout recovers little of the loss.
 An MLP probe narrows the gap between the \Kfull- and \Kcoarse-class features only from
 \absv{\TpVPdLpJcTwoAccCoarseFull} to \TpEvMlpGapFullCoarsePmPts{} points (table~\ref{tab:mlpgap}), so the lost
 information is mostly gone from the class token, not merely out of reach of a linear readout.
-More of it survives earlier in the network: a linear probe on the mean over particles of the last attention block's outputs, before class
-attention, loses
-\TpEvPoolGapFullCoarsePmPts{} points between the two models.
+More of it survives in the outputs for the individual particles: a linear probe on their mean over particles, taken
+from the last attention block before class attention, loses \TpEvPoolGapFullCoarsePmPts{} points between the two
+models.

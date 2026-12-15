@@ -4,7 +4,8 @@ Relabeling a fixed set of images along a class hierarchy is the experiment close
 Huh et al.\ merged the ImageNet classes along the WordNet tree and found that the coarser labels cost little after
 fine-tuning on detection and scene classification~\cite{huh}.
 Hong et al.\ pretrained on several levels of the class hierarchy of the full ImageNet dataset, and in their results the
-gap between the finest and the coarsest labels is larger for linear probes than after fine-tuning~\cite{hong}.
+gap between the finest and the coarsest labels is larger for linear probes than after fine-tuning, and classes grouped
+at random transferred worst of all their hierarchies~\cite{hong}.
 Ramanujan et al.\ found the finest classes to give the most robust fine-tuned models~\cite{ramanujan}.
 In weakly supervised pretraining, the hashtag vocabulary that best matches the target classes transfers
 best~\cite{mahajan}.
@@ -44,5 +45,5 @@ The CMS Global Particle Transformer adds log-cosh regressions of the jet mass to
 as ours (section~\ref{sec:massmethod})~\cite{glopart,glopartdp}, and CMS also regresses the mass of boosted jets with a dedicated graph
 network~\cite{cmsmassreg}.
 In ATLAS, a network for boosted Higgs bosons trained for classification together with regression of the jet mass and
-transverse momentum, the momentum perpendicular to the beams, was about \LitAtlasUnifiedEffDropPercent\% less efficient at classification than a dedicated
+transverse momentum was about \LitAtlasUnifiedEffDropPercent\% less efficient at classification than a dedicated
 classifier~\cite{atlasgnx}.

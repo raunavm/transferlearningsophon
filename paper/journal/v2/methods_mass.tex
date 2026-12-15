@@ -2,10 +2,11 @@
 
 To test whether pretraining can add information that no label set carries, we add a regression of the jet mass, as CMS
 taggers do~\cite{cmsmassreg,glopartdp}, to the \Kres- and \Kcoarse-class sets.
-One more output $\hat\theta$ predicts $\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$, where $m_{\mathrm{SD}}$ is the
-soft-drop mass of the reconstructed jet, its mass after soft wide-angle particles are removed~\cite{softdrop}, and
-$m_{\mathrm{gen}}$ that of the matched jet built from the simulated particles before detector simulation (the
-generator level).
+The soft-drop mass $m_{\mathrm{SD}}$ of a jet is its mass after soft wide-angle particles are
+removed~\cite{softdrop}.
+The generator level is the simulated particles before detector simulation, and $m_{\mathrm{gen}}$ is the soft-drop
+mass of the jet built from them that matches the reconstructed jet.
+One more output $\hat\theta$ predicts $\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$.
 The loss adds a log-cosh term to the cross-entropy $\Lcls$,
 \begin{equation}
   L = \Lcls + \lambda\,\langle \ln\cosh(\hat\theta - \theta)\rangle, \qquad \lambda = \MlstMassLambda,

@@ -56,6 +56,10 @@ DECAY = {"bb": r"b\bar b", "bc": "bc", "bq": "bq"}     # the two-prong decays Ta
 KEEPS, MERGES = r"\checkmark", "--"
 
 
+N_PARAMS_188 = 2_304_682      # RW-C 2a, see VParamsMillion
+TEST_BINOMIAL = {"Top": (404_000, 0.9400), "Qg": (200_000, 0.8433)}    # RW-C 2d: test jets, accuracy
+
+
 def class_maps(root: pathlib.Path) -> dict:
     """{label set: {JetClass-II class: its class in the label set}}, the four nested sets and the five random
     groupings; class names without their "label_" prefix."""
@@ -267,7 +271,7 @@ def table_rates_compact() -> str:
     same records table_rates checks against the search; the full grid of rates tried is in the data release)."""
     bfb = SZ.builder()
     body = []
-    for t, title in RATE_TASKS:
+    for t, title in [(t, x) for t, x in RATE_TASKS if t in ("jc2b", "jc1")]:      # RW-C 2c: JetClass-II, JetClass
         body.append(r"\midrule")
         for k, n in enumerate(SZ.rate_sizes(bfb, [t])):
             pre, scr = SZ.rate_cell(bfb, t, n, "pre"), SZ.rate_cell(bfb, t, n, "scratch")
@@ -283,9 +287,8 @@ def table_rates_compact() -> str:
                    r"\end{tabular}"])
 
 
-RATES_COMPACT_CAPTION = (r"Fine-tuning learning rates and numbers of optimizer steps for each task and training size below "
-                         r"the full top-tagging and quark--gluon training sets. The rate of the pretrained weights is "
-                         r"shared by all pretrained models.")
+RATES_COMPACT_CAPTION = (r"Fine-tuning learning rates and numbers of optimizer steps on JetClass-II and JetClass for each "
+                         r"training size. The rate of the pretrained weights is shared by all pretrained models.")
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
@@ -726,8 +729,14 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
         out[f"VZFt{w}RejScratch"] = zz(h, "L188", "SCRATCH")
     auc5 = lambda arm: f"{float(np.mean([float(x) for x in got['ft_auc_qg'](arm)])):.5f}"      # noqa: E731
     out["VFtQgAucCoarse"], out["VFtQgAucRes"] = auc5("R16_Q1"), auc5("L162")
-    n_par = int(str(got["old"]["MlstNParamsJc"]).replace("{,}", ""))
-    out["VParamsMillion"] = f"{n_par / 1e6:.1f}"
+    # RW-C 2a (user 2026-12-15): the 188-class network's trainable parameters, counted in the state dict of mtx-l188-s1
+    # epoch 79 and of Sophon's released checkpoint alike (job rwc-facts-raunav: 8 particle and 2 class blocks,
+    # 2,305,130 floats less 448 batch-norm buffers); MlstNParamsJc counted the 10-class JetClass network
+    out["VParamsMillion"] = f"{N_PARAMS_188 / 1e6:.1f}"
+    # RW-C 2d: the binomial test-sample SD of a fine-tuned accuracy where no bootstrap is stored (top, quark-gluon),
+    # at the 188-class models' accuracy, on the test sets' sizes (rwc-facts-raunav)
+    for w, (n, acc) in TEST_BINOMIAL.items():
+        out[f"VTestSd{w}Pts"] = f"{100 * (acc * (1 - acc) / n) ** 0.5:.2f}"
     for w, m in (("Acc", "accuracy"), ("Auc", "AUC")):
         head = f"JetClass, {m}, {R.HEADING['lp']}, label sets"
         out[f"VZLpJcOneCoarse{w}"] = f"{abs(r.z(head, 'R16_Q1', 'L188')):.2f}"
@@ -974,11 +983,11 @@ def pm_column(mean: float, sd: float | None, places: int) -> str:
 
 
 def pm_digits(mean: float, sd: float, places: int) -> str:
-    """mean +- sd at `places` decimals, the column's; a spread that rounds to zero there prints as '<' the column's unit
-    (user 2026-12-15, RW-T 1: never 84.3178 +- 0.0003; replaces the first-digit rule of 2026-12-12)."""
+    """mean +- sd at `places` decimals, the column's; a spread that rounds to zero there prints as zero at those decimals
+    (user 2026-12-15, RW-C 4: 84.32 +- 0.00; the '<' bound of RW-T 1 withdrawn)."""
     if sd == 0:          # runs that agree exactly: the common value alone (make_tables.fmt_pm)
         return MT._fixed(mean, places)
-    spread = MT._fixed(sd, places) if round(sd, places) else "$<$" + MT._fixed(10.0 ** -places, places)
+    spread = MT._fixed(sd, places)      # RW-C 4: a spread that rounds to zero prints as zero, at the column's decimals
     return f"{MT._fixed(mean, places)}\\,$\\pm$\\,{spread}"
 
 
@@ -991,7 +1000,7 @@ def _dec_digits(mean, sd, q):
     """Decimal form of pm_digits: (mean, sd) quantized at q; a spread that rounds to zero is '$<$' q (RW-T 1)."""
     from decimal import ROUND_HALF_EVEN
     s = sd.quantize(q, ROUND_HALF_EVEN)
-    return mean.quantize(q, ROUND_HALF_EVEN), (s if s != 0 else f"$<${q}")
+    return mean.quantize(q, ROUND_HALF_EVEN), s        # RW-C 4: zero at the column's decimals, no '<' 
 
 
 def two_decimals(tex: str, col: int) -> str:
@@ -1064,23 +1073,29 @@ def classmap_rows(maps: dict) -> list:
 
 
 def table_classmap(maps: dict) -> str:
-    """Appendix Table A1: every JetClass-II class on its own row with its class in each coarser set, three columns of
-    rows on one page (user 2026-12-15, RW-T 4: the appendix within 15 pages)."""
-    rows = classmap_rows(maps)
-    line = lambda r: " & ".join(str(x) for x in r)                                      # noqa: E731
-    head = [r"\begin{tabular}[t]{@{}r>{\raggedright\arraybackslash}p{2.7cm}rrr@{}}", r"\toprule",
-            r"\Kfull & Class & \Kres & \Kmid & \Kcoarse \\", r"\midrule"]
-    col = lambda rs: "\n".join(head + [line(r) + r" \\" for r in rs] + [r"\bottomrule", r"\end{tabular}"])  # noqa: E731
-    n = (len(rows) + 2) // 3
-    cap = (r"\caption{Every JetClass-II class with its number among the \Kfull. The last three columns give its class "
-           r"number in the \Kres-, \Kmid- and \Kcoarse-class sets; rows are ordered by the \Kcoarse-, then the "
-           r"\Kmid-, then the \Kres-class number. The \Kres-class set merges the \LitJetClassTwoNQcdClasses{} QCD "
-           r"classes into one. Resonant classes are named by their decay, QCD classes by their quark "
-           r"content.}\label{tab:classmap}")
-    return "\n".join([r"\begin{table}[p]", r"\centering", cap, r"\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{2pt}",
-                      r"\begin{adjustbox}{max width=\linewidth}",
-                      col(rows[:n]) + r"\hspace{0.3cm}" + col(rows[n:2 * n]) + r"\hspace{0.3cm}" + col(rows[2 * n:]),
-                      r"\end{adjustbox}", r"\end{table}", ""])
+    """Appendix Table A1 as Sophon's table I (user 2026-12-15, RW-C 4): one row per class of the 43-class set, grouped
+    under its class of the 17-class set, with its member JetClass-II classes; the QCD classes in one row; normal size."""
+    rows = classmap_rows(maps)          # (188 no., name, 162 no., 43 no., 17 no.), nested order
+    groups: dict = {}
+    for n188, name, _n162, n43, n17 in rows:
+        groups.setdefault((n17, n43), []).append(name)
+    qcd = [k for k, names in groups.items() if any(x.startswith("QCD") for x in names)]
+    if len(qcd) != 1 or not all(x.startswith("QCD") for x in groups[qcd[0]]):
+        raise SystemExit("FATAL: Table A1: the QCD classes are not exactly one class of the 43-class set")
+    body, last17 = [], None
+    for (n17, n43), names in groups.items():
+        if last17 is not None and n17 != last17:
+            body.append(r"\midrule")
+        members = (rf"all \LitJetClassTwoNQcdClasses{{}} QCD classes" if (n17, n43) == qcd[0] else ", ".join(x.replace("$X\\to ", "$") for x in names))
+        body.append(f"{n17 if n17 != last17 else ''} & {n43} & {members} \\\\")
+        last17 = n17
+    cap = (r"\caption{The nested label sets. Each row is a class of the \Kmid-class set, under its class of the "
+           r"\Kcoarse-class set, with the JetClass-II classes it contains. The \Kres-class set keeps every resonant "
+           r"class and merges the QCD classes into one. Resonant classes are named by the decay products of $X$, and QCD classes are "
+           r"named by their quark content.}\label{tab:classmap}\\")
+    head = [r"\toprule", r"\Kcoarse & \Kmid & JetClass-II classes \\", r"\midrule"]
+    return "\n".join([r"\begin{longtable}{@{}rr>{\raggedright\arraybackslash}p{12.2cm}@{}}", cap, *head, r"\endfirsthead",
+                      *head, r"\endhead", r"\bottomrule", r"\endlastfoot", *body, r"\end{longtable}", ""])
 
 
 def strip_bold(t: str) -> str:
@@ -1425,7 +1440,9 @@ def appendix_tables(got: dict, maps: dict) -> dict:
     # checked at its rows' recorded rates), the full sets ParT's recipe, marked with a dagger, never mixed silently
     bench = {k: sorted(n for n in R._sizes(per, k) if n < sizes[k] and all(
         R._ft(per, k, m, n, "accuracy") is not None for a in NESTED for m in runs[a])) for k in ("top", "qg")}
-    for k, title in (("top", "Top tagging"), ("qg", "Quark--gluon discrimination")):
+    # RW-C 2c (user 2026-12-15): top tagging and quark-gluon below the full sets ran on the step rule of 16 Nov, before
+    # the JetClass rule max(3,000, 0.08 N): two generations of runs, so their blocks leave the table (macros kept)
+    for k, title in ():
         ns = bench[k] + [sizes[k]]
         blocks += [rf"\textit{{{title}}}\par\smallskip",
                    *tab([(f"accuracy {n}", ftn(n, k)) for n in ns], four + scr,
@@ -1434,9 +1451,7 @@ def appendix_tables(got: dict, maps: dict) -> dict:
     size = "\n".join([r"\begin{table}[t]", r"\centering",
                        r"\caption{Fine-tuned accuracy (\%) against the number of training jets; mean and standard "
                        r"deviation over the three seeds, the deviation in units of the last digit in brackets. "
-                       r"$^{\dagger}$The full top-tagging and quark--gluon training sets, fine-tuned with the published "
-                       r"recipe of the Particle Transformer; the smaller sets with one fixed schedule for each task "
-                       r"(appendix~\ref{app:training}). The JetClass-II set of \VSzShortN{} jets holds "
+                       r"The JetClass-II set of \VSzShortN{} jets holds "
                        r"\VSzJcTwoShortJets.}\label{tab:size}",
                        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", *map(paren_row, blocks[:-1]),
                        r"\end{table}", ""])
@@ -1549,11 +1564,14 @@ def main() -> int:
            "table4.tex": mass_columns(reuse(built, "tables/mlst_mass.tex", TABLE4_CAPTION, "tab:mass"),
                                        mv := mass_values(R, runs)),
            # RW-T 4: without its last column (the value zero takes after the input normalization)
-           "table_inputs.tex": drop_last_column(reuse(built, "tables/mlst_inputs.tex", INPUTS_CAPTION, "tab:inputs"),
-                                                "lccc", "lcc"),
+           # RW-C 4: as table 2 of the Particle Transformer paper, from the availability marks of the reused table
+           "table_inputs.tex": table_inputs(drop_last_column(reuse(built, "tables/mlst_inputs.tex", INPUTS_CAPTION,
+                                                                   "tab:inputs"), "lccc", "lcc")),
            # two floats under one number: in one float the blocks overran the page number (da28a31 p. 25, 72f1a76 p. 34)
-           "table_published.tex": reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION, "tab:published",
-                                        r"\fontsize{7}{8.4}\selectfont", ovo=load_ovo(), drop=("JetClass",)),
+           # RW-C 4: one block per benchmark, as tables 5 and 6 of the Particle Transformer paper (published_blocks)
+           "table_published.tex": published_blocks(reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION,
+                                                         "tab:published", r"\footnotesize", ovo=load_ovo(),
+                                                         drop=("JetClass",))),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
            "table_rates.tex": table_rates(),
            "table_rates_compact.tex": table_rates_compact(),
@@ -1654,7 +1672,7 @@ def text_round(name: str, value: str, kind: str) -> str:
     out = fmt(mean)
     if len(parts) == 2:
         sd = round(float(parts[1]), places)
-        out += r"\,$\pm$\," + (fmt(float(parts[1])) if sd > 0 else "$<$" + fmt(10.0 ** -places))
+        out += r"\,$\pm$\," + fmt(abs(float(parts[1])))     # RW-C 4: zero at the column's decimals, no '<' 
     return out
 
 
@@ -1681,6 +1699,100 @@ def space_after_powers(tex: str) -> str:
             body += r"\xspace"
         return m.group(1) + body + m.group(3)
     return MACRO_LINE.sub(fix, tex)
+
+
+# RW-C 4 (user 2026-12-15): Table B1 as table 2 of the Particle Transformer paper, kinematics first. Each input of the
+# reused table: (category, variable as printed there, definition)
+INPUT_ROWS = (
+    ("Kinematics", r"$\Delta\eta$", r"difference in pseudorapidity between the particle and the jet axis"),
+    ("", r"$\Delta\phi$", r"difference in azimuthal angle between the particle and the jet axis"),
+    ("", r"$\log p_{\mathrm{T}}$, rescaled", r"logarithm of the particle's $p_{\mathrm T}$, the jet rescaled to $p_{\mathrm T} = \DesignRescalePt$~GeV"),
+    ("", r"$\log E$, rescaled", r"logarithm of the particle's energy, the jet rescaled as above"),
+    ("", r"$\log(p_{\mathrm{T}}/p_{\mathrm{T}}^{\mathrm{jet}})$", r"logarithm of the particle's $p_{\mathrm T}$ relative to the jet $p_{\mathrm T}$"),
+    ("", r"$\log(E/E^{\mathrm{jet}})$", r"logarithm of the particle's energy relative to the jet energy"),
+    ("", r"$\Delta R$", r"angular separation between the particle and the jet axis, $\sqrt{(\Delta\eta)^2 + (\Delta\phi)^2}$"),
+    ("Particle identification", "electric charge", "electric charge of the particle"),
+    ("", "charged hadron", "whether the particle is a charged hadron"),
+    ("", "neutral hadron", "whether the particle is a neutral hadron"),
+    ("", "photon", "whether the particle is a photon"),
+    ("", "electron", "whether the particle is an electron"),
+    ("", "muon", "whether the particle is a muon"),
+    ("Track displacement", r"$d_0$", "transverse impact parameter of the track"),
+    ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
+    ("", r"$d_z$", "longitudinal impact parameter of the track"),
+    ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
+INPUTS_CAPTION_PART = (r"The per-particle inputs, with a check mark where a dataset provides an input and a dash where it "
+                       r"lacks it.")
+
+
+def table_inputs(tex: str) -> str:
+    """Table B1 from the reused inputs table's rows (input & top & quark/gluon); FATAL if its inputs differ."""
+    marks = {}
+    for ln in tex.split("\n"):
+        if ln.rstrip().endswith("\\\\") and "&" in ln and not ln.lstrip().startswith("input"):
+            c = [x.strip() for x in ln.rstrip()[:-2].split("&")]
+            marks[c[0]] = tuple(r"\checkmark" if x == r"$\bullet$" else "--" for x in c[1:])
+    if sorted(marks) != sorted(v for _, v, _ in INPUT_ROWS) or set(sum(marks.values(), ())) - {r"\checkmark", "--"}:
+        raise SystemExit(f"FATAL: Table B1: inputs {sorted(marks)} are not INPUT_ROWS")
+    body = []
+    for cat, var, d in INPUT_ROWS:
+        if cat and body:
+            body.append(r"\midrule")
+        body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
+    return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
+                      r"\small\setlength{\tabcolsep}{4pt}",
+                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm} l >{\raggedright\arraybackslash}p{3.8cm}"
+                      r" *{3}{>{\centering\arraybackslash}p{1.6cm}}@{}}", r"\toprule",
+                      r"Category & Variable & Definition & JetClass-II & Top tagging & Quark--gluon \\", r"\midrule", *body,
+                      r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+
+
+PUBLISHED_CAPTION_BLOCKS = (r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination "
+                            r"(lower block), as each paper reports them; ours are the mean $\pm$ standard deviation over "
+                            r"three runs. The quark--gluon rows with particle types use the five types of our inputs. "
+                            r"The row ``\Kfull{} classes, kinematic inputs only'' is a single run; a dash marks a value "
+                            r"the paper does not report.")
+
+
+def published_blocks(tex: str) -> str:
+    """Table D1 (user 2026-12-15, RW-C 4): the reused table's two tabulars per benchmark (parameters, training jets,
+    accuracy | AUC, Rej50, Rej30) merged into one block per benchmark with the columns parameters, accuracy, AUC,
+    Rej50%, Rej30%; the training-set column and the rounding note leave. Rows matched by name; FATAL on a clash."""
+    tabs = re.findall(r"\\begin\{tabular\*\}.*?\\end\{tabular\*\}", tex, re.S)
+    if len(tabs) != 4:
+        raise SystemExit(f"FATAL: Table D1: {len(tabs)} tabulars, not 4")
+
+    def rows(t):
+        out, head, title = {}, None, None
+        for ln in t.split("\n"):
+            ln = ln.strip()
+            if ln.startswith(r"\multicolumn"):
+                title = ln
+            elif ln.endswith("\\\\") and "&" in ln:
+                c = [x.strip() for x in ln[:-2].split("&")]
+                if head is None:
+                    head = c[1:]
+                else:
+                    out[c[0]] = dict(zip(head, c[1:]))
+        return title, out
+
+    blocks = []
+    for k, label in ((0, "Top tagging"), (2, "Quark--gluon discrimination")):
+        (_t1, a), (_t2, b) = rows(tabs[k]), rows(tabs[k + 1])
+        names = list(b) + [n for n in a if n not in b]
+        body = []
+        for n in names:
+            r = {**a.get(n, {}), **b.get(n, {})}
+            cells = [r.get("parameters", "--"), r.get(r"accuracy (\%)", "--"), r.get("AUC", "--"),
+                     r.get(r"Rej$_{50\%}$", "--"), r.get(r"Rej$_{30\%}$", "--")]
+            body.append(f"{n} & " + " & ".join(cells) + r" \\")
+        blocks += [r"\midrule", rf"\multicolumn{{6}}{{@{{}}l}}{{\textit{{{label}}}}} \\", *body]
+    t = "\n".join([r"\begin{tabular}{@{}lccccc@{}}", r"\toprule",
+                   r" & Parameters & Accuracy (\%) & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", *blocks, r"\bottomrule",
+                   r"\end{tabular}"])
+    return "\n".join([r"\begin{table}[t]", r"\centering",
+                      r"\caption{" + PUBLISHED_CAPTION_BLOCKS + r"}\label{tab:published}",
+                      r"\footnotesize\setlength{\tabcolsep}{4pt}", t, r"\end{table}", ""])
 
 
 def drop_last_column(tex: str, spec: str, new_spec: str) -> str:

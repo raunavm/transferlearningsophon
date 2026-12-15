@@ -13,6 +13,8 @@ strange quarks and $q$ for the light up and down quarks.
 The lepton flavor likewise distinguishes electrons, muons and tau leptons.
 
 Each class states what produced a jet.
+Jets initiated by quarks and gluons from the strong interaction, described by quantum chromodynamics, are called QCD
+jets.
 We pretrain on JetClass-II~\cite{sophon,jetclasstwo}, the dataset of Sophon, whose \Kfull{} classes are
 \LitJetClassTwoNResonantClasses{} resonant classes and \LitJetClassTwoNQcdClasses{} QCD classes.
 In a resonant class a hypothetical particle $X$ decays either directly into two quarks, gluons or leptons (electrons, muons, taus and
@@ -24,8 +26,8 @@ the PUPPI algorithm down-weights their particles~\cite{puppi,cmspu}.
 A jet carries a resonant label when every decay product the label names lies within the jet radius of
 \LitJetClassTwoJetRadius{} around its axis, and a QCD jet is labeled by its numbers of bottom, charm and strange
 quarks within that radius before hadronization~\cite{sophon}.
-After Sophon's selection on the jet mass and on the transverse momentum $p_{\mathrm T}$, the momentum perpendicular to
-the beams, about \VNTrainMillion{} million training jets remain.
+The transverse momentum $p_{\mathrm T}$ is the momentum perpendicular to the beams.
+After Sophon's selection on the jet mass and on $p_{\mathrm T}$, about \VNTrainMillion{} million training jets remain.
 
 The network is that of Sophon~\cite{sophon}, a Particle Transformer~\cite{part} with \DesignParticleBlocks{} attention
 blocks over the particles and \DesignClassBlocks{} class-attention blocks that pool them into one vector of

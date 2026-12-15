@@ -36,26 +36,25 @@ on whether analyses can read, from the features of a pretrained network, signals
 Here we change the labels and nothing else.
 We pretrain Sophon's network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres, \Kmid{} and
 \Kcoarse{} classes.
-They merge first the classes of jets from ordinary quarks and gluons (QCD jets, after quantum chromodynamics), then
-classes that differ in the type of lepton or in part of the type of quark (their flavor), then classes that differ in
-any remaining flavor.
+They merge first the classes of jets from ordinary quarks and gluons, then classes that differ in the type of lepton
+or in part of the type of quark, then classes that differ in any remaining quark type.
 Random groupings into \Kcoarse{} classes serve as a control, and two of the label sets are also pretrained with an
 auxiliary regression of the jet mass.
 We evaluate every model in the two ways a pretrained network is used: with its weights held fixed, through a linear
 classifier on its final representation (a linear probe on the frozen features), and after fine-tuning all its weights.
 The tasks are the pretraining classes, the separate JetClass dataset~\cite{part}, two public binary tasks, top tagging
-(jets from top quarks against QCD jets) and quark--gluon discrimination~\cite{toptag,efn}, and the resonance benchmark
+(jets from top quarks against those from light quarks and gluons) and quark--gluon discrimination~\cite{toptag,efn}, and the resonance benchmark
 with which Sophon was introduced, the selection of jets from a new heavy particle~\cite{sophon}.
 
 We find the following.
 Coarser labels cost accuracy on the pretraining classes: a linear probe on the frozen features of the coarsest set is
 \absv{\TpVPdLpJcTwoAccCoarseFull} points less accurate on the \Kfull{} classes than one on the finest.
-They cost far more in the separation of one heavy quark flavor, bottom ($b$) or charm ($c$), from another.
-Separating the decays of a heavy particle $X$ to $b\bar b$ and to $c\bar c$, the coarsest set keeps
-\VRejNinetyRatioBbCoarse{} of the finest set's background rejection, the inverse of the fraction of background jets
-accepted at a fixed signal efficiency.
-Random groupings of the same size keep the accuracy but only \VRejNinetyRatioBbRand{} of this separation.
+They cost far more in telling the heavy quarks, bottom ($b$) and charm ($c$), apart.
+When decays of a heavy particle $X$ to $b\bar b$ are separated from those to $c\bar c$, the rejection of $X\to c\bar c$
+at 90\% $X\to b\bar b$ efficiency falls by a factor of \VRejNinetyFactorBbCoarse, from \mean{\TrVRejNinetyBbFull}
+with the finest labels to \mean{\TrVRejNinetyBbCoarse} with the coarsest.
+Random groupings of the same size keep the accuracy, but the rejection still falls by a factor of
+\VRejNinetyFactorBbRand, to \mean{\TrVRejNinetyBbRand}.
 Fine-tuning recovers part of the loss, more so with more labeled jets: with \FtSizeESix{} of them the coarsest labels
 trail the finest by \absv{\TpVPdFtJcTwoAccCoarseFull} points on the pretraining classes.
-The auxiliary regression of the jet mass, the invariant mass of a jet's particles, adds information on the mass to the
-frozen features, at a cost of \absv{\TpVEtwoFtJcTwoCoarse} points of fine-tuned accuracy for the coarsest labels.
+The auxiliary regression of the jet mass adds information on the mass to the frozen features, at a cost of \absv{\TpVEtwoFtJcTwoCoarse} points of fine-tuned accuracy for the coarsest labels.

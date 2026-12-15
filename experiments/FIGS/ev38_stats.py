@@ -347,8 +347,9 @@ def build() -> tuple[dict, str]:
             nc(f"MlpGap{w}Sig", f"{x['mlp_z']:.0f}")
             # RW-T 6: the gaps with their uncertainty, the build's test sigma
             # four decimals: text macros (\\T...) round them once (mlst_v2_tables.text_round)
-            nc(f"MlpGap{w}PmPts", f"{100 * abs(x['mlp_delta']):.4f}" + r"\,$\pm$\," + f"{100 * x['mlp_sigma']:.4f}")
-            nc(f"LinGap{w}PmPts", f"{100 * abs(x['linear_delta']):.4f}" + r"\,$\pm$\," + f"{100 * x['linear_sigma']:.4f}")
+            # signed (RW-C 4: table C3 prints the gaps with their SD; the 188 - random particle-token gap is negative)
+            nc(f"MlpGap{w}PmPts", f"{100 * x['mlp_delta']:.4f}" + r"\,$\pm$\," + f"{100 * x['mlp_sigma']:.4f}")
+            nc(f"LinGap{w}PmPts", f"{100 * x['linear_delta']:.4f}" + r"\,$\pm$\," + f"{100 * x['linear_sigma']:.4f}")
     e = e6()
     for k, w in (("lp_jc2", "LpJcTwo"), ("ft_jc2", "FtJcTwo"), ("lp_jc1", "LpJcOne"), ("ft_jc1", "FtJcOne")):
         nc(f"TestSd{w}Pts", pts(e[k]["boot_sd_median"], 2))
@@ -379,7 +380,7 @@ def build() -> tuple[dict, str]:
             nc(f"PoolGap{w}Sig", f"{x8['gaps'][g]['z']:.0f}")
             # referees 2026-12-15: the gap with its uncertainty, sigma = |delta| / z of the build's test (text macro source)
             _d, _z = x8["gaps"][g]["delta"], x8["gaps"][g]["z"]
-            nc(f"PoolGap{w}PmPts", f"{100 * abs(_d):.4f}" + r"\,$\pm$\," + f"{100 * abs(_d / _z):.4f}")
+            nc(f"PoolGap{w}PmPts", f"{100 * _d:.4f}" + r"\,$\pm$\," + f"{100 * abs(_d / _z):.4f}")
     for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
         nc(f"LinGap{w}Sig", f"{a['gaps'][g]['linear_z']:.0f}")
     for key in ("Mlp", "Pool"):                 # VEOne<readout><set><kind>{Mean,N}, beside v2_rev38's linear VEOne...

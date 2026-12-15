@@ -32,17 +32,14 @@ product.
 
 The study has limits.
 It rests on one network, with \VParamsMillion{} million parameters and a class token of \DesignEmbedDim{} numbers, fewer
-than there are classes (\Kfull), so its capacity may be one reason why distinctions are discarded.
+than there are classes, so its capacity may be one reason why distinctions are discarded.
 It uses one dataset with a fast detector simulation, whose idealized tracking gives heavy-flavor rejections far above
-those of a real detector, as the authors of Sophon caution for its absolute performance~\cite{sophon}.
-All models are fine-tuned with one recipe: a constant learning rate shared by the label sets of a task and size, and a
-new output head.
-That the fine-tuned \Kfull-class model does not exceed its own linear probe suggests that a recipe such as linear
-probing followed by fine-tuning~\cite{kumar} could recover more.
-Model selection at every training size uses a validation set of \FtValJetsFixed{} jets, so the smallest training sizes
-measure the effect of few training labels, not of few labels overall.
-Each step of the label hierarchy removes several distinctions at once, so the cost of a single distinction is measured
-only through pairs of classes and the flavor-boundary groupings.
+those of a real detector~\cite{sophon}.
+All models are fine-tuned with one recipe, a constant learning rate and a new output head, and because the fine-tuned
+\Kfull-class model does not exceed its own linear probe, linear probing followed by fine-tuning~\cite{kumar} might
+recover more.
+Each step of the label hierarchy removes several distinctions at once, so a single distinction is measured only through
+pairs of classes and the flavor-boundary groupings.
 
 Several extensions follow.
 Repeating the comparison with full detector simulation and on collision data would show whether the ranking of label
