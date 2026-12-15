@@ -1,27 +1,28 @@
 \section{Discussion}\label{sec:discussion}
 
 The network keeps a distinction where its labels require it, and applies it to jets whose own labels do not carry it.
-QCD jets keep their separation by bottom-quark content when only the resonant classes are labeled by flavor, and a
-single flavor boundary among the four-quark decays restores much of the separation of $X\to b\bar b$ from
+QCD jets keep their separation by bottom-quark content when only the resonant classes are labeled by flavor.
+A single flavor boundary among the four-quark decays restores much of the separation of $X\to b\bar b$ from
 $X\to c\bar c$ inside a merged class.
 Random groupings, which require each distinction only in some of their groups, keep it only in part.
-The pattern resembles what has been seen for images.
+Two of these results have counterparts for images.
 In the results of Hong et al.\ coarser labels cost more for frozen features than after fine-tuning~\cite{hong}, and
 Yang et al.\ found classes merged at random to stay more separable than classes merged along a semantic
 hierarchy~\cite{yang}.
+
 What simulation adds is control: the labels are exact, the training jets and their order are identical for every label
 set, and each merge removes a distinction that can be named.
 The loss can therefore be traced to individual pairs of classes instead of being inferred from an average over a
 taxonomy.
 
 For a pretraining dataset this means that the labels should require every distinction that downstream analyses may
-need, in as many classes as possible.
+need, and require it in as many classes as possible.
 They need not separate exactly the classes an analysis will use.
 $X\to bs$, a combination of distinctions labeled elsewhere, is selected nearly as well as $X\to b\bar b$ from the
 features of the finest labels.
-Nor should a label set be judged by the accuracy on its own classes, which the random groupings keep while losing most
-of the heavy-flavor separation.
-Fine-tuning relaxes these requirements without removing them, and least of all when labeled jets are few.
+Nor should a label set be judged by the accuracy on the pretraining classes, which the random groupings keep while
+losing most of the heavy-flavor separation.
+Fine-tuning relaxes these requirements without removing them, and relaxes them least when labeled jets are few.
 
 An auxiliary target acts differently from a change of labels.
 The jet-mass regression adds a quantity to the frozen features, improving the mass resolution by about a quarter, at a
@@ -31,7 +32,7 @@ product.
 
 The study has limits.
 It rests on one network, with \VParamsMillion{} million parameters and a class token of \DesignEmbedDim{} numbers, fewer
-than the \Kfull{} classes, so its capacity may be one reason why distinctions are discarded.
+than there are classes (\Kfull), so its capacity may be one reason why distinctions are discarded.
 It uses one dataset with a fast detector simulation, whose idealized tracking gives heavy-flavor rejections far above
 those of a real detector, as the authors of Sophon caution for its absolute performance~\cite{sophon}.
 All models are fine-tuned with one recipe.

@@ -1,15 +1,16 @@
 \section{Introduction}\label{sec:intro}
 
-Foundation models are pretrained once on broad data and then adapted to many tasks~\cite{bommasani}.
-When the pretraining is supervised, the label set is itself a design choice.
-The same examples can be divided into few classes or many, and that division decides which distinctions the network is
-rewarded for learning~\cite{mahajan}.
+Foundation models are pretrained once on broad data and adapted to many tasks~\cite{bommasani}; when that pretraining
+is supervised, its label set is a design choice that decides which distinctions the network is rewarded for
+learning~\cite{mahajan}.
+The same examples can be divided into few classes or many.
 In image classification, relabeling a fixed set of images along a class hierarchy costs little once the network is
 fine-tuned~\cite{huh}, but more when its features are used frozen~\cite{hong}.
 Such hierarchies are human taxonomies, however, and it is seldom clear what information a given merge removes from the
 labels.
 
-Particle physics allows the question to be put more sharply, because there the labels come from simulation.
+Particle physics allows the question of what a merge removes to be put more sharply, because there the labels come
+from simulation.
 At the Large Hadron Collider (LHC), quarks, gluons and the decay products of heavy particles reach the detector as jets,
 collimated sprays of tens of particles.
 Identifying what produced a jet, known as jet tagging, is one of the most developed uses of machine learning in the
@@ -17,6 +18,7 @@ field~\cite{larkoski,feickert}, with graph networks~\cite{particlenet} and trans
 particles as the leading architectures.
 Each simulated jet comes with an exact record of the process that produced it, so its label can be made as fine as the
 simulated physics allows.
+
 Networks pretrained on large sets of simulated jets for reuse in other tasks use self-supervised~\cite{jetclr,rs3l,mpm,hepjepa},
 generative~\cite{omnijet} and supervised~\cite{part,omnilearn,omnilearned} objectives.
 The Sophon model~\cite{sophon} takes the supervised route to its limit: it sorts the jets of the JetClass-II
@@ -26,28 +28,34 @@ Whether such fine labels make a pretrained model better has not been measured fo
 In the comparisons published so far, the training jets change together with the labels, so that a model trained on
 fewer classes has also seen different jets~\cite{sophon,glopartdp,datacomp,superjepa}.
 The two effects cannot then be told apart.
-The authors of Sophon name the combination of jet signatures into new training targets as a direction for further
+The authors of Sophon list combining jet signatures into new training targets as a direction for further
 study~\cite{sophon}.
-The answer bears on how much generator-level detail future pretraining datasets must record as labels, and on whether
-analyses can read signals that are not among the classes from frozen features.
+The answer bears on how much detail of the simulated process future pretraining datasets must record as labels, and
+on whether analyses can read, from the features of a pretrained network, signals that are not among its classes.
 
 Here we change the labels and nothing else.
 We pretrain Sophon's network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres, \Kmid{} and
-\Kcoarse{} classes, which merge first the jets of ordinary quarks and gluons, called QCD jets after quantum
-chromodynamics, then lepton flavor and part of the quark flavor, then all remaining flavor.
+\Kcoarse{} classes.
+They merge first the classes of jets from ordinary quarks and gluons (QCD jets, after quantum chromodynamics), then
+classes that differ in the type of lepton or in part of the type of quark (their flavor), then classes that differ in
+any remaining flavor.
 Random groupings into \Kcoarse{} classes serve as a control, and two of the label sets are also pretrained with an
 auxiliary regression of the jet mass.
-We evaluate every model with frozen features and after fine-tuning, on the pretraining classes, on the separate JetClass
-dataset~\cite{part}, on top tagging and quark--gluon discrimination~\cite{toptag,efn}, and on the resonance benchmark
-with which Sophon was introduced~\cite{sophon}.
+We evaluate every model in the two ways a pretrained network is used: with its weights held fixed, through a linear
+classifier on its final representation (a linear probe on the frozen features), and after fine-tuning all its weights.
+The tasks are the pretraining classes, the separate JetClass dataset~\cite{part}, two public binary tasks, top tagging
+(jets from top quarks against QCD jets) and quark--gluon discrimination~\cite{toptag,efn}, and the resonance benchmark
+with which Sophon was introduced, the selection of jets from a new heavy particle~\cite{sophon}.
 
-We find four things.
+We find the following.
 Coarser labels cost accuracy on the pretraining classes: a linear probe on the frozen features of the coarsest set is
 \absv{\TpVPdLpJcTwoAccCoarseFull} points less accurate on the \Kfull{} classes than one on the finest.
-They cost far more in the separation of one heavy quark flavor from another, where the coarsest set keeps
-\VRejNinetyRatioBbCoarse{} of the finest set's rejection of $X\to c\bar c$ against $X\to b\bar b$.
-Random groupings of the same size keep the accuracy but not this separation, of which they keep
-\VRejNinetyRatioBbRand.
+They cost far more in the separation of one heavy quark flavor, bottom ($b$) or charm ($c$), from another.
+Separating the decays of a heavy particle $X$ to $b\bar b$ and to $c\bar c$, the coarsest set keeps
+\VRejNinetyRatioBbCoarse{} of the finest set's background rejection, the inverse of the fraction of background jets
+accepted at a fixed signal efficiency.
+Random groupings of the same size keep the accuracy but only \VRejNinetyRatioBbRand{} of this separation.
 Fine-tuning recovers part of the loss, more so with more labeled jets: with \FtSizeESix{} of them the coarsest labels
 trail the finest by \absv{\TpVPdFtJcTwoAccCoarseFull} points on the pretraining classes.
-The auxiliary mass regression adds the jet mass to the frozen features at a small cost in fine-tuned accuracy.
+The auxiliary regression of the jet mass, the invariant mass of a jet's particles, adds information on the mass to the
+frozen features at a small cost in fine-tuned accuracy.

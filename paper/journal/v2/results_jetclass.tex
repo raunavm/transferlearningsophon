@@ -10,10 +10,10 @@ A linear probe reaches \TaVLpJcOneFull\% on the \Kfull-class features and \TaVLp
 features, a difference of \absv{\TpVPdLpJcOneAccCoarseFull} points.
 The loss comes mainly from the Higgs-boson decays to charm and to bottom quarks, the JetClass classes that differ in a
 flavor the \Kcoarse-class set merges (figure~\ref{fig:jcclasses}).
-The random groupings reach \TaVLpJcOneRand\%, below the \Kcoarse-class model, so their accuracy on the pretraining
-classes does not carry over.
+The random groupings reach \TaVLpJcOneRand\%, below the \Kcoarse-class model, so their advantage over the \Kcoarse-class model
+on the pretraining classes does not carry over.
 
 After fine-tuning on \FtSizeESix{} jets the \Kcoarse-class model still trails the \Kfull-class model by
-\absv{\TpVPdFtJcOneAccCoarseFull} points, against a gain from pretraining of \TpVDFtJcOneGainPm{} points over the
-network trained from scratch.
+\absv{\TpVPdFtJcOneAccCoarseFull} points, while the \Kfull-class model gains \TpVDFtJcOneGainPm{} points from
+pretraining over the network trained from scratch.
 A small part of the loss therefore survives fine-tuning even on classes the network was never pretrained on.

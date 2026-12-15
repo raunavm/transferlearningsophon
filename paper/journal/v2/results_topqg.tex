@@ -1,13 +1,15 @@
 \subsection{Top tagging and quark--gluon discrimination}\label{sec:top}
 
-The two public binary benchmarks come from other simulations and lack some of the inputs the network was pretrained
-with (section~\ref{sec:tasks}).
+Top tagging and quark--gluon discrimination test transfer further still: the two public binary benchmarks come from
+other simulations and lack some of the inputs the network was pretrained with (section~\ref{sec:tasks}).
 Both gain from pretraining but do not depend on the label set within their uncertainties (table~\ref{tab:probes} and
 figure~\ref{fig:benchsize}).
 Fine-tuned on \VBenchSmallestN{} jets, the \Kfull-class model is \TpVBenchTopGainSmallestPm{} points more accurate
-than the network trained from scratch on top tagging and \TpVBenchQgGainSmallestPm{} on quark--gluon discrimination.
+than the network trained from scratch on top tagging, and \TpVBenchQgGainSmallestPm{} points on quark--gluon
+discrimination.
 On the full training sets the gain shrinks to \TpVDFtTopAccGainPm{} and \TpVDFtQgAccGainPm{} points.
 At every training size the coarser nested sets stay within \VBenchTopDiffMax{} points of the \Kfull-class model on top
 tagging and within \VBenchQgDiffMax{} on quark--gluon discrimination.
-Neither dataset carries the track displacements on which the label sets differ most, and our top-tagging configuration,
-which rescales the particle momenta as Sophon does, is weaker than the published one (appendix~\ref{app:published}).
+Neither dataset carries the track displacements on which the label sets differ most.
+Our top-tagging configuration rescales the particle momenta to a common jet $p_{\mathrm T}$, as Sophon does, and is
+weaker than the published Particle Transformer (appendix~\ref{app:published}).

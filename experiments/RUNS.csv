@@ -3639,3 +3639,7 @@ render-checkpoint-30992b5-raunav,2026-12-15T20:18:10Z,completed,"FIRST CLEAN REW
 render-checkpoint-634409a-raunav,2026-12-15T20:18:12Z,launched,"RW-T build: appendix length, raw text numbers, keywords, outline page.",experiments/FIGS/k8s/job-render-checkpoint-634409a-raunav.yaml
 render-checkpoint-634409a-raunav,2026-12-15T20:25:29Z,completed,"Clean (overfull 0); superseded by be6ac88 (refs, pileup).",audit/final_634409a
 render-checkpoint-be6ac88-raunav,2026-12-15T20:25:29Z,launched,"RW-T build with published refs and pileup contrast.",experiments/FIGS/k8s/job-render-checkpoint-be6ac88-raunav.yaml
+render-checkpoint-bbbf22b-raunav,2026-12-15T20:26:17Z,launched,"RW-T build: appendix layout (D1 and E1 tables first, two figures narrower).",experiments/FIGS/k8s/job-render-checkpoint-bbbf22b-raunav.yaml
+render-checkpoint-be6ac88-raunav,2026-12-15T20:34:45Z,completed,"Clean, 36 pp.",audit/final_be6ac88
+render-checkpoint-bbbf22b-raunav,2026-12-15T20:34:45Z,completed,"Clean, 35 pp; appendix ~15.6 pp; installment page 1 still lost its start.",audit/final_bbbf22b
+render-checkpoint-e373ac2-raunav,2026-12-15T20:34:45Z,launched,"RW-T build: E figures narrower, installment blank first page.",experiments/FIGS/k8s/job-render-checkpoint-e373ac2-raunav.yaml

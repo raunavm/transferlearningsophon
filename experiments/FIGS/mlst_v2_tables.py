@@ -43,10 +43,10 @@ DISTINCTIONS = (
     (("QCD", "flavor"), "the QCD classes into one", (("QCD_bb", "QCD_light"), ("QCD_cc", "QCD_b"), ("QCD_s", "QCD_light"))),
     (("$b$, $c$", "number"), "the number of $b$ and $c$ quarks",
      (("X_bb", "X_bq"), ("X_cc", "X_cq"), ("X_YY_bbqq", "X_YY_qqqb"), ("X_YY_bbb", "X_YY_qqb"))),
-    (("$s$ vs", "$u$, $d$"), "$s$ with $u$, $d$", (("X_ss", "X_qq"), ("X_cs", "X_cq"), ("X_YY_ssqq", "X_YY_qqqq"))),
-    (("$g$ vs", "$u$, $d$, $s$"), "gluons with $u$, $d$, $s$",
+    (("$s$ vs", "$u$, $d$"), "$s$ with $q$", (("X_ss", "X_qq"), ("X_cs", "X_cq"), ("X_YY_ssqq", "X_YY_qqqq"))),
+    (("$g$ vs", "$u$, $d$, $s$"), "gluons with $q$ and $s$",
      (("X_gg", "X_qq"), ("X_YY_qqgg", "X_YY_qqqq"), ("X_YY_bbg", "X_YY_bbq"))),
-    (("$e$ vs", r"$\mu$"), r"$e$ with $\mu$, also in $\tau$ decays", (("X_ee", "X_mm"), ("X_YY_bbee", "X_YY_bbmm"), ("X_tauhtaue", "X_tauhtaum"))),
+    (("$e$ vs", r"$\mu$"), r"$e$ with $\mu$, also when from $\tau$ decays", (("X_ee", "X_mm"), ("X_YY_bbee", "X_YY_bbmm"), ("X_tauhtaue", "X_tauhtaum"))),
     (("$b$, $c$ or", "neither"), "$b$, $c$ and light flavor",
      (("X_bb", "X_cc"), ("X_cc", "X_qq"), ("X_YY_bbqq", "X_YY_ccqq"), ("X_YY_bbe", "X_YY_qqe"))),
     (("prongs:", "number, type"), "prong number and type",
@@ -283,9 +283,9 @@ def table_rates_compact() -> str:
                    r"\end{tabular}"])
 
 
-RATES_COMPACT_CAPTION = (r"Fine-tuning learning rate of the pretrained weights, shared by all pretrained models, and of "
-                         r"the network trained from scratch, with the number of optimizer steps, for each task and "
-                         r"training size below the full top-tagging and quark--gluon training sets.")
+RATES_COMPACT_CAPTION = (r"Fine-tuning learning rates and numbers of optimizer steps for each task and training size below "
+                         r"the full top-tagging and quark--gluon training sets. The rate of the pretrained weights is "
+                         r"shared by all pretrained models.")
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
@@ -426,7 +426,7 @@ def tables23(got: dict, maps: dict) -> tuple:
     # user 2026-12-15 (RW-T 4): Tables 2 and 3 are one table, a frozen block and a fine-tuned block, same columns
     def block(title):
         return rf"\multicolumn{{{1 + len(lp_cols)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
-    t2 = _float(r"Accuracy and background rejection at 30\% signal efficiency (Rej$_{30\%}$) on the four downstream "
+    t2 = _float(r"Accuracy and background rejection at 30\% signal efficiency (Rej$_{30\%}$) on the four evaluation "
                 r"tasks, with a linear probe on the frozen features (upper block) and after fine-tuning (lower block). "
                 r"JetClass-II and JetClass are fine-tuned on \FtSizeESix{} jets, top tagging and quark--gluon "
                 r"discrimination on their full training sets.", "tab:probes",
@@ -1069,10 +1069,11 @@ def table_classmap(maps: dict) -> str:
             r"\Kfull & Class & \Kres & \Kmid & \Kcoarse \\", r"\midrule"]
     col = lambda rs: "\n".join(head + [line(r) + r" \\" for r in rs] + [r"\bottomrule", r"\end{tabular}"])  # noqa: E731
     n = (len(rows) + 2) // 3
-    cap = (r"\caption{Every JetClass-II class with its number among the \Kfull, ordered by its class in the "
-           r"\Kcoarse-, \Kmid- and \Kres-class sets, whose numbers the last three columns give. The \Kres-class "
-           r"set merges the \LitJetClassTwoNQcdClasses{} QCD classes into one. Resonant classes are named by "
-           r"their decay, QCD classes by their quark content.}\label{tab:classmap}")
+    cap = (r"\caption{Every JetClass-II class with its number among the \Kfull. The last three columns give its class "
+           r"number in the \Kres-, \Kmid- and \Kcoarse-class sets; rows are ordered by the \Kcoarse-, then the "
+           r"\Kmid-, then the \Kres-class number. The \Kres-class set merges the \LitJetClassTwoNQcdClasses{} QCD "
+           r"classes into one. Resonant classes are named by their decay, QCD classes by their quark "
+           r"content.}\label{tab:classmap}")
     return "\n".join([r"\begin{table}[p]", r"\centering", cap, r"\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{2pt}",
                       r"\begin{adjustbox}{max width=\linewidth}",
                       col(rows[:n]) + r"\hspace{0.3cm}" + col(rows[n:2 * n]) + r"\hspace{0.3cm}" + col(rows[2 * n:]),
@@ -1095,7 +1096,7 @@ def strip_bold(t: str) -> str:
 RENAME = ((r" classes + mass ", " classes + mass regression "), ("released Sophon checkpoint", "Sophon (released)"),
           ("from scratch (this work)", "trained from scratch (this work)"), ("random partitions", "17 classes (random)"),
           (r"\textit{17-class partitions}", r"\textit{17 classes, other groupings}"), ("17-class partitions", "17 classes, other groupings"),
-          (r"$^{\S}$", ""), ("multilayer-perceptron probe", "MLP probe"), ("$R_{30}$", r"Rej$_{30\%}$"), ("$R_{50}$", r"Rej$_{50\%}$"))
+          (r"$^{\S}$", ""), ("multilayer-perceptron probe", "MLP probe"), ("of the pretraining head", "of the pretrained network"), ("$R_{30}$", r"Rej$_{30\%}$"), ("$R_{50}$", r"Rej$_{50\%}$"))
 DROP_ROWS = ("random network", r"\quad BatchNorm recomputed")
 
 
@@ -1588,7 +1589,7 @@ CAPTIONS = {
     "tab:mass": r"Jet-mass resolution $\sigma_r$ and median response of the estimated mass over the generator-level mass, "
                 r"on JetClass-II test jets with a generator-level match.",
     "tab:published": r"Published models beside ours on top tagging and quark--gluon discrimination, as each paper "
-                     r"reports them; ours at the decimals of the most precise published value of a column. The "
+                     r"reports them. Our values are rounded to the decimals of the most precise published value in each column. The "
                      r"quark--gluon rows with particle types use the five types of our inputs. The row ``188 classes, kinematic inputs only'' is a single run; a dash marks a "
                      r"value the paper does not report.",
 }

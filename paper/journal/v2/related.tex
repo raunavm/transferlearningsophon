@@ -5,10 +5,12 @@ Huh et al.\ merged the ImageNet classes along the WordNet tree and found that th
 fine-tuning on detection and scene classification~\cite{huh}.
 Hong et al.\ pretrained on several levels of the class hierarchy of the full ImageNet dataset, and in their results the
 gap between the finest and the coarsest labels is larger for linear probes than after fine-tuning~\cite{hong}.
-Ramanujan et al.\ found the finest classes to give the most robust fine-tuned models~\cite{ramanujan}, and in weakly
-supervised pretraining the hashtag vocabulary that best matches the target classes transfers best~\cite{mahajan}.
+Ramanujan et al.\ found the finest classes to give the most robust fine-tuned models~\cite{ramanujan}.
+In weakly supervised pretraining, the hashtag vocabulary that best matches the target classes transfers
+best~\cite{mahajan}.
 Training on finer labels can raise the accuracy on the coarse classes themselves~\cite{chen}, though not on every
 dataset~\cite{pirovano}.
+
 What a representation keeps about merged classes has also been measured directly.
 Late in training, the last-layer features of each class contract toward the class mean~\cite{papyan}, yet subclasses
 often stay separable enough to be recovered by clustering~\cite{sohoni}.
@@ -16,28 +18,27 @@ Yang et al.\ found subclasses merged at random to stay better separated in the l
 merged into a natural superclass~\cite{yang}.
 Our random groupings follow theirs, and we add transfer to other tasks and fine-tuning.
 
-In jet physics, supervised classification is the pretraining objective of the Particle Transformer, whose pretraining on
+In jet physics, the classes of a supervised pretraining have so far been fixed, or have changed together with the jets.
+Supervised classification is the pretraining objective of the Particle Transformer, whose pretraining on
 the ten classes of JetClass improves top tagging and quark--gluon discrimination after fine-tuning~\cite{part}.
 Sophon moved to the much finer classes of JetClass-II and to the direct use of output scores and frozen
 features~\cite{sophon}, and CMS trains its taggers on many classes of decays~\cite{cmspart,glopartdp}.
 Supervised classification has been compared with masked-particle and generative pretraining on the same
 jets~\cite{objectives}.
-Self-supervised objectives~\cite{jetclr,rs3l,mpmtok,rieck,jbot,rino} such as masked particle modeling are evaluated with
-a frozen and with a fine-tuned backbone as a function of the number of labeled jets~\cite{mpm}, the two modes we compare
-as well.
+Self-supervised objectives~\cite{jetclr,rs3l,mpmtok,rieck,jbot,rino} such as masked particle modeling have been evaluated
+with the network frozen and fine-tuned, as a function of the number of labeled jets~\cite{mpm}; we compare the same
+two modes.
 Contrastive pretraining on growing subsets of JetClass has been fine-tuned on top tagging~\cite{zhaossl}, SuperJEPA
 combines a predictive self-supervised objective with classification~\cite{superjepa}, and the features of a network
 trained for particle reconstruction can be read out by one linear layer for jet flavor identification~\cite{mlpf_fm}.
-In these studies the classes of the supervised objective are fixed, or change together with the jets used for
-pretraining.
 
-Production taggers also add auxiliary targets to the classification.
+Taggers used in the experiments' analyses also add auxiliary targets to the classification, and their studies measure
+the tagger's outputs, not the features.
 Removing the two auxiliary track objectives of the ATLAS flavor tagger GN2 lowers its rejection of charm and of
 light-flavor jets by up to \LitGnTwoAuxRejectionDropPercent\%~\cite{gntwo}.
-The CMS Global Particle Transformer adds log-cosh regressions of the jet mass to its classification loss, with the weight
-our models use~\cite{glopart,glopartdp}, and CMS also regresses the mass of boosted jets with a dedicated graph
+The CMS Global Particle Transformer adds log-cosh regressions of the jet mass to its classification loss, with the same weight
+as ours (section~\ref{sec:massmethod})~\cite{glopart,glopartdp}, and CMS also regresses the mass of boosted jets with a dedicated graph
 network~\cite{cmsmassreg}.
 In ATLAS, a network for boosted Higgs bosons trained for classification together with regression of the jet mass and
-transverse momentum was about \LitAtlasUnifiedEffDropPercent\% less efficient at classification than a dedicated
+transverse momentum, the momentum perpendicular to the beams, was about \LitAtlasUnifiedEffDropPercent\% less efficient at classification than a dedicated
 classifier~\cite{atlasgnx}.
-These studies measure the tagger's own outputs, not what the auxiliary target leaves in the features for other tasks.

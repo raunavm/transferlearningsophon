@@ -1,5 +1,7 @@
 \subsection{Downstream tasks, metrics and uncertainties}\label{sec:tasks}
 
+Three tasks test transfer beyond the pretraining classes: new classes, other simulations, and a signal that is in no
+label set.
 JetClass~\cite{part} has ten classes of jets from Higgs bosons, $W$ and $Z$ bosons, top quarks and QCD.
 Unlike JetClass-II, it was simulated without pileup, and in a narrower range of $p_{\mathrm T}$.
 None of its classes is a pretraining label.
@@ -9,19 +11,25 @@ inputs the network was pretrained with: the first provides only the particle mom
 Missing inputs are set to zero in fine-tuning and filled with typical values for the probes
 (appendix~\ref{app:training}).
 The resonance benchmark repeats Sophon's test~\cite{sophon}.
-Jets from a particle $X$ of mass \XbxMx~GeV decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets with a
-soft-drop mass between \XbxWindowLo{} and \XbxWindowHi~GeV.
+Within a soft-drop mass window of \XbxWindowLo{} to \XbxWindowHi~GeV, jets from a particle $X$ of mass \XbxMx~GeV
+decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets.
 We quote the signal efficiency at a background efficiency of \VXbxEpsB\%.
-$X\to bs$ is a class of none of the label sets.
+No label set has a class $X\to bs$.
+On this benchmark a classifier with one hidden layer, initialized from that of the pretrained output head, is trained
+on the frozen features, as Sophon does for $X\to bs$~\cite{sophon}; we average \MlstXbxHeadSeedsWord{} seeds of it per
+model.
 
 We report the accuracy and the AUC, the area under the receiver operating characteristic curve, averaged over
 one-versus-rest problems when a task has more than two classes.
-The background rejection $\mathrm{Rej}_{x\%}$ is the inverse of the background efficiency at a signal efficiency of
+The signal (background) efficiency is the fraction of signal (background) jets that a selection accepts, and the
+background rejection $\mathrm{Rej}_{x\%}$ is the inverse of the background efficiency at a signal efficiency of
 $x\%$~\cite{part}.
 The recall of a class is the fraction of its jets that the classifier assigns to it.
-Unless stated otherwise, values are the mean and standard deviation over \VRunsWord{} independently pretrained models
-(\VRandWord{} random groupings, two runs with the mass regression), and bands and bars in figures show the same.
+Unless stated otherwise, values are the mean and standard deviation over the \VRunsWord{} independently pretrained
+models of each label set (\VRandWord{} for the random groupings, two for the models with the mass regression), and
+bands and bars in figures show the same.
 Differences between label sets are taken between models of the same seed.
-A difference involving the models with the mass regression, whose two runs give no useful spread of differences, is
-quoted with the standard deviations of both models combined, including the uncertainty from the finite test sample.
+With two runs, the models with the mass regression give no useful spread of differences.
+A difference involving them is therefore quoted with the standard deviations of both models combined, including the
+uncertainty from the finite test sample.
 We call a difference significant when it exceeds three standard deviations.

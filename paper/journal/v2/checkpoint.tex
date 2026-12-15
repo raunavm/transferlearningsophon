@@ -96,6 +96,8 @@
 \let\AppOrigTable\table \let\AppOrigEndTable\endtable
 \renewenvironment{table}[1][]{\AppOrigTable[htbp]}{\AppOrigEndTable}
 \RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
+% user 2026-12-15 (RW-T 4): the appendix within 15 pages; tighter space between floats there
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \input{appendix}
 
 \FloatBarrier

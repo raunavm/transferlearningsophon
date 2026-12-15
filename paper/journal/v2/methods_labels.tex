@@ -1,10 +1,11 @@
 \subsection{Label sets}\label{sec:labelsets}
 
 A label set maps the \Kfull{} classes onto fewer classes, and a model pretrained with it learns only those.
-Each of the four nested label sets merges classes of the one before along named distinctions (table~\ref{tab:sets} and
-figure~\ref{fig:design}; the full map is table~\ref{tab:classmap}).
+Each nested label set after the first merges classes of the set before it along distinctions that can be named
+(table~\ref{tab:sets} and figure~\ref{fig:design}; the full map is table~\ref{tab:classmap}).
 The \Kres-class set merges the QCD classes into one and keeps every resonant class.
-The \Kmid-class set labels a decay only by whether it contains a bottom quark, else a charm quark, else neither.
+Of a decay's quark flavor, the \Kmid-class set keeps only whether it contains a bottom quark, failing that a charm
+quark, or neither.
 It no longer separates strange from light quarks, gluons from quarks, or electrons from muons.
 The \Kcoarse-class set removes the remaining quark flavor.
 It keeps what every set keeps: the number of decay products, and whether each is a quark or gluon, an electron or muon,
@@ -12,7 +13,7 @@ a tau lepton or a neutrino.
 \input{tables/table1}%
 \vfig{fig1_design}{The four nested label sets on example jets from eight of the \Kfull{} classes. Each row is a label
 set, and brackets show which classes it merges. Each disc shows one simulated jet in the plane of pseudorapidity $\eta$
-and azimuthal angle $\phi$ within the jet radius, with one dot per particle whose area grows with its $p_{\mathrm T}$.
+(an angle from the beam) and azimuthal angle $\phi$ (around it) within the jet radius, with one dot per particle whose area grows with its $p_{\mathrm T}$.
 Here $\ell$ is an electron or muon.}{fig:design}
 
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups at
@@ -20,7 +21,11 @@ random and keeps the QCD jets as one class.
 Its groups receive the same shares of the training jets as the resonant groups of the \Kcoarse-class set, so a random
 grouping differs from that set only in which classes it merges.
 We pretrain \VRandWord{} random groupings, one run each.
+
 Because the sampling of the training jets does not depend on the label set, models pretrained with the same seed see
-the same jets in the same order and start from the same weights in every layer except the last.
-Three further \Kcoarse-class groupings, which differ only in where a boundary between quark flavors is drawn, are
-described in appendix~\ref{app:flavor}.
+the same jets in the same order and start from the same weights in every layer except the final output layer, whose
+size depends on the label set.
+
+Three further \Kcoarse-class groupings, the flavor-boundary groupings, differ only in where one boundary between quark
+flavors is drawn: one has no such boundary, one separates the four-quark decays that contain a bottom quark from the
+others, and one moves the same number of four-quark decays at random (appendix~\ref{app:flavor}).

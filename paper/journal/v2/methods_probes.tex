@@ -10,9 +10,6 @@ On JetClass-II the probes are trained and tested on class-balanced jets, so that
 Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, test a single distinction.
 As references we also probe an untrained network in \VRunsWord{} random initializations and the checkpoint released with
 Sophon~\cite{sophon}.
-For the resonance benchmark of section~\ref{sec:tasks}, a classifier with one hidden layer, started from the hidden
-layer of the pretrained output layer, is trained on the frozen features, as Sophon does for $X\to bs$~\cite{sophon}.
-We average \MlstXbxHeadSeedsWord{} seeds of it per model.
 
 In fine-tuning every weight adapts, and the output layer is replaced by a new one with random weights.
 The reference is the same network trained from random weights on the downstream task alone, with

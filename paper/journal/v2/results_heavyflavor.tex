@@ -16,12 +16,14 @@ At 90\% $X\to b\bar b$ efficiency, a linear probe on the \Kfull-class features r
 \TrVRejNinetyBbFull.
 The \Kmid-class set, which still labels the two decays apart, reaches \TrVRejNinetyBbMid, while the \Kcoarse-class
 set, which merges them, reaches \TrVRejNinetyBbCoarse.
-The four-quark decays $X\to YY\to b\bar bqq$ and $c\bar cqq$ fall in the same way, from \TrVRejNinetyBbqqFull{} to
-\TrVRejNinetyBbqqCoarse.
+The separation of the four-quark decays $X\to YY\to b\bar bqq$ and $c\bar cqq$ falls in the same way, from
+\TrVRejNinetyBbqqFull{} with the \Kfull-class features to \TrVRejNinetyBbqqCoarse{} with the \Kcoarse-class
+features.
 
-A distinction need not be labeled in a class to survive there (figure~\ref{fig:pairs}(b)).
+A distinction can survive among the jets of a class whose label does not carry it (figure~\ref{fig:pairs}(b)).
 The \Kres-, \Kmid- and \Kcoarse-class sets all label QCD jets as one class.
-QCD jets with a bottom quark are separated from light QCD jets with a rejection of \TrVRejNinetyQcdBMid{} by the
+QCD jets with a bottom quark are separated from light QCD jets, those without bottom, charm or strange quarks, with a
+rejection of \TrVRejNinetyQcdBMid{} by the
 \Kmid-class features, but only \TrVRejNinetyQcdBCoarse{} by the \Kcoarse-class features.
 These two sets differ only in the labels of the resonant classes.
 The features therefore keep a flavor distinction for all jets as long as some classes require it.
@@ -30,7 +32,7 @@ Fine-tuning on \FtSizeESix{} labeled jets restores part of this separation (tabl
 Every pretrained model then rejects $X\to c\bar c$ by more than the test sample can measure, \VRejNinetyFtBbCoarse,
 against \TrVRejNinetyFtBbScratch{} for the network trained from scratch.
 On the four-quark decays, however, the \Kcoarse-class model reaches \TrVRejNinetyFtBbqqCoarse{} against
-\VRejNinetyFtBbqqFull{} for the \Kfull-class model, and on QCD jets with $b\bar b$ against $c\bar c$
-\TrVRejNinetyFtQcdBbCoarse{} against \TrVRejNinetyFtQcdBbFull.
+\VRejNinetyFtBbqqFull{} for the \Kfull-class model, and in separating QCD jets with $b\bar b$ from those with
+$c\bar c$ it reaches \TrVRejNinetyFtQcdBbCoarse, against \TrVRejNinetyFtQcdBbFull.
 Even a million labeled jets of all \Kfull{} classes do not teach the coarse model every flavor distinction that its
 pretraining did not require.
