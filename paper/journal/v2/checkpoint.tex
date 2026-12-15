@@ -17,7 +17,8 @@
 \usepackage{xparse}
 \usepackage{xstring}
 \usepackage{xspace}     % the power-of-ten macros end in \xspace (mlst_v2_tables.space_after_powers)
-\widowpenalty=\maxdimen \clubpenalty=\maxdimen   % no single line of a paragraph alone on a page
+\widowpenalty=10000 \clubpenalty=10000   % no single line of a paragraph alone on a page (10000, not \maxdimen:
+% club + widow of a two-line paragraph overflowed TeX's integers and lost a page, 2026-12-15)
 % A build macro in prose (ledger 38): \mean{\V..} its value without the spread, \absv{\V..} without the sign,
 % \absmean{\V..} both; the number printed is always the macro's.
 \newcommand{\meanx}[1]{\IfSubStr{#1}{\,}{\StrBefore{#1}{\,}}{#1}}

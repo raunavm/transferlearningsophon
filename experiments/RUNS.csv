@@ -3643,3 +3643,5 @@ render-checkpoint-bbbf22b-raunav,2026-12-15T20:26:17Z,launched,"RW-T build: appe
 render-checkpoint-be6ac88-raunav,2026-12-15T20:34:45Z,completed,"Clean, 36 pp.",audit/final_be6ac88
 render-checkpoint-bbbf22b-raunav,2026-12-15T20:34:45Z,completed,"Clean, 35 pp; appendix ~15.6 pp; installment page 1 still lost its start.",audit/final_bbbf22b
 render-checkpoint-e373ac2-raunav,2026-12-15T20:34:45Z,launched,"RW-T build: E figures narrower, installment blank first page.",experiments/FIGS/k8s/job-render-checkpoint-e373ac2-raunav.yaml
+render-checkpoint-e373ac2-raunav,2026-12-15T20:44:48Z,completed,"Clean 35 pp; appendix ~15.6; installment outline still lost its first page (blank page did not absorb it).",audit/final_e373ac2
+render-checkpoint-b0533ab-raunav,2026-12-15T20:44:48Z,launched,"RW-T build: editor pass (97 of 101 items applied; 38, 63, 72, 97 no change), appendix float spacing, installment outline last.",experiments/FIGS/k8s/job-render-checkpoint-b0533ab-raunav.yaml

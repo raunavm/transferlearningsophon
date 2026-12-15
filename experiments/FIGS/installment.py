@@ -18,15 +18,15 @@ def main() -> None:
            "\\makeatletter\\let\\@writefile\\@gobbletwo\\providecommand\\hyper@newdestlabel[2]{}"
            "\\InputIfFileExists{checkpoint.aux}{}{}\\makeatother\n",
            "\\begin{document}\n\\makeatletter\\let\\label\\@gobble\\makeatother\n",
+           "\\begin{center}\\Large First installment of the rewrite\\end{center}\n",
+           "\\input{installment_outline}\n\\clearpage\n",
            "\\begin{abstract}\n\\noindent\\input{abstract}\n\\end{abstract}\n"]
     for p in PARTS:
         if p == "results_classes":
             # numbered as in the paper: section 4, and figure 2 and table 2 the first floats of 4.1
             doc.append("\\setcounter{section}{3}\\section{Results}\n\\setcounter{figure}{1}\\setcounter{table}{1}\n")
         doc.append(f"\\input{{{p}}}\n\\FloatBarrier\n")
-    # the page of headings and claims last: as the document's first text, its first page was lost in two builds
-    doc += ["\\clearpage\n\\renewcommand{\\thefigure}{2, earlier version}\n", OLD_FIG2,
-            "\n\\clearpage\n\\input{installment_outline}\n\\end{document}\n"]
+    doc += ["\\clearpage\n\\renewcommand{\\thefigure}{2, earlier version}\n", OLD_FIG2, "\n\\end{document}\n"]
     (V2 / "installment.tex").write_text("".join(doc))
 
 
