@@ -8,23 +8,23 @@ drawn with the rewrite's names (RW-5):
 
   fig1_design         Fig. 1: the label sets as a tree over eight real jets
   fig2_accuracy       Fig. 2: accuracy of each label set, linear probe and fine-tuned, trained from scratch dashed
+  fig2_accuracy_pair  Fig. 2 as two panels (draft, HANDOFF RWFIGS): JetClass-II and JetClass, probe open, fine-tuned filled
   fig3_merges         Fig. 3: recall change from 188 classes by kind of merge, at 43 and 17 classes
   fig4_umap           Fig. 4: UMAP of the frozen features of X->bb and X->cc jets, 188 and 17 classes
   fig5_bbcc           Fig. 3: X->bb against X->cc and QCD with b against light, the curves with their ratio to 188
                       classes; Rej90 of X->bb against X->cc against accuracy
-  fig6_qcd            Fig. C4: QCD bb against cc, the curves with their ratio to 188 classes
   fig7_resonance      Fig. 7: X->bb and X->bs, signal efficiency against background efficiency, the ratio to 188 classes
   fig8_jetclass       Fig. 8: JetClass recall per class, 17 minus 188 classes, linear probe and fine-tuned
   fig9_size           Fig. 9: fine-tuned accuracy on JetClass-II and JetClass against the number of training jets, with
                       the difference to 188 classes
   figB1_validation    Fig. B1: validation accuracy of the pretraining runs against epoch
-  figC1_pairs         Fig. C1: X->bbqq against ccqq and X->bc against bq, cs
+  figC1_pairs         Fig. C3: X->bbqq against ccqq, X->bc against bq, cs, QCD bb against cc (old C3 and C4)
   figC2_flavor        Fig. C2: X->bb against X->cc for the flavour-boundary groupings
-  figC3_confusion     Fig. C3: accuracy on the 188 classes against the share of confused jets kept apart
+  figC3_confusion     data release (RELEASE): accuracy on the 188 classes against the share of confused jets kept apart
   figC8_benchmarks_size  Fig. C8: fine-tuned accuracy on top tagging and quark-gluon discrimination against the number
                       of training jets (10^3 to 10^5), with the difference to 188 classes
   figE1_mass          Fig. E1: mass resolution of each label set, probe, mass output and soft-drop mass
-  figE2_massdiff      Fig. E2: every row of Table 4, its relative change with the mass regression (positive = better)
+  figE2_massdiff      data release (RELEASE): every row of Table 4, its relative change with the mass regression (positive = better)
   figE3_mass_size     Fig. E3: JetClass-II and JetClass against training size, with and without the mass regression
   figE4_probe_scaling Fig. E4: linear-probe accuracy against training size, four tasks
 
@@ -69,7 +69,8 @@ import v2_sizes as VS  # noqa: E402
 M = C.M
 OUT = C.P.REPO / "paper/journal/v2/figures"
 # RW-5: one name each
-NAMES = {"RAND": "17 classes, random grouping", "L162_MASS": "162 classes + mass regression",
+NAMES = {"RAND": "17 classes (random)",       # HANDOFF RWFIGS (2): one name in every legend and axis
+         "L162_MASS": "162 classes + mass regression",
          "R16_Q1_MASS": "17 classes + mass regression", "SCRATCH": "trained from scratch", "SOPHON": "Sophon (released)",
          "INIT_BN": "untrained network"}
 OUTPUT_SCORES = "(output scores)"        # Sophon's X->bb discriminant, summed from the network's output scores
@@ -305,7 +306,7 @@ def draw_fig1(path: pathlib.Path) -> None:
 ACC_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
 ACC_X = (0.0, 1.0, 2.0, 3.0, 4.6)        # the random groupings apart, behind a dotted divider at ACC_DIVIDER
 ACC_DIVIDER = 3.8
-ACC_TICKS = ("188", "162", "43", "17", "17\nrandom")
+ACC_TICKS = ("188\nclasses", "162\nclasses", "43\nclasses", "17\nclasses", "17 classes\n(random)")    # RWFIGS (2)
 ACC_XLIM = (-0.5, 5.1)
 ACC_ROWS = (("probe", "linear probe", False), ("ft", "fine-tuned", True))     # (mode, its name, filled)
 ACC_TASKS = ("JetClass-II", "JetClass")
@@ -316,7 +317,7 @@ ACC_STEP = 2.0               # points between gridlines; a panel spans a whole n
 ACC_PAD = 0.3                # points kept free between the outermost bar or line and the frame
 ACC_DOT, ACC_BAR, ACC_CAP, ACC_MEW = 6.0, 1.3, 2.5, 1.4      # pt: marker, bar width, cap length, marker edge
 ACC_YLABEL = "Accuracy (%)"
-ACC_XLABEL = "Pretraining label set (classes)"
+ACC_XLABEL = "Pretraining label set"
 
 
 def accuracy_runs(task: str) -> dict:
@@ -391,7 +392,7 @@ def draw_fig2(path: pathlib.Path) -> None:
                Line2D([], [], linestyle="none", marker=S.MARKERS["RAND"], markersize=ACC_DOT * 0.92,
                       markeredgecolor=S.SERIES["RAND"], markeredgewidth=ACC_MEW, markerfacecolor=S.SERIES["RAND"],
                       fillstyle="left", markerfacecoloralt="white",
-                      label="random groupings")]           # blind read 1, A33: the diamond behind the dotted divider;
+                      label=S.LEGEND["RAND"])]           # blind read 1, A33: the diamond behind the dotted divider;
     # blind read 2, A26: half filled, as it is open in the probe row and filled in the fine-tuned row
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=2.2, columnspacing=1.6)
     S.save(fig, path)
@@ -648,31 +649,6 @@ def _pair_legend(fig, nets: tuple = NETS, markers: bool = False) -> None:
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
 
 
-def _pairs_figure(path: pathlib.Path, keys: tuple, titles: tuple) -> None:
-    """Two pairs side by side, each its curves over the ratio to 188 classes, one legend above (Figs. 6 and C1)."""
-    docs = R._family("pairs")
-    w, h, rh, gap, left, top = 6.15, 4.4, 1.9, 1.0, 1.45, 1.55
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
-    mains, ratios, vals = [], [], []
-    for i, (key, title) in enumerate(zip(keys, titles)):
-        ax, rx, v = _pair_curves(fig, left + i * (w + gap), top, w, h, rh, docs, key)
-        S.title(ax, title)
-        S.labels(rx, xlabel=PAIR_XLABEL, ylabel=PAIR_RLABEL if i == 0 else None)
-        if i == 0:
-            S.labels(ax, ylabel=PAIR_YLABEL)
-        mains.append(ax)
-        ratios.append(rx)
-        vals += v
-    R._y_range(mains)
-    R._ratio_axis(ratios, vals, "log")
-    for ax in mains:
-        ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
-    S.letter_panels(mains)
-    _start_at_188(fig)
-    _pair_legend(fig)
-    S.save(fig, path)
-
-
 # ------------------------------------------------------------------ Fig. 4: X->bb and X->cc in the frozen features
 UMAP_SET = "two_prong"
 UMAP_MODELS = (("mtx-l188-s1", "L188"), ("mtx-r16q1-s1", "R16_Q1"))     # pretraining run 1, as the gallery's (L12)
@@ -715,9 +691,11 @@ def draw_fig4_umap(path: pathlib.Path) -> None:
 # ------------------------------------------------------------------ Fig. 5: X->bb against X->cc
 BBCC = "bb_vs_cc"
 QCD_B = "qcd_b_vs_light"        # Fig. 3(b) (coordinator 2026-12-12: moved from Fig. C4)
-QCD_BBCC = "qcd_bb_vs_cc"       # Fig. C4, alone
+QCD_BBCC = "qcd_bb_vs_cc"       # Fig. C3(c) (HANDOFF RWFIGS (3), with old C3)
 CURVE_LOOK = {BBCC: (r"$X\to b\bar{b}$ vs $c\bar{c}$", r"Rejection of $X\to c\bar{c}$", r"$X\to b\bar{b}$ efficiency"),
               QCD_B: (r"QCD with $b$ vs light", "Rejection of light QCD", r"Efficiency of QCD with $b$"),
+              "bbqq_vs_ccqq": (R.PAIR_TITLE["bbqq_vs_ccqq"], PAIR_YLABEL, PAIR_XLABEL),
+              "bc_vs_bq_cs": (R.PAIR_TITLE["bc_vs_bq_cs"], PAIR_YLABEL, PAIR_XLABEL),
               QCD_BBCC: (r"QCD $b\bar{b}$ vs $c\bar{c}$", r"Rejection of QCD $c\bar{c}$", r"QCD $b\bar{b}$ efficiency")}
 
 
@@ -772,29 +750,24 @@ def draw_fig5_bbcc(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. C4: QCD bb against cc
-def draw_fig6_qcd(path: pathlib.Path) -> None:
-    """Fig. C4 (coordinator 2026-12-12): QCD jets with bb against those with cc, one panel with no letter (QCD with b
-    against light QCD moved to Fig. 3(b)), the layout of Fig. C2."""
-    docs = R._family("pairs")
-    w, h, rh, left, top = 7.6, 4.4, 1.9, (S.PRINT_W - 7.6) / 2 + 0.4, 1.55
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
-    ax, _ = _curve_panel(fig, left, top, w, h, rh, docs, QCD_BBCC)
-    title = ax.get_title()
-    ax.set_title("(a) " + title)              # _start_at_188 finds a pair panel by its letter
-    _start_at_188(fig)
-    ax.set_title(title)
-    _pair_legend(fig)
-    S.save(fig, path)
-
-
 # ------------------------------------------------------------------ Fig. C1: the other resonant pairs
 C1_PAIRS = ("bbqq_vs_ccqq", "bc_vs_bq_cs")
 
 
 def draw_figC1_pairs(path: pathlib.Path) -> None:
-    """Fig. C1 (coordinator 2026-12-11): X->YY->bbqq against ccqq and X->bc against bq, cs, the layout of Fig. 6."""
-    _pairs_figure(path, C1_PAIRS, tuple(R.PAIR_TITLE[k] for k in C1_PAIRS))
+    """HANDOFF RWFIGS (3): the pair-rejection curves not in Fig. 3 in one figure, old C3 and C4: (a) X->YY->bbqq against
+    ccqq, (b) X->bc against bq, cs, (c) QCD bb against cc, each over its ratio to 188 classes as Fig. 3(a, b)
+    (_curve_panel); (a, b) side by side, (c) under (a); one legend above."""
+    docs = R._family("pairs")
+    w, h, rh, gap, left, top, row = 6.1, 4.4, 1.9, 1.25, 1.2, 1.55, 1.75     # Fig. 3's curve panels; row: x label, title
+    fig = S.figure_cm(S.PRINT_W, top + 2 * (h + 0.1 + rh) + row + 1.15)
+    axes = [_curve_panel(fig, left + i * (w + gap), top, w, h, rh, docs, key, ratio_label=i == 0)[0]
+            for i, key in enumerate(C1_PAIRS)]
+    axes.append(_curve_panel(fig, left, top + h + 0.1 + rh + row, w, h, rh, docs, QCD_BBCC)[0])
+    S.letter_panels(axes)
+    _start_at_188(fig)
+    _pair_legend(fig)
+    S.save(fig, path)
 
 
 # ------------------------------------------------------------------ Fig. C2: the flavor-boundary groupings
@@ -1003,9 +976,9 @@ def draw_figE2_massdiff(path: pathlib.Path) -> None:
              fontsize=S.LABEL_PT5)
     S.letter_panels(axes)
     grey = S.GREY_DARK
-    handles = [Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, label="resolved"),
+    handles = [Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, label="significant"),
                Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, markerfacecolor="white",
-                      label="not resolved")]
+                      label="not significant")]   # RWFIGS (5): no "resolved"
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=2)
     S.save(fig, path)
 
@@ -1444,16 +1417,15 @@ def mass_tests(by_net: dict, net: str, n_test: int, e2_key: str) -> dict:
 
 
 def _dodged_tests(rx, tests: dict, net: str, j: int) -> None:
-    """A lower panel's tests (mass_tests), dodged by SIZE_DODGE in x: delta as the marker with a bar of sigma, filled
-    where resolved (|delta| > v2_sizes.SIGMA sigma, as Fig. E2), open otherwise, joined by a line."""
+    """A lower panel's tests (mass_tests), dodged by SIZE_DODGE in x: delta as a filled marker with a bar of sigma,
+    joined by a line (HANDOFF RWFIGS (4): plain error bars, one marker style)."""
     ns = sorted(tests)
     xs = [n * (1 + SIZE_DODGE) ** j for n in ns]
     for x_, n in zip(xs, ns):
         d, sg = tests[n]
         rx.errorbar(x_, d, yerr=sg, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
         rx.plot([x_], [d], linestyle="none", marker=S.MARKERS[net], markersize=G.MARKER + 0.5,
-                markeredgecolor=S.SERIES[net], markeredgewidth=0.9, zorder=2.7,
-                markerfacecolor=S.SERIES[net] if abs(d) > VS.SIGMA * sg else "white")
+                markeredgecolor=S.SERIES[net], markeredgewidth=0.9, zorder=2.7, markerfacecolor=S.SERIES[net])
     rx.plot(xs, [tests[n][0] for n in ns], color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.4)
 
 
@@ -1462,7 +1434,7 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
     17 classes without (solid) and with the mass regression (dashed, the same colour, as Fig. B1), fine-tuned
     (ft_size_runs) above, the linear probe (probe_scaling) below, mean over the three runs without and the two with;
     under each panel the build's test of with less without (mass_tests, HANDOFF E3LOWER: difference of the means,
-    combined SD, Table E2's at 10^6, filled where resolved). Every marker filled in the upper panels: open means not resolved here."""
+    combined SD, Table E2's at 10^6; HANDOFF RWFIGS (4): plain error bars, every marker filled)."""
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
     lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
     cell = h + 0.1 + lh + SIZE_ROW_GAP
@@ -1493,12 +1465,8 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
                       markersize=G.MARKER + 0.5, label=S.LEGEND[n]) for n in nets]
     handles += [Line2D([], [], color=S.GREY_DARK, linestyle="-", linewidth=S.LW_CURVE, label="without mass regression"),
-                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="with mass regression"),
-                Line2D([], [], color=S.GREY_DARK, linestyle="none", marker="o", markersize=G.MARKER + 0.5,
-                       label="resolved"),
-                Line2D([], [], color=S.GREY_DARK, linestyle="none", marker="o", markersize=G.MARKER + 0.5,
-                       markerfacecolor="white", label="not resolved")]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
+                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="with mass regression")]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6)
     S.letter_panels(axes)
     if not final:
         _draft_stamp(fig, pathlib.Path(path).stem)
@@ -1664,23 +1632,24 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 1
            ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1),
            ("fig9_size", draw_fig9_size, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
-           ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("fig6_qcd", draw_fig6_qcd, 15.0, 6.1),
-           ("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
+           ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
            ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1),
-           ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1), ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
+           ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
            ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.1))
+# HANDOFF RWFIGS (user RW-T 4): to the data release, no longer in the paper; still drawn, after the paper's
+RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig2_accuracy_pair": "fig:accuracypair",
                 "fig5_bbcc": "fig:pairs",
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
-                "fig6_qcd": "fig:qcd", "figC3_confusion": "fig:confusion", "figC2_flavor": "fig:flavorcurves",
+                "figC2_flavor": "fig:flavorcurves",
                 "fig8_jetclass": "fig:jcclasses", "figC8_benchmarks_size": "fig:benchsize", "figE1_mass": "fig:mass",
-                "figE2_massdiff": "fig:massdiff", "figE3_mass_size": "fig:masssize",
+                "figE3_mass_size": "fig:masssize",
                 "figE4_probe_scaling": "fig:probescaling"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
-ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig6_qcd": (0.5, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
+ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}
 
 
@@ -1696,7 +1665,7 @@ def main() -> int:
         import style_v4
         figcheck.BOOK_MAX_H_CM = PAPER_MAX_H_CM      # the paper's page, not the results book's
         figcheck.ASPECT_OF.update(ASPECT_OF)
-        spec = {stem: (cm, least) for stem, _, cm, least in FIGURES}
+        spec = {stem: (cm, least) for stem, _, cm, least in FIGURES + RELEASE}
         original = style_v3.save
 
         def save(fig, path):
@@ -1711,7 +1680,7 @@ def main() -> int:
         for mod in (style_v3, style_v4, S):
             mod.save = save
     with names():
-        for stem, draw, _, _ in FIGURES:
+        for stem, draw, _, _ in FIGURES + RELEASE:
             v2_style()
             draw(a.outdir / stem)
             print(f"{stem}: drawn")

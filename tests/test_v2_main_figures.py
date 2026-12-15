@@ -31,11 +31,12 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_accuracy", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
-         "fig4_umap", "figC1_pairs", "fig6_qcd", "figC3_confusion", "figC2_flavor", "fig8_jetclass",
-         "figC8_benchmarks_size", "figE1_mass", "figE2_massdiff", "figE3_mass_size", "figE4_probe_scaling"]
+         "fig4_umap", "figC1_pairs", "figC2_flavor", "fig8_jetclass",
+         "figC8_benchmarks_size", "figE1_mass", "figE3_mass_size", "figE4_probe_scaling"]
+RELEASE = ["figC3_confusion", "figE2_massdiff"]          # HANDOFF RWFIGS: to the data release, still drawn
 LABELS = ["fig:design", "fig:accuracy", "fig:accuracypair", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
-          "fig:umap", "fig:otherpairs", "fig:qcd", "fig:confusion", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
-          "fig:mass", "fig:massdiff", "fig:masssize", "fig:probescaling"]
+          "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
+          "fig:mass", "fig:masssize", "fig:probescaling"]
 N_MAIN = 5
 
 
@@ -47,7 +48,7 @@ def figures():
     S.save = lambda fig, path: caught.__setitem__(pathlib.Path(path).stem, fig)
     try:
         with V.names():
-            for stem, draw, _, _ in V.FIGURES:
+            for stem, draw, _, _ in V.FIGURES + V.RELEASE:
                 V.v2_style()
                 draw(pathlib.Path(stem))
     finally:
@@ -89,13 +90,14 @@ def test_the_figures_of_the_list_and_their_names():
     assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == [s_ for s_ in STEMS[:N_MAIN + 1]
                                                                           if s_ != "fig2_accuracy_pair"]
     assert list(V.FIGURE_NAMES) == STEMS and list(V.FIGURE_NAMES.values()) == LABELS
+    assert [stem for stem, *_ in V.RELEASE] == RELEASE and not set(RELEASE) & set(V.FIGURE_NAMES)
     assert not {"fig3_classes", "figA_pairs", "figA5", "fig4_training_size", "fig5_resonance"} & set(V.FIGURE_NAMES)
 
 
 def test_the_names_are_the_rewrites_and_the_gallery_keeps_its_own():
     before, series, markers = dict(S.LEGEND), dict(S.SERIES), dict(S.MARKERS)
     with V.names():
-        assert S.LEGEND["RAND"] == "17 classes, random grouping" and S.LEGEND["SCRATCH"] == "trained from scratch"
+        assert S.LEGEND["RAND"] == "17 classes (random)" and S.LEGEND["SCRATCH"] == "trained from scratch"
         assert S.MARKERS["RAND"] == V.RAND_MARKER == "D"                  # user 2026-12-11: a diamond, not a plus
         assert all(S.MARKERS[k] == "o" for k in ("L188", "L162", "R42_Q1", "R16_Q1"))
         assert {k: S.SERIES[k] for k in V.V2_SERIES} == V.V2_SERIES       # user 2026-12-11, Option A
@@ -205,7 +207,7 @@ def test_fig2_accuracy_of_each_label_set(figures):
         V.accuracy_ylims()["JetClass"] == panels[3].get_ylim()
     assert "Change from 188 classes (points)" not in _texts(fig)
     assert [t.get_text() for t in fig.legends[0].get_texts()] == ["linear probe", "fine-tuned",
-                                                                   "trained from scratch", "random groupings"]
+                                                                   "trained from scratch", "17 classes (random)"]
     assert fig.legends[0].legend_handles[3].get_marker() == "D"          # blind read 1, A33: the diamond explained
     assert fig.legends[0].legend_handles[3].get_fillstyle() == "left"    # blind read 2, A26: neither open nor filled
 
@@ -311,7 +313,7 @@ def test_the_curves_are_told_apart_by_line_style(figures):
     dash = {n: _get_dash_pattern(ls) for n, ls in V.CURVE_LS.items()}
     assert len(set(map(str, dash.values()))) == len(dash)
     of = {{**S.SERIES, **V.V2_SERIES}[n].lower(): n for n in V.CURVE_LS}         # the v2 palette (V.names)
-    for stem in ("fig5_bbcc", "fig7_resonance", "figC1_pairs", "fig6_qcd", "figC2_flavor"):
+    for stem in ("fig5_bbcc", "fig7_resonance", "figC1_pairs", "figC2_flavor"):
         fig, seen = figures[stem], 0
         for ax in fig.axes:
             for ln in ax.lines:
@@ -331,10 +333,29 @@ def test_the_curves_are_told_apart_by_line_style(figures):
     assert refs and all(ln.get_color() == V.CURVE_REFERENCE["color"] and ln.get_linestyle() == "-" for ln in refs)
 
 
-def test_figC4_one_qcd_pair_without_a_letter(figures):
-    fig = figures["fig6_qcd"]
-    curves = [ax for ax in fig.axes if ax.get_yscale() == "log" and ax.lines and ax.get_title()]
-    assert len(curves) == 1 and not _panels(fig) and "c\\bar{c}" in curves[0].get_title()
+def test_figC1_the_other_pairs_in_one_figure(figures):
+    """HANDOFF RWFIGS (3): old C3 and C4 merged, (a) bbqq vs ccqq, (b) bc vs bq, cs, (c) QCD bb vs cc, each a curve
+    panel over its ratio panel as Fig. 3(a, b); (c) under (a)."""
+    fig = figures["figC1_pairs"]
+    panels = _panels(fig)
+    assert [ax.get_title()[:4] for ax in panels] == ["(a) ", "(b) ", "(c) "]
+    assert [ax.get_title()[4:] for ax in panels] == [V.CURVE_LOOK[k][0] for k in (*V.C1_PAIRS, V.QCD_BBCC)]
+    assert all(ax.get_yscale() == "log" and ax.lines for ax in panels)
+    assert len([a for a in fig.axes if a not in panels and a.lines]) == 3          # a ratio panel under each
+    (a, b, c) = [ax.get_position() for ax in panels]
+    assert a.y0 == pytest.approx(b.y0) and c.x0 == pytest.approx(a.x0) and c.y1 < a.y0
+    with V.names():
+        assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
+
+
+def test_one_name_for_each_model_and_no_resolved(figures):
+    """HANDOFF RWFIGS (2), (5): the random groupings are "17 classes (random)" in every legend and axis, no other form;
+    no figure text says "resolved"."""
+    for stem, fig in figures.items():
+        texts = _texts(fig) + [t.get_text() for lg in fig.legends for t in lg.get_texts()]
+        assert not [t for t in texts if "resolved" in t], stem
+        assert not [t for t in texts if "random" in t and t.replace("\n", " ") != "17 classes (random)"
+                    and "flavor boundary" not in t], stem
 
 
 def test_fig8_jetclass_classes(figures):
@@ -442,7 +463,7 @@ def test_figC8_top_and_quark_gluon_against_size(figures):
 
 def test_the_appendix_figures(figures):
     ref = _paper_series()["L188"].lower()
-    for stem in ("figC1_pairs", "fig6_qcd", "fig5_bbcc"):                 # every curve from where 188 classes starts
+    for stem in ("figC1_pairs", "fig5_bbcc"):                 # every curve from where 188 classes starts
         for ax in [a for a in figures[stem].axes if a.get_title() and a.get_yscale() == "log" and a.lines]:
             refs = [ln for ln in ax.lines if ln.get_color().lower() == ref and len(ln.get_xdata()) > 1]
             if refs:
@@ -599,7 +620,7 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
             dashed = [ln for ln in ax.lines if ln.get_color() == colours[net] and ln.get_linestyle() == "--"
                       and len(ln.get_xdata()) == len(ns)][0]
             assert np.allclose(dashed.get_ydata(), [np.mean(list(by_net[f"{net}_MASS"][n].values())) for n in ns])
-            assert dashed.get_markerfacecolor() != "white"          # open marks only "not resolved" in this figure
+            assert dashed.get_markerfacecolor() != "white"          # every marker filled (HANDOFF RWFIGS (4))
             want = {}
             for n in ns:                                            # recomputed here, not with v2_sizes
                 sides = []
@@ -622,8 +643,8 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
                 assert float(ln.get_ydata()[0]) == pytest.approx(d)
                 (_, y0), (_, y1) = c.get_segments()[0]
                 assert (y1 - y0) / 2 == pytest.approx(sg) and (y1 + y0) / 2 == pytest.approx(d)
-                assert (ln.get_markerfacecolor() != "white") == (abs(d) > 3 * sg)
-            filled[(i, net)] = [n for n in ns if abs(want[n][0]) > 3 * want[n][1]]
+                assert ln.get_markerfacecolor() != "white"          # plain error bars, one marker style (RWFIGS (4))
+            filled[(i, net)] = [n for n in ns if abs(want[n][0]) > 3 * want[n][1]]       # more than 3 SD, not drawn
             if (i, net) in ((0, "R16_Q1"), (1, "R16_Q1")):       # the writing session's numbers (HANDOFF E3LOWER)
                 pins = {0: {100_000: (-0.804, 0.149), 300_000: (-0.759, 0.180)},
                         1: {100_000: (-0.195, 0.062), 300_000: (-0.178, 0.051)}}[i]
