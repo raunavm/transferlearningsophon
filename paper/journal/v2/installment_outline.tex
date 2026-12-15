@@ -1,37 +1,35 @@
 % The installment's page of section headings with their claims (user 2026-12-15, RW-T 8); a plan, not paper text.
 \section*{Sections and their claims}
-\begin{description}\setlength{\itemsep}{2pt}
-\item[1 Introduction] The label set of a supervised pretraining is a design choice whose effect on jet features has not
+\par\smallskip\noindent\textbf{1 Introduction.} The label set of a supervised pretraining is a design choice whose effect on jet features has not
 been isolated, and simulation lets us isolate it.
-\item[2 Related work] Label granularity has been studied for images; jet pretraining has used fixed classes, or classes
+\par\smallskip\noindent\textbf{2 Related work.} Label granularity has been studied for images; jet pretraining has used fixed classes, or classes
 that change together with the jets.
-\item[3 Methods] We pretrain one network on the same jets with four nested label sets and random groupings, and
+\par\smallskip\noindent\textbf{3 Methods.} We pretrain one network on the same jets with four nested label sets and random groupings, and
 evaluate it with frozen features and after fine-tuning.
-\item[3.1 Dataset, model and pretraining] Sophon's network is pretrained on JetClass-II with Sophon's settings.
-\item[3.2 Label sets] Four nested label sets merge named distinctions; random groupings of the same size isolate the
+\par\smallskip\noindent\textbf{3.1 Dataset, model and pretraining.} Sophon's network is pretrained on JetClass-II with Sophon's settings.
+\par\smallskip\noindent\textbf{3.2 Label sets.} Four nested label sets merge named distinctions; random groupings of the same size isolate the
 number of classes.
-\item[3.3 Auxiliary mass regression] Two label sets are also pretrained with a log-cosh regression of the jet mass.
-\item[3.4 Probes and fine-tuning] Linear probes read the frozen features; fine-tuning adapts every weight and is
+\par\smallskip\noindent\textbf{3.3 Auxiliary mass regression.} Two label sets are also pretrained with a log-cosh regression of the jet mass.
+\par\smallskip\noindent\textbf{3.4 Probes and fine-tuning.} Linear probes read the frozen features; fine-tuning adapts every weight and is
 compared with training from scratch.
-\item[3.5 Downstream tasks, metrics and uncertainties] Four downstream tasks and standard metrics; values are the mean
+\par\smallskip\noindent\textbf{3.5 Downstream tasks, metrics and uncertainties.} Four downstream tasks and standard metrics; values are the mean
 and standard deviation over independently pretrained models.
-\item[4.1 Pretraining classes] Coarser labels cost \absmean{\TpVPdLpJcTwoAccCoarseFull} points of accuracy with
+\par\smallskip\noindent\textbf{4.1 Pretraining classes.} Coarser labels cost \absmean{\TpVPdLpJcTwoAccCoarseFull} points of accuracy with
 frozen features and \absmean{\TpVPdFtJcTwoAccCoarseFull} after fine-tuning on \FtSizeESix{} jets.
-\item[4.2 Heavy-flavor separation] Heavy-flavor separation falls far more than accuracy, and part of the deficit
+\par\smallskip\noindent\textbf{4.2 Heavy-flavor separation.} Heavy-flavor separation falls far more than accuracy, and part of the deficit
 survives fine-tuning.
-\item[4.3 Random groupings] Random groupings keep the accuracy but not the heavy-flavor separation: what the labels
+\par\smallskip\noindent\textbf{4.3 Random groupings.} Random groupings keep the accuracy but not the heavy-flavor separation: what the labels
 require matters, not how many classes there are.
-\item[4.4 Resonance tagging] Sophon's resonance benchmark loses signal efficiency as the labels coarsen, most for
+\par\smallskip\noindent\textbf{4.4 Resonance tagging.} Sophon's resonance benchmark loses signal efficiency as the labels coarsen, most for
 $X\to bs$.
-\item[4.5 JetClass] On classes no model was pretrained on, the coarsest labels still trail, by less.
-\item[4.6 Top tagging and quark--gluon discrimination] Both gain from pretraining with no significant dependence on
+\par\smallskip\noindent\textbf{4.5 JetClass.} On classes no model was pretrained on, the coarsest labels still trail, by less.
+\par\smallskip\noindent\textbf{4.6 Top tagging and quark--gluon discrimination.} Both gain from pretraining with no significant dependence on
 the label set.
-\item[4.7 Fine-tuning with limited labeled jets] The label set matters more when labeled jets are few.
-\item[4.8 Auxiliary mass regression] The regression improves the frozen-feature mass resolution by about a quarter at a
+\par\smallskip\noindent\textbf{4.7 Fine-tuning with limited labeled jets.} The label set matters more when labeled jets are few.
+\par\smallskip\noindent\textbf{4.8 Auxiliary mass regression.} The regression improves the frozen-feature mass resolution by about a quarter at a
 small cost in fine-tuned accuracy.
-\item[5 Discussion] Pretraining labels should require every distinction that downstream analyses may need; limits and
+\par\smallskip\noindent\textbf{5 Discussion.} Pretraining labels should require every distinction that downstream analyses may need; limits and
 outlook.
-\item[6 Conclusion] The finest labels keep the most, and a label set should be judged by the distinctions it requires.
-\item[Appendices] A label sets; B training and evaluation; C additional results; D published taggers; E mass
+\par\smallskip\noindent\textbf{6 Conclusion.} The finest labels keep the most, and a label set should be judged by the distinctions it requires.
+\par\smallskip\noindent\textbf{Appendices.} A label sets; B training and evaluation; C additional results; D published taggers; E mass
 regression.
-\end{description}

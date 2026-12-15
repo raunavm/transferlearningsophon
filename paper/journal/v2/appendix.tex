@@ -47,7 +47,7 @@ random flavor boundary & \VRejNinetyTabBbFlavOneR & \VRejNinetyTabBbqqFlavOneR &
 \end{tabular}
 \end{adjustbox}
 \end{table}
-\vfig{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen
+\vfig[0.65\linewidth]{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen
 features of the flavor-boundary groupings, with the \Kfull- and \Kcoarse-class sets for comparison. The lower panel
 gives the ratio to the \Kfull-class model.}{fig:flavorcurves}
 \FloatBarrier
@@ -71,7 +71,7 @@ The particle momenta of every jet are rescaled to a common jet $p_{\mathrm T}$ o
 Figure~\ref{fig:validation} shows the validation accuracy.
 All pretraining runs took \MlstComputeTotalGpuHours{} GPU hours, mostly on \ComputeMainGpu{} GPUs; fine-tuning took
 about \MlstFtGpuHours{} and the frozen-feature evaluations about 340.
-\vfig{figB1_validation}{Validation accuracy of the pretraining runs against epoch, each model on its own label set.
+\vfig[0.8\linewidth]{figB1_validation}{Validation accuracy of the pretraining runs against epoch, each model on its own label set.
 The shading marks the last ten epochs, among which each run's checkpoint is chosen.}{fig:validation}
 
 \paragraph{Probes.}
@@ -248,7 +248,7 @@ with the regression in pretraining it reaches \VResMlpResMass\%, and the regress
 (figure~\ref{fig:mass} and table~\ref{tab:mass}).
 Across training sizes (figure~\ref{fig:masssize}), the linear-probe accuracy on JetClass-II of the \Kres-class model
 with the regression is also significantly lower at two of the smallest sizes.
-\vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
+\vfig[0.65\linewidth]{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with the regression (filled), for each label set. The dashed line is the soft-drop
 mass.}{fig:mass}
 \input{tables/table4}

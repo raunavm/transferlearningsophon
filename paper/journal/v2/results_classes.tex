@@ -28,11 +28,11 @@ On their own classes, a million labeled jets thus restore most, but not all, of 
 Where the frozen-feature loss falls shows what each merge removes (figure~\ref{fig:merges} and table~\ref{tab:eone}).
 Relative to the \Kfull-class features, the \VEOneMidLeptonN{} classes that the \Kmid-class set merges only across
 lepton flavor lose
-\absv{\TpVEOneMidLeptonMean} points of recall on average, those merged only across quark flavor
-\absv{\TpVEOneMidQuarkMean}.
+\absv{\TpVEOneMidLeptonMeanRaw} points of recall on average, those merged only across quark flavor
+\absv{\TpVEOneMidQuarkMeanRaw}.
 Classes whose labels do not change lose as well: the QCD classes, labeled alike in the \Kres-, \Kmid- and
-\Kcoarse-class sets, lose \absv{\TpVEOneMidQcdMean} points of recall with the \Kmid-class features and
-\absv{\TpVEOneCoarseQcdMean} with the \Kcoarse-class features.
+\Kcoarse-class sets, lose \absv{\TpVEOneMidQcdMeanRaw} points of recall with the \Kmid-class features and
+\absv{\TpVEOneCoarseQcdMeanRaw} with the \Kcoarse-class features.
 An MLP probe narrows the gap between the \Kfull- and \Kcoarse-class features only from
 \TpEvLinGapFullCoarsePmPts{} to \TpEvMlpGapFullCoarsePmPts{} points (table~\ref{tab:mlpgap}), so the lost information is mostly gone from the features, not
 merely out of reach of a linear readout.

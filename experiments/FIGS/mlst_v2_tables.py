@@ -671,7 +671,7 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
                 "VDFtTopAccGain": pts(r.full("top tagging", "accuracy", "ft"), "L188", "SCRATCH", 2),
                 "VDFtQgAccGain": pts(r.full("quark/gluon tagging (Pythia)", "accuracy", "ft"), "L188", "SCRATCH", 2)})
     # RW-T 6 (user 2026-12-15): a difference always with its uncertainty, the build test's sigma
-    pmz = lambda head, a, b: MT.fmt_pm(100 * abs(r.get(head, a, b)[0]), 100 * r.get(head, a, b)[4])  # noqa: E731
+    pmz = lambda head, a, b: raw_pm(100 * abs(r.get(head, a, b)[0]), 100 * r.get(head, a, b)[4])  # noqa: E731
     out.update({"VDFtJcTwoGainPm": pmz(r.jc2_six, "L188", "SCRATCH"), "VDFtJcOneGainPm": pmz(r.jc1_six, "L188", "SCRATCH"),
                 "VDFtTopAccGainPm": pmz(r.full("top tagging", "accuracy", "ft"), "L188", "SCRATCH"),
                 "VDFtQgAccGainPm": pmz(r.full("quark/gluon tagging (Pythia)", "accuracy", "ft"), "L188", "SCRATCH")})
@@ -1042,7 +1042,6 @@ def class_name(k: str) -> str:
     return "$X\\to " + ("YY\\to " if k.startswith("X_YY_") else "") + body[1:]
 
 
-CLASSMAP_ROWS = 60      # rows per column of Table A1 (two columns a page at 8 pt)
 
 
 def classmap_rows(maps: dict) -> list:
@@ -1062,26 +1061,22 @@ def classmap_rows(maps: dict) -> list:
 
 
 def table_classmap(maps: dict) -> str:
-    """Appendix Table A1: every JetClass-II class on its own row with its class in each coarser set, two columns of
-    rows a page at 8 pt; the second page continues the same float number."""
+    """Appendix Table A1: every JetClass-II class on its own row with its class in each coarser set, three columns of
+    rows on one page (user 2026-12-15, RW-T 4: the appendix within 15 pages)."""
     rows = classmap_rows(maps)
     line = lambda r: " & ".join(str(x) for x in r)                                      # noqa: E731
-    head = [r"\begin{tabular}[t]{@{}r>{\raggedright\arraybackslash}p{3.0cm}rrr@{}}", r"\toprule",
+    head = [r"\begin{tabular}[t]{@{}r>{\raggedright\arraybackslash}p{2.7cm}rrr@{}}", r"\toprule",
             r"\Kfull & Class & \Kres & \Kmid & \Kcoarse \\", r"\midrule"]
     col = lambda rs: "\n".join(head + [line(r) + r" \\" for r in rs] + [r"\bottomrule", r"\end{tabular}"])  # noqa: E731
-    n = CLASSMAP_ROWS
-    pages = [rows[k:k + 2 * n] for k in range(0, len(rows), 2 * n)]
-    out = []
-    for p, chunk in enumerate(pages):
-        half = (len(chunk) + 1) // 2
-        cap = (r"\caption{Every JetClass-II class with its number among the \Kfull, ordered by its class in the "
-               r"\Kcoarse-, \Kmid- and \Kres-class sets, whose numbers the last three columns give. The \Kres-class "
-               r"set merges the \LitJetClassTwoNQcdClasses{} QCD classes into one. Resonant classes are named by "
-               r"their decay, QCD classes by their quark content.}\label{tab:classmap}" if p == 0
-               else r"\ContinuedFloat\caption{(continued)}")
-        out += [r"\begin{table}[p]", r"\centering", cap, r"\fontsize{8}{9.4}\selectfont\setlength{\tabcolsep}{3pt}",
-                col(chunk[:half]), r"\hspace{0.6cm}", col(chunk[half:]), r"\end{table}", ""]
-    return "\n".join(out)
+    n = (len(rows) + 2) // 3
+    cap = (r"\caption{Every JetClass-II class with its number among the \Kfull, ordered by its class in the "
+           r"\Kcoarse-, \Kmid- and \Kres-class sets, whose numbers the last three columns give. The \Kres-class "
+           r"set merges the \LitJetClassTwoNQcdClasses{} QCD classes into one. Resonant classes are named by "
+           r"their decay, QCD classes by their quark content.}\label{tab:classmap}")
+    return "\n".join([r"\begin{table}[p]", r"\centering", cap, r"\fontsize{7}{8}\selectfont\setlength{\tabcolsep}{2pt}",
+                      r"\begin{adjustbox}{max width=\linewidth}",
+                      col(rows[:n]) + r"\hspace{0.3cm}" + col(rows[n:2 * n]) + r"\hspace{0.3cm}" + col(rows[2 * n:]),
+                      r"\end{adjustbox}", r"\end{table}", ""])
 
 
 def strip_bold(t: str) -> str:
@@ -1208,8 +1203,24 @@ def published_precision(tab: str, ovo: dict | None = None) -> str:
     return "\n".join(out)
 
 
+def drop_block(t: str, title: str) -> str:
+    """A tabular without the row block headed \\multicolumn{..}{..}{title}: its heading, its rows and the \\midrule that
+    closes it (user 2026-12-15, RW-T 4: appendix D is top tagging and quark-gluon only)."""
+    lines, out, skip = t.split("\n"), [], False
+    for ln in lines:
+        if ln.strip().startswith(r"\multicolumn") and ln.strip().endswith("{" + title + r"} \\"):
+            skip = True
+            continue
+        if skip:
+            if ln.strip() == r"\midrule":
+                skip = False
+            continue
+        out.append(ln)
+    return "\n".join(out)
+
+
 def reuse(built: dict, key: str, caption: str, label: str, size: str = r"\fontsize{9}{11}\selectfont",
-          ovo: dict | None = None, split: bool = False) -> str:
+          ovo: dict | None = None, split: bool = False, drop: tuple = ()) -> str:
     """A table the paper's build writes (its tabulars as they are: every cell is the build's), under the rewrite's
     caption and row names, without bold and without the rows of the network the text does not use. split: each
     tabular after the first in a float of its own under the same number (ContinuedFloat), for a table taller than the
@@ -1223,6 +1234,8 @@ def reuse(built: dict, key: str, caption: str, label: str, size: str = r"\fontsi
     body = []
     for t in tabs:
         t = strip_bold(t)
+        for title in drop:
+            t = drop_block(t, title)
         if ovo is not None:
             t = published_precision(t, ovo)
         t = percent_columns(t)
@@ -1463,8 +1476,8 @@ def bench_size_macros(R, per: dict, runs: dict, bench: dict, full: tuple) -> str
                 raise SystemExit(f"FATAL: {k} N={n}: fewer than two from-scratch seeds")
             out[f"VBench{w}Gain{tag}"] = f"{np.mean(pre) - np.mean(scr):.1f}"
             # RW-T 6: with its uncertainty, the two groups' spreads combined (independent runs)
-            out[f"VBench{w}Gain{tag}Pm"] = MT.fmt_pm(float(np.mean(pre) - np.mean(scr)),
-                                                     float(np.hypot(np.std(pre, ddof=1), np.std(scr, ddof=1))))
+            out[f"VBench{w}Gain{tag}Pm"] = raw_pm(float(np.mean(pre) - np.mean(scr)),
+                                                  float(np.hypot(np.std(pre, ddof=1), np.std(scr, ddof=1))))
         worst = 0.0
         for n in ns:
             ref = {seed(m): 100 * R._ft(per, k, m, n, "accuracy") for m in runs["L188"]}
@@ -1536,7 +1549,7 @@ def main() -> int:
                                                 "lccc", "lcc"),
            # two floats under one number: in one float the blocks overran the page number (da28a31 p. 25, 72f1a76 p. 34)
            "table_published.tex": reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION, "tab:published",
-                                        r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo(), split=True),
+                                        r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo(), drop=("JetClass",)),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
            "table_rates.tex": table_rates(),
            "table_rates_compact.tex": table_rates_compact(),
@@ -1574,10 +1587,9 @@ CAPTIONS = {
                 r"fine-tuned with the published recipe of the Particle Transformer.",
     "tab:mass": r"Jet-mass resolution $\sigma_r$ and median response of the estimated mass over the generator-level mass, "
                 r"on JetClass-II test jets with a generator-level match.",
-    "tab:published": r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
-                     r"paper reports them; ours at the decimals of the most precise published value of a column. AUC on "
-                     r"JetClass averages over pairs of classes. The quark--gluon rows with particle types use the five "
-                     r"types of our inputs. The row ``188 classes, kinematic inputs only'' is a single run; a dash marks a "
+    "tab:published": r"Published models beside ours on top tagging and quark--gluon discrimination, as each paper "
+                     r"reports them; ours at the decimals of the most precise published value of a column. The "
+                     r"quark--gluon rows with particle types use the five types of our inputs. The row ``188 classes, kinematic inputs only'' is a single run; a dash marks a "
                      r"value the paper does not report.",
 }
 
@@ -1595,6 +1607,11 @@ def set_captions(tex: str) -> str:
 
 
 TEXT_MACRO = re.compile(r"\\T([apr])([A-Z][A-Za-z]+)")
+
+
+def raw_pm(mean: float, sd: float) -> str:
+    """mean +- sd to four decimals: the source of a text macro only (text_round rounds it once, to the text's precision)."""
+    return f"{mean:.4f}" + r"\,$\pm$\," + f"{sd:.4f}"
 
 
 def text_round(name: str, value: str, kind: str) -> str:

@@ -106,6 +106,8 @@ def e1(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
             out[f"VEOne{w}{k}N"] = str(len(types[k]))
             if types[k]:
                 out[f"VEOne{w}{k}Mean"] = _pm(float(np.mean(per[k])), float(np.std(per[k], ddof=1)))
+                # four decimals, the source of the text's \\Tp macros (RW-T 6)
+                out[f"VEOne{w}{k}MeanRaw"] = f"{np.mean(per[k]):.4f}" + r"\,$\pm$\," + f"{np.std(per[k], ddof=1):.4f}"
                 out[f"VEOne{w}{k}Contrib"] = _pm(float(np.mean(con[k])), float(np.std(con[k], ddof=1)))
                 out[f"VEOne{w}{k}ContribAcc"] = _pm(float(np.mean(conw[k])), float(np.std(conw[k], ddof=1)))
             lines.append(f"E1 {arm} - {ref} | {k}: {len(types[k])} classes; mean recall change "
