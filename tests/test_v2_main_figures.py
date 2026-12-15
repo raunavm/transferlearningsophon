@@ -116,7 +116,7 @@ def test_the_label_set_colours_run_dark_to_light():
 
 
 def test_no_label_is_an_internal_name_and_no_main_figure_shows_the_flavor_boundaries(figures):
-    assert set(figures) == set(STEMS)
+    assert set(figures) == set(STEMS + RELEASE)
     bad = {stem: hits for stem, fig in figures.items() if (hits := [t for t in _texts(fig) if INTERNAL.search(t)])}
     assert not bad
     assert not [s_ for s_ in V.MAIN if any("boundary" in t for t in _texts(figures[s_]))]
