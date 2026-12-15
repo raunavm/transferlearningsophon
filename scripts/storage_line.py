@@ -7,8 +7,8 @@ decides (PI 2026-11-09: "If /data reaches 90%, stop and ask me").
 """
 GENERAL, FINISHING, MAX = 85, 90, 90
 # User 2026-12-13 (17:54 report, 1): the half-decade sizes' row jobs only, if their lean outputs cannot fit under 90%;
-# back to 90% when they finish, both logged in RUNS.csv
-ROWS_MAX = 92
+# back to 90% when they finish, both logged in RUNS.csv. Back to 90% on 2026-12-15 (every row cell done).
+ROWS_MAX = 90
 
 
 def check(line: int, cap: int = MAX) -> int:

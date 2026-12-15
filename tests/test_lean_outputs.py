@@ -80,21 +80,23 @@ def test_row_and_extension_cells_are_lean_and_their_spec_writes_no_feature_dump(
     rows = b.sizes_row_cells()
     assert rows and all(c.get("lean") for c in rows) and all(c.get("lean") for c in b.sizes_ext_cells())
     assert not any(c.get("lean") for c in b.sizes_search_cells())       # the running search keeps its outputs
-    text = b.spec("t-raunav", rows, "tag", 4, "24Gi", line=92, line_cap=b.storage_line.ROWS_MAX)
+    text = b.spec("t-raunav", rows, "tag", 4, "24Gi", line=90, line_cap=b.storage_line.ROWS_MAX)
     lean_part = text.split('if [ "${LEAN:-0}" = 1 ]; then\n', 1)[1].split("          else\n")[0]
     assert "--out ${RUN}/features" in lean_part and "--predict-output ${RUN}/pred.root" in lean_part
     assert "${CELL}/features" not in lean_part and "${CELL}/pred.root" not in lean_part
     assert '[ "${LEAN:-0}" = 1 ] || cp ${RUN}/net_epoch-${LAST}_state.pt' in text
-    assert '[ "${USED}" -le 92 ]' in text
+    assert '[ "${USED}" -le 90 ]' in text
 
 
-def test_specs_without_lean_cells_are_unchanged_and_the_92_line_is_rows_only():
+def test_specs_without_lean_cells_are_unchanged_and_no_line_above_90():
     cells = b.sizes_search_cells()[:2]
     text = b.spec("t-raunav", cells, "tag", 2, "24Gi", line=90)
     assert "LEAN" not in text
     with pytest.raises(SystemExit):
         b.storage_line.check(92)
-    assert b.storage_line.check(92, b.storage_line.ROWS_MAX) == 92
+    with pytest.raises(SystemExit):
+        b.storage_line.check(92, b.storage_line.ROWS_MAX)     # rows back to 90% (2026-12-15)
+    assert b.storage_line.check(90, b.storage_line.ROWS_MAX) == 90
 
 
 def test_longest_cells_come_first():
