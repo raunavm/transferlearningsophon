@@ -24,15 +24,17 @@ spec:
           retry pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1   # as the fine-tuning jobs (build_ft_budget_jobs)
           export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
           mkdir -p /data/results/eval/rwc_ftpairs/smoke
+          # the extraction reads a file whole before --max-jets: write small heads of the two files first (pyarrow, in batches)
+          python3 -c "import sys, pyarrow as pa, pyarrow.parquet as pq; a = sys.argv[1:]; [pq.write_table(pa.Table.from_batches([next(pq.ParquetFile(a[k]).iter_batches(batch_size=int(a[k + 1])))]), a[k + 2]) for k in (0, 3)]" /data/finetune/jc2_bal/test.parquet 5000 /data/results/eval/rwc_ftpairs/smoke/head_test5k.parquet /data/finetune/jc2_bal/pairs_bbcc_test.parquet 20000 /data/results/eval/rwc_ftpairs/smoke/head_bbcc20k.parquet
           # (1) the CPU path reproduces the stored GPU logits on the first 5,000 balanced test jets
           python3 experiments/EVAL/extract_features.py --checkpoint /data/results/ft_v2/fixed_rate/leg_jc2b/l188-s1/N1000000/s1/net_best_epoch_state.pt --num-classes 188 \
-            --arm RWC_smoke_check --data-config configs/data/JetClassII_base.yaml --data-test /data/finetune/jc2_bal/test.parquet \
+            --arm RWC_smoke_check --data-config configs/data/JetClassII_base.yaml --data-test /data/results/eval/rwc_ftpairs/smoke/head_test5k.parquet \
             --observers jet_pt jet_energy --out /data/results/eval/rwc_ftpairs/smoke/check --batch-size 512 --num-workers 1 --fetch-step 1 --save-logits --max-jets 5000
           python3 -c "import numpy as np; a = np.load('/data/results/eval/rwc_ftpairs/smoke/check/logits.npy').astype(np.float64); b = np.load('/data/results/ft_v2/fixed_rate/leg_jc2b/l188-s1/N1000000/s1/features/logits.npy', mmap_mode='r')[:a.shape[0]].astype(np.float64); print('CHECK rows', a.shape, 'max_abs_diff', float(np.abs(a - b).max()), 'argmax_agree', float((a.argmax(1) == b.argmax(1)).mean()))"
           # (2) time 20,000 jets of the probes' X->bb vs X->cc test jets
           T0=$(date +%s)
           python3 experiments/EVAL/extract_features.py --checkpoint /data/results/ft_v2/fixed_rate/leg_jc2b/l188-s1/N1000000/s1/net_best_epoch_state.pt --num-classes 188 \
-            --arm RWC_smoke_time --data-config configs/data/JetClassII_base.yaml --data-test /data/finetune/jc2_bal/pairs_bbcc_test.parquet \
+            --arm RWC_smoke_time --data-config configs/data/JetClassII_base.yaml --data-test /data/results/eval/rwc_ftpairs/smoke/head_bbcc20k.parquet \
             --observers jet_pt jet_energy --out /data/results/eval/rwc_ftpairs/smoke/time --batch-size 512 --num-workers 1 --fetch-step 1 --save-logits --max-jets 20000
           echo "TIME 20000 jets $(( $(date +%s) - T0 )) s on 4 CPU"
         resources:
