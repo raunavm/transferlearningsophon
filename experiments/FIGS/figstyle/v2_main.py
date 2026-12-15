@@ -397,6 +397,51 @@ def draw_fig2(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
+# HANDOFF RWFIGS (1), user RW-T 4: a two-panel draft beside the 2x2, both to the user. (a) JetClass-II, (b) JetClass;
+# the linear probe (open) and fine-tuned (filled) at each label set's tick, dodged by PAIR_DODGE in x (at 188 and 162 on
+# JetClass-II the two lie within 0.2 points); the 2x2's y-ranges, scratch line and divider.
+PAIR_DODGE = 0.17            # x units each side of the tick: probe left, fine-tuned right
+PAIR_W, PAIR_H, PAIR_LEFT, PAIR_WGAP, PAIR_TOP, PAIR_BOTTOM = ACC_W, 5.2, ACC_LEFT, ACC_WGAP, 1.2, 1.35
+
+
+def draw_fig2_pair(path: pathlib.Path) -> None:
+    """HANDOFF RWFIGS (1): Fig. 2 as two panels, (a) JetClass-II and (b) JetClass, accuracy at 10^6 training jets in
+    percent; per label set the linear probe (open, left of the tick) and the fine-tuned model (filled, right), each the
+    mean over runs with its SD bar (_bar); trained from scratch (fine-tuned) the dashed line with its SD band; the random
+    groupings right of the dotted divider; y-ranges as the 2x2 (accuracy_ylims)."""
+    fig = S.figure_cm(S.PRINT_W, PAIR_TOP + PAIR_H + PAIR_BOTTOM)
+    ylims = accuracy_ylims()
+    for k, task in enumerate(ACC_TASKS):
+        d = accuracy_runs(task)
+        ax = S.axes_cm(fig, PAIR_LEFT + k * (PAIR_W + PAIR_WGAP), PAIR_TOP, PAIR_W, PAIR_H)
+        ax.set_ylim(*ylims[task])
+        ax.set_xlim(*ACC_XLIM)
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(ACC_STEP))
+        ax.yaxis.grid(True, color=S.GREY_LIGHT, linewidth=0.5, zorder=0)
+        ax.xaxis.grid(False)
+        ax.axvline(ACC_DIVIDER, color="0.7", linewidth=0.6, linestyle=":", zorder=0.5)
+        _hband(ax, d["scratch"], S.GREY_DARK)
+        for x, net in zip(ACC_X, ACC_SETS):
+            for (mode, _, filled), dx in zip(ACC_ROWS, (-PAIR_DODGE, PAIR_DODGE)):
+                _bar(ax, x + dx, d[mode][net], S.SERIES[net], filled=filled, marker=S.MARKERS[net],
+                     size=ACC_DOT * (0.92 if S.MARKERS[net] == "D" else 1.0), caps=ACC_CAP, elw=ACC_BAR, z=2.7,
+                     mew=ACC_MEW)
+        ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
+        ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS))
+        ax.xaxis.set_minor_locator(ticker.NullLocator())
+        ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
+        S.title(ax, f"({'ab'[k]}) {task}")
+        ax.set_xlabel(ACC_XLABEL, fontsize=S.LABEL_PT5)
+        if k == 0:
+            ax.set_ylabel(ACC_YLABEL, fontsize=S.LABEL_PT5)
+    dot = dict(linestyle="none", marker="o", markersize=ACC_DOT, markeredgecolor=S.GREY_DARK, markeredgewidth=ACC_MEW)
+    handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
+               Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
+               Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=2.2, columnspacing=1.6)
+    S.save(fig, path)
+
+
 def _ylim(ax, vals: list, pad: float = 0.12) -> None:
     lo, hi = min(vals), max(vals)
     d = (hi - lo or 1.0) * pad
@@ -1615,6 +1660,7 @@ MAIN = ("fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_siz
 # (coordinator 2026-12-11: the five main figures of DECISIONS RW-3, then the appendix's in the order the text cites them;
 # the stems keep their earlier names)
 FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 15.0, 6.1),
+           ("fig2_accuracy_pair", draw_fig2_pair, 15.0, 6.1),
            ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1),
            ("fig9_size", draw_fig9_size, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
@@ -1625,7 +1671,8 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 1
            ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1), ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
            ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
-FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig5_bbcc": "fig:pairs",
+FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig2_accuracy_pair": "fig:accuracypair",
+                "fig5_bbcc": "fig:pairs",
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
                 "fig6_qcd": "fig:qcd", "figC3_confusion": "fig:confusion", "figC2_flavor": "fig:flavorcurves",

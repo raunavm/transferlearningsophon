@@ -30,10 +30,10 @@ import v2_main as V  # noqa: E402
 INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|transfer head|"
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
-STEMS = ["fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
+STEMS = ["fig1_design", "fig2_accuracy", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
          "fig4_umap", "figC1_pairs", "fig6_qcd", "figC3_confusion", "figC2_flavor", "fig8_jetclass",
          "figC8_benchmarks_size", "figE1_mass", "figE2_massdiff", "figE3_mass_size", "figE4_probe_scaling"]
-LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
+LABELS = ["fig:design", "fig:accuracy", "fig:accuracypair", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
           "fig:umap", "fig:otherpairs", "fig:qcd", "fig:confusion", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
           "fig:mass", "fig:massdiff", "fig:masssize", "fig:probescaling"]
 N_MAIN = 5
@@ -86,7 +86,8 @@ def _lower_share(fig) -> list:
 
 
 def test_the_figures_of_the_list_and_their_names():
-    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == STEMS[:N_MAIN]
+    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == [s_ for s_ in STEMS[:N_MAIN + 1]
+                                                                          if s_ != "fig2_accuracy_pair"]
     assert list(V.FIGURE_NAMES) == STEMS and list(V.FIGURE_NAMES.values()) == LABELS
     assert not {"fig3_classes", "figA_pairs", "figA5", "fig4_training_size", "fig5_resonance"} & set(V.FIGURE_NAMES)
 
@@ -207,6 +208,33 @@ def test_fig2_accuracy_of_each_label_set(figures):
                                                                    "trained from scratch", "random groupings"]
     assert fig.legends[0].legend_handles[3].get_marker() == "D"          # blind read 1, A33: the diamond explained
     assert fig.legends[0].legend_handles[3].get_fillstyle() == "left"    # blind read 2, A26: neither open nor filled
+
+
+def test_fig2_pair_probe_open_and_fine_tuned_filled_in_two_panels(figures):
+    """HANDOFF RWFIGS (1): (a) JetClass-II, (b) JetClass; at each label set's tick the linear probe (open) left and the
+    fine-tuned model (filled) right by PAIR_DODGE, the mean of the runs; the 2x2's y-ranges; the scratch line; every
+    pair of markers in a panel apart by more than a marker's width at print size."""
+    fig = figures["fig2_accuracy_pair"]
+    panels = _panels(fig)
+    assert [ax.get_title() for ax in panels] == [f"({l}) {t}" for l, t in zip("ab", V.ACC_TASKS)]
+    runs = V.size_runs()
+    for ax, task in zip(panels, V.ACC_TASKS):
+        assert ax.get_ylim() == V.accuracy_ylims()[task]
+        means = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() in ("o", "D")]
+        assert len(means) == 2 * len(V.ACC_SETS)
+        got = {round(float(ln.get_xdata()[0]), 9): ln for ln in means}
+        for x, net in zip(V.ACC_X, V.ACC_SETS):
+            for (mode, name, filled), dx in zip(V.ACC_ROWS, (-V.PAIR_DODGE, V.PAIR_DODGE)):
+                ln = got[round(x + dx, 9)]
+                assert (ln.get_markerfacecolor() != "white") == filled
+                assert np.isclose(ln.get_ydata()[0], np.mean(list(runs[(task, name, V.ACC_N, net)].values())))
+        pts = ax.transData.transform([(ln.get_xdata()[0], ln.get_ydata()[0]) for ln in means]) / fig.dpi * 72
+        d = np.hypot(*(pts[:, None, :] - pts[None, :, :]).transpose(2, 0, 1))
+        assert d[~np.eye(len(pts), dtype=bool)].min() > V.ACC_DOT + V.ACC_MEW        # pt: no two markers overlap
+        scratch = [ln for ln in ax.lines if ln.get_linestyle() == "--"]
+        assert len(scratch) == 1 and np.isclose(
+            scratch[0].get_ydata()[0], np.mean(list(runs[(task, "fine-tuned", V.ACC_N, "SCRATCH")].values())))
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["linear probe", "fine-tuned", "trained from scratch"]
 
 
 def test_no_figure_draws_single_runs(figures):
