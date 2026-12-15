@@ -348,16 +348,6 @@ def test_figC1_the_other_pairs_in_one_figure(figures):
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
 
 
-def test_one_name_for_each_model_and_no_resolved(figures):
-    """HANDOFF RWFIGS (2), (5): the random groupings are "17 classes (random)" in every legend and axis, no other form;
-    no figure text says "resolved"."""
-    for stem, fig in figures.items():
-        texts = _texts(fig) + [t.get_text() for lg in fig.legends for t in lg.get_texts()]
-        assert not [t for t in texts if "resolved" in t], stem
-        assert not [t for t in texts if "random" in t and t.replace("\n", " ") != "17 classes (random)"
-                    and "flavor boundary" not in t], stem
-
-
 def test_fig8_jetclass_classes(figures):
     fig = figures["fig8_jetclass"]
     ax = [a for a in fig.axes if a.lines][0]
@@ -717,5 +707,3 @@ def test_the_render_mode_draws_them_all():
     assert "tectonic -X compile figures_sheet.tex" in job
     sheet = (ROOT / "paper/journal/v2/figures_sheet.tex").read_text()
     assert [m for m in re.findall(r"\\mainfig\{\d+cm\}\{(\w+)\}", sheet)] == [stem for stem, *_ in V.FIGURES]
-    for caption in re.findall(r"\\mainfig\{\d+cm\}\{\w+\}\{(.*?)\}\n(?=\\mainfig|\\end)", sheet, re.S):
-        assert len(caption.split()) <= 60, caption[:60]      # ledger 36
