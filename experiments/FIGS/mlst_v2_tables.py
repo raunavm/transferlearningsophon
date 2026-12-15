@@ -13,6 +13,7 @@ class maps (configs/labelmaps). Nothing is typed by hand.
 from __future__ import annotations
 
 import csv
+import decimal
 import json
 import math
 import pathlib
@@ -124,21 +125,17 @@ def name(maps: dict, arm: str) -> str:
         n = {len(set(maps[c].values())) for c in maps if c.startswith("RAND2_p")}
         if len(n) != 1:
             raise SystemExit("FATAL: the random groupings differ in their number of classes")
-        return f"{n.pop()} classes, random grouping"
+        return f"{n.pop()} classes (random)"     # user 2026-12-15 (RW-T 4): one name in text, tables, legends
     return f"{len(set(maps[arm].values()))} classes"
 
 
 TABLE1_CAPTION = ("The nested label sets and the random groupings, what each merges from the finer set above it, and "
-                  "the number of pretraining runs; the flavor-boundary groupings are in table~\\ref{tab:flavor} and the "
-                  "models pretrained with the mass regression in section~\\ref{sec:labelsets}.")
+                  "the number of pretraining runs. The flavor-boundary groupings are in appendix~\\ref{app:flavor}.")
 
 
 def short(maps: dict, arm: str) -> str:
     """A row's name in Tables 2 and 3 (PI 2026-11-24, GO-6: shorter row labels so that six columns fit); Table 1
     gives the full names."""
-    if arm == RAND:      # ledger 38 B4: "17 classes, random (5 groupings)" in tables
-        n = len([c for c in maps if c.startswith("RAND2_p")])
-        return name(maps, arm).replace(", random grouping", f", random ({n} groupings)")
     return name(maps, arm).replace(" + mass regression", " + mass")
 
 
@@ -264,6 +261,33 @@ def table_rates(scan: dict | None = None) -> str:
                                               head, *body, r"\bottomrule", r"\end{tabular}"])
 
 
+def table_rates_compact() -> str:
+    """Table B1 of the rewrite (user 2026-12-15, RW-T 4): per task and training size the learning rate chosen for the
+    pretrained models and for the network trained from scratch, and the optimizer steps, from the job builder (the
+    same records table_rates checks against the search; the full grid of rates tried is in the data release)."""
+    bfb = SZ.builder()
+    body = []
+    for t, title in RATE_TASKS:
+        body.append(r"\midrule")
+        for k, n in enumerate(SZ.rate_sizes(bfb, [t])):
+            pre, scr = SZ.rate_cell(bfb, t, n, "pre"), SZ.rate_cell(bfb, t, n, "scratch")
+            if SZ.DRAFT_CELL in (pre, scr) and not SZ.preview():
+                raise SystemExit(f"FATAL: tab:ratescompact: {t} {n} has no recorded rate")
+            steps = bfb.sizes_steps(n) if t in ("jc2b", "jc1") else bfb.FIXED_STEPS[n]
+            body.append(f"{title if k == 0 else ''} & {SZ.power(n)} & {_rate_tex(pre)} & {_rate_tex(scr)} & "
+                        f"{MT.fmt_int(steps)} \\\\")
+    return _float(RATES_COMPACT_CAPTION, "tab:rates",
+                  [r"\begin{tabular}{@{}llccr@{}}", r"\toprule",
+                   r"Task & Training jets & \multicolumn{2}{c}{Learning rate} & Steps \\",
+                   r"\cmidrule(lr){3-4}", r" & & pretrained & from scratch & \\", *body, r"\bottomrule",
+                   r"\end{tabular}"])
+
+
+RATES_COMPACT_CAPTION = (r"Fine-tuning learning rate of the pretrained weights, shared by all pretrained models, and of "
+                         r"the network trained from scratch, with the number of optimizer steps, for each task and "
+                         r"training size below the full top-tagging and quark--gluon training sets.")
+
+
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
 
 
@@ -386,12 +410,7 @@ def tables23(got: dict, maps: dict) -> tuple:
     body, miss = value_table(lp_cols, lp_rows, "--")
     if miss:
         raise SystemExit(f"FATAL: Table 2 has cells without a linear probe: {miss}")
-    t2 = _float(r"Linear probes on the frozen features: accuracy and background rejection at a signal efficiency of "
-                r"30\% (Rej$_{30\%}$); mean $\pm$ standard deviation over the three seeds of each nested label set, and for "
-                r"the random groupings over the five groupings, one run each.", "tab:probes",
-                [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, *body, r"\bottomrule",
-                 r"\end{tabular}"])
-
+    lp_body = body
     scratch = "trained from scratch"
 
     def ft(key, met):
@@ -404,12 +423,17 @@ def tables23(got: dict, maps: dict) -> tuple:
                ("quark/gluon accuracy", ft("qg", "accuracy")), ("quark/gluon Rej30%", ft("qg", "r30"))]
     ft_rows = pre + [None, (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
     body, pending = value_table(ft_cols, ft_rows, PENDING)
-    t3 = _float(r"Fine-tuned models: accuracy and background rejection at a signal efficiency of 30\% (Rej$_{30\%}$); "
-                r"mean $\pm$ standard deviation over the three seeds of each nested label set, and for the random "
-                r"groupings over the five groupings, one run each.",
-                "tab:finetuned",
-                [r"\begin{tabular}{@{}l" + "c" * len(ft_cols) + "@{}}", r"\toprule", *FT_HEAD, *body, r"\bottomrule",
-                 r"\end{tabular}"])
+    # user 2026-12-15 (RW-T 4): Tables 2 and 3 are one table, a frozen block and a fine-tuned block, same columns
+    def block(title):
+        return rf"\multicolumn{{{1 + len(lp_cols)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
+    t2 = _float(r"Accuracy and background rejection at 30\% signal efficiency (Rej$_{30\%}$) on the four downstream "
+                r"tasks, with a linear probe on the frozen features (upper block) and after fine-tuning (lower block). "
+                r"JetClass-II and JetClass are fine-tuned on \FtSizeESix{} jets, top tagging and quark--gluon "
+                r"discrimination on their full training sets.", "tab:probes",
+                [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe"),
+                 *lp_body, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
+    t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")
+    t3 = ""
     return t2, t3, pending, lp_cols, ft_cols
 
 
@@ -646,6 +670,11 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
                 "VDFtJcOneRand": pts(r.jc1, RAND, "R16_Q1"),
                 "VDFtTopAccGain": pts(r.full("top tagging", "accuracy", "ft"), "L188", "SCRATCH", 2),
                 "VDFtQgAccGain": pts(r.full("quark/gluon tagging (Pythia)", "accuracy", "ft"), "L188", "SCRATCH", 2)})
+    # RW-T 6 (user 2026-12-15): a difference always with its uncertainty, the build test's sigma
+    pmz = lambda head, a, b: MT.fmt_pm(100 * abs(r.get(head, a, b)[0]), 100 * r.get(head, a, b)[4])  # noqa: E731
+    out.update({"VDFtJcTwoGainPm": pmz(r.jc2_six, "L188", "SCRATCH"), "VDFtJcOneGainPm": pmz(r.jc1_six, "L188", "SCRATCH"),
+                "VDFtTopAccGainPm": pmz(r.full("top tagging", "accuracy", "ft"), "L188", "SCRATCH"),
+                "VDFtQgAccGainPm": pmz(r.full("quark/gluon tagging (Pythia)", "accuracy", "ft"), "L188", "SCRATCH")})
     sizes = r.sizes()
     out.update({"VDFtJcTwoCoarseSmallest": pts(sizes[0], "R16_Q1", "L188"),
                 "VDFtJcTwoCoarseSmaller": pts(sizes[-1], "R16_Q1", "L188"), "VFtSizesWord": MT.words(len(sizes))})
@@ -942,22 +971,19 @@ def pm_column(mean: float, sd: float | None, places: int) -> str:
 
 
 def pm_digits(mean: float, sd: float, places: int) -> str:
-    """mean +- sd at `places` decimals; a cell whose spread rounds to zero there is printed, that cell alone, to the
-    first significant digit of its spread (user 2026-12-12: 84.318 +- 0.000 -> 84.3182 +- 0.0003, no caption note)."""
+    """mean +- sd at `places` decimals, the column's; a spread that rounds to zero there prints as '<' the column's unit
+    (user 2026-12-15, RW-T 1: never 84.3178 +- 0.0003; replaces the first-digit rule of 2026-12-12)."""
     if sd == 0:          # runs that agree exactly: the common value alone (make_tables.fmt_pm)
         return MT._fixed(mean, places)
-    p = places if round(sd, places) else -math.floor(math.log10(sd))
-    return f"{MT._fixed(mean, p)}\\,$\\pm$\\,{MT._fixed(sd, p)}"
+    spread = MT._fixed(sd, places) if round(sd, places) else "$<$" + MT._fixed(10.0 ** -places, places)
+    return f"{MT._fixed(mean, places)}\\,$\\pm$\\,{spread}"
 
 
 def _dec_digits(mean, sd, q):
-    """Decimal form of pm_digits: (mean, sd) quantized at q, or finer until the spread is not zero."""
-    from decimal import Decimal, ROUND_HALF_EVEN
-    for _ in range(4):
-        if sd.quantize(q, ROUND_HALF_EVEN) != 0:
-            break
-        q = q / Decimal(10)
-    return mean.quantize(q, ROUND_HALF_EVEN), sd.quantize(q, ROUND_HALF_EVEN)
+    """Decimal form of pm_digits: (mean, sd) quantized at q; a spread that rounds to zero is '$<$' q (RW-T 1)."""
+    from decimal import ROUND_HALF_EVEN
+    s = sd.quantize(q, ROUND_HALF_EVEN)
+    return mean.quantize(q, ROUND_HALF_EVEN), (s if s != 0 else f"$<${q}")
 
 
 def two_decimals(tex: str, col: int) -> str:
@@ -1067,7 +1093,7 @@ def strip_bold(t: str) -> str:
 
 
 RENAME = ((r" classes + mass ", " classes + mass regression "), ("released Sophon checkpoint", "Sophon (released)"),
-          ("from scratch (this work)", "trained from scratch (this work)"), ("random partitions", "random grouping"),
+          ("from scratch (this work)", "trained from scratch (this work)"), ("random partitions", "17 classes (random)"),
           (r"\textit{17-class partitions}", r"\textit{17 classes, other groupings}"), ("17-class partitions", "17 classes, other groupings"),
           (r"$^{\S}$", ""), ("multilayer-perceptron probe", "MLP probe"), ("$R_{30}$", r"Rej$_{30\%}$"), ("$R_{50}$", r"Rej$_{50\%}$"))
 DROP_ROWS = ("random network", r"\quad BatchNorm recomputed")
@@ -1431,6 +1457,9 @@ def bench_size_macros(R, per: dict, runs: dict, bench: dict, full: tuple) -> str
             if len(scr) < 2:
                 raise SystemExit(f"FATAL: {k} N={n}: fewer than two from-scratch seeds")
             out[f"VBench{w}Gain{tag}"] = f"{np.mean(pre) - np.mean(scr):.1f}"
+            # RW-T 6: with its uncertainty, the two groups' spreads combined (independent runs)
+            out[f"VBench{w}Gain{tag}Pm"] = MT.fmt_pm(float(np.mean(pre) - np.mean(scr)),
+                                                     float(np.hypot(np.std(pre, ddof=1), np.std(scr, ddof=1))))
         worst = 0.0
         for n in ns:
             ref = {seed(m): 100 * R._ft(per, k, m, n, "accuracy") for m in runs["L188"]}
@@ -1497,12 +1526,15 @@ def main() -> int:
            "table_classmap.tex": table_classmap(maps), **appendix_tables(got, maps), "table_head.tex": table_head(got, runs),
            "table4.tex": mass_columns(reuse(built, "tables/mlst_mass.tex", TABLE4_CAPTION, "tab:mass"),
                                        mv := mass_values(R, runs)),
-           "table_inputs.tex": reuse(built, "tables/mlst_inputs.tex", INPUTS_CAPTION, "tab:inputs"),
+           # RW-T 4: without its last column (the value zero takes after the input normalization)
+           "table_inputs.tex": drop_last_column(reuse(built, "tables/mlst_inputs.tex", INPUTS_CAPTION, "tab:inputs"),
+                                                "lccc", "lcc"),
            # two floats under one number: in one float the blocks overran the page number (da28a31 p. 25, 72f1a76 p. 34)
            "table_published.tex": reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION, "tab:published",
                                         r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo(), split=True),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
            "table_rates.tex": table_rates(),
+           "table_rates_compact.tex": table_rates_compact(),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
@@ -1514,12 +1546,66 @@ def main() -> int:
     out["pairs_rej50.csv"] = got["rej50_csv"]
     out["pairs_rej90.csv"], out["pairs_rej90_runs.csv"] = got["rej90_csv"], got["rej90_runs_csv"]
     out.update(got.get("extra_files", {}))       # ledger 38 evidence (v2_rev38): rev38.txt and its CSVs
+    out["numbers.tex"] += text_macros(out["numbers.tex"] + out["results_generated.tex"])
     for f in ("numbers.tex", "results_generated.tex"):
         out[f] = space_after_powers(out[f])
     for f, text in out.items():
         (d / f).write_text(text)
     print("V2 TABLES COMPLETE")
     return 0
+
+
+TEXT_MACRO = re.compile(r"\\T([apr])([A-Z][A-Za-z]+)")
+
+
+def text_round(name: str, value: str, kind: str) -> str:
+    """User 2026-12-15 (RW-T 6): one precision per quantity in the text. a: an accuracy in percent, one decimal;
+    p: a difference in points, one decimal, two below one point; r: a rejection, three significant figures from 100,
+    two below, to the place of the spread's first digit (second if that is 1). The spread goes to the mean's last
+    place, '<' its unit when it rounds to zero. Re-rounds the build's printed value, which stands unchanged where it
+    ends in an exact half at the new place (rounding twice could differ)."""
+    v = value.replace("$-$", "-").replace("{,}", "").replace(r"\xspace", "").strip()
+    parts = v.split(r"\,$\pm$\,")
+    if len(parts) > 2 or not all(re.fullmatch(r"-?\d+(\.\d+)?", p) for p in parts):
+        raise SystemExit(f"FATAL: \\T{kind}{name}: cannot read the build's value {value!r}")
+    mean = float(parts[0])
+    mag = int(np.floor(np.log10(abs(mean)))) if mean else 0
+    if kind == "a":
+        places = 1
+    elif kind == "p":
+        places = 1 if abs(mean) >= 1 else 2
+    else:                                 # the spread's first digit, kept between two and three significant figures
+        lo, hi = 1 - mag, 2 - mag if abs(mean) >= 100 else 1 - mag
+        sd = float(parts[1]) if len(parts) == 2 else 0.0
+        first = -int(np.floor(np.log10(sd))) if sd else hi
+        if sd and f"{sd:e}".startswith("1"):      # a spread starting with 1 keeps its second digit (PDG)
+            first += 1
+        places = min(max(first, lo), 2 - mag)
+    for p in parts:      # an exact half beyond the new place: rounding twice could differ, so the build's value stands
+        d = decimal.Decimal(p).scaleb(places)
+        if d != d.to_integral_value() and abs(d - d.to_integral_value(rounding=decimal.ROUND_DOWN)) == decimal.Decimal("0.5"):
+            return value
+
+    def fmt(x: float) -> str:
+        s = f"{round(x, places):.{max(places, 0)}f}"
+        ip, _, fp = s.lstrip("-").partition(".")
+        ip = f"{int(ip):,}".replace(",", "{,}") if len(ip) > 3 else ip
+        return ("-" if s.startswith("-") and float(s) != 0 else "") + ip + ("." + fp if fp else "")
+    out = fmt(mean)
+    if len(parts) == 2:
+        sd = round(float(parts[1]), places)
+        out += r"\,$\pm$\," + (fmt(float(parts[1])) if sd > 0 else "$<$" + fmt(10.0 ** -places))
+    return out
+
+
+def text_macros(defs_tex: str) -> str:
+    """\\T<kind><Name> for every such macro the v2 text uses, from the build's \\<Name> (text_round)."""
+    defs = dict(re.findall(r"^\\newcommand\{\\([A-Za-z]+)\}\{(.*?)\}\s*(?:%.*)?$", defs_tex, re.M))
+    used = sorted({m for f in (REPO / "paper/journal/v2").glob("*.tex") for m in TEXT_MACRO.findall(f.read_text())})
+    missing = [f"\\{n}" for _, n in used if n not in defs]
+    if missing:
+        raise SystemExit(f"FATAL: text macros of undefined build macros: {missing}")
+    return "".join(f"\\newcommand{{\\T{k}{n}}}{{{text_round(n, defs[n], k)}}}\n" for k, n in used)
 
 
 MACRO_LINE = re.compile(r"^(\\newcommand\{\\[A-Za-z]+\}\{)(.*?)(\}\s*(?:%.*)?)$", re.M)
@@ -1535,6 +1621,22 @@ def space_after_powers(tex: str) -> str:
             body += r"\xspace"
         return m.group(1) + body + m.group(3)
     return MACRO_LINE.sub(fix, tex)
+
+
+def drop_last_column(tex: str, spec: str, new_spec: str) -> str:
+    """A reused table without its last column: every row loses its last cell, the column spec `spec` becomes
+    `new_spec`; FATAL if the spec or a row is not as expected."""
+    if tex.count(spec) != 1:
+        raise SystemExit(f"FATAL: drop_last_column: column spec {spec!r} not found once")
+    out = []
+    for ln in tex.replace(spec, new_spec).split("\n"):
+        if ln.rstrip().endswith("\\\\") and "&" in ln:
+            cells = ln.rstrip()[:-2].split("&")
+            if len(cells) != len(spec):
+                raise SystemExit(f"FATAL: drop_last_column: {len(cells)} cells in {ln!r}")
+            ln = "&".join(cells[:-1]).rstrip() + r" \\"
+        out.append(ln)
+    return "\n".join(out)
 
 
 def no_empty_rows(tex: str) -> str:
@@ -1562,7 +1664,7 @@ def resonance_rows(tex: str, xscr: dict) -> str:
             done += 1
         out.append(ln)
         if ln.startswith(r"\Kcoarse{} classes &") or ln.startswith("17 classes &"):
-            out.append(r"17 classes, random (5 groupings) & \EvRandEffXbbMean\,$\pm$\,\EvRandEffXbbSd & "
+            out.append(r"17 classes (random) & \EvRandEffXbbMean\,$\pm$\,\EvRandEffXbbSd & "
                        r"\EvRandEffXbsMean\,$\pm$\,\EvRandEffXbsSd \\")
             done += 1
     if done != 2:
@@ -1578,8 +1680,7 @@ TABLE4_CAPTION = (r"Jet-mass resolution and median response of the estimated mas
 INPUTS_CAPTION = (r"The per-particle inputs, with a bullet where the top-tagging or quark--gluon data provide an input "
                   r"and a dash where they lack it: momenta and their logarithms, distances $\Delta\eta$, $\Delta\phi$ "
                   r"and $\Delta R$ from the jet axis, charge and particle type, and the transverse and longitudinal "
-                  r"displacements $d_0$, $d_z$ of a track with their uncertainties. The last column gives the value "
-                  r"zero takes after the input normalization.")
+                  r"displacements $d_0$, $d_z$ of a track with their uncertainties.")
 def load_ovo() -> dict:
     doc = json.loads((REPO / "experiments/FIGS/data/v2/stats/table_e1_ovo.json").read_text())
     return {r["row"]: r for r in doc["rows"]}

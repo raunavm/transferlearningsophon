@@ -1,0 +1,36 @@
+\subsection{Heavy-flavor separation}\label{sec:pairs}
+
+Accuracy weighs all \Kfull{} classes alike.
+The separation of one heavy quark flavor from another, on which the identification of bottom and charm jets rests, is
+a sharper test of what a label set keeps.
+Binary probes on pairs of classes that differ only in flavor measure it (figure~\ref{fig:pairs} and
+table~\ref{tab:rejninety}).
+\vfig{fig5_bbcc}{Rejection by linear probes on the frozen features. (a) Rejection of $X\to c\bar c$ against the
+$X\to b\bar b$ efficiency. (b) Rejection of light QCD jets, without bottom, charm or strange quarks, against the
+efficiency for QCD jets with a bottom quark. Lower panels give the ratio to the \Kfull-class model. (c) Rejection of
+$X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency against the accuracy on the \Kfull{} classes. Curves stop where fewer
+than \MlstMinBkgPass{} background jets pass.}{fig:pairs}
+
+Heavy-flavor separation falls far more than accuracy.
+At 90\% $X\to b\bar b$ efficiency, a linear probe on the \Kfull-class features rejects $X\to c\bar c$ by a factor of
+\TrVRejNinetyBbFull.
+The \Kmid-class set, which still labels the two decays apart, reaches \TrVRejNinetyBbMid, while the \Kcoarse-class
+set, which merges them, reaches \TrVRejNinetyBbCoarse.
+The four-quark decays $X\to YY\to b\bar bqq$ and $c\bar cqq$ fall in the same way, from \TrVRejNinetyBbqqFull{} to
+\TrVRejNinetyBbqqCoarse.
+
+A distinction need not be labeled in a class to survive there (figure~\ref{fig:pairs}(b)).
+The \Kres-, \Kmid- and \Kcoarse-class sets all label QCD jets as one class.
+QCD jets with a bottom quark are separated from light QCD jets with a rejection of \TrVRejNinetyQcdBMid{} by the
+\Kmid-class features, but only \TrVRejNinetyQcdBCoarse{} by the \Kcoarse-class features.
+These two sets differ only in the labels of the resonant classes.
+The features therefore keep a flavor distinction for all jets as long as some classes require it.
+
+Fine-tuning on \FtSizeESix{} labeled jets restores part of this separation (table~\ref{tab:rejninety}).
+Every pretrained model then rejects $X\to c\bar c$ by more than the test sample can measure, \VRejNinetyFtBbCoarse,
+against \TrVRejNinetyFtBbScratch{} for the network trained from scratch.
+On the four-quark decays, however, the \Kcoarse-class model reaches \TrVRejNinetyFtBbqqCoarse{} against
+\VRejNinetyFtBbqqFull{} for the \Kfull-class model, and on QCD jets with $b\bar b$ against $c\bar c$
+\TrVRejNinetyFtQcdBbCoarse{} against \TrVRejNinetyFtQcdBbFull.
+Even a million labeled jets of all \Kfull{} classes do not teach the coarse model every flavor distinction that its
+pretraining did not require.

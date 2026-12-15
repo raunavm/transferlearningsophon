@@ -1,0 +1,21 @@
+\subsection{Random groupings}\label{sec:random}
+
+Is the loss set by the number of classes or by which classes are merged?
+Random groupings of the same size as the \Kcoarse-class set answer this.
+
+Random groupings keep the accuracy but not the heavy-flavor separation (figure~\ref{fig:pairs}(c)).
+A linear probe on their features identifies the \Kfull{} classes with \TaVLpJcTwoRand\% accuracy, close to the
+\Kfull-class model and well above the \Kmid-class set (table~\ref{tab:probes}).
+Their rejection of $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency, however, is \TrVRejNinetyBbRand, which is
+\VRejNinetyRatioBbRand{} of the \Kfull-class value against \VRejNinetyRatioBbMid{} for the \Kmid-class set.
+They keep less than half of it also on the four-quark decays and on the two QCD pairs of section~\ref{sec:pairs}
+(table~\ref{tab:rejninety}).
+Predicting an arbitrary grouping requires most boundaries between classes, which preserves the accuracy, but no
+random grouping requires a flavor distinction consistently.
+After fine-tuning they end level with the \Kmid-class set in accuracy (figure~\ref{fig:accuracy}) and between the
+\Kmid- and \Kcoarse-class sets in heavy-flavor separation (table~\ref{tab:rejninety}).
+
+Groupings that differ only in a single flavor boundary point the same way (appendix~\ref{app:flavor}): one boundary
+between four-quark decays with and without a bottom quark raises the rejection of $X\to c\bar c$ from
+\TrVRejNinetyTabBbFlavZero{} to \TrVRejNinetyTabBbFlavOne, although $X\to b\bar b$ and $X\to c\bar c$ stay in one class.
+What a label set keeps is set by the distinctions its labels require, not by how many classes it has.

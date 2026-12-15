@@ -1,65 +1,53 @@
 \section{Introduction}\label{sec:intro}
 
 Foundation models are pretrained once on broad data and then adapted to many tasks~\cite{bommasani}.
-When the pretraining is supervised, the label set is itself a design choice: the same examples can be divided into
-few classes or many, and that division determines which distinctions the network is rewarded for
-learning~\cite{mahajan}.
+When the pretraining is supervised, the label set is itself a design choice.
+The same examples can be divided into few classes or many, and that division decides which distinctions the network is
+rewarded for learning~\cite{mahajan}.
 In image classification, relabeling a fixed set of images along a class hierarchy costs little once the network is
 fine-tuned~\cite{huh}, but more when its features are used frozen~\cite{hong}.
-Such hierarchies are human taxonomies, however, and it is seldom clear what information a given merge removes from
-the labels.
+Such hierarchies are human taxonomies, however, and it is seldom clear what information a given merge removes from the
+labels.
 
 Particle physics allows the question to be put more sharply, because there the labels come from simulation.
 At the Large Hadron Collider (LHC), quarks, gluons and the decay products of heavy particles reach the detector as jets,
-collimated sprays of tens of particles, and identifying what produced a jet, known as jet tagging, is one of the most
-developed uses of machine learning in the field~\cite{larkoski,feickert}, with graph networks~\cite{particlenet} and
-transformers~\cite{part} on the jet's particles as the leading architectures.
-Each simulated jet comes with an exact record of the process that produced it, so its label can be made as fine as
-the simulated physics allows.
+collimated sprays of tens of particles.
+Identifying what produced a jet, known as jet tagging, is one of the most developed uses of machine learning in the
+field~\cite{larkoski,feickert}, with graph networks~\cite{particlenet} and transformers~\cite{part} over the jet's
+particles as the leading architectures.
+Each simulated jet comes with an exact record of the process that produced it, so its label can be made as fine as the
+simulated physics allows.
 Networks pretrained on large sets of simulated jets for reuse in other tasks use self-supervised~\cite{jetclr,rs3l,mpm,hepjepa},
-generative~\cite{omnijet} and supervised or combined~\cite{part,omnilearn,omnilearned} objectives.
-The Signature-Oriented Pre-training for Heavy-resonance ObservatioN (Sophon) model~\cite{sophon}, a Particle
-Transformer (ParT)~\cite{part} pretrained by classification, exploits this: it sorts the jets of the JetClass-II dataset~\cite{jetclasstwo}
-into \Kfull{} classes, which specify the particle that decayed and what it decayed into.
+generative~\cite{omnijet} and supervised~\cite{part,omnilearn,omnilearned} objectives.
+The Sophon model~\cite{sophon} takes the supervised route to its limit: it sorts the jets of the JetClass-II
+dataset~\cite{jetclasstwo} into \Kfull{} classes, which name the particle that decayed and what it decayed into.
 
-Whether such fine labels make the pretrained model better has not been tested for jets in a controlled way.
-In the comparisons published so far the training jets change together with the labels, so that a model trained on
-fewer classes has also seen fewer kinds of jets~\cite{sophon,glopartdp,datacomp,superjepa}, and the two effects cannot
-be told apart.
-Sophon itself compares its \Kfull-class model with one trained only on the decays into two visible particles and the
-quantum chromodynamics (QCD) classes of ordinary quark and gluon jets~\cite{sophon}, but there too the jets change with the labels.
-The answer bears on how much generator-level detail future pretraining datasets must record as labels, and whether
+Whether such fine labels make a pretrained model better has not been measured for jets in a controlled way.
+In the comparisons published so far, the training jets change together with the labels, so that a model trained on
+fewer classes has also seen different jets~\cite{sophon,glopartdp,datacomp,superjepa}.
+The two effects cannot then be told apart.
+The authors of Sophon name the combination of jet signatures into new training targets as a direction for further
+study~\cite{sophon}.
+The answer bears on how much generator-level detail future pretraining datasets must record as labels, and on whether
 analyses can read signals that are not among the classes from frozen features.
 
 Here we change the labels and nothing else.
-We pretrain Sophon's network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres,
-\Kmid{} and \Kcoarse{} classes (table~\ref{tab:sets}), which merge first the QCD classes, then lepton flavors and part of
-the quark flavors, then all remaining flavor; in the coarsest, a decay to two bottom quarks and a decay to two charm
-quarks are one class.
-We also pretrain on random groupings into \Kcoarse{} classes with the same shares of the training jets, and on three
-\Kcoarse-class groupings: one with no flavor boundary, one with a bottom boundary in the four-quark decays, and one that
-moves as many four-quark decays chosen at random.
-We also ask what a target that no label set contains does to the features: the \Kres- and \Kcoarse-class sets are
-pretrained a second time with an auxiliary regression of the jet mass, as the taggers of the Compact Muon Solenoid (CMS) experiment are trained.
+We pretrain Sophon's network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres, \Kmid{} and
+\Kcoarse{} classes, which merge first the jets of ordinary quarks and gluons, called QCD jets after quantum
+chromodynamics, then lepton flavor and part of the quark flavor, then all remaining flavor.
+Random groupings into \Kcoarse{} classes serve as a control, and two of the label sets are also pretrained with an
+auxiliary regression of the jet mass.
+We evaluate every model with frozen features and after fine-tuning, on the pretraining classes, on the separate JetClass
+dataset~\cite{part}, on top tagging and quark--gluon discrimination~\cite{toptag,efn}, and on the resonance benchmark
+with which Sophon was introduced~\cite{sophon}.
 
-We evaluate each model in the two ways a pretrained model is used.
-With the network frozen, a linear classifier on its class token, the vector in which the network summarizes a jet
-(a linear probe)~\cite{alain}, measures what a linear
-readout recovers from the frozen features, for the \Kfull{} pretraining classes and for pairs of classes that differ in
-a single flavor; a small classifier on the same features repeats the benchmark with which Sophon was introduced, the
-tagging of a hypothetical heavy particle $X$ that decays to a bottom quark and antiquark ($b\bar b$) or to a bottom and a
-strange quark ($bs$), and another estimates the jet mass.
-With the network fine-tuned, we measure how much of the difference between label sets remains, on the pretraining
-classes, on the ten classes of JetClass~\cite{part}, which were simulated with different settings, and on two public binary
-benchmarks, the identification of jets from top quarks (top tagging)~\cite{toptag} and the discrimination of quark jets
-from gluon jets~\cite{efn,qgpythia}.
-
-Coarser labels cost accuracy on the pretraining classes, mostly where they merge lepton flavor, and cost far more in the
-separation of one heavy flavor from another, which random groupings of the same size lose although they keep the
-accuracy.
-A flavor distinction survives in the frozen features where some classes still require it.
-Fine-tuning on \FtSizeEFour{} or more labeled jets closes most of the frozen-feature difference on the pretraining classes,
-and less of it with fewer; on JetClass the finest labels stay ahead after fine-tuning at every training size, by a
-margin within the spread of the runs of the frozen-feature one.
-An auxiliary regression of the jet mass sharpens the mass resolution of the frozen features at a small cost after
-fine-tuning on \FtSizeEFive{} or more labeled jets.
+We find four things.
+Coarser labels cost accuracy on the pretraining classes: a linear probe on the frozen features of the coarsest set is
+\absv{\TpVPdLpJcTwoAccCoarseFull} points less accurate on the \Kfull{} classes than one on the finest.
+They cost far more in the separation of one heavy quark flavor from another, where the coarsest set keeps
+\VRejNinetyRatioBbCoarse{} of the finest set's rejection of $X\to c\bar c$ against $X\to b\bar b$.
+Random groupings of the same size keep the accuracy but not this separation, of which they keep
+\VRejNinetyRatioBbRand.
+Fine-tuning recovers part of the loss, more so with more labeled jets: with \FtSizeESix{} of them the coarsest labels
+trail the finest by \absv{\TpVPdFtJcTwoAccCoarseFull} points on the pretraining classes.
+The auxiliary mass regression adds the jet mass to the frozen features at a small cost in fine-tuned accuracy.

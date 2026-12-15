@@ -1,0 +1,17 @@
+\subsection{Auxiliary mass regression}\label{sec:massmethod}
+
+CMS taggers regress the jet mass alongside their classification~\cite{cmsmassreg,glopartdp}.
+We add this target to the \Kres- and \Kcoarse-class sets.
+One more output $\hat\theta$ predicts $\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$, where $m_{\mathrm{SD}}$ is the
+soft-drop mass of the reconstructed jet, its mass after soft wide-angle particles are removed~\cite{softdrop}, and
+$m_{\mathrm{gen}}$ that of the matched jet of generator-level particles.
+The loss adds a log-cosh term to the cross-entropy $\Lcls$,
+\begin{equation}
+  L = \Lcls + \lambda\,\langle \ln\cosh(\hat\theta - \theta)\rangle, \qquad \lambda = \MlstMassLambda,
+  \label{eq:massloss}
+\end{equation}
+where the brackets average over the jets of a batch, as in the CMS Global Particle Transformer~\cite{glopartdp}.
+Each of the two models is pretrained twice, each run from the same initial weights and on the same jets as the run of
+the same seed without the regression.
+We judge a mass estimate $m_{\mathrm{est}}$ by its resolution $\sigma_r$, the half-width of the central 68\% of
+$m_{\mathrm{est}}/m_{\mathrm{gen}}$ divided by its median.

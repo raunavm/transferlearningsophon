@@ -209,6 +209,12 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
           cp -f paper/journal/v2/floats.pdf ${OUT}/floats.pdf 2>/dev/null \\
             || { echo "FATAL: no floats.pdf (tectonic did not compile it)"; exit 6; }
           # user 2026-12-12 (A4): the text of every PDF beside it, for grep; layout is judged from rendered pages only
+          # RW-T 8 (user 2026-12-15): the rewrite's installment, numbered as the paper (experiments/FIGS/installment.py)
+          if [ -f paper/journal/v2/installment_outline.tex ]; then
+            (cd paper/journal/v2 && python3 ../../../experiments/FIGS/installment.py \\
+              && /workspace/tectonic/tectonic -X compile installment.tex > ${OUT}/tectonic_installment.txt 2>&1; echo "installment rc=$?")
+            cp -f paper/journal/v2/installment.pdf ${OUT}/installment.pdf 2>/dev/null || echo "no installment.pdf"
+          fi
           for f in checkpoint floats; do pdftotext -layout ${OUT}/${f}.pdf ${OUT}/${f}.txt || exit 7; done
 """,
               "check": """          python3 scripts/overfull_floats.py ${OUT}/tectonic.txt paper/journal/v2 > ${OUT}/overfull.txt 2>&1; rc=$?

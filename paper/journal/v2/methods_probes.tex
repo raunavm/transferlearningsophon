@@ -1,0 +1,25 @@
+\subsection{Probes and fine-tuning}\label{sec:probes}
+
+A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, with its L2
+penalty chosen on validation jets~\cite{kornblithtransfer,simclr}.
+It measures what a linear readout recovers from the features.
+An MLP probe, with one hidden layer of \VMlpHidden{} units, reads the same features nonlinearly
+(appendix~\ref{app:training}).
+On JetClass-II the probes are trained and tested on class-balanced jets, so that chance is $1/\Kfull$, or
+\VChance\%.
+Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, test a single distinction.
+As references we also probe an untrained network in \VRunsWord{} random initializations and the checkpoint released with
+Sophon~\cite{sophon}.
+For the resonance benchmark of section~\ref{sec:tasks}, a classifier with one hidden layer, started from the hidden
+layer of the pretrained output layer, is trained on the frozen features, as Sophon does for $X\to bs$~\cite{sophon}.
+We average \MlstXbxHeadSeedsWord{} seeds of it per model.
+
+In fine-tuning every weight adapts, and the output layer is replaced by a new one with random weights.
+The reference is the same network trained from random weights on the downstream task alone, with
+\VScratchRunsWord{} seeds.
+On JetClass-II and JetClass we fine-tune on \FtSizeESix{} class-balanced jets, and on \VSzNSmallerWord{} smaller sets
+from \VSzSmallestN{} to \VSzLargestNewN{} jets to study the effect of fewer labels.
+The learning rate is chosen on validation jets for each task and training size, and it is shared by all pretrained
+models of that task and size (appendix~\ref{app:training}).
+On top tagging and quark--gluon discrimination we fine-tune on the full training sets with the published recipe of the
+Particle Transformer~\cite{part}, and on smaller sets with one fixed schedule.

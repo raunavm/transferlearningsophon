@@ -345,6 +345,10 @@ def build() -> tuple[dict, str]:
         nc(f"LinGap{w}Pts", pts(x["linear_delta"], 1))
         if "mlp_z" in x:
             nc(f"MlpGap{w}Sig", f"{x['mlp_z']:.0f}")
+            # RW-T 6: the gaps with their uncertainty, the build's test sigma
+            import make_tables as MT
+            nc(f"MlpGap{w}PmPts", MT.fmt_pm(100 * abs(x["mlp_delta"]), 100 * x["mlp_sigma"]))
+            nc(f"LinGap{w}PmPts", MT.fmt_pm(100 * abs(x["linear_delta"]), 100 * x["linear_sigma"]))
     e = e6()
     for k, w in (("lp_jc2", "LpJcTwo"), ("ft_jc2", "FtJcTwo"), ("lp_jc1", "LpJcOne"), ("ft_jc1", "FtJcOne")):
         nc(f"TestSd{w}Pts", pts(e[k]["boot_sd_median"], 2))

@@ -1,0 +1,12 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We have varied the labels of a supervised pretraining while keeping its data fixed.
+Coarser labels leave frozen features that separate fewer of the pretraining classes, and the loss is far larger in the
+separation of one heavy flavor from another than in the accuracy.
+A distinction survives where some classes still require it: random groupings of the size of the coarsest set keep the
+accuracy but not the heavy-flavor separation.
+Fine-tuning recovers part of the loss, but the finest labels stay ahead on the pretraining classes, in heavy-flavor
+separation and on JetClass, the more so with fewer labeled jets.
+An auxiliary regression of the jet mass adds the mass to the frozen features at a small cost after fine-tuning.
+For this network and this simulation, pretraining labels should require every distinction that later analyses may need,
+and a label set should be judged by those distinctions, not by the accuracy on its own classes.

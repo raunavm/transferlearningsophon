@@ -1,0 +1,27 @@
+\subsection{Downstream tasks, metrics and uncertainties}\label{sec:tasks}
+
+JetClass~\cite{part} has ten classes of jets from Higgs bosons, $W$ and $Z$ bosons, top quarks and QCD.
+It was simulated without pileup and in a narrower range of $p_{\mathrm T}$, and none of its classes is a pretraining
+label.
+The top-tagging~\cite{toptag,topdata} and quark--gluon~\cite{efn,qgpythia} datasets come from other simulations and lack
+inputs the network was pretrained with: the first provides only the particle momenta, \FillTopNPresent{} of the
+\FillNFeatures{} inputs, and the second has no track displacements.
+Missing inputs are set to zero in fine-tuning and filled with typical values for the probes
+(appendix~\ref{app:training}).
+The resonance benchmark repeats Sophon's test~\cite{sophon}.
+Jets from a particle $X$ of mass \XbxMx~GeV decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets with a
+soft-drop mass between \XbxWindowLo{} and \XbxWindowHi~GeV.
+We quote the signal efficiency at a background efficiency of \VXbxEpsB\%.
+$X\to bs$ is a class of none of the label sets.
+
+We report the accuracy and the AUC, the area under the receiver operating characteristic curve, averaged over
+one-versus-rest problems when a task has more than two classes.
+The background rejection $\mathrm{Rej}_{x\%}$ is the inverse of the background efficiency at a signal efficiency of
+$x\%$~\cite{part}.
+The recall of a class is the fraction of its jets that the classifier assigns to it.
+Unless stated otherwise, values are the mean and standard deviation over \VRunsWord{} independently pretrained models
+(\VRandWord{} random groupings, two runs with the mass regression), and bands and bars in figures show the same.
+Differences between label sets are taken between models of the same seed.
+A difference involving the models with the mass regression, whose two runs give no useful spread of differences, is
+quoted with the standard deviations of both models combined, including the uncertainty from the finite test sample.
+We call a difference significant when it exceeds three standard deviations.

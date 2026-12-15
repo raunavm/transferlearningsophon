@@ -1,0 +1,21 @@
+\subsection{Auxiliary mass regression}\label{sec:mass}
+
+The label sets above remove information.
+A target that no label set contains, the jet mass, tests whether pretraining can also add information to the features
+(table~\ref{tab:auxmass}).
+\input{tables/table_auxmass}
+
+The regression adds the mass to the frozen features.
+An MLP probe estimates the jet mass with a resolution of \VResMlpResMass\% from the features of the \Kres-class model
+pretrained with the regression, against \VResMlpRes\% without it, and with \VResMlpCoarseMass\% against
+\VResMlpCoarse\% at \Kcoarse{} classes.
+These improvements, \absv{\TpVEtwoMassResRes} and \absv{\TpVEtwoMassResCoarse} points, are about a quarter of the
+resolution without the regression.
+
+At \Kcoarse{} classes the regression costs a little accuracy after fine-tuning on \FtSizeESix{} jets:
+\absv{\TpVEtwoFtJcTwoCoarse} points on JetClass-II and \absv{\TpVEtwoFtJcOneCoarse} points on JetClass.
+Its validation accuracy at the end of pretraining is lower by \absv{\TpVEtwoValCoarse} points.
+The cost is significant also with \FtSizeEFive{} and \VSzLargestNewN{} labeled jets, but not with fewer
+(figure~\ref{fig:masssize}).
+The other entries of table~\ref{tab:auxmass} agree within their uncertainties.
+An auxiliary target can thus add a quantity to the features at a small cost to the classification it accompanies.

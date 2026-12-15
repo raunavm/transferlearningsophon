@@ -1,0 +1,39 @@
+\subsection{Pretraining classes}\label{sec:classes}
+
+The first question is how much a coarser label set costs on the \Kfull{} classes the dataset defines.
+Figure~\ref{fig:accuracy} and table~\ref{tab:probes} give the accuracy for every label set, with a linear probe on the
+frozen features and after fine-tuning.
+\vfig{fig2_accuracy_pair}{Accuracy on the \Kfull{} JetClass-II classes (a) and on the ten JetClass classes (b) for
+each pretraining label set. Open markers are linear probes on the frozen features, filled markers models fine-tuned on
+\FtSizeESix{} jets. The dashed line is the network trained from scratch on the same jets. The random groupings are
+right of the dotted line.}{fig:accuracy}
+\input{tables/table2}
+
+Coarser labels leave frozen features that separate fewer of the pretraining classes.
+A linear probe identifies the \Kfull{} classes with \TaVLpJcTwoFull\% accuracy on the features of the \Kfull-class
+model and \TaVLpJcTwoCoarse\% on those of the \Kcoarse-class model, against \TaVLpJcTwoUntrained\% for an untrained
+network.
+A top-1 accuracy near \TaVLpJcTwoFull\% over \Kfull{} classes is expected, because many classes differ only in
+distinctions that are physically hard to see, such as a strange quark against a light one, and the checkpoint released
+with Sophon gives \TaVLpJcTwoSophon\%.
+Merging the QCD classes into one costs only \absv{\TpVPdLpJcTwoAccResFull} points.
+
+Fine-tuning recovers part of the loss.
+With \FtSizeESix{} labeled jets the gap between the finest and coarsest labels shrinks from
+\absv{\TpVPdLpJcTwoAccCoarseFull} to \absv{\TpVPdFtJcTwoAccCoarseFull} points.
+Every pretrained model stays well above the network trained from scratch, at \TaVFtJcTwoScratch\%, and the fine-tuned
+\Kfull-class model, at \TaVFtJcTwoFull\%, does not exceed its own linear probe.
+On their own classes, a million labeled jets thus restore most, but not all, of what the finer labels provided.
+
+Where the frozen-feature loss falls shows what each merge removes (figure~\ref{fig:merges} and table~\ref{tab:eone}).
+Relative to the \Kfull-class features, the \VEOneMidLeptonN{} classes that the \Kmid-class set merges only across
+lepton flavor lose
+\absv{\TpVEOneMidLeptonMean} points of recall on average, those merged only across quark flavor
+\absv{\TpVEOneMidQuarkMean}.
+Classes whose labels do not change lose as well: the QCD classes, labeled alike in the \Kres-, \Kmid- and
+\Kcoarse-class sets, lose \absv{\TpVEOneMidQcdMean} points of recall with the \Kmid-class features and
+\absv{\TpVEOneCoarseQcdMean} with the \Kcoarse-class features.
+An MLP probe narrows the gap between the \Kfull- and \Kcoarse-class features only from
+\TpEvLinGapFullCoarsePmPts{} to \TpEvMlpGapFullCoarsePmPts{} points (table~\ref{tab:mlpgap}), so the lost information is mostly gone from the features, not
+merely out of reach of a linear readout.
+The accuracy therefore averages distinctions of very different weight.

@@ -23,8 +23,14 @@ def group(s: str, i: int, o: str = "{", c: str = "}") -> int:
     raise ValueError(f"unbalanced group at {i}")
 
 
+def expand(name: str) -> str:
+    """A section file with the section files it inputs (\\input{name}, no folder) in place, recursively (RW-T: one
+    file per subsection); tables/ inputs stay as they are."""
+    return re.sub(r"\\input\{(\w+)\}", lambda m: expand(m.group(1)), (V2 / f"{name}.tex").read_text())
+
+
 def floats(name: str, appendix: bool) -> list[str]:
-    s = (V2 / f"{name}.tex").read_text()
+    s = expand(name)
     pat = re.compile(r"\\input\{tables/[^}]+\}|\\begin\{table\}|\\vfig\b|\\section\{")
     out, i = [], 0
     while m := pat.search(s, i):

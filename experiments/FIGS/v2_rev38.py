@@ -197,6 +197,48 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
     return out, lines, csv_text
 
 
+# ------------------------------------------------------------------ E2 fine-tuned (user 2026-12-15, RW-T 5)
+FT_PAIRS_DIR = "curves_v2/pairs188_ft"      # experiments/FT/roc_points.py pairs188 --mode ft (job pairs188-ft-raunav)
+FT_SCRATCH = ("scratch-s1", "scratch-s2", "scratch-s3")
+
+
+def e2ft(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
+    """Rej90 of the seven pairs after fine-tuning on 10^6 JetClass-II jets: each run's 188-way output on the
+    class-balanced test jets of the probes, g_a/(g_a+g_b) of a side's summed softmax, read at 90% signal efficiency off
+    its curve. A run where fewer than 20 background jets pass gives only the limit n_background/20, and the cell then
+    prints '>' the smallest such limit, without a spread (the lower-bound rule of the pair figures)."""
+    d = data / FT_PAIRS_DIR
+    docs = {f.stem: json.loads(f.read_text()) for f in d.glob("*.json")}
+    arms = SETS + (("RAND", "Rand"),) + (("SCRATCH", "Scratch"),)
+    members = {**{a: list(runs[a]) for a, _ in SETS}, "RAND": [runs[a][0] for a in R.RAND], "SCRATCH": list(FT_SCRATCH)}
+    lack = sorted(m for ms in members.values() for m in ms if m not in docs)
+    if lack:
+        raise SystemExit(f"FATAL: {d} lacks {lack}")
+    if len({json.dumps(x["eps_grid"]) for x in docs.values()}) != 1:
+        raise SystemExit(f"FATAL: {d}: the docs differ in eps_grid")
+    out, lines = {}, []
+    for pair, pw in PAIRS:
+        if len({docs[m]["curves"][pair]["label_sha256"] for ms in members.values() for m in ms}) != 1:
+            raise SystemExit(f"FATAL: {d} {pair}: not one set of test jets")
+        for arm, w in arms:
+            got = []
+            for m in members[arm]:
+                c, g = docs[m]["curves"][pair], docs[m]["eps_grid"]
+                i = min(range(len(g)), key=lambda k: abs(g[k] - 0.9))
+                if abs(g[i] - 0.9) > 1e-9:
+                    raise SystemExit(f"FATAL: {d}/{m}: no 0.9 in eps_grid")
+                r, n = c["rejection"][i], c["n_bkg_pass"][i]
+                got.append((r if r is not None and n >= 20 else None, c["n_background"] / 20))
+            if all(r is not None for r, _ in got):
+                v = [r for r, _ in got]
+                out[f"VRejNinetyFt{pw}{w}"] = _pm(float(np.mean(v)), float(np.std(v, ddof=1)))
+            else:
+                out[f"VRejNinetyFt{pw}{w}"] = f"$>${min(lim for _, lim in got):.0f}"
+            lines.append(f"E2ft {pair} {arm}: " + ", ".join("limit" if r is None else f"{r:.4g}" for r, _ in got)
+                         + f" -> {out[f'VRejNinetyFt{pw}{w}']}")
+    return out, lines
+
+
 # ------------------------------------------------------------------ E3, E10
 HALF = 0.5      # E3: half a jet added to every confusion count, so that a pair no jet confuses has a finite log ratio
 
@@ -547,22 +589,37 @@ def _grouped(rows: list, cells, ncol: int) -> list:
     return body
 
 
-def aux_table(rows: list) -> str:
-    """Table 4: the four models as columns, mean +- SD over the runs (three seeds without the regression, two with)."""
-    cells = lambda vals, p: [_mean_sd(list(vals[a].values()), p) for _, a in AUX_COLS]      # noqa: E731
-    head = (r" & \multicolumn{2}{c}{162 classes} & \multicolumn{2}{c}{17 classes} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}"
-            r" & without & with & without & with \\")
+def aux_table(rows: list, diffs: list) -> str:
+    """Table 3 (user 2026-12-15, RW-T 4): per label set the models without and with the regression, mean +- SD over the
+    runs (three seeds without, two with), and the difference with minus without +- its uncertainty (aux_diffs: the
+    difference of the column means and the build test's combined standard deviation)."""
+    import make_tables as MT
+    dd = {(g, row): d for g, row, d, _k in diffs}
+    if [(g, row) for g, row, *_ in rows] != [(g, row) for g, row, *_ in diffs]:
+        raise SystemExit("FATAL: Table 3: rows and differences out of step")
+    def cells(vals, p, g, row):
+        out = []
+        for name, w, wo in AUX_PAIRS:
+            out += [_mean_sd(list(vals[wo].values()), p), _mean_sd(list(vals[w].values()), p),
+                    MT.text_minus(_pm_cell(*dd[(g, row)][name], p))]
+        return out
+    body, last = [], None
+    for g, row, vals, _src in rows:
+        if g != last:
+            body += ([r"\midrule"] if last else []) + [rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{g}}}}} \\"]
+            last = g
+        body.append(rf"\quad {row} & " + " & ".join(cells(vals, _places(g, row), g, row)) + r" \\")
+    head = (r" & \multicolumn{3}{c}{162 classes} & \multicolumn{3}{c}{17 classes} \\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}"
+            r" & without & with & difference & without & with & difference \\")
     return "\n".join([
         r"\begin{table}[t]\centering",
-        r"\caption{Pretraining with and without the auxiliary regression of the jet mass, at two label sets: the "
-        r"pretraining task, the jet mass and the downstream tasks, from frozen features and after fine-tuning. Mean "
-        r"$\pm$ standard deviation over the three seeds without the regression (the values of Tables~\ref{tab:probes}, "
-        r"\ref{tab:finetuned}, \ref{tab:rejninety}, \ref{tab:resonance} and~\ref{tab:mass}) and the two runs with it. The "
-        r"validation accuracy is the best of the last ten epochs in the pretraining logs (figure~\ref{fig:validation}). "
-        r"Rej$_{30\%}$ and Rej$_{90\%}$: background rejection at 30\% and 90\% signal efficiency. The differences and "
-        r"their standard deviations are in Table~\ref{tab:massft}.}\label{tab:auxmass}",
-        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", head,
-        r"\midrule", *_grouped(rows, cells, 4), r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+        r"\caption{Models pretrained without and with the auxiliary jet-mass regression, at two label sets, on the "
+        r"pretraining task, the jet mass and the downstream tasks. The difference is with minus without, with its "
+        r"uncertainty (section~\ref{sec:tasks}). The validation accuracy is the best of the last ten pretraining epochs. "
+        r"Rej$_{30\%}$ and Rej$_{90\%}$ are background rejections at 30\% and 90\% signal efficiency.}\label{tab:auxmass}",
+        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", r"\begin{adjustbox}{max width=\linewidth}",
+        r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule", head,
+        r"\midrule", *body, r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""])
 
 
 # user 2026-12-13 (review of ab0efa32, 1a-b): Table E2 is with minus without, the difference of Table 4's column means,
@@ -743,11 +800,13 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## E1"] + ln
     o, ln, got.setdefault("extra_files", {})["pairs_rej90_runs_status.csv"] = e2(R, root, data, runs)
     out.update(o); lines += ["## E2"] + ln
+    o, ln = e2ft(R, data, runs)
+    out.update(o); lines += ["## E2, fine-tuned"] + ln
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
     rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)
     diffs = aux_diffs(R, rows, got["tested"])
     check_resolved(diffs)
-    got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows), aux_diff_table(diffs)
+    got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows, diffs), aux_diff_table(diffs)
     out.update(aux_diff_macros(diffs))
     got["extra_files"]["massdiff_rel.csv"] = aux_rel_csv(rows, diffs)
     lines += ["## Table 4 (auxiliary mass regression): source and runs of every cell"] + aux_lines(rows)
