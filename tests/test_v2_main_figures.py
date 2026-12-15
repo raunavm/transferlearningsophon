@@ -32,11 +32,12 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
          "fig4_umap", "figC1_pairs", "figC2_flavor", "fig8_jetclass",
-         "figC8_benchmarks_size", "figE1_mass", "figE3_mass_size", "figE4_probe_scaling",
+         "figE1_mass", "figE3_mass_size", "figE4_probe_scaling",
          "fig2_accuracy"]      # -ca 15 Dec: the pair is Fig. 2; the earlier 2x2 last (installment only)
-RELEASE = ["figC3_confusion", "figE2_massdiff"]          # HANDOFF RWFIGS: to the data release, still drawn
+RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
+           "figC8_benchmarks_size"]                     # -ca 15 Dec (user RW-C 2c)
 LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
-          "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
+          "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:jcclasses",
           "fig:mass", "fig:masssize", "fig:probescaling", "fig:accuracyearlier"]
 N_MAIN = 5
 
@@ -723,7 +724,7 @@ def test_appendix_figures_print_at_scale_1_in_the_main_figures_sizes(figures):
 
 
 def test_size_figures_lower_markers_apart_and_inside(figures):
-    """HANDOFF RWCFIGS (user RW-C 5): in the lower panels of Figs. 5, C5 and E2 the markers at one training size are
+    """HANDOFF RWCFIGS (user RW-C 5): in the lower panels of Figs. 5, E2 and the released C8 the markers at one training size are
     SIZE_DODGE_CM apart in print (so their bars do not overlap); in those and Fig. C6 every marker lies inside its
     panel (C6's 10^6 and full-set points, 0.1 cm apart, are two sizes)."""
     for stem in ("fig9_size", "figC8_benchmarks_size", "figE4_probe_scaling", "figE3_mass_size"):

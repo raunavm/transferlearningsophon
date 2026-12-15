@@ -21,8 +21,8 @@ drawn with the rewrite's names (RW-5):
   figC1_pairs         Fig. C3: X->bbqq against ccqq, X->bc against bq, cs, QCD bb against cc (old C3 and C4)
   figC2_flavor        Fig. C2: X->bb against X->cc for the flavour-boundary groupings
   figC3_confusion     data release (RELEASE): accuracy on the 188 classes against the share of confused jets kept apart
-  figC8_benchmarks_size  Fig. C8: fine-tuned accuracy on top tagging and quark-gluon discrimination against the number
-                      of training jets (10^3 to 10^5), with the difference to 188 classes
+  figC8_benchmarks_size  data release (RELEASE; -ca, user RW-C 2c): fine-tuned accuracy on top tagging and quark-gluon
+                      discrimination against the number of training jets (10^3 to 10^5), with the difference to 188 classes
   figE1_mass          Fig. E1: mass resolution of each label set, probe, mass output and soft-drop mass
   figE2_massdiff      data release (RELEASE): every row of Table 4, its relative change with the mass regression (positive = better)
   figE3_mass_size     Fig. E3: JetClass-II and JetClass against training size, with and without the mass regression
@@ -1650,19 +1650,21 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy_pair", draw_fi
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
            ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
-           ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1),
+           ("figE1_mass", draw_figE1_mass, 15.0, 6.1),
            ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
            ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.1),
            ("fig2_accuracy", draw_fig2, 15.0, 6.1))           # Fig. 2's earlier 2x2, the installment only (-ca)
 # HANDOFF RWFIGS (user RW-T 4): to the data release, no longer in the paper; still drawn, after the paper's
-RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1))
+# -ca 15 Dec (user RW-C 2c): C8 too, its runs below the full sets on the mid-November step rule
+RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1),
+           ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy_pair": "fig:accuracy",
                 "fig5_bbcc": "fig:pairs",
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
                 "figC2_flavor": "fig:flavorcurves",
-                "fig8_jetclass": "fig:jcclasses", "figC8_benchmarks_size": "fig:benchsize", "figE1_mass": "fig:mass",
+                "fig8_jetclass": "fig:jcclasses", "figE1_mass": "fig:mass",
                 "figE3_mass_size": "fig:masssize",
                 "figE4_probe_scaling": "fig:probescaling", "fig2_accuracy": "fig:accuracyearlier"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
