@@ -335,7 +335,8 @@ def test_the_curves_are_told_apart_by_line_style(figures):
 
 def test_figC1_the_other_pairs_in_one_figure(figures):
     """HANDOFF RWFIGS (3): old C3 and C4 merged, (a) bbqq vs ccqq, (b) bc vs bq, cs, (c) QCD bb vs cc, each a curve
-    panel over its ratio panel as Fig. 3(a, b); (c) under (a)."""
+    panel over its ratio panel as Fig. 3(a, b); HANDOFF RWCFIGS (user RW-C 5): the three in one row, left to right,
+    the y label on (a) only."""
     fig = figures["figC1_pairs"]
     panels = _panels(fig)
     assert [ax.get_title()[:4] for ax in panels] == ["(a) ", "(b) ", "(c) "]
@@ -343,7 +344,8 @@ def test_figC1_the_other_pairs_in_one_figure(figures):
     assert all(ax.get_yscale() == "log" and ax.lines for ax in panels)
     assert len([a for a in fig.axes if a not in panels and a.lines]) == 3          # a ratio panel under each
     (a, b, c) = [ax.get_position() for ax in panels]
-    assert a.y0 == pytest.approx(b.y0) and c.x0 == pytest.approx(a.x0) and c.y1 < a.y0
+    assert a.y0 == pytest.approx(b.y0) == pytest.approx(c.y0) and a.x1 < b.x0 and b.x1 < c.x0
+    assert [ax.get_ylabel() for ax in panels] == [V.PAIR_YLABEL, "", ""]
     with V.names():
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
 
@@ -397,7 +399,7 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
         assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
         # blind read 2, A28: as Fig. C8, markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
-        assert np.allclose(line.get_xdata(), [n * (1 + V.SIZE_DODGE) for n in sorted(diffs)])
+        assert np.allclose(line.get_xdata(), [n * V.size_dodge(rx) for n in sorted(diffs)])
         assert ax.yaxis.labelpad == pytest.approx(rx.yaxis.labelpad + V.SIZE_YPAD)    # the style's pad + 1 pt
         fmt = rx.yaxis.get_major_formatter()
         assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
@@ -433,7 +435,7 @@ def test_figC8_top_and_quark_gluon_against_size(figures):
         assert len([t for t in ax.get_yticks() if ax.get_ylim()[0] <= t <= ax.get_ylim()[1]]) >= 4
         # blind read 1, A35: markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
-        xs = [n * (1 + V.SIZE_DODGE) for n in ns]                                        # 17 classes: one step right
+        xs = [n * V.size_dodge(rx) for n in ns]                                          # 17 classes: one step right
         assert ax.yaxis.labelpad == pytest.approx(rx.yaxis.labelpad + V.SIZE_YPAD)  # blind read 2, A28
         top = [v for v in ax.get_yticks() if ax.get_ylim()[0] <= v <= ax.get_ylim()[1]][-1]
         assert ax.yaxis.get_major_formatter()(top, None) == "" or \
@@ -707,3 +709,36 @@ def test_the_render_mode_draws_them_all():
     assert "tectonic -X compile figures_sheet.tex" in job
     sheet = (ROOT / "paper/journal/v2/figures_sheet.tex").read_text()
     assert [m for m in re.findall(r"\\mainfig\{\d+cm\}\{(\w+)\}", sheet)] == [stem for stem, *_ in V.FIGURES]
+
+
+def test_appendix_figures_print_at_scale_1_in_the_main_figures_sizes(figures):
+    """HANDOFF RWCFIGS (user RW-C 5): every appendix figure drawn at the text width, 15 cm (the tex prints it at scale
+    1), its text in the sizes of the main figures (style_v5: labels and titles 9 pt, legends 8.5, ticks 8)."""
+    sizes = {S.LABEL_PT5, S.TICK_PT5, S.TITLE_PT5, S.LEGEND_PT5}
+    for stem in STEMS[N_MAIN:-1]:
+        fig = figures[stem]
+        assert fig.get_figwidth() / S.CM == pytest.approx(S.PRINT_W) and getattr(fig, "exact_size", False), stem
+        got = {round(t.get_fontsize(), 2) for t in fig.findobj(matplotlib.text.Text) if t.get_visible() and t.get_text()}
+        assert got <= sizes, (stem, got - sizes)
+
+
+def test_size_figures_lower_markers_apart_and_inside(figures):
+    """HANDOFF RWCFIGS (user RW-C 5): in the lower panels of Figs. 5, C5 and E2 the markers at one training size are
+    SIZE_DODGE_CM apart in print (so their bars do not overlap); in those and Fig. C6 every marker lies inside its
+    panel (C6's 10^6 and full-set points, 0.1 cm apart, are two sizes)."""
+    for stem in ("fig9_size", "figC8_benchmarks_size", "figE4_probe_scaling", "figE3_mass_size"):
+        fig = figures[stem]
+        fig.canvas.draw()
+        cm = fig.dpi * S.CM                                                          # pixels per cm
+        lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
+        assert lowers, stem
+        for rx in lowers:
+            box = rx.get_window_extent()
+            dots = [ln for ln in rx.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None, "")]
+            xs = sorted(rx.transData.transform((float(ln.get_xdata()[0]), 0.0))[0] for ln in dots)
+            r = max(ln.get_markersize() for ln in dots) / 2 * fig.dpi / 72
+            assert box.x0 < xs[0] - r and xs[-1] + r < box.x1, stem
+            if stem == "figE4_probe_scaling":
+                continue
+            steps = [b - a for a, b in zip(xs, xs[1:]) if b - a < 0.3 * cm]           # neighbours at one size
+            assert steps and min(steps) >= 0.99 * V.SIZE_DODGE_CM * cm, (stem, min(steps) / cm)

@@ -93,7 +93,6 @@ RAND_MARKER = "D"     # user 2026-12-11: a diamond (a plus reads as an error bar
 # sets circles, the random groupings diamonds. Paper figures only (names()); the results book keeps style_v5's colours.
 V2_SERIES = {"L188": "#440154", "L162": "#31678E", "R42_Q1": "#26AD81", "R16_Q1": "#8FC31F", "RAND": "#D55E00"}
 V2_MARKERS = {"L188": "o", "L162": "o", "R42_Q1": "o", "R16_Q1": "o", "RAND": RAND_MARKER}
-APPENDIX_PT = 9.0                         # ledger 37, part 3: Figs. A1 and C2, every text above 8 pt at print size
 
 
 @contextlib.contextmanager
@@ -558,8 +557,9 @@ def pair_bkg_pass() -> dict:
 
 
 # ------------------------------------------------------------------ Fig. C1: the pair curves
-def _start_at_188(fig) -> None:
-    """Each pair panel's x range starts where its 188-class curve does (ledger 34.3), every curve cut there."""
+def _start_at_188(fig, step: float | None = None) -> None:
+    """Each pair panel's x range starts where its 188-class curve does (ledger 34.3), every curve cut there; x ticks
+    every step (by default 0.1, or 0.05 over a range under 0.35)."""
     ref = S.SERIES["L188"].lower()
     for ax in fig.axes:
         if not re.match(r"\([a-z]\)", ax.get_title()):
@@ -579,11 +579,11 @@ def _start_at_188(fig) -> None:
                     keep = x >= start - 1e-9             # every curve from the same efficiency
                     ln.set_data(x[keep], y[keep])
         ax.set_xlim(lo - pad, 1 + pad)
-        step = 0.1 if 1 - lo > 0.35 else 0.05
-        ax.xaxis.set_major_locator(ticker.MultipleLocator(step))
-        ax.xaxis.set_minor_locator(ticker.MultipleLocator(step / 2))
+        st = step or (0.1 if 1 - lo > 0.35 else 0.05)
+        ax.xaxis.set_major_locator(ticker.MultipleLocator(st))
+        ax.xaxis.set_minor_locator(ticker.MultipleLocator(st / 2))
         ax.xaxis.set_major_formatter(ticker.FuncFormatter(
-            lambda t, _, d=1 if step == 0.1 else 2: f"{t:.{d}f}" if t <= 1 + 1e-9 else ""))
+            lambda t, _, d=1 if st == 0.1 else 2: f"{t:.{d}f}" if t <= 1 + 1e-9 else ""))
 
 
 def pair_curves(docs: dict, net: str, key: str):
@@ -701,7 +701,7 @@ CURVE_LOOK = {BBCC: (r"$X\to b\bar{b}$ vs $c\bar{c}$", r"Rejection of $X\to c\ba
               QCD_B: (r"QCD with $b$ vs light", "Rejection of light QCD", r"Efficiency of QCD with $b$"),
               "bbqq_vs_ccqq": (R.PAIR_TITLE["bbqq_vs_ccqq"], PAIR_YLABEL, PAIR_XLABEL),
               "bc_vs_bq_cs": (R.PAIR_TITLE["bc_vs_bq_cs"], PAIR_YLABEL, PAIR_XLABEL),
-              QCD_BBCC: (r"QCD $b\bar{b}$ vs $c\bar{c}$", r"Rejection of QCD $c\bar{c}$", r"QCD $b\bar{b}$ efficiency")}
+              QCD_BBCC: (r"QCD $b\bar{b}$ vs $c\bar{c}$", PAIR_YLABEL, PAIR_XLABEL)}    # RWCFIGS: C1's shared y label
 
 
 def _curve_panel(fig, x: float, top: float, w: float, h: float, rh: float, docs: dict, key: str,
@@ -762,15 +762,20 @@ C1_PAIRS = ("bbqq_vs_ccqq", "bc_vs_bq_cs")
 def draw_figC1_pairs(path: pathlib.Path) -> None:
     """HANDOFF RWFIGS (3): the pair-rejection curves not in Fig. 3 in one figure, old C3 and C4: (a) X->YY->bbqq against
     ccqq, (b) X->bc against bq, cs, (c) QCD bb against cc, each over its ratio to 188 classes as Fig. 3(a, b)
-    (_curve_panel); (a, b) side by side, (c) under (a); one legend above."""
+    (_curve_panel); HANDOFF RWCFIGS (user RW-C 5): the three in one row, the y labels on (a) only (one axis title for
+    all three: CURVE_LOOK); one legend above."""
     docs = R._family("pairs")
-    w, h, rh, gap, left, top, row = 6.1, 4.4, 1.9, 1.25, 1.2, 1.55, 1.75     # Fig. 3's curve panels; row: x label, title
-    fig = S.figure_cm(S.PRINT_W, top + 2 * (h + 0.1 + rh) + row + 1.15)
-    axes = [_curve_panel(fig, left + i * (w + gap), top, w, h, rh, docs, key, ratio_label=i == 0)[0]
-            for i, key in enumerate(C1_PAIRS)]
-    axes.append(_curve_panel(fig, left, top + h + 0.1 + rh + row, w, h, rh, docs, QCD_BBCC)[0])
+    h, rh, gap, left, top = 4.4, 1.9, 0.9, 1.2, 1.55            # Fig. 3's heights; gap: the next panel's tick labels
+    w = (S.PRINT_W - 0.35 - left - 2 * gap) / 3                    # the last panel's "1.00" inside the page, as Fig. 3
+    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
+    axes = []
+    for i, key in enumerate((*C1_PAIRS, QCD_BBCC)):
+        ax = _curve_panel(fig, left + i * (w + gap), top, w, h, rh, docs, key, ratio_label=i == 0)[0]
+        if i:
+            ax.set_ylabel("")
+        axes.append(ax)
     S.letter_panels(axes)
-    _start_at_188(fig)
+    _start_at_188(fig, step=0.1)                                   # 0.05 ticks touch at 3.9 cm
     _pair_legend(fig)
     S.save(fig, path)
 
@@ -1096,7 +1101,8 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
 
 # ------------------------------------------------------------------ Fig. 5: against training size
 SIZE_LOWER_Y = "Difference to\n188 classes (points)"      # ledger 36
-SIZE_X_END = 1.3             # ledger 37, part 3: the x axis ends just past the largest training set
+SIZE_X_END = 1.5             # ledger 37, part 3: the x axis ends just past the largest training set (RWCFIGS: 1.3 ->
+                             # 1.5, room for the dodged markers, SIZE_DODGE_CM)
 SIZE_SETS = ("L188", "L162", "R42_Q1", "R16_Q1")     # coordinator 2026-12-11: the nested sets only
 SIZE_TASKS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
 SCRATCH_LS = "--"            # trained from scratch grey dashed, as in Fig. 2
@@ -1206,16 +1212,24 @@ def _draft_stamp(fig, stem: str) -> None:
 
 
 SIZE_YPAD = 1.0              # blind read 2, A28: pt added to the upper panels' y-label pad (2 puts Fig. C8(b)'s into (a))
-SIZE_DODGE = 0.05            # blind read 1, A35 / 2, A28: the lower panels' markers and SD bars, +-5% in x between sets
+# blind read 1, A35 / 2, A28: the lower panels' markers and SD bars dodged in x between sets; HANDOFF RWCFIGS (user RW-C
+# 5): by SIZE_DODGE_CM in print (it was +-5% in x, about 0.06 cm, and the bars at one size overlapped)
+SIZE_DODGE_CM = 0.13        # neighbours' markers (0.12 cm) apart, the outer one inside SIZE_X_END's margin
 
 
-def _dodged_diffs(rx, runs_at: dict, net: str, filled: bool = True, j: int | None = None) -> None:
+def size_dodge(rx) -> float:
+    """The factor in x that moves a marker SIZE_DODGE_CM in print on rx's log x axis (its range set)."""
+    lo, hi = rx.get_xlim()
+    return 10 ** (SIZE_DODGE_CM * math.log10(hi / lo) / (rx.get_position().width * rx.figure.get_figwidth() / S.CM))
+
+
+def _dodged_diffs(rx, runs_at: dict, net: str, filled: bool = True, j: float | None = None) -> None:
     """A label set's difference in a lower panel: at each training size {n: the runs}, the mean as its marker with an
-    SD bar (_bar), dodged by SIZE_DODGE in x (j; by default 162, 43, 17 classes at -1, 0, +1), joined by the means;
+    SD bar (_bar), dodged by SIZE_DODGE_CM in x (j; by default 162, 43, 17 classes at -1, 0, +1), joined by the means;
     open markers for the linear probe (filled False). A draft's single run is its marker alone."""
     j = SIZE_SETS.index(net) - 2 if j is None else j
     ns = sorted(runs_at)
-    xs = [n * (1 + SIZE_DODGE) ** j for n in ns]
+    xs = [n * size_dodge(rx) ** j for n in ns]
     for n in ns:
         _single_ok(runs_at[n])
     means = [_bar(rx, x_, runs_at[n] if len(runs_at[n]) > 1 else runs_at[n][0], S.SERIES[net], filled=filled,
@@ -1421,11 +1435,11 @@ def mass_tests(by_net: dict, net: str, n_test: int, e2_key: str) -> dict:
     return out
 
 
-def _dodged_tests(rx, tests: dict, net: str, j: int) -> None:
-    """A lower panel's tests (mass_tests), dodged by SIZE_DODGE in x: delta as a filled marker with a bar of sigma,
+def _dodged_tests(rx, tests: dict, net: str, j: float) -> None:
+    """A lower panel's tests (mass_tests), dodged by SIZE_DODGE_CM in x: delta as a filled marker with a bar of sigma,
     joined by a line (HANDOFF RWFIGS (4): plain error bars, one marker style)."""
     ns = sorted(tests)
-    xs = [n * (1 + SIZE_DODGE) ** j for n in ns]
+    xs = [n * size_dodge(rx) ** j for n in ns]
     for x_, n in zip(xs, ns):
         d, sg = tests[n]
         rx.errorbar(x_, d, yerr=sg, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
@@ -1461,7 +1475,7 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
             if k == 0:
                 S.labels(rx, None, E3_LOWER_Y)
             axes.append(ax)
-            for j, net in zip((-1, 1), nets):
+            for j, net in zip((-0.5, 0.5), nets):           # RWCFIGS: two sets, half a step each side
                 for m, dashed in ((net, False), (f"{net}_MASS", True)):
                     _size_curve(ax, by_net[m], S.SERIES[net], _ft_look(m, dashed))
                 _dodged_tests(rx, mass_tests(by_net, net, n_test, E3_E2_KEY[(mode, task)]), net, j)
@@ -1614,13 +1628,11 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
     lo, hi = min(low), max(high)
     pad = 0.04 * (hi - lo)
     ax.set_ylim(lo - pad, hi + pad)
-    ax.set_xlabel("Pretraining epoch", fontsize=APPENDIX_PT)
-    ax.set_ylabel("Validation accuracy (%)", fontsize=APPENDIX_PT)
-    ax.tick_params(labelsize=APPENDIX_PT)
+    ax.set_xlabel("Pretraining epoch", fontsize=S.LABEL_PT5)             # HANDOFF RWCFIGS: Figs 2-5's sizes at scale 1
+    ax.set_ylabel("Validation accuracy (%)", fontsize=S.LABEL_PT5)
     handles = ax.get_legend_handles_labels()[0][:len(SUMMARY_ROWS)] + [
         Patch(facecolor=S.GREY_LIGHT, alpha=0.5, linewidth=0, label=f"last {LAST} epochs")]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, fontsize=APPENDIX_PT, columnspacing=1.0,
-                 handlelength=1.8)
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, columnspacing=1.0, handlelength=1.8)
     S.save(fig, path)
 
 
