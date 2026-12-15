@@ -177,12 +177,12 @@ def test_table4_rej90_row_prints_as_table_c3():
 
 
 def test_table4_prints_one_place_per_row_and_a_zero_spread_cell_to_its_spread():
-    """User 2026-12-12: the source table's place for every cell of a row; a spread that rounds to zero there is printed,
-    that cell alone, to its first significant digit (Table E1's 15.726 +- 0.003)."""
+    """The source table's place for every cell of a row; a spread that rounds to zero there prints as '<' the place's unit
+    (user 2026-12-15, RW-T 1, replacing the first-digit rule of 2026-12-12)."""
     vals = {"L162": {1: 21.89, 2: 21.57, 3: 21.74}, "L162_MASS": {1: 15.7287, 2: 15.7242},
             "R16_Q1": {1: 20.57, 2: 20.89, 3: 21.0}, "R16_Q1_MASS": {1: 15.6001, 2: 15.5678}}
     tex = V.aux_table([("JetClass-II", "mass resolution, MLP probe (\\%)", vals, "src")], _zero_diffs([("JetClass-II", "mass resolution, MLP probe (\\%)", vals, "src")]))
-    assert r"21.7\,$\pm$\,0.2" in tex and r"15.7\,$\pm$\,$<$0.1" in tex and r"15.58\,$\pm$\,0.02" in tex
+    assert r"21.7\,$\pm$\,0.2" in tex and r"15.7\,$\pm$\,$<$0.1" in tex and r"15.6\,$\pm$\,$<$0.1" in tex
     with pytest.raises(SystemExit):
         V.aux_table([("JetClass-II", "a row without a place", vals, "src")], _zero_diffs([("JetClass-II", "a row without a place", vals, "src")]))
 

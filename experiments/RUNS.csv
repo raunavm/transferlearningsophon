@@ -3652,3 +3652,7 @@ render-checkpoint-64b9cb4-raunav,2026-12-15T21:00:40Z,launched,"RW-T build: refe
 render-checkpoint-64b9cb4-raunav,2026-12-15T21:05:43Z,completed,"Clean 35 pp, appendix 14 pp; referee fixes rendered.",audit/final_64b9cb4
 render-checkpoint-466e3e1-raunav,2026-12-15T21:05:43Z,launched,"RW-T FINAL build (particle-token probe described).",experiments/FIGS/k8s/job-render-checkpoint-466e3e1-raunav.yaml
 mtx2-tests-rwfinal-466e3e1-raunav,2026-12-15T21:05:43Z,launched,"Tests touched by the rewrite at 466e3e1: manuscript numbers, v2 tables/generation/rev38/bib/main figures/error bars/sizes, mlst_results, gallery_pages, manuscript_items, phase0_auc, figcheck_outside, lean_outputs.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwfinal-466e3e1-raunav.yaml
+mtx2-tests-rwfinal-466e3e1-raunav,2026-12-15T21:11:44Z,completed,"422 passed, 9 failed: digit guard on layout numbers (vfig widths, multicolumn, penalty, installment plan page), tests on the old table rules and aux_table signature, a stray brace in refs.bib (ramanujan). Fixed in 9226922.",experiments/MTX/k8s/v2/tests/
+render-checkpoint-466e3e1-raunav,2026-12-15T21:11:44Z,completed,"Clean.",audit/final_466e3e1
+render-checkpoint-9226922-raunav,2026-12-15T21:11:44Z,launched,"RW-T FINAL build at 9226922.",experiments/FIGS/k8s/job-render-checkpoint-9226922-raunav.yaml
+mtx2-tests-rwfinal2-9226922-raunav,2026-12-15T21:11:44Z,launched,"Same 14 test files at 9226922.",experiments/MTX/k8s/v2/tests/
