@@ -953,18 +953,22 @@ def table_cell(tex: str, block: int, heading: str | None, label: str, col: int, 
     return hit[0] if whole else hit[0].split(r"\,")[0]
 
 
+TOP_BLOCK, QG_BLOCK = r"\textit{Top tagging}", r"\textit{Quark--gluon discrimination}"
+
+
 def cell_macros(out: dict) -> str:
     """The numbers the appendix text quotes from Tables D8 and E1 (editor's marks 85, 87, 88 on draft 8f085fe)."""
     mlp, pub = out["table_mlp.tex"], out["table_published.tex"]
     ours, part = r"fine-tuned from \Kfull{} classes (this work)", r"ParT, fine-tuned~\cite{part}"
     v = {"VMlpTopRejCoarseMass": table_cell(mlp, 0, None, r"\Kcoarse{} classes + mass regression", 3),
          "VMlpTopRejFull": table_cell(mlp, 0, None, r"\Kfull{} classes", 3),
-         "VPubQgAccOurs": table_cell(pub, 2, "quark/gluon tagging", ours, 3, False),
-         "VPubQgAccPart": table_cell(pub, 2, "quark/gluon tagging", part, 3, False),
-         "VPubQgAucOurs": table_cell(pub, 3, "quark/gluon tagging", ours, 1, False),
-         "VPubQgAucPart": table_cell(pub, 3, "quark/gluon tagging", part, 1, False),
-         "VPubTopRejKin": table_cell(pub, 1, "top tagging", r"\Kfull{} classes, kinematic inputs only", 3),
-         "VPubTopRejOurs": table_cell(pub, 1, "top tagging", ours, 3),
+         # RW-C 4: Table D1 in one block per benchmark (published_blocks): parameters, accuracy, AUC, Rej50, Rej30
+         "VPubQgAccOurs": table_cell(pub, 0, QG_BLOCK, ours, 2, False),
+         "VPubQgAccPart": table_cell(pub, 0, QG_BLOCK, part, 2, False),
+         "VPubQgAucOurs": table_cell(pub, 0, QG_BLOCK, ours, 3, False),
+         "VPubQgAucPart": table_cell(pub, 0, QG_BLOCK, part, 3, False),
+         "VPubTopRejKin": table_cell(pub, 0, TOP_BLOCK, r"\Kfull{} classes, kinematic inputs only", 5),
+         "VPubTopRejOurs": table_cell(pub, 0, TOP_BLOCK, ours, 5),
          "VMlpTopRejCoarse": table_cell(mlp, 0, None, r"\Kcoarse{} classes", 3),
          "VMlpTopRejRes": table_cell(mlp, 0, None, r"\Kres{} classes", 3),
          "VMlpTopRejResMass": table_cell(mlp, 0, None, r"\Kres{} classes + mass regression", 3)}

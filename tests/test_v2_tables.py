@@ -76,8 +76,11 @@ def test_class_map_has_every_class_once_with_its_coarser_classes():
         k = by_number[n188]
         assert (n162, n43, n17) == tuple(int(MAPS[a][k]) + 1 for a in ("L162", "R42_Q1", "R16_Q1"))
         assert name == V.class_name(k)
-    tex = V.table_classmap(MAPS)
-    assert all(" & ".join(str(x) for x in r) + r" \\" in tex for r in rows)
+    tex = V.table_classmap(MAPS)          # RW-C 4: one row per 43-class class, members listed, QCD in one row
+    body = tex[tex.index(r"\endlastfoot"):]
+    assert body.count(r"\\") == len({r[3] for r in rows})
+    assert all(r[1].replace(r"$X\to ", "$") in body for r in rows if not r[1].startswith("QCD"))
+    assert r"all \LitJetClassTwoNQcdClasses{} QCD classes" in body and "QCD $" not in body
     assert V.class_name("X_bb") == r"$X\to bb$" and V.class_name("QCD_bb") == "QCD $bb$"
     assert V.class_name("X_YY_bbcc") == r"$X\to YY\to bbcc$"
 
@@ -99,17 +102,16 @@ def test_value_table_pending_one_place_per_column_no_bold():
     assert body[5] == r"O & 0.4340 \\"
 
 
-def test_a_spread_that_rounds_to_zero_prints_as_a_bound_at_the_columns_decimals():
-    """User 2026-12-15 (RW-T 1, replacing the first-digit rule of 2026-12-12): fixed decimals per column; a spread that
-    rounds to zero there prints as '<' the column's unit (never 84.3178 +- 0.0003); runs that agree exactly print the
-    common value."""
+def test_a_spread_that_rounds_to_zero_prints_as_zero_at_the_columns_decimals():
+    """User 2026-12-15 (RW-C 4, withdrawing the '<' bound of RW-T 1): fixed decimals per column; a spread that rounds to
+    zero there prints as zero at those decimals (84.32 +- 0.00); runs that agree exactly print the common value."""
     vals = {"p": [0.787, 0.800, 0.813], "p2": [0.687, 0.700, 0.713], "p3": [0.587, 0.600, 0.613],
             "q": [0.8430, 0.8433, 0.8436], "z": [0.9, 0.90002, 0.90004], "r": [0.8425, 0.8425]}
     rows = [("P", "p", 3), ("P2", "p2", 3), ("P3", "p3", 3), ("Q", "q", 3), ("Z", "z", 3), ("R", "r", 2)]
     body, missing = V.value_table([("x", lambda a: vals[a])], rows, V.PENDING)
     assert not missing
-    assert body[0] == r"P & 0.800\,$\pm$\,0.013 \\" and body[3] == r"Q & 0.843\,$\pm$\,$<$0.001 \\"
-    assert body[4] == r"Z & 0.900\,$\pm$\,$<$0.001 \\" and r"\pm" not in body[5]
+    assert body[0] == r"P & 0.800\,$\pm$\,0.013 \\" and body[3] == r"Q & 0.843\,$\pm$\,0.000 \\"
+    assert body[4] == r"Z & 0.900\,$\pm$\,0.000 \\" and r"\pm" not in body[5]
     body, _ = V.value_table([("x", lambda a: vals[a])], rows[:3], V.PENDING)     # the other cells keep the column's
     assert body[0] == r"P & 0.800\,$\pm$\,0.013 \\"
 
@@ -135,7 +137,7 @@ def test_our_rows_follow_the_published_precision():
                       r"trained from scratch (this work) & 0.98524\,$\pm$\,0.00008 & 358.4\,$\pm$\,11.2 \\"])
     ovo = {"188 classes": {"auc_ovo": 0.98590661, "auc_ovo_sd": 1.2e-05}, "trained from scratch": {"auc_ovo": 0.9822, "auc_ovo_sd": 0.0003}}
     out = V.published_precision(tab, ovo)     # the one-versus-one value replaces the printed one (a heading with {@{}l})
-    assert r"(this work) & 0.9859\,$\pm$\,$<$0.0001 & --" in out    # RW-T 1: a spread below the column's unit
+    assert r"(this work) & 0.9859\,$\pm$\,0.0000 & --" in out    # RW-C 4: a spread below the column's unit prints as zero
     assert r"(this work) & 0.9852\,$\pm$\,0.0001 & 358\,$\pm$\,11" in out
 
 
@@ -156,7 +158,7 @@ def test_table4_resolution_in_percent_one_decimal_response_three():
     assert out[4].startswith(r"\multicolumn")
     # user 2026-12-12: the 0.003 spread rounds to zero at one decimal, so that cell alone is printed to its first digit
     assert out[5] == r"\Kfull{} classes & 21.8\,$\pm$\,0.2 & 0.992\,$\pm$\,0.002 \\"
-    assert out[6] == r"\Kres{} classes + mass regression & 15.7\,$\pm$\,$<$0.1 & 0.999\,$\pm$\,0.006 \\"   # RW-T 1
+    assert out[6] == r"\Kres{} classes + mass regression & 15.7\,$\pm$\,0.0 & 0.999\,$\pm$\,0.006 \\"   # RW-C 4
     assert out[7] == r"soft-drop mass & 24.5 & 0.929 \\"
     with pytest.raises(SystemExit):
         V.mass_columns(tex, {})
@@ -185,12 +187,12 @@ def test_a_power_of_ten_macro_keeps_the_space_after_it():
             assert re.search(r"^\\usepackage\{xspace\}", src, re.M), doc
 
 
-@pytest.mark.parametrize("mean, sd, places, want", [(84.31817, 0.00029, 3, r"84.318\,$\pm$\,$<$0.001"),
+@pytest.mark.parametrize("mean, sd, places, want", [(84.31817, 0.00029, 3, r"84.318\,$\pm$\,0.000"),
                                                     (84.329, 0.020, 3, r"84.329\,$\pm$\,0.020"),
-                                                    (15.731, 0.0042, 2, r"15.73\,$\pm$\,$<$0.01"),
+                                                    (15.731, 0.0042, 2, r"15.73\,$\pm$\,0.00"),
                                                     (0.5, 0.0, 2, "0.50")])
-def test_a_spread_that_rounds_to_zero_prints_as_a_bound(mean, sd, places, want):
-    """User 2026-12-15 (RW-T 1): a cell whose SD rounds to zero at its column's decimals prints '<' the column's unit;
+def test_a_spread_that_rounds_to_zero_prints_as_zero(mean, sd, places, want):
+    """User 2026-12-15 (RW-C 4): a cell whose SD rounds to zero at its column's decimals prints zero at those decimals;
     runs that agree exactly print the value alone."""
     assert V.pm_digits(mean, sd, places) == want
 
@@ -216,3 +218,29 @@ def test_table4_differences_are_measured_and_a_significant_one_never_stops_the_b
     lines, bad = V.check_claims(R, tested)
     assert not [x for x in bad if "Table 4" in x]
     assert sum("wants measure" in x and x.endswith("  significant") for x in lines) == 8
+
+
+def test_the_inputs_table_has_the_layout_of_the_particle_transformer_paper():
+    """RW-C 4: Table B1 is category, variable, definition, then a mark for JetClass-II, top tagging and quark-gluon,
+    built from the reused table's marks; an input it does not know stops the build."""
+    rows = [f"{v} & $\\bullet$ & -- \\\\" for _c, v, _d in V.INPUT_ROWS]
+    tex = V.table_inputs("\n".join([r"input & top & quark/gluon \\"] + rows))
+    assert "Category & Variable & Definition & JetClass-II & Top tagging & Quark--gluon" in tex
+    assert tex.index("Kinematics") < tex.index("Particle identification") < tex.index("Track displacement")
+    assert r"& \checkmark & \checkmark & -- \\" in tex
+    with pytest.raises(SystemExit):
+        V.table_inputs("\n".join([r"input & top & quark/gluon \\"] + rows[1:]))
+
+
+def test_the_published_table_has_one_block_per_benchmark():
+    """RW-C 4: Table D1 merges each benchmark's two tabulars into one block (parameters, accuracy, AUC, Rej50, Rej30);
+    the training-set column leaves."""
+    def tab(head, rows):
+        return "\n".join([r"\begin{tabular*}{\linewidth}{lccc}", r"\toprule", head, r"\midrule",
+                          r"\multicolumn{4}{@{}l}{x} \\", *rows, r"\bottomrule", r"\end{tabular*}"])
+    a = tab(r" & parameters & training jets & accuracy (\%) \\", [r"ParT & 2.14\,M & 1.2\,M & 94.0 \\"])
+    b = tab(r" & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", [r"ParT & 0.9858 & 413 & 1{,}602 \\", r"EFP & 0.98 & -- & 384 \\"])
+    out = V.published_blocks("\n".join([a, b, a, b]))
+    assert r"ParT & 2.14\,M & 94.0 & 0.9858 & 413 & 1{,}602 \\" in out
+    assert r"EFP & -- & -- & 0.98 & -- & 384 \\" in out and "training jets" not in out
+    assert out.count(r"\textit{Top tagging}") == 1 and out.count(r"\textit{Quark--gluon discrimination}") == 1

@@ -251,6 +251,47 @@ def e2ft(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
     return out, lines
 
 
+# RW-C 1a (user 2026-12-15): both modes with one read-out on the same class-balanced test jets: the 188-way output of the
+# linear probe on the frozen features and of the fine-tuned network, g_a/(g_a+g_b) of a side's summed softmax
+# (experiments/FT/roc_points.py pairs188, job pairs188-rwc-raunav). Per pair and label set: the signal efficiency at 1%
+# background efficiency, which no model saturates, and Rej90 only where every run has at least 20 background jets passing.
+SAME_DIRS = {"Lp": "curves_v2/pairs188_probe_rwc", "Ft": "curves_v2/pairs188_ft_rwc"}
+EFF_KEY = "eps_s_at_eps_b_0.01"
+
+
+def e2same(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
+    arms = SETS + (("RAND", "Rand"),)
+    members = {**{a: list(runs[a]) for a, _ in SETS}, "RAND": [runs[a][0] for a in R.RAND]}
+    out, lines, sha = {}, [], {}
+    for mode, rel in SAME_DIRS.items():
+        d = data / rel
+        docs = {f.stem: json.loads(f.read_text()) for f in d.glob("*.json")}
+        mem = {**members, **({"SCRATCH": list(FT_SCRATCH)} if mode == "Ft" else {})}
+        lack = sorted(m for ms in mem.values() for m in ms if m not in docs)
+        if lack:
+            raise SystemExit(f"FATAL: {d} lacks {lack}")
+        for pair, pw in PAIRS:
+            if len({docs[m]["curves"][pair]["label_sha256"] for ms in mem.values() for m in ms}) != 1:
+                raise SystemExit(f"FATAL: {d} {pair}: not one set of test jets")
+            sha.setdefault(pair, set()).add(docs[mem["L188"][0]]["curves"][pair]["label_sha256"])
+            for arm, w in arms + ((("SCRATCH", "Scratch"),) if mode == "Ft" else ()):
+                cs = [(docs[m]["curves"][pair], docs[m]["eps_grid"]) for m in mem[arm]]
+                eff = [100 * c[EFF_KEY] for c, _ in cs]
+                out[f"VEffOne{mode}{pw}{w}"] = rf"{np.mean(eff):.1f}\,$\pm$\,{np.std(eff, ddof=1):.1f}"
+                rej = []
+                for c, g in cs:
+                    i = min(range(len(g)), key=lambda k: abs(g[k] - 0.9))
+                    rej.append(c["rejection"][i] if c["rejection"][i] is not None and c["n_bkg_pass"][i] >= 20 else None)
+                ok = all(r is not None for r in rej)
+                out[f"VRejSame{mode}{pw}{w}"] = _pm(float(np.mean(rej)), float(np.std(rej, ddof=1))) if ok else "--"
+                lines.append(f"E2same {mode} {pair} {arm}: eps_s(1%) {', '.join(f'{x:.2f}' for x in eff)}; Rej90 "
+                             + ", ".join("<20 pass" if r is None else f"{r:.4g}" for r in rej))
+    bad = [p for p, v in sha.items() if len(v) != 1]
+    if bad:
+        raise SystemExit(f"FATAL: E2same: the probe and fine-tuned read-outs score different jets for {bad}")
+    return out, lines
+
+
 # ------------------------------------------------------------------ E3, E10
 HALF = 0.5      # E3: half a jet added to every confusion count, so that a pair no jet confuses has a finite log ratio
 
@@ -814,6 +855,8 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## E2"] + ln
     o, ln = e2ft(R, data, runs)
     out.update(o); lines += ["## E2, fine-tuned"] + ln
+    o, ln = e2same(R, data, runs)
+    out.update(o); lines += ["## E2, both modes on the same jets (RW-C 1a)"] + ln
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
     rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)
     diffs = aux_diffs(R, rows, got["tested"])
