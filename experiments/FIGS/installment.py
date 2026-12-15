@@ -18,6 +18,9 @@ def main() -> None:
            "\\makeatletter\\let\\@writefile\\@gobbletwo\\providecommand\\hyper@newdestlabel[2]{}"
            "\\InputIfFileExists{checkpoint.aux}{}{}\\makeatother\n",
            "\\begin{document}\n\\makeatletter\\let\\label\\@gobble\\makeatother\n",
+           # the first typeset page of this document is lost from the PDF (two builds: the outline lost its first
+           # page, the rest complete); an empty page takes that place
+           "\\thispagestyle{empty}\\null\\newpage\n",
            "\\begin{center}\\Large First installment of the rewrite\\end{center}\n",
            "\\input{installment_outline}\n\\clearpage\n",
            "\\begin{abstract}\n\\noindent\\input{abstract}\n\\end{abstract}\n"]
