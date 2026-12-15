@@ -32,14 +32,19 @@ rejection of \TrVRejNinetyQcdBMid{} by the
 These two sets differ only in the labels of the resonant classes.
 The features keep a flavor distinction for all jets as long as some classes require it.
 
-Fine-tuning on \FtSizeESix{} labeled jets restores part of this separation (table~\ref{tab:rejninety}), read from
-the fine-tuned output as the summed scores of the signal classes over those of both sides.
-On $X\to b\bar b$ against $X\to c\bar c$ every pretrained model then rejects background by more than the test sample
-can measure, \VRejNinetyFtBbCoarse,
-against \TrVRejNinetyFtBbScratch{} for the network trained from scratch.
-The comparison therefore rests on the two pairs the test sample can measure.
-On the four-quark decays, the \Kcoarse-class model reaches \TrVRejNinetyFtBbqqCoarse{} against
-\VRejNinetyFtBbqqFull{} for the \Kfull-class model, and in separating QCD jets with $b\bar b$ from those with
-$c\bar c$ it reaches \TrVRejNinetyFtQcdBbCoarse, against \TrVRejNinetyFtQcdBbFull.
+Fine-tuning on \FtSizeESix{} labeled jets narrows these gaps but does not close them.
+To compare the two modes on equal terms, both are read out from the \Kfull-class output on the same class-balanced test
+jets, as the summed scores of the signal classes over those of both sides, at 1\% background efficiency, where no model
+selects every signal jet (table~\ref{tab:rejninety}).
+With the frozen features, the \Kcoarse-class model trails the \Kfull-class model in signal efficiency by
+\absv{\TpVEffOneDiffLpBbCoarseRaw} points on $X\to b\bar b$ against $X\to c\bar c$, by
+\absv{\TpVEffOneDiffLpBbqqCoarseRaw} on the four-quark decays and by \absv{\TpVEffOneDiffLpQcdBbCoarseRaw} on QCD jets
+with $b\bar b$ against those with $c\bar c$.
+After fine-tuning it still trails by \absv{\TpVEffOneDiffFtBbCoarseRaw}, \absv{\TpVEffOneDiffFtBbqqCoarseRaw} and
+\absv{\TpVEffOneDiffFtQcdBbCoarseRaw} points, each difference significant, while the \Kmid-class model, whose labels
+separate bottom from charm, ends level with the \Kfull-class model on all three.
+Where at least \MlstMinBkgPass{} background jets pass at 90\% signal efficiency, the rejection agrees: on the
+four-quark decays the fine-tuned \Kcoarse-class model reaches \TrVRejSameFtBbqqCoarse, against \TrVRejSameFtBbqqMid{}
+for the \Kmid-class model, and on the QCD pair \TrVRejSameFtQcdBbCoarse, against \TrVRejSameFtQcdBbFull.
 Even a million labeled jets of all \Kfull{} classes do not teach the coarse model every flavor distinction that its
 pretraining did not require.

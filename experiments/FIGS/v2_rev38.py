@@ -292,6 +292,35 @@ def e2same(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
     bad = [p for p, v in sha.items() if len(v) != 1]
     if bad:
         raise SystemExit(f"FATAL: E2same: the probe and fine-tuned read-outs score different jets for {bad}")
+    if all((data / rel / "DONE").exists() for rel in SAME_DIRS.values()):
+        o, ln = e2same_diffs(data, runs)
+        out.update(o)
+        lines += ln
+    return out, lines
+
+
+# the differences section 4.2 states: (mode, pair, label set) significant (|mean| > 3 SD of the per-seed differences)
+SAME_SIGNIFICANT = {("Lp", p, w) for p in ("Bb", "Bbqq", "QcdBb") for w in ("Coarse",)} | \
+                   {("Ft", p, w) for p in ("Bb", "Bbqq", "QcdBb") for w in ("Coarse",)}
+SAME_NOT_SIGNIFICANT = {("Ft", p, "Mid") for p in ("Bb", "Bbqq", "QcdBb")}
+
+
+def e2same_diffs(data: pathlib.Path, runs: dict) -> tuple[dict, list]:
+    """Per seed, the 43- and 17-class models' signal efficiency at 1% background minus the 188-class model's, both
+    modes; mean +- SD over seeds in points, four decimals for the text macros. The build stops when a difference the
+    text calls significant (SAME_SIGNIFICANT) is not, or one it calls level (SAME_NOT_SIGNIFICANT) is."""
+    out, lines = {}, []
+    for mode, rel in SAME_DIRS.items():
+        eff = lambda m, pair: 100 * json.loads((data / rel / f"{m}.json").read_text())["curves"][pair][EFF_KEY]  # noqa: E731
+        for pair, pw in PAIRS:
+            for arm, w in (("R42_Q1", "Mid"), ("R16_Q1", "Coarse")):
+                d = [eff(a, pair) - eff(b, pair) for a, b in zip(runs[arm], runs["L188"])]
+                m, sd = float(np.mean(d)), float(np.std(d, ddof=1))
+                out[f"VEffOneDiff{mode}{pw}{w}Raw"] = f"{m:.4f}" + r"\,$\pm$\," + f"{sd:.4f}"
+                sig = abs(m) > 3 * sd
+                if (mode, pw, w) in SAME_SIGNIFICANT and not sig or (mode, pw, w) in SAME_NOT_SIGNIFICANT and sig:
+                    raise SystemExit(f"FATAL: E2same {mode} {pair} {w} - 188: {m:+.3f} +- {sd:.3f} contradicts the text")
+                lines.append(f"E2same diff {mode} {pair} {w}-188: {m:+.3f} +- {sd:.3f} pts ({'significant' if sig else 'not'})")
     return out, lines
 
 

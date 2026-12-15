@@ -1791,12 +1791,12 @@ def published_blocks(tex: str) -> str:
                      r.get(r"Rej$_{50\%}$", "--"), r.get(r"Rej$_{30\%}$", "--")]
             body.append(f"{n} & " + " & ".join(cells) + r" \\")
         blocks += [r"\midrule", rf"\multicolumn{{6}}{{@{{}}l}}{{\textit{{{label}}}}} \\", *body]
-    t = "\n".join([r"\begin{tabular}{@{}lccccc@{}}", r"\toprule",
+    t = "\n".join([r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}ccccc@{}}", r"\toprule",
                    r" & Parameters & Accuracy (\%) & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", *blocks, r"\bottomrule",
                    r"\end{tabular}"])
     return "\n".join([r"\begin{table}[t]", r"\centering",
                       r"\caption{" + PUBLISHED_CAPTION_BLOCKS + r"}\label{tab:published}",
-                      r"\footnotesize\setlength{\tabcolsep}{4pt}", t, r"\end{table}", ""])
+                      r"\footnotesize\setlength{\tabcolsep}{3pt}", t, r"\end{table}", ""])
 
 
 def drop_last_column(tex: str, spec: str, new_spec: str) -> str:
