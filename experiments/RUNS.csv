@@ -3636,3 +3636,6 @@ mtx2-tests-fig2main-c537544-raunav,2026-12-15T19:47Z,completed,"-ca 15 Dec: Fig.
 render-checkpoint-03f2aa3-raunav,2026-12-15T20:08:44Z,failed,"mlst_v2_tables.published_precision formatted the new '<' spread bound as a number; fixed (_sd_txt).",experiments/FIGS/k8s/job-render-checkpoint-03f2aa3-raunav.yaml
 render-checkpoint-30992b5-raunav,2026-12-15T20:08:49Z,launched,"RW-T rewrite build (third try).",experiments/FIGS/k8s/job-render-checkpoint-30992b5-raunav.yaml
 render-checkpoint-30992b5-raunav,2026-12-15T20:18:10Z,completed,"FIRST CLEAN REWRITE BUILD: 37 pp (main text 14), overfull 0, no ??; installment.pdf built (outline page truncated -> rewritten). Appendix 18 pp > 15: table D1 JetClass block dropped (one float), class map on one page, three single-panel figures narrower; exact-half text numbers from raw macros.",audit/final_30992b5
+render-checkpoint-634409a-raunav,2026-12-15T20:18:12Z,launched,"RW-T build: appendix length, raw text numbers, keywords, outline page.",experiments/FIGS/k8s/job-render-checkpoint-634409a-raunav.yaml
+render-checkpoint-634409a-raunav,2026-12-15T20:25:29Z,completed,"Clean (overfull 0); superseded by be6ac88 (refs, pileup).",audit/final_634409a
+render-checkpoint-be6ac88-raunav,2026-12-15T20:25:29Z,launched,"RW-T build with published refs and pileup contrast.",experiments/FIGS/k8s/job-render-checkpoint-be6ac88-raunav.yaml

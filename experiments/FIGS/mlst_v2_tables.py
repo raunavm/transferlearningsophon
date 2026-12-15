@@ -1549,7 +1549,7 @@ def main() -> int:
                                                 "lccc", "lcc"),
            # two floats under one number: in one float the blocks overran the page number (da28a31 p. 25, 72f1a76 p. 34)
            "table_published.tex": reuse(built, "tables/mlst_published.tex", PUBLISHED_CAPTION, "tab:published",
-                                        r"\fontsize{7.5}{9}\selectfont", ovo=load_ovo(), drop=("JetClass",)),
+                                        r"\fontsize{7}{8.4}\selectfont", ovo=load_ovo(), drop=("JetClass",)),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
            "table_rates.tex": table_rates(),
            "table_rates_compact.tex": table_rates_compact(),
