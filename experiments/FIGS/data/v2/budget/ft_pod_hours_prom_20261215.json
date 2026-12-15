@@ -1,0 +1,1808 @@
+{
+ "note": "Running time per fine-tuning pod in 5-minute samples (1 GPU each); Prometheus keeps about a week, so snapshots are merged by taking each pod's largest value. first/last: min/max of timestamp(Running == 1) over the same window.",
+ "pods": {
+  "ft-budget-fixed-sizes-ext-jc1-raunav-0-bfx57": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc1-raunav-0-cttmc": {
+   "first_running_utc": "2026-12-13T20:20Z",
+   "last_running_utc": "2026-12-13T22:05Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-ext-jc1-raunav-1-2476k": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc1-raunav-1-z7nv6": {
+   "first_running_utc": "2026-12-13T20:25Z",
+   "last_running_utc": "2026-12-13T22:15Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-ext-jc1-raunav-2-gk2jt": {
+   "first_running_utc": "2026-12-13T21:55Z",
+   "last_running_utc": "2026-12-13T23:45Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-ext-jc1-raunav-2-x9jvx": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc1-raunav-3-2ksvp": {
+   "first_running_utc": "2026-12-13T22:40Z",
+   "last_running_utc": "2026-12-13T23:20Z",
+   "running_hours": 0.75
+  },
+  "ft-budget-fixed-sizes-ext-jc1-raunav-3-rmcfv": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc13e5both-raunav-0-m6c9g": {
+   "first_running_utc": "2026-12-14T02:45Z",
+   "last_running_utc": "2026-12-14T06:15Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc13e5both-raunav-1-j4d8f": {
+   "first_running_utc": "2026-12-14T03:10Z",
+   "last_running_utc": "2026-12-14T06:40Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc13e5both-raunav-2-q6hjf": {
+   "first_running_utc": "2026-12-14T02:55Z",
+   "last_running_utc": "2026-12-14T06:20Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-ext-jc13e5both-raunav-3-nq2n7": {
+   "first_running_utc": "2026-12-14T01:40Z",
+   "last_running_utc": "2026-12-14T05:10Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc13e5both-raunav-4-q62pf": {
+   "first_running_utc": "2026-12-14T02:10Z",
+   "last_running_utc": "2026-12-14T05:20Z",
+   "running_hours": 3.25
+  },
+  "ft-budget-fixed-sizes-ext-jc13e5both-raunav-5-pmdfh": {
+   "first_running_utc": "2026-12-14T01:25Z",
+   "last_running_utc": "2026-12-14T03:05Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-ext-jc1b-raunav-0-cslqz": {
+   "first_running_utc": "2026-12-13T21:50Z",
+   "last_running_utc": "2026-12-14T00:25Z",
+   "running_hours": 2.6667
+  },
+  "ft-budget-fixed-sizes-ext-jc1b-raunav-1-wtdgj": {
+   "first_running_utc": "2026-12-13T21:55Z",
+   "last_running_utc": "2026-12-14T00:30Z",
+   "running_hours": 2.6667
+  },
+  "ft-budget-fixed-sizes-ext-jc1c-raunav-0-26krg": {
+   "first_running_utc": "2026-12-14T01:10Z",
+   "last_running_utc": "2026-12-14T01:35Z",
+   "running_hours": 0.5
+  },
+  "ft-budget-fixed-sizes-ext-jc1e-raunav-0-9bdt4": {
+   "first_running_utc": "2026-12-14T02:25Z",
+   "last_running_utc": "2026-12-14T02:55Z",
+   "running_hours": 0.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc1f-raunav-0-qncfv": {
+   "first_running_utc": "2026-12-14T03:25Z",
+   "last_running_utc": "2026-12-14T05:10Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-ext-jc1f-raunav-1-rrpnr": {
+   "first_running_utc": "2026-12-14T03:15Z",
+   "last_running_utc": "2026-12-14T05:15Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-ext-jc1f-raunav-2-8w868": {
+   "first_running_utc": "2026-12-14T02:30Z",
+   "last_running_utc": "2026-12-14T04:25Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-ext-jc1f-raunav-3-q86xw": {
+   "first_running_utc": "2026-12-14T03:35Z",
+   "last_running_utc": "2026-12-14T05:05Z",
+   "running_hours": 1.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc1g-raunav-0-sggrf": {
+   "first_running_utc": "2026-12-14T06:00Z",
+   "last_running_utc": "2026-12-14T07:50Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-ext-jc1g-raunav-1-gnkgn": {
+   "first_running_utc": "2026-12-14T08:05Z",
+   "last_running_utc": "2026-12-14T09:50Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-ext-jc1g-raunav-1-gzg56": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5both-raunav-0-gptxp": {
+   "first_running_utc": "2026-12-14T01:35Z",
+   "last_running_utc": "2026-12-14T06:20Z",
+   "running_hours": 4.8333
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5both-raunav-1-kjqxk": {
+   "first_running_utc": "2026-12-14T01:35Z",
+   "last_running_utc": "2026-12-14T04:15Z",
+   "running_hours": 2.75
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5both-raunav-2-f2w67": {
+   "first_running_utc": "2026-12-14T02:25Z",
+   "last_running_utc": "2026-12-14T07:15Z",
+   "running_hours": 4.9167
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5both-raunav-2-g8zl4": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5both-raunav-3-4qbx2": {
+   "first_running_utc": "2026-12-14T01:40Z",
+   "last_running_utc": "2026-12-14T08:40Z",
+   "running_hours": 7.0833
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5both-raunav-4-7t2kp": {
+   "first_running_utc": "2026-12-14T01:20Z",
+   "last_running_utc": "2026-12-14T04:30Z",
+   "running_hours": 3.25
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5both-raunav-5-lmk46": {
+   "first_running_utc": "2026-12-14T03:15Z",
+   "last_running_utc": "2026-12-14T10:10Z",
+   "running_hours": 6.8333
+  },
+  "ft-budget-fixed-sizes-ext-jc2b3e5scr-raunav-0-r7k8d": {
+   "first_running_utc": "2026-12-14T10:15Z",
+   "last_running_utc": "2026-12-14T10:25Z",
+   "running_hours": 0.25
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100-raunav-0-d5z9h": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100-raunav-0-h6kvm": {
+   "first_running_utc": "2026-12-13T20:25Z",
+   "last_running_utc": "2026-12-13T21:55Z",
+   "running_hours": 1.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100-raunav-1-htmm9": {
+   "first_running_utc": "2026-12-13T20:25Z",
+   "last_running_utc": "2026-12-13T21:40Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100-raunav-1-zdvjh": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100-raunav-2-gvpth": {
+   "first_running_utc": "2026-12-13T20:35Z",
+   "last_running_utc": "2026-12-13T21:00Z",
+   "running_hours": 0.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100-raunav-2-n85xb": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100-raunav-3-kfrdh": {
+   "first_running_utc": "2026-12-13T20:55Z",
+   "last_running_utc": "2026-12-13T21:15Z",
+   "running_hours": 0.4167
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100b-raunav-0-ptlqs": {
+   "first_running_utc": "2026-12-13T21:50Z",
+   "last_running_utc": "2026-12-13T23:20Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-ext-jc2ba100b-raunav-1-lkksd": {
+   "first_running_utc": "2026-12-13T23:10Z",
+   "last_running_utc": "2026-12-14T00:20Z",
+   "running_hours": 1.25
+  },
+  "ft-budget-fixed-sizes-ext-jc2bcentral-raunav-0-4wnk6": {
+   "first_running_utc": "2026-12-13T18:45Z",
+   "last_running_utc": "2026-12-13T20:15Z",
+   "running_hours": 1.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc2bd-raunav-0-vpf6j": {
+   "first_running_utc": "2026-12-13T23:25Z",
+   "last_running_utc": "2026-12-14T01:55Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc2bd-raunav-1-nqjhp": {
+   "first_running_utc": "2026-12-14T00:55Z",
+   "last_running_utc": "2026-12-14T03:25Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc2bd-raunav-2-sq54m": {
+   "first_running_utc": "2026-12-14T00:40Z",
+   "last_running_utc": "2026-12-14T03:10Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc2bd-raunav-3-bwdp7": {
+   "first_running_utc": "2026-12-14T02:40Z",
+   "last_running_utc": "2026-12-14T04:40Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-ext-jc2bg-raunav-0-lr758": {
+   "first_running_utc": "2026-12-14T04:30Z",
+   "last_running_utc": "2026-12-14T07:15Z",
+   "running_hours": 2.8333
+  },
+  "ft-budget-fixed-sizes-ext-jc2bh-raunav-0-24f7x": {
+   "first_running_utc": "2026-12-14T05:00Z",
+   "last_running_utc": "2026-12-14T07:25Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-ext-jc2bh-raunav-1-4pqcp": {
+   "first_running_utc": "2026-12-14T05:25Z",
+   "last_running_utc": "2026-12-14T08:05Z",
+   "running_hours": 2.75
+  },
+  "ft-budget-fixed-sizes-rows-jc1mass3e3-raunav-0-zr78n": {
+   "first_running_utc": "2026-12-14T22:30Z",
+   "last_running_utc": "2026-12-14T23:30Z",
+   "running_hours": 1.0833
+  },
+  "ft-budget-fixed-sizes-rows-jc1mass3e3-raunav-1-zrqg9": {
+   "first_running_utc": "2026-12-14T23:10Z",
+   "last_running_utc": "2026-12-15T06:35Z",
+   "running_hours": 7.5
+  },
+  "ft-budget-fixed-sizes-rows-jc1mass3e3-raunav-2-p9ckp": {
+   "first_running_utc": "2026-12-14T22:50Z",
+   "last_running_utc": "2026-12-15T06:15Z",
+   "running_hours": 7.5
+  },
+  "ft-budget-fixed-sizes-rows-jc1mass3e3-raunav-3-fd99v": {
+   "first_running_utc": "2026-12-14T22:25Z",
+   "last_running_utc": "2026-12-15T00:20Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-0-7v4hb": {
+   "first_running_utc": "2026-12-13T22:30Z",
+   "last_running_utc": "2026-12-13T23:45Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-1-gfq4x": {
+   "first_running_utc": "2026-12-13T23:10Z",
+   "last_running_utc": "2026-12-14T01:00Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-10-29l4w": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-10-2jjsd": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-10-f528m": {
+   "first_running_utc": "2026-12-14T21:30Z",
+   "last_running_utc": "2026-12-14T23:25Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-10-rrdt5": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-11-2l62s": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-11-f7sl9": {
+   "first_running_utc": "2026-12-14T05:00Z",
+   "last_running_utc": "2026-12-14T07:15Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-11-fwvjk": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-12-5n496": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-12-d5c65": {
+   "first_running_utc": "2026-12-14T21:30Z",
+   "last_running_utc": "2026-12-14T23:20Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-12-dhpl2": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-12-qlwls": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-13-jhvrz": {
+   "first_running_utc": "2026-12-14T00:55Z",
+   "last_running_utc": "2026-12-14T02:40Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-2-ftjk5": {
+   "first_running_utc": "2026-12-13T23:35Z",
+   "last_running_utc": "2026-12-14T01:10Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-3-stvdz": {
+   "first_running_utc": "2026-12-14T00:55Z",
+   "last_running_utc": "2026-12-14T02:45Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-4-btmlj": {
+   "first_running_utc": "2026-12-14T02:25Z",
+   "last_running_utc": "2026-12-14T04:15Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-4-mqkcn": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-4-vfb4l": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-5-42ts6": {
+   "first_running_utc": "2026-12-13T22:45Z",
+   "last_running_utc": "2026-12-14T00:40Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-6-5qdhw": {
+   "first_running_utc": "2026-12-14T01:10Z",
+   "last_running_utc": "2026-12-14T02:25Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-7-dzzmb": {
+   "first_running_utc": "2026-12-14T00:15Z",
+   "last_running_utc": "2026-12-14T02:10Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-8-6jxhj": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-8-7rqgk": {
+   "first_running_utc": "2026-12-14T04:55Z",
+   "last_running_utc": "2026-12-14T06:35Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-8-8fhzf": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-8-bqxlh": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e3-raunav-9-txd2x": {
+   "first_running_utc": "2026-12-14T00:00Z",
+   "last_running_utc": "2026-12-14T02:20Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-0-9f25g": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-0-fkxk6": {
+   "first_running_utc": "2026-12-14T01:45Z",
+   "last_running_utc": "2026-12-14T04:20Z",
+   "running_hours": 2.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-0-s72qv": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-1-dvtd7": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-1-fbjpr": {
+   "first_running_utc": "2026-12-14T02:00Z",
+   "last_running_utc": "2026-12-14T03:45Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-10-mvrdz": {
+   "first_running_utc": "2026-12-14T04:50Z",
+   "last_running_utc": "2026-12-14T07:25Z",
+   "running_hours": 2.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-11-492hg": {
+   "first_running_utc": "2026-12-14T04:50Z",
+   "last_running_utc": "2026-12-14T07:10Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-12-f9bhh": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-12-j52sd": {
+   "first_running_utc": "2026-12-14T05:25Z",
+   "last_running_utc": "2026-12-14T07:55Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-13-69j8f": {
+   "first_running_utc": "2026-12-14T05:00Z",
+   "last_running_utc": "2026-12-14T06:20Z",
+   "running_hours": 1.5
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-2-j7f2v": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-2-s6jnf": {
+   "first_running_utc": "2026-12-14T01:45Z",
+   "last_running_utc": "2026-12-14T04:25Z",
+   "running_hours": 2.75
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-3-gsc8v": {
+   "first_running_utc": "2026-12-14T02:20Z",
+   "last_running_utc": "2026-12-14T04:35Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-4-8p79t": {
+   "first_running_utc": "2026-12-14T01:45Z",
+   "last_running_utc": "2026-12-14T04:25Z",
+   "running_hours": 2.75
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-5-hkw76": {
+   "first_running_utc": "2026-12-14T01:45Z",
+   "last_running_utc": "2026-12-14T03:30Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-6-dbf4f": {
+   "first_running_utc": "2026-12-14T02:05Z",
+   "last_running_utc": "2026-12-14T05:20Z",
+   "running_hours": 3.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-7-4qb4j": {
+   "first_running_utc": "2026-12-14T03:50Z",
+   "last_running_utc": "2026-12-14T07:10Z",
+   "running_hours": 3.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-7-72zqn": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-8-lfhjl": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-8-zhmsw": {
+   "first_running_utc": "2026-12-14T04:50Z",
+   "last_running_utc": "2026-12-14T07:15Z",
+   "running_hours": 2.5
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre1e5-raunav-9-dqqwh": {
+   "first_running_utc": "2026-12-14T02:25Z",
+   "last_running_utc": "2026-12-14T05:45Z",
+   "running_hours": 3.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-0-mw2vf": {
+   "first_running_utc": "2026-12-14T22:50Z",
+   "last_running_utc": "2026-12-15T06:20Z",
+   "running_hours": 7.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-1-spk6m": {
+   "first_running_utc": "2026-12-15T00:05Z",
+   "last_running_utc": "2026-12-15T06:30Z",
+   "running_hours": 6.5
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-2-hprcr": {
+   "first_running_utc": "2026-12-14T21:00Z",
+   "last_running_utc": "2026-12-14T22:50Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-3-8x7g5": {
+   "first_running_utc": "2026-12-14T21:45Z",
+   "last_running_utc": "2026-12-14T23:10Z",
+   "running_hours": 1.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-4-twzz7": {
+   "first_running_utc": "2026-12-14T21:15Z",
+   "last_running_utc": "2026-12-14T23:05Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-5-fpcrp": {
+   "first_running_utc": "2026-12-14T22:05Z",
+   "last_running_utc": "2026-12-15T00:00Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-6-j5fxh": {
+   "first_running_utc": "2026-12-14T21:20Z",
+   "last_running_utc": "2026-12-14T23:05Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-7-nmlgw": {
+   "first_running_utc": "2026-12-14T21:40Z",
+   "last_running_utc": "2026-12-14T23:20Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-8-dfq8b": {
+   "first_running_utc": "2026-12-14T21:25Z",
+   "last_running_utc": "2026-12-14T23:05Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e3-raunav-9-6z6t7": {
+   "first_running_utc": "2026-12-14T21:40Z",
+   "last_running_utc": "2026-12-14T23:20Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-0-s7759": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T17:35Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-1-k7wg2": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T17:00Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-10-qpzsn": {
+   "first_running_utc": "2026-12-14T16:15Z",
+   "last_running_utc": "2026-12-14T18:35Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-11-cf5jk": {
+   "first_running_utc": "2026-12-14T18:15Z",
+   "last_running_utc": "2026-12-14T20:30Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-11-hn5bf": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-12-hqx56": {
+   "first_running_utc": "2026-12-14T16:50Z",
+   "last_running_utc": "2026-12-14T18:30Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-13-wt6wp": {
+   "first_running_utc": "2026-12-14T16:55Z",
+   "last_running_utc": "2026-12-14T18:50Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-2-455st": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T17:05Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-3-c7fmn": {
+   "first_running_utc": "2026-12-14T15:20Z",
+   "last_running_utc": "2026-12-14T17:05Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-4-gnzbm": {
+   "first_running_utc": "2026-12-14T17:25Z",
+   "last_running_utc": "2026-12-14T19:00Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-5-qqn52": {
+   "first_running_utc": "2026-12-14T15:20Z",
+   "last_running_utc": "2026-12-14T17:05Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-6-f5fdl": {
+   "first_running_utc": "2026-12-14T18:15Z",
+   "last_running_utc": "2026-12-14T20:10Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-6-q7x79": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-7-gw5x8": {
+   "first_running_utc": "2026-12-14T16:20Z",
+   "last_running_utc": "2026-12-14T18:10Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-8-rh9dt": {
+   "first_running_utc": "2026-12-14T15:20Z",
+   "last_running_utc": "2026-12-14T17:10Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e4-raunav-9-xhpm7": {
+   "first_running_utc": "2026-12-14T16:35Z",
+   "last_running_utc": "2026-12-14T18:25Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-0-6vh97": {
+   "first_running_utc": "2026-12-14T07:45Z",
+   "last_running_utc": "2026-12-14T11:20Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-1-5f4qd": {
+   "first_running_utc": "2026-12-14T07:10Z",
+   "last_running_utc": "2026-12-14T10:40Z",
+   "running_hours": 3.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-10-hzcpp": {
+   "first_running_utc": "2026-12-14T12:45Z",
+   "last_running_utc": "2026-12-14T16:00Z",
+   "running_hours": 3.25
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-11-ffx65": {
+   "first_running_utc": "2026-12-14T08:30Z",
+   "last_running_utc": "2026-12-14T12:05Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-12-ww8vj": {
+   "first_running_utc": "2026-12-14T12:55Z",
+   "last_running_utc": "2026-12-14T15:50Z",
+   "running_hours": 2.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-13-zwntv": {
+   "first_running_utc": "2026-12-14T10:15Z",
+   "last_running_utc": "2026-12-14T13:20Z",
+   "running_hours": 3.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-2-bzn7t": {
+   "first_running_utc": "2026-12-14T09:20Z",
+   "last_running_utc": "2026-12-14T12:40Z",
+   "running_hours": 3.25
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-3-4rkr4": {
+   "first_running_utc": "2026-12-14T09:20Z",
+   "last_running_utc": "2026-12-14T11:20Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-4-nc6tg": {
+   "first_running_utc": "2026-12-14T08:25Z",
+   "last_running_utc": "2026-12-14T13:05Z",
+   "running_hours": 4.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-5-mvtqx": {
+   "first_running_utc": "2026-12-14T09:25Z",
+   "last_running_utc": "2026-12-14T12:40Z",
+   "running_hours": 3.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-6-248xq": {
+   "first_running_utc": "2026-12-14T09:40Z",
+   "last_running_utc": "2026-12-14T13:15Z",
+   "running_hours": 3.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-7-vlklt": {
+   "first_running_utc": "2026-12-14T11:40Z",
+   "last_running_utc": "2026-12-14T15:05Z",
+   "running_hours": 3.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-8-4dlqq": {
+   "first_running_utc": "2026-12-14T09:00Z",
+   "last_running_utc": "2026-12-14T12:25Z",
+   "running_hours": 3.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1pre3e5-raunav-9-j4mtw": {
+   "first_running_utc": "2026-12-14T11:40Z",
+   "last_running_utc": "2026-12-14T15:10Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr1e3-raunav-0-445qq": {
+   "first_running_utc": "2026-12-13T23:50Z",
+   "last_running_utc": "2026-12-14T01:05Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr1e3-raunav-1-xfqbc": {
+   "first_running_utc": "2026-12-13T23:50Z",
+   "last_running_utc": "2026-12-14T02:10Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr1e5-raunav-0-f98d5": {
+   "first_running_utc": "2026-12-14T06:25Z",
+   "last_running_utc": "2026-12-14T08:55Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr1e5-raunav-0-rfthh": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr1e5-raunav-1-cx92q": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr1e5-raunav-1-j99m7": {
+   "first_running_utc": "2026-12-14T15:55Z",
+   "last_running_utc": "2026-12-14T18:30Z",
+   "running_hours": 2.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr1e5-raunav-1-q6kdk": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr3e3-raunav-0-tctmp": {
+   "first_running_utc": "2026-12-14T04:25Z",
+   "last_running_utc": "2026-12-14T06:20Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr3e3-raunav-1-lp749": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr3e3-raunav-1-z5kh2": {
+   "first_running_utc": "2026-12-14T04:45Z",
+   "last_running_utc": "2026-12-14T06:40Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr3e4-raunav-0-v6gzd": {
+   "first_running_utc": "2026-12-13T23:40Z",
+   "last_running_utc": "2026-12-14T01:20Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr3e4-raunav-1-6bv54": {
+   "first_running_utc": "2026-12-14T00:45Z",
+   "last_running_utc": "2026-12-14T02:35Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr3e5-raunav-0-4pv58": {
+   "first_running_utc": "2026-12-14T05:40Z",
+   "last_running_utc": "2026-12-14T09:10Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc1scr3e5-raunav-1-t7qkk": {
+   "first_running_utc": "2026-12-14T05:50Z",
+   "last_running_utc": "2026-12-14T09:15Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bmass3e3-raunav-0-t96tc": {
+   "first_running_utc": "2026-12-14T21:30Z",
+   "last_running_utc": "2026-12-14T23:40Z",
+   "running_hours": 2.25
+  },
+  "ft-budget-fixed-sizes-rows-jc2bmass3e3-raunav-1-7wpfl": {
+   "first_running_utc": "2026-12-14T23:05Z",
+   "last_running_utc": "2026-12-15T01:35Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bmass3e3-raunav-2-7b79j": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bmass3e3-raunav-2-pjmq4": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bmass3e3-raunav-3-fdbn8": {
+   "first_running_utc": "2026-12-14T23:50Z",
+   "last_running_utc": "2026-12-15T01:45Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bmass3e3a100-raunav-0-bvz64": {
+   "first_running_utc": "2026-12-15T06:35Z",
+   "last_running_utc": "2026-12-15T07:50Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bmass3e3a100-raunav-0-q55mv": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-0-lctrr": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-0-mfmnl": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-0-rp8kx": {
+   "first_running_utc": "2026-12-14T21:45Z",
+   "last_running_utc": "2026-12-14T23:45Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-1-8hklw": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-1-ffbvf": {
+   "first_running_utc": "2026-12-15T00:50Z",
+   "last_running_utc": "2026-12-15T04:15Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-1-lgfj2": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-10-rq7np": {
+   "first_running_utc": "2026-12-14T19:20Z",
+   "last_running_utc": "2026-12-14T21:25Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-11-pq8vr": {
+   "first_running_utc": "2026-12-14T19:30Z",
+   "last_running_utc": "2026-12-14T22:10Z",
+   "running_hours": 2.75
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-12-lq6c8": {
+   "first_running_utc": "2026-12-14T19:40Z",
+   "last_running_utc": "2026-12-14T22:10Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-13-7rxls": {
+   "first_running_utc": "2026-12-14T20:10Z",
+   "last_running_utc": "2026-12-14T23:40Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-2-9jvhh": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-2-hxpwp": {
+   "first_running_utc": "2026-12-14T23:35Z",
+   "last_running_utc": "2026-12-15T01:00Z",
+   "running_hours": 1.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-2-mx8sl": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-3-7wbtq": {
+   "first_running_utc": "2026-12-14T22:50Z",
+   "last_running_utc": "2026-12-15T01:05Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-3-999xj": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-3-qfsqs": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-4-nklzm": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-4-s8r2q": {
+   "first_running_utc": "2026-12-15T01:25Z",
+   "last_running_utc": "2026-12-15T03:25Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-5-97btf": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-5-f77cp": {
+   "first_running_utc": "2026-12-15T00:30Z",
+   "last_running_utc": "2026-12-15T03:55Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-6-kbqxs": {
+   "first_running_utc": "2026-12-14T18:15Z",
+   "last_running_utc": "2026-12-14T20:10Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-7-rccpl": {
+   "first_running_utc": "2026-12-14T19:05Z",
+   "last_running_utc": "2026-12-14T21:10Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-8-rgjqp": {
+   "first_running_utc": "2026-12-14T19:45Z",
+   "last_running_utc": "2026-12-14T21:20Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e3-raunav-9-5hgqz": {
+   "first_running_utc": "2026-12-14T18:25Z",
+   "last_running_utc": "2026-12-14T20:30Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-0-mr2kp": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T18:15Z",
+   "running_hours": 3.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-1-vqhhd": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T18:10Z",
+   "running_hours": 2.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-10-9rwvz": {
+   "first_running_utc": "2026-12-14T18:40Z",
+   "last_running_utc": "2026-12-14T21:55Z",
+   "running_hours": 3.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-10-zq9gr": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-11-wrrq9": {
+   "first_running_utc": "2026-12-14T17:05Z",
+   "last_running_utc": "2026-12-14T22:05Z",
+   "running_hours": 5.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-12-zlggs": {
+   "first_running_utc": "2026-12-14T15:30Z",
+   "last_running_utc": "2026-12-14T18:55Z",
+   "running_hours": 3.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-13-vqtcv": {
+   "first_running_utc": "2026-12-14T17:30Z",
+   "last_running_utc": "2026-12-14T20:15Z",
+   "running_hours": 2.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-2-7m9jb": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T18:20Z",
+   "running_hours": 3.0833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-3-mnmwm": {
+   "first_running_utc": "2026-12-14T15:20Z",
+   "last_running_utc": "2026-12-14T18:05Z",
+   "running_hours": 2.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-4-z8s7f": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T18:35Z",
+   "running_hours": 3.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-5-lfht6": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T18:45Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-6-sb6sv": {
+   "first_running_utc": "2026-12-14T15:15Z",
+   "last_running_utc": "2026-12-14T18:35Z",
+   "running_hours": 3.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-7-qq8n5": {
+   "first_running_utc": "2026-12-14T16:30Z",
+   "last_running_utc": "2026-12-14T21:30Z",
+   "running_hours": 5.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-8-k7ghh": {
+   "first_running_utc": "2026-12-14T17:05Z",
+   "last_running_utc": "2026-12-14T19:45Z",
+   "running_hours": 2.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre1e5-raunav-9-4zt4x": {
+   "first_running_utc": "2026-12-14T17:25Z",
+   "last_running_utc": "2026-12-14T20:50Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-0-9jxfl": {
+   "first_running_utc": "2026-12-14T18:40Z",
+   "last_running_utc": "2026-12-14T21:00Z",
+   "running_hours": 2.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-0-kcqwt": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-0-rprt4": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-0-vplkv": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-0-wxbzt": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-1-6qkr4": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-1-7wgwm": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-1-bq82f": {
+   "first_running_utc": "2026-12-14T18:45Z",
+   "last_running_utc": "2026-12-14T21:15Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-1-pvs9m": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-1-xslnk": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-10-h5cfv": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-10-nxm9g": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-11-wgxzq": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-11-wpctb": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-12-ptmrg": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-13-ptcx8": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-2-5cg6h": {
+   "first_running_utc": "2026-12-14T19:00Z",
+   "last_running_utc": "2026-12-14T20:40Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-2-gmtkv": {
+   "first_running_utc": "2026-12-14T00:35Z",
+   "last_running_utc": "2026-12-14T02:30Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-2-h542t": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-3-7tx46": {
+   "first_running_utc": "2026-12-14T17:50Z",
+   "last_running_utc": "2026-12-14T20:10Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-3-8wbh9": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-3-8wrqv": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-4-hpsnl": {
+   "first_running_utc": "2026-12-14T19:10Z",
+   "last_running_utc": "2026-12-14T22:35Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-4-n5qr9": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-4-pgmw8": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-4-vn982": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-5-7cv6j": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-5-knlcm": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-5-tdd6b": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-5-wv8dn": {
+   "first_running_utc": "2026-12-14T18:55Z",
+   "last_running_utc": "2026-12-14T21:05Z",
+   "running_hours": 2.25
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-6-gh559": {
+   "first_running_utc": "2026-12-14T21:15Z",
+   "last_running_utc": "2026-12-14T23:10Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-6-kgr6n": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-6-r5795": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-6-xw7xh": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-7-26p9n": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-7-4xkvz": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-7-q49mp": {
+   "first_running_utc": "2026-12-14T19:30Z",
+   "last_running_utc": "2026-12-14T21:25Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-7-x55jf": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-8-6bx4j": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-8-kzqx5": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e3-raunav-9-9fpcz": {
+   "first_running_utc": "2026-12-14T04:40Z",
+   "last_running_utc": "2026-12-14T07:10Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-0-fzsd5": {
+   "first_running_utc": "2026-12-14T21:05Z",
+   "last_running_utc": "2026-12-14T23:10Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-1-zz46v": {
+   "first_running_utc": "2026-12-14T21:30Z",
+   "last_running_utc": "2026-12-14T23:35Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-10-l4fh9": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-11-z7rpn": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-12-8sg4j": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-13-h9g9x": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-2-r9nlb": {
+   "first_running_utc": "2026-12-14T20:15Z",
+   "last_running_utc": "2026-12-14T22:40Z",
+   "running_hours": 2.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-3-vqkr8": {
+   "first_running_utc": "2026-12-14T20:55Z",
+   "last_running_utc": "2026-12-14T23:05Z",
+   "running_hours": 2.25
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-4-pp7gb": {
+   "first_running_utc": "2026-12-14T19:45Z",
+   "last_running_utc": "2026-12-14T21:15Z",
+   "running_hours": 1.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-5-w2m6w": {
+   "first_running_utc": "2026-12-14T22:50Z",
+   "last_running_utc": "2026-12-15T01:10Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-6-kkqv6": {
+   "first_running_utc": "2026-12-14T19:25Z",
+   "last_running_utc": "2026-12-14T21:40Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-7-8fpcl": {
+   "first_running_utc": "2026-12-14T20:25Z",
+   "last_running_utc": "2026-12-14T23:50Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-8-gd6vr": {
+   "first_running_utc": "2026-12-14T20:45Z",
+   "last_running_utc": "2026-12-14T22:40Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4-raunav-9-knj8h": {
+   "first_running_utc": "2026-12-14T21:20Z",
+   "last_running_utc": "2026-12-14T23:25Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4a100-raunav-0-2hbwf": {
+   "first_running_utc": "2026-12-14T09:50Z",
+   "last_running_utc": "2026-12-14T11:10Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4a100-raunav-1-tcmmz": {
+   "first_running_utc": "2026-12-14T12:20Z",
+   "last_running_utc": "2026-12-14T13:30Z",
+   "running_hours": 1.25
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4a100-raunav-2-qb44p": {
+   "first_running_utc": "2026-12-14T12:20Z",
+   "last_running_utc": "2026-12-14T13:45Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e4a100-raunav-3-89jqz": {
+   "first_running_utc": "2026-12-14T12:50Z",
+   "last_running_utc": "2026-12-14T14:20Z",
+   "running_hours": 1.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-0-hj9p4": {
+   "first_running_utc": "2026-12-14T10:00Z",
+   "last_running_utc": "2026-12-14T12:40Z",
+   "running_hours": 2.75
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-1-zr2p8": {
+   "first_running_utc": "2026-12-14T10:35Z",
+   "last_running_utc": "2026-12-14T15:35Z",
+   "running_hours": 5.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-10-btzlm": {
+   "first_running_utc": "2026-12-14T12:25Z",
+   "last_running_utc": "2026-12-14T17:20Z",
+   "running_hours": 4.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-11-qv62c": {
+   "first_running_utc": "2026-12-14T11:50Z",
+   "last_running_utc": "2026-12-14T16:40Z",
+   "running_hours": 4.8333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-12-sd7rd": {
+   "first_running_utc": "2026-12-14T12:50Z",
+   "last_running_utc": "2026-12-14T17:30Z",
+   "running_hours": 4.5833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-13-gdj75": {
+   "first_running_utc": "2026-12-14T11:45Z",
+   "last_running_utc": "2026-12-14T14:10Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-2-s8spb": {
+   "first_running_utc": "2026-12-14T10:15Z",
+   "last_running_utc": "2026-12-14T17:10Z",
+   "running_hours": 6.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-3-knqtj": {
+   "first_running_utc": "2026-12-14T11:30Z",
+   "last_running_utc": "2026-12-14T16:25Z",
+   "running_hours": 4.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-4-tgmvn": {
+   "first_running_utc": "2026-12-14T10:10Z",
+   "last_running_utc": "2026-12-14T15:05Z",
+   "running_hours": 4.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-5-pkb8d": {
+   "first_running_utc": "2026-12-14T11:30Z",
+   "last_running_utc": "2026-12-14T16:10Z",
+   "running_hours": 4.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-6-dh7dd": {
+   "first_running_utc": "2026-12-14T10:50Z",
+   "last_running_utc": "2026-12-14T17:50Z",
+   "running_hours": 6.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-7-bzhzz": {
+   "first_running_utc": "2026-12-14T12:25Z",
+   "last_running_utc": "2026-12-14T17:10Z",
+   "running_hours": 4.75
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-8-fxlp6": {
+   "first_running_utc": "2026-12-14T11:45Z",
+   "last_running_utc": "2026-12-14T16:40Z",
+   "running_hours": 4.9167
+  },
+  "ft-budget-fixed-sizes-rows-jc2bpre3e5-raunav-9-gvbfg": {
+   "first_running_utc": "2026-12-14T11:05Z",
+   "last_running_utc": "2026-12-14T14:05Z",
+   "running_hours": 3.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-0-6rhjx": {
+   "first_running_utc": "2026-12-13T21:55Z",
+   "last_running_utc": "2026-12-13T23:05Z",
+   "running_hours": 1.25
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-1-x2c45": {
+   "first_running_utc": "2026-12-14T00:35Z",
+   "last_running_utc": "2026-12-14T01:40Z",
+   "running_hours": 1.1667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-2-vkxlz": {
+   "first_running_utc": "2026-12-13T23:30Z",
+   "last_running_utc": "2026-12-14T00:55Z",
+   "running_hours": 1.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-3-qgwb9": {
+   "first_running_utc": "2026-12-14T00:30Z",
+   "last_running_utc": "2026-12-14T01:40Z",
+   "running_hours": 1.25
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-4-24t75": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-4-t7rhr": {
+   "first_running_utc": "2026-12-14T04:55Z",
+   "last_running_utc": "2026-12-14T06:15Z",
+   "running_hours": 1.5
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-4-tmpm2": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-5-b6phd": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-5-gzjk6": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr-raunav-5-x5vwk": {
+   "first_running_utc": "2026-12-14T06:30Z",
+   "last_running_utc": "2026-12-14T07:45Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr1e5-raunav-0-sncjn": {
+   "first_running_utc": "2026-12-14T16:15Z",
+   "last_running_utc": "2026-12-14T19:15Z",
+   "running_hours": 3.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr1e5-raunav-1-sv7p6": {
+   "first_running_utc": "2026-12-14T18:25Z",
+   "last_running_utc": "2026-12-14T21:25Z",
+   "running_hours": 3.0833
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr1e5-raunav-1-ttxvn": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr3e5-raunav-0-rdl9w": {
+   "first_running_utc": "2026-12-14T10:30Z",
+   "last_running_utc": "2026-12-14T15:10Z",
+   "running_hours": 4.6667
+  },
+  "ft-budget-fixed-sizes-rows-jc2bscr3e5-raunav-1-qsjh5": {
+   "first_running_utc": "2026-12-14T10:55Z",
+   "last_running_utc": "2026-12-14T13:00Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-rows-regioneast-raunav-0-spr2m": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-search-copy27-raunav-0-8f2hj": {
+   "first_running_utc": "2026-12-14T01:30Z",
+   "last_running_utc": "2026-12-14T03:30Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-0-4gm68": {
+   "first_running_utc": "2026-12-13T13:05Z",
+   "last_running_utc": "2026-12-13T14:20Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-1-7wsf7": {
+   "first_running_utc": "2026-12-13T13:25Z",
+   "last_running_utc": "2026-12-13T15:45Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-10-2s42s": {
+   "first_running_utc": "2026-12-13T16:35Z",
+   "last_running_utc": "2026-12-13T17:35Z",
+   "running_hours": 1.0833
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-11-vrb9c": {
+   "first_running_utc": "2026-12-13T17:35Z",
+   "last_running_utc": "2026-12-13T19:05Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-12-9f9nx": {
+   "first_running_utc": "2026-12-13T23:15Z",
+   "last_running_utc": "2026-12-14T01:35Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-13-rlgdg": {
+   "first_running_utc": "2026-12-13T18:35Z",
+   "last_running_utc": "2026-12-13T20:15Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-14-tnp67": {
+   "first_running_utc": "2026-12-13T12:40Z",
+   "last_running_utc": "2026-12-13T13:40Z",
+   "running_hours": 1.0833
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-15-sbdn5": {
+   "first_running_utc": "2026-12-13T13:10Z",
+   "last_running_utc": "2026-12-13T15:30Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-16-pndr2": {
+   "first_running_utc": "2026-12-13T14:30Z",
+   "last_running_utc": "2026-12-13T15:45Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-17-57dh5": {
+   "first_running_utc": "2026-12-13T17:30Z",
+   "last_running_utc": "2026-12-13T20:05Z",
+   "running_hours": 2.6667
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-18-p6m5t": {
+   "first_running_utc": "2026-12-13T15:50Z",
+   "last_running_utc": "2026-12-13T17:30Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-19-x9674": {
+   "first_running_utc": "2026-12-13T15:55Z",
+   "last_running_utc": "2026-12-13T18:15Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-2-rn47t": {
+   "first_running_utc": "2026-12-13T12:10Z",
+   "last_running_utc": "2026-12-13T13:05Z",
+   "running_hours": 1.0
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-20-tshwv": {
+   "first_running_utc": "2026-12-13T17:40Z",
+   "last_running_utc": "2026-12-13T19:25Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-21-59tpm": {
+   "first_running_utc": "2026-12-13T19:40Z",
+   "last_running_utc": "2026-12-13T21:25Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-22-wc5v8": {
+   "first_running_utc": "2026-12-13T19:20Z",
+   "last_running_utc": "2026-12-13T22:25Z",
+   "running_hours": 3.1667
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-23-c9lk7": {
+   "first_running_utc": "2026-12-13T16:00Z",
+   "last_running_utc": "2026-12-13T17:50Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-24-xvcxw": {
+   "first_running_utc": "2026-12-13T21:50Z",
+   "last_running_utc": "2026-12-14T02:20Z",
+   "running_hours": 4.5833
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-25-6fhp8": {
+   "first_running_utc": "2026-12-13T17:55Z",
+   "last_running_utc": "2026-12-13T19:45Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-26-t4mdg": {
+   "first_running_utc": "2026-12-13T19:10Z",
+   "last_running_utc": "2026-12-13T23:45Z",
+   "running_hours": 4.6667
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-27-glnbz": {
+   "first_running_utc": "2026-12-14T01:10Z",
+   "last_running_utc": "2026-12-14T03:30Z",
+   "running_hours": 2.4167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-3-j5f8x": {
+   "first_running_utc": "2026-12-13T11:50Z",
+   "last_running_utc": "2026-12-13T13:25Z",
+   "running_hours": 1.6667
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-4-tvf97": {
+   "first_running_utc": "2026-12-13T11:40Z",
+   "last_running_utc": "2026-12-13T12:35Z",
+   "running_hours": 1.0
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-5-jlkwz": {
+   "first_running_utc": "2026-12-13T14:00Z",
+   "last_running_utc": "2026-12-13T15:50Z",
+   "running_hours": 1.9167
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-6-qwjfc": {
+   "first_running_utc": "2026-12-13T13:35Z",
+   "last_running_utc": "2026-12-13T15:50Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-7-dvmpn": {
+   "first_running_utc": "2026-12-13T16:30Z",
+   "last_running_utc": "2026-12-13T18:10Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-8-sfr56": {
+   "first_running_utc": "2026-12-14T00:05Z",
+   "last_running_utc": "2026-12-14T02:20Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-search-jc1-raunav-9-m2xgz": {
+   "first_running_utc": "2026-12-13T22:15Z",
+   "last_running_utc": "2026-12-13T23:55Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-0-sgnfq": {
+   "first_running_utc": "2026-12-13T11:30Z",
+   "last_running_utc": "2026-12-13T13:10Z",
+   "running_hours": 1.75
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-1-npzt9": {
+   "first_running_utc": "2026-12-13T14:25Z",
+   "last_running_utc": "2026-12-13T15:50Z",
+   "running_hours": 1.5
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-10-s6ppr": {
+   "first_running_utc": "2026-12-13T13:55Z",
+   "last_running_utc": "2026-12-13T16:00Z",
+   "running_hours": 2.1667
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-11-7sw88": {
+   "first_running_utc": "2026-12-13T11:45Z",
+   "last_running_utc": "2026-12-13T13:05Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-12-gv45d": {
+   "first_running_utc": "2026-12-13T13:10Z",
+   "last_running_utc": "2026-12-13T14:30Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-13-px64x": {
+   "first_running_utc": "2026-12-13T16:10Z",
+   "last_running_utc": "2026-12-13T19:15Z",
+   "running_hours": 3.1667
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-14-7vdmq": {
+   "first_running_utc": "2026-12-13T14:55Z",
+   "last_running_utc": "2026-12-13T17:10Z",
+   "running_hours": 2.3333
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-15-2ntpj": {
+   "first_running_utc": "2026-12-14T01:45Z",
+   "last_running_utc": "2026-12-14T04:35Z",
+   "running_hours": 2.9167
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-16-pq6gb": {
+   "first_running_utc": "2026-12-13T22:25Z",
+   "last_running_utc": "2026-12-14T01:30Z",
+   "running_hours": 3.1667
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-17-ddt4j": {
+   "first_running_utc": "2026-12-13T21:45Z",
+   "last_running_utc": "2026-12-14T02:45Z",
+   "running_hours": 5.0833
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-18-mbpxb": {
+   "first_running_utc": "2026-12-13T17:55Z",
+   "last_running_utc": "2026-12-13T22:55Z",
+   "running_hours": 5.1667
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-19-7bqcx": {
+   "first_running_utc": "2026-12-13T18:20Z",
+   "last_running_utc": "2026-12-13T22:15Z",
+   "running_hours": 4.0
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-2-7vtsn": {
+   "first_running_utc": "2026-12-13T11:35Z",
+   "last_running_utc": "2026-12-13T13:40Z",
+   "running_hours": 2.25
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-20-sr5hm": {
+   "first_running_utc": "2026-12-13T20:10Z",
+   "last_running_utc": "2026-12-14T00:00Z",
+   "running_hours": 4.0
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-21-784s5": {
+   "first_running_utc": "2026-12-13T22:40Z",
+   "last_running_utc": "2026-12-14T05:30Z",
+   "running_hours": 6.9167
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-22-t67kx": {
+   "first_running_utc": "2026-12-13T21:10Z",
+   "last_running_utc": "2026-12-14T01:10Z",
+   "running_hours": 4.0833
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-23-b9jt6": {
+   "first_running_utc": "2026-12-13T19:50Z",
+   "last_running_utc": "2026-12-13T23:15Z",
+   "running_hours": 3.5
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-3-xqbzv": {
+   "first_running_utc": "2026-12-13T12:15Z",
+   "last_running_utc": "2026-12-13T13:20Z",
+   "running_hours": 1.1667
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-4-gxdpc": {
+   "first_running_utc": "2026-12-13T14:45Z",
+   "last_running_utc": "2026-12-13T20:40Z",
+   "running_hours": 6.0
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-5-698dd": {
+   "first_running_utc": "2026-12-13T16:10Z",
+   "last_running_utc": "2026-12-13T18:10Z",
+   "running_hours": 2.0833
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-6-qp2f7": {
+   "first_running_utc": "2026-12-13T14:25Z",
+   "last_running_utc": "2026-12-13T15:50Z",
+   "running_hours": 1.5
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-7-pm6pb": {
+   "first_running_utc": "2026-12-13T17:45Z",
+   "last_running_utc": "2026-12-13T21:10Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-8-zjzh8": {
+   "first_running_utc": "2026-12-13T16:20Z",
+   "last_running_utc": "2026-12-13T18:15Z",
+   "running_hours": 2.0
+  },
+  "ft-budget-fixed-sizes-search-jc2b-raunav-9-bzfvk": {
+   "first_running_utc": "2026-12-13T19:35Z",
+   "last_running_utc": "2026-12-13T23:05Z",
+   "running_hours": 3.5833
+  },
+  "ft-budget-fixed-sizes-search-jc2ba100-raunav-0-dtqr2": {
+   "first_running_utc": "2026-12-13T12:35Z",
+   "last_running_utc": "2026-12-13T13:50Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-search-jc2ba100-raunav-1-x9nnr": {
+   "first_running_utc": "2026-12-13T13:45Z",
+   "last_running_utc": "2026-12-13T15:05Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-search-jc2ba100-raunav-2-z427l": {
+   "first_running_utc": "2026-12-13T14:00Z",
+   "last_running_utc": "2026-12-13T15:10Z",
+   "running_hours": 1.25
+  },
+  "ft-budget-fixed-sizes-search-jc2ba100-raunav-3-x2qrw": {
+   "first_running_utc": "2026-12-13T15:15Z",
+   "last_running_utc": "2026-12-13T16:30Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-smoke-c4-raunav-0-hvhpj": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-0-8452l": {
+   "first_running_utc": "2026-12-12T20:50Z",
+   "last_running_utc": "2026-12-12T22:40Z",
+   "running_hours": 1.3333
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-1-g2tfk": {
+   "first_running_utc": "2026-12-12T21:40Z",
+   "last_running_utc": "2026-12-12T23:10Z",
+   "running_hours": 0.9167
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-2-vh8qj": {
+   "first_running_utc": "2026-12-13T01:50Z",
+   "last_running_utc": "2026-12-13T07:25Z",
+   "running_hours": 3.3333
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-3-g9jpv": {
+   "first_running_utc": "2026-12-13T02:20Z",
+   "last_running_utc": "2026-12-13T05:10Z",
+   "running_hours": 1.4167
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-4-n6k74": {
+   "first_running_utc": null,
+   "last_running_utc": null,
+   "running_hours": 0.0
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-5-ghrhr": {
+   "first_running_utc": "2026-12-12T23:20Z",
+   "last_running_utc": "2026-12-13T03:00Z",
+   "running_hours": 1.8333
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-6-bl4l9": {
+   "first_running_utc": "2026-12-12T23:10Z",
+   "last_running_utc": "2026-12-13T00:20Z",
+   "running_hours": 0.6667
+  },
+  "ft-budget-fixed-sizes-smoke-raunav-7-588hw": {
+   "first_running_utc": "2026-12-13T02:50Z",
+   "last_running_utc": "2026-12-13T03:40Z",
+   "running_hours": 0.5833
+  },
+  "ft-budget-fixed-sizes-smoke-retry-raunav-0-lh5tz": {
+   "first_running_utc": "2026-12-13T10:20Z",
+   "last_running_utc": "2026-12-13T11:20Z",
+   "running_hours": 1.0833
+  },
+  "ft-inventory-raunav-lssqq": {
+   "first_running_utc": "2026-12-12T19:15Z",
+   "last_running_utc": "2026-12-12T19:20Z",
+   "running_hours": 0.0833
+  },
+  "ft-sizes-stage-raunav-r6frf": {
+   "first_running_utc": "2026-12-12T19:35Z",
+   "last_running_utc": "2026-12-12T20:30Z",
+   "running_hours": 0.75
+  }
+ },
+ "query": "sum by (pod) (sum_over_time(kube_pod_status_phase{namespace=\"cms-ml\",phase=\"Running\",pod=~\"ft-.*raunav.*\"}[8d:5m])) * 5/60",
+ "source": "https://prometheus.nrp-nautilus.io/api/v1/query",
+ "taken_utc": "2026-12-15T08:03:21Z"
+}

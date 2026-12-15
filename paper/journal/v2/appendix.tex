@@ -74,6 +74,8 @@ For the linear probes, the inputs that these two datasets lack were filled with 
 random draws of JetClass-II particles, and the fill with the lowest validation loss over all models is used.
 All pretraining runs together took \MlstComputeTotalGpuHours{} graphics-processing-unit (GPU) hours; the nested label sets ran mostly on
 \ComputeMainGpu{} GPUs.
+Fine-tuning, the learning-rate searches included, took about \MlstFtGpuHours{} GPU hours, and extracting the frozen
+features for the probes and the other frozen-feature evaluations about 340; the probes themselves were fitted on CPUs.
 \input{tables/table_rates}
 
 The binary probes on pairs of classes are tested on up to \JcBalPairTestPerSide{} jets of each class of a pair,
