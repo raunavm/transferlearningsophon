@@ -41,11 +41,10 @@ N_MAIN = 5
 
 @pytest.fixture(scope="module")
 def figures():
-    """{file stem: the figure as drawn}, caught at the save; the size figures as drafts while their rows run
-    (MLST_SIZES_PREVIEW=1; test_the_size_figures_stop_outside_a_draft checks the stop without it)."""
-    caught, save, env = {}, S.save, os.environ.get(V.SIZES_PREVIEW_ENV)
+    """{file stem: the figure as drawn}, caught at the save; the size figures final from the committed read-outs, so
+    without MLST_SIZES_PREVIEW (HANDOFF FINALFIGS; test_the_size_figures_stop_outside_a_draft checks the stop)."""
+    caught, save, env = {}, S.save, os.environ.pop(V.SIZES_PREVIEW_ENV, None)
     S.save = lambda fig, path: caught.__setitem__(pathlib.Path(path).stem, fig)
-    os.environ[V.SIZES_PREVIEW_ENV] = "1"
     try:
         with V.names():
             for stem, draw, _, _ in V.FIGURES:
@@ -53,9 +52,7 @@ def figures():
                 draw(pathlib.Path(stem))
     finally:
         S.save = save
-        if env is None:
-            os.environ.pop(V.SIZES_PREVIEW_ENV)
-        else:
+        if env is not None:
             os.environ[V.SIZES_PREVIEW_ENV] = env
     return caught
 
@@ -341,8 +338,8 @@ def test_fig7_random_groupings_and_tall_ratio_panels(figures):
 def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
     """Coordinator 2026-12-11: fine-tuned only, the nested sets and trained from scratch, no probes and no random
     grouping; the lower panels the per-seed differences to 188 classes, with true minus signs. HANDOFF SIZEFIGS: every
-    size of ft_size_runs (a draft is stamped)."""
-    monkeypatch.setenv(V.SIZES_PREVIEW_ENV, "1")
+    size of ft_size_runs; HANDOFF FINALFIGS: final from the committed read-outs, not stamped."""
+    monkeypatch.delenv(V.SIZES_PREVIEW_ENV, raising=False)
     fig = figures["fig9_size"]
     panels = _panels(fig)
     assert [ax.get_title() for ax in panels] == ["(a) JetClass-II", "(b) JetClass"]
@@ -357,8 +354,8 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
         by_net, final = V.ft_size_runs(task)
         diffs = V.paired_diffs(by_net, "R16_Q1")
         assert np.allclose(line.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
-        if final:                         # a draft has the search's seed-1 sizes of 188, 17 classes and scratch only
-            assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
+        assert final
+        assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
         # blind read 2, A28: as Fig. C8, markers with SD bars dodged in x, joined by their means; no bands below
         assert not rx.collections or all(type(c).__name__ == "LineCollection" for c in rx.collections)
         assert np.allclose(line.get_xdata(), [n * (1 + V.SIZE_DODGE) for n in sorted(diffs)])
@@ -368,7 +365,7 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
     with V.names():
         labels = [t.get_text() for t in fig.legends[0].get_texts()]
         assert labels == [S.LEGEND[n] for n in V.SIZE_SETS] + [S.LEGEND["SCRATCH"]]
-    assert [t.get_text() for t in fig.texts] == ([] if final else [V.DRAFT])
+    assert [t.get_text() for t in fig.texts] == []                                       # no DRAFT stamp
 
 
 def test_figC8_top_and_quark_gluon_against_size(figures):
@@ -546,8 +543,10 @@ def test_figE4_linear_probes_against_size(figures):
 
 def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
     """HANDOFF SIZEFIGS: 162 and 17 classes, solid without and dashed with the mass regression, fine-tuned (filled)
-    above and the linear probe (open) below; the lower panels with minus without, paired by seed."""
-    monkeypatch.setenv(V.SIZES_PREVIEW_ENV, "1")
+    above and the linear probe (open) below; the lower panels with minus without, paired by seed. HANDOFF FINALFIGS:
+    final, the runs with the regression fine-tuned at every size of the runs without it."""
+    monkeypatch.delenv(V.SIZES_PREVIEW_ENV, raising=False)
+    assert not figures["figE3_mass_size"].texts                                          # no DRAFT stamp
     fig = figures["figE3_mass_size"]
     panels = _panels(fig)
     assert [ax.get_title() for ax in panels] == ["(a) JetClass-II, fine-tuned", "(b) JetClass, fine-tuned",
@@ -568,6 +567,8 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
             low = [ln for ln in rx.lines if ln.get_color() == colours[net] and len(ln.get_xdata()) == len(diffs)][0]
             assert np.allclose(low.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
             assert all(len(v) == 2 for v in diffs.values())            # the two runs with the regression, paired
+            if i < 2:
+                assert sorted(diffs) == sorted(by_net[net])            # every fine-tuned size, 3x10^3 included
 
 
 def _complete_sizes(tmp_path, monkeypatch, drop: int = 0):
