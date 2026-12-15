@@ -3656,3 +3656,7 @@ mtx2-tests-rwfinal-466e3e1-raunav,2026-12-15T21:11:44Z,completed,"422 passed, 9 
 render-checkpoint-466e3e1-raunav,2026-12-15T21:11:44Z,completed,"Clean.",audit/final_466e3e1
 render-checkpoint-9226922-raunav,2026-12-15T21:11:44Z,launched,"RW-T FINAL build at 9226922.",experiments/FIGS/k8s/job-render-checkpoint-9226922-raunav.yaml
 mtx2-tests-rwfinal2-9226922-raunav,2026-12-15T21:11:44Z,launched,"Same 14 test files at 9226922.",experiments/MTX/k8s/v2/tests/
+render-checkpoint-9226922-raunav,2026-12-15T21:18:42Z,completed,"FINAL REWRITE BUILD: clean (overfull 0).",audit/final_9226922
+mtx2-tests-rwfinal2-9226922-raunav,2026-12-15T21:18:42Z,completed,"427 passed, 1 failed (an old first-digit expectation in test_v2_rev38; test-only fix at 4ac6142).",experiments/MTX/k8s/v2/tests/
+mtx2-tests-rwfinal3-4ac6142-raunav,2026-12-15T21:18:42Z,launched,"The four files fixed today at 4ac6142.",experiments/MTX/k8s/v2/tests/
+mtx2-tests-rwfinal3-4ac6142-raunav,2026-12-15T21:19:44Z,completed,"153 passed, 0 failed (test_v2_rev38, test_v2_tables, test_manuscript_numbers, test_v2_bib). With rwfinal2 (427 passed, the one failure fixed here): the 14 files touched by the rewrite at 0 failures.",experiments/MTX/k8s/v2/tests/
