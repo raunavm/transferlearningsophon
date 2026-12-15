@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # Smoke for RW-C 1b (user 2026-12-15): CPU scoring of a fine-tuned 1e6 JetClass-II network; checks the CPU logits
+  # against the stored ones and times 20,000 jets, to cost the 30 networks on the probes' own pair test jets. CPU.
+  name: ftpairs-smoke-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          retry () { for T in 1 2 3 4 5; do "$@" && return 0; echo "attempt $T failed: $1"; sleep 30; done; return 1; }
+          clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch rw-c1.01 https://github.com/raunavm/transferlearningsophon.git tls; }
+          retry clone || exit 1
+          cd /workspace/tls
+          export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+          mkdir -p /data/results/eval/rwc_ftpairs/smoke
+          # (1) the CPU path reproduces the stored GPU logits on the first 5,000 balanced test jets
+          python3 experiments/EVAL/extract_features.py --checkpoint /data/results/ft_v2/fixed_rate/leg_jc2b/l188-s1/N1000000/s1/net_best_epoch_state.pt --num-classes 188 \
+            --arm RWC_smoke_check --data-config configs/data/JetClassII_base.yaml --data-test /data/finetune/jc2_bal/test.parquet \
+            --observers jet_pt jet_energy --out /data/results/eval/rwc_ftpairs/smoke/check --batch-size 512 --num-workers 1 --fetch-step 1 --save-logits --max-jets 5000
+          python3 -c "import numpy as np; a = np.load('/data/results/eval/rwc_ftpairs/smoke/check/logits.npy').astype(np.float64); b = np.load('/data/results/ft_v2/fixed_rate/leg_jc2b/l188-s1/N1000000/s1/features/logits.npy', mmap_mode='r')[:a.shape[0]].astype(np.float64); print('CHECK rows', a.shape, 'max_abs_diff', float(np.abs(a - b).max()), 'argmax_agree', float((a.argmax(1) == b.argmax(1)).mean()))"
+          # (2) time 20,000 jets of the probes' X->bb vs X->cc test jets
+          T0=$(date +%s)
+          python3 experiments/EVAL/extract_features.py --checkpoint /data/results/ft_v2/fixed_rate/leg_jc2b/l188-s1/N1000000/s1/net_best_epoch_state.pt --num-classes 188 \
+            --arm RWC_smoke_time --data-config configs/data/JetClassII_base.yaml --data-test /data/finetune/jc2_bal/pairs_bbcc_test.parquet \
+            --observers jet_pt jet_energy --out /data/results/eval/rwc_ftpairs/smoke/time --batch-size 512 --num-workers 1 --fetch-step 1 --save-logits --max-jets 20000
+          echo "TIME 20000 jets $(( $(date +%s) - T0 )) s on 4 CPU"
+        resources:
+          requests: { memory: "16Gi", cpu: "4", ephemeral-storage: "5Gi" }
+          limits:   { memory: "16Gi", cpu: "4", ephemeral-storage: "5Gi" }
+        volumeMounts:
+        - { name: data, mountPath: /data }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol

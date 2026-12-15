@@ -116,7 +116,9 @@ PAIR_SIDES = {**LP.PAIRS, **LP.QCD_PAIRS, **PB.SIBLING_PAIRS}
 FT_PAIRS = ("bc_vs_bq_cs", "bb_vs_cc", "bbqq_vs_ccqq", "ee_vs_mm", "qcd_bb_vs_cc", "qcd_b_vs_light", "qcd_c_vs_light")
 # PI 2026-11-21: the pairs of both modes from the 188-way output; the two pre-registered pairs added
 EXTRA_PAIRS = {"bb_vs_bbbb": (("label_X_bb",), ("label_X_YY_bbbb",)),
-               "bbqq_vs_cqtauhv": (("label_X_YY_bbqq",), ("label_X_YY_cqtauhv",))}
+               "bbqq_vs_cqtauhv": (("label_X_YY_bbqq",), ("label_X_YY_cqtauhv",)),
+               # user 2026-12-15 (RW-C 1a): X->gg vs X->qq of the pair table, whose binary probe tests on these jets
+               "gg_vs_qq": (("label_X_gg",), ("label_X_qq",))}
 PAIRS188 = FT_PAIRS + tuple(EXTRA_PAIRS)
 PROBE_BAL = pathlib.Path("/data/results/eval/v2_linprobe_bal")
 FT_HEAD_ROOT = pathlib.Path("/data/results/eval/v2_ft_head")     # build_head_jobs.FT_HEAD_ROOT
@@ -155,6 +157,8 @@ def curve(y: np.ndarray, d: np.ndarray, signal, background, discriminant: str, n
             "rejection": [float(1.0 / e) if e > 0 else None for e in eps_b],
             "n_bkg_pass": np.rint(eps_b * n_b).astype(int).tolist(), "cut": cut,
             "n_bkg_pass_full_eff": int(fps[np.flatnonzero(tpr >= 1.0)[0]]),
+            # user 2026-12-15 (RW-C 1a): the signal efficiency at 1% background efficiency (the metric of 4.4)
+            "eps_s_at_eps_b_0.01": float(np.interp(0.01, fpr, tpr)),
             "label_sha256": hashlib.sha256(y.tobytes()).hexdigest(),
             "source": {"file": str(source), "sha256": sha256(source)}}
 
