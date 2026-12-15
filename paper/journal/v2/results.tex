@@ -173,8 +173,8 @@ scores, which reaches \VXbbDirectFullOne\% with the \Kfull-class model against \
 
 \subsection{Transfer and fine-tuning}\label{sec:finetuning}
 
-Fine-tuning narrows the gap between the label sets without closing it (figure~\ref{fig:accuracy} and
-table~\ref{tab:finetuned}).
+Fine-tuning narrows the gap between the label sets on JetClass-II without closing it, while on JetClass its change
+from the frozen features is within the spread of the runs (figure~\ref{fig:accuracy} and table~\ref{tab:finetuned}).
 On JetClass-II it retrains the \Kfull-class model on its own pretraining task while it teaches the other models
 classes they were not pretrained to separate; JetClass, whose classes no
 model was pretrained on, carries the transfer comparison.
@@ -209,8 +209,8 @@ every training size from \VPsSmallestN{} to \VPsLargestN{} jets, by \VPsJcTwoCoa
 with the network trained from scratch as a dashed line. Lower panels give the difference to the \Kfull-class model of
 the same seed. Lines and bands, and in the lower panels markers and bars, are the mean and standard deviation over
 \VRunsWord{} seeds; table~\ref{tab:size} gives
-the accuracies. The
-\Kres- and \Kfull-class lines coincide in (a).}{fig:size}
+the accuracies. In (a) the
+\Kres- and \Kfull-class lines are within the spread of the runs of each other at every size.}{fig:size}
 
 \subsection{Top tagging and quark--gluon discrimination}\label{sec:top}
 
@@ -249,6 +249,8 @@ The regression puts the mass into the frozen features: an MLP probe estimates th
 At \Kcoarse{} classes the regression also costs accuracy, resolved in three places: the validation accuracy on the model's own classes at the end of
 pretraining differs by \VEtwoValCoarse{} points, and the accuracy after fine-tuning on \FtSizeESix{} jets by
 \VEtwoFtJcTwoCoarse{} points on JetClass-II and \VEtwoFtJcOneCoarse{} points on JetClass.
+Across training sizes (figure~\ref{fig:masssize}) this cost after fine-tuning is resolved also at $10^{5}$ and
+$3\times10^{5}$ jets on JetClass-II and at $3\times10^{5}$ on JetClass, and at no smaller size nor at \Kres{} classes.
 \input{tables/table_auxmass}
 
 No other difference is resolved with two runs of each model with the regression, at either label set.

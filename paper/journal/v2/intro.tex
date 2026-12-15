@@ -57,6 +57,9 @@ from gluon jets~\cite{efn,qgpythia}.
 Coarser labels cost accuracy on the pretraining classes, mostly where they merge lepton flavor, and cost far more in the
 separation of one heavy flavor from another, which random groupings of the same size lose although they keep the
 accuracy.
-A flavor distinction survives in the frozen features where some classes still require it, and fine-tuning closes most
-of the frozen-feature difference on the pretraining classes and less of it on JetClass; an auxiliary regression of the
-jet mass sharpens the mass resolution of the frozen features at a small cost after fine-tuning.
+A flavor distinction survives in the frozen features where some classes still require it.
+Fine-tuning on $10^{4}$ or more labeled jets closes most of the frozen-feature difference on the pretraining classes,
+and less of it with fewer; on JetClass the finest labels stay ahead after fine-tuning at every training size, by a
+margin within the spread of the runs of the frozen-feature one.
+An auxiliary regression of the jet mass sharpens the mass resolution of the frozen features at a small cost after
+fine-tuning on $10^{5}$ or more labeled jets.

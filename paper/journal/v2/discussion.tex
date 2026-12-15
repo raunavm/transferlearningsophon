@@ -36,13 +36,17 @@ A label set should not be judged by the accuracy on its own classes, which the r
 of the heavy-flavor rejection.
 Fine-tuning on a million labeled jets relaxes these requirements without removing them: the coarsest labels still give
 up a quarter on JetClass of what pretraining provides, more than a third on the pretraining classes, where fine-tuning
-retrains the finer models on their own task, and more points when labeled jets are few.
+retrains the finer models on their own task.
+With fewer labeled jets the coarsest labels give up more points on the pretraining classes, at every smaller training
+size (figure~\ref{fig:size}).
 
 An auxiliary regression of the jet mass acts differently from a change of labels: it adds a quantity to the frozen
 features, improving the mass resolution of an MLP probe by about a quarter at both label sets, a resolved difference
 (section~\ref{sec:mass}).
-Its other resolved effects are costs at \Kcoarse{} classes: after fine-tuning, about half a point on the pretraining
-classes and a tenth of a point on JetClass, and about two tenths of a point in the validation accuracy of pretraining.
+Its other resolved effects are costs at \Kcoarse{} classes: after fine-tuning, about half a point to 0.8 points on the
+pretraining classes with $10^{5}$ or more labeled jets and a tenth to two tenths of a point on JetClass with
+$3\times10^{5}$ or more, within the spread of the runs with fewer, and about two tenths of a point in the validation
+accuracy of pretraining.
 No difference in a frozen classification result is resolved; with two runs of each model, the largest differences
 that are not resolved, in the heavy-flavor rejection at \Kres{} classes and in the frozen top-tagging rejection, can be
 neither confirmed nor excluded.
@@ -64,11 +68,12 @@ Coarser labels leave frozen features that separate fewer of the pretraining clas
 rejection of one heavy flavor against another than in the accuracy.
 A distinction survives where some classes still require it and weakens as fewer of them do: random groupings of the size
 of the coarsest set keep the accuracy but not the heavy-flavor rejection.
-On JetClass, whose classes no model was pretrained on, fine-tuning on a million labeled jets narrows the difference
-between the finest and the coarsest labels from \absmean{\VPdLpJcOneAccCoarseFull} to \absmean{\VPdFtJcOneAccCoarseFull}
-points of accuracy without closing it.
+On JetClass, whose classes no model was pretrained on, the finest labels stay ahead of the coarsest after fine-tuning
+at every training size from $10^{3}$ to $10^{6}$ labeled jets; with a million, by \absmean{\VPdFtJcOneAccCoarseFull}
+points of accuracy against \absmean{\VPdLpJcOneAccCoarseFull} for the frozen features, a change within the spread of
+the runs.
 An auxiliary regression of the jet mass adds the mass to the frozen features and costs a little accuracy after
-fine-tuning.
+fine-tuning on $10^{5}$ or more labeled jets.
 For this network and this simulation, pretraining labels should therefore require every distinction that later analyses
 may need, in as many classes as possible, and a label set should be judged by those distinctions and not by the accuracy
 on its own classes.
