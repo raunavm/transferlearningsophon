@@ -174,7 +174,8 @@ scores, which reaches \VXbbDirectFullOne\% with the \Kfull-class model against \
 \subsection{Transfer and fine-tuning}\label{sec:finetuning}
 
 Fine-tuning narrows the gap between the label sets on JetClass-II without closing it, while on JetClass its change
-from the frozen features is within the spread of the runs (figure~\ref{fig:accuracy} and table~\ref{tab:finetuned}).
+from the frozen features is within the spread of the runs (figure~\ref{fig:accuracy} and tables~\ref{tab:probes}
+and~\ref{tab:finetuned}).
 On JetClass-II it retrains the \Kfull-class model on its own pretraining task while it teaches the other models
 classes they were not pretrained to separate; JetClass, whose classes no
 model was pretrained on, carries the transfer comparison.
@@ -224,8 +225,8 @@ At every training size the mean of each coarser nested set stays within \VBenchT
 model on top tagging and within \VBenchQgDiffMax{} on quark--gluon discrimination, and on the full sets the four agree
 to within \VFtTopAccRange{} and \VFtQgAccRange{} points, although the \Kmid- and \Kcoarse-class sets merge the resonant decays to gluons
 with those to light quarks.
-With frozen features the nested sets differ by about \VDLpBinaryAccMax{} points at most, with no ordering by label set
-(table~\ref{tab:probes}).
+With frozen features on the full training sets the nested sets differ by about \VDLpBinaryAccMax{} points at most, with no
+ordering by label set (table~\ref{tab:probes}).
 
 Two things limit what these benchmarks can show.
 Neither dataset has all the inputs the network was pretrained with: the top-tagging jets carry only the momenta of
@@ -246,14 +247,14 @@ The regression puts the mass into the frozen features: an MLP probe estimates th
 \VResMlpResMass\% for the \Kres-class model pretrained with the mass regression and \VResMlpCoarseMass\% for the
 \Kcoarse-class one, against \VResMlpRes\% and \VResMlpCoarse\% without it, differences of \VEtwoMassResRes{} and
 \VEtwoMassResCoarse{} points, both resolved.
-At \Kcoarse{} classes the regression also costs accuracy, resolved in three places: the validation accuracy on the model's own classes at the end of
+At \Kcoarse{} classes the regression also costs accuracy, resolved in three places of table~\ref{tab:auxmass}: the validation accuracy on the model's own classes at the end of
 pretraining differs by \VEtwoValCoarse{} points, and the accuracy after fine-tuning on \FtSizeESix{} jets by
 \VEtwoFtJcTwoCoarse{} points on JetClass-II and \VEtwoFtJcOneCoarse{} points on JetClass.
 Across training sizes (figure~\ref{fig:masssize}) this cost after fine-tuning is resolved also at \FtSizeEFive{} and
-\VSzLargestNewN{} jets on JetClass-II and at \VSzLargestNewN{} on JetClass, and at no smaller size nor at \Kres{} classes.
+\VSzLargestNewN{} jets on both tasks, and at no smaller size nor at \Kres{} classes.
 \input{tables/table_auxmass}
 
 No other difference is resolved with two runs of each model with the regression, at either label set.
-The two largest are a lower rejection of $X\to c\bar c$ against $X\to b\bar b$ at 90\% efficiency for the
+Among them are a lower rejection of $X\to c\bar c$ against $X\to b\bar b$ at 90\% efficiency for the
 \Kres-class model, \VEtwoRejNinetyRes{}, and a higher frozen top-tagging rejection for both models,
 \VEtwoTopLpRes{} at \Kres{} and \VEtwoTopLpCoarse{} at \Kcoarse{} classes.

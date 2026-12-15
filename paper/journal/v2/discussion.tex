@@ -44,11 +44,11 @@ An auxiliary regression of the jet mass acts differently from a change of labels
 features, improving the mass resolution of an MLP probe by about a quarter at both label sets, a resolved difference
 (section~\ref{sec:mass}).
 Its other resolved effects are costs at \Kcoarse{} classes: after fine-tuning, about half a point or more on the
-pretraining classes with \FtSizeEFive{} or more labeled jets and a tenth to two tenths of a point on JetClass with
-\VSzLargestNewN{} or more, within the spread of the runs with fewer, and about two tenths of a point in the validation
+pretraining classes with \FtSizeEFive{} or more labeled jets and a tenth to two tenths of a point on JetClass, both
+with \FtSizeEFive{} or more labeled jets, within the spread of the runs with fewer, and about two tenths of a point in the validation
 accuracy of pretraining.
-No difference in a frozen classification result is resolved; with two runs of each model, the largest differences
-that are not resolved, in the heavy-flavor rejection at \Kres{} classes and in the frozen top-tagging rejection, can be
+No difference in a frozen classification result is resolved; with two runs of each model, differences that are not
+resolved, such as those in the heavy-flavor rejection at \Kres{} classes and in the frozen top-tagging rejection, can be
 neither confirmed nor excluded.
 
 The study rests on one network, with \VParamsMillion~million parameters and a class token of \DesignEmbedDim{} numbers,
