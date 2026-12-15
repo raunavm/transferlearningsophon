@@ -1547,12 +1547,46 @@ def main() -> int:
     out["pairs_rej90.csv"], out["pairs_rej90_runs.csv"] = got["rej90_csv"], got["rej90_runs_csv"]
     out.update(got.get("extra_files", {}))       # ledger 38 evidence (v2_rev38): rev38.txt and its CSVs
     out["numbers.tex"] += text_macros(out["numbers.tex"] + out["results_generated.tex"])
+    for f, text in out.items():
+        if f.endswith(".tex"):
+            out[f] = set_captions(text)
     for f in ("numbers.tex", "results_generated.tex"):
         out[f] = space_after_powers(out[f])
     for f, text in out.items():
         (d / f).write_text(text)
     print("V2 TABLES COMPLETE")
     return 0
+
+
+# User 2026-12-15 (RW-T 4): a caption says first what is shown, then each encoding once; no results, no repeat of the
+# mean +- SD convention (section 3.5), at most 70 words. The reused tables' captions, replaced by label.
+CAPTIONS = {
+    "tab:resonance": r"Signal efficiency (\%) at \VXbxEpsB\% background efficiency on the resonance benchmark, for a "
+                     r"classifier on the frozen features of each model, for the same network trained from scratch, and "
+                     r"for Sophon's selection from the output scores, which applies only where $X\to b\bar b$ is a class.",
+    "tab:size": r"Fine-tuned accuracy (\%) against the number of labeled training jets, with the standard deviation in "
+                r"units of the last digit in brackets. $^{\dagger}$The full top-tagging and quark--gluon training sets, "
+                r"fine-tuned with the published recipe of the Particle Transformer.",
+    "tab:mass": r"Jet-mass resolution $\sigma_r$ and median response of the estimated mass over the generator-level mass, "
+                r"on JetClass-II test jets with a generator-level match.",
+    "tab:published": r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
+                     r"paper reports them; ours at the decimals of the most precise published value of a column. AUC on "
+                     r"JetClass averages over pairs of classes. The quark--gluon rows with particle types use the five "
+                     r"types of our inputs. The row ``188 classes, kinematic inputs only'' is a single run; a dash marks a "
+                     r"value the paper does not report.",
+}
+
+
+def set_captions(tex: str) -> str:
+    """The CAPTIONS caption of every float whose label is in CAPTIONS (the caption text up to its \\label)."""
+    for label, cap in CAPTIONS.items():
+        key = rf"\label{{{label}}}"
+        i = tex.find(key)
+        if i < 0:
+            continue
+        j = tex.rfind(r"\caption{", 0, i)
+        tex = tex[:j] + rf"\caption{{{cap}}}" + tex[i:]
+    return tex
 
 
 TEXT_MACRO = re.compile(r"\\T([apr])([A-Z][A-Za-z]+)")
