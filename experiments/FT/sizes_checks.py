@@ -115,8 +115,10 @@ def summarize(raw: list, metrics: dict | None = None, k: int = 5) -> str:
         for t in sorted({r["task"] for r in done}):
             lean = sorted((r for r in done if r["task"] == t and "lean_acc" in r), key=lambda r: r["out"])
             for r in rng.sample(lean, min(k, len(lean))):
-                m = metrics.get(r["out"]) or metrics.get(r["out"].split("/ft_v2/", 1)[-1])
-                out.append(f"  {t} {r['out']}: pred_lean {r['lean_acc']:.6f} read-out {m}")
+                key = r["out"].split(metrics["root"].rstrip("/") + "/", 1)[-1]
+                m = (metrics["cells"].get(key) or {}).get("accuracy")
+                same = "equal" if m is not None and abs(m - r["lean_acc"]) < 5e-7 else "DIFFERENT"
+                out.append(f"  {t} {r['out']}: pred_lean {r['lean_acc']:.6f} read-out {m} {same}")
     return "\n".join(out)
 
 
