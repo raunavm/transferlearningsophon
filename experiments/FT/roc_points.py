@@ -121,6 +121,8 @@ PAIRS188 = FT_PAIRS + tuple(EXTRA_PAIRS)
 PROBE_BAL = pathlib.Path("/data/results/eval/v2_linprobe_bal")
 FT_HEAD_ROOT = pathlib.Path("/data/results/eval/v2_ft_head")     # build_head_jobs.FT_HEAD_ROOT
 FT_CKPT = "net_best_epoch_state.pt"
+# the one-rule read-out (FIXED_N cells) the tables print, keyed by path below the tree's root
+FT_METRICS = functools.cache(lambda: json.loads(pathlib.Path("/data/results/ft_v2/fixed/fixed_metrics.json").read_text()))
 CKPTS = {"init": "init", "init_bn": "initbn"}   # an untrained trunk's checkpoint -> its model name prefix
 SIZE = re.compile(r"_N(\d+)$")
 
@@ -302,6 +304,11 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
             src = cell / "features" / "logits.npy"
             z, y = np.load(src), np.load(cell / "features" / "label188.npy").astype(np.int64)
             method, ck, man = "fine-tuned, 188-way output", FT_CKPT, ft_manifest(cell)
+            # the logits are those of the paper's cell: their accuracy is the one the tables print (fixed_metrics)
+            rel = re.search(r"(leg_[^/]+/.+)$", str(cell)).group(1)
+            want = FT_METRICS()["cells"][rel]["accuracy"]
+            if abs(float(np.mean(z.argmax(1) == y)) - want) > 1e-9:
+                raise SystemExit(f"FATAL: {model}: logits give accuracy {np.mean(z.argmax(1) == y)}, metrics {want}")
         if not np.array_equal(y, y_ref):
             raise SystemExit(f"FATAL: {model}: not the balanced test jets of the probes ({ref})")
         FC.write_json(out, curve_doc(a.family, model, method, ck, man, pair188_curves(z, y, None, src)))
