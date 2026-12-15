@@ -112,6 +112,8 @@ ALLOWED = {
     "15.9": "a quantile level in the definition of the ATLAS resolution, (q84.1 - q15.9)/(2 q50) "
             "(ATL-PHYS-PUB-2024-015), fixed by the definition, not measured",
     "84.1": "a quantile level in the definition of the ATLAS resolution (as 15.9)",
+    "340": "the frozen-feature GPU-hours of Appendix B, from a read-only audit of the job records "
+           "(docs/ops/probe_gpuh_1214.txt, 14 Dec 2026), not a build quantity (user 14 Dec plan, step 2)",
 }
 
 # Contexts whose digits are never claims about data.

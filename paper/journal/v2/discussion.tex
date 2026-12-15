@@ -43,9 +43,9 @@ size (figure~\ref{fig:size}).
 An auxiliary regression of the jet mass acts differently from a change of labels: it adds a quantity to the frozen
 features, improving the mass resolution of an MLP probe by about a quarter at both label sets, a resolved difference
 (section~\ref{sec:mass}).
-Its other resolved effects are costs at \Kcoarse{} classes: after fine-tuning, about half a point to 0.8 points on the
-pretraining classes with $10^{5}$ or more labeled jets and a tenth to two tenths of a point on JetClass with
-$3\times10^{5}$ or more, within the spread of the runs with fewer, and about two tenths of a point in the validation
+Its other resolved effects are costs at \Kcoarse{} classes: after fine-tuning, about half a point or more on the
+pretraining classes with \FtSizeEFive{} or more labeled jets and a tenth to two tenths of a point on JetClass with
+\VSzLargestNewN{} or more, within the spread of the runs with fewer, and about two tenths of a point in the validation
 accuracy of pretraining.
 No difference in a frozen classification result is resolved; with two runs of each model, the largest differences
 that are not resolved, in the heavy-flavor rejection at \Kres{} classes and in the frozen top-tagging rejection, can be
@@ -69,11 +69,11 @@ rejection of one heavy flavor against another than in the accuracy.
 A distinction survives where some classes still require it and weakens as fewer of them do: random groupings of the size
 of the coarsest set keep the accuracy but not the heavy-flavor rejection.
 On JetClass, whose classes no model was pretrained on, the finest labels stay ahead of the coarsest after fine-tuning
-at every training size from $10^{3}$ to $10^{6}$ labeled jets; with a million, by \absmean{\VPdFtJcOneAccCoarseFull}
+at every training size from \FtSizeEThree{} to \FtSizeESix{} labeled jets; with a million, by \absmean{\VPdFtJcOneAccCoarseFull}
 points of accuracy against \absmean{\VPdLpJcOneAccCoarseFull} for the frozen features, a change within the spread of
 the runs.
 An auxiliary regression of the jet mass adds the mass to the frozen features and costs a little accuracy after
-fine-tuning on $10^{5}$ or more labeled jets.
+fine-tuning on \FtSizeEFive{} or more labeled jets.
 For this network and this simulation, pretraining labels should therefore require every distinction that later analyses
 may need, in as many classes as possible, and a label set should be judged by those distinctions and not by the accuracy
 on its own classes.

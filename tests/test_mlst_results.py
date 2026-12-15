@@ -193,7 +193,9 @@ def test_the_index_covers_every_kind_of_pulled_file():
         # 2026-11-26 (ledger 35, commit 08218acf): the resonance from-scratch training records
         "xbx_scratch_training",
         # 2026-12-02 (ledger 38): the evidence files, the Part E gaps, the Rej90 files outside bootstrap
-        "e38", "part_e", "pairs_rej90"}
+        "e38", "part_e", "pairs_rej90",
+        # 2026-12-13 (data 05565953): linear probes against training size (experiments/EVAL/probe_scaling.py)
+        "probe_scaling"}
 
 
 def _ft_tree(d, inits, n_seeds_scratch=3, bound=False, budget=True):
