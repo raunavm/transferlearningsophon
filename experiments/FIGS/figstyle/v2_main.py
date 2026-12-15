@@ -85,7 +85,9 @@ LOWER = 0.4            # ledger 36: a lower panel 40% of its panel's height, upp
 LOWER_OF_UPPER = LOWER / (1 - LOWER)      # the same as a share of the upper part's height
 RATIO_LABEL = "<ratio>"                   # figcheck: a lower panel, part of the panel above it
 DIRECT = "direct label"                   # figcheck: a label of a line or marker, inside its panel
-DOT, BAR = 4.0, 1.0                       # pt: a mean's point and its standard-deviation bar in the point plots
+DOT, BAR = 3.5, 0.8                       # pt: a mean's point and its standard-deviation bar (user 15 Dec: lighter)
+PT_DOT = 4.5                              # pt: the markers of the other point plots (user 15 Dec: was 5.0)
+PAPER_LW_CURVE, PAPER_MARKER = 1.1, 3.0   # user 15 Dec: curves and size-plot markers lighter in the paper (book: 1.3, 4)
 RAND_MARKER = "D"     # user 2026-12-11: a diamond (a plus reads as an error bar's caps)
 # user 2026-12-11 (Option A): the nested label sets dark to light in their order, the random groupings orange; nested
 # sets circles, the random groupings diamonds. Paper figures only (names()); the results book keeps style_v5's colours.
@@ -99,6 +101,8 @@ def names():
     """The rewrite's names in every legend the gallery's parts draw, and the random grouping's marker, for the length
     of a drawing."""
     legend, tag, series, markers = dict(S.LEGEND), PH.DIRECT_TAG, dict(S.SERIES), dict(S.MARKERS)
+    lw, mk = S.LW_CURVE, G.MARKER
+    S.LW_CURVE, G.MARKER = PAPER_LW_CURVE, PAPER_MARKER
     S.LEGEND.update(NAMES)
     PH.DIRECT_TAG = OUTPUT_SCORES
     S.SERIES.update(V2_SERIES)
@@ -114,6 +118,7 @@ def names():
         S.SERIES.update(series)
         S.MARKERS.clear()
         S.MARKERS.update(markers)
+        S.LW_CURVE, G.MARKER = lw, mk
 
 
 def v2_style() -> None:
@@ -315,7 +320,7 @@ ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP, ACC_BOTTOM = 5.9, 3.55, 1.4
 ACC_FIG_H = ACC_TOP + 2 * ACC_H + ACC_HGAP + ACC_BOTTOM
 ACC_STEP = 2.0               # points between gridlines; a panel spans a whole number of steps
 ACC_PAD = 0.3                # points kept free between the outermost bar or line and the frame
-ACC_DOT, ACC_BAR, ACC_CAP, ACC_MEW = 6.0, 1.3, 2.5, 1.4      # pt: marker, bar width, cap length, marker edge
+ACC_DOT, ACC_BAR, ACC_CAP, ACC_MEW = 5.0, 1.0, 2.0, 1.1      # pt: marker, bar width, cap length, marker edge (user 15 Dec)
 ACC_YLABEL = "Accuracy (%)"
 ACC_XLABEL = "Pretraining label set"
 
@@ -498,7 +503,7 @@ def draw_fig3_merges(path: pathlib.Path) -> None:
         runs = merge_change_runs(arm, rec, kind)
         for x, (k, _) in enumerate(MERGE_KINDS):
             if k in runs:
-                _bar(ax, x, runs[k], S.SERIES[arm], marker=S.MARKERS[arm], size=5.0)
+                _bar(ax, x, runs[k], S.SERIES[arm], marker=S.MARKERS[arm], size=PT_DOT)
                 m, s = mean_sd(runs[k])
                 vals += [m - s, m + s]
         ax.set_xlim(-0.5, len(MERGE_KINDS) - 0.5)
@@ -734,7 +739,7 @@ def draw_fig5_bbcc(path: pathlib.Path) -> None:
     ends = []
     for net in NETS:          # the curves' shapes; 188 classes larger and under 162, whose mean lies on it (A34)
         _bar(bx, acc[net], list(rej[net].values()), S.SERIES[net], marker=CURVE_MARKERS[net],
-             size=7.0 if net == "L188" else 5.0, z=2.5 if net == "L188" else 2.7)
+             size=PT_DOT + 1.5 if net == "L188" else PT_DOT, z=2.5 if net == "L188" else 2.7)
         m, s_ = mean_sd(acc[net])
         ends += [m - s_, m + s_]
     pad = 0.1 * (max(ends) - min(ends))
@@ -826,11 +831,11 @@ def draw_figC3_confusion(path: pathlib.Path) -> None:
     if len(points.get("RAND", ([], []))[0]) != 5:
         raise SystemExit(f"FATAL: {CONFUSION.name}: not five random partitions")
     for net, (x, y) in points.items():
-        _bar(ax, x, y, S.SERIES[net], marker=S.MARKERS[net], size=5.0)
+        _bar(ax, x, y, S.SERIES[net], marker=S.MARKERS[net], size=PT_DOT)
     nets = list(points)
     ax.set_xlabel("Confusions kept in different groups (%)", loc="center", fontsize=S.LABEL_PT5)
     ax.set_ylabel("Accuracy on the 188 classes (%)", loc="center", fontsize=S.LABEL_PT5)
-    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=5.0, color=S.SERIES[n],
+    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=PT_DOT, color=S.SERIES[n],
                       label=S.LEGEND[n]) for n in nets]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
     S.save(fig, path)
@@ -864,7 +869,7 @@ def draw_figE1_mass(path: pathlib.Path) -> None:
         for kind, filled in (("mlp", False), ("regressed", True)):
             if kind in groups[name]:
                 runs = [PERCENT * r for r in groups[name][kind][MASS_BIN]["runs"]]
-                _bar(ax, x, runs, S.SERIES[base], filled=filled, marker=S.MARKERS[base], size=5.0)
+                _bar(ax, x, runs, S.SERIES[base], filled=filled, marker=S.MARKERS[base], size=PT_DOT)
                 m, sd = mean_sd(runs)
                 vals += [m - sd, m + sd]
     pad = 0.08 * (max(vals) - min(vals))
@@ -877,9 +882,9 @@ def draw_figE1_mass(path: pathlib.Path) -> None:
     ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
     ax.set_xlabel("Pretraining label set (classes)", loc="center", fontsize=S.LABEL_PT5)
     ax.set_ylabel(r"Mass resolution $\sigma_r$ (%)", loc="center", fontsize=S.LABEL_PT5)
-    handles = [Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=S.GREY_DARK, markerfacecolor="white",
+    handles = [Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=S.GREY_DARK, markerfacecolor="white",
                       label="MLP probe on the frozen features"),
-               Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=S.GREY_DARK, label="mass output"),
+               Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=S.GREY_DARK, label="mass output"),
                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="soft-drop mass")]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
     S.save(fig, path)
@@ -948,7 +953,7 @@ def draw_figE2_massdiff(path: pathlib.Path) -> None:
                 continue
             x, sd, yy = float(r["rel_pct"]), float(r["rel_sd_pct"]), ys[(r["group"], r["row"])]
             ax.errorbar(x, yy, xerr=sd, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
-            ax.plot([x], [yy], linestyle="none", marker="o", markersize=5.0, markeredgecolor=S.SERIES[net],
+            ax.plot([x], [yy], linestyle="none", marker="o", markersize=PT_DOT, markeredgecolor=S.SERIES[net],
                     markeredgewidth=0.9, markerfacecolor=S.SERIES[net] if r["resolved"] == "True" else "white",
                     zorder=2.7)
         ax.set_xlim(*xlim)
@@ -976,8 +981,8 @@ def draw_figE2_massdiff(path: pathlib.Path) -> None:
              fontsize=S.LABEL_PT5)
     S.letter_panels(axes)
     grey = S.GREY_DARK
-    handles = [Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, label="significant"),
-               Line2D([], [], linestyle="none", marker="o", markersize=5.0, color=grey, markerfacecolor="white",
+    handles = [Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=grey, label="significant"),
+               Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=grey, markerfacecolor="white",
                       label="not significant")]   # RWFIGS (5): no "resolved"
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=2)
     S.save(fig, path)
@@ -1015,8 +1020,8 @@ def draw_fig8_jetclass(path: pathlib.Path) -> None:
     handles = []
     for k, (fname, name, filled) in enumerate(JC1_RECALL):
         for c, runs in enumerate(jc1_recall_change(fname)):
-            _bar(ax, runs, c + (k - 0.5) * 2 * JC1_OFFSET, colour, filled=filled, marker=S.MARKERS[JC1_ARM], size=5.0)
-        handles.append(Line2D([], [], linestyle="none", marker=S.MARKERS[JC1_ARM], markersize=5.0, color=colour,
+            _bar(ax, runs, c + (k - 0.5) * 2 * JC1_OFFSET, colour, filled=filled, marker=S.MARKERS[JC1_ARM], size=PT_DOT)
+        handles.append(Line2D([], [], linestyle="none", marker=S.MARKERS[JC1_ARM], markersize=PT_DOT, color=colour,
                               markerfacecolor=colour if filled else "white", label=name))
     ax.set_ylim(len(S.JC1_CLASSES) - 0.5, -0.5)
     ax.yaxis.set_major_locator(ticker.FixedLocator(range(len(S.JC1_CLASSES))))
