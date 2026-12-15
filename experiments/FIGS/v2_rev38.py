@@ -265,6 +265,9 @@ def e2same(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
     out, lines, sha = {}, [], {}
     for mode, rel in SAME_DIRS.items():
         d = data / rel
+        if not (d / "DONE").exists():        # a preview build before the read-out lands; the text cites none of these yet
+            lines.append(f"E2same: {d} not in yet")
+            continue
         docs = {f.stem: json.loads(f.read_text()) for f in d.glob("*.json")}
         mem = {**members, **({"SCRATCH": list(FT_SCRATCH)} if mode == "Ft" else {})}
         lack = sorted(m for ms in mem.values() for m in ms if m not in docs)
