@@ -21,6 +21,7 @@ spec:
           clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch rw-c1.01 https://github.com/raunavm/transferlearningsophon.git tls; }
           retry clone || exit 1
           cd /workspace/tls
+          retry pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1   # as the fine-tuning jobs (build_ft_budget_jobs)
           export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
           mkdir -p /data/results/eval/rwc_ftpairs/smoke
           # (1) the CPU path reproduces the stored GPU logits on the first 5,000 balanced test jets
