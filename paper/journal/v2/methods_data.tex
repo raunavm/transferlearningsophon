@@ -15,7 +15,8 @@ We pretrain on JetClass-II~\cite{sophon,jetclasstwo}, the dataset of Sophon, who
 In a resonant class a hypothetical particle $X$ decays either directly into two quarks, gluons or leptons, or through two
 intermediate particles $Y$ into three or four of them.
 The collisions are simulated with MadGraph and Pythia~\cite{madgraph,pythia} and a fast detector
-simulation~\cite{delphes}, including pileup, the additional proton collisions that overlap each event~\cite{puppi,cmspu}.
+simulation~\cite{delphes}, including pileup: on average \LitJetClassTwoPileupMean{} additional proton collisions overlap each event, and
+the PUPPI algorithm down-weights their particles~\cite{puppi,cmspu}.
 A jet carries a resonant label when every decay product the label names lies within the jet radius of
 \LitJetClassTwoJetRadius{} around its axis, and a QCD jet is labeled by its numbers of bottom, charm and strange
 quarks~\cite{sophon}.
