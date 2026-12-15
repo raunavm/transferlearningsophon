@@ -112,6 +112,7 @@ ALLOWED = {
     "15.9": "a quantile level in the definition of the ATLAS resolution, (q84.1 - q15.9)/(2 q50) "
             "(ATL-PHYS-PUB-2024-015), fixed by the definition, not measured",
     "84.1": "a quantile level in the definition of the ATLAS resolution (as 15.9)",
+    "10000": "TeX's infinite penalty for widows and clubs in the preamble (checkpoint.tex), a layout setting",
     "340": "the frozen-feature GPU-hours of Appendix B, from a read-only audit of the job records "
            "(docs/ops/probe_gpuh_1214.txt, 14 Dec 2026), not a build quantity (user 14 Dec plan, step 2)",
 }
@@ -127,6 +128,8 @@ STRIP = [
     (re.compile(r"\\begin\{(?:tabular|array)\}\{(?:[^{}]|\{[^{}]*\})*\}"), " "),
     (re.compile(r"\\[a-zA-Z]+\s*\{[^{}]*\}\s*=\s*[-0-9.]+\s*(?:pt|em|ex|cm|mm|in)"), " "),
     (re.compile(r"-?[0-9.]+\s*(?:pt|em|ex|cm|mm|in|bp|sp)\b"), " "),  # lengths
+    (re.compile(r"\[[0-9.]+\\(?:linewidth|textwidth)\]"), " "),   # a figure's printed width, [0.8\linewidth]
+    (re.compile(r"\\multicolumn\{\d+\}"), " "),                     # a table's column count
     (re.compile(r"\bCIFAR-\d+\b"), " "),                    # dataset names (CIFAR-10, CIFAR-100)
     (re.compile(r"\bGPT-\d\b"), " "),                       # model names (GPT-3)
     (re.compile(r"(?<![\d.])1,\s*\\[lc]?dots\b"), " "),         # index ranges, 1,\dots,N
@@ -146,6 +149,8 @@ DRAWINGS = {"fig_design.tex", "fig_f1.tex"}   # TikZ coordinates are not results
 # The checkpoint's outline page (PI 2026-11-24, LEDGER RW-10): a plan whose digits are section numbers, paragraph
 # numbers and word budgets; its results are macros like every other file's
 PLANS = {"v2/outline.tex",
+         # the user's first installment's page of headings and claims (RW-T 8): section numbers, not results
+         "v2/installment_outline.tex",
          # the PI's prose as received (LEDGER 29): the source the sections are installed from, never compiled into the paper
          "v2/pi_prose_1125.tex",
          # the PI's prose of 2026-11-26 (LEDGER 34), the same role

@@ -135,7 +135,7 @@ def test_our_rows_follow_the_published_precision():
                       r"trained from scratch (this work) & 0.98524\,$\pm$\,0.00008 & 358.4\,$\pm$\,11.2 \\"])
     ovo = {"188 classes": {"auc_ovo": 0.98590661, "auc_ovo_sd": 1.2e-05}, "trained from scratch": {"auc_ovo": 0.9822, "auc_ovo_sd": 0.0003}}
     out = V.published_precision(tab, ovo)     # the one-versus-one value replaces the printed one (a heading with {@{}l})
-    assert r"(this work) & 0.98591\,$\pm$\,0.00001 & --" in out
+    assert r"(this work) & 0.9859\,$\pm$\,$<$0.0001 & --" in out    # RW-T 1: a spread below the column's unit
     assert r"(this work) & 0.9852\,$\pm$\,0.0001 & 358\,$\pm$\,11" in out
 
 
@@ -156,7 +156,7 @@ def test_table4_resolution_in_percent_one_decimal_response_three():
     assert out[4].startswith(r"\multicolumn")
     # user 2026-12-12: the 0.003 spread rounds to zero at one decimal, so that cell alone is printed to its first digit
     assert out[5] == r"\Kfull{} classes & 21.8\,$\pm$\,0.2 & 0.992\,$\pm$\,0.002 \\"
-    assert out[6] == r"\Kres{} classes + mass regression & 15.726\,$\pm$\,0.003 & 0.999\,$\pm$\,0.006 \\"
+    assert out[6] == r"\Kres{} classes + mass regression & 15.7\,$\pm$\,$<$0.1 & 0.999\,$\pm$\,0.006 \\"   # RW-T 1
     assert out[7] == r"soft-drop mass & 24.5 & 0.929 \\"
     with pytest.raises(SystemExit):
         V.mass_columns(tex, {})

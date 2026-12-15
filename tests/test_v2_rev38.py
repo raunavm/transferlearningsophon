@@ -15,6 +15,11 @@ V = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V)
 
 
+
+def _zero_diffs(rows):
+    """Differences for aux_table (user 2026-12-15, RW-T 4: Table 3 prints a difference column per label set)."""
+    return [(g, row, {n: (0.0, 1.0) for n, _w, _wo in V.AUX_PAIRS}, "K") for g, row, *_ in rows]
+
 def test_runs_pair_by_seed_not_by_position():
     runs = {"a": ["mtx-a-s2", "mtx-a-s1"], "b": ["mtx-b-s1", "mtx-b-s2", "mtx-b-s3"], "c": ["mtx-c-s1"]}
     assert V._seeds(runs, "a", "b") == [("mtx-a-s2", "mtx-b-s2"), ("mtx-a-s1", "mtx-b-s1")]
@@ -116,7 +121,7 @@ def _aux_rows():
 
 def test_table4_prints_mean_and_sd_per_model_with_the_runs_of_each():
     """User 2026-12-12 (B2): models as columns; two runs are mean +- SD (ddof 1) too (PI 2026-12-10)."""
-    tex = V.aux_table(_aux_rows())
+    tex = V.aux_table(_aux_rows(), _zero_diffs(_aux_rows()))
     assert r"\label{tab:auxmass}" in tex and r"\textit{JetClass-II}" in tex
     assert r"44.00\,$\pm$\,1.00" in tex and r"42.90\,$\pm$\,0.57" in tex and "42.5, 43.3" not in tex
 
@@ -167,7 +172,7 @@ def test_table4_rej90_row_prints_as_table_c3():
     """User 2026-12-13 (item 2): the 162-class Rej90 as Table C3 prints it, 1,430 +- 90 (fmt_pm)."""
     vals = {"L162": {1: 1342.28, 2: 1515.15, 3: 1428.57}, "L162_MASS": {1: 1052.63, 2: 1204.82},
             "R16_Q1": {1: 102.25, 2: 107.01, 3: 113.44}, "R16_Q1_MASS": {1: 89.85, 2: 112.61}}
-    tex = V.aux_table([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", vals, "src")])
+    tex = V.aux_table([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", vals, "src")], _zero_diffs([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", vals, "src")]))
     assert r"1{,}430\,$\pm$\,90" in tex
 
 
@@ -176,10 +181,10 @@ def test_table4_prints_one_place_per_row_and_a_zero_spread_cell_to_its_spread():
     that cell alone, to its first significant digit (Table E1's 15.726 +- 0.003)."""
     vals = {"L162": {1: 21.89, 2: 21.57, 3: 21.74}, "L162_MASS": {1: 15.7287, 2: 15.7242},
             "R16_Q1": {1: 20.57, 2: 20.89, 3: 21.0}, "R16_Q1_MASS": {1: 15.6001, 2: 15.5678}}
-    tex = V.aux_table([("JetClass-II", "mass resolution, MLP probe (\\%)", vals, "src")])
-    assert r"21.7\,$\pm$\,0.2" in tex and r"15.726\,$\pm$\,0.003" in tex and r"15.58\,$\pm$\,0.02" in tex
+    tex = V.aux_table([("JetClass-II", "mass resolution, MLP probe (\\%)", vals, "src")], _zero_diffs([("JetClass-II", "mass resolution, MLP probe (\\%)", vals, "src")]))
+    assert r"21.7\,$\pm$\,0.2" in tex and r"15.7\,$\pm$\,$<$0.1" in tex and r"15.58\,$\pm$\,0.02" in tex
     with pytest.raises(SystemExit):
-        V.aux_table([("JetClass-II", "a row without a place", vals, "src")])
+        V.aux_table([("JetClass-II", "a row without a place", vals, "src")], _zero_diffs([("JetClass-II", "a row without a place", vals, "src")]))
 
 
 def test_one_decimal_and_point_differences():
