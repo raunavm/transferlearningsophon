@@ -542,9 +542,10 @@ def test_figE4_linear_probes_against_size(figures):
 
 
 def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
-    """HANDOFF SIZEFIGS: 162 and 17 classes, solid without and dashed with the mass regression, fine-tuned (filled)
-    above and the linear probe (open) below; the lower panels with minus without, paired by seed. HANDOFF FINALFIGS:
-    final, the runs with the regression fine-tuned at every size of the runs without it."""
+    """HANDOFF SIZEFIGS: 162 and 17 classes, solid without and dashed with the mass regression, fine-tuned above and
+    the linear probe below. HANDOFF FINALFIGS: final, the runs with the regression at every fine-tuned size.
+    HANDOFF E3LOWER: each lower panel as Table E2, the mean of the two runs with less the mean of the three without,
+    a bar of the build's combined SD (run variances plus the binomial term), filled iff |delta| > 3 sigma."""
     monkeypatch.delenv(V.SIZES_PREVIEW_ENV, raising=False)
     assert not figures["figE3_mass_size"].texts                                          # no DRAFT stamp
     fig = figures["figE3_mass_size"]
@@ -553,22 +554,51 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
                                                  "(c) JetClass-II, linear probe", "(d) JetClass, linear probe"]
     lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
     colours = _paper_series()
+    filled = {}
     for i, (ax, rx) in enumerate(zip(panels, lowers)):
         task = V.SIZE_TASKS[i % 2][0]
-        by_net = V.ft_size_runs(task)[0] if i < 2 else V.probe_scaling_runs(V.PROBE_OF[task], ("L162", "R16_Q1",
-                                                                                               *V.E3_MASS))
+        if i < 2:
+            by_net, n_test = V.ft_size_runs(task)[0], {"JetClass-II": 903_922, "JetClass": 2_000_000}[task]
+        else:
+            by_net = V.probe_scaling_runs(V.PROBE_OF[task], ("L162", "R16_Q1", *V.E3_MASS))
+            n_test = V.probe_test_jets(V.PROBE_OF[task])
         for net in ("L162", "R16_Q1"):
-            ns = sorted(by_net[f"{net}_MASS"])
+            ns = sorted(by_net[net])
+            assert sorted(by_net[f"{net}_MASS"]) == ns                          # every size, 3x10^3 included
+            assert all(len(by_net[f"{net}_MASS"][n]) == 2 and len(by_net[net][n]) == 3 for n in ns)
             dashed = [ln for ln in ax.lines if ln.get_color() == colours[net] and ln.get_linestyle() == "--"
                       and len(ln.get_xdata()) == len(ns)][0]
             assert np.allclose(dashed.get_ydata(), [np.mean(list(by_net[f"{net}_MASS"][n].values())) for n in ns])
-            assert (dashed.get_markerfacecolor() == "white") == (i >= 2)
-            diffs = V.mass_pair_diffs(by_net, net)
-            low = [ln for ln in rx.lines if ln.get_color() == colours[net] and len(ln.get_xdata()) == len(diffs)][0]
-            assert np.allclose(low.get_ydata(), [np.mean(diffs[n]) for n in sorted(diffs)])
-            assert all(len(v) == 2 for v in diffs.values())            # the two runs with the regression, paired
-            if i < 2:
-                assert sorted(diffs) == sorted(by_net[net])            # every fine-tuned size, 3x10^3 included
+            assert dashed.get_markerfacecolor() != "white"          # open marks only "not resolved" in this figure
+            want = {}
+            for n in ns:                                            # recomputed here, not with v2_sizes
+                sides = []
+                for runs in (by_net[f"{net}_MASS"][n], by_net[net][n]):
+                    a = np.array(list(runs.values()))
+                    q = a.mean() / 100
+                    sides.append((a.mean(), a.var(ddof=1) + 1e4 * q * (1 - q) / n_test))
+                want[n] = (sides[0][0] - sides[1][0], float(np.sqrt(sides[0][1] + sides[1][1])))
+            marks = [ln for ln in rx.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None, "")
+                     and matplotlib.colors.same_color(ln.get_markeredgecolor(), colours[net])]
+            assert len(marks) == len(ns)
+            bars = [c for c in rx.collections if type(c).__name__ == "LineCollection"
+                    and matplotlib.colors.same_color(c.get_colors()[0], colours[net])]
+            assert len(bars) == len(ns)
+            for ln, c, n in zip(marks, bars, ns):
+                d, sg = want[n]
+                assert float(ln.get_ydata()[0]) == pytest.approx(d)
+                (_, y0), (_, y1) = c.get_segments()[0]
+                assert (y1 - y0) / 2 == pytest.approx(sg) and (y1 + y0) / 2 == pytest.approx(d)
+                assert (ln.get_markerfacecolor() != "white") == (abs(d) > 3 * sg)
+            filled[(i, net)] = [n for n in ns if abs(want[n][0]) > 3 * want[n][1]]
+            if (i, net) in ((0, "R16_Q1"), (1, "R16_Q1")):       # the writing session's numbers (HANDOFF E3LOWER)
+                pins = {0: {100_000: (-0.804, 0.149), 300_000: (-0.759, 0.180)},
+                        1: {100_000: (-0.195, 0.062), 300_000: (-0.178, 0.051)}}[i]
+                for n, (d, sg) in pins.items():
+                    assert want[n][0] == pytest.approx(d, abs=5e-4) and want[n][1] == pytest.approx(sg, abs=5e-4)
+    assert filled == {(0, "L162"): [], (0, "R16_Q1"): [100_000, 300_000, 1_000_000], (1, "L162"): [],
+                      (1, "R16_Q1"): [100_000, 300_000], (2, "L162"): [300, 1000], (2, "R16_Q1"): [],
+                      (3, "L162"): [], (3, "R16_Q1"): []}
 
 
 def _complete_sizes(tmp_path, monkeypatch, drop: int = 0):

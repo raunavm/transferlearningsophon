@@ -64,6 +64,7 @@ import gallery_physics as PH  # noqa: E402
 import gallery_roc as R  # noqa: E402
 import lines_v6 as L  # noqa: E402
 import style_v5 as S  # noqa: E402
+import v2_sizes as VS  # noqa: E402
 
 M = C.M
 OUT = C.P.REPO / "paper/journal/v2/figures"
@@ -1351,34 +1352,74 @@ def draw_figE4_probe_scaling(path: pathlib.Path) -> None:
 
 # ------------------------------------------------------------------ Fig. E3: with and without the mass regression
 E3_MASS = ("L162_MASS", "R16_Q1_MASS")
-E3_ROWS = (("fine-tuned", True), ("linear probe", False))       # (mode, filled)
+E3_ROWS = ("fine-tuned", "linear probe")
 E3_LOWER_Y = "With minus\nwithout (points)"
 PROBE_OF = {"JetClass-II": "jc2bal", "JetClass": "jc1"}       # the probe-scaling task of a fine-tuning task
 
 
-def mass_pair_diffs(by_net: dict, net: str) -> dict:
-    """{n_train: the runs of net + mass regression less the run of net with the same pretraining seed (points)}."""
-    return paired_diffs(by_net, f"{net}_MASS", ref=net)
+def ft_test_jets(task: str) -> int:
+    """The test jets of every fine-tuned cell of task (the rows' read-out: one number, FATAL otherwise; the kept sizes'
+    cells, budget/fixed_metrics.json, have the same)."""
+    BF, t = M._rate_builder(), FT_TASKS[task]
+    rows, _ = _readout(SIZES_METRICS)
+    got = {rows[_cell_key(c)]["n_jets"] for c in BF.sizes_row_cells() if c["task"] == t and _cell_key(c) in rows}
+    if len(got) != 1:
+        raise SystemExit(f"FATAL: {task}: fine-tuned cells tested on {sorted(got)} jets, not one test set")
+    return got.pop()
+
+
+def probe_test_jets(task: str) -> int:
+    """The test jets of the probes' binomial term, as the build's (v2_sizes._probe_sides)."""
+    if task == "jc2bal":
+        return json.loads((VS.JC2BAL / "manifest.json").read_text())["outputs"]["test.parquet"]["rows"]
+    return VS.JC1_PROBE_TEST
+
+
+def mass_tests(by_net: dict, net: str, n_test: int) -> dict:
+    """HANDOFF E3LOWER (as Table E2): {n_train: (delta, sigma)} of net with the mass regression less net without, the
+    mean of the runs with less the mean of those without, sigma the build's combined SD (v2_sizes.side, test: each
+    side's run variance plus its binomial term on n_test jets), in points."""
+    def recs(runs):
+        return {m: {"accuracy": v / PERCENT} for m, v in runs.items()}
+    return {n: VS.test(VS.side(recs(by_net[f"{net}_MASS"][n]), n_test), VS.side(recs(by_net[net][n]), n_test))
+            for n in sorted(by_net[net])}
+
+
+def _dodged_tests(rx, tests: dict, net: str, j: int) -> None:
+    """A lower panel's tests (mass_tests), dodged by SIZE_DODGE in x: delta as the marker with a bar of sigma, filled
+    where resolved (|delta| > v2_sizes.SIGMA sigma, as Fig. E2), open otherwise, joined by a line."""
+    ns = sorted(tests)
+    xs = [n * (1 + SIZE_DODGE) ** j for n in ns]
+    for x_, n in zip(xs, ns):
+        d, sg = tests[n]
+        rx.errorbar(x_, d, yerr=sg, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
+        rx.plot([x_], [d], linestyle="none", marker=S.MARKERS[net], markersize=G.MARKER + 0.5,
+                markeredgecolor=S.SERIES[net], markeredgewidth=0.9, zorder=2.7,
+                markerfacecolor=S.SERIES[net] if abs(d) > VS.SIGMA * sg else "white")
+    rx.plot(xs, [tests[n][0] for n in ns], color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.4)
 
 
 def draw_figE3_mass_size(path: pathlib.Path) -> None:
     """Fig. E3 (HANDOFF SIZEFIGS): JetClass-II and JetClass accuracy against the number of training jets for 162 and
-    17 classes without (solid) and with the mass regression (dashed, the same colour, as Fig. B1), fine-tuned (filled;
-    ft_size_runs) above, the linear probe (open; probe_scaling) below; under each panel the runs with the regression
-    less those without of the same pretraining seed, mean +- SD. Mean over the three runs without and the two with."""
+    17 classes without (solid) and with the mass regression (dashed, the same colour, as Fig. B1), fine-tuned
+    (ft_size_runs) above, the linear probe (probe_scaling) below, mean over the three runs without and the two with;
+    under each panel the build's test of with less without (mass_tests, HANDOFF E3LOWER: difference of the means,
+    combined SD, filled where resolved). Every marker filled in the upper panels: open means not resolved here."""
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
     lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
     cell = h + 0.1 + lh + SIZE_ROW_GAP
     fig = S.figure_cm(S.PRINT_W, top + 2 * cell - SIZE_ROW_GAP + 1.0)
     axes, final = [], True
     nets = ("L162", "R16_Q1")
-    for r, (mode, filled) in enumerate(E3_ROWS):
+    for r, mode in enumerate(E3_ROWS):
         for k, (task, name) in enumerate(SIZE_TASKS):
             if mode == "fine-tuned":
                 by_net, ok = ft_size_runs(task)
                 final &= ok
+                n_test = ft_test_jets(task)
             else:
                 by_net = probe_scaling_runs(PROBE_OF[task], nets + E3_MASS)
+                n_test = probe_test_jets(PROBE_OF[task])
             ns = sorted({n for net in nets + E3_MASS for n in by_net[net]})               # every size drawn
             ax, rx = _size_axes(fig, G.SIZE_LEFT + k * (w + G.SIZE_WGAP), top + r * cell, w, h, lh,
                                 f"{name}, {mode}", (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), False)
@@ -1387,9 +1428,8 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
             axes.append(ax)
             for j, net in zip((-1, 1), nets):
                 for m, dashed in ((net, False), (f"{net}_MASS", True)):
-                    look = {**_ft_look(m, dashed), "markerfacecolor": S.SERIES[net] if filled else "white"}
-                    _size_curve(ax, by_net[m], S.SERIES[net], look)
-                _dodged_diffs(rx, mass_pair_diffs(by_net, net), net, filled=filled, j=j)
+                    _size_curve(ax, by_net[m], S.SERIES[net], _ft_look(m, dashed))
+                _dodged_tests(rx, mass_tests(by_net, net, n_test), net, j)
             rx.axhline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=2.0)
             _size_ylims(ax, rx)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
@@ -1397,9 +1437,9 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
     handles += [Line2D([], [], color=S.GREY_DARK, linestyle="-", linewidth=S.LW_CURVE, label="without mass regression"),
                 Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="with mass regression"),
                 Line2D([], [], color=S.GREY_DARK, linestyle="none", marker="o", markersize=G.MARKER + 0.5,
-                       label="fine-tuned"),
+                       label="resolved"),
                 Line2D([], [], color=S.GREY_DARK, linestyle="none", marker="o", markersize=G.MARKER + 0.5,
-                       markerfacecolor="white", label="linear probe")]
+                       markerfacecolor="white", label="not resolved")]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
     S.letter_panels(axes)
     if not final:
