@@ -3,7 +3,14 @@
 call that takes an error bar or a band (errorbar, fill_between, fill_betweenx, axhspan, axvspan) appears only in the
 drawing helpers _bar, _band and _hband, and its error or band arguments are built from mean_sd's results in that
 helper; no other spread (std, var, hypot, percentiles, ...) is computed outside mean_sd; and no gallery function that
-draws its own bars or bands is called. The checker is itself tested on violating sources, so it is shown to fail."""
+draws its own bars or bands is called. The checker is itself tested on violating sources, so it is shown to fail.
+
+One named exception, TEST_BARS (user 2026-12-13 ~00:25, DECISIONS_LEDGER item 1b; HANDOFF ERRBARS 15 Dec): the mass
+comparisons are quoted with the combined SD the build's test uses, not a spread over runs, in Fig. E2 (Table E2's rows,
+massdiff_rows) and in Fig. E3's lower panels (mass_tests: v2_sizes.test, Table E2's bootstrap at 10^6). Those two
+errorbar calls only, and only with bar arguments built from those values: E2's from massdiff_rows' records, E3's from
+_dodged_tests' tests argument, which every call fills with mass_tests(...). Their values are checked against Table E2
+and a recomputed test in tests/test_v2_main_figures.py."""
 import ast
 import pathlib
 
@@ -16,14 +23,19 @@ BAR_CALLS = {"errorbar": ("xerr", "yerr"), "fill_between": (1, 2, "y1", "y2"), "
              "axhspan": (0, 1, "ymin", "ymax"), "axvspan": (0, 1, "xmin", "xmax")}
 BAR_FUNCS = {"_bar", "_band", "_hband"}
 SOURCE = "mean_sd"
-NOT_UNCERTAINTY = {("draw_figB1_validation", "axvspan")}      # Fig. B1: the last ten epochs shaded, not an uncertainty
+NOT_UNCERTAINTY = {("draw_figB1_validation", "axvspan"),      # Fig. B1: the last ten epochs shaded, not an uncertainty
+                   ("draw_figE2_massdiff", "axvspan")}       # Fig. E2: the axis's linear region shaded, not an uncertainty
+# (function, call): where its bar arguments must come from, a function called or a parameter (see the docstring)
+TEST_BARS = {("draw_figE2_massdiff", "errorbar"): "massdiff_rows", ("_dodged_tests", "errorbar"): "tests"}
+TEST_FEED = ("_dodged_tests", 1, "tests", "mass_tests")       # its tests argument (position, name) is mass_tests(...)
 NOT_SPREAD = {("build", "hypot")}                  # Fig. 1's jet sketches: a track's normal, geometry
 SPREAD = {"std", "nanstd", "var", "nanvar", "hypot", "percentile", "nanpercentile", "quantile", "nanquantile", "ptp",
           "sem", "_spread", "_sd", "_boot_mean", "rejection_rel_error", "_rel_error"}
 GALLERY = {"C", "G", "PC", "PH", "R", "L", "M"}
 # the gallery's functions the figures may call: data and axis formatting only, none draws a bar or a band
 ALLOWED = {"C.Absent", "C.P._xr", "C.P.xbx_curves", "G._hv_values", "G._probe_value", "G._ft_value",
-           "G._scratch_value", "G._tuned", "M._load", "M._pooled", "M.V4.roc_series", "PC._handles", "PC._look",
+           "G._scratch_value", "G._tuned", "M._load", "M._pooled", "M._rate_builder", "M.V4.roc_series", "PC._handles",
+           "PC._look",
            "PC._mean", "PH._xbx_series", "R._family", "R._models", "R._ratio_axis", "R._roc_axes", "R._y_range"}
 
 
@@ -47,6 +59,40 @@ def _calls(node, name: str) -> bool:
 
 def _targets(t) -> set:
     return {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}
+
+
+def _carried(node, src: str) -> set:
+    """The names a value is made of: an index does not carry the value, float() and a tuple carry their parts, a call
+    of src stands for src's result, "<src>"; any other call carries every name in it (its function's too)."""
+    if isinstance(node, ast.Name):
+        return {node.id}
+    if isinstance(node, ast.Subscript):
+        return _carried(node.value, src)
+    if isinstance(node, ast.Call):
+        f = (_dotted(node.func) or "").split(".")[-1]
+        if f == src:
+            return {"<src>"}
+        if f == "float":
+            return set().union(*(_carried(a, src) for a in node.args))
+        return _names(node)
+    return set().union(set(), *(_carried(c, src) for c in ast.iter_child_nodes(node)))
+
+
+def _test_bar_names(scope, src: str) -> set:
+    """TEST_BARS: the names in scope that hold src's values (a call of src, or the parameter src) and nothing else."""
+    tainted = {"<src>"} | {a.arg for a in getattr(getattr(scope, "args", None), "args", []) if a.arg == src}
+    def made_of(v):
+        c = _carried(v, src)
+        return bool(c) and c <= tainted
+    for n in sorted((n for n in ast.walk(scope) if isinstance(n, (ast.Assign, ast.For))),
+                    key=lambda n: (n.lineno, n.col_offset)):
+        pairs = [(n.target, n.iter)] if isinstance(n, ast.For) else [(t, n.value) for t in n.targets]
+        for t, v in pairs:
+            if isinstance(t, ast.Tuple) and isinstance(v, ast.Tuple) and len(t.elts) == len(v.elts):
+                pairs += list(zip(t.elts, v.elts))
+            elif made_of(v):
+                tainted |= _targets(t)
+    return tainted
 
 
 def violations(src: str, where: str = "<source>") -> list:
@@ -76,7 +122,20 @@ def violations(src: str, where: str = "<source>") -> list:
                 out.append(f"{line}: a spread computed outside {SOURCE} ({dotted or name})")
             if dotted.split(".")[0] in GALLERY and dotted not in ALLOWED:
                 out.append(f"{line}: a gallery function that may draw its own bars ({dotted})")
+            feed, k, kw, by = TEST_FEED
+            if name == feed:
+                arg = call.args[k] if k < len(call.args) else next((a.value for a in call.keywords if a.arg == kw), None)
+                if not (isinstance(arg, ast.Call) and (_dotted(arg.func) or "").split(".")[-1] == by):
+                    out.append(f"{line}: {feed} is not given {by}(...)")
             if name not in BAR_CALLS or (fname, name) in NOT_UNCERTAINTY:
+                continue
+            if (fname, name) in TEST_BARS:
+                ok = _test_bar_names(scope, TEST_BARS[(fname, name)])
+                for arg in [kw_.value for kw_ in call.keywords if kw_.arg in BAR_CALLS[name]] or [None]:
+                    c = _carried(arg, TEST_BARS[(fname, name)]) if arg is not None else set()
+                    if not c or not c <= ok:
+                        what = ast.unparse(arg) if arg is not None else "nothing"
+                        out.append(f"{line}: {name} takes {what!r}, not built from {TEST_BARS[(fname, name)]}")
                 continue
             if fname not in BAR_FUNCS:
                 out.append(f"{line}: {name} outside the drawing helpers {sorted(BAR_FUNCS)}")
@@ -124,6 +183,16 @@ BAD = {
     "a gallery band": "def draw(ax, s):\n    L.scan(ax, s)\n",
     "a gallery bootstrap": "def draw(get, row):\n    b = PC._boot_mean('jc2', 0, row)\n",
     "a scratch band from elsewhere": "def draw(ax, lo, hi):\n    ax.axhspan(lo, hi)\n",
+    "an E2 bar not from Table E2": "def draw_figE2_massdiff(ax):\n    ax.errorbar(1, 2, xerr=0.3)\n",
+    "an E2 bar from a spread": ("def draw_figE2_massdiff(ax):\n    for r in massdiff_rows():\n"
+                               "        ax.errorbar(1, 2, xerr=max(float(r['rel_sd_pct']), 1))\n"),
+    "an E2 bar from runs": ("def draw_figE2_massdiff(ax, v):\n    recs = massdiff_rows()\n    sd = v[0]\n"
+                            "    ax.errorbar(1, 2, xerr=sd)\n"),
+    "an E3 bar not from its tests": ("def _dodged_tests(rx, tests, net, j):\n    d, sg = tests[0]\n"
+                                     "    rx.errorbar(1, d, yerr=2 * j)\n"),
+    "E3 tests not from mass_tests": ("def _dodged_tests(rx, tests, net, j):\n    d, sg = tests[0]\n"
+                                     "    rx.errorbar(1, d, yerr=sg)\n\ndef draw(rx, t):\n"
+                                     "    _dodged_tests(rx, t, 'L162', 0)\n"),
 }
 
 
@@ -143,6 +212,10 @@ def test_the_check_fails_on_the_figure_module_with_one_bar_added():
     assert bad != src and violations(bad)
     bad = src.replace("ax.errorbar(xm, ym, xerr=xs, yerr=ys,", "ax.errorbar(xm, ym, xerr=xs, yerr=2 * BAR,", 1)
     assert bad != src and violations(bad)
+    for old, new in (("xerr=sd, fmt", "xerr=2 * sd + BAR, fmt"), ("yerr=sg, fmt", "yerr=VS.SIGMA, fmt"),
+                     ("_dodged_tests(rx, mass_tests(", "_dodged_tests(rx, dict(")):
+        bad = src.replace(old, new, 1)
+        assert bad != src and violations(bad), old
 
 
 def test_mean_sd_is_the_mean_and_sd_over_runs_and_refuses_one_run():
