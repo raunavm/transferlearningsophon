@@ -30,13 +30,14 @@ import v2_main as V  # noqa: E402
 INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|transfer head|"
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
-STEMS = ["fig1_design", "fig2_accuracy", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
+STEMS = ["fig1_design", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
          "fig4_umap", "figC1_pairs", "figC2_flavor", "fig8_jetclass",
-         "figC8_benchmarks_size", "figE1_mass", "figE3_mass_size", "figE4_probe_scaling"]
+         "figC8_benchmarks_size", "figE1_mass", "figE3_mass_size", "figE4_probe_scaling",
+         "fig2_accuracy"]      # -ca 15 Dec: the pair is Fig. 2; the earlier 2x2 last (installment only)
 RELEASE = ["figC3_confusion", "figE2_massdiff"]          # HANDOFF RWFIGS: to the data release, still drawn
-LABELS = ["fig:design", "fig:accuracy", "fig:accuracypair", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
+LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
           "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:jcclasses", "fig:benchsize",
-          "fig:mass", "fig:masssize", "fig:probescaling"]
+          "fig:mass", "fig:masssize", "fig:probescaling", "fig:accuracyearlier"]
 N_MAIN = 5
 
 
@@ -87,8 +88,7 @@ def _lower_share(fig) -> list:
 
 
 def test_the_figures_of_the_list_and_their_names():
-    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == [s_ for s_ in STEMS[:N_MAIN + 1]
-                                                                          if s_ != "fig2_accuracy_pair"]
+    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == STEMS[:N_MAIN]
     assert list(V.FIGURE_NAMES) == STEMS and list(V.FIGURE_NAMES.values()) == LABELS
     assert [stem for stem, *_ in V.RELEASE] == RELEASE and not set(RELEASE) & set(V.FIGURE_NAMES)
     assert not {"fig3_classes", "figA_pairs", "figA5", "fig4_training_size", "fig5_resonance"} & set(V.FIGURE_NAMES)

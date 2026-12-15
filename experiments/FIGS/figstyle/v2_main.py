@@ -7,8 +7,8 @@ drawn with the rewrite's names (RW-5):
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
   fig1_design         Fig. 1: the label sets as a tree over eight real jets
-  fig2_accuracy       Fig. 2: accuracy of each label set, linear probe and fine-tuned, trained from scratch dashed
-  fig2_accuracy_pair  Fig. 2 as two panels (draft, HANDOFF RWFIGS): JetClass-II and JetClass, probe open, fine-tuned filled
+  fig2_accuracy_pair  Fig. 2 (HANDOFF RWFIGS, adopted): JetClass-II and JetClass, probe open, fine-tuned filled
+  fig2_accuracy       Fig. 2's earlier 2x2 (the user's installment only), drawn last
   fig3_merges         Fig. 3: recall change from 188 classes by kind of merge, at 43 and 17 classes
   fig4_umap           Fig. 4: UMAP of the frozen features of X->bb and X->cc jets, 188 and 17 classes
   fig5_bbcc           Fig. 3: X->bb against X->cc and QCD with b against light, the curves with their ratio to 188
@@ -1628,12 +1628,11 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
 # bottom margins (24.7 cm), less five 12 pt caption lines and the caption skips (about 3.1 cm); figcheck sets a taller
 # figure at this height (as it does at the results book's 18.5 cm), so its text would print smaller
 PAPER_MAX_H_CM = 21.6
-MAIN = ("fig1_design", "fig2_accuracy", "fig5_bbcc", "fig7_resonance", "fig9_size")
+MAIN = ("fig1_design", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size")
 # (file stem, its drawing, printed width in cm, figcheck's least panel width in cm), in the paper's order
 # (coordinator 2026-12-11: the five main figures of DECISIONS RW-3, then the appendix's in the order the text cites them;
 # the stems keep their earlier names)
-FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 15.0, 6.1),
-           ("fig2_accuracy_pair", draw_fig2_pair, 15.0, 6.1),
+FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy_pair", draw_fig2_pair, 15.0, 6.1),
            ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1),
            ("fig9_size", draw_fig9_size, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
@@ -1641,18 +1640,19 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 1
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
            ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1),
            ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
-           ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.1))
+           ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.1),
+           ("fig2_accuracy", draw_fig2, 15.0, 6.1))           # Fig. 2's earlier 2x2, the installment only (-ca)
 # HANDOFF RWFIGS (user RW-T 4): to the data release, no longer in the paper; still drawn, after the paper's
 RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
-FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy": "fig:accuracy", "fig2_accuracy_pair": "fig:accuracypair",
+FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy_pair": "fig:accuracy",
                 "fig5_bbcc": "fig:pairs",
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
                 "figC2_flavor": "fig:flavorcurves",
                 "fig8_jetclass": "fig:jcclasses", "figC8_benchmarks_size": "fig:benchsize", "figE1_mass": "fig:mass",
                 "figE3_mass_size": "fig:masssize",
-                "figE4_probe_scaling": "fig:probescaling"}
+                "figE4_probe_scaling": "fig:probescaling", "fig2_accuracy": "fig:accuracyearlier"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}
