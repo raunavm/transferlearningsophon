@@ -979,6 +979,11 @@ def pm_digits(mean: float, sd: float, places: int) -> str:
     return f"{MT._fixed(mean, places)}\\,$\\pm$\\,{spread}"
 
 
+def _sd_txt(sd, spec: str) -> str:
+    """A spread from _dec_digits as printed: a Decimal formatted, or its '$<$' bound as it is."""
+    return sd if isinstance(sd, str) else format(sd, spec).replace(",", "{,}")
+
+
 def _dec_digits(mean, sd, q):
     """Decimal form of pm_digits: (mean, sd) quantized at q; a spread that rounds to zero is '$<$' q (RW-T 1)."""
     from decimal import ROUND_HALF_EVEN
@@ -1192,10 +1197,10 @@ def published_precision(tab: str, ovo: dict | None = None) -> str:
                     txt = mean
                     if m["s"] and not (ovo and t == "JetClass" and j == auc_col):
                         mn, sd = _dec_digits(val, Decimal(m["s"].replace("{,}", "")), q)
-                        txt = format(mn, ",f").replace(",", "{,}") + r"\,$\pm$\," + format(sd, ",f").replace(",", "{,}")
+                        txt = format(mn, ",f").replace(",", "{,}") + r"\,$\pm$\," + _sd_txt(sd, ",f")
                     elif ovo and t == "JetClass" and j == auc_col:
                         mn, sd = _dec_digits(val, Decimal(repr(ovo[name]["auc_ovo_sd"])), q)
-                        txt = format(mn, "f") + r"\,$\pm$\," + format(sd, "f")
+                        txt = format(mn, "f") + r"\,$\pm$\," + _sd_txt(sd, "f")
                     cells[j] = " " + txt + (mark.group(0).strip() if mark else "") + " "
                 ln = "&".join(cells) + "\\\\"
             new.append(ln)
