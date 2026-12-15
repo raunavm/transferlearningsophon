@@ -41,14 +41,15 @@ def test_table1_rows():
             **{c: ["a"] for c in MAPS if c.startswith("RAND2_p")}, **{c: ["a", "b"] for c in V.FLAV}}
     tex = V.table1(MAPS, runs)
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
-    rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and ln.split(" & ")[0].endswith(("classes", "grouping", "groupings", "regression"))]
+    rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and ln.split(" & ")[0].endswith(("classes", "(random)", "groupings", "regression"))]
     assert [ln.split(" & ")[0] for ln in rows] == [
-        "188 classes", "162 classes", "43 classes", "17 classes", "17 classes, random grouping"]
+        "188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)"]
     # ledger 36 B1: no flavor-boundary row; ledger 38 B2.4: the mass-regression rows are in appendix E
     body = tex.split(r"\begin{tabular}")[1]   # the caption points to the flavor-boundary table (blind read 1)
     assert "5 groupings, 1 each" in tex and "flavor-boundary" not in body and "(resonant + QCD)" in tex
     # user 2026-12-12 (B2): the caption points to the Methods paragraph on the mass regression (section 3.3)
-    assert r"\ref{tab:flavor}" in tex and r"\ref{sec:labelsets}" in tex and r"\ref{app:mass}" not in tex
+    # user 2026-12-15 (RW-T 4): table A2 goes to the data release; the caption points to appendix A
+    assert r"\ref{app:flavor}" in tex and r"\ref{tab:flavor}" not in tex and r"\ref{app:mass}" not in tex
     assert "Class containing" in tex and "two-parton" not in tex   # the caption no longer repeats section 3.3 (editor, 25)
 
 
@@ -98,18 +99,17 @@ def test_value_table_pending_one_place_per_column_no_bold():
     assert body[5] == r"O & 0.4340 \\"
 
 
-def test_a_spread_that_rounds_to_zero_gets_its_first_digit_in_that_cell_alone():
-    """User 2026-12-12 (replacing the whole-column decimal of 2026-12-11): a cell whose spread rounds to zero at the
-    column's decimals is printed to the first significant digit of its spread, that cell alone; runs that agree exactly
-    print the common value; never a bound."""
+def test_a_spread_that_rounds_to_zero_prints_as_a_bound_at_the_columns_decimals():
+    """User 2026-12-15 (RW-T 1, replacing the first-digit rule of 2026-12-12): fixed decimals per column; a spread that
+    rounds to zero there prints as '<' the column's unit (never 84.3178 +- 0.0003); runs that agree exactly print the
+    common value."""
     vals = {"p": [0.787, 0.800, 0.813], "p2": [0.687, 0.700, 0.713], "p3": [0.587, 0.600, 0.613],
             "q": [0.8430, 0.8433, 0.8436], "z": [0.9, 0.90002, 0.90004], "r": [0.8425, 0.8425]}
     rows = [("P", "p", 3), ("P2", "p2", 3), ("P3", "p3", 3), ("Q", "q", 3), ("Z", "z", 3), ("R", "r", 2)]
     body, missing = V.value_table([("x", lambda a: vals[a])], rows, V.PENDING)
     assert not missing
-    assert body[0] == r"P & 0.800\,$\pm$\,0.013 \\" and body[3] == r"Q & 0.8433\,$\pm$\,0.0003 \\"
-    assert body[4] == r"Z & 0.90002\,$\pm$\,0.00002 \\" and r"\pm" not in body[5]
-    assert "$<$" not in "".join(body)
+    assert body[0] == r"P & 0.800\,$\pm$\,0.013 \\" and body[3] == r"Q & 0.843\,$\pm$\,$<$0.001 \\"
+    assert body[4] == r"Z & 0.900\,$\pm$\,$<$0.001 \\" and r"\pm" not in body[5]
     body, _ = V.value_table([("x", lambda a: vals[a])], rows[:3], V.PENDING)     # the other cells keep the column's
     assert body[0] == r"P & 0.800\,$\pm$\,0.013 \\"
 
@@ -185,13 +185,13 @@ def test_a_power_of_ten_macro_keeps_the_space_after_it():
             assert re.search(r"^\\usepackage\{xspace\}", src, re.M), doc
 
 
-@pytest.mark.parametrize("mean, sd, places, want", [(84.31817, 0.00029, 3, r"84.3182\,$\pm$\,0.0003"),
+@pytest.mark.parametrize("mean, sd, places, want", [(84.31817, 0.00029, 3, r"84.318\,$\pm$\,$<$0.001"),
                                                     (84.329, 0.020, 3, r"84.329\,$\pm$\,0.020"),
-                                                    (15.731, 0.0042, 2, r"15.731\,$\pm$\,0.004"),
+                                                    (15.731, 0.0042, 2, r"15.73\,$\pm$\,$<$0.01"),
                                                     (0.5, 0.0, 2, "0.50")])
-def test_a_spread_that_rounds_to_zero_gets_its_first_digit(mean, sd, places, want):
-    """User 2026-12-12: a cell whose SD rounds to zero at its column's decimals is printed, that cell alone, to the first
-    significant digit of its SD; runs that agree exactly print the value alone."""
+def test_a_spread_that_rounds_to_zero_prints_as_a_bound(mean, sd, places, want):
+    """User 2026-12-15 (RW-T 1): a cell whose SD rounds to zero at its column's decimals prints '<' the column's unit;
+    runs that agree exactly print the value alone."""
     assert V.pm_digits(mean, sd, places) == want
 
 

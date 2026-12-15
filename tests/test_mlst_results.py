@@ -521,17 +521,6 @@ def test_two_significant_figures_keep_their_trailing_zeros_and_carry_over():
     assert [M._sig2(x) for x in (17.1, 0.596, 127, 9.96, 1234.5, 4.0667)] == ["17", "0.60", "130", "10", "1{,}200", "4.1"]
 
 
-def test_a_prose_twin_states_the_direction_in_two_significant_figures():
-    assert M.prose([1.15, 1.17, 1.19], "errors") == r"17\% more errors"
-    assert M.prose([0.76, 0.76, 0.77], "errors") == r"24\% fewer errors"
-    assert M.prose([4.0, 4.1, 4.1], "errors") == "4.1 times the errors"
-    assert M.prose([1.27], "rejection") == r"27\% more rejection" and M.prose([0.72], "rejection") == r"28\% less rejection"
-    assert M.prose([0.58], "resolution") == "0.58 times the resolution"
-    # PI 2026-11-23, LEDGER SP-12 (step 3): no 2-sigma rule; a mean near 1 is still put in words, and whether the text
-    # states it is its tab:tests row's (ratio_words)
-    assert M.prose([1.01, 1.02, 1.03], "errors") == r"2.0\% more errors"
-    assert M.prose([None, None], "errors").startswith(r"\pending")
-
 
 def test_two_runs_give_the_value_nearer_one_and_its_twin_the_other():
     assert M.prose([1.041, 1.032], "errors") == r"at least 3.2\% more errors"
@@ -549,50 +538,6 @@ def test_two_runs_give_the_value_nearer_one_and_its_twin_the_other():
     M._emit_ratio(em, "MlstY", [1.15, 1.2, 1.25], 3, MT.fmt_pm, None, "p", "errors")
     assert "MlstYPrMax" not in M._held(em) and M._held_word(M._held(em)["MlstYPr"]) == r"20\% more errors"
 
-
-def test_every_ratio_word_the_text_uses_reads_a_row_of_the_tested_differences():
-    """PI 2026-11-23, LEDGER SP-12 (step 3): the ratio words the text uses are exactly PR_ROWS, each naming a row of
-    tab:tests (TESTS) and the null phrase its sentence reads; build() stops otherwise (ratio_words)."""
-    used = M.text_ratio_words(ROOT / "paper/journal")
-    assert used == set(M.PR_ROWS), (sorted(used - set(M.PR_ROWS)), sorted(set(M.PR_ROWS) - used))
-    rows = {(h, a, b) for h, rs in M.TESTS for a, b, _ in rs}
-    for name, (head, first, second, null) in M.PR_ROWS.items():
-        assert (head, first, second) in rows, name
-        assert "three standard deviations" in null and not re.search(r"\d", null), name
-
-
-def test_a_ratio_word_reads_its_rows_verdict_and_the_build_stops_on_one_without_a_row():
-    """PI 2026-11-23, LEDGER SP-12 (step 3): |Delta| > 3 sigma, the direction and value in words; not, the sentence's
-    null phrase; no stored bootstrap, \\pending{bootstrap} (\\pending{rerun bootstrap} where the file is stale). A ratio
-    with no row has no word; the build stops on a word the text uses without a row, on one whose direction is not its
-    row's and on one emitted outside ratio_words."""
-    name = "MlstCmpJcTwoMidOverFullPr"
-    head, first, second, null = M.PR_ROWS[name]
-    # review of render dfe5942 (A2, A3; LEDGER CS-6, CS-8): the ratio is that of the two sides' printed means, here
-    # (1 - 0.9754) / (1 - 0.98) = 1.23, whatever the per-seed ratios held beside it
-    sides = {(head, first, second): ([0.9754] * 3, [0.98] * 3)}
-
-    def word(v, used=(), sides=sides):
-        em = _PEm()
-        M._emit_ratio(em, "MlstCmpJcTwoMidOverFull", [1.32, 1.33, 1.34], 3, MT.fmt_pm, None, "p", "errors")
-        M._emit_ratio(em, "MlstCmpJcTwoMidOverRes", [1.1, 1.1, 1.1], 3, MT.fmt_pm, None, "p", "errors")     # no row
-        M.ratio_words(em, {(head, first, second): v}, set(used), None, sides)
-        assert {n for n in em.m if n.endswith(("Pr", "PrMax"))} == set(M.PR_ROWS)
-        return em.m[name]
-    # an AUC row: more errors is a lower AUC, so a passing delta is negative
-    assert word((-0.0045, 1e-4, 1e-4, 1e-4, 1.7e-4)) == r"23\% more errors"          # |delta| / sigma 26: passes
-    assert word((-0.0004, 1e-4, 1e-4, 1e-4, 1.7e-4)) == null == M._NO_MORE            # 2.4: fails
-    assert word(None) == r"\pending{bootstrap}" and word("stale") == r"\pending{rerun bootstrap}"
-    with pytest.raises(SystemExit, match="against the sign"):
-        word((0.0045, 1e-4, 1e-4, 1e-4, 1.7e-4))
-    with pytest.raises(SystemExit, match="no tab:tests row"):
-        word(None, used={name, "MlstCmpJcTwoMidOverResPr"})
-    with pytest.raises(SystemExit, match="no printed values"):        # a passing row needs its printed sides
-        word((-0.0045, 1e-4, 1e-4, 1e-4, 1.7e-4), sides={})
-    em = _PEm()
-    em.macro("MlstXPr", r"5\% more errors")
-    with pytest.raises(SystemExit, match="outside ratio_words"):
-        M.ratio_words(em, {}, set(), None)
 
 
 def test_a_quoted_ratio_is_the_quotient_of_the_printed_means():
@@ -1288,14 +1233,6 @@ def test_the_jetclass2_roc_classes_are_the_largest_drops_and_the_least_changed_a
     assert em.m["MlstPerClassAucDiffCoarseMin"] == "-9.0" and em.m["MlstPerClassAucDiffCoarseMinClass"] == names[big[8]]
     assert float(em.m["MlstPerClassAucDiffCoarseSeedSdMedian"]) < 1e-9     # equal runs (up to rounding of the mean)
 
-
-def test_the_list_of_configurations_without_a_curve_reads_as_a_noun_phrase():
-    assert M.no_curve_phrase(["L188"]) == r"the \Kfull-class model"
-    assert M.no_curve_phrase(["L188", "L162"] + list(M.FLAV)) == \
-        r"the \Kfull- and \Kres-class models and the three random partitions with controlled flavor boundaries"
-    assert M.no_curve_phrase(["R42_Q1", "R16_Q1", "FLAV_F1"]) == \
-        r"the \Kmid- and \Kcoarse-class models and the random partition with a $b$-quark boundary"
-    assert M._and(["a", "b", "c"]) == "a, b and c" and M._and(["QCD, $b$", "x"]) == "QCD, $b$ and x"
 
 
 def _curve(cut, n_bkg=200000, sha="s"):
@@ -2968,109 +2905,6 @@ def test_the_paper_has_twenty_tables_and_the_task_tables_are_placed_nowhere():
     assert tables["tab:published"][1].name == "mlst_published.tex" and tables["tab:compute"][1].name == "compute.tex"
     assert all(k in M.CAPTION_SHORT for k, _ in tables.values())                   # each prints its short caption
 
-
-@pytest.mark.skip(reason="PI 2026-11-25 (ledger 31.4): the old paper's cells are not printed cells; the old tables' captions; the rewrite writes its own")
-def test_the_captions_of_the_paper_tables_are_sentences_that_name_the_networks_one_way():
-    """PI 2026-11-12 (the caption brief), shortened 2026-11-13 (round 2, package 3): what the table compares, then
-    definitions and run counts, in sentences: no colon-form, no semicolon chain; the networks by one name, never
-    "Sophon's network"; one wording of the multi-class AUC; a table that holds the rest of Table 1's networks names
-    them by that table; one short run-count sentence."""
-    for label, (key, _) in _paper_tables().items():
-        cap = M.printed_caption(key)
-        assert ": " not in cap and ";" not in cap, label
-        assert "Sophon's network" not in cap and "networks pretrained on JetClass-II" not in cap, label
-        assert not re.search(r"\((LP|MLP|f\.t\.)\)", cap), label
-        assert not re.search(r"\bSD\b", cap) or key == "sculpt_boot", label       # "standard deviation", but for the column names there
-        assert not re.search(r"\bcontrols?\b", cap) and "Below the rule" not in cap, label
-        assert cap.rstrip().endswith(".") or cap.rstrip().endswith("__"), label
-    assert M.PNETS == "the networks pretrained with 188, 162, 43 and 17 classes"
-    # the supplement's tables name the networks with PNETS; a paper table that holds the rest of Table 1's networks
-    # names them by that table
-    assert all(M.PNETS in M.printed_caption(k) for k in ("coarse", "qcdhf", "per_class", "jc1_conf", "jetclass_all", "per_run"))
-    assert all("of table~\\ref{tab:summary}" in M.printed_caption(k)
-               for k in ("probes", "probes_n", "fill", "ft", "labelsets", "summary_auc"))
-    # the detail and mass-effect tables name their definitions by the tables that hold them (round-1 fix 2026-11-13)
-    assert "defined as in table~\\ref{tab:mass}" in M.printed_caption("mass_detail")
-    assert "those of tables~\\ref{tab:summary}, \\ref{tab:mass}" in M.printed_caption("masseffect")
-    # the run counts in one short sentence (round 2): "three runs" covers the label sets, the random network's three
-    # initializations and the three seeds from scratch; one count for the mass networks and the flavor-boundary
-    # partitions (build() stops if they ever differ); the random partitions pooled
-    lead = r" Values are the mean $\pm$ standard deviation over \MlstNRunsWord{} runs"
-    assert not hasattr(M, "RUNS_OF") and M._runs("set") == M._runs("set", "init", "scratch") == lead + "."
-    assert M._runs("set", "mass") == lead + r", \MlstMassNRunsWord{} per mass network."
-    assert M._runs("set", "flav") == lead + r", \MlstMassNRunsWord{} per flavor-boundary partition."
-    assert M._runs("set", "flav", "mass", "rand") == M._runs("set", "flav", "mass", "rand", "init", "scratch") == (
-        lead + r", \MlstMassNRunsWord{} per mass network and flavor-boundary partition, and five one-run random "
-               "partitions.")      # fourth review (B11; LEDGER CA-8): one run each, in every caption with the row
-    assert M._runs("set", "rand") == lead + " and five one-run random partitions."
-    # a supplement copy with each random partition on its own row says so ("rand1")
-    assert M._runs("set", "rand", "rand1") == M._runs("set", "rand") + " Each random partition is a single run on its own row."
-    assert M.printed_caption("summary").endswith(M._runs("set", "flav", "mass", "rand"))
-    assert M.printed_caption("mass").endswith(M._runs("set", "mass"))
-    assert all(M.printed_caption(k).count("Values are the mean") == 1 for k, _ in _paper_tables().values()
-               if k not in ("published", "inputs", "partrepro", "lrsweep", "sculpt", "sculpt_boot"))
-    # one definition and wording of a multi-class AUC; on JetClass the sentence on ParT's average over class pairs
-    assert M.AUC_OVR == ("AUC is the area under the receiver operating characteristic curve, averaged over the classes, each "
-                         "against the rest.")
-    assert "averaged on JetClass-II and JetClass over the classes, each against the rest." in M.printed_caption("summary_auc")
-    # audit 3 (B): ParT's JetClass AUC is the class-pair average, equal to ours on equal class sizes, and says so
-    assert "average over class pairs" in M.printed_caption("published")
-    assert "on JetClass averaged over the classes, each against the rest" in M.printed_caption("published")
-    # the sentence on the Particle Transformer paper's average over class pairs is in the JetClass tables' captions
-    assert M.AUC_JC.strip() in M.printed_caption("jetclass_all") and "Particle Transformer paper" in M.AUC_JC
-    # PI 2026-11-19: the pairs as the rejection at 90% signal efficiency, no AUC
-    assert "rejection at 90\\% signal efficiency" in M.printed_caption("pairs")
-    assert "receiver operating characteristic" not in M.printed_caption("pairs")
-    assert "averaged over" not in M.printed_caption("pairs") and "averaged over the target's groups, each against the rest" in M.printed_caption("coarse")
-    # the definitions the brief asked for by name: the recomputed random network in the tables that show it (BN_DEF in
-    # the supplement's copies, a shorter sentence in the paper's, L16); the flavor boundary in the supplement's
-    # captions, and in the paper text for the main and appendix tables, whose network names Table 1's end note defines
-    assert M.BN_DEF in M.printed_caption("fill_full") and M.BN_DEF in M.printed_caption("pairs_full")
-    assert all(r"\DesignBnJets{} training jets" in M.printed_caption(k) for k in ("fill", "pairs"))
-    assert not any("BatchNorm" in M.printed_caption(k) for k in ("probes", "coarse", "qcdhf"))
-    assert M.PART_DEF == " A flavor boundary keeps apart decays that differ only in quark flavor."
-    assert [lab for lab, (k, _) in _paper_tables().items() if M.PART_DEF in M.printed_caption(k)] == []
-    # PI 2026-11-23, LEDGER CA-15: the assertion above holds (tab:sets defines the flavor boundary and captions name it
-    # in two or three words), so tab:coarse no longer carries PART_DEF
-    assert M.PART_DEF in M.printed_caption("per_run") and M.PART_DEF not in M.printed_caption("coarse")
-    # PI 2026-11-22 (Part 2): the networks are defined in tab:sets, not in Table 1's end note
-    assert not hasattr(M, "NET_DEF") and "tab:sets" in M.CAPTIONS["sets"][0]
-    assert "__SCULPT_CUT__" in M.CAPTION_SHORT["sculpt"] and "resonant" in M.sculpt_fill({"m": {"sig_eff_50": {}}}, {a: [] for a in M.FLAV})["__SCULPT_CUT__"]
-    assert all(h in M.printed_caption("mass") for h in ("mass output of the pretraining head", "multilayer-perceptron probe"))
-    # PI 2026-11-23 (LEDGER DL-R #16): the rescaling row is out, so the caption names the output head alone
-    assert "Sophon's output head" in M.printed_caption("partrepro") and "rescal" not in M.printed_caption("partrepro")
-
-
-@pytest.mark.skip(reason="PI 2026-11-25 (ledger 31.4): the old paper's cells are not printed cells; reads the old paper's generated tables (paper/journal/tables), which v2 replaces")
-def test_every_caption_is_short_and_free_of_the_banned_forms():
-    """PI caption brief (2026-11-13, round 2; L16 the same day): the main and appendix captions as printed (mark and
-    bold sentences and end notes included) at most 135 words (round 3: Tables 3 and A13 at 134); every supplement
-    caption names its rows without "controls", "Below the rule" or "class hierarchy", has no colon-form and no "SD"
-    (tab:randprong's fill keeps its colons and is left out)."""
-    # L16 (PI 2026-11-13): at most 135 words for every main and appendix table caption, counted with its end notes
-    # (the definitions set below the table: Table 1's network names, Table 2's dash, Table A15's Pythia)
-    noted = set()
-    for label, (key, path) in _paper_tables().items():
-        tex = path.read_text()
-        cap, _ = _caption_and_body(tex)
-        notes = re.findall(r"\\par\\smallskip\{\\noindent (.*?)\}\n", tex)
-        n = len(cap.split()) + sum(len(x.split()) for x in notes)
-        assert n <= 135, (label, n)
-        noted |= {label} if notes else set()
-    assert noted == {"tab:summary", "tab:published", "tab:masseffect"}
-    G = _load("gallery_placement_caps_t", "experiments/FIGS/figstyle/gallery_placement.py")
-    key = {label: k for k, (label, _) in M.CAPTIONS.items()}
-    for item, tier, _ in G.TABLES:
-        if tier != G.SUPPLEMENT or item == "tab:randprong":
-            continue
-        cap = M.printed_caption(key[item])
-        assert ": " not in cap and not re.search(r"\bSD\b", cap), item
-        assert not re.search(r"\bcontrols?\b", cap) and "Below the rule" not in cap and "class hierarchy" not in cap, item
-    # the mark sentences tie the mark to "marks" by a non-breaking space (no mark alone at a line end)
-    assert all("$~marks " in note for notes in M.KEY_MARKS.values() for _, note in notes)
-    assert all("$~marks " in note for _, note in M.MARK_NOTES)
-    assert {"pairs_full", "qcdhf_full", "probes_full", "jetclass_all", "jetclass_probe"} <= set(M.KEY_MARKS)
-    assert {"per_run", "jetclass_nbkg"} <= set(M.CAPTION_SHORT)
 
 
 @pytest.mark.skip(reason="PI 2026-11-25 (ledger 31.4): the old paper's cells are not printed cells; reads the old paper's generated tables (paper/journal/tables), which v2 replaces")

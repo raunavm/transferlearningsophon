@@ -218,6 +218,13 @@ def e2ft(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
         raise SystemExit(f"FATAL: {d}: the docs differ in eps_grid")
     out, lines = {}, []
     for pair, pw in PAIRS:
+        have = [pair in docs[m]["curves"] for ms in members.values() for m in ms]
+        if not any(have):           # a pair the fine-tuned read-out does not score (X->gg vs X->qq): a dash
+            out.update({f"VRejNinetyFt{pw}{w}": "--" for _, w in arms})
+            lines.append(f"E2ft {pair}: not in {FT_PAIRS_DIR}, printed --")
+            continue
+        if not all(have):
+            raise SystemExit(f"FATAL: {d} {pair}: in some docs only")
         if len({docs[m]["curves"][pair]["label_sha256"] for ms in members.values() for m in ms}) != 1:
             raise SystemExit(f"FATAL: {d} {pair}: not one set of test jets")
         for arm, w in arms:

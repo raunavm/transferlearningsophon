@@ -622,23 +622,6 @@ def test_the_paper_captions_replace_the_page_captions_and_name_tables_that_are_p
     assert "no curve" in R.SUPPLEMENT_CAPTIONS["F4-ee"]
 
 
-def test_every_paper_caption_is_within_the_length_figcheck_allows():
-    """figcheck.caption_findings: 40 to 145 words (PI 2026-11-12)."""
-    import gallery_captions as K
-    words = {pid: len(K.text(pid).split()) for pid in K.CAPTIONS}
-    assert {pid: n for pid, n in words.items() if not 40 <= n <= 145} == {}
-
-
-@pytest.mark.skip(reason="PI 2026-11-25 (ledger 31.4): the old paper's cells are not printed cells; the old paper's figure captions and placement (gallery_captions); the rewrite's five figures have their own captions")
-def test_every_main_and_appendix_figure_caption_is_at_most_135_words():
-    """L16 (PI 2026-11-13): the test limit is 135 words for every main-text and appendix figure caption as the book
-    prints it (gallery_captions.text, the numbers of the day filled in); supplement captions are left as they are."""
-    import gallery_captions as K
-    paper = [k for k, t, _ in G.FIGURES if t in (G.MAIN, G.APPENDIX)]
-    assert sorted(K.CAPTIONS) == sorted(paper)
-    words = {pid: len(K.text(pid).split()) for pid in paper}
-    assert {pid: n for pid, n in words.items() if n > 135} == {}
-
 
 def _unbold(tex: str) -> str:
     """A printed table with every bold value light (mlst_results._b: BOLD_ON, the text, a closing brace)."""

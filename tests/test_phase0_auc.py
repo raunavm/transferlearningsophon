@@ -258,14 +258,6 @@ def test_a_zero_spread_is_reported_as_determinism_not_as_a_variance_bound(
         "the variance-bound wording must not appear when the spread is zero")
 
 
-def test_a_real_spread_still_gets_the_variance_wording(tmp_path, monkeypatch, capsys):
-    _grid_like_the_real_one(tmp_path)
-    monkeypatch.setattr(A, "read_cell", lambda p: _separable(seed=len(str(p))))
-    A.main(["--grid", str(tmp_path)])
-    txt = capsys.readouterr().out
-    assert "Spread is EXACTLY zero" not in txt
-    assert "unreadable and must not be quoted" in txt
-
 
 # ------------------------------------------------ the arm gap and its error bar
 

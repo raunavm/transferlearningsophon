@@ -7,10 +7,10 @@ chain stops at `results_generated.tex` -- every macro in that file carries its
 source file, the path inside it and a sha256, and then a person types "about
 1300" into a sentence and none of that machinery is load-bearing any more.
 
-The rule enforced here: every numeric literal in hand-written manuscript prose,
-digits or a number word ("five", "a quarter"), is either (a) a `\\ProbeFoo`-style
-macro from the generator, or (b) listed in ALLOWED (digits) or ALLOWED_WORDS
-(phrases) below with a reason. Generated files are exempt because they ARE the
+The rule enforced here: every numeric literal in hand-written manuscript prose
+is either (a) a `\\ProbeFoo`-style macro from the generator, or (b) listed in
+ALLOWED below with a reason. Number words are prose (user 2026-12-15, RW-T 1:
+the check on numbers in words is deleted). Generated files are exempt because they ARE the
 provenance; they are checked by tests/test_make_tables.py instead.
 
 Deliberately a literal scan rather than a LaTeX parse. A parser would need to
@@ -134,75 +134,6 @@ STRIP = [
 
 NUMBER = re.compile(r"(?<![A-Za-z\\])-?\d[\d,]*(?:\.\d+)?")
 
-# A count spelled out is as much a typed number as its digits: "pretrained five
-# times" goes stale exactly like "pretrained 5 times" when a row has two runs.
-# The generator emits the word forms the prose needs (\ProbeNSeedsWord,
-# \RandNDraws, ...). Macro names spell digits too (\VocabSizeLonesixtwo), but
-# inside one word, so the word boundaries never match there.
-# Relaxed 2026-10-31 (PI's brief, "macros only for computed results; ordinary words for counts
-# and structure: three seeds, two runs, the four levels"): the words one to twelve are prose
-# for counts of runs, levels and the like, which the design fixes. Larger number words and
-# fractions still read as results and must come from the generator.
-NUMBER_WORD = re.compile(
-    r"\b(?:thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|hundreds?|"
-    r"thousands?|quarters?|half|halves|dozens?)\b", re.I)
-
-# Number words that are structure, not a count of anything run or measured, each
-# with the reason it cannot change. Matched as PHRASES and removed before the
-# scan, so the allowance never extends to the bare word.
-ALLOWED_WORDS = [
-    # the PI's words of 2026-11-26 (pi_prose_1126.tex, LEDGER 34) for ratios and round sizes; each is checked by the
-    # build (mlst_v2_tables.pi_prose_1126 and mass_macros), which stops when one no longer holds
-    (r"\bhalf-filled\b", "a marker style in the caption of Fig. 3 (figures agent, 2026-11-26), not a number"),
-    (r"\ba\s+hundred\s+times\s+more\s+jets\b", "pretraining jets against the 10^6 fine-tuning jets, PI ledger 36 A3.8"),
-    (r"\babout\s+three\s+quarters\b", "share of the frozen gap fine-tuning recovers (build check, ledger 35)"),
-    (r"\bfourfold\b", "1 - AUC of X->bb vs cc, 17 against 188 classes (build check)"),
-    (r"\bmore\s+than\s+a\s+third\b", "share of the pretraining gain the coarsest labels give up (build check)"),
-    (r"\ba\s+quarter\s+on\s+JetClass\b|\bby\s+about\s+a\s+quarter\b",
-     "JetClass share of the pretraining gain and mass-resolution gain (build check)"),
-    (r"\b(?:about|at\s+most)\s+half\s+a\s+point\b", "fine-tuned cost of the mass regression (build check)"),
-    (r"\bten\s+percentage\s+points\b", "the frozen 188 - 17 loss rounded, the Conclusion"),
-    (r"\bloses\s+only\s+about\s+one\b", "the random groupings' frozen loss rounded, the Conclusion"),
-    (r"\ba\s+million\s+labeled\s+jets\b", "the fine-tuning set of 10^6 jets in words, the Discussion"),
-    (r"\babout\s+a\s+hundred\s+background\s+jets\b", "the passing background count rounded, Results 4.5"),
-    (r"\babout\s+half\s+a\s+percentage\s+point\b",
-     "the PI's wording for the fine-tuned cost of the mass regression (2026-11-25, LEDGER 30.4)"),
-    (r"\bhundreds\s+of\s+fine\s+classes\b",
-     "the PI's abstract (2026-11-24, LEDGER RW-9): the order of magnitude of published label sets, not a result"),
-    (r"\bfactors\s+of\s+about\s+three\b",
-     "the PI's methods sentence (2026-11-21): the spacing of the learning-rate grid, a description of the search"),
-    (r"\b(?:one|two|three|four)-(?=[^.;]{0,40}?prong)",
-     "prong counts name decay topologies (two-prong, three- and four-prong)"),
-    (r"\b(?:two|three|four)-quark\b",
-     "parton counts name decay topologies (the four-quark decays X->YY->QQQQ)"),
-    (r"\binto\s+four\s+quarks\s+or\s+gluons\b",
-     "names the decay topology of the left-out family, X->YY->QQQQ with gluons included "
-     "(the appendix's 'four-prong: four quarks or gluons' group)"),
-    (r"\btwo-by-two\b", "the name of the vocabulary-by-mass-output design"),
-    (r"\bleave-one-family-out\b", "the name of the method"),
-    (r"\bone-versus-rest\b", "the definition of the macro AUC"),
-    (r"\bhalf precision\b", "the name of a floating-point format"),
-    (r"\bmax SIC of one\b",
-     "an identity: with no discrimination eps_S = eps_B, so eps_S/sqrt(eps_B) <= 1"),
-    (r"\bhalf the smallest interval\b", "the definition of sigma_eff"),
-    (r"\bthe\s+half-width\s+of\s+the\s+central\b", "the definition of the mass resolution sigma_r (methods 3.3)"),
-    (r"\btens to hundreds of millions of simulated jets\b",
-     "the order of magnitude of the cited models' pretraining sets (JetClass, JetClass-II), a fixed fact of the literature"),
-]
-
-
-def without_allowed_words(text: str) -> str:
-    """The prose with every ALLOWED_WORDS phrase blanked; applied to the whole text,
-    since a phrase can break across lines, and keeping every newline."""
-    for pattern, _ in ALLOWED_WORDS:
-        text = re.sub(pattern, " ", text, flags=re.I)
-    return text
-
-
-def number_words(line: str) -> list[str]:
-    return [m.group() for m in NUMBER_WORD.finditer(line)]
-
-
 # Macros that hold a ratio of seed means with no error: kept in the generated
 # file, never quoted. Every ratio the text quotes is a \Paired... macro, the
 # paired geometric mean with its 95 % interval (Sec. 3.5).
@@ -253,20 +184,16 @@ def test_no_hand_typed_number_in_the_manuscript(path):
         pytest.skip("no hand-written manuscript yet; the guard binds when there is one")
     bad = []
     prose = prose_of(path)
-    for line_no, (line, words) in enumerate(zip(prose.splitlines(),
-                                                without_allowed_words(prose).splitlines()), 1):
+    for line_no, line in enumerate(prose.splitlines(), 1):
         for m in NUMBER.finditer(line):
             if m.group().lstrip("-") in ALLOWED:
                 continue
             bad.append(f"{path.relative_to(REPO)}:{line_no}: {m.group()!r} in {line.strip()[:90]!r}")
-        for w in number_words(words):
-            bad.append(f"{path.relative_to(REPO)}:{line_no}: {w!r} in {line.strip()[:90]!r}")
     assert not bad, (
         "numbers in the manuscript that the table generator did not produce:\n  "
         + "\n  ".join(bad)
-        + "\n\nUse a macro from paper/journal/results_generated.tex (word forms exist for "
-          "the counts the prose spells out), or add the literal to ALLOWED, or the "
-          "phrase to ALLOWED_WORDS, in this file with the reason it cannot change.")
+        + "\n\nUse a macro from paper/journal/results_generated.tex, or add the literal to ALLOWED in this "
+          "file with the reason it cannot change.")
 
 
 @pytest.mark.parametrize("path", manuscript_files() or [None])
@@ -313,16 +240,6 @@ def test_the_guard_would_catch_a_typed_number(tmp_path):
              for m in NUMBER.finditer(line) if m.group().lstrip("-") not in ALLOWED]
     assert found == ["1320"]
 
-
-def test_the_guard_would_catch_a_spelled_out_count(tmp_path):
-    """Large number words and fractions are numbers; small counts are prose (2026-10-31)."""
-    f = tmp_path / "fake.tex"
-    f.write_text("Each vocabulary is pretrained five times and saw a quarter of the jets.\n"
-                 "The two-prong and three- and four-prong decays, a two-by-two design.\n"
-                 "Of the twenty pairs, half of them, \\ProbeNSeedsWord{} runs, two runs.\n")
-    found = [w for line in without_allowed_words(prose_of(f)).splitlines()
-             for w in number_words(line)]
-    assert found == ["quarter", "twenty", "half"], found
 
 
 def test_the_guard_does_not_fire_on_a_macro_or_a_comment(tmp_path):
