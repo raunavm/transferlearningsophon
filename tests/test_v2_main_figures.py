@@ -545,7 +545,8 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
     """HANDOFF SIZEFIGS: 162 and 17 classes, solid without and dashed with the mass regression, fine-tuned above and
     the linear probe below. HANDOFF FINALFIGS: final, the runs with the regression at every fine-tuned size.
     HANDOFF E3LOWER: each lower panel as Table E2, the mean of the two runs with less the mean of the three without,
-    a bar of the build's combined SD (run variances plus the binomial term), filled iff |delta| > 3 sigma."""
+    a bar of the build's combined SD (run variances plus the binomial term), filled iff |delta| > 3 sigma; at 10^6
+    Table E2's delta and sigma (its paired bootstrap), so E3 and E2 agree there."""
     monkeypatch.delenv(V.SIZES_PREVIEW_ENV, raising=False)
     assert not figures["figE3_mass_size"].texts                                          # no DRAFT stamp
     fig = figures["figE3_mass_size"]
@@ -555,6 +556,7 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
     lowers = [ax for ax in fig.axes if ax.get_label() == V.RATIO_LABEL]
     colours = _paper_series()
     filled = {}
+    e2 = {(r["key"], r["label_set"]): r for r in V.massdiff_rows()}
     for i, (ax, rx) in enumerate(zip(panels, lowers)):
         task = V.SIZE_TASKS[i % 2][0]
         if i < 2:
@@ -578,6 +580,9 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
                     q = a.mean() / 100
                     sides.append((a.mean(), a.var(ddof=1) + 1e4 * q * (1 - q) / n_test))
                 want[n] = (sides[0][0] - sides[1][0], float(np.sqrt(sides[0][1] + sides[1][1])))
+            row = e2[(V.E3_E2_KEY[(V.E3_ROWS[i // 2], task)], {"L162": "162 classes", "R16_Q1": "17 classes"}[net])]
+            assert want[V.E3_E2_N][0] == pytest.approx(float(row["delta"]), abs=1e-3)
+            want[V.E3_E2_N] = (float(row["delta"]), float(row["sigma"]))          # 10^6 = Table E2's delta, sigma
             marks = [ln for ln in rx.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None, "")
                      and matplotlib.colors.same_color(ln.get_markeredgecolor(), colours[net])]
             assert len(marks) == len(ns)
@@ -597,7 +602,7 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
                 for n, (d, sg) in pins.items():
                     assert want[n][0] == pytest.approx(d, abs=5e-4) and want[n][1] == pytest.approx(sg, abs=5e-4)
     assert filled == {(0, "L162"): [], (0, "R16_Q1"): [100_000, 300_000, 1_000_000], (1, "L162"): [],
-                      (1, "R16_Q1"): [100_000, 300_000], (2, "L162"): [300, 1000], (2, "R16_Q1"): [],
+                      (1, "R16_Q1"): [100_000, 300_000, 1_000_000], (2, "L162"): [300, 1000], (2, "R16_Q1"): [],
                       (3, "L162"): [], (3, "R16_Q1"): []}
 
 

@@ -1375,14 +1375,27 @@ def probe_test_jets(task: str) -> int:
     return VS.JC1_PROBE_TEST
 
 
-def mass_tests(by_net: dict, net: str, n_test: int) -> dict:
+E3_E2_N = 1_000_000          # the size of Table E2's rows (massdiff_rel.csv): their paired test-jet bootstrap, rule L3
+E3_E2_KEY = {("fine-tuned", "JetClass-II"): "FtJcTwo", ("fine-tuned", "JetClass"): "FtJcOne",
+             ("linear probe", "JetClass-II"): "LpJcTwo", ("linear probe", "JetClass"): "LpJcOne"}
+
+
+def mass_tests(by_net: dict, net: str, n_test: int, e2_key: str) -> dict:
     """HANDOFF E3LOWER (as Table E2): {n_train: (delta, sigma)} of net with the mass regression less net without, the
-    mean of the runs with less the mean of those without, sigma the build's combined SD (v2_sizes.side, test: each
-    side's run variance plus its binomial term on n_test jets), in points."""
+    mean of the runs with less the mean of those without, in points. At E3_E2_N, Table E2's own delta and sigma (row
+    e2_key of massdiff_rows: the stored paired bootstrap; FATAL if its delta is not this one); at every other size,
+    where no paired bootstrap is stored, the build's unpaired substitute (v2_sizes.side, test: each side's run
+    variance plus its binomial term on n_test jets; DECISIONS SC-2)."""
     def recs(runs):
         return {m: {"accuracy": v / PERCENT} for m, v in runs.items()}
-    return {n: VS.test(VS.side(recs(by_net[f"{net}_MASS"][n]), n_test), VS.side(recs(by_net[net][n]), n_test))
-            for n in sorted(by_net[net])}
+    out = {n: VS.test(VS.side(recs(by_net[f"{net}_MASS"][n]), n_test), VS.side(recs(by_net[net][n]), n_test))
+           for n in sorted(by_net[net])}
+    name = {v: k for k, v in MASSDIFF_SETS.items()}[net]
+    row = next(r for r in massdiff_rows() if r["key"] == e2_key and r["label_set"] == name)
+    if abs(float(row["delta"]) - out[E3_E2_N][0]) > 1e-3:
+        raise SystemExit(f"FATAL: {e2_key} {name}: Table E2's delta {row['delta']}, the runs' {out[E3_E2_N][0]:.4f}")
+    out[E3_E2_N] = (float(row["delta"]), float(row["sigma"]))
+    return out
 
 
 def _dodged_tests(rx, tests: dict, net: str, j: int) -> None:
@@ -1404,7 +1417,7 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
     17 classes without (solid) and with the mass regression (dashed, the same colour, as Fig. B1), fine-tuned
     (ft_size_runs) above, the linear probe (probe_scaling) below, mean over the three runs without and the two with;
     under each panel the build's test of with less without (mass_tests, HANDOFF E3LOWER: difference of the means,
-    combined SD, filled where resolved). Every marker filled in the upper panels: open means not resolved here."""
+    combined SD, Table E2's at 10^6, filled where resolved). Every marker filled in the upper panels: open means not resolved here."""
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
     lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
     cell = h + 0.1 + lh + SIZE_ROW_GAP
@@ -1429,7 +1442,7 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
             for j, net in zip((-1, 1), nets):
                 for m, dashed in ((net, False), (f"{net}_MASS", True)):
                     _size_curve(ax, by_net[m], S.SERIES[net], _ft_look(m, dashed))
-                _dodged_tests(rx, mass_tests(by_net, net, n_test), net, j)
+                _dodged_tests(rx, mass_tests(by_net, net, n_test, E3_E2_KEY[(mode, task)]), net, j)
             rx.axhline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=2.0)
             _size_ylims(ax, rx)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
