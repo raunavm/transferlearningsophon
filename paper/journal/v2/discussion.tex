@@ -2,8 +2,8 @@
 
 The network keeps a distinction where its labels require it, and applies it to jets whose own labels do not carry it.
 QCD jets keep their separation by bottom-quark content when only the resonant classes are labeled by flavor.
-A single flavor boundary among the four-quark decays restores much of the separation of $X\to b\bar b$ from
-$X\to c\bar c$ inside a merged class.
+A single flavor boundary among the four-quark decays restores a third of the \Kfull-class separation of
+$X\to b\bar b$ from $X\to c\bar c$ inside a merged class, more than a boundary drawn at random.
 Random groupings, which require each distinction only in some of their groups, keep it only in part.
 Two of these results have counterparts for images.
 In the results of Hong et al.\ coarser labels cost more for frozen features than after fine-tuning~\cite{hong}, and
@@ -16,7 +16,7 @@ The loss can therefore be traced to individual pairs of classes instead of being
 taxonomy.
 
 For a pretraining dataset this means that the labels should require every distinction that downstream analyses may
-need, and require it in as many classes as possible.
+need.
 They need not separate exactly the classes an analysis will use.
 $X\to bs$, a combination of distinctions labeled elsewhere, is selected nearly as well as $X\to b\bar b$ from the
 features of the finest labels.
@@ -35,7 +35,12 @@ It rests on one network, with \VParamsMillion{} million parameters and a class t
 than there are classes (\Kfull), so its capacity may be one reason why distinctions are discarded.
 It uses one dataset with a fast detector simulation, whose idealized tracking gives heavy-flavor rejections far above
 those of a real detector, as the authors of Sophon caution for its absolute performance~\cite{sophon}.
-All models are fine-tuned with one recipe.
+All models are fine-tuned with one recipe: a constant learning rate shared by the label sets of a task and size, and a
+new output head.
+That the fine-tuned \Kfull-class model does not exceed its own linear probe suggests that a recipe such as linear
+probing followed by fine-tuning~\cite{kumar} could recover more.
+Model selection at every training size uses a validation set of \FtValJetsFixed{} jets, so the smallest training sizes
+measure the effect of few training labels, not of few labels overall.
 Each step of the label hierarchy removes several distinctions at once, so the cost of a single distinction is measured
 only through pairs of classes and the flavor-boundary groupings.
 

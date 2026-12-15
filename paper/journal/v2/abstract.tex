@@ -1,15 +1,15 @@
-Supervised pretraining of jet taggers increasingly relies on fine-grained class labels, but the effect of label
-granularity has not been isolated, because in existing comparisons the training jets change together with the labels.
+Supervised pretraining of jet taggers increasingly relies on fine-grained labels, but the effect of label
+granularity has not been isolated, because existing comparisons change the training jets together with the labels.
 We pretrain the Sophon network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres, \Kmid{} and
 \Kcoarse{} classes, and with random \Kcoarse-class groupings as a control.
 Coarser labels degrade frozen features: linear-probe accuracy on the \Kfull{} classes falls from
 \TaVLpJcTwoFull\% to \TaVLpJcTwoCoarse\%, and the rejection of $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency falls
 from \mean{\TrVRejNinetyBbFull} to \mean{\TrVRejNinetyBbCoarse}.
-Random groupings keep the accuracy but lose over half of the heavy-flavor rejection, so accuracy on the pretraining
+Random groupings keep the accuracy but lose over half the heavy-flavor rejection, so accuracy on the pretraining
 classes does not reveal what the features encode.
 After fine-tuning, the finest labels remain ahead of the coarsest, and further ahead when labeled jets are few, on the
-pretraining classes, in heavy-flavor separation and on the independent JetClass dataset.
+pretraining classes, in heavy-flavor separation and on the separate JetClass dataset.
 Top tagging and quark--gluon discrimination gain from pretraining with no significant dependence on the label set.
 An auxiliary jet-mass regression improves the frozen features' mass resolution by about a quarter at a
 small cost in fine-tuned accuracy.
-Pretraining labels should encode every distinction that downstream analyses may need.
+For this network and simulation, pretraining labels should encode every distinction downstream analyses may need.

@@ -377,6 +377,9 @@ def build() -> tuple[dict, str]:
         for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
             nc(f"PoolGap{w}Pts", pts(x8["gaps"][g]["delta"], 1).replace("-", "$-$"))
             nc(f"PoolGap{w}Sig", f"{x8['gaps'][g]['z']:.0f}")
+            # referees 2026-12-15: the gap with its uncertainty, sigma = |delta| / z of the build's test (text macro source)
+            _d, _z = x8["gaps"][g]["delta"], x8["gaps"][g]["z"]
+            nc(f"PoolGap{w}PmPts", f"{100 * abs(_d):.4f}" + r"\,$\pm$\," + f"{100 * abs(_d / _z):.4f}")
     for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
         nc(f"LinGap{w}Sig", f"{a['gaps'][g]['linear_z']:.0f}")
     for key in ("Mlp", "Pool"):                 # VEOne<readout><set><kind>{Mean,N}, beside v2_rev38's linear VEOne...

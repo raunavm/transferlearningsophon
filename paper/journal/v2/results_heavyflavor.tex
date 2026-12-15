@@ -28,10 +28,13 @@ rejection of \TrVRejNinetyQcdBMid{} by the
 These two sets differ only in the labels of the resonant classes.
 The features therefore keep a flavor distinction for all jets as long as some classes require it.
 
-Fine-tuning on \FtSizeESix{} labeled jets restores part of this separation (table~\ref{tab:rejninety}).
-Every pretrained model then rejects $X\to c\bar c$ by more than the test sample can measure, \VRejNinetyFtBbCoarse,
+Fine-tuning on \FtSizeESix{} labeled jets restores part of this separation (table~\ref{tab:rejninety}), read from
+the fine-tuned output as the summed scores of the signal classes over those of both sides.
+On $X\to b\bar b$ against $X\to c\bar c$ every pretrained model then rejects background by more than the test sample
+can measure, \VRejNinetyFtBbCoarse,
 against \TrVRejNinetyFtBbScratch{} for the network trained from scratch.
-On the four-quark decays, however, the \Kcoarse-class model reaches \TrVRejNinetyFtBbqqCoarse{} against
+The comparison therefore rests on the two pairs the test sample can measure.
+On the four-quark decays, the \Kcoarse-class model reaches \TrVRejNinetyFtBbqqCoarse{} against
 \VRejNinetyFtBbqqFull{} for the \Kfull-class model, and in separating QCD jets with $b\bar b$ from those with
 $c\bar c$ it reaches \TrVRejNinetyFtQcdBbCoarse, against \TrVRejNinetyFtQcdBbFull.
 Even a million labeled jets of all \Kfull{} classes do not teach the coarse model every flavor distinction that its

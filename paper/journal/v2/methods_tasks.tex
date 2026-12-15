@@ -4,7 +4,7 @@ Three tasks test transfer beyond the pretraining classes: new classes, other sim
 label set.
 JetClass~\cite{part} has ten classes of jets from Higgs bosons, $W$ and $Z$ bosons, top quarks and QCD.
 Unlike JetClass-II, it was simulated without pileup, and in a narrower range of $p_{\mathrm T}$.
-None of its classes is a pretraining label.
+None of its classes is a pretraining label, although its Higgs-boson decays resemble resonant classes of JetClass-II.
 The top-tagging~\cite{toptag,topdata} and quark--gluon~\cite{efn,qgpythia} datasets come from other simulations and lack
 inputs the network was pretrained with: the first provides only the particle momenta, \FillTopNPresent{} of the
 \FillNFeatures{} inputs, and the second has no track displacements.
@@ -15,8 +15,8 @@ Within a soft-drop mass window of \XbxWindowLo{} to \XbxWindowHi~GeV, jets from 
 decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets.
 We quote the signal efficiency at a background efficiency of \VXbxEpsB\%.
 No label set has a class $X\to bs$.
-On this benchmark a classifier with one hidden layer, initialized from that of the pretrained output head, is trained
-on the frozen features, as Sophon does for $X\to bs$~\cite{sophon}; we average \MlstXbxHeadSeedsWord{} seeds of it per
+On this benchmark a classifier with one hidden layer, initialized from that of the pretrained output head, so that it
+also inherits that head, is trained on the frozen features, as Sophon does for $X\to bs$~\cite{sophon}; we average \MlstXbxHeadSeedsWord{} seeds of it per
 model.
 
 We report the accuracy and the AUC, the area under the receiver operating characteristic curve, averaged over
@@ -28,8 +28,15 @@ The recall of a class is the fraction of its jets that the classifier assigns to
 Unless stated otherwise, values are the mean and standard deviation over the \VRunsWord{} independently pretrained
 models of each label set (\VRandWord{} for the random groupings, two for the models with the mass regression), and
 bands and bars in figures show the same.
-Differences between label sets are taken between models of the same seed.
+Differences between label sets are taken between models of the same seed and quoted as the mean and standard deviation
+of the per-seed differences.
 With two runs, the models with the mass regression give no useful spread of differences.
 A difference involving them is therefore quoted with the standard deviations of both models combined, including the
 uncertainty from the finite test sample.
-We call a difference significant when it exceeds three standard deviations.
+We call a difference significant when it exceeds three times its standard deviation, combined from both models' run
+spreads and the test-sample uncertainty, a bootstrap of the test jets where their scores are stored and the binomial
+variance otherwise.
+The test-sample uncertainty of an accuracy is at most \EvTestSdLpJcTwoPts{} points, and that of the largest
+rejections about \EvRejNinetyCountPct\%; tables give the spread over runs.
+With so few runs these standard deviations are themselves uncertain by about half, so a difference near three of them
+is marginal.

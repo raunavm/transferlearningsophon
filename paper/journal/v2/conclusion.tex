@@ -7,6 +7,7 @@ A distinction survives where some classes still require it: random groupings of 
 accuracy but not the heavy-flavor separation.
 Fine-tuning recovers part of the loss, but the finest labels stay ahead on the pretraining classes, in heavy-flavor
 separation and on JetClass, the more so with fewer labeled jets.
-An auxiliary regression of the jet mass adds information on the mass to the frozen features at a small cost after fine-tuning.
+An auxiliary regression of the jet mass adds information on the mass to the frozen features at a cost of \absv{\TpVEtwoFtJcTwoCoarse} points after
+fine-tuning for the coarsest labels.
 For this network and this simulation, pretraining labels should require every distinction that later analyses may need,
 and a label set should be judged by those distinctions, not by the accuracy on the pretraining classes.

@@ -9,14 +9,18 @@ Ramanujan et al.\ found the finest classes to give the most robust fine-tuned mo
 In weakly supervised pretraining, the hashtag vocabulary that best matches the target classes transfers
 best~\cite{mahajan}.
 Training on finer labels can raise the accuracy on the coarse classes themselves~\cite{chen}, though not on every
-dataset~\cite{pirovano}.
+dataset~\cite{pirovano}, and how far features transfer to unseen classes depends on how close these are to the
+pretraining classes~\cite{sariyildiz}.
+The pretraining loss alone can trade transfer against accuracy~\cite{kornblith}.
 
 What a representation keeps about merged classes has also been measured directly.
-Late in training, the last-layer features of each class contract toward the class mean~\cite{papyan}, yet subclasses
+Late in training, the last-layer features of each class contract toward the class mean~\cite{papyan}, with
+consequences for transfer~\cite{galanti}, yet subclasses
 often stay separable enough to be recovered by clustering~\cite{sohoni}.
 Yang et al.\ found subclasses merged at random to stay better separated in the last-layer features than subclasses
 merged into a natural superclass~\cite{yang}.
-Our random groupings follow theirs, and we add transfer to other tasks and fine-tuning.
+Our random groupings follow theirs and serve the role of control tasks for probes~\cite{hewitt}, and we add transfer
+to other tasks and fine-tuning.
 
 In jet physics, the classes of a supervised pretraining have so far been fixed, or have changed together with the jets.
 Supervised classification is the pretraining objective of the Particle Transformer, whose pretraining on

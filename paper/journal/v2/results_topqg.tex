@@ -8,7 +8,9 @@ Fine-tuned on \VBenchSmallestN{} jets, the \Kfull-class model is \TpVBenchTopGai
 than the network trained from scratch on top tagging, and \TpVBenchQgGainSmallestPm{} points on quark--gluon
 discrimination.
 On the full training sets the gain shrinks to \TpVDFtTopAccGainPm{} and \TpVDFtQgAccGainPm{} points.
-At every training size the coarser nested sets stay within \VBenchTopDiffMax{} points of the \Kfull-class model on top
+With frozen features the \Kcoarse-class model is \TpVPdLpTopAccCoarseFullPm{} points ahead of the \Kfull-class model
+on top tagging, a difference below three standard deviations.
+After fine-tuning, at every training size the coarser nested sets stay within \VBenchTopDiffMax{} points of the \Kfull-class model on top
 tagging and within \VBenchQgDiffMax{} on quark--gluon discrimination.
 Neither dataset carries the track displacements on which the label sets differ most.
 Our top-tagging configuration rescales the particle momenta to a common jet $p_{\mathrm T}$, as Sophon does, and is

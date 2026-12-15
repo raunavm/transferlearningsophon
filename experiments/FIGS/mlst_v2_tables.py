@@ -675,6 +675,9 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
     out.update({"VDFtJcTwoGainPm": pmz(r.jc2_six, "L188", "SCRATCH"), "VDFtJcOneGainPm": pmz(r.jc1_six, "L188", "SCRATCH"),
                 "VDFtTopAccGainPm": pmz(r.full("top tagging", "accuracy", "ft"), "L188", "SCRATCH"),
                 "VDFtQgAccGainPm": pmz(r.full("quark/gluon tagging (Pythia)", "accuracy", "ft"), "L188", "SCRATCH")})
+    # referees 2026-12-15: the 17-class top-tagging probe edge, signed, with the build test's sigma
+    _t = r.get(r.full("top tagging", "accuracy", "lp"), "R16_Q1", "L188")
+    out["VPdLpTopAccCoarseFullPm"] = raw_pm(100 * _t[0], 100 * _t[4])
     sizes = r.sizes()
     out.update({"VDFtJcTwoCoarseSmallest": pts(sizes[0], "R16_Q1", "L188"),
                 "VDFtJcTwoCoarseSmaller": pts(sizes[-1], "R16_Q1", "L188"), "VFtSizesWord": MT.words(len(sizes))})
