@@ -194,7 +194,7 @@ def test_fig2_accuracy_of_each_label_set(figures):
         for x, net in zip(V.ACC_X, V.ACC_SETS):
             y, colour, marker = got[x]
             assert np.isclose(y, np.mean(list(runs[(task, name, V.ACC_N, net)].values())), atol=1e-9), (task, mode, net)
-            assert colour == colours[net] and marker == ("D" if net == "RAND" else "o")
+            assert colour == colours[net] and marker == V.V2_MARKERS[net]       # RW-D: each set its own shape
         lo, hi = ax.get_ylim()
         spans.add(round(hi - lo, 9))
         assert (lo, hi) == V.accuracy_ylims()[task]
