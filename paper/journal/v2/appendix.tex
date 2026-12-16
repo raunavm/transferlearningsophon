@@ -94,8 +94,9 @@ All pretraining runs took \MlstComputeTotalGpuHours{} GPU hours, mostly on \Comp
 about \MlstFtGpuHours{} and the frozen-feature evaluations about 340.
 
 Figure~\ref{fig:validation} shows the validation accuracy of every pretraining run, each on its own label scheme.
-\vfig{figB1_validation}{Validation accuracy of the pretraining runs against epoch, each model on its own label scheme.
-The shading marks the last ten epochs, among which each run's checkpoint is chosen.}{fig:validation}
+\vfig{figB1_validation}{Validation accuracy of all pretraining runs of table~\ref{tab:sets} against epoch, each model on
+its own label scheme: one curve per scheme, partition set or mass variant, with the band giving the standard deviation
+over its runs. The shading marks the last ten epochs, among which each run's checkpoint is chosen.}{fig:validation}
 
 \subsection{Probes}
 On JetClass-II the linear probes are trained on \VProbeNTrain{} jets, at most \VProbePerClassMax{} per class, and
