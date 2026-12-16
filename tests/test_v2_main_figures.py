@@ -31,15 +31,14 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer",   # HANDOFF RWDFIGS
-         "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
-         "fig4_umap", "figC1_pairs", "figC2_flavor", "fig8_jetclass",
-         "figE1_mass", "figE5_umap_mass", "figE3_mass_size", "figE4_probe_scaling",
-         "fig2_accuracy"]      # -ca 15 Dec: the pair is Fig. 2; the earlier 2x2 last (installment only)
+         "fig5_bbcc", "figB1_validation", "fig3_merges", "fig4_umap", "figC1_pairs", "figC2_flavor",
+         "figE1_mass", "figE5_umap_mass", "figE3_mass_size", "figE4_probe_scaling"]      # RWD2FIGS: the appendix
 RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
-           "figC8_benchmarks_size"]                     # -ca 15 Dec (user RW-C 2c)
-LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
-          "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:jcclasses",
-          "fig:mass", "fig:umapmass", "fig:masssize", "fig:probescaling", "fig:accuracyearlier"]
+           "figC8_benchmarks_size",                     # -ca 15 Dec (user RW-C 2c)
+           "fig2_accuracy_pair", "fig2_accuracy", "fig7_resonance", "fig9_size", "fig8_jetclass"]    # RWD2FIGS
+LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer", "fig:pairs", "fig:validation",
+          "fig:merges", "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:mass", "fig:umapmass", "fig:masssize",
+          "fig:probescaling"]
 N_MAIN = 5
 
 
@@ -101,7 +100,8 @@ def test_the_names_are_the_rewrites_and_the_gallery_keeps_its_own():
     with V.names():
         assert S.LEGEND["RAND"] == "17 classes (random)" and S.LEGEND["SCRATCH"] == "trained from scratch"
         assert S.MARKERS["RAND"] == V.RAND_MARKER == "D"                  # user 2026-12-11: a diamond, not a plus
-        assert all(S.MARKERS[k] == "o" for k in ("L188", "L162", "R42_Q1", "R16_Q1"))
+        assert [S.MARKERS[k] for k in ("L188", "L162", "R42_Q1", "R16_Q1")] == ["o", "s", "^", "v"]    # RW-D
+        assert S.TICK_PT5 == S.LEGEND_PT5 == V.MAIN_PT
         assert {k: S.SERIES[k] for k in V.V2_SERIES} == V.V2_SERIES       # user 2026-12-11, Option A
         assert S.SERIES["L162_MASS"] == S.tint(V.V2_SERIES["L162"])
     assert S.LEGEND == before and S.SERIES == series and S.MARKERS == markers   # the results book keeps its own
@@ -136,7 +136,9 @@ def test_the_figures_rules(figures):
                  if t.get_text().strip() and t.get_fontsize() < 8.0 - 1e-6}
         assert not small, (stem, small)
         assert not [ax for ax in fig.axes if ax.get_legend()], stem
-        assert len(fig.legends) == (stem not in ("fig1_design", "fig2_rankings", "fig3_merges")), stem
+        # RWD2FIGS: Figs. 4 and 5 also key their panel (c)'s open/filled markers above it
+        assert len(fig.legends) == {"fig1_design": 0, "fig2_rankings": 0, "fig3_merges": 0, "fig4_finetune": 2,
+                                    "fig5_transfer": 2}.get(stem, 1), stem
         if fig.legends:
             box = fig.legends[0].get_window_extent(fig.canvas.get_renderer())
             top = max(ax.get_position().y1 for ax in fig.axes) * fig.bbox.height
@@ -313,24 +315,13 @@ def test_figE5_umap_without_and_with_the_mass_regression(figures):
     assert len(stems) == 6 and len({V.umap_points(stem)["rows_sha256"] for stem in stems}) == 1
 
 
-def test_fig5_curves_and_rej90_against_accuracy(figures):
-    """Coordinator 2026-12-12: (a) X->bb vs cc and (b) QCD with b vs light, each curve panel over one ratio panel; (c)
-    Rej90 of X->bb vs cc against accuracy, under them, at least 6.1 cm wide."""
+def test_fig5_bbcc_two_curve_panels(figures):
+    """RWD2FIGS (user RW-D2): (a) X->bb vs cc and (b) QCD with b vs light, each curve panel over one ratio panel; the
+    accuracy-against-rejection panel retired (now Fig. 2)."""
     fig = figures["fig5_bbcc"]
-    a, q, b = _panels(fig)
-    assert [ax.get_title()[:4] for ax in (a, q, b)] == ["(a) ", "(b) ", "(c) "]
-    assert "QCD with $b$" in q.get_title() and "QCD" not in a.get_title() + b.get_title()
-    assert all(ax.get_position().width * fig.get_figwidth() / S.CM >= 6.1 - 1e-6 for ax in (a, q, b))
-    assert b.get_position().y1 < min(a.get_position().y0, q.get_position().y0)          # (c) below the curves
-    acc, rej = V.accuracy_runs("JetClass-II")["probe"], V.pair_rej90()[V.BBCC]
-    marks = {(round(float(ln.get_xdata()[0]), 9), round(float(ln.get_ydata()[0]), 6)) for ln in b.lines
-             if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None)}
-    assert marks == {(round(V.mean_sd(acc[n])[0], 9), round(V.mean_sd(list(rej[n].values()))[0], 6)) for n in V.NETS}
-    lo, hi = b.get_xlim()
-    assert all(lo < V.mean_sd(acc[n])[0] - V.mean_sd(acc[n])[1] and V.mean_sd(acc[n])[0] + V.mean_sd(acc[n])[1] < hi
-               for n in V.NETS)
-    assert all(t.get_text() == "" or re.fullmatch(r"\d+", t.get_text()) for t in b.get_xticklabels())
-    assert b.get_yscale() == "log"
+    a, q = _panels(fig)
+    assert "QCD with $b$" in q.get_title() and "QCD" not in a.get_title()
+    assert all(ax.get_position().width * fig.get_figwidth() / S.CM >= 6.1 - 1e-6 for ax in (a, q))
     for ax in (a, q):
         assert len([rx for rx in fig.axes if rx.get_shared_x_axes().joined(rx, ax) and rx is not ax]) == 1
 
@@ -358,7 +349,7 @@ def test_the_curves_are_told_apart_by_line_style(figures):
         for h in keys:
             net = of[str(h.get_color()).lower()]
             assert h._unscaled_dash_pattern == dash[net], (stem, net)
-            assert (h.get_marker() == V.CURVE_MARKERS[net]) == (stem == "fig5_bbcc"), (stem, net)
+            assert h.get_marker() in ("None", None, ""), (stem, net)          # RWD2FIGS: no scatter keys
     refs = [ln for ax in figures["fig7_resonance"].axes for ln in ax.lines if list(ln.get_xdata()) == [1e-2, 1e-2]]
     assert refs and all(ln.get_color() == V.CURVE_REFERENCE["color"] and ln.get_linestyle() == "-" for ln in refs)
 
@@ -499,8 +490,9 @@ def test_the_appendix_figures(figures):
     with V.names():
         assert {r: styles[S.LEGEND[r]] for r in ("L162_MASS", "R16_Q1_MASS", "R16_Q1")} == {      # A36: dashed
             "L162_MASS": "--", "R16_Q1_MASS": "--", "R16_Q1": "-"}
-    with V.names():
-        assert labels == [S.LEGEND[r] for r in V.SUMMARY_ROWS] + [f"last {V.LAST} epochs"]
+    with V.names():                       # RWD2FIGS: every pretraining run, the flavor-boundary ones too
+        assert labels == [S.LEGEND[r] for r in V.SUMMARY_ROWS + tuple(n for n, *_ in V.BOUND_SETS)] + [
+            f"last {V.LAST} epochs"]
     e1 = [ax for ax in figures["figE1_mass"].axes if ax.lines][0]
     assert "(%)" in e1.get_ylabel()                                       # in percent, as the appendix's text
     soft = [ln for ln in e1.lines if ln.get_linestyle() == "--"]
@@ -743,9 +735,9 @@ def test_the_render_mode_draws_them_all():
 
 def test_appendix_figures_print_at_scale_1_in_the_main_figures_sizes(figures):
     """HANDOFF RWCFIGS (user RW-C 5): every appendix figure drawn at the text width, 15 cm (the tex prints it at scale
-    1), its text in the sizes of the main figures (style_v5: labels and titles 9 pt, legends 8.5, ticks 8)."""
-    sizes = {S.LABEL_PT5, S.TICK_PT5, S.TITLE_PT5, S.LEGEND_PT5}
-    for stem in STEMS[N_MAIN:-1]:
+    1), its text in the sizes of the main figures (RWD2FIGS, user RW-D2: 9 pt, as the five main figures)."""
+    sizes = {V.MAIN_PT}
+    for stem in STEMS[N_MAIN:]:
         fig = figures[stem]
         assert fig.get_figwidth() / S.CM == pytest.approx(S.PRINT_W) and getattr(fig, "exact_size", False), stem
         got = {round(t.get_fontsize(), 2) for t in fig.findobj(matplotlib.text.Text) if t.get_visible() and t.get_text()}
@@ -791,11 +783,12 @@ def _drawn_texts(fig) -> list:
 
 
 def test_rwd_main_figures_journal_rules(figures):
-    """RW-D (MLST): the five figures in the list's head, 15 cm exactly, no taller than the page, every letter at least
-    9 pt and inside the page; each label set its own marker shape (symbols as well as colour)."""
+    """RW-D (MLST): the five figures in the list's head; every paper figure (RWD2FIGS: the appendix's too) 15 cm
+    exactly, no taller than the page, every letter at least 9 pt and inside the page; each label set its own marker
+    shape (symbols as well as colour)."""
     assert list(V.MAIN) == ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer"]
     assert len(set(V.CURVE_MARKERS[n] for n in V.NETS)) == len(V.NETS)
-    for stem in V.MAIN:
+    for stem in STEMS:
         fig = figures[stem]
         assert fig.get_figwidth() / S.CM == pytest.approx(S.PRINT_W) and getattr(fig, "exact_size", False), stem
         assert fig.get_figheight() / S.CM <= V.PAPER_MAX_H_CM, stem
@@ -805,8 +798,6 @@ def test_rwd_main_figures_journal_rules(figures):
             b = t.get_window_extent(r)
             assert b.x0 >= -0.5 and b.y0 >= -0.5 and b.x1 <= fig.bbox.width + 0.5 and b.y1 <= fig.bbox.height + 0.5, (
                 stem, t.get_text())
-    with V.names():
-        assert S.MARKERS["L162"] == "o"                     # main_style restores the appendix figures' markers
 
 
 def _marks(ax) -> list:
@@ -885,6 +876,10 @@ def test_fig4_gaps_equal_the_build_macros(figures):
     fig = figures["fig4_finetune"]
     cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
     assert len(_marks(cx)) == 12
+    # RWD2FIGS (user RW-D2): (a, b) are fine-tuned at every size; the open/filled key is (c)'s alone; signs explicit
+    assert [t.get_text() for t in fig.legends[1].get_texts()] == [n for _, n, _ in V.GAP_DIRS]
+    assert not [t for t in fig.legends[0].get_texts() if "probe" in t.get_text() or "fine-tuned" in t.get_text()]
+    assert cx.get_xlabel() == "43 or 17 minus 188 classes (points)" and "minus" in V.SIZE_LOWER_Y
     assert [ln for ln in cx.lines if list(ln.get_xdata()) == [0.0, 0.0]]
     assert len([a for a in fig.axes if a.get_label() == V.RATIO_LABEL]) == 2
 
@@ -897,7 +892,8 @@ def test_fig5_curves_and_recall(figures):
     cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
     assert [t.get_text() for t in cx.get_yticklabels()] == [S.JC1_TEX[c] for c in S.JC1_CLASSES]
     assert len(_marks(cx)) == 2 * len(S.JC1_CLASSES)
-    assert len(fig.legends) == 1
+    assert len(fig.legends) == 2                     # RWD2FIGS: the curves' key on top, (c)'s open/filled above (c)
+    assert [t.get_text() for t in fig.legends[1].get_texts()] == [n for _, n, _ in V.JC1_RECALL]
 
 
 def test_fig1_marks_the_three_merges(figures):
@@ -918,3 +914,29 @@ def test_the_body_font_is_embedded_as_true_truetype():
         f = TTFont(path)
         assert "glyf" in f and "CFF " not in f and f["name"].getDebugName(1) == S.BODY_FONT, (style, weight, path)
     assert matplotlib.rcParams["pdf.fonttype"] == 42
+
+
+def test_rwd2_greyscale_names_and_math_text(tmp_path, figures):
+    """RWD2FIGS (user RW-D2): 17 classes at least 3:1 against white, still the lightest nested set; the flavor-boundary
+    groupings named and coloured as Fig. 3 in every figure; the 1% guide darker; the maths glyphs extract as the
+    characters they draw (style_v3.math_tounicode), not their TeX font positions ("!" for an arrow)."""
+    def lum(h):
+        lin = [(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for c in
+               (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    assert 1.05 / (lum(V.V2_SERIES["R16_Q1"]) + 0.05) >= 3.0
+    with V.names():
+        assert S.LEGEND["FLAV_F1R"] == "random reassignment"
+        assert {n: S.SERIES[n] for n, *_ in V.BOUND_SETS} == {n: c for n, _, c, _ in V.BOUND_SETS}
+    assert "random reassignment" in _texts(figures["figC2_flavor"])
+    assert V.CURVE_REFERENCE["linewidth"] >= 0.8
+    import fitz
+    import matplotlib.pyplot as plt
+    import style_v3
+    V.v2_style()
+    fig = S.figure_cm(8.0, 2.0)
+    fig.text(0.05, 0.5, r"$X\to b\bar b$ $\varepsilon_S$ $10^{-2}$ $\ell\nu$")
+    style_v3.save(fig, tmp_path / "math")
+    text = fitz.open(tmp_path / "math.pdf")[0].get_text()
+    assert all(c in text for c in ("→", "ε", "−", "ℓ", "ν")) and "!" not in text, text
+    plt.close("all")

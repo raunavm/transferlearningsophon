@@ -18,21 +18,10 @@ remaining flavor. Here $\ell$ is an electron or muon and $q$ an up or down quark
 \mainfig{15cm}{fig3_boundary}{Placeholder (HANDOFF RWDFIGS): caption by -ca.}
 \mainfig{15cm}{fig4_finetune}{Placeholder (HANDOFF RWDFIGS): caption by -ca.}
 \mainfig{15cm}{fig5_transfer}{Placeholder (HANDOFF RWDFIGS): caption by -ca.}
-\mainfig{15cm}{fig2_accuracy_pair}{Draft: accuracy at $10^6$ training jets on JetClass-II (a) and JetClass (b), with a
-linear probe on the frozen features (open markers) or after fine-tuning (filled markers). The dashed line is the network
-trained from scratch.}
 \mainfig{15cm}{fig5_bbcc}{Linear probes on the frozen features: rejection of $X\to c\bar c$ against $X\to b\bar b$
 efficiency (a) and of light-quark against $b$-quark QCD jets (b), with the ratio to the 188-class model below, and the
 $X\to b\bar b$ against $X\to c\bar c$ rejection at 90\% efficiency against accuracy (c). Mean and standard deviation
 over three seeds or five random groupings.}
-\mainfig{15cm}{fig7_resonance}{Sophon's resonance benchmark for $X\to b\bar b$ (a) and $X\to bs$ (b) against QCD jets, with a
-classifier on the frozen features. The 43- and 17-class sets merge strange with up and down quarks, and the 17-class
-set merges bottom with charm. Lines and bands are the mean and standard deviation over three seeds or five random
-groupings.}
-\mainfig{15cm}{fig9_size}{Fine-tuned accuracy on JetClass-II (a) and JetClass (b) against training-set size,
-with the network trained from scratch dashed. Lower panels: difference to the 188-class model of the same seed.
-Lines and bands, and in the lower panels markers and bars, are the mean and standard deviation over three seeds. The 162- and
-188-class lines in (a) agree within the spread.}
 \mainfig{15cm}{figB1_validation}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so
 levels compare only between models with the same number of classes. Lines and bands are the mean and standard deviation
 over runs. The shading marks the last ten epochs, among which each run's checkpoint is the one of highest validation
@@ -49,9 +38,6 @@ Lower panels give the ratio to the 188-class model.}
 \mainfig{15cm}{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen features
 of the flavor-boundary groupings, which have 17 classes. Each of them puts $X\to b\bar b$ and $X\to c\bar c$ in one class.
 Lines and bands are the mean and standard deviation over two runs, or three seeds for the 188- and 17-class sets.}
-\mainfig{15cm}{fig8_jetclass}{Recall of each JetClass class with the 17-class model minus that with the 188-class model, under a
-linear probe on the frozen features (open) and fine-tuned on $10^6$ jets (filled). Of the nested sets, only the 17-class set merges bottom
-with charm. Markers and bars are the mean and standard deviation over three seeds of the change within each seed.}
 \mainfig{15cm}{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of the
 networks pretrained with one (filled). The dashed line is the soft-drop mass. Markers and bars are the mean and standard
 deviation over three seeds, or two for the networks with a mass output.}
@@ -63,8 +49,4 @@ panels: with minus without. Mean and standard deviation over three seeds without
 \mainfig{15cm}{figE4_probe_scaling}{Linear-probe accuracy against the number of training jets on JetClass-II (188
 classes), JetClass, top tagging and quark--gluon discrimination, ending at the full sets. Lower panels: difference to
 188 classes, paired by seed. Mean and standard deviation over three seeds.}
-\mainfig{15cm}{fig2_accuracy}{Accuracy at $10^6$ training jets on JetClass-II (a, c) and JetClass (b, d), with a
-linear probe on the frozen features (a, b) or after fine-tuning (c, d). The dashed line is the network trained from
-scratch. Markers and bars are the mean and standard deviation over three seeds or five random groupings. Bars smaller
-than a marker are hidden.}
 \end{document}

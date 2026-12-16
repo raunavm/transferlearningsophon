@@ -160,6 +160,45 @@ def _add_heading(fig, text: str) -> None:
     fig.text(0.5, 1 - 0.15 * cm / new_h, text, ha="center", va="top", fontsize=9.0, fontstyle="italic")
 
 
+def _bakoma_unicode() -> dict:
+    """{BaKoMa font name: {its character code: the Unicode it draws}}, from mathtext's own tables."""
+    from matplotlib import _mathtext_data as D
+    out = {}
+    for name, (font, code) in D.latex_to_bakoma.items():
+        uni = ord(name) if len(name) == 1 else D.tex2uni.get(name.lstrip("\\"))      # "−", "%", "(" are themselves
+        if uni is not None:
+            out.setdefault(font, {}).setdefault(code, uni)
+    return out
+
+
+def math_tounicode(pdf: pathlib.Path) -> None:
+    """HANDOFF RWD2FIGS: matplotlib's Type 42 mathtext fonts (BaKoMa cmr10, cmmi10, cmsy10, cmex10) map each glyph to
+    its TeX font position in the ToUnicode CMap, so text extraction reads an arrow as "!" and a bar as a stray
+    character. Rewrite those CMaps to the Unicode the glyph draws (mathtext's tables); the drawing is untouched."""
+    import re
+    import fitz
+    table, doc, changed = _bakoma_unicode(), fitz.open(pdf), False
+    for x in range(1, doc.xref_length()):
+        obj = doc.xref_object(x)
+        m = re.search(r"/BaseFont /[A-Z]{6}\+(C[a-z]+\d+)", obj)
+        if "/Type0" not in obj or not m or m.group(1).lower() not in table or "/ToUnicode" not in obj:
+            continue
+        uni = table[m.group(1).lower()]
+        tu = int(re.search(r"/ToUnicode (\d+) 0 R", obj).group(1))
+        cmap = doc.xref_stream(tu).decode()
+        cids = {c for a, b in re.findall(r"<([0-9a-f]{4})> <([0-9a-f]{4})> \[", cmap, re.I)
+                for c in range(int(a, 16), int(b, 16) + 1)}
+        cids |= {int(c, 16) for c in re.findall(r"^<([0-9a-f]{4})> <[0-9a-f]{4,}>$", cmap, re.I | re.M)}
+        lines = [f"<{c:04x}> <{uni.get(c, c):04x}>" for c in sorted(cids)]
+        head = cmap[:cmap.index("endcodespacerange") + len("endcodespacerange")]
+        doc.update_stream(tu, (f"{head}\n{len(lines)} beginbfchar\n" + "\n".join(lines) + "\nendbfchar\nendcmap\n"
+                               "CMapName currentdict /CMap defineresource pop\nend\nend\n").encode())
+        changed = True
+    if changed:
+        doc.saveIncr()
+    doc.close()
+
+
 def save(fig, path: pathlib.Path) -> list:
     """bbox_inches='tight', as Sophon; vector PDF and a PNG for viewing. Prints how many line vertices lie under each legend."""
     if (text := HEADINGS.get(pathlib.Path(path).stem)) is not None:
@@ -176,5 +215,6 @@ def save(fig, path: pathlib.Path) -> list:
     for suffix, kw in ((".pdf", {"dpi": 600}), (".png", {"dpi": 200})):
         fig.savefig(path.with_suffix(suffix), bbox_inches=None if getattr(fig, "exact_size", False) else "tight", **kw)
         out.append(path.with_suffix(suffix))
+    math_tounicode(path.with_suffix(".pdf"))
     plt.close(fig)
     return out
