@@ -28,9 +28,9 @@ decays with gluons, such as $X\to YY\to b\bar bgg$, are never moved.
 The two other groupings move \VFlavOneMovedN{} of these classes to a destination group and return the same
 \VFlavOneBackN{} classes, $X\to\mu\mu$ and the decays $X\to YY$ to a quark pair and a muon or hadronic-tau pair.
 The source and destination groups then hold \VFlavOneShareSrcPct\% and \VFlavOneShareDstPct\% of the training jets
-with the b-quark boundary and \VFlavOneRShareSrcPct\% and \VFlavOneRShareDstPct\% with the random flavor boundary,
+with the $b$-quark boundary and \VFlavOneRShareSrcPct\% and \VFlavOneRShareDstPct\% with the random flavor boundary,
 against \VFlavZeroShareSrcPct\% and \VFlavZeroShareDstPct\% without a boundary.
-The b-quark boundary moves the \VFlavOneMovedBN{} classes that contain a bottom quark; the random flavor boundary
+The $b$-quark boundary moves the \VFlavOneMovedBN{} classes that contain a bottom quark; the random flavor boundary
 moves \VFlavOneRMovedN{} drawn at random, keeping each pair that differs by exchanging bottom and charm together.
 Table~\ref{tab:flavmaps} counts the pairs of four-quark classes that differ along one quark axis, light meaning $s$ or
 $q$, and the pairs each grouping separates; table~\ref{tab:flavrej} gives their rejection.
@@ -45,7 +45,7 @@ them each flavor-boundary grouping puts in different classes.}\label{tab:flavmap
 pairs among the four-quark classes & \VFlavOrbitPairsBC & \VFlavOrbitPairsBLight & \VFlavOrbitPairsCLight \\
 separated, no flavor boundary & 0 & 0 & 0 \\
 separated, random flavor boundary & 0 & \VFlavOneRSplitBl & \VFlavOneRSplitCl \\
-separated, b-quark boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
+separated, $b$-quark boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -87,7 +87,7 @@ For the probes, the inputs that the top-tagging and quark--gluon data lack (tabl
 \LpSubstitutionTop{} of JetClass-II particles for top tagging and with \LpSubstitutionQg{} for quark--gluon
 discrimination.
 The binary probes on pairs of classes are trained on up to \JcBalPairTrainPerSide{} and tested on up to
-\JcBalPairTestPerSide{} jets of each class of a pair.
+\JcBalPairTestPerSide{} jets of each side of a pair.
 For the resonance benchmark, the classifier on the frozen features has a hidden layer of \DesignHeadHidden{} units and
 two outputs and is trained on \XbbNTrainPerClass{} jets per class for $X\to b\bar b$ and \XbsNTrainPerClass{} for
 $X\to bs$; its reference without pretraining is Sophon's whole network trained on the same jets with
