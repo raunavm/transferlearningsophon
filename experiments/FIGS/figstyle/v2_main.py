@@ -8,17 +8,17 @@ drawn with the rewrite's names (RW-5):
 
   fig1_design         Fig. 1: the label sets as a tree over eight real jets, the three merges marked
   fig2_rankings       Fig. 2 (RW-D): 188-class accuracy, Rej90 X->bb vs cc, QCD with b vs light, per label set
-  fig3_boundary       Fig. 3 (RW-D): Rej90 of the flavor-boundary groupings on four pairs, means and both runs
+  fig3_boundary       Fig. 3 (RW-E): X->bb against X->cc, (a) nested label sets and random groupings, (b) flavor-boundary
   fig4_finetune       Fig. 4 (RW-D): fine-tuned accuracy against size; heavy-flavor gaps at 1% background efficiency
   fig5_transfer       Fig. 5 (RW-D): X->bb and X->bs curves; JetClass recall per class, 17 minus 188 classes
-  fig5_bbcc           appendix: X->bb against X->cc and QCD with b against light, with their ratio to 188 classes
+  fig5_bbcc           appendix: QCD with b against light, with its ratio to 188 classes
   fig2_accuracy_pair, fig2_accuracy, fig7_resonance, fig9_size, fig8_jetclass
                       not in the paper (RELEASE, RWD2FIGS): the earlier Figs. 2, 7, 9 and 8, drawn after the paper's
   fig3_merges         appendix: recall change from 188 classes by kind of merge, at 43 and 17 classes
   fig4_umap           appendix: UMAP of the frozen features of X->bb, X->cc, X->qq and QCD jets, the four nested sets
   figB1_validation    Fig. B1: validation accuracy of the pretraining runs against epoch
   figC1_pairs         Fig. C3: X->bbqq against ccqq, X->bc against bq, cs, QCD bb against cc (old C3 and C4)
-  figC2_flavor        Fig. C2: X->bb against X->cc for the flavour-boundary groupings
+  figC2_flavor        not in the paper (RELEASE, RWEFIGS): X->bb against X->cc, flavor-boundary groupings (now Fig. 3b)
   figC3_confusion     data release (RELEASE): accuracy on the 188 classes against the share of confused jets kept apart
   figC8_benchmarks_size  data release (RELEASE; -ca, user RW-C 2c): fine-tuned accuracy on top tagging and quark-gluon
                       discrimination against the number of training jets (10^3 to 10^5), with the difference to 188 classes
@@ -29,8 +29,8 @@ drawn with the rewrite's names (RW-5):
   figE5_umap_mass     Fig. E5: Fig. C2's UMAP for 162 and 17 classes without and with the mass regression
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
-nothing else; it is drawn only by _bar, _band and _hband, which take the runs (user RW-D: Fig. 3 also marks its two
-runs, RUNS). No min-max, single runs, per-run ticks,
+nothing else; it is drawn only by _bar, _band and _hband, which take the runs (user RW-E (a): no figure shows a
+single run). No min-max, single runs, per-run ticks,
 arrows, bounds, bootstrap or combined spreads; the random grouping is one entry whose runs are its five groupings; a
 quantity with one run is not drawn (mean_sd refuses it). tests/test_v2_main_figures.py checks this in the source.
 Rules of the five main figures (ledger 36): 15 cm wide, text at least 8 pt; colour the label set only; open or dashed
@@ -636,11 +636,12 @@ def _marker_key(net: str) -> dict:
 
 
 def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs: dict, key: str,
-                 nets: tuple = NETS) -> tuple:
+                 nets: tuple = NETS, refs: tuple = ()) -> tuple:
     """One pair at (x, top) cm: each label set's mean rejection curve over its runs (NETS; the random grouping over its
     five groupings), every curve from where the 188-class one starts and only where every run lets at least 20
     background jets through (pair_curves); below it the ratio to the 188-class mean with each curve's SD band
-    (ledger 37, 1.4). Returns (the curve axes, the ratio axes, the ratio values drawn)."""
+    (ledger 37, 1.4); a set in refs only as a thin line of its mean and of its mean's ratio, no band (Fig. 3(b)).
+    Returns (the curve axes, the ratio axes, the ratio values drawn)."""
     ax = S.axes_cm(fig, x, top, w, h)
     rx = S.axes_cm(fig, x, top + h + 0.1, w, rh, sharex=ax)
     ax.tick_params(labelbottom=False)
@@ -654,9 +655,14 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
         eps, rej = curves[net]
         keep = eps >= start - 1e-9
         eps, rej = eps[keep], rej[:, keep]
-        look = S.look(net, linewidth=S.LW_CURVE, zorder=2.0, linestyle=CURVE_LS[net])
+        look = S.look(net, linewidth=REF_LW if net in refs else S.LW_CURVE, zorder=2.0, linestyle=CURVE_LS[net])
         ax.plot(eps, _curve_mean(rej.T), **look)
         common, a, b = np.intersect1d(np.round(eps, 9), np.round(ref_eps, 9), return_indices=True)
+        if net in refs:
+            r = _curve_mean(rej[:, a].T) / _curve_mean(ref_rej[:, b].T)
+            rx.plot(common, r, **look)
+            vals += list(r)
+            continue
         m, s = _band(rx, common, rej[:, a].T, look["color"], ref_at=ref_rej[:, b].T,
                      line=look)
         vals += list(m - s) + list(m + s)
@@ -771,17 +777,17 @@ def _curve_panel(fig, x: float, top: float, w: float, h: float, rh: float, docs:
 
 
 def draw_fig5_bbcc(path: pathlib.Path) -> None:
-    """Appendix (HANDOFF RWD2FIGS, user RW-D2; the accuracy-against-rejection panel retired): (a) rejection of X->cc
-    against X->bb efficiency and (b) of light QCD jets against the efficiency for QCD jets with a bottom quark, each
-    over its ratio to 188 classes (_pair_curves: curves only where every run lets at least 20 background jets
-    through); nested sets and random groupings; one legend above."""
+    """Appendix (HANDOFF RWEFIGS 3, user RW-E: X->bb vs cc is Fig. 3(a) now): rejection of light QCD jets against the
+    efficiency for QCD jets with a bottom quark over its ratio to 188 classes (_pair_curves: curves only where every
+    run lets at least 20 background jets through); nested sets and random groupings; one legend above."""
     docs = R._family("pairs")
-    w, h, rh, gap, left, top = 6.1, 4.4, 1.9, 1.25, 1.2, 1.9     # the curve panels; (b)'s "1.00" inside the page;
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)       # top: the 9-pt legend's two rows
-    ax, _ = _curve_panel(fig, left, top, w, h, rh, docs, BBCC)
-    qx, _ = _curve_panel(fig, left + w + gap, top, w, h, rh, docs, QCD_B, ratio_label=False)
-    S.letter_panels([ax, qx])
+    w, h, rh, top = 7.6, 4.4, 1.9, 1.25                           # Fig. C2's earlier single panel, centred
+    left = (S.PRINT_W - w) / 2 + 0.4
+    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)       # top: the legend's two rows, no title
+    qx, _ = _curve_panel(fig, left, top, w, h, rh, docs, QCD_B)
+    S.title(qx, "(a)")                     # _start_at_188 finds a panel by its letter
     _start_at_188(fig)
+    qx.set_title("")                       # one panel: no letter, no title (the axis labels name the pair)
     _pair_legend(fig)
     S.save(fig, path)
 
@@ -882,7 +888,7 @@ def draw_figC3_confusion(path: pathlib.Path) -> None:
 # ------------------------------------------------------------------ Fig. E1: jet mass resolution
 MASS_RES = C.P.DATA / "head" / "mass_sd_boot_v5.json"      # experiments/EVAL/mass_sd_boot.py (ATLAS resolution)
 MASS_MODELS = (("188 classes", "L188"), ("162 classes", "L162"), ("43 classes", "R42_Q1"), ("17 classes", "R16_Q1"),
-               ("162 classes + mass", "L162_MASS"), ("17 classes + mass", "R16_Q1_MASS"))
+               ("162 classes + mass", "L162_MASS"), ("17 classes + mass", "R16_Q1_MASS"))    # mass_sd_boot_v5's keys
 MASS_BIN = "all|inclusive"
 
 
@@ -892,9 +898,8 @@ def draw_figE1_mass(path: pathlib.Path) -> None:
     pretrained with one (filled), mean +- SD over runs, each in its label set's colour; the soft-drop mass's resolution
     a dashed line; in percent, as the appendix's text (coordinator 2026-12-11); a legend row above. No untrained network, no linear probe (the text claims neither)."""
     groups = json.loads(MASS_RES.read_text())["groups"]
-    w, h, top = 9.0, 5.6, 1.0
-    left = (S.PRINT_W - w) / 2 + 0.4
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.55)
+    w, h, top, left = 12.6, 6.4, 1.0, 2.0          # RWEFIGS 6: each tick "188 classes" on one line
+    fig = S.figure_cm(S.PRINT_W, top + h + 1.85)
     ax = S.axes_cm(fig, left, top, w, h)
     S.fine_grid(ax)
     softdrop = {g["mlp"][MASS_BIN]["softdrop"] for g in groups.values() if "mlp" in g}
@@ -914,15 +919,15 @@ def draw_figE1_mass(path: pathlib.Path) -> None:
     ax.set_ylim(min(vals) - pad, max(vals) + pad)
     ax.set_xlim(-0.5, len(MASS_MODELS) - 0.5)
     ax.xaxis.set_major_locator(ticker.FixedLocator(range(len(MASS_MODELS))))
-    ax.xaxis.set_major_formatter(ticker.FixedFormatter([n.replace(" classes", "").replace(" + ", "\n+ ")
-                                                        for n, _ in MASS_MODELS]))
+    ax.xaxis.set_major_formatter(ticker.FixedFormatter([S.LEGEND[net].replace(" + mass ", "\n+ mass\n")
+                                                        for _, net in MASS_MODELS]))     # RWEFIGS 6: the paper's names
     ax.xaxis.set_minor_locator(ticker.NullLocator())
     ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
-    ax.set_xlabel("Pretraining label set (classes)", loc="center", fontsize=S.LABEL_PT5)
+    ax.set_xlabel(ACC_XLABEL, loc="center", fontsize=S.LABEL_PT5)
     ax.set_ylabel(r"Mass resolution $\sigma_r$ (%)", loc="center", fontsize=S.LABEL_PT5)
     handles = [Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=S.GREY_DARK, markerfacecolor="white",
                       label="MLP probe on the frozen features"),
-               Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=S.GREY_DARK, label="mass output"),
+               Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=S.GREY_DARK, label="mass regression output"),
                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="soft-drop mass")]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
     S.save(fig, path)
@@ -1728,7 +1733,8 @@ def _log_ticks(ax, lo: float, hi: float, steps=(1, 2, 5)) -> None:
 # Fig. 2: when do the rankings disagree? Three aligned dot plots, rows the label sets, the random grouping apart.
 RANK_Y = (0.0, 1.0, 2.0, 3.0, 4.4)
 RANK_DIVIDER = 3.7
-RANK_ROWS = {"L188": "188", "L162": "162", "R42_Q1": "43", "R16_Q1": "17 (nested)", "RAND": "17 (random)"}
+RANK_ROWS = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes",
+             "RAND": "17 classes (random)"}      # RW-E (b): the paper's names
 RANK_DOT, RANK_CAP = 5.0, 1.6
 RANK_PANELS = ((None, "(a) 188-class accuracy", "Accuracy (%)"),
                (BBCC, r"(b) $X\to b\bar b$ vs $X\to c\bar c$", "Rejection of $X\\to c\\bar c$\nat 90% efficiency"),
@@ -1749,7 +1755,7 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
     log scale; rows 188, 162, 43, 17 nested, a dotted rule, 17 random; mean +- SD over runs (three per nested set, the
     five random groupings), each set its colour and marker shape."""
     vals = rank_values()
-    left, w, gap, top, h = 2.45, 3.85, 0.5, 0.75, 3.6
+    left, w, gap, top, h = 3.4, 3.5, 0.5, 0.75, 3.6        # left: "17 classes (random)" at 9 pt (RW-E names)
     fig = S.figure_cm(S.PRINT_W, top + h + 1.45)
     ends = [m + k * s for p in (BBCC, QCD_B) for n in NETS for m, s in [mean_sd(vals[p][n])] for k in (-1, 1)]
     lo, hi = min(ends) / 1.5, max(ends) * 1.5
@@ -1772,67 +1778,55 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
         S.title(ax, title)
         ax.set_xlabel(xlabel, fontsize=S.LABEL_PT5)
         axes.append(ax)
-    axes[0].set_ylabel("Pretraining labels", fontsize=S.LABEL_PT5)            # -ca: the layout example's
+    axes[0].set_ylabel(ACC_XLABEL, fontsize=S.LABEL_PT5)            # RWEFIGS 4: "Pretraining label set"
     S.save(fig, path)
 
 
-# Fig. 3: does supervision extend to other channels? The flavor-boundary groupings (Table A2's runs and source).
-BOUND_PAIRS = ("bbqq_vs_ccqq", BBCC, QCD_BBCC, "gg_vs_qq")
-BOUND_NAMES = {"bbqq_vs_ccqq": r"$X\to b\bar b qq$ vs $c\bar c qq$", BBCC: r"$X\to b\bar b$ vs $c\bar c$",
-               QCD_BBCC: r"QCD $b\bar b$ vs $c\bar c$", "gg_vs_qq": r"$X\to gg$ vs $q\bar q$"}
+# Fig. 3 (user RW-E): X->bb against X->cc for every pretraining label set, as Fig. 5(a, b): (a) the nested label sets
+# and the random groupings, (b) the flavor-boundary groupings (two runs each) with 188 and 17 classes as thin references
 # (label set, its name, colour, marker): not the random groupings' orange diamond of Fig. 2
 BOUND_SETS = (("FLAV_F0", "no flavor boundary", "#444444", "o"),
-              ("FLAV_F1R", "random reassignment", "#882E72", "^"),
+              ("FLAV_F1R", "random flavor boundary", "#882E72", "^"),
               ("FLAV_F1", r"$b$-quark boundary", "#1965B0", "s"))
-BOUND_OFFSET = 0.28
-# user RW-D (LEDGER RW-D and -ca's note of 16 Dec): "Show both runs if legible, alongside the prescribed means and SD" --
-# Fig. 3 only, the one exception to ledger 37's no-run-marks rule: each run a small open mark of its treatment's shape,
-# just under the mean (gid RUNS; tests/test_v2_main_figures.py allows it here alone)
-RUNS, RUN_DOT, RUN_DY = "runs", 2.6, 0.13
-FLAV_REJ90 = C.P.DATA / "e38"          # rej90_flav_<pair>.json: v2_rev38.e2's source of Table A2
-
-
-def bound_rej90() -> dict:
-    """{pair: {flavor-boundary set: {run: Rej90}}} from e38/rej90_flav_<pair>.json, the runs of the build's run lists;
-    the build stops where a run is missing or lets fewer than MIN_BKG background jets through (v2_rev38.e2's rule)."""
-    runs, out = M._pooled(C.RUNS), {}
-    for pair in BOUND_PAIRS:
-        doc = json.loads((FLAV_REJ90 / f"rej90_flav_{pair}.json").read_text())["models"]
-        for net, *_ in BOUND_SETS:
-            if not runs[net] or any(m not in doc or doc[m]["n_bkg_pass"] < MIN_BKG for m in runs[net]):
-                raise SystemExit(f"FATAL: rej90_flav_{pair}.json: {net} runs {runs[net]} missing or < {MIN_BKG} pass")
-            out.setdefault(pair, {})[net] = {m: float(doc[m]["rej90"]) for m in runs[net]}
-    return out
+BOUND_NETS = tuple(net for net, *_ in BOUND_SETS)
+BOUND_REFS = ("L188", "R16_Q1")       # (b)'s references, thin, their means only
+REF_LW = 0.6                          # pt: a reference line
 
 
 def draw_fig3_boundary(path: pathlib.Path) -> None:
-    """HANDOFF RWDFIGS 3: binary linear probes (Rej90) of the three flavor-boundary 17-class groupings, two runs each,
-    mean +- SD; rows X->bbqq vs ccqq (the altered pair), X->bb vs cc, QCD bb vs cc, X->gg vs qq (contrast); the three
-    treatments offset within each row; both runs as small open marks under each mean (RW-D); one log axis; one legend
-    above."""
-    rej = bound_rej90()
-    left, w, top, h = 3.3, 11.35, 0.95, 5.4
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.0)
-    ax = S.axes_cm(fig, left, top, w, h)
-    ys = list(range(len(BOUND_PAIRS)))
-    _rows(ax, [BOUND_NAMES[p] for p in BOUND_PAIRS], ys, rules=[y + 0.5 for y in ys[:-1]])
-    ends, handles = [], []
-    for k, (net, name, colour, marker) in enumerate(BOUND_SETS):
-        for y, pair in zip(ys, BOUND_PAIRS):
-            yk = y + (k - 1) * BOUND_OFFSET
-            _bar(ax, list(rej[pair][net].values()), yk, colour, marker=marker, caps=RANK_CAP, size=RANK_DOT)
-            ax.plot(list(rej[pair][net].values()), [yk + RUN_DY] * len(rej[pair][net]), linestyle="none",
-                    marker=marker, markersize=RUN_DOT, markerfacecolor="white", markeredgecolor=colour,
-                    markeredgewidth=0.7, zorder=2.5, gid=RUNS)
-            m, s = mean_sd(list(rej[pair][net].values()))
-            ends += [m - s, m + s]
-        handles.append(Line2D([], [], linestyle="none", marker=marker, markersize=RANK_DOT, color=colour,
-                              label=name))
-    handles.append(Line2D([], [], linestyle="none", marker="o", markersize=RUN_DOT, markerfacecolor="white",
-                          markeredgecolor=S.GREY_DARK, markeredgewidth=0.7, label="one run"))
-    _log_ticks(ax, min(ends) / 1.4, max(ends) * 1.4)
-    ax.set_xlabel("Background rejection at 90% signal efficiency", fontsize=S.LABEL_PT5)
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, columnspacing=2.0, handlelength=1.2)
+    """HANDOFF RWEFIGS 1 (user RW-E): rejection of X->cc against X->bb efficiency, binary linear probes on frozen
+    features, each curve the mean over runs with an SD band, over its ratio to 188 classes (_pair_curves: only where
+    every run lets at least MIN_BKG background jets through); (a) the nested label sets and the random groupings,
+    (b) the three flavor-boundary groupings with the 188- and 17-class means as thin reference lines; one y range for
+    both; each panel's legend above it."""
+    docs = R._family("pairs")
+    w, h, rh, gap, left, top = 6.1, 4.4, 1.9, 1.25, 1.2, 2.25       # top: each 9-pt legend's three rows
+    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
+    ax, rx, va = _pair_curves(fig, left, top, w, h, rh, docs, BBCC)
+    bx, rbx, vb = _pair_curves(fig, left + w + gap, top, w, h, rh, docs, BBCC, nets=BOUND_NETS + BOUND_REFS,
+                               refs=BOUND_REFS)
+    S.title(ax, "Nested label sets, random groupings")
+    S.title(bx, "Flavor-boundary groupings")
+    S.labels(ax, ylabel=r"Rejection of $X\to c\bar{c}$")
+    S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=PAIR_RLABEL)
+    S.labels(rbx, xlabel=r"$X\to b\bar{b}$ efficiency")
+    R._y_range([ax, bx])
+    R._ratio_axis([rx, rbx], va + vb + [10 ** 0.25], "log")     # room above 1: its label clear of the curve panel
+    for a in (ax, bx):
+        a.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
+        S.clear_edge_labels(a, low=True)
+    S.letter_panels([ax, bx])
+    _start_at_188(fig)
+    for a, nets, refs in ((ax, NETS, ()), (bx, BOUND_NETS, BOUND_REFS)):
+        keys = [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=S.LW_CURVE, label=S.LEGEND[n])
+                for n in nets]
+        keys += [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=REF_LW, label=S.LEGEND[n])
+                 for n in refs]
+        box = a.get_position()           # (b)'s legend to its panel's right edge: inside the page
+        fig.legend(handles=keys, loc="upper right" if refs else "upper center",
+                   bbox_to_anchor=(box.x1 if refs else (box.x0 + box.x1) / 2,
+                   1 - S.LEGEND_TOP * S.CM / fig.get_figheight()), ncol=2, frameon=False, fontsize=S.LEGEND_PT5,
+                   borderpad=0.2, labelspacing=0.3, columnspacing=0.8, handlelength=2.0)
     S.save(fig, path)
 
 
@@ -1957,9 +1951,9 @@ MAIN = ("fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_
 # the stems keep their earlier names)
 # HANDOFF RWDFIGS (user RW-D): the five figures of the MLST rebuild, then the appendix's in the order the text cites
 # them (RWD2FIGS, user RW-D2; -ca 16 Dec)
-FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.8),
+FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.4),
            ("fig3_boundary", draw_fig3_boundary, 15.0, 6.1), ("fig4_finetune", draw_fig4_finetune, 15.0, 6.0),
-           ("fig5_transfer", draw_fig5_transfer, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
+           ("fig5_transfer", draw_fig5_transfer, 15.0, 6.1),
            ("figB1_validation", draw_figB1_validation, 15.0, 6.1), ("fig3_merges", draw_fig3_merges, 15.0, 6.1),
            ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 3.4),
            ("figC1_pairs", draw_figC1_pairs, 15.0, 3.8),
@@ -1968,21 +1962,21 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_ra
            ("figE5_umap_mass", draw_figE5_umap_mass, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1))
 # not in the paper; still drawn, after the paper's: HANDOFF RWFIGS (user RW-T 4) C3 and E2; -ca 15 Dec (user RW-C 2c)
 # C8, its runs below the full sets on the mid-November step rule; HANDOFF RWD2FIGS (user RW-D2) the earlier Fig. 2s,
-# Fig. 7 (now Fig. 5a, b), Fig. 9 (Fig. 4a, b) and Fig. 8 (Fig. 5c)
+# Fig. 7 (now Fig. 5a, b), Fig. 9 (Fig. 4a, b) and Fig. 8 (Fig. 5c); HANDOFF RWEFIGS (user RW-E) C2 (now Fig. 3b)
 RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1),
            ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1),
            ("fig2_accuracy_pair", draw_fig2_pair, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 15.0, 6.1),
            ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1), ("fig9_size", draw_fig9_size, 15.0, 6.1),
-           ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1))
+           ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "fig3_boundary": "fig:boundary",
-                "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer", "figC2_flavor": "fig:flavorcurves",
+                "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer",
                 "figB1_validation": "fig:validation", "fig3_merges": "fig:merges", "fig5_bbcc": "fig:pairs",
                 "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs", "figE4_probe_scaling": "fig:probescaling",
                 "figE3_mass_size": "fig:masssize", "figE5_umap_mass": "fig:umapmass", "figE1_mass": "fig:mass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
-             "fig3_boundary": (0.3, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.3),      # RW-D: dot plots of rows, wide "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
+             "fig3_boundary": (0.5, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.3),      # RW-D: dot plots of rows, wide "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}
 
 

@@ -31,12 +31,13 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer",   # HANDOFF RWDFIGS
-         "figC2_flavor", "figB1_validation", "fig3_merges", "fig5_bbcc", "fig4_umap", "figC1_pairs",
+         "figB1_validation", "fig3_merges", "fig5_bbcc", "fig4_umap", "figC1_pairs",
          "figE4_probe_scaling", "figE3_mass_size", "figE5_umap_mass", "figE1_mass"]    # RWD2FIGS: the text's order
 RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
            "figC8_benchmarks_size",                     # -ca 15 Dec (user RW-C 2c)
-           "fig2_accuracy_pair", "fig2_accuracy", "fig7_resonance", "fig9_size", "fig8_jetclass"]    # RWD2FIGS
-LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer", "fig:flavorcurves",
+           "fig2_accuracy_pair", "fig2_accuracy", "fig7_resonance", "fig9_size", "fig8_jetclass",    # RWD2FIGS
+           "figC2_flavor"]                                                                      # RWEFIGS (now Fig. 3b)
+LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer",
           "fig:validation", "fig:merges", "fig:pairs", "fig:umap", "fig:otherpairs", "fig:probescaling", "fig:masssize",
           "fig:umapmass", "fig:mass"]
 N_MAIN = 5
@@ -138,7 +139,7 @@ def test_the_figures_rules(figures):
         assert not [ax for ax in fig.axes if ax.get_legend()], stem
         # RWD2FIGS: Figs. 4 and 5 also key their panel (c)'s open/filled markers above it
         assert len(fig.legends) == {"fig1_design": 0, "fig2_rankings": 0, "fig3_merges": 0, "fig4_finetune": 2,
-                                    "fig5_transfer": 2}.get(stem, 1), stem
+                                    "fig5_transfer": 2, "fig3_boundary": 2}.get(stem, 1), stem
         if fig.legends:
             box = fig.legends[0].get_window_extent(fig.canvas.get_renderer())
             top = max(ax.get_position().y1 for ax in fig.axes) * fig.bbox.height
@@ -245,12 +246,11 @@ def test_fig2_pair_probe_open_and_fine_tuned_filled_in_two_panels(figures):
 
 
 def test_no_figure_draws_single_runs(figures):
-    """PI 2026-12-10: mean +- SD over runs and nothing else; no run dots in any figure."""
+    """PI 2026-12-10, user RW-E (a): mean +- SD over runs and nothing else; no run marks in any figure, no exception."""
     import inspect
     assert "runs_size" not in inspect.signature(V._bar).parameters
+    assert not hasattr(V, "RUNS") and not hasattr(V, "RUN_DY")
     for stem, fig in figures.items():
-        if stem == "fig3_boundary":          # user RW-D: "Show both runs if legible" (test_fig3_boundary_...)
-            continue
         assert not [ln for ax in fig.axes for ln in ax.lines if ln.get_gid() == "runs"], stem
 
 
@@ -315,15 +315,16 @@ def test_figE5_umap_without_and_with_the_mass_regression(figures):
     assert len(stems) == 6 and len({V.umap_points(stem)["rows_sha256"] for stem in stems}) == 1
 
 
-def test_fig5_bbcc_two_curve_panels(figures):
-    """RWD2FIGS (user RW-D2): (a) X->bb vs cc and (b) QCD with b vs light, each curve panel over one ratio panel; the
-    accuracy-against-rejection panel retired (now Fig. 2)."""
+def test_fig5_bbcc_the_qcd_panel_only(figures):
+    """RWEFIGS 3 (user RW-E): only the rejection of light QCD jets against the efficiency for QCD jets with a bottom
+    quark, one curve panel over its ratio panel (X->bb vs cc is Fig. 3(a)); the nested sets and the random groupings."""
     fig = figures["fig5_bbcc"]
-    a, q = _panels(fig)
-    assert "QCD with $b$" in q.get_title() and "QCD" not in a.get_title()
-    assert all(ax.get_position().width * fig.get_figwidth() / S.CM >= 6.1 - 1e-6 for ax in (a, q))
-    for ax in (a, q):
-        assert len([rx for rx in fig.axes if rx.get_shared_x_axes().joined(rx, ax) and rx is not ax]) == 1
+    assert len(fig.axes) == 2
+    q, rx = fig.axes
+    assert q.get_ylabel() == "Rejection of light QCD" and "QCD with $b$" in rx.get_xlabel()
+    assert rx.get_shared_x_axes().joined(rx, q) and q.get_yscale() == "log"
+    with V.names():
+        assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
 
 
 def test_the_curves_are_told_apart_by_line_style(figures):
@@ -335,7 +336,7 @@ def test_the_curves_are_told_apart_by_line_style(figures):
     assert len(set(map(str, dash.values()))) == len(dash)
     paper = _paper_series()
     of = {paper[n].lower(): n for n in V.CURVE_LS}                                # the v2 palette (V.names)
-    for stem in ("fig5_bbcc", "fig7_resonance", "figC1_pairs", "figC2_flavor"):
+    for stem in ("fig3_boundary", "fig5_bbcc", "fig7_resonance", "figC1_pairs", "figC2_flavor"):
         fig, seen = figures[stem], 0
         for ax in fig.axes:
             for ln in ax.lines:
@@ -346,7 +347,7 @@ def test_the_curves_are_told_apart_by_line_style(figures):
                 assert ln._unscaled_dash_pattern == dash[net], (stem, net)
                 seen += 1
         assert seen, stem
-        keys = fig.legends[0].legend_handles
+        keys = [h for leg in fig.legends for h in leg.legend_handles]
         for h in keys:
             net = of[str(h.get_color()).lower()]
             assert h._unscaled_dash_pattern == dash[net], (stem, net)
@@ -834,33 +835,58 @@ def test_fig2_rankings_reproduce_table2_and_table_c2(figures):
     assert panels[1].get_xscale() == panels[2].get_xscale() == "log"
     assert panels[1].get_xlim() == panels[2].get_xlim()
     assert [t.get_text() for t in panels[0].get_yticklabels()] == [V.RANK_ROWS[n] for n in V.NETS]
+    # RWEFIGS 4 (user RW-E (b)): the paper's names
+    assert [V.RANK_ROWS[n] for n in V.NETS] == ["188 classes", "162 classes", "43 classes", "17 classes",
+                                                "17 classes (random)"]
+    assert panels[0].get_ylabel() == "Pretraining label set"
 
 
-def test_fig3_boundary_reproduces_table_a2(figures):
-    """RWDFIGS 3: Table A2's means and SDs over the two runs of each flavor-boundary grouping; rows in the brief's order,
-    three treatments per row, the middle one named so it is not the random groupings of Fig. 2."""
-    rej = V.bound_rej90()
-    want = {"bb_vs_cc": {"FLAV_F0": (50, 40, 10), "FLAV_F1": (490, 40, 10), "FLAV_F1R": (190, 60, 10)},
-            "bbqq_vs_ccqq": {"FLAV_F0": (11, 6, 1), "FLAV_F1": (168, 6, 1), "FLAV_F1R": (67, 10, 1)},
-            "qcd_bb_vs_cc": {"FLAV_F0": (6.1, 1.7, 0.1), "FLAV_F1": (35.6, 0.4, 0.1), "FLAV_F1R": (19.3, 1.5, 0.1)},
-            "gg_vs_qq": {"FLAV_F0": (6.0, 0.4, 0.1), "FLAV_F1": (5.97, 0.16, 0.01), "FLAV_F1R": (6.26, 0.21, 0.01)}}
-    for pair, sets in want.items():
-        for net, (m, sd, d) in sets.items():
-            got = V.mean_sd(list(rej[pair][net].values()))
-            assert len(rej[pair][net]) == 2 and _close(got[0], m, d) and _close(got[1], sd, d), (pair, net, got)
-    assert V.BOUND_PAIRS == ("bbqq_vs_ccqq", "bb_vs_cc", "qcd_bb_vs_cc", "gg_vs_qq")
+def test_fig3_boundary_curves(figures):
+    """RWEFIGS 1 (user RW-E): rejection of X->cc against X->bb efficiency, as Fig. 5(a, b): (a) the nested label sets and
+    the random groupings, (b) the three flavor-boundary groupings, each the mean of its runs (pair_curves) with an SD
+    band in the ratio panel, and 188 and 17 classes thin, their means only; one y range; each panel's own legend; no
+    run marks."""
     fig = figures["fig3_boundary"]
-    texts = _texts(fig)
-    assert "random reassignment" in texts and S.LEGEND["RAND"] not in texts
-    ax = [a for a in fig.axes if a.get_xscale() == "log"][0]
-    runs = [ln for ln in ax.lines if ln.get_gid() == V.RUNS]
-    dots = [ln for ln in _marks(ax) if ln.get_gid() != V.RUNS]
-    assert len(dots) == 12 and len({ln.get_marker() for ln in dots}) == 3
-    # user RW-D: both runs beside each mean, the stored values themselves (never from a rounded summary)
-    assert len(runs) == 12 and sorted(x for ln in runs for x in ln.get_xdata()) == pytest.approx(
-        sorted(v for p in rej.values() for d in p.values() for v in d.values()))
-    assert all(ln.get_markersize() < dots[0].get_markersize() and ln.get_markerfacecolor() in ("white", "w")
-               for ln in runs)
+    a, b = _panels(fig)
+    ra, rb = [[r for r in fig.axes if r is not ax and r.get_shared_x_axes().joined(r, ax)][0] for ax in (a, b)]
+    assert a.get_ylim() == b.get_ylim() and ra.get_ylim() == rb.get_ylim()
+    docs = V.R._family("pairs")
+    paper = _paper_series()
+    for ax, rx, nets in ((a, ra, V.NETS), (b, rb, V.BOUND_NETS + V.BOUND_REFS)):
+        for net in nets:
+            eps, rej = V.pair_curves(docs, net, V.BBCC)
+            lines = [ln for ln in ax.lines if str(ln.get_color()).lower() == paper[net].lower()]
+            assert len(lines) == 1, net
+            x, y = lines[0].get_xdata(), lines[0].get_ydata()
+            k = np.searchsorted(np.round(eps, 9), np.round(x, 9))
+            assert np.allclose(y, rej.mean(axis=0)[k]), net
+            thin = net in V.BOUND_REFS and ax is b
+            assert lines[0].get_linewidth() == pytest.approx(V.REF_LW if thin else V.PAPER_LW_CURVE), net
+        bands = [c for c in rx.collections if c.get_array() is None and len(c.get_paths())]
+        assert len(bands) == len(nets) - (len(V.BOUND_REFS) if ax is b else 0)
+    with V.names():
+        assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
+        assert [t.get_text() for t in fig.legends[1].get_texts()] == [
+            "no flavor boundary", "random flavor boundary", r"$b$-quark boundary", "188 classes", "17 classes"]
+    assert "one run" not in _texts(fig)
+
+
+def test_rwe_one_vocabulary_in_every_paper_figure(figures):
+    """User RW-E (b): no paper figure says scheme, partition, "(nested)", reassignment, one run, seed or run 1/2
+    ("nested label sets" is the paper's term)."""
+    bad = re.compile(r"scheme|partition|\(nested\)|reassign|one run|seed|\brun [12]\b", re.I)
+    assert not {stem: hits for stem in STEMS if (hits := [t for t in _texts(figures[stem]) if bad.search(t)])}
+
+
+def test_figE1_names(figures):
+    """RWEFIGS 6: x label, the six ticks in the paper's names, "mass regression output"."""
+    fig = figures["figE1_mass"]
+    ax = [a for a in fig.axes if a.lines][0]
+    assert ax.get_xlabel() == "Pretraining label set"
+    assert [t.get_text().replace("\n", " ") for t in ax.get_xticklabels()] == [
+        "188 classes", "162 classes", "43 classes", "17 classes", "162 classes + mass regression",
+        "17 classes + mass regression"]
+    assert [t.get_text() for t in fig.legends[0].get_texts()][1] == "mass regression output"
 
 
 def test_fig4_gaps_equal_the_build_macros(figures):
@@ -927,9 +953,9 @@ def test_rwd2_greyscale_names_and_math_text(tmp_path, figures):
         return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
     assert 1.05 / (lum(V.V2_SERIES["R16_Q1"]) + 0.05) >= 3.0
     with V.names():
-        assert S.LEGEND["FLAV_F1R"] == "random reassignment"
+        assert S.LEGEND["FLAV_F1R"] == "random flavor boundary"
         assert {n: S.SERIES[n] for n, *_ in V.BOUND_SETS} == {n: c for n, _, c, _ in V.BOUND_SETS}
-    assert "random reassignment" in _texts(figures["figC2_flavor"])
+    assert "random flavor boundary" in _texts(figures["fig3_boundary"])
     assert V.CURVE_REFERENCE["linewidth"] >= 0.8
     import fitz
     import matplotlib.pyplot as plt
