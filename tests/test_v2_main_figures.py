@@ -30,13 +30,14 @@ import v2_main as V  # noqa: E402
 INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|transfer head|"
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
-STEMS = ["fig1_design", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
+STEMS = ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer",   # HANDOFF RWDFIGS
+         "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
          "fig4_umap", "figC1_pairs", "figC2_flavor", "fig8_jetclass",
          "figE1_mass", "figE5_umap_mass", "figE3_mass_size", "figE4_probe_scaling",
          "fig2_accuracy"]      # -ca 15 Dec: the pair is Fig. 2; the earlier 2x2 last (installment only)
 RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
            "figC8_benchmarks_size"]                     # -ca 15 Dec (user RW-C 2c)
-LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
+LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
           "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:jcclasses",
           "fig:mass", "fig:umapmass", "fig:masssize", "fig:probescaling", "fig:accuracyearlier"]
 N_MAIN = 5
@@ -120,7 +121,8 @@ def test_no_label_is_an_internal_name_and_no_main_figure_shows_the_flavor_bounda
     assert set(figures) == set(STEMS + RELEASE)
     bad = {stem: hits for stem, fig in figures.items() if (hits := [t for t in _texts(fig) if INTERNAL.search(t)])}
     assert not bad
-    assert not [s_ for s_ in V.MAIN if any("boundary" in t for t in _texts(figures[s_]))]
+    # RW-D: the flavor-boundary groupings are Fig. 3; no other main figure shows them
+    assert not [s_ for s_ in V.MAIN if s_ != "fig3_boundary" and any("boundary" in t for t in _texts(figures[s_]))]
 
 
 def test_the_figures_rules(figures):
@@ -134,7 +136,7 @@ def test_the_figures_rules(figures):
                  if t.get_text().strip() and t.get_fontsize() < 8.0 - 1e-6}
         assert not small, (stem, small)
         assert not [ax for ax in fig.axes if ax.get_legend()], stem
-        assert len(fig.legends) == (stem not in ("fig1_design", "fig3_merges")), stem
+        assert len(fig.legends) == (stem not in ("fig1_design", "fig2_rankings", "fig3_merges")), stem
         if fig.legends:
             box = fig.legends[0].get_window_extent(fig.canvas.get_renderer())
             top = max(ax.get_position().y1 for ax in fig.axes) * fig.bbox.height
@@ -768,3 +770,125 @@ def test_size_figures_lower_markers_apart_and_inside(figures):
                 continue
             steps = [b - a for a, b in zip(xs, xs[1:]) if b - a < 0.3 * cm]           # neighbours at one size
             assert steps and min(steps) >= 0.99 * V.SIZE_DODGE_CM * cm, (stem, min(steps) / cm)
+
+
+# ------------------------------------------------------------------ HANDOFF RWDFIGS (user RW-D): the five main figures
+def _drawn_texts(fig) -> list:
+    """The texts the figure prints: visible, not empty, and tick labels only inside their axis's view."""
+    fig.canvas.draw()
+    out = []
+    for ax in fig.axes:
+        for axis, lim in ((ax.xaxis, ax.get_xlim()), (ax.yaxis, ax.get_ylim())):
+            lo, hi = min(lim), max(lim)
+            out += [t for tk in axis.get_major_ticks() if lo - 1e-9 <= tk.get_loc() <= hi + 1e-9
+                    for t in (tk.label1, tk.label2) if t.get_visible() and t.get_text().strip()]
+    ticks = {id(t) for ax in fig.axes for axis in (ax.xaxis, ax.yaxis) for tk in axis.get_major_ticks()
+             for t in (tk.label1, tk.label2)}
+    return out + [t for t in fig.findobj(matplotlib.text.Text)
+                  if id(t) not in ticks and t.get_visible() and t.get_text().strip()]
+
+
+def test_rwd_main_figures_journal_rules(figures):
+    """RW-D (MLST): the five figures in the list's head, 15 cm exactly, no taller than the page, every letter at least
+    9 pt and inside the page; each label set its own marker shape (symbols as well as colour)."""
+    assert list(V.MAIN) == ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer"]
+    assert len(set(V.CURVE_MARKERS[n] for n in V.NETS)) == len(V.NETS)
+    for stem in V.MAIN:
+        fig = figures[stem]
+        assert fig.get_figwidth() / S.CM == pytest.approx(S.PRINT_W) and getattr(fig, "exact_size", False), stem
+        assert fig.get_figheight() / S.CM <= V.PAPER_MAX_H_CM, stem
+        r = fig.canvas.get_renderer()
+        for t in _drawn_texts(fig):
+            assert t.get_fontsize() >= V.MAIN_PT - 1e-6, (stem, t.get_text(), t.get_fontsize())
+            b = t.get_window_extent(r)
+            assert b.x0 >= -0.5 and b.y0 >= -0.5 and b.x1 <= fig.bbox.width + 0.5 and b.y1 <= fig.bbox.height + 0.5, (
+                stem, t.get_text())
+    with V.names():
+        assert S.MARKERS["L162"] == "o"                     # main_style restores the appendix figures' markers
+
+
+def _close(m: float, target: float, last: float) -> bool:
+    """m rounds to target printed to the digit last (a table's last digit)."""
+    return abs(m - target) <= last / 2 + 1e-9
+
+
+def test_fig2_rankings_reproduce_table2_and_table_c2(figures):
+    """RWDFIGS 2: means and SDs over runs (three per nested set, five random groupings) equal the d6fb516 build's Table 2
+    (JetClass-II linear probe) and Table C2 (Rej90 X->bb vs cc, QCD with b vs light); the markers drawn at the means,
+    rows 188, 162, 43, 17 nested, 17 random; (b) and (c) on one log scale."""
+    vals = V.rank_values()
+    want = {None: (43.48, 43.28, 36.09, 33.41, 42.15), V.BBCC: (1470, 1430, 1290, 108, 620),
+            V.QCD_B: (1055, 628, 633, 113, 315)}
+    last = {None: (0.01,) * 5, V.BBCC: (10, 10, 10, 1, 10), V.QCD_B: (1,) * 5}
+    for key, targets in want.items():
+        assert [len(vals[key][n]) for n in V.NETS] == [3, 3, 3, 3, 5]
+        for n, t, d in zip(V.NETS, targets, last[key]):
+            assert _close(V.mean_sd(vals[key][n])[0], t, d), (key, n)
+    fig = figures["fig2_rankings"]
+    panels = [ax for ax in fig.axes if re.match(r"\([abc]\) ", ax.get_title(loc="left"))]
+    assert len(panels) == 3
+    for ax, (key, *_) in zip(panels, V.RANK_PANELS):
+        dots = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None, "")]
+        got = sorted((float(ln.get_ydata()[0]), float(ln.get_xdata()[0])) for ln in dots)
+        assert [y for y, _ in got] == list(V.RANK_Y)
+        assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[key][n])[0] for n in V.NETS])
+    assert panels[1].get_xscale() == panels[2].get_xscale() == "log"
+    assert panels[1].get_xlim() == panels[2].get_xlim()
+    assert [t.get_text() for t in panels[0].get_yticklabels()] == [V.RANK_ROWS[n] for n in V.NETS]
+
+
+def test_fig3_boundary_reproduces_table_a2(figures):
+    """RWDFIGS 3: Table A2's means and SDs over the two runs of each flavor-boundary grouping; rows in the brief's order,
+    three treatments per row, the middle one named so it is not the random groupings of Fig. 2."""
+    rej = V.bound_rej90()
+    want = {"bb_vs_cc": {"FLAV_F0": (50, 40, 10), "FLAV_F1": (490, 40, 10), "FLAV_F1R": (190, 60, 10)},
+            "bbqq_vs_ccqq": {"FLAV_F0": (11, 6, 1), "FLAV_F1": (168, 6, 1), "FLAV_F1R": (67, 10, 1)},
+            "qcd_bb_vs_cc": {"FLAV_F0": (6.1, 1.7, 0.1), "FLAV_F1": (35.6, 0.4, 0.1), "FLAV_F1R": (19.3, 1.5, 0.1)},
+            "gg_vs_qq": {"FLAV_F0": (6.0, 0.4, 0.1), "FLAV_F1": (5.97, 0.16, 0.01), "FLAV_F1R": (6.26, 0.21, 0.01)}}
+    for pair, sets in want.items():
+        for net, (m, sd, d) in sets.items():
+            got = V.mean_sd(list(rej[pair][net].values()))
+            assert len(rej[pair][net]) == 2 and _close(got[0], m, d) and _close(got[1], sd, d), (pair, net, got)
+    assert V.BOUND_PAIRS == ("bbqq_vs_ccqq", "bb_vs_cc", "qcd_bb_vs_cc", "gg_vs_qq")
+    fig = figures["fig3_boundary"]
+    texts = _texts(fig)
+    assert "random reassignment" in texts and S.LEGEND["RAND"] not in texts
+    ax = [a for a in fig.axes if a.get_xscale() == "log"][0]
+    dots = [ln for ln in ax.lines if len(ln.get_xdata()) == 1]
+    assert len(dots) == 12 and len({ln.get_marker() for ln in dots}) == 3
+
+
+def test_fig4_gaps_equal_the_build_macros(figures):
+    """RWDFIGS 4: the signed 17 - 188 gap in signal efficiency at 1% background efficiency, paired by seed, mean +- SD
+    of three differences, equals the build's VEffOneDiff{Lp,Ft}{Bb,Bbqq,QcdBb}CoarseRaw; the 43 - 188 gaps beside it;
+    the zero line; the upper panels Fig. 9's."""
+    gaps = V.eff_gaps()
+    lp, ft = (rel for rel, *_ in V.GAP_DIRS)
+    want = {(lp, "bb_vs_cc"): (-9.4, 0.5), (lp, "bbqq_vs_ccqq"): (-17.4, 3.7), (lp, "qcd_bb_vs_cc"): (-21.0, 0.3),
+            (ft, "bb_vs_cc"): (-2.1, 0.4), (ft, "bbqq_vs_ccqq"): (-4.3, 1.0), (ft, "qcd_bb_vs_cc"): (-6.3, 0.6)}
+    for (rel, pair), (m, sd) in want.items():
+        got = V.mean_sd(gaps[(rel, "R16_Q1")][pair])
+        assert len(gaps[(rel, "R16_Q1")][pair]) == 3 and _close(got[0], m, 0.1) and _close(got[1], sd, 0.1), (rel, pair)
+    fig = figures["fig4_finetune"]
+    cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
+    dots = [ln for ln in cx.lines if len(ln.get_xdata()) == 1]
+    assert len(dots) == 12
+    assert [ln for ln in cx.lines if list(ln.get_xdata()) == [0.0, 0.0]]
+    assert len([a for a in fig.axes if a.get_label() == V.RATIO_LABEL]) == 2
+
+
+def test_fig5_curves_and_recall(figures):
+    """RWDFIGS 5: Fig. 7's two panels with the 1% guide and their ratio panels, and the ten JetClass classes' paired
+    recall change, frozen and fine-tuned (two markers a class), a line at zero; one legend."""
+    fig = figures["fig5_transfer"]
+    assert len([ln for ax in fig.axes for ln in ax.lines if list(ln.get_xdata()) == [1e-2, 1e-2]]) == 4
+    cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
+    assert [t.get_text() for t in cx.get_yticklabels()] == [S.JC1_TEX[c] for c in S.JC1_CLASSES]
+    assert len([ln for ln in cx.lines if len(ln.get_xdata()) == 1]) == 2 * len(S.JC1_CLASSES)
+    assert len(fig.legends) == 1
+
+
+def test_fig1_marks_the_three_merges(figures):
+    """RWDFIGS 1: a note at each of the three merges (QCD at 162, e with mu at 43, the quark flavors at 17)."""
+    texts = _texts(figures["fig1_design"])
+    assert all(n in texts for n in V.FIG1_NOTES.values())
