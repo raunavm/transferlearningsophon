@@ -32,13 +32,13 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_accuracy_pair", "fig5_bbcc", "fig7_resonance", "fig9_size", "figB1_validation", "fig3_merges",
          "fig4_umap", "figC1_pairs", "figC2_flavor", "fig8_jetclass",
-         "figE1_mass", "figE3_mass_size", "figE4_probe_scaling",
+         "figE1_mass", "figE5_umap_mass", "figE3_mass_size", "figE4_probe_scaling",
          "fig2_accuracy"]      # -ca 15 Dec: the pair is Fig. 2; the earlier 2x2 last (installment only)
 RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
            "figC8_benchmarks_size"]                     # -ca 15 Dec (user RW-C 2c)
 LABELS = ["fig:design", "fig:accuracy", "fig:pairs", "fig:resonance", "fig:size", "fig:validation", "fig:merges",
           "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:jcclasses",
-          "fig:mass", "fig:masssize", "fig:probescaling", "fig:accuracyearlier"]
+          "fig:mass", "fig:umapmass", "fig:masssize", "fig:probescaling", "fig:accuracyearlier"]
 N_MAIN = 5
 
 
@@ -270,18 +270,43 @@ def test_fig3_recall_change_by_kind_of_merge(figures):
     assert round(V.mean_sd(V.merge_change_runs("R42_Q1", rec, kind)["Lepton"])[0], 1) == -16.5     # E1, ledger 38.1
 
 
-def test_fig4_umap_two_models_and_the_settings(figures):
-    fig = figures["fig4_umap"]
+def _umap_checks(fig, models: tuple) -> None:
+    """The panels' titles name the models in order; in each, QCD grey under X->bb, X->cc and X->qq in their colours,
+    2,000 jets each; no ticks."""
     with V.names():
         assert [ax.get_title() for ax in _panels(fig)] == [f"({l}) {S.LEGEND[n]}" for l, (_, n) in
-                                                           zip("ab", V.UMAP_MODELS)]
-    for ax in _panels(fig):                    # the grey groups, then X->bb and X->cc over them; no ticks
+                                                           zip("abcd", models)]
+    for ax in _panels(fig):
         assert len(ax.collections) == 2 and not len(ax.get_xticks()) and not len(ax.get_yticks())
         assert sum(len(c.get_offsets()) for c in ax.collections) == 4 * 2000
         grey, decays = ax.collections        # HANDOFF FIGFIX: QCD alone grey, X->qq in its own colour
         assert len(grey.get_offsets()) == 2000 and matplotlib.colors.same_color(grey.get_facecolor()[0], V.UMAP_GREY)
         drawn = {matplotlib.colors.to_hex(c) for c in decays.get_facecolor()}
         assert drawn == {matplotlib.colors.to_hex(V.G.GROUP_COLOUR[g]) for g in ("bb", "cc", "qq")}
+        assert all(c.get_rasterized() for c in ax.collections)
+
+
+def test_fig4_umap_four_models_in_a_row(figures):
+    """HANDOFF RWCUMAP (user RW-C, 16 Dec): the four nested sets, (a) 188 to (d) 17 classes, square panels in one row."""
+    fig = figures["fig4_umap"]
+    _umap_checks(fig, V.UMAP_MODELS)
+    assert [n for _, n in V.UMAP_MODELS] == ["L188", "L162", "R42_Q1", "R16_Q1"]
+    boxes = [ax.get_position() for ax in _panels(fig)]
+    assert all(b.y0 == pytest.approx(boxes[0].y0) for b in boxes) and all(p.x1 < q.x0 for p, q in zip(boxes, boxes[1:]))
+    assert all(b.width * fig.get_figwidth() == pytest.approx(b.height * fig.get_figheight()) for b in boxes)
+
+
+def test_figE5_umap_without_and_with_the_mass_regression(figures):
+    """HANDOFF RWCUMAP: 162 classes without (a) and with (b) the mass regression above, 17 classes (c, d) below, the
+    same jets in all six UMAP files of the two figures (rows_sha256)."""
+    fig = figures["figE5_umap_mass"]
+    _umap_checks(fig, V.UMAP_MASS_MODELS)
+    assert [n for _, n in V.UMAP_MASS_MODELS] == ["L162", "L162_MASS", "R16_Q1", "R16_Q1_MASS"]
+    a, b, c, d = [ax.get_position() for ax in _panels(fig)]
+    assert a.y0 == pytest.approx(b.y0) and c.y0 == pytest.approx(d.y0) and c.y1 < a.y0
+    assert a.x0 == pytest.approx(c.x0) and a.x1 < b.x0
+    stems = {stem for stem, _ in V.UMAP_MODELS + V.UMAP_MASS_MODELS}
+    assert len(stems) == 6 and len({V.umap_points(stem)["rows_sha256"] for stem in stems}) == 1
 
 
 def test_fig5_curves_and_rej90_against_accuracy(figures):

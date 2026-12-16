@@ -10,7 +10,7 @@ drawn with the rewrite's names (RW-5):
   fig2_accuracy_pair  Fig. 2 (HANDOFF RWFIGS, adopted): JetClass-II and JetClass, probe open, fine-tuned filled
   fig2_accuracy       Fig. 2's earlier 2x2 (the user's installment only), drawn last
   fig3_merges         Fig. 3: recall change from 188 classes by kind of merge, at 43 and 17 classes
-  fig4_umap           Fig. 4: UMAP of the frozen features of X->bb and X->cc jets, 188 and 17 classes
+  fig4_umap           Fig. C2: UMAP of the frozen features of X->bb, X->cc, X->qq and QCD jets, the four nested sets
   fig5_bbcc           Fig. 3: X->bb against X->cc and QCD with b against light, the curves with their ratio to 188
                       classes; Rej90 of X->bb against X->cc against accuracy
   fig7_resonance      Fig. 7: X->bb and X->bs, signal efficiency against background efficiency, the ratio to 188 classes
@@ -27,6 +27,7 @@ drawn with the rewrite's names (RW-5):
   figE2_massdiff      data release (RELEASE): every row of Table 4, its relative change with the mass regression (positive = better)
   figE3_mass_size     Fig. E3: JetClass-II and JetClass against training size, with and without the mass regression
   figE4_probe_scaling Fig. E4: linear-probe accuracy against training size, four tasks
+  figE5_umap_mass     Fig. E5: Fig. C2's UMAP for 162 and 17 classes without and with the mass regression
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
 nothing else; it is drawn only by _bar, _band and _hband, which take the runs. No min-max, single runs, per-run ticks,
@@ -656,40 +657,72 @@ def _pair_legend(fig, nets: tuple = NETS, markers: bool = False) -> None:
 
 # ------------------------------------------------------------------ Fig. 4: X->bb and X->cc in the frozen features
 UMAP_SET = "two_prong"
-UMAP_MODELS = (("mtx-l188-s1", "L188"), ("mtx-r16q1-s1", "R16_Q1"))     # pretraining run 1, as the gallery's (L12)
+# pretraining run 1, as the gallery's (L12); HANDOFF RWCUMAP (user RW-C, 16 Dec): the four nested sets in one row
+UMAP_MODELS = (("mtx-l188-s1", "L188"), ("mtx-l162-s1", "L162"), ("mtx-r42q1-s1", "R42_Q1"), ("mtx-r16q1-s1", "R16_Q1"))
+# HANDOFF RWCUMAP: Fig. E5, without and with the mass regression, a row per label set
+UMAP_MASS_MODELS = (("mtx-l162-s1", "L162"), ("mtx-l162mass-s1", "L162_MASS"),
+                    ("mtx-r16q1-s1", "R16_Q1"), ("mtx-r16q1mass-s1", "R16_Q1_MASS"))
 UMAP_SHOWN = ("bb", "cc", "qq")  # HANDOFF FIGFIX: the three decays in colour, QCD (27 classes) grey under them
 UMAP_GREY = "#C8C8C8"
+UMAP_DOT = 0.6                   # pt^2: 8,000 jets on a 3.5 cm panel (1.0 on the 6.6 cm panels before)
 
 
-def draw_fig4_umap(path: pathlib.Path) -> None:
-    """Fig. 4 (coordinator 2026-12-11): the UMAP of the frozen class token of the 188- and 17-class models (run 1, one
-    fit each, umap_v3) for the same test jets, X->bb, X->cc and X->qq in the gallery's colours (G.GROUP_COLOUR), QCD
-    grey under them, the decays in one shuffled order so that no decay hides another; no axes; a picture, no numbers."""
-    w, gap, left, top = 6.6, 0.6, 0.6, 1.25
-    fig = S.figure_cm(S.PRINT_W, top + w + 0.25)
+def umap_points(stem: str) -> dict:
+    """The stored UMAP of a run's frozen class token for the two-prong test jets (umap_v3), with the gallery's settings
+    (G.UMAP_SETTINGS; the build stops otherwise)."""
+    d = json.loads((C.P.DATA / "umap_v3" / f"{UMAP_SET}_{stem}_frozen.json").read_text())
+    if d.get("umap") != G.UMAP_SETTINGS:
+        raise SystemExit(f"FATAL: {stem}: UMAP settings other than {G.UMAP_SETTINGS}")
+    return d
+
+
+def _umap_panels(fig, models: tuple, place, dot: float) -> list:
+    """One square panel per (run, label set) at place(i) = (x, top, w) cm: QCD grey under X->bb, X->cc and X->qq in the
+    gallery's colours (G.GROUP_COLOUR), the decays in one shuffled order so that no decay hides another; no axes. Every
+    run's file holds the same jets (rows_sha256; the build stops otherwise). Returns the axes."""
     order = np.random.default_rng(0)
-    axes = []
-    for i, (stem, net) in enumerate(UMAP_MODELS):
-        d = json.loads((C.P.DATA / "umap_v3" / f"{UMAP_SET}_{stem}_frozen.json").read_text())
-        if d.get("umap") != G.UMAP_SETTINGS:
-            raise SystemExit(f"FATAL: {stem}: UMAP settings other than {G.UMAP_SETTINGS}")
+    axes, rows = [], set()
+    for i, (stem, net) in enumerate(models):
+        d = umap_points(stem)
+        rows.add(d["rows_sha256"])
         x, y, g = np.array(d["x"]), np.array(d["y"]), np.array(d["group"])
         colour = np.array([G.GROUP_COLOUR[d["groups"][k]] if d["groups"][k] in UMAP_SHOWN else UMAP_GREY for k in g])
         o = order.permutation(len(x))
         grey = colour[o] == UMAP_GREY
-        ax = S.axes_cm(fig, left + i * (w + gap), top, w, w)
-        ax.scatter(x[o][grey], y[o][grey], s=1.0, c=UMAP_GREY, linewidths=0, rasterized=True)
-        ax.scatter(x[o][~grey], y[o][~grey], s=1.0, c=colour[o][~grey], linewidths=0, rasterized=True)
+        ax = S.axes_cm(fig, *place(i)[:2], place(i)[2], place(i)[2])
+        ax.scatter(x[o][grey], y[o][grey], s=dot, c=UMAP_GREY, linewidths=0, rasterized=True)
+        ax.scatter(x[o][~grey], y[o][~grey], s=dot, c=colour[o][~grey], linewidths=0, rasterized=True)
         ax.set_xticks([])
         ax.set_yticks([])
         for spine in ax.spines.values():
             spine.set_color("#999999")
         S.title(ax, S.LEGEND[net])
         axes.append(ax)
+    if len(rows) != 1:
+        raise SystemExit(f"FATAL: UMAP panels of different jets ({sorted(rows)})")
     handles = [Line2D([], [], color=c, marker="o", markersize=5, linestyle="none", label=lab) for c, lab in
                [(G.GROUP_COLOUR[g], G.EMBED_NAMES[g]) for g in UMAP_SHOWN] + [(UMAP_GREY, "QCD")]]
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4)
     S.letter_panels(axes)
+    return axes
+
+
+def draw_fig4_umap(path: pathlib.Path) -> None:
+    """Fig. C2 (coordinator 2026-12-11; HANDOFF RWCUMAP): the UMAP of the frozen class token of the four nested sets'
+    models (run 1, one fit each, umap_v3) for the same test jets, in one row (_umap_panels); a picture, no numbers."""
+    gap, side, top = 0.25, 0.15, 1.25
+    w = (S.PRINT_W - 2 * side - 3 * gap) / 4
+    fig = S.figure_cm(S.PRINT_W, top + w + 0.15)
+    _umap_panels(fig, UMAP_MODELS, lambda i: (side + i * (w + gap), top, w), UMAP_DOT)
+    S.save(fig, path)
+
+
+def draw_figE5_umap_mass(path: pathlib.Path) -> None:
+    """Fig. E5 (HANDOFF RWCUMAP): as Fig. C2 for 162 classes without (a) and with (b) the mass regression, and 17
+    classes without (c) and with (d), run 1 of each, the same jets (_umap_panels); two rows of two."""
+    w, gap, left, top, row = 6.6, 0.6, 0.6, 1.25, 0.75             # Fig. C2's earlier panels; row: the next titles
+    fig = S.figure_cm(S.PRINT_W, top + 2 * w + row + 0.15)
+    _umap_panels(fig, UMAP_MASS_MODELS, lambda i: (left + (i % 2) * (w + gap), top + (i // 2) * (w + row), w), 1.0)
     S.save(fig, path)
 
 
@@ -1650,7 +1683,7 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_accuracy_pair", draw_fi
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 6.1),
            ("figC1_pairs", draw_figC1_pairs, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1),
-           ("figE1_mass", draw_figE1_mass, 15.0, 6.1),
+           ("figE1_mass", draw_figE1_mass, 15.0, 6.1), ("figE5_umap_mass", draw_figE5_umap_mass, 15.0, 6.1),
            ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
            ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.1),
            ("fig2_accuracy", draw_fig2, 15.0, 6.1))           # Fig. 2's earlier 2x2, the installment only (-ca)
@@ -1664,7 +1697,7 @@ FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_accuracy_pair": "fig:accuracy
                 "fig7_resonance": "fig:resonance", "fig9_size": "fig:size", "figB1_validation": "fig:validation",
                 "fig3_merges": "fig:merges", "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs",
                 "figC2_flavor": "fig:flavorcurves",
-                "fig8_jetclass": "fig:jcclasses", "figE1_mass": "fig:mass",
+                "fig8_jetclass": "fig:jcclasses", "figE1_mass": "fig:mass", "figE5_umap_mass": "fig:umapmass",
                 "figE3_mass_size": "fig:masssize",
                 "figE4_probe_scaling": "fig:probescaling", "fig2_accuracy": "fig:accuracyearlier"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
