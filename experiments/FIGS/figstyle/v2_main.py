@@ -1771,7 +1771,7 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
     five random groupings), each set its colour and marker shape."""
     with main_style():
         vals = rank_values()
-        left, w, gap, top, h = 2.15, 3.95, 0.5, 1.2, 3.6
+        left, w, gap, top, h = 2.45, 3.85, 0.5, 0.75, 3.6
         fig = S.figure_cm(S.PRINT_W, top + h + 1.45)
         ends = [m + k * s for p in (BBCC, QCD_B) for n in NETS for m, s in [mean_sd(vals[p][n])] for k in (-1, 1)]
         lo, hi = min(ends) / 1.5, max(ends) * 1.5
@@ -1791,11 +1791,10 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
             else:
                 _log_ticks(ax, lo, hi, steps=(1, 3))
                 ax.tick_params(axis="y", labelleft=False)
-            ax.set_title(title, fontsize=S.TITLE_PT5, pad=4.0, loc="left")
+            S.title(ax, title)
             ax.set_xlabel(xlabel, fontsize=S.LABEL_PT5)
             axes.append(ax)
-        fig.text(0.15 / S.PRINT_W, 1 - (top - 0.15) / (fig.get_figheight() / S.CM), "Pretraining\nlabel set",
-                 ha="left", va="bottom", fontsize=MAIN_PT)
+        axes[0].set_ylabel("Pretraining label set", fontsize=S.LABEL_PT5)
         S.save(fig, path)
 
 
@@ -1890,10 +1889,12 @@ def draw_fig4_finetune(path: pathlib.Path) -> None:
         left = G.SIZE_LEFT + 0.25                       # the lower y label's 9-pt ticks: inside the page
         w = (S.PRINT_W - left - G.SIZE_WGAP - G.SIZE_RIGHT) / 2
         h = G.SIZE_ASPECT * w
-        lh, top = 0.5 * h, SIZE_LEGEND_TOP              # RW-D: compact difference panels
+        lh, top = 0.5 * h, SIZE_LEGEND_TOP + 0.3        # RW-D: compact difference panels; the 9-pt legend's rows
         top_c, hc, left_c = top + h + 0.1 + lh + 1.75, 3.9, 3.3
         fig = S.figure_cm(S.PRINT_W, top_c + hc + 1.05)
         axes, final = _ft_size_panels(fig, top, w, h, lh, left)
+        for ax in axes:
+            S.clear_edge_labels(ax, low=True)          # the lowest label clear of the lower panel
         cx = S.axes_cm(fig, left_c, top_c, S.PRINT_W - left_c - 0.3, hc)
         ys = list(range(len(GAP_PAIRS)))
         _rows(cx, [GAP_NAMES[p] for p in GAP_PAIRS], ys, rules=[y + 0.5 for y in ys[:-1]])
@@ -1930,7 +1931,7 @@ def draw_fig5_transfer(path: pathlib.Path) -> None:
     to 188 classes (_resonance); (c) Fig. 8's recall change per JetClass class, 17 minus 188 classes of the same seed,
     frozen (open) and fine-tuned (filled), mean +- SD over seeds, a line at zero (_recall_panel). One legend above."""
     with main_style():
-        w, left, gap, top = 6.1, 1.25, 1.45, 1.55
+        w, left, gap, top = 6.1, 1.25, 1.45, 1.85       # top: the 9-pt legend's two rows
         h = XBX_ASPECT * w
         rh = 0.55 * h
         top_c, hc, left_c = top + h + 0.1 + rh + 1.75, 5.0, 3.7
@@ -1959,8 +1960,8 @@ MAIN = ("fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_
 # the stems keep their earlier names)
 # HANDOFF RWDFIGS (user RW-D): the five figures of the MLST rebuild first; the earlier main figures stay in the list
 # until -ca confirms the appendix (stage 2)
-FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.9),
-           ("fig3_boundary", draw_fig3_boundary, 15.0, 6.1), ("fig4_finetune", draw_fig4_finetune, 15.0, 6.1),
+FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.8),
+           ("fig3_boundary", draw_fig3_boundary, 15.0, 6.1), ("fig4_finetune", draw_fig4_finetune, 15.0, 6.0),
            ("fig5_transfer", draw_fig5_transfer, 15.0, 6.1), ("fig2_accuracy_pair", draw_fig2_pair, 15.0, 6.1),
            ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1),
            ("fig9_size", draw_fig9_size, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
@@ -1986,7 +1987,8 @@ FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "f
                 "figE3_mass_size": "fig:masssize",
                 "figE4_probe_scaling": "fig:probescaling", "fig2_accuracy": "fig:accuracyearlier"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
-ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3), "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
+ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
+             "fig3_boundary": (0.3, 1.3), "fig4_finetune": (0.3, 1.3),      # RW-D: dot plots of rows, wide "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}
 
 
