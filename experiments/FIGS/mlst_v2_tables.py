@@ -1608,15 +1608,14 @@ CAPTIONS = {
     "tab:resonance": r"Signal efficiency (\%) at \VXbxEpsB\% background efficiency on the resonance benchmark, for a "
                      r"classifier on the frozen features of each model, for the same network trained from scratch, and "
                      r"for Sophon's selection from the output scores, which applies only where $X\to b\bar b$ is a class.",
-    "tab:size": r"Fine-tuned accuracy (\%) against the number of labeled training jets, with the standard deviation in "
-                r"units of the last digit in brackets. $^{\dagger}$The full top-tagging and quark--gluon training sets, "
-                r"fine-tuned with the published recipe of the Particle Transformer.",
+    "tab:size": r"Fine-tuned accuracy (\%) on JetClass-II and JetClass against the number of labeled training jets, with "
+                r"the standard deviation in units of the last digit in brackets.",
     "tab:mass": r"Jet-mass resolution $\sigma_r$ and median response of the estimated mass over the generator-level mass, "
                 r"on JetClass-II test jets with a generator-level match.",
-    "tab:published": r"Published models beside ours on top tagging and quark--gluon discrimination, as each paper "
-                     r"reports them. Our values are rounded to the decimals of the most precise published value in each column. The "
-                     r"quark--gluon rows with particle types use the five types of our inputs. The row ``188 classes, kinematic inputs only'' is a single run; a dash marks a "
-                     r"value the paper does not report.",
+    "tab:published": r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination (lower "
+                     r"block), as each paper reports them; ours are the mean $\pm$ standard deviation over three runs. The "
+                     r"quark--gluon rows with particle types use the five types of our inputs. The row ``188 classes, "
+                     r"kinematic inputs only'' is a single run; a dash marks a value the paper does not report.",
 }
 
 
@@ -1745,7 +1744,7 @@ def table_inputs(tex: str) -> str:
         body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\small\setlength{\tabcolsep}{3pt}",
-                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{5.2cm}"
+                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{4.9cm}"
                       r" *{3}{>{\centering\arraybackslash}p{1.25cm}}@{}}", r"\toprule",
                       r"Category & Variable & Definition & {\footnotesize JetClass-II} & {\footnotesize Top tagging} & "
                       r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,

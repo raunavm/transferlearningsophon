@@ -8,7 +8,6 @@ decays to hadrons, to an electron or to a muon, and $\nu$ for a neutrino.
 The labels count quark flavors, not charges: the names omit the bar of the antiquark, so $bb$ is
 $X\to b\bar b$, and a mixed pair such as $X\to bc$ includes both charge combinations~\cite{sophon}.
 \input{tables/table_classmap}
-\FloatBarrier
 
 \subsection{Random groupings}
 Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups,
@@ -80,7 +79,6 @@ about \MlstFtGpuHours{} and the frozen-feature evaluations about 340.
 Figure~\ref{fig:validation} shows the validation accuracy of every pretraining run, each on its own label set.
 \vfig{figB1_validation}{Validation accuracy of the pretraining runs against epoch, each model on its own label set.
 The shading marks the last ten epochs, among which each run's checkpoint is chosen.}{fig:validation}
-\FloatBarrier
 
 \subsection{Probes}
 On JetClass-II the linear probes are trained on \VProbeNTrain{} jets, at most \VProbePerClassMax{} per class, and
@@ -103,7 +101,6 @@ $X\to bs$ jets.
 
 Table~\ref{tab:inputs} lists the per-particle inputs and which of them each dataset provides.
 \input{tables/table_inputs}
-\FloatBarrier
 
 \subsection{Fine-tuning}
 On JetClass-II and JetClass, fine-tuning uses the Ranger optimizer, a weight decay of \MlstFtWeightDecay{} and batches of \MlstFtBatch{} jets, and keeps the
@@ -123,7 +120,6 @@ Transformer~\cite{part}: \LitPartFtEpochs{} epochs at a learning rate of \MlstFt
 
 Table~\ref{tab:rates} gives the chosen learning rates and the numbers of steps.
 \input{tables/table_rates_compact}
-\FloatBarrier
 
 \subsection{Uncertainties}
 The uncertainty of a difference also includes the finite test sample, estimated by a bootstrap of the test jets where
@@ -165,7 +161,6 @@ accuracy change & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} \\
 \bottomrule
 \end{tabular}
 \end{table}
-\FloatBarrier
 
 \subsection{Pairs of classes}
 Table~\ref{tab:rejninety} gives the separation of pairs of classes that differ in one distinction: the rejection of
@@ -221,7 +216,6 @@ Figure~\ref{fig:otherpairs} gives the rejection curves of three further pairs.
 $X\to YY\to b\bar bqq$ against $c\bar cqq$ (a), $X\to bc$ against $X\to bq$ and $X\to cs$ (b), and QCD jets with
 $b\bar b$ against QCD jets with $c\bar c$ (c). Lower panels give the ratio to the \Kfull-class model. Curves stop where
 fewer than \MlstMinBkgPass{} background jets pass.}{fig:otherpairs}
-\FloatBarrier
 
 \subsection{Probes beyond the class token}
 Table~\ref{tab:mlpgap} compares a linear and an MLP probe on the class token with a linear probe on the outputs for the
@@ -247,13 +241,11 @@ gap, \Kfull{} classes $-$ random & \sgn{\TpEvLinGapFullRandPmPts} & \sgn{\TpEvMl
 \bottomrule
 \end{tabular}
 \end{table}
-\FloatBarrier
 
 \subsection{Resonance benchmark}
 Table~\ref{tab:resonance} gives the signal efficiencies behind figure~\ref{fig:resonance}, with the network trained from
 scratch and Sophon's selection from the output scores.
 \input{tables/table_resonance}
-\FloatBarrier
 
 \subsection{JetClass classes}
 Figure~\ref{fig:jcclasses} shows which JetClass classes lose recall with the \Kcoarse-class features.
@@ -261,7 +253,6 @@ Figure~\ref{fig:jcclasses} shows which JetClass classes lose recall with the \Kc
 model of the same seed, under a linear probe on the frozen features (open) and fine-tuned on \FtSizeESix{} jets
 (filled). The class names are those of JetClass~\cite{part}, where, following JetClass and unlike section~\ref{sec:data}, $q$ is any light quark and $q'$ a
 second one.}{fig:jcclasses}
-\FloatBarrier
 
 \subsection{Training sizes}
 Table~\ref{tab:size} gives the fine-tuned accuracies of figure~\ref{fig:size} at every training size.
@@ -311,7 +302,6 @@ Figure~\ref{fig:mass} shows the resolution for each label set.
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with the regression (filled), for each label set. The dashed line is the soft-drop
 mass.}{fig:mass}
-\FloatBarrier
 
 \subsection{Training sizes}
 Across training sizes (figure~\ref{fig:masssize}), the linear-probe accuracy on JetClass-II of the \Kres-class model
