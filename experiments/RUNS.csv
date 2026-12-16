@@ -3731,3 +3731,5 @@ mtx2-tests-rwd2figs5-90256d8-raunav,2026-12-16T05:2xZ,completed,"RWD2FIGS gate a
 render-checkpoint-47d9066-raunav,2026-12-16T05:26:39Z,note,"guard line edited to 92 in the generated spec; a misplaced comment disabled its exit for this job only (render < 50 MB).",-
 mtx2-tests-rwd2b-47d9066-raunav,2026-12-16T05:26:39Z,launched,"RW-D2 tests at 47d9066, guard 92 (user, this pass), 70 s after the render.",experiments/MTX/k8s/v2/tests/
 render-checkpoint-9f6d2c5-raunav,2026-12-16T05:32:22Z,launched,"RW-D2 layout pass (guard 92, user this pass).",experiments/FIGS/k8s/job-render-checkpoint-9f6d2c5-raunav.yaml
+render-checkpoint-4f05cfe-raunav,2026-12-16T05:38:49Z,launched,"RW-D2 final build (guard 92, user this pass).",experiments/FIGS/k8s/job-render-checkpoint-4f05cfe-raunav.yaml
+mtx2-tests-rwd2final-4f05cfe-raunav,2026-12-16T05:40:00Z,launched,"RW-D2 final tests (guard 92), 70 s after the render.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwd2final-4f05cfe-raunav.yaml
