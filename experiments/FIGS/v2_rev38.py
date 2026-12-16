@@ -844,9 +844,9 @@ def aux_table(rows: list, diffs: list) -> str:
             r" & without & with & difference & without & with & difference \\")
     return "\n".join([
         r"\begin{table}[t]\centering",
-        r"\caption{Models pretrained without and with the auxiliary jet-mass regression, at two label sets, on the "
+        r"\caption{Models pretrained without and with the auxiliary jet-mass regression, at two label schemes, on the "
         r"pretraining task, the jet mass and the downstream tasks. The difference is the value with the regression minus "
-        r"that without it, with its uncertainty (section~\ref{sec:tasks}). The validation accuracy is the best of the last ten pretraining epochs. "
+        r"that without it, with its uncertainty (section~\ref{sec:mass}). The validation accuracy is the best of the last ten pretraining epochs. "
         r"Rej$_{30\%}$ and Rej$_{90\%}$ are background rejections at 30\% and 90\% signal efficiency.}\label{tab:auxmass}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", r"\begin{adjustbox}{max width=\linewidth}",
         r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule", head,

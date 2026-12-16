@@ -3,7 +3,6 @@
 We vary the labels assigned to the same JetClass-II jets (table~\ref{tab:sets}).
 For a given seed, the models see the jets in the same order and start from the same weights in the shared layers.
 The number of outputs depends on the label scheme.
-\input{tables/table1}%
 
 The four nested schemes successively merge classes (figure~\ref{fig:design}; the full map is
 table~\ref{tab:classmap}).
@@ -12,7 +11,6 @@ At \Kmid{} classes the label distinguishes decays containing a bottom quark, tho
 and those with neither.
 It groups strange quarks, up and down quarks and gluons together, and it merges electrons with muons.
 At \Kcoarse{} classes all decays to two quarks or gluons share one label.
-\vfig{fig1_design}{\FigOneCaption}{fig:design}
 
 To vary the grouping at fixed output count, we assign the \LitJetClassTwoNResonantClasses{} resonant classes to
 \RandVtwoNResGroups{} groups and retain one QCD class.
@@ -22,3 +20,7 @@ We select \VRandWord{} such random partitions so that particular decay pairs sha
 distinct labels in others (appendix~\ref{app:random}); each is trained once.
 Three additional partitions test how flavor supervision in one channel affects another (section~\ref{sec:channels} and
 appendix~\ref{app:flavor}), and two schemes are also trained with an auxiliary mass target (section~\ref{sec:mass}).
+
+\input{tables/table1}
+\vfig{fig1_design}{\FigOneCaption}{fig:design}
+\FloatBarrier

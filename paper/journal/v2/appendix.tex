@@ -7,6 +7,7 @@ Class names list the decay products, with $g$ for a gluon, $\tau_h$, $\tau_e$ an
 decays to hadrons, to an electron or to a muon, and $\nu$ for a neutrino.
 The labels count quark flavors, not charges: the names omit the bar of the antiquark, so $bb$ is
 $X\to b\bar b$, and a mixed pair such as $X\to bc$ includes both charge combinations~\cite{sophon}.
+
 \input{tables/table_classmap}
 
 \subsection{Random partitions}\label{app:random}
@@ -70,7 +71,9 @@ separated, bottom-quark boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
 
 Table~\ref{tab:flavrej} gives the rejection of these partitions for the class pairs of table~\ref{tab:rejninety}, and
 figure~\ref{fig:flavorcurves} the rejection of $X\to c\bar c$ over the whole range of $X\to b\bar b$ efficiency.
+
 \input{tab_flavrej}
+
 \vfig{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen
 features of the flavor-boundary partitions, with the \Kfull- and nested \Kcoarse-class schemes for comparison. The lower
 panel gives the ratio to the \Kfull-class model.}{fig:flavorcurves}
@@ -94,6 +97,7 @@ All pretraining runs took \MlstComputeTotalGpuHours{} GPU hours, mostly on \Comp
 about \MlstFtGpuHours{} and the frozen-feature evaluations about 340.
 
 Figure~\ref{fig:validation} shows the validation accuracy of every pretraining run, each on its own label scheme.
+
 \vfig{figB1_validation}{Validation accuracy of all pretraining runs of table~\ref{tab:sets} against epoch, each model on
 its own label scheme: one curve per scheme, partition set or mass variant, with the band giving the standard deviation
 over its runs. The shading marks the last ten epochs, among which each run's checkpoint is chosen.}{fig:validation}
@@ -118,6 +122,7 @@ The mass window holds \VXbxNQcdWindow{} QCD test jets, \VXbbNSigWindow{} $X\to b
 $X\to bs$ jets.
 
 Table~\ref{tab:inputs} lists the per-particle inputs and which of them each dataset provides.
+
 \input{tables/table_inputs}
 
 \subsection{Fine-tuning}
@@ -137,6 +142,7 @@ Transformer~\cite{part}: \LitPartFtEpochs{} epochs at a learning rate of \MlstFt
 \MlstFtHeadMult{} times more for the new output layer.
 
 Table~\ref{tab:rates} gives the chosen learning rates and the numbers of steps.
+
 \input{tables/table_rates_compact}
 
 \subsection{Uncertainties}\label{app:uncertainties}
@@ -162,35 +168,46 @@ These terms are small beside the spread of runs for accuracies and are added in 
 \subsection{Recall by merge}
 Figure~\ref{fig:merges} groups the JetClass-II classes by what the coarser label scheme merges them with and shows how
 their recall changes under a linear probe.
+
 \vfig{fig3_merges}{Change in recall of the JetClass-II classes from the \Kfull-class model to the \Kmid-class (a) and
 \Kcoarse-class (b) models, under a linear probe on the frozen features. Classes are grouped by what the coarser set
 merges them with, with their number in brackets. The vertical line separates the classes merged with a flavor partner
 from the rest.}{fig:merges}
+
 Table~\ref{tab:eone} gives the mean change of each group; at \Kmid{} classes the classes merged only with classes that
 differ in lepton flavor lose the most.
+
 \input{tab_eone}
 
 \subsection{Pairs of classes}
 Table~\ref{tab:rejninety} gives the separation of pairs of classes that differ in one distinction: the rejection of
 binary linear probes, and the signal efficiency at 1\% background efficiency of the \Kfull-way linear probe and the
 fine-tuned network, read out in the same way on the same jets.
+
 \input{tab_rejninety}
+
 Figure~\ref{fig:pairs} gives the full rejection curves behind figure~\ref{fig:rankings}(b, c).
+
 \vfig{fig5_bbcc}{Rejection by binary linear probes on the frozen features. (a) Rejection of $X\to c\bar c$ against
 the $X\to b\bar b$ efficiency. (b) Rejection of light QCD jets, without bottom, charm or strange quarks, against the
 efficiency for QCD jets with a bottom quark. Lower panels give the ratio to the \Kfull-class model. Curves stop where
 fewer than \MlstMinBkgPass{} background jets pass.}{fig:pairs}
+
 Figure~\ref{fig:umap} projects the frozen features of the four nested label schemes onto two dimensions for four kinds of
 jets.
+
 \vfig{fig4_umap}{UMAP~\cite{umap} projection of the frozen features of the \Kfull- (a), \Kres- (b), \Kmid- (c)
 and \Kcoarse-class (d) models for the same \MlstUmapJetsPerGroup{} test jets each of $X\to b\bar b$, $X\to c\bar c$,
 $X\to q\bar q$ and QCD, the QCD jets in grey.}{fig:umap}
+
 Figure~\ref{fig:otherpairs} gives the rejection curves of three further pairs.
+
 \vfig{figC1_pairs}{Background rejection of linear probes on the frozen features against signal efficiency, for
 $X\to YY\to b\bar bqq$ against $c\bar cqq$ (a), $X\to bc$ against $X\to bq$ and $X\to cs$ (b), and QCD jets with
 $b\bar b$ against QCD jets with $c\bar c$ (c). Lower panels give the ratio to the \Kfull-class model. Curves stop where
 fewer than \MlstMinBkgPass{} background jets pass.}{fig:otherpairs}
 
+\FloatBarrier
 \subsection{Probes beyond the class token}\label{app:tokens}
 Table~\ref{tab:mlpgap} compares a linear and an MLP probe on the class token with a linear probe on the outputs for the
 individual particles.
@@ -198,21 +215,28 @@ The particle-token probe gives a smaller gap between the \Kfull- and nested \Kco
 \TpEvPoolGapFullCoarsePmPts{} points, but its \Kfull-class baseline is also lower, \EvPoolAccFullPct\% against
 \TaVLpJcTwoFull\%; the readouts recover different amounts, and their gaps cannot locate where in the network a
 distinction is lost.
+
 \input{tab_mlpgap}
 
+\FloatBarrier
 \subsection{Resonance benchmark}
 Table~\ref{tab:resonance} gives the signal efficiencies behind figure~\ref{fig:transfer}(a, b), with the network trained from
 scratch and Sophon's selection from the output scores.
+
 \input{tables/table_resonance}
 
+\FloatBarrier
 \subsection{Training sizes}
 Figure~\ref{fig:probescaling} gives the accuracy of linear probes against the number of jets they are trained on, for
 all four tasks.
+
 \vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the four nested label schemes against the
 number of training jets, on JetClass-II (a), JetClass (b), top tagging (c) and quark--gluon discrimination (d), the last
 two up to their full training sets of \VPsFullTopN{} and \VPsFullQgN{} jets. Lower panels give the difference to the
 \Kfull-class model of the same seed.}{fig:probescaling}
+
 Table~\ref{tab:size} gives the fine-tuned accuracies of figure~\ref{fig:finetune}(a, b) at every training size.
+
 \input{tables/table_size}
 \FloatBarrier
 
@@ -227,6 +251,7 @@ $\mathrm{Rej}_{30\%} = \MlstPartreproRthirtyPart$ as published and \MlstPartrepr
 momenta rescaled to a common jet $p_{\mathrm T}$, as in Sophon and in all our networks.
 
 Table~\ref{tab:published} lists the published results beside ours.
+
 \input{tables/table_published}
 \FloatBarrier
 
@@ -234,27 +259,33 @@ Table~\ref{tab:published} lists the published results beside ours.
 
 Table~\ref{tab:auxmass} gives every row of the comparison of section~\ref{sec:mass}: the pretraining task, the jet
 mass and the downstream tasks, without and with the regression, with the same uncertainty rule.
+
 \input{tables/table_auxmass}
 \FloatBarrier
 
+\FloatBarrier
 \subsection{Training sizes}
 Figure~\ref{fig:masssize} compares the models with and without the mass regression at every training size.
-The linear-probe accuracy on JetClass-II of the \Kres-class model with the regression is significantly lower than
-without it at two of the smallest training sizes (figure~\ref{fig:masssize}(c)).
+The linear-probe accuracy on JetClass-II of the \Kres-class model with the regression is lower than without it by more than three times
+its uncertainty at two of the smallest training sizes (figure~\ref{fig:masssize}(c)).
+
 \vfig{figE3_mass_size}{Accuracy of the \Kres- and \Kcoarse-class models without (solid) and with (dashed) the mass
 regression against the number of training jets, fine-tuned on JetClass-II (a) and JetClass (b), and with a linear
 probe on the frozen features on JetClass-II (c) and JetClass (d). Lower panels give the value with the regression minus that
 without it, with its uncertainty.}{fig:masssize}
 
+\FloatBarrier
 \subsection{Projection of the features}
 Figure~\ref{fig:umapmass} projects the frozen features of the models with and without the mass regression for the
 jets of figure~\ref{fig:umap}.
 With the regression the projections keep the structure of their label scheme: separate clusters of $X\to b\bar b$,
 $X\to c\bar c$ and $X\to q\bar q$ at \Kres{} classes, overlapping ones at \Kcoarse{} classes.
+
 \vfig{figE5_umap_mass}{UMAP~\cite{umap} projection of the frozen features of the \Kres-class models without (a) and
 with (b) the mass regression and of the \Kcoarse-class models without (c) and with (d) it, for the jets of
 figure~\ref{fig:umap}.}{fig:umapmass}
 
+\FloatBarrier
 \subsection{Mass resolution}
 For an estimate $m_{\mathrm{est}}$ of the jet mass, with response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$, the
 resolution is
@@ -271,8 +302,11 @@ The MLP probe has the settings of appendix~\ref{app:training}, with one output t
 An MLP probe on the \Kres-class features reaches \VResMlpRes\%, against \VResSoftDrop\% for the soft-drop mass;
 with the regression in pretraining it reaches \VResMlpResMass\%, and the regression output itself \VResHeadResMass\%
 (figure~\ref{fig:mass} and table~\ref{tab:mass}).
+
 \input{tables/table4}
+
 Figure~\ref{fig:mass} shows the resolution for each label scheme.
+
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with the regression (filled), for each label scheme. The dashed line is the soft-drop
 mass.}{fig:mass}
