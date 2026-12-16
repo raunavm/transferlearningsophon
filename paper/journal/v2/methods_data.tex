@@ -1,8 +1,6 @@
 \subsection{Dataset, model and pretraining}\label{sec:data}
 
-A jet is the detector signature of an energetic quark or gluon, or of a heavy particle whose decay products are
-collimated by its momentum.
-For a machine-learning model it is an unordered set of a few tens of reconstructed particles, each described by
+For a machine-learning model a jet is an unordered set of a few tens of reconstructed particles, each described by
 \FillNFeatures{} numbers: its momentum, also relative to the jet axis, its charge and type, and, for charged particles,
 the displacement of its track from the collision point.
 This displacement reveals the decays of long-lived hadrons that contain bottom ($b$) or charm ($c$)
@@ -11,15 +9,13 @@ The types of quark are called flavors, and bottom and charm are the heavy flavor
 strange quarks and $q$ for the light up and down quarks.
 The lepton flavor likewise distinguishes electrons, muons and tau leptons.
 
-Each class states what produced a jet.
 Jets from quarks and gluons of the strong interaction, described by quantum chromodynamics, are called QCD jets.
 We pretrain on JetClass-II~\cite{sophon,jetclasstwo}, the dataset of Sophon, whose \Kfull{} classes are
 \LitJetClassTwoNResonantClasses{} resonant classes and \LitJetClassTwoNQcdClasses{} QCD classes.
-In a resonant class a hypothetical particle $X$ decays either directly into two quarks, gluons or leptons (electrons, muons, taus and
-neutrinos), or through two intermediate particles $Y$ into three or four of them.
+In a resonant class a hypothetical particle $X$ decays either directly into two quarks, gluons or leptons, or through two intermediate particles $Y$ into three or four of them.
 The collisions are simulated with MadGraph and Pythia~\cite{madgraph,pythia} and a fast detector
-simulation~\cite{delphes}, including pileup: on average \LitJetClassTwoPileupMean{} additional proton collisions overlap each event, and
-the PUPPI algorithm down-weights their particles~\cite{puppi,cmspu}.
+simulation~\cite{delphes}, including pileup of \LitJetClassTwoPileupMean{} additional collisions per event on average, whose particles the PUPPI
+algorithm down-weights~\cite{puppi,cmspu}.
 The transverse momentum $p_{\mathrm T}$ is the momentum perpendicular to the beams.
 A jet carries a resonant label when the simulated decay products named by the label lie within the jet radius of
 \LitJetClassTwoJetRadius{} around its axis; neutrinos are not required, and a tau lepton that decays to an electron or

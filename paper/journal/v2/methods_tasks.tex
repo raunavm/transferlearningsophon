@@ -5,14 +5,11 @@ Unlike JetClass-II, it was simulated without pileup, and in a narrower range of 
 The top-tagging~\cite{toptag,topdata} and quark--gluon~\cite{efn,qgpythia} datasets come from other simulations and lack
 inputs the network was pretrained with: the first provides only the particle momenta, \FillTopNPresent{} of the
 \FillNFeatures{} inputs, and the second has no track displacements.
-Missing inputs are set to zero in fine-tuning and filled with typical values for the probes, and the particle momenta
-of every jet are rescaled to a common jet $p_{\mathrm T}$, as in pretraining (appendix~\ref{app:training}).
+Missing inputs are set to zero in fine-tuning and to typical values for the probes (appendix~\ref{app:training}).
 The resonance benchmark repeats Sophon's selection~\cite{sophon}.
 Within a soft-drop mass window of \XbxWindowLo{} to \XbxWindowHi~GeV, jets from a particle $X$ of mass \XbxMx~GeV
 decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets, and we quote the signal efficiency at a background
 efficiency of \VXbxEpsB\%.
-Unlike Sophon, which reported a discovery significance on a separate Standard Model sample, we measure efficiencies on
-JetClass-II QCD jets.
 The classifier is trained on the frozen features with labeled signal and QCD jets and has one hidden layer,
 initialized from that of the pretrained output head, as Sophon does for $X\to bs$~\cite{sophon}; we average
 \MlstXbxHeadSeedsWord{} of them per model.
