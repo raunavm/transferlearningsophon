@@ -1,8 +1,8 @@
-\section{Label schemes}\label{app:sets}
+\section{Label sets}\label{app:sets}
 
 \subsection{Class map}
-Table~\ref{tab:classmap} lists the classes of the \Kmid-class scheme, each under its class of the nested
-\Kcoarse-class scheme, with the JetClass-II classes that it merges.
+Table~\ref{tab:classmap} lists the classes of the \Kmid-class set, each under its class of the \Kcoarse-class set, with
+the JetClass-II classes that it merges.
 Class names list the decay products, with $g$ for a gluon, $\tau_h$, $\tau_e$ and $\tau_\mu$ for a tau lepton that
 decays to hadrons, to an electron or to a muon, and $\nu$ for a neutrino.
 The labels count quark flavors, not charges: the names omit the bar of the antiquark, so $bb$ is
@@ -10,52 +10,33 @@ $X\to b\bar b$, and a mixed pair such as $X\to bc$ includes both charge combinat
 
 \input{tables/table_classmap}
 
-\subsection{Random partitions}\label{app:random}
-Each random partition assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups
-and keeps the QCD jets as one class.
-The \VRandWord{} partitions were selected from a pool of random draws by a rule fixed before any training: every group's
-realised share of the training jets lies within \RandVtwoShareTol{} relative of the share of the matching nested group;
-each of the seven class pairs probed in the paper, such as $X\to b\bar b$ against $X\to c\bar c$, is merged in two or
-three of the five partitions and kept apart in the others; and no two of these pairs share the same or the complementary
-pattern of merging.
-Each partition merges \RevPoolOverlapLoPct--\RevPoolOverlapHiPct\% of the pairs of resonant classes that the nested
-\Kcoarse-class scheme merges.
-The \VRejNinetyRandBbMergedWord{} partitions that merge $X\to b\bar b$ with $X\to c\bar c$ reject $X\to c\bar c$ at
-90\% $X\to b\bar b$ efficiency by \VRejNinetyRandBbMergedRange, and the \VRejNinetyRandBbApartWord{} that keep them
-apart by \VRejNinetyRandBbApartRange{} (one run each).
+\subsection{Random groupings}\label{app:random}
+Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups, each
+with the share of the training jets of the matching group of the \Kcoarse-class set within \RandVtwoShareTol, and keeps
+the QCD jets as one class; the \VRandWord{} groupings are chosen so that each of the seven pairs of classes compared in
+the paper is merged in two or three of them.
+The \VRejNinetyRandBbMergedWord{} groupings that merge $X\to b\bar b$ with $X\to c\bar c$ reject $X\to c\bar c$ at
+90\% $X\to b\bar b$ efficiency at \VRejNinetyRandBbMergedPm, and the \VRejNinetyRandBbApartWord{} that keep them apart
+at \VRejNinetyRandBbApartPm.
 
-\subsection{Flavor-boundary partitions}\label{app:flavor}
-Three further \Kcoarse-class partitions, each pretrained twice, ask how flavor supervision in one channel affects
-another.
-All three put $X\to b\bar b$ and $X\to c\bar c$ in one class and all QCD jets in another.
-In the partition with no flavor boundary, every resonant group is a union of whole sets of decays that differ only in
-quark flavor (bottom, charm, strange or light), with the training shares of the nested groups, so that no label
-separates two quark flavors; it is not the nested \Kcoarse-class scheme, with which it shares only some of its merged
-pairs.
-Its four-quark decays $X\to YY$, the \VFlavOrbitN{} classes with four quarks and no gluon, share one group, the source
-group, with other decays; four-parton decays with gluons, such as $X\to YY\to b\bar bgg$, belong to other groups, and
-no decay with a gluon is moved.
-
-Each of the two variants moves \VFlavOneMovedN{} of these four-quark classes from the source group to a destination
-group and moves \VFlavOneBackN{} classes of the destination group back, the same in both variants:
-$X\to\mu\mu$ and the decays $X\to YY$ to a quark pair ($b\bar b$, $c\bar c$, $s\bar s$ or $q\bar q$) and a muon pair
-or a hadronic tau pair.
-The move back keeps \Kcoarse{} outputs and the groups' shares of the training jets.
-The bottom-quark boundary moves the \VFlavOneMovedBN{} four-quark classes that contain a bottom quark; the random
-reassignment moves \VFlavOneRMovedN{} four-quark classes drawn at random, \VFlavOneRMovedBN{} of them with a bottom
-quark, keeping every pair that differs only by exchanging bottom and charm in one group, with every group's share
-within \RandFlavFonerShareTol{} of that of the bottom-quark boundary.
-Table~\ref{tab:flavmaps} counts, among the \VFlavOrbitN{} four-quark classes, the pairs that differ along one quark
-axis and the pairs each partition puts in different classes.
-Two classes differ along an axis when, after their common decay products are removed, the remainder of one consists
-only of quarks of one kind and that of the other only of quarks of the other kind, with $s$ and $q$ counted as light.
-The shares of the training jets of the source and destination groups change from \VFlavZeroShareSrcPct\% and
-\VFlavZeroShareDstPct\% without a boundary to \VFlavOneShareSrcPct\% and \VFlavOneShareDstPct\% with the bottom-quark
-boundary and \VFlavOneRShareSrcPct\% and \VFlavOneRShareDstPct\% with the random reassignment.
+\subsection{Flavor-boundary groupings}\label{app:flavor}
+All three flavor-boundary groupings put $X\to b\bar b$ and $X\to c\bar c$ in one class and all QCD jets in another.
+With no flavor boundary, every resonant group is a union of whole sets of decays that differ only in quark flavor, so
+that no label separates two quark flavors.
+Its \VFlavOrbitN{} four-quark classes $X\to YY$, with four quarks and no gluon, share one group, the source group;
+decays with gluons, such as $X\to YY\to b\bar bgg$, are never moved.
+The two other groupings move \VFlavOneMovedN{} of these classes to a destination group and return the same
+\VFlavOneBackN{} classes, $X\to\mu\mu$ and the decays $X\to YY$ to a quark pair and a muon or hadronic-tau pair.
+The source and destination groups then hold \VFlavOneShareSrcPct\% and \VFlavOneShareDstPct\% of the training jets
+with the b-quark boundary and \VFlavOneRShareSrcPct\% and \VFlavOneRShareDstPct\% with the random flavor boundary,
+against \VFlavZeroShareSrcPct\% and \VFlavZeroShareDstPct\% without a boundary.
+The b-quark boundary moves the \VFlavOneMovedBN{} classes that contain a bottom quark; the random flavor boundary
+moves \VFlavOneRMovedN{} drawn at random, keeping each pair that differs by exchanging bottom and charm together.
+Table~\ref{tab:flavmaps} counts the pairs of four-quark classes that differ along one quark axis, light meaning $s$ or
+$q$, and the pairs each grouping separates; table~\ref{tab:flavrej} gives their rejection.
 \begin{table}\centering
 \caption{Pairs of the \VFlavOrbitN{} four-quark classes $X\to YY$ that differ along one quark axis, and how many of
-them each flavor-boundary partition puts in different classes. The counts are recomputed from the label maps in the
-build.}\label{tab:flavmaps}
+them each flavor-boundary grouping puts in different classes.}\label{tab:flavmaps}
 \fontsize{9pt}{11pt}\selectfont
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -63,20 +44,13 @@ build.}\label{tab:flavmaps}
 \midrule
 pairs among the four-quark classes & \VFlavOrbitPairsBC & \VFlavOrbitPairsBLight & \VFlavOrbitPairsCLight \\
 separated, no flavor boundary & 0 & 0 & 0 \\
-separated, random reassignment & 0 & \VFlavOneRSplitBl & \VFlavOneRSplitCl \\
-separated, bottom-quark boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
+separated, random flavor boundary & 0 & \VFlavOneRSplitBl & \VFlavOneRSplitCl \\
+separated, b-quark boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:flavrej} gives the rejection of these partitions for the class pairs of table~\ref{tab:rejninety}, and
-figure~\ref{fig:flavorcurves} the rejection of $X\to c\bar c$ over the whole range of $X\to b\bar b$ efficiency.
-
 \input{tab_flavrej}
-
-\vfig{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen
-features of the flavor-boundary partitions, with the \Kfull- and nested \Kcoarse-class schemes for comparison. The lower
-panel gives the ratio to the \Kfull-class model.}{fig:flavorcurves}
 \FloatBarrier
 
 \section{Training and evaluation}\label{app:training}
@@ -88,7 +62,7 @@ We keep jets with $p_{\mathrm T}$ between \DesignPtMin{} and \DesignPtMax~GeV an
 $z_{\mathrm{cut}} = \LitCmsSdZcut$ and $\beta = \LitCmsSdBeta$~\cite{softdrop,mmdt,cmsmlid}, between \DesignMsdMin{}
 and \DesignMsdMax~GeV, which leaves \DesignNTrainSelected{} training jets.
 Training jets are drawn with Sophon's sampling weights, which give fixed shares of the jets to groups of classes defined
-by their decay products, independent of the label scheme.
+by their decay products, independent of the label set.
 Pretraining uses the Ranger optimizer~\cite{radam,lookahead} for \DesignEpochs{} epochs, each of \DesignSamplesPerEpoch{} sampled
 jets, in batches of \DesignBatchSize, at a learning rate of \DesignStartLr{} that is constant for the first
 \DesignLrFlatPercent{} of the epochs and then decays to \DesignLrEndPercent{} of its value.
@@ -96,11 +70,11 @@ The particle momenta of every jet are rescaled to a common jet $p_{\mathrm T}$ o
 All pretraining runs took \MlstComputeTotalGpuHours{} GPU hours, mostly on \ComputeMainGpu{} GPUs; fine-tuning took
 about \MlstFtGpuHours{} and the frozen-feature evaluations about 340.
 
-Figure~\ref{fig:validation} shows the validation accuracy of every pretraining run, each on its own label scheme.
+Figure~\ref{fig:validation} shows the validation accuracy during pretraining, each model on its own label set.
 
-\vfig{figB1_validation}{Validation accuracy of all pretraining runs of table~\ref{tab:sets} against epoch, each model on
-its own label scheme: one curve per scheme, partition set or mass variant, with the band giving the standard deviation
-over its runs. The shading marks the last ten epochs, among which each run's checkpoint is chosen.}{fig:validation}
+\vfig{figB1_validation}{Validation accuracy against pretraining epoch, each model on its own label set: one curve
+per label set, set of groupings or mass variant of table~\ref{tab:sets}, the mean over its runs with a band of one
+standard deviation. The shading marks the last ten epochs, from which the checkpoint is taken.}{fig:validation}
 
 \subsection{Probes}
 On JetClass-II the linear probes are trained on \VProbeNTrain{} jets, at most \VProbePerClassMax{} per class, and
@@ -117,7 +91,7 @@ The binary probes on pairs of classes are trained on up to \JcBalPairTrainPerSid
 For the resonance benchmark, the classifier on the frozen features has a hidden layer of \DesignHeadHidden{} units and
 two outputs and is trained on \XbbNTrainPerClass{} jets per class for $X\to b\bar b$ and \XbsNTrainPerClass{} for
 $X\to bs$; its reference without pretraining is Sophon's whole network trained on the same jets with
-\MlstXbxScratchSeedsWord{} seeds.
+\MlstXbxScratchSeedsWord{} runs.
 The mass window holds \VXbxNQcdWindow{} QCD test jets, \VXbbNSigWindow{} $X\to b\bar b$ jets and \VXbsNSigWindow{}
 $X\to bs$ jets.
 
@@ -127,14 +101,13 @@ Table~\ref{tab:inputs} lists the per-particle inputs and which of them each data
 
 \subsection{Fine-tuning}
 On JetClass-II and JetClass, fine-tuning uses the Ranger optimizer, a weight decay of \MlstFtWeightDecay{} and batches of \MlstFtBatch{} jets, and keeps the
-weights with the best validation accuracy, checked on \FtValJetsFixed{} jets.
+weights with the best validation accuracy on \FtValJetsFixed{} jets.
 The pretrained weights train at the constant rate of table~\ref{tab:rates} and the new output layer at \FtHeadCap{}.
 The network trained from scratch keeps its rate for the first \DesignLrFlatPercent{} of the steps and then lowers it
 to \DesignLrEndPercent{} of its value.
-Rates are chosen from a grid spaced by factors of about three, by the best validation accuracy of the first seed.
-For the pretrained models this validation accuracy is averaged over the \Kfull- and \Kcoarse-class models, and the chosen rate serves
-all pretrained models of a task and size.
-The full grid of rates tried is in the data release.
+Rates come from a grid spaced by factors of about three and are chosen by validation accuracy, for the pretrained
+models averaged over the \Kfull- and \Kcoarse-class models; the chosen rate serves all pretrained models of a task and
+size.
 On JetClass-II and JetClass a training set of $N$ jets is trained for $\max(\VSzStepsFloor, \VSzStepsPerJet\,N)$
 optimizer steps.
 On the full top-tagging and quark--gluon training sets we follow the published recipe of the Particle
@@ -146,27 +119,20 @@ Table~\ref{tab:rates} gives the chosen learning rates and the numbers of steps.
 \input{tables/table_rates_compact}
 
 \subsection{Uncertainties}\label{app:uncertainties}
-Four kinds of uncertainty enter the paper.
-The spread of runs is the standard deviation over pretraining runs of one scheme.
-A paired difference between nested schemes uses the standard deviation of the same-seed differences, and a difference
-without seed partners combines the two schemes' standard deviations in quadrature.
-The finite test sample adds a fourth term.
-For an accuracy on JetClass-II it is estimated by resampling the test jets with replacement within each class,
-\EvTestBootReplicas{} times per model; the median over models of the resulting standard deviation is
-\EvTestSdLpJcTwoPts{} points.
-Because resampling within classes removes the variation of the class composition, this is below the
-\EvTestBinomLpJcTwoPts{} points of a single binomial estimate at the same accuracy on all \JcBalNTest{} jets.
-For the difference between two models scored on the same jets the term is smaller again, \EvTestBootDiffLpJcTwoPts{}
-points for the \Kfull- minus \Kcoarse-class probes, because the test jets are shared.
-For top tagging and quark--gluon discrimination we use the binomial estimate, \VTestSdTopPts{} and \VTestSdQgPts{}
-points; for the largest rejections the counting term is about \EvRejNinetyCountPct\%.
-These terms are small beside the spread of runs for accuracies and are added in quadrature only where stated
-(section~\ref{sec:mass}).
+The spread of runs is the standard deviation over the pretraining runs of one label set, and a difference between
+nested label sets uses the standard deviation of the same-seed differences.
+A difference without seed partners adds the two standard deviations in quadrature, and the mass-regression comparison
+also adds the finite test sample's term.
+For an accuracy on JetClass-II that term, from resampling the test jets with replacement within each class
+\EvTestBootReplicas{} times, is \EvTestSdLpJcTwoPts{} points, and \EvTestBootDiffLpJcTwoPts{} for the difference
+between two models scored on the same jets.
+For top tagging and quark--gluon discrimination the binomial term is \VTestSdTopPts{} and \VTestSdQgPts{} points, small
+beside the spread of runs.
 
 \section{Additional results}\label{app:results}
 
 \subsection{Recall by merge}
-Figure~\ref{fig:merges} groups the JetClass-II classes by what the coarser label scheme merges them with and shows how
+Figure~\ref{fig:merges} groups the JetClass-II classes by what the coarser label set merges them with and shows how
 their recall changes under a linear probe.
 
 \vfig{fig3_merges}{Change in recall of the JetClass-II classes from the \Kfull-class model to the \Kmid-class (a) and
@@ -186,14 +152,13 @@ fine-tuned network, read out in the same way on the same jets.
 
 \input{tab_rejninety}
 
-Figure~\ref{fig:pairs} gives the full rejection curves behind figure~\ref{fig:rankings}(b, c).
+Figure~\ref{fig:pairs} gives the full rejection curves behind figure~\ref{fig:rankings}(c).
 
-\vfig{fig5_bbcc}{Rejection by binary linear probes on the frozen features. (a) Rejection of $X\to c\bar c$ against
-the $X\to b\bar b$ efficiency. (b) Rejection of light QCD jets, without bottom, charm or strange quarks, against the
-efficiency for QCD jets with a bottom quark. Lower panels give the ratio to the \Kfull-class model. Curves stop where
-fewer than \MlstMinBkgPass{} background jets pass.}{fig:pairs}
+\vfig{fig5_bbcc}{Rejection of light QCD jets, without bottom, charm or strange quarks, against the efficiency for QCD
+jets with a bottom quark, for binary linear probes on the frozen features. The lower panel gives the ratio to the
+\Kfull-class model. Curves stop where fewer than \MlstMinBkgPass{} background jets pass.}{fig:pairs}
 
-Figure~\ref{fig:umap} projects the frozen features of the four nested label schemes onto two dimensions for four kinds of
+Figure~\ref{fig:umap} projects the frozen features of the four nested label sets onto two dimensions for four kinds of
 jets.
 
 \vfig{fig4_umap}{UMAP~\cite{umap} projection of the frozen features of the \Kfull- (a), \Kres- (b), \Kmid- (c)
@@ -213,8 +178,7 @@ Table~\ref{tab:mlpgap} compares a linear and an MLP probe on the class token wit
 individual particles.
 The particle-token probe gives a smaller gap between the \Kfull- and nested \Kcoarse-class features,
 \TpEvPoolGapFullCoarsePmPts{} points, but its \Kfull-class baseline is also lower, \EvPoolAccFullPct\% against
-\TaVLpJcTwoFull\%; the readouts recover different amounts, and their gaps cannot locate where in the network a
-distinction is lost.
+\TaVLpJcTwoFull\%.
 
 \input{tab_mlpgap}
 
@@ -230,7 +194,7 @@ scratch and Sophon's selection from the output scores.
 Figure~\ref{fig:probescaling} gives the accuracy of linear probes against the number of jets they are trained on, for
 all four tasks.
 
-\vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the four nested label schemes against the
+\vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the four nested label sets against the
 number of training jets, on JetClass-II (a), JetClass (b), top tagging (c) and quark--gluon discrimination (d), the last
 two up to their full training sets of \VPsFullTopN{} and \VPsFullQgN{} jets. Lower panels give the difference to the
 \Kfull-class model of the same seed.}{fig:probescaling}
@@ -243,12 +207,8 @@ Table~\ref{tab:size} gives the fine-tuned accuracies of figure~\ref{fig:finetune
 \section{Comparison with published taggers}\label{app:published}
 On quark--gluon discrimination our fine-tuned network matches the published Particle Transformer fine-tuned from
 JetClass~\cite{part}, with \VPubQgAccOurs\% accuracy against \VPubQgAccPart\%.
-On top tagging our networks stay below the published one, and a \Kfull-class model pretrained on the kinematic inputs
-alone reaches the same rejection as ours (\VPubTopRejKin{} against \VPubTopRejOurs), so the missing inputs do not
-explain the difference.
-The published training script of the Particle Transformer, run from scratch on top tagging, reaches
-$\mathrm{Rej}_{30\%} = \MlstPartreproRthirtyPart$ as published and \MlstPartreproRthirtyRescale{} with the particle
-momenta rescaled to a common jet $p_{\mathrm T}$, as in Sophon and in all our networks.
+On top tagging our networks stay below the published one; unlike it, they rescale the particle momenta of every jet
+to a common jet $p_{\mathrm T}$, as Sophon does.
 
 Table~\ref{tab:published} lists the published results beside ours.
 
@@ -266,8 +226,8 @@ mass and the downstream tasks, without and with the regression, with the same un
 \FloatBarrier
 \subsection{Training sizes}
 Figure~\ref{fig:masssize} compares the models with and without the mass regression at every training size.
-The linear-probe accuracy on JetClass-II of the \Kres-class model with the regression is lower than without it by more than three times
-its uncertainty at two of the smallest training sizes (figure~\ref{fig:masssize}(c)).
+The linear-probe accuracy on JetClass-II of the \Kres-class model with the regression is significantly lower than
+without it at two of the smallest training sizes (figure~\ref{fig:masssize}(c)).
 
 \vfig{figE3_mass_size}{Accuracy of the \Kres- and \Kcoarse-class models without (solid) and with (dashed) the mass
 regression against the number of training jets, fine-tuned on JetClass-II (a) and JetClass (b), and with a linear
@@ -278,7 +238,7 @@ without it, with its uncertainty.}{fig:masssize}
 \subsection{Projection of the features}
 Figure~\ref{fig:umapmass} projects the frozen features of the models with and without the mass regression for the
 jets of figure~\ref{fig:umap}.
-With the regression the projections keep the structure of their label scheme: separate clusters of $X\to b\bar b$,
+With the regression the projections keep the structure of their label set: separate clusters of $X\to b\bar b$,
 $X\to c\bar c$ and $X\to q\bar q$ at \Kres{} classes, overlapping ones at \Kcoarse{} classes.
 
 \vfig{figE5_umap_mass}{UMAP~\cite{umap} projection of the frozen features of the \Kres-class models without (a) and
@@ -305,9 +265,9 @@ with the regression in pretraining it reaches \VResMlpResMass\%, and the regress
 
 \input{tables/table4}
 
-Figure~\ref{fig:mass} shows the resolution for each label scheme.
+Figure~\ref{fig:mass} shows the resolution for each label set.
 
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
-the networks pretrained with the regression (filled), for each label scheme. The dashed line is the soft-drop
+the networks pretrained with the regression (filled), for each label set. The dashed line is the soft-drop
 mass.}{fig:mass}
 \FloatBarrier

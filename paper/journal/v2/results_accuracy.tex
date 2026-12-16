@@ -1,44 +1,24 @@
-\subsection{Classification accuracy and charm rejection}\label{sec:accuracy}
+\subsection{Accuracy and heavy-flavor separation}\label{sec:accuracy}
 
-The largest drop in accuracy on the \Kfull{} JetClass-II classes and the largest drop in charm rejection occur at
-different steps of the hierarchy (figure~\ref{fig:rankings}).
-Both measurements use the same frozen features.
-A linear probe predicts the original \Kfull{} classes, while a separate binary probe selects $X\to b\bar b$ jets against
-a background of $X\to c\bar c$ jets.
+Coarser labels lower the accuracy of a linear probe on the frozen features for the \Kfull{} JetClass-II classes
+(figure~\ref{fig:rankings}(a)).
+The \Kcoarse-class features trail the \Kfull-class features by \absv{\TpVPdLpJcTwoAccCoarseFull} points, and the largest
+step is from \Kres{} to \Kmid{} classes, \TpVStepLpJcTwoResMidRaw{} points.
+Among the classes merged at that step, those that differ only by the exchange of electrons and muons show the largest
+mean drop in recall relative to the \Kfull-class model, \absv{\TpVEOneMidLeptonMeanRaw} points (table~\ref{tab:eone}),
+although the particle inputs identify both species.
 
-Accuracy falls most in going from \Kres{} to \Kmid{} classes, by \TpVStepLpJcTwoResMidRaw{} points, against
-\TpVStepLpJcTwoMidCoarseRaw{} in the next step.
-Among the classes merged at \Kmid{}, those that differ only by the exchange of electrons and muons show the largest
-mean drop in recall relative to the \Kfull-class model, \absv{\TpVEOneMidLeptonMeanRaw} points
-(table~\ref{tab:eone}).
-This occurs even though the particle inputs identify both species.
-Charm rejection falls most in the next step, when $X\to b\bar b$ and $X\to c\bar c$ first share a label.
-At 90\% signal efficiency, the finest scheme gives about \VRejFactorBbFullOverCoarse{} times the mean charm rejection
-of the coarsest.
+Heavy-flavor separation falls far more, and at a different step (figure~\ref{fig:rankings}(b) and
+figure~\ref{fig:boundary}(a)).
+A binary probe that selects $X\to b\bar b$ jets against $X\to c\bar c$ jets rejects $X\to c\bar c$ at 90\% signal
+efficiency \VRejFactorBbFullOverCoarse{} times as strongly with the \Kfull-class features as with the \Kcoarse-class
+features.
+Most of this loss comes at the last step, where $X\to b\bar b$ and $X\to c\bar c$ first share a label: the
+\Kmid-class features still give \VRejFactorBbMidOverCoarse{} times the \Kcoarse-class rejection.
 
-Holding the number of labels at \Kcoarse{} and regrouping the resonant classes changes the result.
-Mean charm rejection across the five selected random partitions is \VRejFactorBbRandOverCoarse{} times that of the
-nested scheme.
-Even the \VRejNinetyRandBbMergedWord{} partitions that group $X\to b\bar b$ and $X\to c\bar c$ together outperform the
-nested scheme on this test, so the joint membership of the two decays cannot by itself explain the low rejection of the
-nested scheme.
-The experiment cannot measure the isolated effect of that membership, because the partitions differ in many other
-groups as well (appendix~\ref{app:random}).
-
-The \Kfull-class model has the highest mean accuracy and charm rejection.
-Among the coarser schemes, however, these measures can favor different models.
-The random partitions give a higher mean accuracy than the \Kmid-class scheme, by \TpVDiffLpJcTwoRandMidRaw{} points,
-yet the latter gives about \VRejFactorBbMidOverRand{} times the mean charm rejection.
-
-The preference for \Kmid{} classes persists when the \Kfull-class probe itself separates the two decays, through the
-score $P_S/(P_S+P_B)$ of its summed class probabilities (section~\ref{sec:probes}).
-At 1\% charm acceptance, this probe selects (\VEffOneLpBbMid)\% of the $X\to b\bar b$ jets with the \Kmid-class
-features and (\VEffOneLpBbRand)\% with the random partitions (table~\ref{tab:rejninety}).
-This check uses one fitted readout per model, but a different operating point and test sample from the binary probes,
-so its effect sizes are not comparable with theirs.
-An analysis limited by charm background would therefore favor the scheme with lower overall accuracy.
-A nonlinear readout does not change this picture: an MLP probe narrows the accuracy gap between the \Kfull- and
-nested \Kcoarse-class features only from \TpEvLinGapFullCoarsePmPts{} to \TpEvMlpGapFullCoarsePmPts{} points
-(appendix~\ref{app:tokens}).
+QCD jets keep this separation at \Kmid{} classes, although their labels there are the same as at \Kcoarse{} classes.
+At 90\% efficiency for QCD jets with a bottom quark, the \Kmid-class features reject light QCD jets, those without a
+bottom, charm or strange quark, \VRejFactorQcdBMidOverCoarse{} times as strongly as the \Kcoarse-class features
+(figure~\ref{fig:rankings}(c)).
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}

@@ -1,11 +1,12 @@
 \section{Conclusion}\label{sec:conclusion}
 
-We relabeled one fixed sample of simulated jets with nested, random and flavor-boundary schemes and asked whether
-features that classify the \Kfull{} JetClass-II classes more accurately also separate bottom from charm better.
-They need not: among the coarser schemes, accuracy favors random partitions into \Kcoarse{} classes while charm
-rejection favors the \Kmid-class scheme, which keeps the bottom--charm distinction in its labels.
-At a fixed number of classes, which classes are merged matters far more than how many remain, and a flavor boundary
-drawn in one decay channel improves separation in channels whose labels do not change.
+We relabeled one fixed sample of simulated jets with nested label sets, random groupings and flavor-boundary groupings,
+and asked what coarser pretraining labels cost.
+They cost accuracy on the pretraining classes and far more in the separation of bottom from charm.
+At a fixed number of classes, which classes are merged matters more than how many remain: random groupings keep most
+of the accuracy but less than half of the charm rejection, while the less accurate \Kmid-class set keeps most of it,
+and a flavor boundary drawn among four-quark decays improves separation in decays whose labels do not change.
 Fine-tuning on a million labeled jets narrows but does not close the heavy-flavor gap, and an auxiliary mass regression
 adds mass information to the features at a small cost in accuracy.
-For a frozen tagger, the supervision should be chosen by the physics pairs an analysis needs, not by overall accuracy.
+Pretraining labels should encode the distinctions that downstream analyses need, and a frozen tagger should be chosen by
+the physics pairs an analysis needs, not by overall accuracy.

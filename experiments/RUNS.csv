@@ -3737,3 +3737,4 @@ render-checkpoint-0589ecd-raunav,2026-12-16T05:44:24Z,launched,"RW-D2 final buil
 mtx2-tests-rwd2final2-0589ecd-raunav,2026-12-16T05:45:35Z,launched,"RW-D2 final tests (guard 92).",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwd2final2-0589ecd-raunav.yaml
 render-checkpoint-0589ecd-raunav,2026-12-16T05:50:16Z,result,"RW-D2 FINAL: 37 pp, overfull 0, 0 undefined, no Type 3; every page read at 80-150 dpi; audit/final_0589ecd/deliver/paper_0589ecd.pdf. Storage line back to 90 (only generated specs used 92).",-
 mtx2-tests-rwd2final2-0589ecd-raunav,2026-12-16T05:50:16Z,result,"300 passed, 19 skipped (old pre-v2 paper's table tests, PI ledger 31.4), 0 failed.",-
+storage-cleanup-rwe,2026-12-16T19:45:59Z,deletion,"user RW-E h: deleted 1,001 render/test folders older than 13 Dec (render 4,981 MB, tests 44 MB) via pull-host-raunav; /data 90.004% -> 89.76%",docs/ops/storage_old_render_tests_1216.txt

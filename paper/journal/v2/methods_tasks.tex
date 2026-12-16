@@ -1,10 +1,7 @@
 \subsection{Downstream tasks, metrics and uncertainties}\label{sec:tasks}
 
-Three tasks test transfer beyond the pretraining classes: new classes, other simulations, and a signal that is in no
-label scheme.
 JetClass~\cite{part} has ten classes of jets from Higgs bosons, $W$ and $Z$ bosons, top quarks and QCD.
 Unlike JetClass-II, it was simulated without pileup, and in a narrower range of $p_{\mathrm T}$.
-None of its classes is a pretraining label, although its Higgs-boson decays resemble resonant classes of JetClass-II.
 The top-tagging~\cite{toptag,topdata} and quark--gluon~\cite{efn,qgpythia} datasets come from other simulations and lack
 inputs the network was pretrained with: the first provides only the particle momenta, \FillTopNPresent{} of the
 \FillNFeatures{} inputs, and the second has no track displacements.
@@ -14,11 +11,11 @@ The resonance benchmark repeats Sophon's selection~\cite{sophon}.
 Within a soft-drop mass window of \XbxWindowLo{} to \XbxWindowHi~GeV, jets from a particle $X$ of mass \XbxMx~GeV
 decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets, and we quote the signal efficiency at a background
 efficiency of \VXbxEpsB\%.
-Sophon reported a discovery significance on a separate sample of Standard Model processes; we keep its signal, window
-and classifier but measure efficiencies on JetClass-II QCD jets.
-No label scheme has a class $X\to bs$, but the classifier is trained on labeled $X\to bs$ and QCD jets.
-It has one hidden layer, initialized from that of the pretrained output head, and is trained on the frozen features, as
-Sophon does for $X\to bs$~\cite{sophon}; we average \MlstXbxHeadSeedsWord{} seeds of it per model.
+Unlike Sophon, which reported a discovery significance on a separate Standard Model sample, we measure efficiencies on
+JetClass-II QCD jets.
+The classifier is trained on the frozen features with labeled signal and QCD jets and has one hidden layer,
+initialized from that of the pretrained output head, as Sophon does for $X\to bs$~\cite{sophon}; we average
+\MlstXbxHeadSeedsWord{} of them per model.
 
 We report the accuracy and the AUC, averaged over one-versus-rest problems when a task has more than two classes.
 The signal (background) efficiency is the fraction of signal (background) jets that a selection accepts, and the
@@ -26,15 +23,10 @@ background rejection $\mathrm{Rej}_{x\%}$ is the inverse of the background effic
 $x\%$~\cite{part}; we report it only where at least \MlstMinBkgPass{} background jets pass.
 The recall of a class is the fraction of its jets that the classifier assigns to it.
 
-Values are the mean and standard deviation over pretraining runs: \VRunsWord{} per nested scheme, two per
-flavor-boundary partition and per model with the mass regression, and one for each of the \VRandWord{} random
-partitions, whose spread therefore mixes the choice of partition with training variation.
-Differences between nested schemes are taken between runs of the same seed and quoted with the standard deviation of
+Values are the mean and standard deviation over pretraining runs, \VRunsWord{} per nested label set, two per
+flavor-boundary grouping and per label set with the mass regression, and one for each of the \VRandWord{} random
+groupings; bands and bars in the figures show the same.
+Differences between nested label sets are taken between runs of the same seed and quoted with the standard deviation of
 those differences.
-Differences without seed partners, such as those involving the random partitions, combine the two standard deviations
-in quadrature.
-The mass-regression comparison takes the difference of the means of two runs with and three without the regression and
-adds the finite-test term (section~\ref{sec:mass}).
-The finite test sample adds a separate, smaller term, estimated in appendix~\ref{app:uncertainties}.
-Where a difference exceeds three times its uncertainty we say so; this is a description of size, not a calibrated test,
-and a smaller difference is not evidence that two schemes are equivalent.
+Other differences add the two standard deviations in quadrature (appendix~\ref{app:uncertainties}).
+We call a difference significant when it is larger than three times its uncertainty.

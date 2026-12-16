@@ -44,8 +44,8 @@ def test_table1_rows():
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
     rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and " & " in ln]
     assert [ln.split(" & ")[0] for ln in rows] == [
-        "Scheme", "188", "162", "43", "17 (nested)", "17 (random)", "17 (boundary)", "Mass regression",
-        "Total pretraining runs"]
+        "Label set", "188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
+        "Flavor-boundary groupings", "Mass regression", "Total pretraining runs"]
     assert [ln.split(" & ")[-1].removesuffix(r" \\") for ln in rows[1:]] == [
         "3", "3", "3", "3", r"5\,$\times$\,1", r"3\,$\times$\,2", r"2\,$\times$\,2", "27"]
     with pytest.raises(SystemExit):
@@ -243,3 +243,6 @@ def test_the_published_table_has_one_block_per_benchmark():
     assert r"ParT & 2.14\,M & 94.0 & 0.9858 & 413 & 1{,}602 \\" in out
     assert r"EFP & -- & -- & 0.98 & -- & 384 \\" in out and "training jets" not in out
     assert out.count(r"\textit{Top tagging}") == 1 and out.count(r"\textit{Quark--gluon discrimination}") == 1
+    # RW-E a (user 2026-12-16): a single-run row never reaches the table
+    kin = tab(r" & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", [r"188 classes, kinematic inputs only & 0.98 & 400 & 1{,}500 \\"])
+    assert "kinematic inputs only" not in V.published_blocks("\n".join([a, kin, a, b]))

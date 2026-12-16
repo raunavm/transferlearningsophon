@@ -1,25 +1,21 @@
-% The captions of the five main figures (RW-D2: one caption source for the paper and any extract built from it).
-\newcommand{\FigOneCaption}{Eight simulated jets and their labels under the four nested schemes. Brackets join classes
-that acquire a common label: the QCD classes at \Kres{} classes; electrons with muons and each decay's quark flavor
-reduced to bottom, else charm, else light at \Kmid; bottom, charm and light at \Kcoarse. Dots show the particles in the
-$(\eta,\phi)$ plane about the jet axis, with area increasing with transverse momentum. Here $\ell$ denotes an electron
-or a muon.}
-\newcommand{\FigTwoCaption}{Linear probes on frozen features. Panel (a) shows top-1 accuracy on the \Kfull{}
-JetClass-II classes. Panels (b) and (c) show background rejection at 90\% signal efficiency on the same logarithmic
-scale, with the signal listed first. Light QCD jets have no matched $b$, $c$ or $s$ quark. Points and bars give the mean
-and standard deviation across three runs per nested scheme or five selected random partitions trained once each.}
-\newcommand{\FigThreeCaption}{Background rejection of binary probes at 90\% signal efficiency for the three
-flavor-boundary partitions. The first row tests the four-quark channel directly. The two-quark decays in the second row
-share a label throughout, as do all QCD jets. The signal appears first in each pair. Open symbols show individual runs.
-Filled symbols and bars give the mean and standard deviation on a logarithmic axis.}
+% The captions of the five main figures (one caption source for the paper and any extract built from it).
+\newcommand{\FigOneCaption}{Eight simulated jets labeled under the four nested label sets. Brackets join classes
+that share a label: the QCD classes at \Kres{} classes; electrons with muons, and quark flavor reduced to bottom, charm
+or light, at \Kmid; bottom, charm and light at \Kcoarse. Dot area grows with the particle's transverse momentum in the
+$(\eta,\phi)$ plane; $\ell$ is an electron or muon.}
+\newcommand{\FigTwoCaption}{Linear probes on the frozen features. (a) Accuracy on the \Kfull{} JetClass-II classes.
+(b, c) Background rejection at 90\% signal efficiency of binary probes, signal listed first, on a logarithmic scale.
+Light QCD jets have no matched $b$, $c$ or $s$ quark. Points and bars give the mean and standard deviation over
+pretraining runs.}
+\newcommand{\FigThreeCaption}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for binary linear probes on
+the frozen features, (a) for the nested label sets and the random groupings and (b) for the flavor-boundary groupings,
+with the \Kfull- and \Kcoarse-class sets as thin references. Lower panels give the ratio to the \Kfull-class set. Bands
+show one standard deviation.}
 \newcommand{\FigFourCaption}{Fine-tuned accuracy on (a) JetClass-II and (b) JetClass against the number of labeled
-training jets, for the nested schemes and the network trained from scratch. Lower panels show differences from the
-\Kfull-class model of the same seed. Panel (c) shows the corresponding differences in signal efficiency at 1\%
-background efficiency for three heavy-flavor pairs, for the frozen linear probe (open) and after fine-tuning on
-\FtSizeESix{} jets (filled). Both use the \Kfull-class scores on the same test jets. Differences are paired by seed.
-Bands and bars show one standard deviation.}
-\newcommand{\FigFiveCaption}{Signal efficiency against QCD acceptance for (a) $X\to b\bar b$ and (b) $X\to bs$ at
-$m_X=\XbxMx$~GeV in a soft-drop mass window of \XbxWindowLo--\XbxWindowHi~GeV, for a classifier trained on the frozen
-features. Lower panels give ratios to the \Kfull-class model, and vertical lines mark 1\% QCD acceptance. Panel (c)
-shows the differences in JetClass recall, nested \Kcoarse{} minus \Kfull{} classes of the same seed, for a linear probe
-(open) and after fine-tuning on \FtSizeESix{} jets (filled). Bands and bars show one standard deviation.}
+training jets, with differences from the \Kfull-class model below. (c) Differences in signal efficiency at 1\%
+background efficiency for three heavy-flavor pairs, from the \Kfull-way scores of the linear probe (open) and of
+models fine-tuned on \FtSizeESix{} jets (filled). Bands and bars show one standard deviation.}
+\newcommand{\FigFiveCaption}{Signal efficiency against QCD acceptance of a classifier on the frozen features for
+(a) $X\to b\bar b$ and (b) $X\to bs$ ($m_X=\XbxMx$~GeV, $m_{\mathrm{SD}}$ in \XbxWindowLo--\XbxWindowHi~GeV), with
+ratios to the \Kfull-class set below. (c) JetClass recall, \Kcoarse{} minus \Kfull{} classes, for a linear probe (open)
+and after fine-tuning on \FtSizeESix{} jets (filled). Bands and bars show one standard deviation.}

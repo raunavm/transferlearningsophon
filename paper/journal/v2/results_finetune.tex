@@ -1,30 +1,16 @@
-\subsection{Fine-tuning and labeled sample size}\label{sec:finetune}
+\subsection{Fine-tuning}\label{sec:finetune}
 
-The accuracy gap between the finest and coarsest nested schemes narrows as more labeled jets become available for
-fine-tuning (figure~\ref{fig:finetune}).
-With \VSzSmallestN{} labeled JetClass-II jets the \Kcoarse-class model trails the \Kfull-class model by
-\absv{\TpVSzJcTwoCoarseFullSmallest} points, with \VSzLargestNewN{} by \absv{\TpVSzJcTwoCoarseFullLargest}, and with
-\FtSizeESix{} by \absv{\TpVPdFtJcTwoAccCoarseFull}.
-On JetClass the same gap falls from \absv{\TpVSzJcOneCoarseFullSmallest} to \absv{\TpVSzJcOneCoarseFullLargest}
-points over that range.
-At every size the model pretrained with \Kcoarse{} classes still outperforms the network trained from scratch on both
-datasets (table~\ref{tab:size}).
-These fine-tuned models are trained differently from the frozen probes: the default linear probe uses
-\VProbeNTrain{} labeled jets and fixed features, while fine-tuning adapts every weight and selects its checkpoint on
-\FtValJetsFixed{} validation jets.
-With \FtSizeESix{} jets the fine-tuned \Kfull-class model reaches \TaVFtJcTwoFull\% on JetClass-II, slightly below its
-own linear probe at \TaVLpJcTwoFull\%.
+Fine-tuning narrows the accuracy gap between the finest and coarsest label sets, the more so with more labeled jets
+(figure~\ref{fig:finetune}(a, b)).
+On JetClass-II the \Kcoarse-class model trails the \Kfull-class model by \absv{\TpVSzJcTwoCoarseFullSmallest} points
+after fine-tuning on \VSzSmallestN{} jets and by \absv{\TpVPdFtJcTwoAccCoarseFull} after fine-tuning on \FtSizeESix{}
+jets.
+At every size the \Kcoarse-class model is still more accurate than the network trained from scratch on both JetClass-II
+and JetClass (table~\ref{tab:size}).
 \vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
 
-We measured heavy-flavor separation after fine-tuning only at the largest sample size, with the \Kfull-class scores
-on the same test jets for both modes (section~\ref{sec:probes}).
-At 1\% background efficiency the \Kcoarse-class model trails the \Kfull-class model in signal efficiency by
-\absv{\TpVEffOneDiffLpBbCoarseRaw}, \absv{\TpVEffOneDiffLpBbqqCoarseRaw} and \absv{\TpVEffOneDiffLpQcdBbCoarseRaw}
-percentage points with frozen features, for $X\to b\bar b$ against $X\to c\bar c$, the four-quark pair and QCD
-$b\bar b$ against $c\bar c$.
-After fine-tuning the gaps are smaller for all three pairs, \absv{\TpVEffOneDiffFtBbCoarseRaw},
-\absv{\TpVEffOneDiffFtBbqqCoarseRaw} and \absv{\TpVEffOneDiffFtQcdBbCoarseRaw} points, each still larger than three
-times its uncertainty; the largest remaining gap is for the QCD pair.
-For the \Kmid-class model, whose labels separate bottom from charm, the fine-tuned differences are
-\sgn{\TpVEffOneDiffFtBbMidRaw}, \sgn{\TpVEffOneDiffFtBbqqMidRaw} and \sgn{\TpVEffOneDiffFtQcdBbMidRaw} points.
-These numbers describe one training size and one recipe; they do not give a heavy-flavor trend with sample size.
+Heavy-flavor separation narrows too but stays significant (figure~\ref{fig:finetune}(c)).
+With \FtSizeESix{} labeled jets, scored by the \Kfull-way outputs on the same test jets (section~\ref{sec:probes}), the
+\Kcoarse-class model selects \absv{\TpVEffOneDiffLpBbCoarseRaw} percentage points fewer $X\to b\bar b$ jets than the
+\Kfull-class model at 1\% $X\to c\bar c$ acceptance with frozen features, and \absv{\TpVEffOneDiffFtBbCoarseRaw} points
+fewer after fine-tuning.

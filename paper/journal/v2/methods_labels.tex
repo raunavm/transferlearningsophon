@@ -2,24 +2,24 @@
 
 We vary the labels assigned to the same JetClass-II jets (table~\ref{tab:sets}).
 For a given seed, the models see the jets in the same order and start from the same weights in the shared layers.
-The number of outputs depends on the label scheme.
 
-The four nested schemes successively merge classes (figure~\ref{fig:design}; the full map is
+The four nested label sets successively merge classes (figure~\ref{fig:design}; the full map is
 table~\ref{tab:classmap}).
 At \Kres{} classes all QCD jets share one label.
 At \Kmid{} classes the label distinguishes decays containing a bottom quark, those containing charm but no bottom,
-and those with neither.
+and light decays, with neither.
 It groups strange quarks, up and down quarks and gluons together, and it merges electrons with muons.
 At \Kcoarse{} classes all decays to two quarks or gluons share one label.
 
-To vary the grouping at fixed output count, we assign the \LitJetClassTwoNResonantClasses{} resonant classes to
-\RandVtwoNResGroups{} groups and retain one QCD class.
-Each group receives the share of the training jets of the corresponding nested group within \RandVtwoShareTol{}
-relative.
-We select \VRandWord{} such random partitions so that particular decay pairs share a label in some partitions and have
-distinct labels in others (appendix~\ref{app:random}); each is trained once.
-Three additional partitions test how flavor supervision in one channel affects another (section~\ref{sec:channels} and
-appendix~\ref{app:flavor}), and two schemes are also trained with an auxiliary mass target (section~\ref{sec:mass}).
+The random groupings keep the number of classes and change which classes are merged.
+Each assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups, with the share of
+the training jets of the corresponding group of the \Kcoarse-class set within \RandVtwoShareTol{}, and keeps one QCD
+class.
+Each pair of classes compared in this paper shares a label in two or three of the \VRandWord{} groupings
+(appendix~\ref{app:random}).
+Three flavor-boundary groupings into \Kcoarse{} classes differ only in how decays to four quarks are grouped
+(section~\ref{sec:merges} and appendix~\ref{app:flavor}), and two label sets are also pretrained with an auxiliary
+mass target (section~\ref{sec:massmethod}).
 
 \input{tables/table1}
 \vfig{fig1_design}{\FigOneCaption}{fig:design}

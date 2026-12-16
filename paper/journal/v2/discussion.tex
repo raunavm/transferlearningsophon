@@ -1,38 +1,37 @@
 \section{Discussion}\label{sec:discussion}
 
-The opening question has a clear answer for frozen features: higher accuracy on all \Kfull{} classes does not imply
-better charm rejection.
-Among the schemes below the finest, the random partitions are the more accurate and the \Kmid-class scheme the better
-separator of $X\to b\bar b$ from $X\to c\bar c$, both with dedicated binary probes and with the \Kfull-way probe's own
-score.
-Accuracy averages many distinctions of very different weight, and the merges that cost it most, electrons with muons,
-are not the ones that cost a heavy-flavor analysis most.
+For frozen features, higher accuracy on all \Kfull{} classes does not imply better charm rejection.
+Below the finest labels, the random groupings are the more accurate and the \Kmid-class set the better separator of
+$X\to b\bar b$ from $X\to c\bar c$, both with dedicated binary probes and with the \Kfull-way probe's own score.
+Accuracy averages many distinctions of very different weight, and the merge that costs it most, electrons with muons,
+is not the one that costs a heavy-flavor analysis most.
 When selecting the supervision for a frozen tagger, a practitioner should therefore benchmark the physics pairs that the
 analysis needs, at its intended working point, rather than rely on overall accuracy.
 
 The comparisons also suggest how flavor supervision spreads.
-QCD jets, whose labels are identical in the \Kmid- and nested \Kcoarse-class schemes, are separated by bottom content
-far better with the former, and a bottom-quark boundary among four-quark decays improves bottom--charm separation in
-two-quark decays and QCD jets compared with a random reassignment of the same number of classes.
-Random partitions that merge $X\to b\bar b$ with $X\to c\bar c$ still separate them far better than the nested scheme.
-A hypothesis consistent with these results is that the network learns a flavor distinction once it is rewarded
-somewhere and then uses it wherever the inputs support it; our experiments do not test this mechanism directly.
+QCD jets, whose labels are identical in the \Kmid- and \Kcoarse-class sets, are separated by bottom content far
+better with the former, and a b-quark boundary among four-quark decays improves bottom--charm separation in
+two-quark decays and QCD jets compared with a random flavor boundary.
+Random groupings that merge $X\to b\bar b$ with $X\to c\bar c$ still separate them far better than the \Kcoarse-class
+set.
+This suggests that the network learns a flavor distinction once it is rewarded somewhere and then uses it wherever the
+inputs support it.
 
 Access to labeled data changes the choice.
-Fine-tuning on \FtSizeESix{} labeled jets narrows the heavy-flavor gaps between the finest and coarsest schemes by
-roughly a factor of three to five, and the accuracy gap shrinks steadily with more labeled jets, but neither vanishes
-in our measurements.
+Fine-tuning on \FtSizeESix{} labeled jets narrows the heavy-flavor gaps between the finest and coarsest label sets by
+roughly a factor of three to five, and the accuracy gap shrinks steadily with more labeled jets, but neither vanishes.
 A practitioner with abundant labels for the target task has less to fear from coarse pretraining labels than one who
 uses frozen features or few labels.
 
 The study has limits.
-Each step of the hierarchy bundles several merges, so single distinctions are isolated only by pairs of classes and the
-flavor-boundary partitions, which have two runs each.
-The random partitions were selected under constraints and trained once each, and the boundary partitions differ also in
-their bottom--light and charm--light boundaries.
-All results come from one architecture, whose class token of \DesignEmbedDim{} numbers is smaller than the number of
-classes but sets no limit on how many classes it can separate, from one fast detector simulation with idealized
-tracking~\cite{sophon}, and from one fine-tuning recipe, so adaptation choices such as linear probing before
-fine-tuning~\cite{kumar} might change the fine-tuned comparisons.
+Each step of the nested hierarchy bundles several merges, so single distinctions are isolated only by pairs of classes
+and by the flavor-boundary groupings, which have two runs each and differ also in which heavy flavors they separate
+from light flavors.
+The random groupings were trained once each, so their spread mixes the choice of grouping with training variation.
+Heavy-flavor separation after fine-tuning was measured at one training size, and the resonance classifiers see
+labeled signal jets and inherit a layer of the pretrained head.
+All results come from one architecture, one fast detector simulation with idealized tracking~\cite{sophon}, and one
+fine-tuning recipe, so adaptation choices such as linear probing before fine-tuning~\cite{kumar} might change the
+fine-tuned comparisons.
 Repeating the comparison with full detector simulation, larger networks and other objectives would show how far these
 rankings carry.

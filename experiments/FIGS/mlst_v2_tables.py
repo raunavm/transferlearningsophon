@@ -133,14 +133,15 @@ def name(maps: dict, arm: str) -> str:
     return f"{len(set(maps[arm].values()))} classes"
 
 
-TABLE1_CAPTION = (r"Pretraining design. Counts give resonant plus QCD classes. For sets of models we report "
-                  r"schemes $\times$ runs per scheme.")
+TABLE1_CAPTION = (r"Pretraining label sets. Classes are counted as resonant plus QCD classes. Runs of the random "
+                  r"and flavor-boundary groupings and of the mass regression are given as label sets $\times$ runs "
+                  r"each.")
 # RW-D2 (user 2026-12-16, editorial proof p. 1): short scheme names and one "change in supervision" per row; the total is
 # checked against the runs the build reads.
 TABLE1_MERGES = {"L188": "Original JetClass-II labels", "L162": "One label for all QCD jets",
                  "R42_Q1": r"Group by heavy flavor and merge $e$ with $\mu$",
                  "R16_Q1": "Remove remaining quark-flavor distinctions"}
-TABLE1_NAMES = {"L188": "188", "L162": "162", "R42_Q1": "43", "R16_Q1": "17 (nested)"}
+TABLE1_NAMES = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes"}
 TABLE1_TOTAL = 27
 
 
@@ -158,7 +159,7 @@ def table1(maps: dict, runs: dict) -> str:
     rand_counts = {counts(maps[c]) for c in rand}
     flav_counts = {counts(maps[c]) for c in FLAV}
     if len(rand_counts) != 1 or flav_counts != rand_counts:
-        raise SystemExit("FATAL: the random or flavor-boundary partitions differ in their resonant and QCD classes")
+        raise SystemExit("FATAL: the random or flavor-boundary groupings differ in their resonant and QCD classes")
     n_flav = {len(runs[c]) for c in FLAV}
     n_mass = {len(runs[m]) for m, _ in MASS}
     if len(n_flav) != 1 or len(n_mass) != 1:
@@ -169,13 +170,13 @@ def table1(maps: dict, runs: dict) -> str:
         raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL}")
     res, qcd = rand_counts.pop()
     b = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}",
-         r"\toprule", r"Scheme & Classes & Change in supervision & Runs \\", r"\midrule"]
+         r"\toprule", r"Label set & Classes & Change in supervision & Runs \\", r"\midrule"]
     for arm in NESTED:
         b.append(f"{TABLE1_NAMES[arm]} & {cls(maps[arm])} & {TABLE1_MERGES[arm]} & {len(runs[arm])}" + r" \\")
     b += [r"\midrule",
-          rf"17 (random) & {res} + {qcd} & Regroup resonant classes at random & {len(rand)}\,$\times$\,1 \\",
-          rf"17 (boundary) & {res} + {qcd} & Vary the grouping of four-quark decays & {len(FLAV)}\,$\times$\,{n_flav} \\",
-          rf"Mass regression & {cls(maps['L162'])}, {cls(maps['R16_Q1'])} & Use 162 or nested 17 with a mass target & "
+          rf"17 classes (random) & {res} + {qcd} & Group resonant classes at random & {len(rand)}\,$\times$\,1 \\",
+          rf"Flavor-boundary groupings & {res} + {qcd} & Vary the grouping of four-quark decays & {len(FLAV)}\,$\times$\,{n_flav} \\",
+          rf"Mass regression & {cls(maps['L162'])}, {cls(maps['R16_Q1'])} & Add a mass target to 162 or 17 classes & "
           rf"{len(MASS)}\,$\times$\,{n_mass} \\",
           r"\midrule", rf"Total pretraining runs & & & {total} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(TABLE1_CAPTION, "tab:sets", b)
@@ -976,7 +977,6 @@ def cell_macros(out: dict) -> str:
          "VPubQgAccPart": table_cell(pub, 0, QG_BLOCK, part, 2, False),
          "VPubQgAucOurs": table_cell(pub, 0, QG_BLOCK, ours, 3, False),
          "VPubQgAucPart": table_cell(pub, 0, QG_BLOCK, part, 3, False),
-         "VPubTopRejKin": table_cell(pub, 0, TOP_BLOCK, r"\Kfull{} classes, kinematic inputs only", 5),
          "VPubTopRejOurs": table_cell(pub, 0, TOP_BLOCK, ours, 5),
          "VMlpTopRejCoarse": table_cell(mlp, 0, None, r"\Kcoarse{} classes", 3),
          "VMlpTopRejRes": table_cell(mlp, 0, None, r"\Kres{} classes", 3),
@@ -1763,8 +1763,9 @@ def table_inputs(tex: str) -> str:
 PUBLISHED_CAPTION_BLOCKS = (r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination "
                             r"(lower block), as each paper reports them; ours are the mean $\pm$ standard deviation over "
                             r"three runs. The quark--gluon rows with particle types use the five types of our inputs. "
-                            r"The row ``\Kfull{} classes, kinematic inputs only'' is a single run; a dash marks a value "
-                            r"the paper does not report.")
+                            r"A dash marks a value the paper does not report.")
+# RW-E a (user 2026-12-16): no single-run rows in any table; the kinematic-inputs model has one run.
+PUBLISHED_SINGLE_RUN = "kinematic inputs only"
 
 
 def published_blocks(tex: str) -> str:
@@ -1792,7 +1793,7 @@ def published_blocks(tex: str) -> str:
     blocks = []
     for k, label in ((0, "Top tagging"), (2, "Quark--gluon discrimination")):
         (_t1, a), (_t2, b) = rows(tabs[k]), rows(tabs[k + 1])
-        names = list(b) + [n for n in a if n not in b]
+        names = [n for n in list(b) + [n for n in a if n not in b] if PUBLISHED_SINGLE_RUN not in n]
         body = []
         for n in names:
             r = {**a.get(n, {}), **b.get(n, {})}

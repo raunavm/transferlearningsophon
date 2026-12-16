@@ -2,10 +2,9 @@
 
 A jet is the detector signature of an energetic quark or gluon, or of a heavy particle whose decay products are
 collimated by its momentum.
-For a machine-learning model it is an unordered set of a few tens of reconstructed particles, each described here by
-\FillNFeatures{} numbers.
-These give its momentum, also relative to the jet axis, its electric charge and type, and, for charged particles, the
-displacement of its track from the collision point.
+For a machine-learning model it is an unordered set of a few tens of reconstructed particles, each described by
+\FillNFeatures{} numbers: its momentum, also relative to the jet axis, its charge and type, and, for charged particles,
+the displacement of its track from the collision point.
 This displacement reveals the decays of long-lived hadrons that contain bottom ($b$) or charm ($c$)
 quarks~\cite{cmsbtag,deepjet,gntwo,hfreview}.
 The types of quark are called flavors, and bottom and charm are the heavy flavors; besides $b$ and $c$ we write $s$ for
@@ -13,13 +12,11 @@ strange quarks and $q$ for the light up and down quarks.
 The lepton flavor likewise distinguishes electrons, muons and tau leptons.
 
 Each class states what produced a jet.
-Jets initiated by quarks and gluons from the strong interaction, described by quantum chromodynamics, are called QCD
-jets.
+Jets from quarks and gluons of the strong interaction, described by quantum chromodynamics, are called QCD jets.
 We pretrain on JetClass-II~\cite{sophon,jetclasstwo}, the dataset of Sophon, whose \Kfull{} classes are
 \LitJetClassTwoNResonantClasses{} resonant classes and \LitJetClassTwoNQcdClasses{} QCD classes.
 In a resonant class a hypothetical particle $X$ decays either directly into two quarks, gluons or leptons (electrons, muons, taus and
 neutrinos), or through two intermediate particles $Y$ into three or four of them.
-Class names list quark flavors, not charges, so $X\to bc$ includes both charge combinations.
 The collisions are simulated with MadGraph and Pythia~\cite{madgraph,pythia} and a fast detector
 simulation~\cite{delphes}, including pileup: on average \LitJetClassTwoPileupMean{} additional proton collisions overlap each event, and
 the PUPPI algorithm down-weights their particles~\cite{puppi,cmspu}.
@@ -29,20 +26,15 @@ A jet carries a resonant label when the simulated decay products named by the la
 muon is matched through that daughter~\cite{sophon}.
 A QCD jet is labeled by its numbers of bottom, charm and strange quarks within that radius, read from the generator's
 partons before hadronization above a transverse-momentum threshold~\cite{sophon}.
-These labels record the simulated process, not a measurement.
-Three meanings of ``light'' recur below: $q$ denotes an up or down quark; a light resonant decay contains neither a
-bottom nor a charm quark; and a light QCD jet has no matched bottom, charm or strange quark.
 After Sophon's selection on the jet mass and on $p_{\mathrm T}$, about \VNTrainMillion{} million training jets remain.
 
-The network is that of Sophon~\cite{sophon}, a Particle Transformer~\cite{part} with \DesignParticleBlocks{}
-attention blocks over the particles and \DesignClassBlocks{} class-attention blocks that pool them into one vector of
-\DesignEmbedDim{} numbers, the class token.
-Sophon's appendix states \LitSophonPaperParticleBlocks{} particle-attention blocks; its released code and checkpoint,
-like ours, have \LitSophonBlocksCode~\cite{sophoncode}.
+The network is that of Sophon's released code~\cite{sophon,sophoncode}, a Particle Transformer~\cite{part} with
+\DesignParticleBlocks{} attention blocks over the particles and \DesignClassBlocks{} class-attention blocks that pool them
+into one vector of \DesignEmbedDim{} numbers, the class token.
 An output head, a small network with one hidden layer of \DesignHeadHidden{} units, maps the class token to the
 classes.
 With the pretrained weights held fixed, we call the class token the frozen features.
 Pretraining follows Sophon's optimizer, schedule and sampling of the training jets, which draws fixed shares of jets
-from groups of decay products regardless of the label scheme (appendix~\ref{app:training}).
-Each model is evaluated at the epoch of highest validation accuracy among the last ten; Sophon chose among all epochs.
+from groups of decay products regardless of the label set (appendix~\ref{app:training}).
+Each model is evaluated at the epoch of highest validation accuracy among the last ten.
 The jets used for probes, fine-tuning and testing come from files that pretraining never used.

@@ -1,26 +1,16 @@
 \subsection{Auxiliary mass regression}\label{sec:mass}
 
-The label schemes above remove distinctions.
-A separate intervention adds a target that no label scheme contains: the \Kres- and nested \Kcoarse-class schemes are
-also pretrained with a regression of $\theta=\ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$, the log-ratio that corrects the
-soft-drop mass to the generator-level mass (section~\ref{sec:massmethod}).
-A narrower distribution of $m_{\mathrm{est}}/m_{\mathrm{gen}}$ means a better mass estimate, and we measure its width
-with an MLP probe on the frozen features; the network's own regression output is a different estimate
-(appendix~\ref{app:mass}).
-Table~\ref{tab:mass3} compares the models without and with the regression.
-Each difference is the mean of the two runs with the regression minus the mean of the three runs without it, which
-include the same two seeds; its uncertainty combines the two run spreads and the finite-test term in quadrature.
+The label sets above remove distinctions; the mass regression adds a target that no label set contains
+(section~\ref{sec:massmethod}).
+We measure the resolution of the jet mass that an MLP probe estimates from the frozen features, a narrower
+distribution of $m_{\mathrm{est}}/m_{\mathrm{gen}}$ meaning a better estimate (table~\ref{tab:mass3}).
+Each difference is the mean of the two runs with the regression minus the mean of the three runs without it, with the
+two standard deviations and the finite-test term added in quadrature.
 \input{tables/table_auxmass_main}
 
-The regression adds information on the mass to the frozen features.
-The resolution improves by \absv{\TpVEtwoMassResRes} points at \Kres{} classes, from \VResMlpRes\% to
-\VResMlpResMass\%, and by \absv{\TpVEtwoMassResCoarse} points at \Kcoarse{} classes, from \VResMlpCoarse\% to
-\VResMlpCoarseMass\%, about a quarter of the width without the regression.
-At \Kcoarse{} classes it costs \absv{\TpVEtwoFtJcTwoCoarse} points of fine-tuned accuracy on JetClass-II and
-\absv{\TpVEtwoFtJcOneCoarse} on JetClass with \FtSizeESix{} jets, and the pretraining head loses
-\absv{\TpVEtwoValCoarse} points of validation accuracy on its own classes.
-At \Kres{} classes the fine-tuned differences, \sgn{\TpVEtwoFtJcTwoRes} and \sgn{\TpVEtwoFtJcOneRes} points, are smaller than
-three times their uncertainties.
-Among the downstream rows of appendix~\ref{app:mass}, the top-tagging linear probe's rejection rises at both schemes,
-by \VEtwoTopLpRes{} and \VEtwoTopLpCoarse, but neither rise exceeds three times its uncertainty, and other rows also
-move together, so we do not read it as an effect.
+The regression improves the resolution by \absv{\TpVEtwoMassResRes} points at \Kres{} classes and by
+\absv{\TpVEtwoMassResCoarse} points at \Kcoarse{} classes, about a quarter of the width without it.
+At \Kcoarse{} classes it costs a significant \absv{\TpVEtwoFtJcTwoCoarse} points of fine-tuned accuracy on JetClass-II
+and \absv{\TpVEtwoFtJcOneCoarse} on JetClass with \FtSizeESix{} jets; at \Kres{} classes the fine-tuned differences are
+not significant.
+Appendix~\ref{app:mass} gives the other tasks and every training size.

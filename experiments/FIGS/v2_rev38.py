@@ -183,6 +183,9 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
                          else MT.fmt_one(v[0]) if v else "--")
         out[f"VRejNinetyRand{pw}MergedRange"], out[f"VRejNinetyRand{pw}ApartRange"] = rng(mg), rng(ap)
         out[f"VRejNinetyRand{pw}MergedN"], out[f"VRejNinetyRand{pw}ApartN"] = str(len(mg)), str(len(ap))
+        # RW-E a (user 2026-12-16): mean +- SD of the random groupings that merge the pair and of those that do not
+        mpm = lambda v: _pm(float(np.mean(v)), float(np.std(v, ddof=1))) if len(v) > 1 else "--"  # noqa: E731
+        out[f"VRejNinetyRand{pw}MergedPm"], out[f"VRejNinetyRand{pw}ApartPm"] = mpm(mg), mpm(ap)
         # RW-D: the counts as words for the text ("three of the five"; "Three ... reach")
         out[f"VRejNinetyRand{pw}MergedWord"], out[f"VRejNinetyRand{pw}ApartWord"] = MT.words(len(mg)), MT.words(len(ap))
         out[f"VRejNinetyRand{pw}MergedWordCap"] = MT.words(len(mg)).capitalize()
@@ -804,10 +807,10 @@ def _grouped(rows: list, cells, ncol: int) -> list:
 # RW-D2 (user brief): the main-text table 3 holds the mass resolution of the frozen features and the two fine-tuned
 # accuracies at 10^6 jets, each dataset labeled; the full comparison (tab:auxmass) goes to appendix E.
 AUX_MAIN_ROWS = ("mass resolution", "fine-tuned accuracy")
-AUX_MAIN_CAPTION = (r"The auxiliary jet-mass regression at two label schemes: the jet-mass resolution of an MLP probe on "
+AUX_MAIN_CAPTION = (r"The auxiliary jet-mass regression for two label sets: the jet-mass resolution of an MLP probe on "
                     r"the frozen features (narrower is better) and the accuracy after fine-tuning on \FtSizeESix{} jets. "
-                    r"Without: three runs; with: two runs; the difference is with minus without, with the uncertainty of "
-                    r"section~\ref{sec:mass}. Appendix~\ref{app:mass} gives every row.")
+                    r"The difference is the value with the regression minus that without it. Appendix~\ref{app:mass} "
+                    r"gives every row.")
 
 
 def aux_table_main(rows: list, diffs: list) -> str:
@@ -844,9 +847,9 @@ def aux_table(rows: list, diffs: list) -> str:
             r" & without & with & difference & without & with & difference \\")
     return "\n".join([
         r"\begin{table}[t]\centering",
-        r"\caption{Models pretrained without and with the auxiliary jet-mass regression, at two label schemes, on the "
+        r"\caption{Models pretrained without and with the auxiliary jet-mass regression, for two label sets, on the "
         r"pretraining task, the jet mass and the downstream tasks. The difference is the value with the regression minus "
-        r"that without it, with its uncertainty (section~\ref{sec:mass}). The validation accuracy is the best of the last ten pretraining epochs. "
+        r"that without it (section~\ref{sec:mass}). The validation accuracy is that of the pretraining checkpoint. "
         r"Rej$_{30\%}$ and Rej$_{90\%}$ are background rejections at 30\% and 90\% signal efficiency.}\label{tab:auxmass}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", r"\begin{adjustbox}{max width=\linewidth}",
         r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule", head,
