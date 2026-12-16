@@ -1,0 +1,23 @@
+\begin{table}\centering
+\caption{Change in recall (points) of a linear probe for the \Kfull{} JetClass-II classes from the \Kfull-class
+features, by what the coarser set merges a class with, with the number of classes in brackets. Quark or lepton flavor:
+merged with classes that differ only in quark or only in lepton flavor; quark + lepton: merged with classes differing in
+each; no flavor partner: kept apart from every
+class that differs only in flavor. The second row starts from the \Kres-class features, in which the QCD classes
+already share one label. The accuracy change weighs the classes by their test jets.}\label{tab:eone}
+\fontsize{9pt}{11pt}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \Kmid{} classes & \Kcoarse{} classes \\
+\midrule
+QCD & \sgn{\VEOneMidQcdMean} (\VEOneMidQcdN) & \sgn{\VEOneCoarseQcdMean} (\VEOneCoarseQcdN) \\
+QCD, from \Kres{} classes & \sgn{\VEOneMidFromResQcdMean} (\VEOneMidFromResQcdN) & \sgn{\VEOneCoarseFromResQcdMean} (\VEOneCoarseFromResQcdN) \\
+quark flavor & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) \\
+lepton flavor & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) \\
+quark + lepton & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) \\
+no flavor partner & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) \\
+\midrule
+accuracy change & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} \\
+\bottomrule
+\end{tabular}
+\end{table}

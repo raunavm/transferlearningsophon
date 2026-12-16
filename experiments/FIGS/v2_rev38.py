@@ -140,7 +140,7 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
     status = R.merge_status(root)
     ggx = json.loads((data / "stats/ledger33_exports.json").read_text())["gg_vs_qq"]
     gg = {**ggx["status_of_label_sets"], **{a: r["status"] for a, r in ggx["random_groupings"].items()}}
-    out, lines, rows, ratios = {}, [], [], {}
+    out, lines, rows, ratios, all_vals = {}, [], [], {}, {}
     for pair, pw in PAIRS:
         base = json.loads((data / f"pairs_rej90/{pair}.json").read_text())["models"]
         flav_f = data / f"e38/rej90_flav_{pair}.json"
@@ -168,6 +168,7 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
             out[f"VRejNinetyTab{pw}{w}"] = _pm(float(np.mean(vals[arm])), float(np.std(vals[arm], ddof=1)))
         for arm, w in SETS + (("RAND", "Rand"),):
             out[f"VRejNinetyTab{pw}{w}"] = _pm(float(np.mean(vals[arm])), float(np.std(vals[arm], ddof=1)))
+        all_vals[pw] = vals
         ref = float(np.mean(vals["L188"]))
         for arm, w in SETS[1:] + (("RAND", "Rand"),) + tuple((a, w) for a, _, w in FLAV):
             if arm in vals:
@@ -188,6 +189,8 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
                      + f"{[round(v, 1) for a, v in rand.items() if st(a) == 'partly']}"
                      + ("; flavor-boundary runs " + ", ".join(f"{a} {[round(x, 1) for x in vals[a]]}" for a, _, _ in FLAV)
                         if flav is not None else "; MISSING: no stored probe of the flavor-boundary groupings"))
+    o, ln = rwd_factors(all_vals)
+    out.update(o); lines += ln
     for arm in ("R42_Q1", "RAND"):
         r = [ratios[(p, arm)] for p in HEAVY]
         lines.append(f"E2 premise: {arm} / 188 on the four heavy-flavor pairs: {min(r):.3f}-{max(r):.3f} "
@@ -200,6 +203,87 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
     csv_text = head + "pair,label_set,run,status,rej90,n_bkg_pass\n" + "".join(
         f"{p},{a},{m},{s},{x:.6g},{k}\n" for p, a, m, s, x, k in rows)
     return out, lines, csv_text
+
+
+# RW-D (user 2026-12-16): ratios of mean Rej90 between two label sets, for the text's "a factor of"; one decimal, from
+# the unrounded run values. (pair, numerator, denominator). BOTH_RUNS_ABOVE: the flavor-boundary comparisons the text
+# states for each run (both runs of the b-quark boundary above both runs of the random reassignment); the build stops if not.
+RWD_FACTORS = (("Bb", "R42_Q1", "RAND"), ("Bb", "RAND", "R16_Q1"), ("Bb", "L188", "R16_Q1"), ("Bb", "R42_Q1", "R16_Q1"),
+               ("Bb", "L162", "R42_Q1"), ("QcdB", "R42_Q1", "R16_Q1"), ("QcdB", "RAND", "R16_Q1"),
+               ("Bb", "FLAV_F1", "FLAV_F1R"), ("Bbqq", "FLAV_F1", "FLAV_F1R"), ("QcdBb", "FLAV_F1", "FLAV_F1R"),
+               ("Bb", "FLAV_F1R", "FLAV_F0"), ("Bbqq", "FLAV_F1R", "FLAV_F0"), ("QcdBb", "FLAV_F1R", "FLAV_F0"))
+RWD_WORD = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "FLAV_F0": "FlavZero",
+            "FLAV_F1": "FlavOne", "FLAV_F1R": "FlavOneR"}
+BOTH_RUNS_ABOVE = (("Bb", "FLAV_F1", "FLAV_F1R"), ("Bbqq", "FLAV_F1", "FLAV_F1R"), ("QcdBb", "FLAV_F1", "FLAV_F1R"))
+
+
+def rwd_factors(all_vals: dict) -> tuple[dict, list]:
+    out, lines = {}, []
+    for pw, a, b in RWD_FACTORS:
+        f = float(np.mean(all_vals[pw][a])) / float(np.mean(all_vals[pw][b]))
+        out[f"VRejFactor{pw}{RWD_WORD[a]}Over{RWD_WORD[b]}"] = f"{f:.1f}"
+        lines.append(f"RWD factor {pw}: {a} / {b} = {f:.4f}")
+    for pw, a, b in BOTH_RUNS_ABOVE:
+        if not min(all_vals[pw][a]) > max(all_vals[pw][b]):
+            raise SystemExit(f"FATAL: RWD {pw}: not every run of {a} {all_vals[pw][a]} above every run of {b} "
+                             f"{all_vals[pw][b]}")
+        lines.append(f"RWD both runs {pw}: {a} {all_vals[pw][a]} > {b} {all_vals[pw][b]}")
+    return out, lines
+
+
+def rwd_boundary(root: pathlib.Path) -> tuple[dict, list]:
+    """RW-D section 3.2: what the two moves of the flavor-boundary partitions change, from the stored maps
+    (configs/labelmaps/flavour_pair_map.v2.csv) and their construction record (flavour_pair.v2.json): classes moved out
+    of the four-quark group and back, how many of the moved classes contain a b quark, and the pairs of four-quark
+    classes that differ along one quark axis that each partition puts in different classes."""
+    import ast
+    import csv
+    rows = list(csv.DictReader((root / "configs/labelmaps/flavour_pair_map.v2.csv").open()))
+    rec = json.loads((root / "configs/labelmaps/flavour_pair.v2.json").read_text())
+    q = rec["quark_axis_pairs"]
+    q = ast.literal_eval(q) if isinstance(q, str) else q
+    out, lines = {}, []
+    for arm, w in (("FLAV_F1", "One"), ("FLAV_F1R", "OneR")):
+        moved = [r for r in rows if r["FLAV_F0"] != r[arm]]
+        orbit = rec["split_orbit"]
+        out_ = [r for r in moved if r["orbit"] == orbit]
+        back = [r for r in moved if r["orbit"] != orbit]
+        nb = sum("b" in r["class_name"].removeprefix("label_X_YY_") for r in out_)
+        out[f"VFlav{w}MovedN"], out[f"VFlav{w}BackN"], out[f"VFlav{w}MovedBN"] = str(len(out_)), str(len(back)), str(nb)
+        sp = q["split"][arm]
+        out[f"VFlav{w}SplitBc"], out[f"VFlav{w}SplitBl"], out[f"VFlav{w}SplitCl"] = (
+            str(sp["b<->c"]), str(sp["b<->light"]), str(sp["c<->light"]))
+        lines.append(f"RWD boundary {arm}: {len(out_)} classes of {orbit} moved ({nb} with b), {len(back)} moved back "
+                     f"({sorted(r['class_name'] for r in back)}); split b-c {sp['b<->c']}, b-light {sp['b<->light']}, "
+                     f"c-light {sp['c<->light']}")
+    if (out["VFlavOneMovedN"], out["VFlavOneBackN"]) != (out["VFlavOneRMovedN"], out["VFlavOneRBackN"]):
+        raise SystemExit("FATAL: RWD: the two boundary partitions do not move the same numbers of classes")
+    back1 = {r["class_name"] for r in rows if r["FLAV_F0"] != r["FLAV_F1"] and r["orbit"] != rec["split_orbit"]}
+    back2 = {r["class_name"] for r in rows if r["FLAV_F0"] != r["FLAV_F1R"] and r["orbit"] != rec["split_orbit"]}
+    if back1 != back2:
+        raise SystemExit("FATAL: RWD: the two boundary partitions move different classes back")
+    if sum(q["split"]["FLAV_F0"].values()) != 0 or q["split"]["FLAV_F1R"]["b<->c"] != 0:
+        raise SystemExit("FATAL: RWD: the no-boundary partition splits a quark-axis pair, or the random one a b-c pair")
+    out["VFlavOrbitN"] = str(sum(r["orbit"] == rec["split_orbit"] for r in rows))
+    return out, lines
+
+
+def rwd_steps(lp_vals) -> tuple[dict, list]:
+    """RW-D: the linear-probe accuracy on the 188 classes, step by step down the nested sets (finer minus coarser,
+    same seed), mean +- SD of the per-seed differences in points (four decimals for the text macros)."""
+    col, out, lines = "JetClass-II accuracy", {}, []
+    for a, b, w in (("L188", "L162", "FullRes"), ("L162", "R42_Q1", "ResMid"), ("R42_Q1", "R16_Q1", "MidCoarse")):
+        d = [100 * (x - y) for x, y in zip(lp_vals(col, a), lp_vals(col, b))]
+        out[f"VStepLpJcTwo{w}Raw"] = f"{np.mean(d):.4f}" + r"\,$\pm$\," + f"{np.std(d, ddof=1):.4f}"
+        lines.append(f"RWD step {a} - {b}: {np.mean(d):+.3f} +- {np.std(d, ddof=1):.3f} pts")
+    # random schemes minus the 43-class scheme: no seed partners, so the two sets' SDs combined in quadrature
+    rnd = [100 * x for x in lp_vals(col, "RAND")]
+    mid = [100 * x for x in lp_vals(col, "R42_Q1")]
+    d, sd = np.mean(rnd) - np.mean(mid), float(np.hypot(np.std(rnd, ddof=1), np.std(mid, ddof=1)))
+    out["VDiffLpJcTwoRandMidRaw"] = f"{d:.4f}" + r"\,$\pm$\," + f"{sd:.4f}"
+    lines.append(f"RWD random - 43: {d:+.3f} +- {sd:.3f} pts; random runs {[round(x, 2) for x in rnd]}, "
+                 f"43 runs {[round(x, 2) for x in mid]}")
+    return out, lines
 
 
 # ------------------------------------------------------------------ E2 fine-tuned (user 2026-12-15, RW-T 5)
@@ -899,6 +983,10 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     lines += ["## Table 4 (auxiliary mass regression): source and runs of every cell"] + aux_lines(rows)
     out["VEOneMidQuarkMeanOneDec"] = one_decimal(out["VEOneMidQuarkMean"])
     out["VDLpJcTwoRandMid"] = diff_pts(lp_vals, "JetClass-II accuracy", "RAND", "R42_Q1")
+    o, ln = rwd_boundary(root)
+    out.update(o); lines += ["## RW-D boundary partitions"] + ln
+    o, ln = rwd_steps(lp_vals)
+    out.update(o); lines += ["## RW-D steps"] + ln
     out.update(mlp_settings(root))
     o, ln = bc_share(maps)
     out.update(o); lines += ["## b-c pairs"] + ln

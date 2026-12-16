@@ -133,43 +133,52 @@ def name(maps: dict, arm: str) -> str:
     return f"{len(set(maps[arm].values()))} classes"
 
 
-TABLE1_CAPTION = ("The nested label sets and the random groupings, what each merges from the finer set above it, and "
-                  "the number of pretraining runs. The flavor-boundary groupings are in appendix~\\ref{app:flavor}.")
-
-
-def short(maps: dict, arm: str) -> str:
-    """A row's name in Tables 2 and 3 (PI 2026-11-24, GO-6: shorter row labels so that six columns fit); Table 1
-    gives the full names."""
-    return name(maps, arm).replace(" + mass regression", " + mass")
+TABLE1_CAPTION = (r"The pretraining runs. Every scheme relabels the same JetClass-II training jets. Classes count resonant "
+                  r"and QCD classes; Merges names what a nested scheme merges beyond the scheme above it. Runs are "
+                  r"schemes $\times$ runs per scheme. Not counted: three untrained networks, the checkpoint released "
+                  r"with Sophon, and the networks trained from scratch on each downstream task.")
+# RW-D (user 2026-12-16): a compact design inventory, short Merges cells, "5 x 1"; the boundary partitions and the mass
+# variants are rows of their own; the total is checked against the runs the build reads.
+TABLE1_MERGES = {"L188": "nothing (Sophon's classes)", "L162": "the 27 QCD classes into one",
+                 "R42_Q1": r"quark flavor to $b$, else $c$, else light; $e$ with $\mu$",
+                 "R16_Q1": r"$b$, $c$ and light quark flavor"}
+TABLE1_TOTAL = 27
 
 
 def table1(maps: dict, runs: dict) -> str:
-    """Table 1 (PI 2026-11-24, GO-6: version B with its fixes). Below the rule the random groupings and the mass
-    regression."""
     rand = sorted(c for c in maps if c.startswith("RAND2_p"))
-    n_runs = {a: str(len(runs[a])) for a in NESTED + tuple(m for m, _ in MASS)}
     if {len(runs[c]) for c in rand} != {1}:
         raise SystemExit("FATAL: a random grouping without exactly one run")
-    n_runs[RAND] = f"{len(rand)} groupings, 1 each"
     cls = lambda m: "{} + {}".format(*counts(m))                    # noqa: E731
     rand_counts = {counts(maps[c]) for c in rand}
-    if len(rand_counts) != 1:
-        raise SystemExit("FATAL: the random groupings differ in their resonant and QCD classes")
-    # the label column wraps too: with it unwrapped the table was 17% wider than the text block and was set at 7.7 pt
-    b = [r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}l>{\raggedright\arraybackslash}p{4.3cm}"
-         r">{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.7cm}@{}}",
-         r"\toprule", r"Label set & Classes & Merges & Class containing & Runs \\",
-         r" & (resonant + QCD) & & $X\to b\bar b$ & \\", r"\midrule"]
-    for arm in NESTED:
-        m = maps[arm]
-        b.append(f"{name(maps, arm)} & {cls(m)} & {merged_words(maps, arm)} & {bb_class(m)} & {n_runs[arm]}" + r" \\")
-    b.append(r"\midrule")
+    flav_counts = {counts(maps[c]) for c in FLAV}
+    if len(rand_counts) != 1 or flav_counts != rand_counts:
+        raise SystemExit("FATAL: the random or flavor-boundary partitions differ in their resonant and QCD classes")
+    n_flav = {len(runs[c]) for c in FLAV}
+    n_mass = {len(runs[m]) for m, _ in MASS}
+    if len(n_flav) != 1 or len(n_mass) != 1:
+        raise SystemExit(f"FATAL: unequal runs per boundary partition {n_flav} or mass variant {n_mass}")
+    n_flav, n_mass = n_flav.pop(), n_mass.pop()
+    total = sum(len(runs[a]) for a in NESTED) + len(rand) + len(FLAV) * n_flav + len(MASS) * n_mass
+    if total != TABLE1_TOTAL:
+        raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL}")
     res, qcd = rand_counts.pop()
     n_res = len([k for k in maps["L188"] if not k.startswith("QCD")])
-    b.append(f"{name(maps, RAND)} & {res} + {qcd} & the {n_res} resonant classes into {res} random groups, "
-             f"the QCD classes into one & differs between groupings & {n_runs[RAND]}" + r" \\")
-    # ledger 36 B1: no flavor-boundary row; ledger 38 B2.4: the mass-regression models are in appendix E, not here
-    return _float(TABLE1_CAPTION, "tab:sets", b + [r"\bottomrule", r"\end{tabular}"])
+    b = [r"\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{6.4cm} l@{}}",
+         r"\toprule", r"Scheme & Classes & Merges & Runs \\", r"\midrule"]
+    for arm in NESTED:
+        nm = name(maps, arm) + (" (nested)" if arm == "R16_Q1" else "")
+        b.append(f"{nm} & {cls(maps[arm])} & {TABLE1_MERGES[arm]} & {len(runs[arm])}" + r" \\")
+    b += [r"\midrule",
+          f"{name(maps, RAND)} & {res} + {qcd} & the {n_res} resonant classes into {res} random groups & "
+          rf"{len(rand)}\,$\times$\,1 \\",
+          rf"17 classes (flavor boundary) & {res} + {qcd} & three partitions that group the four-quark decays "
+          rf"differently & {len(FLAV)}\,$\times$\,{n_flav} \\",
+          rf"with jet-mass regression & {cls(maps['L162'])}; {cls(maps['R16_Q1'])} & the 162- and nested 17-class "
+          rf"labels, plus a jet-mass target & "
+          rf"{len(MASS)}\,$\times$\,{n_mass} \\",
+          r"\midrule", rf"Total & & & {total} \\", r"\bottomrule", r"\end{tabular}"]
+    return _float(TABLE1_CAPTION, "tab:sets", b)
 
 
 def _float(caption: str, label: str, tabular: list, numbered: bool = True) -> str:

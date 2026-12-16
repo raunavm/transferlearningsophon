@@ -1,0 +1,40 @@
+\begin{table}\centering
+\caption{Separation of pairs of JetClass-II classes; the first-named class is the signal. Upper block: background
+rejection at 90\% signal efficiency of binary linear probes on the frozen features, tested on up to
+\JcBalPairTestPerSide{} jets of each class. Lower blocks: signal efficiency (\%) at 1\% background efficiency of the
+\Kfull-class output of a linear probe on the frozen features and of the network fine-tuned on \FtSizeESix{} jets, both
+on the same class-balanced test jets, at most \JcBalTestPerClass{} per class, and read out as the summed scores of the
+signal classes over those of both sides. QCD with $b$ (or $c$) is every QCD class with a bottom (or a charm and no bottom)
+quark, and light the class without bottom, charm or strange quarks.}\label{tab:rejninety}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & $X\to b\bar b$ & $X\to b\bar bqq$ & $X\to bc$ vs & $X\to gg$ & QCD $b\bar b$ & QCD with $b$ & QCD with $c$ \\
+ & vs $c\bar c$ & vs $c\bar cqq$ & $bq$, $cs$ & vs $q\bar q$ & vs $c\bar c$ & vs light & vs light \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Rejection at 90\% signal efficiency, binary linear probe}} \\
+\Kfull{} classes & \VRejNinetyTabBbFull & \VRejNinetyTabBbqqFull & \VRejNinetyTabBcFull & \VRejNinetyTabGgFull & \VRejNinetyTabQcdBbFull & \VRejNinetyTabQcdBFull & \VRejNinetyTabQcdCFull \\
+\Kres{} classes & \VRejNinetyTabBbRes & \VRejNinetyTabBbqqRes & \VRejNinetyTabBcRes & \VRejNinetyTabGgRes & \VRejNinetyTabQcdBbRes & \VRejNinetyTabQcdBRes & \VRejNinetyTabQcdCRes \\
+\Kmid{} classes & \VRejNinetyTabBbMid & \VRejNinetyTabBbqqMid & \VRejNinetyTabBcMid & \VRejNinetyTabGgMid & \VRejNinetyTabQcdBbMid & \VRejNinetyTabQcdBMid & \VRejNinetyTabQcdCMid \\
+\Kcoarse{} classes & \VRejNinetyTabBbCoarse & \VRejNinetyTabBbqqCoarse & \VRejNinetyTabBcCoarse & \VRejNinetyTabGgCoarse & \VRejNinetyTabQcdBbCoarse & \VRejNinetyTabQcdBCoarse & \VRejNinetyTabQcdCCoarse \\
+\Kcoarse{} classes (random) & \VRejNinetyTabBbRand & \VRejNinetyTabBbqqRand & \VRejNinetyTabBcRand & \VRejNinetyTabGgRand & \VRejNinetyTabQcdBbRand & \VRejNinetyTabQcdBRand & \VRejNinetyTabQcdCRand \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, linear probe, \Kfull-class output}} \\
+\Kfull{} classes & \VEffOneLpBbFull & \VEffOneLpBbqqFull & \VEffOneLpBcFull & \VEffOneLpGgFull & \VEffOneLpQcdBbFull & \VEffOneLpQcdBFull & \VEffOneLpQcdCFull \\
+\Kres{} classes & \VEffOneLpBbRes & \VEffOneLpBbqqRes & \VEffOneLpBcRes & \VEffOneLpGgRes & \VEffOneLpQcdBbRes & \VEffOneLpQcdBRes & \VEffOneLpQcdCRes \\
+\Kmid{} classes & \VEffOneLpBbMid & \VEffOneLpBbqqMid & \VEffOneLpBcMid & \VEffOneLpGgMid & \VEffOneLpQcdBbMid & \VEffOneLpQcdBMid & \VEffOneLpQcdCMid \\
+\Kcoarse{} classes & \VEffOneLpBbCoarse & \VEffOneLpBbqqCoarse & \VEffOneLpBcCoarse & \VEffOneLpGgCoarse & \VEffOneLpQcdBbCoarse & \VEffOneLpQcdBCoarse & \VEffOneLpQcdCCoarse \\
+\Kcoarse{} classes (random) & \VEffOneLpBbRand & \VEffOneLpBbqqRand & \VEffOneLpBcRand & \VEffOneLpGgRand & \VEffOneLpQcdBbRand & \VEffOneLpQcdBRand & \VEffOneLpQcdCRand \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, fine-tuned, \Kfull-class output}} \\
+\Kfull{} classes & \VEffOneFtBbFull & \VEffOneFtBbqqFull & \VEffOneFtBcFull & \VEffOneFtGgFull & \VEffOneFtQcdBbFull & \VEffOneFtQcdBFull & \VEffOneFtQcdCFull \\
+\Kres{} classes & \VEffOneFtBbRes & \VEffOneFtBbqqRes & \VEffOneFtBcRes & \VEffOneFtGgRes & \VEffOneFtQcdBbRes & \VEffOneFtQcdBRes & \VEffOneFtQcdCRes \\
+\Kmid{} classes & \VEffOneFtBbMid & \VEffOneFtBbqqMid & \VEffOneFtBcMid & \VEffOneFtGgMid & \VEffOneFtQcdBbMid & \VEffOneFtQcdBMid & \VEffOneFtQcdCMid \\
+\Kcoarse{} classes & \VEffOneFtBbCoarse & \VEffOneFtBbqqCoarse & \VEffOneFtBcCoarse & \VEffOneFtGgCoarse & \VEffOneFtQcdBbCoarse & \VEffOneFtQcdBCoarse & \VEffOneFtQcdCCoarse \\
+\Kcoarse{} classes (random) & \VEffOneFtBbRand & \VEffOneFtBbqqRand & \VEffOneFtBcRand & \VEffOneFtGgRand & \VEffOneFtQcdBbRand & \VEffOneFtQcdBRand & \VEffOneFtQcdCRand \\
+trained from scratch & \VEffOneFtBbScratch & \VEffOneFtBbqqScratch & \VEffOneFtBcScratch & \VEffOneFtGgScratch & \VEffOneFtQcdBbScratch & \VEffOneFtQcdBScratch & \VEffOneFtQcdCScratch \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

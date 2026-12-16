@@ -215,6 +215,14 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
               && /workspace/tectonic/tectonic -X compile installment.tex > ${OUT}/tectonic_installment.txt 2>&1; echo "installment rc=$?")
             cp -f paper/journal/v2/installment.pdf ${OUT}/installment.pdf 2>/dev/null || echo "no installment.pdf"
           fi
+          # RW-D (user 2026-12-16): the stage-1 review extract, its own references (experiments/FIGS/review.py)
+          if [ -f paper/journal/v2/review_notes.tex ]; then
+            (cd paper/journal/v2 && python3 ../../../experiments/FIGS/review.py \\
+              && /workspace/tectonic/tectonic -X compile review.tex > ${OUT}/tectonic_review.txt 2>&1; echo "review rc=$?")
+            grep -i -E 'undefined|overfull|warning' ${OUT}/tectonic_review.txt | head -20
+            cp -f paper/journal/v2/review.pdf ${OUT}/review.pdf 2>/dev/null && pdftotext -layout ${OUT}/review.pdf ${OUT}/review.txt \\
+              || echo "no review.pdf"
+          fi
           for f in checkpoint floats; do pdftotext -layout ${OUT}/${f}.pdf ${OUT}/${f}.txt || exit 7; done
 """,
               "check": """          python3 scripts/overfull_floats.py ${OUT}/tectonic.txt paper/journal/v2 > ${OUT}/overfull.txt 2>&1; rc=$?

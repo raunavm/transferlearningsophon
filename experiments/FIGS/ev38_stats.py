@@ -52,6 +52,33 @@ def _ms(v: list) -> tuple[float, float | None]:
     return statistics.fmean(v), (statistics.stdev(v) if len(v) > 1 else None)
 
 
+# ------------------------------------------------------------------ run-level gaps (RW-D, user 2026-12-16)
+def run_gap(values: dict, b: str) -> tuple[float, float]:
+    """188 classes minus label set b over pretraining runs ({model: value}), in the paper's run-level convention
+    (methods 3.5): nested sets have seed partners, so the SD of the same-seed differences; the random groupings have
+    none, so the two sets' SDs combined in quadrature. No finite-test term (appendix B gives it separately)."""
+    by = {}
+    for m, v in values.items():
+        by.setdefault(_arm(m), {})[m.rsplit("-", 1)[1]] = v
+    a_, b_ = by["L188"], by[b]
+    if b in NESTED:
+        if sorted(a_) != sorted(b_):
+            raise SystemExit(f"FATAL: run_gap: seeds of L188 {sorted(a_)} and {b} {sorted(b_)} differ")
+        d = [a_[k] - b_[k] for k in sorted(a_)]
+        return statistics.fmean(d), statistics.stdev(d)
+    return (statistics.fmean(a_.values()) - statistics.fmean(b_.values()),
+            math.hypot(statistics.stdev(a_.values()), statistics.stdev(b_.values())))
+
+
+def per_model(root: str, mlp: bool) -> dict:
+    out = {}
+    for f in sorted((DATA / root).glob("mtx-*.json")):
+        c = json.loads(f.read_text())["cells"]["best70"]
+        if "jc2bal" in c:
+            out[f.stem] = c["jc2bal"]["accuracy"] if mlp else c["jc2bal"]["1000000"]["accuracy"]
+    return out
+
+
 # ------------------------------------------------------------------ E4
 E4_BOOT = DATA / "bootstrap/l3_bs3/mlp_jc2bal_N1000000.e4.json"
 
@@ -348,8 +375,12 @@ def build() -> tuple[dict, str]:
             # RW-T 6: the gaps with their uncertainty, the build's test sigma
             # four decimals: text macros (\\T...) round them once (mlst_v2_tables.text_round)
             # signed (RW-C 4: table C3 prints the gaps with their SD; the 188 - random particle-token gap is negative)
-            nc(f"MlpGap{w}PmPts", f"{100 * x['mlp_delta']:.4f}" + r"\,$\pm$\," + f"{100 * x['mlp_sigma']:.4f}")
-            nc(f"LinGap{w}PmPts", f"{100 * x['linear_delta']:.4f}" + r"\,$\pm$\," + f"{100 * x['linear_sigma']:.4f}")
+            # RW-D (user 2026-12-16): the run-level uncertainty of methods 3.5 (run_gap), as table C1 and the text;
+            # the build's 3-sigma test (L3, finite-test term included) stays in the Sig macros
+            b = "R16_Q1" if w == "FullCoarse" else "RAND"
+            for key, mlp in (("Mlp", True), ("Lin", False)):
+                dd, sd = run_gap(per_model("linprobe/fits_v5_mlp" if mlp else "linprobe/fits_v5", mlp), b)
+                nc(f"{key}Gap{w}PmPts", f"{100 * dd:.4f}" + r"\,$\pm$\," + f"{100 * sd:.4f}")
     e = e6()
     for k, w in (("lp_jc2", "LpJcTwo"), ("ft_jc2", "FtJcTwo"), ("lp_jc1", "LpJcOne"), ("ft_jc1", "FtJcOne")):
         nc(f"TestSd{w}Pts", pts(e[k]["boot_sd_median"], 2))
@@ -379,8 +410,10 @@ def build() -> tuple[dict, str]:
             nc(f"PoolGap{w}Pts", pts(x8["gaps"][g]["delta"], 1).replace("-", "$-$"))
             nc(f"PoolGap{w}Sig", f"{x8['gaps'][g]['z']:.0f}")
             # referees 2026-12-15: the gap with its uncertainty, sigma = |delta| / z of the build's test (text macro source)
-            _d, _z = x8["gaps"][g]["delta"], x8["gaps"][g]["z"]
-            nc(f"PoolGap{w}PmPts", f"{100 * _d:.4f}" + r"\,$\pm$\," + f"{100 * abs(_d / _z):.4f}")
+            pool = {m: x["accuracy"]["value"] for m, x in json.loads(E8_BOOT.read_text())["models"].items()
+                    if m.startswith("mtx-")}
+            _d, _sd = run_gap(pool, "R16_Q1" if w == "FullCoarse" else "RAND")      # RW-D: run-level, as above
+            nc(f"PoolGap{w}PmPts", f"{100 * _d:.4f}" + r"\,$\pm$\," + f"{100 * _sd:.4f}")
     for g, w in (("188-17", "FullCoarse"), ("188-random", "FullRand")):
         nc(f"LinGap{w}Sig", f"{a['gaps'][g]['linear_z']:.0f}")
     for key in ("Mlp", "Pool"):                 # VEOne<readout><set><kind>{Mean,N}, beside v2_rev38's linear VEOne...

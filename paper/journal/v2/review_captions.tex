@@ -1,0 +1,17 @@
+% Captions of figures 4 and 5 for the stage-1 review extract (RW-D); in the paper they move to sections 4.3 and 4.4.
+\newcommand{\FigFourCaption}{Fine-tuning. (a, b)~Accuracy after fine-tuning all weights on JetClass-II (\Kfull{}
+classes) and on JetClass (ten classes) against the number of labeled training jets, for the four nested schemes and for
+the same network trained from scratch; the lower panels give the difference to the \Kfull-class model of the same seed.
+(c)~Signal efficiency at 1\% background efficiency, nested \Kcoarse{} minus \Kfull{} classes, for three pairs that
+differ in heavy flavor, read out from the \Kfull-class output of a linear probe on the frozen features (open) and of
+the network fine-tuned on \FtSizeESix{} jets (filled), on the same test jets. Marks and bars give the mean and standard
+deviation of the three same-seed differences. Heavy-flavor separation after fine-tuning was measured only at
+\FtSizeESix{} training jets.}
+\newcommand{\FigFiveCaption}{Transfer beyond the pretraining classes. (a, b)~Sophon's resonance benchmark: signal
+efficiency for jets from a particle $X$ of mass \XbxMx{}~GeV decaying to $b\bar b$ (a) or to $bs$ (b), against the
+efficiency for QCD jets, both within a soft-drop mass window of \XbxWindowLo--\XbxWindowHi{}~GeV, for a classifier on
+the frozen features whose hidden layer starts from that of the pretrained output head; the grey line marks 1\%
+background efficiency. No scheme has a class $X\to bs$, but the classifier is trained on labeled $X\to bs$ jets.
+(c)~Recall of each of the ten JetClass classes, nested \Kcoarse{} minus \Kfull{} classes of the same seed, with a
+linear probe on the frozen features (open) and after fine-tuning on \FtSizeESix{} jets (filled); mean and standard
+deviation over three seeds.}
