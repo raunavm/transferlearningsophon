@@ -3704,3 +3704,6 @@ rwd-identity-raunav,2026-12-16T02:57:24Z,launched,"RW-D: frozen and fine-tuned 1
 rwd-identity-raunav,2026-12-16T03:01:46Z,result,"0 failing: 30 fine-tuned cells' jet_pt and jet_energy equal test.parquet row by row; 38 probe extractions stream the same 903,922 rows in order (docs/ops/rwd_identity_1216.txt).",experiments/FIGS/rwd_identity.py
 render-checkpoint-0c80630-raunav,2026-12-16T03:05:57Z,launched,"RW-D first build: generator (factors, steps, boundary counts, run-level C3 gaps, table 1 inventory) + review extract (old figure stems; new ones pending -69).",experiments/FIGS/k8s/job-render-checkpoint-0c80630-raunav.yaml
 mtx2-tests-rwd1-0c80630-raunav,2026-12-16T03:06:08Z,launched,"v2_tables, v2_rev38, manuscript_numbers, ev38_stats, v2_generation at 0c80630.",experiments/MTX/k8s/v2/tests/
+render-checkpoint-0c80630-raunav,2026-12-16T03:10:54Z,failed,"NameError short (helper deleted with the table 1 rewrite); restored in e7f205a.",-
+render-checkpoint-e7f205a-raunav,2026-12-16T03:10:54Z,launched,"RW-D build after the fix.",experiments/FIGS/k8s/job-render-checkpoint-e7f205a-raunav.yaml
+mtx2-tests-rwd2-e7f205a-raunav,2026-12-16T03:11:04Z,launched,"same five files at e7f205a (after the short() fix).",experiments/MTX/k8s/v2/tests/

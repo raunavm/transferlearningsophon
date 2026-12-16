@@ -36,21 +36,20 @@ def test_classes_and_the_class_of_xbb():
 
 
 def test_table1_rows():
-    """PI 2026-11-24 (GO-6): version B, one table, with its fixes."""
+    """RW-D (user 2026-12-16): a design inventory, one row per kind of run, the run counts as schemes x runs and a
+    total the builder checks against 27; a wrong count stops the build."""
     runs = {**{a: ["a", "b", "c"] for a in V.NESTED}, **{m: ["a", "b"] for m, _ in V.MASS},
             **{c: ["a"] for c in MAPS if c.startswith("RAND2_p")}, **{c: ["a", "b"] for c in V.FLAV}}
     tex = V.table1(MAPS, runs)
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
-    rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and ln.split(" & ")[0].endswith(("classes", "(random)", "groupings", "regression"))]
+    rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and " & " in ln]
     assert [ln.split(" & ")[0] for ln in rows] == [
-        "188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)"]
-    # ledger 36 B1: no flavor-boundary row; ledger 38 B2.4: the mass-regression rows are in appendix E
-    body = tex.split(r"\begin{tabular}")[1]   # the caption points to the flavor-boundary table (blind read 1)
-    assert "5 groupings, 1 each" in tex and "flavor-boundary" not in body and "(resonant + QCD)" in tex
-    # user 2026-12-12 (B2): the caption points to the Methods paragraph on the mass regression (section 3.3)
-    # user 2026-12-15 (RW-T 4): table A2 goes to the data release; the caption points to appendix A
-    assert r"\ref{app:flavor}" in tex and r"\ref{tab:flavor}" not in tex and r"\ref{app:mass}" not in tex
-    assert "Class containing" in tex and "two-parton" not in tex   # the caption no longer repeats section 3.3 (editor, 25)
+        "Scheme", "188 classes", "162 classes", "43 classes", "17 classes (nested)", "17 classes (random)",
+        "17 classes (flavor boundary)", "with jet-mass regression", "Total"]
+    assert [ln.split(" & ")[-1].removesuffix(r" \\") for ln in rows[1:]] == [
+        "3", "3", "3", "3", r"5\,$\times$\,1", r"3\,$\times$\,2", r"2\,$\times$\,2", "27"]
+    with pytest.raises(SystemExit):
+        V.table1(MAPS, {**runs, "L188": ["a", "b"]})
 
 
 def test_a_bound_in_a_percent_column_is_scaled():
