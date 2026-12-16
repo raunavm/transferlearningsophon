@@ -1623,8 +1623,8 @@ CAPTIONS = {
                 r"on JetClass-II test jets with a generator-level match.",
     "tab:published": r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination (lower "
                      r"block), as each paper reports them; ours are the mean $\pm$ standard deviation over three runs. The "
-                     r"quark--gluon rows with particle types use the five types of our inputs. The row ``188 classes, "
-                     r"kinematic inputs only'' is a single run; a dash marks a value the paper does not report.",
+                     r"quark--gluon rows with particle types use the five types of our inputs. A dash marks a value the "
+                     r"paper does not report.",
 }
 
 
