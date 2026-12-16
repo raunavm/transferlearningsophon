@@ -145,6 +145,12 @@ TABLE1_MERGES = {"L188": "nothing (Sophon's classes)", "L162": "the 27 QCD class
 TABLE1_TOTAL = 27
 
 
+def short(maps: dict, arm: str) -> str:
+    """A row's name in Tables 2 and 3 (PI 2026-11-24, GO-6: shorter row labels so that six columns fit); Table 1
+    gives the full names."""
+    return name(maps, arm).replace(" + mass regression", " + mass")
+
+
 def table1(maps: dict, runs: dict) -> str:
     rand = sorted(c for c in maps if c.startswith("RAND2_p"))
     if {len(runs[c]) for c in rand} != {1}:
