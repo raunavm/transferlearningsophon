@@ -3695,3 +3695,8 @@ render-checkpoint-ec79d4f-raunav,2026-12-16T00:47:27Z,completed,"Overfull 1 (B1 
 render-checkpoint-374311c-raunav,2026-12-16T00:47:27Z,deleted,"Superseded at once by 1c9441e (B1 width); deleted before it built.",experiments/FIGS/k8s/job-render-checkpoint-374311c-raunav.yaml
 render-checkpoint-1c9441e-raunav,2026-12-16T00:47:27Z,launched,"RW-C final build: UMAP four sets + mass comparison (-69 c1ad9674), B1 4.5 cm.",experiments/FIGS/k8s/job-render-checkpoint-1c9441e-raunav.yaml
 mtx2-tests-rwcfinal-1c9441e-raunav,2026-12-16T00:47:27Z,launched,"RW-C final: the 16 files touched.",experiments/MTX/k8s/v2/tests/
+render-checkpoint-1c9441e-raunav,2026-12-16T00:56:25Z,completed,"38 pp, overfull 1 (B1 header 'JetClass-' 4.1 pt), no ??; layout read: no half-empty appendix page.",experiments/FIGS/k8s/job-render-checkpoint-1c9441e-raunav.yaml
+mtx2-tests-rwcfinal-1c9441e-raunav,2026-12-16T00:56:25Z,completed,"306 passed, 44 skipped, 0 failed (16 files).",experiments/MTX/k8s/v2/tests/
+render-checkpoint-d6fb516-raunav,2026-12-16T00:56:25Z,launched,"B1 dataset columns 1.4 cm, definition 4.1 cm.",experiments/FIGS/k8s/job-render-checkpoint-d6fb516-raunav.yaml
+mtx2-tests-rwcb1-d6fb516-raunav,2026-12-16T00:56:25Z,launched,"v2_tables, v2_generation at d6fb516.",experiments/MTX/k8s/v2/tests/
+pull-host-raunav,2026-12-16T01:01:19Z,launched,"Read-only pull pod relaunched (the previous one completed); for the RW-C final build d6fb516.",experiments/FIGS/k8s/job-pull-host-raunav.yaml
