@@ -807,6 +807,11 @@ def test_rwd_main_figures_journal_rules(figures):
         assert S.MARKERS["L162"] == "o"                     # main_style restores the appendix figures' markers
 
 
+def _marks(ax) -> list:
+    """The one-point markers of _bar on ax (not its error bars' caps, markers "|" and "_")."""
+    return [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None, "", "|", "_")]
+
+
 def _close(m: float, target: float, last: float) -> bool:
     """m rounds to target printed to the digit last (a table's last digit)."""
     return abs(m - target) <= last / 2 + 1e-9
@@ -828,7 +833,7 @@ def test_fig2_rankings_reproduce_table2_and_table_c2(figures):
     panels = [ax for ax in fig.axes if re.match(r"\([abc]\) ", ax.get_title(loc="left"))]
     assert len(panels) == 3
     for ax, (key, *_) in zip(panels, V.RANK_PANELS):
-        dots = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None, "")]
+        dots = _marks(ax)
         got = sorted((float(ln.get_ydata()[0]), float(ln.get_xdata()[0])) for ln in dots)
         assert [y for y, _ in got] == list(V.RANK_Y)
         assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[key][n])[0] for n in V.NETS])
@@ -854,7 +859,7 @@ def test_fig3_boundary_reproduces_table_a2(figures):
     texts = _texts(fig)
     assert "random reassignment" in texts and S.LEGEND["RAND"] not in texts
     ax = [a for a in fig.axes if a.get_xscale() == "log"][0]
-    dots = [ln for ln in ax.lines if len(ln.get_xdata()) == 1]
+    dots = _marks(ax)
     assert len(dots) == 12 and len({ln.get_marker() for ln in dots}) == 3
 
 
@@ -871,8 +876,7 @@ def test_fig4_gaps_equal_the_build_macros(figures):
         assert len(gaps[(rel, "R16_Q1")][pair]) == 3 and _close(got[0], m, 0.1) and _close(got[1], sd, 0.1), (rel, pair)
     fig = figures["fig4_finetune"]
     cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
-    dots = [ln for ln in cx.lines if len(ln.get_xdata()) == 1]
-    assert len(dots) == 12
+    assert len(_marks(cx)) == 12
     assert [ln for ln in cx.lines if list(ln.get_xdata()) == [0.0, 0.0]]
     assert len([a for a in fig.axes if a.get_label() == V.RATIO_LABEL]) == 2
 
@@ -884,7 +888,7 @@ def test_fig5_curves_and_recall(figures):
     assert len([ln for ax in fig.axes for ln in ax.lines if list(ln.get_xdata()) == [1e-2, 1e-2]]) == 4
     cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
     assert [t.get_text() for t in cx.get_yticklabels()] == [S.JC1_TEX[c] for c in S.JC1_CLASSES]
-    assert len([ln for ln in cx.lines if len(ln.get_xdata()) == 1]) == 2 * len(S.JC1_CLASSES)
+    assert len(_marks(cx)) == 2 * len(S.JC1_CLASSES)
     assert len(fig.legends) == 1
 
 
