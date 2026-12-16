@@ -5,7 +5,6 @@ We train a classifier on labeled examples of this decay using the frozen feature
 the pretrained head (section~\ref{sec:tasks}); we use the same procedure for $X\to b\bar b$.
 Because both classifiers see labeled signal jets and inherit a layer of the pretrained head, this benchmark measures
 what the features and that head support after supervised adaptation, not what a scheme encodes without it.
-\vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
 At 1\% QCD acceptance, the \Kfull-class features give \VXbbFull\% signal efficiency for $X\to b\bar b$ and \VXbsFull\%
 for $X\to bs$, and the nested \Kcoarse-class features \VXbbCoarse\% and \VXbsCoarse\% (figure~\ref{fig:transfer} and
@@ -25,6 +24,9 @@ Fine-tuning on \FtSizeESix{} jets reduces both deficits, and the remaining accur
 \absv{\TpVPdFtJcOneAccCoarseFull} points.
 The random partitions reach \TaVLpJcOneRand\% with a linear probe, below the nested \Kcoarse-class scheme, so their
 advantage on the pretraining classes does not carry over to JetClass.
-\input{tables/table2}
 
 \input{results_topqg}
+
+\vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
+\input{tables/table2}
+\FloatBarrier
