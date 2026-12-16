@@ -1,68 +1,43 @@
-\subsection{Classification accuracy and heavy-flavor separation}\label{sec:accuracy}
+\subsection{Classification accuracy and charm rejection}\label{sec:accuracy}
 
-Two readouts of the same frozen features frame the question.
-A linear probe trained on all \Kfull{} JetClass-II classes measures how much of the full classification a linear
-readout recovers.
-A binary linear probe on $X\to b\bar b$ against $X\to c\bar c$ jets measures one distinction that an analysis may need,
-as the rejection of $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency.
-Figure~\ref{fig:rankings} gives both for every scheme, together with a third readout, the rejection of light QCD jets
-at 90\% efficiency for QCD jets containing a bottom quark.
-\vfig{fig2_rankings}{Three readouts of the frozen features of each pretraining scheme. (a)~Accuracy of a linear probe
-on the \Kfull{} JetClass-II classes. (b)~Rejection of $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency and
-(c)~rejection of light QCD jets, with no bottom, charm or strange quark, at 90\% efficiency for QCD jets with a bottom
-quark, both by binary linear probes and on the same logarithmic scale. The nested schemes, three runs each, are above
-the rule; the random schemes, five groupings pretrained once each, below it. Marks give the mean and bars the standard
-deviation over runs. The probe in (a) is tested on at most \JcBalTestPerClass{} jets of each class, those in (b) and (c)
-on up to \JcBalPairTestPerSide{} jets of each side.}{fig:rankings}
+The largest drop in accuracy on the \Kfull{} JetClass-II classes and the largest drop in charm rejection occur at
+different steps of the hierarchy (figure~\ref{fig:rankings}).
+Both measurements use the same frozen features.
+A linear probe predicts the original \Kfull{} classes, while a separate binary probe selects $X\to b\bar b$ jets against
+a background of $X\to c\bar c$ jets.
 
-The two measures lose most at different steps of the hierarchy.
-Accuracy falls by \TpVStepLpJcTwoResMidRaw{} points from \Kres{} to \Kmid{} classes and by
-\TpVStepLpJcTwoMidCoarseRaw{} from \Kmid{} to \Kcoarse{} classes.
-The rejection of $X\to c\bar c$ changes by a factor of only \VRejFactorBbResOverMid{} at the first of these steps and
-falls by a factor of \VRejFactorBbMidOverCoarse{} at the second, the step at which $X\to b\bar b$ and $X\to c\bar c$
-first share a label.
-Over the whole hierarchy, the finest scheme gives \VRejFactorBbFullOverCoarse{} times the mean charm rejection of the
-nested \Kcoarse-class scheme at the same $X\to b\bar b$ efficiency, \TrVRejNinetyTabBbFull{} against
-\TrVRejNinetyTabBbCoarse.
-The accuracy in figure~\ref{fig:rankings}(a) is a common test, not the score each model was trained for: every
-pretraining head is validated on its own labels, and the nested \Kcoarse-class head reaches \VValAccCoarsePct\% on its
-\Kcoarse{} classes.
+Accuracy falls most in going from \Kres{} to \Kmid{} classes, by \TpVStepLpJcTwoResMidRaw{} points, against
+\TpVStepLpJcTwoMidCoarseRaw{} in the next step.
+Among the classes merged at \Kmid{}, those that differ only by the exchange of electrons and muons show the largest
+mean drop in recall relative to the \Kfull-class model, \absv{\TpVEOneMidLeptonMeanRaw} points
+(table~\ref{tab:eone}).
+This occurs even though the particle inputs identify both species.
+Charm rejection falls most in the next step, when $X\to b\bar b$ and $X\to c\bar c$ first share a label.
+At 90\% signal efficiency, the finest scheme gives about \VRejFactorBbFullOverCoarse{} times the mean charm rejection
+of the coarsest.
+\vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}
 
-At a fixed number of classes, which classes are merged matters.
-The nested and random \Kcoarse-class schemes share the jets and the number of outputs, and their outputs receive the
-same shares of the training jets within \RandVtwoShareTol.
-A probe on the features of the random schemes identifies the \Kfull{} classes with \TaVLpJcTwoRand\% accuracy, against
-\TaVLpJcTwoCoarse\% for the nested scheme, and rejects $X\to c\bar c$ \VRejFactorBbRandOverCoarse{} times as strongly,
-\TrVRejNinetyTabBbRand{} against \TrVRejNinetyTabBbCoarse.
-This difference is not set by whether the tested pair shares a label.
-\VRejNinetyRandBbMergedWordCap{} of the random schemes put $X\to b\bar b$ and $X\to c\bar c$ in one group, as the
-nested scheme does, and reach \VRejNinetyRandBbMergedRange; the \VRejNinetyRandBbApartWord{} that keep them apart
-reach \VRejNinetyRandBbApartRange.
-A plausible reason is that a random group joins decays of different flavor that other groups keep apart, so the random
-labels still reward flavor distinctions elsewhere, while the nested scheme rewards none.
+Holding the number of labels at \Kcoarse{} and regrouping the resonant classes changes the result.
+Mean charm rejection across the five selected random partitions is \VRejFactorBbRandOverCoarse{} times that of the
+nested scheme.
+Even the \VRejNinetyRandBbMergedWord{} partitions that group $X\to b\bar b$ and $X\to c\bar c$ together outperform the
+nested scheme on this test, so the joint membership of the two decays cannot by itself explain the low rejection of the
+nested scheme.
+The experiment cannot measure the isolated effect of that membership, because the partitions differ in many other
+groups as well (appendix~\ref{app:random}).
 
-Comparing the random schemes with the \Kmid-class scheme changes the criterion, and the ranking reverses.
-The probe for the \Kfull{} classes is more accurate on the features of the random schemes than on those of the
-\Kmid-class scheme, by \TpVDiffLpJcTwoRandMidRaw{} points.
-Yet at the same $X\to b\bar b$ efficiency, the \Kmid-class scheme gives \VRejFactorBbMidOverRand{} times the charm
-rejection, \TrVRejNinetyTabBbMid{} against \TrVRejNinetyTabBbRand.
-The \Kfull-class scheme has the highest mean on both measures, so the reversal concerns the schemes below it.
-A choice among those by overall accuracy would favor the random schemes, while an analysis limited by charm background
-would favor the \Kmid-class scheme.
+The \Kfull-class model has the highest mean accuracy and charm rejection.
+Among the coarser schemes, however, these measures can favor different models.
+The random partitions give a higher mean accuracy than the \Kmid-class scheme, by \TpVDiffLpJcTwoRandMidRaw{} points,
+yet the latter gives about \VRejFactorBbMidOverRand{} times the mean charm rejection.
 
-The accuracy averages changes of very different size (table~\ref{tab:eone}).
-Most of the loss at the \Kmid-class step falls on the classes it merges with partners that differ only in lepton
-flavor, electrons against muons.
-These \VEOneMidLeptonN{} classes lose \absv{\TpVEOneMidLeptonMeanRaw} points of recall on average, although the
-particle inputs identify both species, while the \VEOneMidQuarkN{} classes merged only with partners of another quark
-flavor lose \absv{\TpVEOneMidQuarkMeanRaw}.
-The two groups differ in composition and change between schemes, so these means describe the groups, not the cost of
-one distinction.
-
-The same ordering appears with a nonlinear readout (table~\ref{tab:mlpgap}).
-An MLP probe with one hidden layer narrows the gap between the \Kfull- and nested \Kcoarse-class features from
-\TpEvLinGapFullCoarsePmPts{} to \TpEvMlpGapFullCoarsePmPts{} points.
-A linear probe on the mean of the particle outputs before the class-attention pooling gives a smaller gap,
-\TpEvPoolGapFullCoarsePmPts{} points, but its \Kfull-class baseline is also lower, \EvPoolAccFullPct\% against
-\TaVLpJcTwoFull\%.
-These readouts recover different amounts, and their gaps cannot locate where in the network the distinction is lost.
+The preference for \Kmid{} classes persists when the \Kfull-class probe itself separates the two decays, through the
+score $P_S/(P_S+P_B)$ of its summed class probabilities (section~\ref{sec:probes}).
+At 1\% charm acceptance, this probe selects (\VEffOneLpBbMid)\% of the $X\to b\bar b$ jets with the \Kmid-class
+features and (\VEffOneLpBbRand)\% with the random partitions (table~\ref{tab:rejninety}).
+This check uses one fitted readout per model, but a different operating point and test sample from the binary probes,
+so its effect sizes are not comparable with theirs.
+An analysis limited by charm background would therefore favor the scheme with lower overall accuracy.
+A nonlinear readout does not change this picture: an MLP probe narrows the accuracy gap between the \Kfull- and
+nested \Kcoarse-class features only from \TpEvLinGapFullCoarsePmPts{} to \TpEvMlpGapFullCoarsePmPts{} points
+(appendix~\ref{app:tokens}).

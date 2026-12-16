@@ -1,7 +1,7 @@
 \subsection{Auxiliary mass regression}\label{sec:massmethod}
 
-To test whether pretraining can add information that no label set carries, we add a regression of the jet mass, as CMS
-taggers do~\cite{cmsmassreg,glopartdp}, to the \Kres- and \Kcoarse-class sets.
+To test whether pretraining can add information that no label scheme carries, we add a regression of the jet mass, as CMS
+taggers do~\cite{cmsmassreg,glopartdp}, to the \Kres- and nested \Kcoarse-class schemes.
 The soft-drop mass $m_{\mathrm{SD}}$ of a jet is its mass after soft wide-angle particles are
 removed~\cite{softdrop}.
 The generator level is the simulated particles before detector simulation, and $m_{\mathrm{gen}}$ is the soft-drop
@@ -12,8 +12,8 @@ The loss adds a log-cosh term to the cross-entropy $\Lcls$,
   L = \Lcls + \lambda\,\langle \ln\cosh(\hat\theta - \theta)\rangle, \qquad \lambda = \MlstMassLambda,
   \label{eq:massloss}
 \end{equation}
-where the brackets average over the jets of a batch, as in the CMS Global Particle Transformer~\cite{glopartdp}.
-With the regression, each of the two label sets is pretrained twice.
+where the brackets average over the jets of a batch.
+With the regression, each of the two label schemes is pretrained twice, with seeds 1 and 2.
 Each run starts from the same initial weights and sees the same jets as the run of the same seed without the
 regression.
 From frozen features, an MLP probe predicts $\theta$ and gives $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$.

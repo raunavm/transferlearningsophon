@@ -3,20 +3,32 @@
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, with its L2
 penalty chosen on validation jets~\cite{kornblithtransfer,simclr}.
 It measures what a linear readout recovers from the features.
+On JetClass-II it is trained on \VProbeNTrain{} jets, at most \VProbePerClassMax{} per class, and tested on a
+class-capped sample of \JcBalNTest{} jets, at most \JcBalTestPerClass{} per class.
+A few rare QCD classes fall short of the cap, so accuracy, which counts every test jet once, weights those classes
+slightly less.
 An MLP probe, with one hidden layer of \VMlpHidden{} units, reads the same features nonlinearly
 (appendix~\ref{app:training}).
-On JetClass-II the probes are trained and tested on class-balanced jets, so that chance is $1/\Kfull$, or
-\VChance\%.
-Binary probes on pairs of classes, such as $X\to b\bar b$ against $X\to c\bar c$, test a single distinction.
 As references we also probe an untrained network in \VRunsWord{} random initializations and the checkpoint released with
 Sophon~\cite{sophon}.
+
+A binary probe is the same regression for one pair of classes, such as $X\to b\bar b$ against $X\to c\bar c$, and tests
+a single distinction.
+It is trained on up to \JcBalPairTrainPerSide{} and tested on up to \JcBalPairTestPerSide{} jets of each side; a side
+that combines several classes draws its jets uniformly from them, in their natural mix.
+The \Kfull-way linear probe also yields a binary score for any pair, $P_S/(P_S+P_B)$, where $P_S$ and $P_B$ sum its
+class probabilities over the signal and the background classes.
+We use this score to compare frozen and fine-tuned models with one readout on the same class-capped test jets; we
+checked row by row that both modes score the same jets.
 
 In fine-tuning every weight adapts, and the output layer is replaced by a new one with random weights.
 The reference is the same network trained from random weights on the downstream task alone, with
 \VScratchRunsWord{} seeds.
-On JetClass-II and JetClass we fine-tune on \FtSizeESix{} class-balanced jets, and on \VSzNSmallerWord{} smaller sets
-from \VSzSmallestN{} to \VSzLargestNewN{} jets to study the effect of fewer labels.
-The learning rate is chosen on validation jets for each task and training size, and it is shared by all pretrained
+On JetClass-II and JetClass we fine-tune on \FtSizeESix{} jets, and on \VSzNSmallerWord{} smaller sets from
+\VSzSmallestN{} to \VSzLargestNewN{} jets, for $\max(\VSzStepsFloor, \VSzStepsPerJet\,N)$ optimizer steps on $N$
+jets.
+The weights with the best accuracy on \FtValJetsFixed{} validation jets are kept.
+The learning rate is chosen on these validation jets for each task and training size, and it is shared by all pretrained
 models of that task and size (appendix~\ref{app:training}).
 On top tagging and quark--gluon discrimination we fine-tune on the full training sets with the published recipe of the
 Particle Transformer~\cite{part}.

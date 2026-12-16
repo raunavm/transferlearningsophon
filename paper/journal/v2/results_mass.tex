@@ -1,25 +1,26 @@
 \subsection{Auxiliary mass regression}\label{sec:mass}
 
-The label sets above remove information.
-A target that no label set contains, the jet mass, tests whether pretraining can also add information to the features
-(table~\ref{tab:auxmass}).
-\input{tables/table_auxmass}
+The label schemes above remove distinctions.
+A separate intervention adds a target that no label scheme contains: the \Kres- and nested \Kcoarse-class schemes are
+also pretrained with a regression of $\theta=\ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$, the log-ratio that corrects the
+soft-drop mass to the generator-level mass (section~\ref{sec:massmethod}).
+A narrower distribution of $m_{\mathrm{est}}/m_{\mathrm{gen}}$ means a better mass estimate, and we measure its width
+with an MLP probe on the frozen features; the network's own regression output is a different estimate
+(appendix~\ref{app:mass}).
+Table~\ref{tab:mass3} compares the models without and with the regression.
+Each difference is the mean of the two runs with the regression minus the mean of the three runs without it, which
+include the same two seeds; its uncertainty combines the two run spreads and the finite-test term in quadrature.
+\input{tables/table_auxmass_main}
 
 The regression adds information on the mass to the frozen features.
-From the features of the \Kres-class model, an MLP probe estimates the jet mass with a resolution of
-\VResMlpResMass\% with the regression and \VResMlpRes\% without it.
-At \Kcoarse{} classes the resolutions are \VResMlpCoarseMass\% and \VResMlpCoarse\%.
-These improvements, \absv{\TpVEtwoMassResRes} and \absv{\TpVEtwoMassResCoarse} points, are about a quarter of the
-resolution without the regression.
-
-At \Kcoarse{} classes the regression costs a little accuracy after fine-tuning on \FtSizeESix{} jets:
-\absv{\TpVEtwoFtJcTwoCoarse} points on JetClass-II and \absv{\TpVEtwoFtJcOneCoarse} points on JetClass.
-The validation accuracy of the \Kcoarse-class model with the regression, at the end of pretraining, is lower by
-\absv{\TpVEtwoValCoarse} points.
-The cost is significant also with \FtSizeEFive{} and \VSzLargestNewN{} labeled jets, but not with fewer
-(figure~\ref{fig:masssize}).
-No other difference in table~\ref{tab:auxmass} is significant.
-The one downstream entry that moves the same way at both label sets is the top-tagging linear probe, whose rejection
-rises by \VEtwoTopLpRes{} at \Kres{} classes and by \VEtwoTopLpCoarse{} at \Kcoarse{} classes, neither significant
-alone.
-An auxiliary target can add a quantity to the features at a small cost to the classification it accompanies.
+The resolution improves by \absv{\TpVEtwoMassResRes} points at \Kres{} classes, from \VResMlpRes\% to
+\VResMlpResMass\%, and by \absv{\TpVEtwoMassResCoarse} points at \Kcoarse{} classes, from \VResMlpCoarse\% to
+\VResMlpCoarseMass\%, about a quarter of the width without the regression.
+At \Kcoarse{} classes it costs \absv{\TpVEtwoFtJcTwoCoarse} points of fine-tuned accuracy on JetClass-II and
+\absv{\TpVEtwoFtJcOneCoarse} on JetClass with \FtSizeESix{} jets, and the pretraining head loses
+\absv{\TpVEtwoValCoarse} points of validation accuracy on its own classes.
+At \Kres{} classes the fine-tuned differences, \TpVEtwoFtJcTwoRes{} and \TpVEtwoFtJcOneRes{} points, are smaller than
+three times their uncertainties.
+Among the downstream rows of appendix~\ref{app:mass}, the top-tagging linear probe's rejection rises at both schemes,
+by \VEtwoTopLpRes{} and \VEtwoTopLpCoarse, but neither rise exceeds three times its uncertainty, and other rows also
+move together, so we do not read it as an effect.

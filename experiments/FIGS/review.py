@@ -12,7 +12,7 @@ SUPPORT = (("S1", "tab_eone"), ("S2", "tab_mlpgap"), ("S3", "tab_flavrej"), ("S4
 
 def main() -> None:
     pre, _ = (V2 / "checkpoint.tex").read_text().split(r"\begin{document}", 1)
-    doc = [pre, "\\input{review_captions}\n",
+    doc = [pre,
            # floats stand where they are introduced, as in the paper's appendix (here, page by page, nothing forced)
            "\\RenewDocumentCommand{\\vfigtail}{m m}{\\begin{figure}[!htbp]\\centering\\vfigbody\\caption{#1}"
            "\\label{#2}\\end{figure}}\n"

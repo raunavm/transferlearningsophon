@@ -1,16 +1,17 @@
-Supervised pretraining of jet taggers increasingly relies on fine-grained labels, but the effect of label
-granularity has not been isolated, since existing comparisons change the jets with the labels.
-We pretrain the Sophon network on the same JetClass-II jets with four nested label sets, from \Kfull{} to \Kcoarse{}
-classes, and random groupings of the coarsest size as a control.
-Coarser labels degrade frozen features: linear-probe accuracy on the pretraining classes falls from
-\TaVLpJcTwoFull\% to \TaVLpJcTwoCoarse\%, and the rejection of $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency
-from \mean{\TrVRejNinetyBbFull} to \mean{\TrVRejNinetyBbCoarse}.
-Random groupings keep the accuracy but lose over half this rejection, so accuracy hides what the features
-encode.
-After fine-tuning, the finest labels stay ahead of the coarsest on the pretraining classes and on the separate JetClass
-dataset, by more when labeled jets are few, and even with a million labeled jets the coarsest separate bottom from charm
-less well.
-Top tagging and quark--gluon discrimination gain from pretraining, with no significant label dependence.
-An auxiliary jet-mass regression improves the frozen features' mass resolution by about a quarter, at a
-small fine-tuning cost.
-The results indicate that pretraining labels should encode every distinction that downstream analyses may need.
+Supervised pretraining of jet taggers increasingly uses fine-grained labels, yet accuracy on the pretraining classes
+need not reflect the distinctions an analysis needs.
+We pretrain the Sophon network on one fixed sample of JetClass-II jets with nested label schemes from \Kfull{} to
+\Kcoarse{} classes, five selected random partitions into \Kcoarse{} classes, and three partitions that differ in how
+four-quark decays are grouped.
+With frozen features, accuracy falls most at a different merge than charm rejection.
+With \Kcoarse{} outputs, random partitions reject $X\to c\bar c$ at 90\% $X\to b\bar b$ efficiency
+\VRejFactorBbRandOverCoarse{} times as strongly as the nested scheme.
+The random partitions are more accurate than the \Kmid-class scheme, yet the latter gives \VRejFactorBbMidOverRand{}
+times their charm rejection, also when one \Kfull-way probe scores both.
+A bottom-quark boundary among four-quark decays improves bottom--charm separation in two-quark decays whose labels are
+unchanged, compared with a random reassignment.
+After fine-tuning on a million labeled jets, the coarsest scheme still selects \absv{\TpVEffOneDiffFtBbCoarseRaw}
+percentage points fewer $X\to b\bar b$ jets at 1\% $X\to c\bar c$ acceptance.
+An auxiliary jet-mass regression improves the frozen features' mass resolution by about a quarter at a small
+fine-tuning cost.
+Pretraining supervision should be judged by the physics distinctions an analysis needs.

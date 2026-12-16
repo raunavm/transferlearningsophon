@@ -1,47 +1,31 @@
 \subsection{Flavor supervision across decay channels}\label{sec:channels}
 
-All QCD jets carry one label in the \Kres-, \Kmid- and nested \Kcoarse-class schemes.
-Nevertheless, at 90\% efficiency for QCD jets containing a bottom quark, a probe on the \Kmid-class features rejects
-light QCD jets \VRejFactorQcdBMidOverCoarse{} times as strongly as one on the nested \Kcoarse-class features,
-\TrVRejNinetyTabQcdBMid{} against \TrVRejNinetyTabQcdBCoarse{} (figure~\ref{fig:rankings}(c)).
-The two schemes differ only in the labels of resonant jets, so flavor labels on some jets appear to shape the features
-of jets that carry none.
-Because the \Kmid-class step changes the flavor labels of every resonant decay at once, this comparison cannot say
-which of those labels matter.
+The \Kmid-class and nested \Kcoarse-class schemes assign identical labels to QCD jets.
+Only their treatment of resonant decays differs.
+Yet at 90\% efficiency for QCD jets containing a bottom quark, the \Kmid-class model gives
+\VRejFactorQcdBMidOverCoarse{} times the light-jet rejection of the \Kcoarse-class model (figure~\ref{fig:rankings}(c)).
 
-The flavor-boundary partitions change one group of labels and leave the tested pairs alone
-(figure~\ref{fig:boundary} and table~\ref{tab:flavrej}).
-All three put $X\to b\bar b$ and $X\to c\bar c$ in one class and all QCD jets in another, and they differ only in how
-the four-quark decays $X\to YY$ are grouped.
-\vfig{fig3_boundary}{Binary linear probes on the frozen features of three \Kcoarse-class partitions that differ only in
-how the four-quark decays $X\to YY$ are grouped: with no flavor boundary, with a random reassignment of four-quark
-decays that separates no bottom--charm pair, and with a boundary between the four-quark decays that contain a bottom
-quark and the others. All three put $X\to b\bar b$ and $X\to c\bar c$ in one class and all QCD jets in another. Each row
-gives the background rejection at 90\% signal efficiency, the signal named first: the four-quark pair whose labels the
-bottom-quark boundary separates; the two-quark pair; QCD jets with $b\bar b$ against those with $c\bar c$; and, for
-contrast, decays to two gluons against decays to two light quarks. Small marks show the two runs of each partition,
-large marks and bars their mean and standard deviation. The axis is logarithmic.}{fig:boundary}
+To investigate how flavor supervision transfers across channels, we compare three further \Kcoarse-class partitions
+(section~\ref{sec:labelsets}).
+Each groups $X\to b\bar b$ with $X\to c\bar c$ and assigns one label to all QCD jets.
+In the first partition, decays differing only in quark flavor share a label.
 
-The bottom-quark boundary separates the four-quark pair it relabels, $X\to YY\to b\bar bq\bar q$ against
-$c\bar cq\bar q$, with a rejection of \TrVRejNinetyTabBbqqFlavOne, against \TrVRejNinetyTabBbqqFlavOneR{} for the
-random reassignment and \TrVRejNinetyTabBbqqFlavZero{} with no flavor boundary.
-The same ordering holds for the two-quark decays, whose labels none of the three changes.
-The probe rejects $X\to c\bar c$ by \TrVRejNinetyTabBbFlavOne{} with the bottom-quark boundary, by
-\TrVRejNinetyTabBbFlavOneR{} with the random reassignment and by \TrVRejNinetyTabBbFlavZero{} with no flavor boundary.
-The random reassignment alone raises the rejection, as it also separates four-quark decays with heavy quarks from
-those with light ones.
-The comparison specific to bottom against charm is between the bottom-quark boundary and the random reassignment: a
-factor of \VRejFactorBbFlavOneOverFlavOneR{} in the mean, with both runs of the boundary above both runs of the
-reassignment.
+In each of two variants we move \VFlavOneMovedN{} four-quark classes to another group.
+The same \VFlavOneBackN{} classes move in the opposite direction in both variants.
+One variant groups together the four-quark decays containing a bottom quark.
+The other reassigns \VFlavOneRMovedN{} four-quark classes at random.
+The random reassignment keeps decays related by a bottom--charm exchange together but separates some heavy-flavor
+decays from light-flavor decays (table~\ref{tab:flavmaps}).
 
-The separation of QCD jets with $b\bar b$ from those with $c\bar c$ follows the same order,
-\TrVRejNinetyTabQcdBbFlavOne, \TrVRejNinetyTabQcdBbFlavOneR{} and \TrVRejNinetyTabQcdBbFlavZero.
-By contrast, the three partitions give similar rejections for decays to two gluons against decays to two light quarks,
-\TrVRejNinetyTabGgFlavOne, \TrVRejNinetyTabGgFlavOneR{} and \TrVRejNinetyTabGgFlavZero, a distinction that no
-partition draws among four-quark decays.
-A bottom--charm boundary in one channel thus goes together with better bottom--charm separation in channels whose
-labels did not change.
-The evidence has two limits.
-Each partition has two runs, so the size of the effect is uncertain.
-And the bottom-quark boundary and the random reassignment also differ in how many bottom--light and charm--light pairs
-they separate, so the gain belongs to the boundaries as a set, not to the bottom--charm pairs alone.
+Mean charm rejection rises even with the random reassignment (figure~\ref{fig:boundary}).
+Grouping by bottom content gives a further gain.
+For the two-quark decays the rejection reaches \TrVRejNinetyTabBbFlavOne, compared with \TrVRejNinetyTabBbFlavOneR{}
+for the random reassignment.
+The same ordering holds for QCD $b\bar b$ versus $c\bar c$ jets, while rejection in the gluon versus light-quark channel
+changes little (table~\ref{tab:flavrej}).
+\vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}
+
+The improvement extends to channels whose labels never distinguish bottom from charm.
+The two reassignments also differ in which heavy flavors they separate from light flavors, so the comparison cannot
+isolate the effect of separating bottom from charm during pretraining.
+With two runs per partition, the magnitude of the gain remains uncertain.

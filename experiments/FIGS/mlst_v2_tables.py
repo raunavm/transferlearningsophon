@@ -133,15 +133,14 @@ def name(maps: dict, arm: str) -> str:
     return f"{len(set(maps[arm].values()))} classes"
 
 
-TABLE1_CAPTION = (r"The pretraining runs. Every scheme relabels the same JetClass-II training jets. Classes count resonant "
-                  r"and QCD classes; Merges names what a nested scheme merges beyond the scheme above it. Runs are "
-                  r"schemes $\times$ runs per scheme. Not counted: three untrained networks, the checkpoint released "
-                  r"with Sophon, and the networks trained from scratch on each downstream task.")
-# RW-D (user 2026-12-16): a compact design inventory, short Merges cells, "5 x 1"; the boundary partitions and the mass
-# variants are rows of their own; the total is checked against the runs the build reads.
-TABLE1_MERGES = {"L188": "nothing (Sophon's classes)", "L162": "the 27 QCD classes into one",
-                 "R42_Q1": r"quark flavor to $b$, else $c$, else light; $e$ with $\mu$",
-                 "R16_Q1": r"$b$, $c$ and light quark flavor"}
+TABLE1_CAPTION = (r"Pretraining design. Counts give resonant plus QCD classes. For sets of models we report "
+                  r"schemes $\times$ runs per scheme.")
+# RW-D2 (user 2026-12-16, editorial proof p. 1): short scheme names and one "change in supervision" per row; the total is
+# checked against the runs the build reads.
+TABLE1_MERGES = {"L188": "Original JetClass-II labels", "L162": "One label for all QCD jets",
+                 "R42_Q1": r"Group by heavy flavor and merge $e$ with $\mu$",
+                 "R16_Q1": "Remove remaining quark-flavor distinctions"}
+TABLE1_NAMES = {"L188": "188", "L162": "162", "R42_Q1": "43", "R16_Q1": "17 (nested)"}
 TABLE1_TOTAL = 27
 
 
@@ -169,21 +168,16 @@ def table1(maps: dict, runs: dict) -> str:
     if total != TABLE1_TOTAL:
         raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL}")
     res, qcd = rand_counts.pop()
-    n_res = len([k for k in maps["L188"] if not k.startswith("QCD")])
-    b = [r"\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{6.4cm} l@{}}",
-         r"\toprule", r"Scheme & Classes & Merges & Runs \\", r"\midrule"]
+    b = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}",
+         r"\toprule", r"Scheme & Classes & Change in supervision & Runs \\", r"\midrule"]
     for arm in NESTED:
-        nm = name(maps, arm) + (" (nested)" if arm == "R16_Q1" else "")
-        b.append(f"{nm} & {cls(maps[arm])} & {TABLE1_MERGES[arm]} & {len(runs[arm])}" + r" \\")
+        b.append(f"{TABLE1_NAMES[arm]} & {cls(maps[arm])} & {TABLE1_MERGES[arm]} & {len(runs[arm])}" + r" \\")
     b += [r"\midrule",
-          f"{name(maps, RAND)} & {res} + {qcd} & the {n_res} resonant classes into {res} random groups & "
-          rf"{len(rand)}\,$\times$\,1 \\",
-          rf"17 classes (flavor boundary) & {res} + {qcd} & three partitions that group the four-quark decays "
-          rf"differently & {len(FLAV)}\,$\times$\,{n_flav} \\",
-          rf"with jet-mass regression & {cls(maps['L162'])}; {cls(maps['R16_Q1'])} & the 162- and nested 17-class "
-          rf"labels, plus a jet-mass target & "
+          rf"17 (random) & {res} + {qcd} & Regroup resonant classes at random & {len(rand)}\,$\times$\,1 \\",
+          rf"17 (boundary) & {res} + {qcd} & Vary the grouping of four-quark decays & {len(FLAV)}\,$\times$\,{n_flav} \\",
+          rf"Mass regression & {cls(maps['L162'])}, {cls(maps['R16_Q1'])} & Use 162 or nested 17 with a mass target & "
           rf"{len(MASS)}\,$\times$\,{n_mass} \\",
-          r"\midrule", rf"Total & & & {total} \\", r"\bottomrule", r"\end{tabular}"]
+          r"\midrule", rf"Total pretraining runs & & & {total} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(TABLE1_CAPTION, "tab:sets", b)
 
 

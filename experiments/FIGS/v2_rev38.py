@@ -269,6 +269,45 @@ def rwd_boundary(root: pathlib.Path) -> tuple[dict, list]:
     if sum(q["split"]["FLAV_F0"].values()) != 0 or q["split"]["FLAV_F1R"]["b<->c"] != 0:
         raise SystemExit("FATAL: RWD: the no-boundary partition splits a quark-axis pair, or the random one a b-c pair")
     out["VFlavOrbitN"] = str(sum(r["orbit"] == rec["split_orbit"] for r in rows))
+    # RW-D2: recount the quark-axis pairs of the split orbit from the maps (configs/labelmaps/axis_doses.v2.json rule:
+    # two classes differ only along an axis when, after removing their common decay products, one side's remainder is
+    # all of one kind and the other's all of the other; light = s or q) and stop on any disagreement with the record
+    orbit = [r for r in rows if r["orbit"] == rec["split_orbit"]]
+    toks = lambda r: list(r["class_name"].removeprefix("label_X_YY_"))   # noqa: E731  (single-letter quark tokens)
+    kinds = {"b<->c": ({"b"}, {"c"}), "b<->light": ({"b"}, {"s", "q"}), "c<->light": ({"c"}, {"s", "q"})}
+
+    def on_axis(a, b, x, y):
+        ra, rb = list(a), list(b)
+        for t in a:
+            if t in rb:
+                rb.remove(t)
+                ra.remove(t)
+        return bool(ra) and len(ra) == len(rb) and (set(ra) <= x and set(rb) <= y or set(ra) <= y and set(rb) <= x)
+    for ax, (x, y) in kinds.items():
+        pairs = [(a, b) for i, a in enumerate(orbit) for b in orbit[i + 1:] if on_axis(toks(a), toks(b), x, y)]
+        if len(pairs) != q["in_split_orbit"][ax]:
+            raise SystemExit(f"FATAL: RWD: {len(pairs)} {ax} pairs in the orbit, the record {q['in_split_orbit'][ax]}")
+        out[f"VFlavOrbitPairs{''.join(w.capitalize() for w in ax.replace('<->', ' ').split())}"] = str(len(pairs))
+        for arm in ("FLAV_F0", "FLAV_F1", "FLAV_F1R"):
+            n = sum(a[arm] != b[arm] for a, b in pairs)
+            if n != q["split"][arm][ax]:
+                raise SystemExit(f"FATAL: RWD: {arm} splits {n} {ax} pairs, the record {q['split'][arm][ax]}")
+        lines.append(f"RWD pairs {ax}: {len(pairs)} in the orbit; split F0 {q['split']['FLAV_F0'][ax]}, "
+                     f"F1 {q['split']['FLAV_F1'][ax]}, F1R {q['split']['FLAV_F1R'][ax]} (recounted)")
+    # the moved groups' realised shares of the training jets before and after (configs/labelmaps/realised_native_shares)
+    sh = json.loads((root / "configs/labelmaps/realised_native_shares.v2.json").read_text())
+    share = dict(zip(sh["class_name"], sh["share"]))
+    src, dst = str(rec["group_A"]), str(rec["group_B"])
+    for arm, w in (("FLAV_F0", "Zero"), ("FLAV_F1", "One"), ("FLAV_F1R", "OneR")):
+        for g, gw in ((src, "Src"), (dst, "Dst")):
+            v = 100 * sum(share[r["class_name"]] for r in rows if r[arm] == g)
+            out[f"VFlav{w}Share{gw}Pct"] = f"{v:.2f}"
+            out[f"VFlav{w}Classes{gw}"] = str(sum(r[arm] == g for r in rows))
+        lines.append(f"RWD shares {arm}: group {src} {out[f'VFlav{w}ShareSrcPct']}% ({out[f'VFlav{w}ClassesSrc']} classes), "
+                     f"group {dst} {out[f'VFlav{w}ShareDstPct']}% ({out[f'VFlav{w}ClassesDst']} classes)")
+    gg = sorted(r["class_name"] for r in rows if "gg" in r["class_name"] and r["class_name"].startswith("label_X_YY_")
+                and any(r[a] in (src, dst) for a in ("FLAV_F0", "FLAV_F1", "FLAV_F1R")))
+    lines.append(f"RWD gluon four-parton classes in the moved groups: {gg}")
     return out, lines
 
 
@@ -762,6 +801,25 @@ def _grouped(rows: list, cells, ncol: int) -> list:
     return body
 
 
+# RW-D2 (user brief): the main-text table 3 holds the mass resolution of the frozen features and the two fine-tuned
+# accuracies at 10^6 jets, each dataset labeled; the full comparison (tab:auxmass) goes to appendix E.
+AUX_MAIN_ROWS = ("mass resolution", "fine-tuned accuracy")
+AUX_MAIN_CAPTION = (r"The auxiliary jet-mass regression at two label schemes: the jet-mass resolution of an MLP probe on "
+                    r"the frozen features (narrower is better) and the accuracy after fine-tuning on \FtSizeESix{} jets. "
+                    r"Without: three runs; with: two runs; the difference is with minus without, with the uncertainty of "
+                    r"section~\ref{sec:mass}. Appendix~\ref{app:mass} gives every row.")
+
+
+def aux_table_main(rows: list, diffs: list) -> str:
+    keep = [i for i, (g, row, *_r) in enumerate(rows) if row.startswith(AUX_MAIN_ROWS)]
+    if len(keep) != 3:
+        raise SystemExit(f"FATAL: table 3: {len(keep)} rows match {AUX_MAIN_ROWS}, want 3")
+    tex = aux_table([rows[i] for i in keep], [diffs[i] for i in keep])
+    head = tex[:tex.index(r"\caption{")]
+    tail = tex[tex.index(r"\label{tab:auxmass}") + len(r"\label{tab:auxmass}"):]
+    return head + rf"\caption{{{AUX_MAIN_CAPTION}}}\label{{tab:mass3}}" + tail
+
+
 def aux_table(rows: list, diffs: list) -> str:
     """Table 3 (user 2026-12-15, RW-T 4): per label set the models without and with the regression, mean +- SD over the
     runs (three seeds without, two with), and the difference with minus without +- its uncertainty (aux_diffs: the
@@ -982,6 +1040,7 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     diffs = aux_diffs(R, rows, got["tested"])
     check_resolved(diffs)
     got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows, diffs), aux_diff_table(diffs)
+    got["extra_files"]["table_auxmass_main.tex"] = aux_table_main(rows, diffs)
     out.update(aux_diff_macros(diffs))
     got["extra_files"]["massdiff_rel.csv"] = aux_rel_csv(rows, diffs)
     lines += ["## Table 4 (auxiliary mass regression): source and runs of every cell"] + aux_lines(rows)

@@ -44,8 +44,8 @@ def test_table1_rows():
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
     rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and " & " in ln]
     assert [ln.split(" & ")[0] for ln in rows] == [
-        "Scheme", "188 classes", "162 classes", "43 classes", "17 classes (nested)", "17 classes (random)",
-        "17 classes (flavor boundary)", "with jet-mass regression", "Total"]
+        "Scheme", "188", "162", "43", "17 (nested)", "17 (random)", "17 (boundary)", "Mass regression",
+        "Total pretraining runs"]
     assert [ln.split(" & ")[-1].removesuffix(r" \\") for ln in rows[1:]] == [
         "3", "3", "3", "3", r"5\,$\times$\,1", r"3\,$\times$\,2", r"2\,$\times$\,2", "27"]
     with pytest.raises(SystemExit):

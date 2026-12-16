@@ -1,61 +1,24 @@
-\subsection{Label schemes}\label{sec:labelsets}
+\subsection{Pretraining labels}\label{sec:labelsets}
 
-A label scheme maps the \Kfull{} JetClass-II classes onto fewer pretraining classes.
-Every scheme relabels the same training jets, so a model pretrained with a coarser scheme sees exactly the jets of the
-finest one and is rewarded only for the distinctions its labels draw.
-Table~\ref{tab:sets} lists the pretraining runs, and figure~\ref{fig:design} follows example decays through the nested
-schemes.
+We vary the labels assigned to the same JetClass-II jets (table~\ref{tab:sets}).
+For a given seed, the models see the jets in the same order and start from the same weights in the shared layers.
+The number of outputs depends on the label scheme.
 \input{tables/table1}%
-\vfig{fig1_design}{Example jets from eight of the \Kfull{} JetClass-II classes, followed down the four nested label
-schemes (rows). Brackets join the classes that a scheme merges: the QCD classes into one at \Kres{} classes; at \Kmid{}
-classes electrons with muons and each decay's quark flavor reduced to bottom, else charm, else light; at \Kcoarse{}
-classes bottom with charm and light, so that every decay to two quarks or gluons shares one label. Each disc shows one
-simulated jet in the plane of pseudorapidity $\eta$ and azimuthal angle $\phi$ around the jet axis, within the jet
-radius; the area of a dot grows with the particle's transverse momentum. Here $\ell$ is an electron or a
-muon.}{fig:design}
 
-The four nested schemes merge classes step by step.
-The \Kres-class scheme merges the \LitJetClassTwoNQcdClasses{} QCD classes, which differ in the numbers of bottom,
-charm and strange quarks in the jet, into one, and keeps every resonant class.
-The \Kmid-class scheme reduces the quark flavor of a decay to whether it contains a bottom quark, failing that a charm
-quark, or neither.
-It therefore merges strange with light quarks and gluons with both, and it also merges electrons with muons; but
-$X\to b\bar b$ and $X\to c\bar c$ still carry different labels.
-The \Kcoarse-class scheme removes the remaining quark flavor, so that every decay to two quarks or gluons shares one
-label.
-What all four keep is the number of decay products and whether each is a quark or gluon, an electron or muon, a tau
-lepton or a neutrino.
+The four nested schemes successively merge classes (figure~\ref{fig:design}; the full map is
+table~\ref{tab:classmap}).
+At \Kres{} classes all QCD jets share one label.
+At \Kmid{} classes the label distinguishes decays containing a bottom quark, those containing charm but no bottom,
+and those with neither.
+It groups strange quarks, up and down quarks and gluons together, and it merges electrons with muons.
+At \Kcoarse{} classes all decays to two quarks or gluons share one label.
+\vfig{fig1_design}{\FigOneCaption}{fig:design}
 
-Five random schemes keep the count of the nested \Kcoarse-class scheme and change which classes share a label.
-Each assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups and keeps the QCD
-jets as one class, and each group receives, within \RandVtwoShareTol{} relative, the share of the training jets of the
-matching group of the nested scheme.
-The five were selected so that the pairs of classes probed below are merged in some of them and kept apart in others:
-$X\to b\bar b$ and $X\to c\bar c$ share a group in \VRejNinetyRandBbMergedWord{} of the five.
-Each random scheme is pretrained once, so their spread mixes the choice of grouping with the variation between
-training runs.
-
-Three further \Kcoarse-class partitions, the flavor-boundary partitions, ask whether a flavor boundary drawn in one
-decay channel changes the separation in another.
-In all three, $X\to b\bar b$ and $X\to c\bar c$ share one class, and so do all QCD jets.
-In the partition with no flavor boundary, each of the \RandVtwoNResGroups{} resonant groups is a union of whole sets
-of decays that differ only in quark flavor, with the group shares of the nested scheme, so that no label separates two
-quark flavors.
-The bottom-quark boundary moves the \VFlavOneMovedN{} four-quark decays $X\to YY$ that contain a bottom quark, such as
-$X\to YY\to b\bar bq\bar q$, into another group; to keep \Kcoarse{} outputs and every group's share of the training
-jets, \VFlavOneBackN{} classes of other decays move the opposite way.
-Its labels then separate \VFlavOneSplitBc{} pairs of four-quark decays that differ only by exchanging bottom and
-charm, and \VFlavOneSplitBl{} that differ by bottom against light flavor.
-The random reassignment moves as many four-quark classes, drawn at random with every bottom--charm partner kept in the
-same group, and the same \VFlavOneRBackN{} classes back, with every group's share of the training jets within
-\RandFlavFonerShareTol{} of that of the bottom-quark boundary.
-It separates no pair that differs by exchanging bottom and charm, but \VFlavOneRSplitBl{} pairs that differ by bottom
-against light flavor and \VFlavOneRSplitCl{} by charm against light.
-Moving the same number of classes does not move the same number of jets of each flavor, and these partitions differ
-from the nested \Kcoarse-class scheme and from the five random schemes.
-Each is pretrained twice.
-
-Because the sampling of the training jets does not depend on the label scheme, runs pretrained with the same seed see
-the same jets in the same order and start from the same weights in every layer except the output layer, whose size
-depends on the scheme.
-Differences between nested schemes are therefore taken between runs of the same seed.
+To vary the grouping at fixed output count, we assign the \LitJetClassTwoNResonantClasses{} resonant classes to
+\RandVtwoNResGroups{} groups and retain one QCD class.
+Each group receives the share of the training jets of the corresponding nested group within \RandVtwoShareTol{}
+relative.
+We select \VRandWord{} such random partitions so that particular decay pairs share a label in some partitions and have
+distinct labels in others (appendix~\ref{app:random}); each is trained once.
+Three additional partitions test how flavor supervision in one channel affects another (section~\ref{sec:channels} and
+appendix~\ref{app:flavor}), and two schemes are also trained with an auxiliary mass target (section~\ref{sec:mass}).

@@ -1,18 +1,20 @@
-\subsection{Top tagging and quark--gluon discrimination}\label{sec:top}
-
-Do the label sets matter for tasks far from the pretraining classes?
+% Top tagging and quark-gluon discrimination: part of section 4.4 (merge point for the top-tagging draft; RW-D2).
+\label{sec:top}%
 Top tagging and quark--gluon discrimination test transfer further still: the two public binary benchmarks come from
 other simulations and lack some of the inputs the network was pretrained with (section~\ref{sec:tasks}).
-
-Both tasks gain from pretraining, and after fine-tuning no difference between the label sets is significant on
-either (table~\ref{tab:probes}).
+Both tasks gain from pretraining, and after fine-tuning on their full training sets no difference between the label
+schemes exceeds three times its uncertainty on either (table~\ref{tab:probes}); this does not show that the schemes
+are equivalent.
 Fine-tuned on the full training sets, the \Kfull-class model is \TpVDFtTopAccGainPm{} points more accurate than the
 network trained from scratch on top tagging and \TpVDFtQgAccGainPm{} points on quark--gluon discrimination.
 
-With frozen features the two tasks order the label sets differently (figure~\ref{fig:probescaling}(c, d)).
+With frozen features the two tasks order the label schemes differently (figure~\ref{fig:probescaling}(c, d)).
 On top tagging the \Kcoarse-class model is ahead of the \Kfull-class model at every number of probe training jets,
-by \TpVPdLpTopAccCoarseFullPm{} points on the full training set, which is not significant alone.
-On quark--gluon discrimination the \Kfull-class model stays at or above the coarser sets.
-Neither dataset carries the track displacements on which the label sets differ most.
+by \TpVPdLpTopAccCoarseFullPm{} points on the full training set, a difference smaller than three times its
+uncertainty.
+On quark--gluon discrimination the \Kfull-class model stays at or above the coarser schemes.
+Top-tagging accuracy and rejection need not agree: the random partitions give the lowest mean frozen rejection,
+\VLpTopRejRand{} at 30\% signal efficiency against \VLpTopRejCoarse{} for the nested \Kcoarse-class scheme.
+Neither dataset carries the track displacements on which the label schemes differ most.
 Our top-tagging configuration rescales the particle momenta to a common jet $p_{\mathrm T}$, as Sophon does, and is
 weaker than the published Particle Transformer (appendix~\ref{app:published}).

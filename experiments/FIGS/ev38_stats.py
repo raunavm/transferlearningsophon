@@ -386,6 +386,12 @@ def build() -> tuple[dict, str]:
         nc(f"TestSd{w}Pts", pts(e[k]["boot_sd_median"], 2))
         nc(f"RunSd{w}LoPts", pts(e[k]["run_sd_min"], 2))
         nc(f"RunSd{w}HiPts", pts(e[k]["run_sd_max"], 2))
+    # RW-D2 (user 2026-12-16): what the 0.04 points estimates, beside the unstratified binomial and the paired term
+    d5 = json.loads((DATA / "bootstrap/l3_v5/probe_jc2bal_N1000000.json").read_text())
+    p188 = statistics.fmean(r_["accuracy"]["value"] for m_, r_ in d5["models"].items() if _arm(m_) == "L188")
+    nc("TestBinomLpJcTwoPts", f"{100 * math.sqrt(p188 * (1 - p188) / d5['n_jets']):.3f}")
+    nc("TestBootDiffLpJcTwoPts", f"{100 * d5['diffs']['17-188']['accuracy']['boot_sd']:.3f}")
+    nc("TestBootReplicas", str(d5["b"]))
     r = e["rej90_bb_cc"]
     nc("RejNinetyPassLo", min(r["n_pass_188"]))
     nc("RejNinetyPassHi", max(r["n_pass_188"]))

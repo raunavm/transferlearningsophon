@@ -1,0 +1,30 @@
+\subsection{Transfer to new signals and datasets}\label{sec:transfer}
+
+No pretraining scheme has a class for $X\to bs$.
+We train a classifier on labeled examples of this decay using the frozen features and a hidden layer initialized from
+the pretrained head (section~\ref{sec:tasks}); we use the same procedure for $X\to b\bar b$.
+Because both classifiers see labeled signal jets and inherit a layer of the pretrained head, this benchmark measures
+what the features and that head support after supervised adaptation, not what a scheme encodes without it.
+\vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
+
+At 1\% QCD acceptance, the \Kfull-class features give \VXbbFull\% signal efficiency for $X\to b\bar b$ and \VXbsFull\%
+for $X\to bs$, and the nested \Kcoarse-class features \VXbbCoarse\% and \VXbsCoarse\% (figure~\ref{fig:transfer} and
+table~\ref{tab:resonance}).
+The mean efficiency is higher for the \Kmid-class scheme than for the random partitions in both channels,
+\VXbbMid\% against \EvRandEffXbbMean\% and \VXbsMid\% against \EvRandEffXbsMean\%, the same order as charm rejection
+in section~\ref{sec:accuracy}, although neither difference exceeds three times its uncertainty.
+The larger deficit for $X\to bs$ at \Kcoarse{} classes is consistent with the loss of quark-flavor labels, but the
+benchmark cannot attribute it to the strange quark alone.
+
+On JetClass, whose ten classes no scheme was pretrained on, a linear probe on the \Kfull-class features reaches
+\TaVLpJcOneFull\% and on the \Kcoarse-class features \TaVLpJcOneCoarse\%, a difference of
+\absv{\TpVPdLpJcOneAccCoarseFull} points (table~\ref{tab:probes}).
+The largest recall deficits of the frozen \Kcoarse-class model occur for $H\to c\bar c$ and $H\to b\bar b$, the
+classes that differ in a flavor the \Kcoarse-class scheme merges (figure~\ref{fig:transfer}(c)).
+Fine-tuning on \FtSizeESix{} jets reduces both deficits, and the remaining accuracy gap is
+\absv{\TpVPdFtJcOneAccCoarseFull} points.
+The random partitions reach \TaVLpJcOneRand\% with a linear probe, below the nested \Kcoarse-class scheme, so their
+advantage on the pretraining classes does not carry over to JetClass.
+\input{tables/table2}
+
+\input{results_topqg}
