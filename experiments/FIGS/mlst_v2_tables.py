@@ -1744,10 +1744,11 @@ def table_inputs(tex: str) -> str:
             body.append(r"\midrule")
         body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
-                      r"\small\setlength{\tabcolsep}{4pt}",
-                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm} l >{\raggedright\arraybackslash}p{3.8cm}"
-                      r" *{3}{>{\centering\arraybackslash}p{1.6cm}}@{}}", r"\toprule",
-                      r"Category & Variable & Definition & JetClass-II & Top tagging & Quark--gluon \\", r"\midrule", *body,
+                      r"\small\setlength{\tabcolsep}{3pt}",
+                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{5.2cm}"
+                      r" *{3}{>{\centering\arraybackslash}p{1.25cm}}@{}}", r"\toprule",
+                      r"Category & Variable & Definition & {\footnotesize JetClass-II} & {\footnotesize Top tagging} & "
+                      r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 

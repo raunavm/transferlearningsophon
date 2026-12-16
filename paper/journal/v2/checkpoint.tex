@@ -100,8 +100,12 @@ models, particle physics
 % In the appendix each float stands where its text introduces it, followed by \FloatBarrier in appendix.tex, as in
 % the appendix of RINO (user 2026-12-15, RW-C 6; the 15-page cap of RW-T 4 withdrawn)
 \let\AppOrigTable\table \let\AppOrigEndTable\endtable
-\renewenvironment{table}[1][]{\AppOrigTable[!ht]}{\AppOrigEndTable}
-\RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!ht]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
+\renewenvironment{table}[1][]{\AppOrigTable[!htbp]}{\AppOrigEndTable}
+\RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
+% a float that does not fit where it is introduced goes to the top of the next page while the text fills this one; the
+% floats stay in their subsection (\FloatBarrier before each heading in appendix.tex): no half-empty pages
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
 \input{appendix}
 
 \FloatBarrier
