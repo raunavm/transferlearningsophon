@@ -30,7 +30,8 @@ drawn with the rewrite's names (RW-5):
   figE5_umap_mass     Fig. E5: Fig. C2's UMAP for 162 and 17 classes without and with the mass regression
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
-nothing else; it is drawn only by _bar, _band and _hband, which take the runs. No min-max, single runs, per-run ticks,
+nothing else; it is drawn only by _bar, _band and _hband, which take the runs (user RW-D: Fig. 3 also marks its two
+runs, RUNS). No min-max, single runs, per-run ticks,
 arrows, bounds, bootstrap or combined spreads; the random grouping is one entry whose runs are its five groupings; a
 quantity with one run is not drawn (mean_sd refuses it). tests/test_v2_main_figures.py checks this in the source.
 Rules of the five main figures (ledger 36): 15 cm wide, text at least 8 pt; colour the label set only; open or dashed
@@ -1806,7 +1807,11 @@ BOUND_NAMES = {"bbqq_vs_ccqq": r"$X\to b\bar b qq$ vs $c\bar c qq$", BBCC: r"$X\
 BOUND_SETS = (("FLAV_F0", "no flavor boundary", "#444444", "o"),
               ("FLAV_F1R", "random reassignment", "#882E72", "^"),
               ("FLAV_F1", r"$b$-quark boundary", "#1965B0", "s"))
-BOUND_OFFSET = 0.25
+BOUND_OFFSET = 0.28
+# user RW-D (LEDGER RW-D and -ca's note of 16 Dec): "Show both runs if legible, alongside the prescribed means and SD" --
+# Fig. 3 only, the one exception to ledger 37's no-run-marks rule: each run a small open mark of its treatment's shape,
+# just under the mean (gid RUNS; tests/test_v2_main_figures.py allows it here alone)
+RUNS, RUN_DOT, RUN_DY = "runs", 2.6, 0.13
 FLAV_REJ90 = C.P.DATA / "e38"          # rej90_flav_<pair>.json: v2_rev38.e2's source of Table A2
 
 
@@ -1826,10 +1831,11 @@ def bound_rej90() -> dict:
 def draw_fig3_boundary(path: pathlib.Path) -> None:
     """HANDOFF RWDFIGS 3: binary linear probes (Rej90) of the three flavor-boundary 17-class groupings, two runs each,
     mean +- SD; rows X->bbqq vs ccqq (the altered pair), X->bb vs cc, QCD bb vs cc, X->gg vs qq (contrast); the three
-    treatments offset within each row; one log axis; one legend above."""
+    treatments offset within each row; both runs as small open marks under each mean (RW-D); one log axis; one legend
+    above."""
     with main_style():
         rej = bound_rej90()
-        left, w, top, h = 3.3, 11.35, 0.95, 4.6
+        left, w, top, h = 3.3, 11.35, 0.95, 5.4
         fig = S.figure_cm(S.PRINT_W, top + h + 1.0)
         ax = S.axes_cm(fig, left, top, w, h)
         ys = list(range(len(BOUND_PAIRS)))
@@ -1837,15 +1843,20 @@ def draw_fig3_boundary(path: pathlib.Path) -> None:
         ends, handles = [], []
         for k, (net, name, colour, marker) in enumerate(BOUND_SETS):
             for y, pair in zip(ys, BOUND_PAIRS):
-                _bar(ax, list(rej[pair][net].values()), y + (k - 1) * BOUND_OFFSET, colour, marker=marker,
-                     caps=RANK_CAP, size=RANK_DOT)
+                yk = y + (k - 1) * BOUND_OFFSET
+                _bar(ax, list(rej[pair][net].values()), yk, colour, marker=marker, caps=RANK_CAP, size=RANK_DOT)
+                ax.plot(list(rej[pair][net].values()), [yk + RUN_DY] * len(rej[pair][net]), linestyle="none",
+                        marker=marker, markersize=RUN_DOT, markerfacecolor="white", markeredgecolor=colour,
+                        markeredgewidth=0.7, zorder=2.5, gid=RUNS)
                 m, s = mean_sd(list(rej[pair][net].values()))
                 ends += [m - s, m + s]
             handles.append(Line2D([], [], linestyle="none", marker=marker, markersize=RANK_DOT, color=colour,
                                   label=name))
+        handles.append(Line2D([], [], linestyle="none", marker="o", markersize=RUN_DOT, markerfacecolor="white",
+                              markeredgecolor=S.GREY_DARK, markeredgewidth=0.7, label="one run"))
         _log_ticks(ax, min(ends) / 1.4, max(ends) * 1.4)
         ax.set_xlabel("Background rejection at 90% signal efficiency", fontsize=S.LABEL_PT5)
-        S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, columnspacing=2.5, handlelength=1.2)
+        S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, columnspacing=2.0, handlelength=1.2)
         S.save(fig, path)
 
 

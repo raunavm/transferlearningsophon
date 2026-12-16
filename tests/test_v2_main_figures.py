@@ -247,6 +247,8 @@ def test_no_figure_draws_single_runs(figures):
     import inspect
     assert "runs_size" not in inspect.signature(V._bar).parameters
     for stem, fig in figures.items():
+        if stem == "fig3_boundary":          # user RW-D: "Show both runs if legible" (test_fig3_boundary_...)
+            continue
         assert not [ln for ax in fig.axes for ln in ax.lines if ln.get_gid() == "runs"], stem
 
 
@@ -859,8 +861,14 @@ def test_fig3_boundary_reproduces_table_a2(figures):
     texts = _texts(fig)
     assert "random reassignment" in texts and S.LEGEND["RAND"] not in texts
     ax = [a for a in fig.axes if a.get_xscale() == "log"][0]
-    dots = _marks(ax)
+    runs = [ln for ln in ax.lines if ln.get_gid() == V.RUNS]
+    dots = [ln for ln in _marks(ax) if ln.get_gid() != V.RUNS]
     assert len(dots) == 12 and len({ln.get_marker() for ln in dots}) == 3
+    # user RW-D: both runs beside each mean, the stored values themselves (never from a rounded summary)
+    assert len(runs) == 12 and sorted(x for ln in runs for x in ln.get_xdata()) == pytest.approx(
+        sorted(v for p in rej.values() for d in p.values() for v in d.values()))
+    assert all(ln.get_markersize() < dots[0].get_markersize() and ln.get_markerfacecolor() in ("white", "w")
+               for ln in runs)
 
 
 def test_fig4_gaps_equal_the_build_macros(figures):
