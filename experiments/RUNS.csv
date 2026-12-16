@@ -3733,3 +3733,7 @@ mtx2-tests-rwd2b-47d9066-raunav,2026-12-16T05:26:39Z,launched,"RW-D2 tests at 47
 render-checkpoint-9f6d2c5-raunav,2026-12-16T05:32:22Z,launched,"RW-D2 layout pass (guard 92, user this pass).",experiments/FIGS/k8s/job-render-checkpoint-9f6d2c5-raunav.yaml
 render-checkpoint-4f05cfe-raunav,2026-12-16T05:38:49Z,launched,"RW-D2 final build (guard 92, user this pass).",experiments/FIGS/k8s/job-render-checkpoint-4f05cfe-raunav.yaml
 mtx2-tests-rwd2final-4f05cfe-raunav,2026-12-16T05:40:00Z,launched,"RW-D2 final tests (guard 92), 70 s after the render.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwd2final-4f05cfe-raunav.yaml
+render-checkpoint-0589ecd-raunav,2026-12-16T05:44:24Z,launched,"RW-D2 final build (guard 92).",experiments/FIGS/k8s/job-render-checkpoint-0589ecd-raunav.yaml
+mtx2-tests-rwd2final2-0589ecd-raunav,2026-12-16T05:45:35Z,launched,"RW-D2 final tests (guard 92).",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwd2final2-0589ecd-raunav.yaml
+render-checkpoint-0589ecd-raunav,2026-12-16T05:50:16Z,result,"RW-D2 FINAL: 37 pp, overfull 0, 0 undefined, no Type 3; every page read at 80-150 dpi; audit/final_0589ecd/deliver/paper_0589ecd.pdf. Storage line back to 90 (only generated specs used 92).",-
+mtx2-tests-rwd2final2-0589ecd-raunav,2026-12-16T05:50:16Z,result,"300 passed, 19 skipped (old pre-v2 paper's table tests, PI ledger 31.4), 0 failed.",-
