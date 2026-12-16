@@ -23,6 +23,7 @@ Class names list quark flavors, not charges, so $X\to bc$ includes both charge c
 The collisions are simulated with MadGraph and Pythia~\cite{madgraph,pythia} and a fast detector
 simulation~\cite{delphes}, including pileup: on average \LitJetClassTwoPileupMean{} additional proton collisions overlap each event, and
 the PUPPI algorithm down-weights their particles~\cite{puppi,cmspu}.
+The transverse momentum $p_{\mathrm T}$ is the momentum perpendicular to the beams.
 A jet carries a resonant label when the simulated decay products named by the label lie within the jet radius of
 \LitJetClassTwoJetRadius{} around its axis; neutrinos are not required, and a tau lepton that decays to an electron or
 muon is matched through that daughter~\cite{sophon}.
@@ -31,7 +32,6 @@ partons before hadronization above a transverse-momentum threshold~\cite{sophon}
 These labels record the simulated process, not a measurement.
 Three meanings of ``light'' recur below: $q$ denotes an up or down quark; a light resonant decay contains neither a
 bottom nor a charm quark; and a light QCD jet has no matched bottom, charm or strange quark.
-The transverse momentum $p_{\mathrm T}$ is the momentum perpendicular to the beams.
 After Sophon's selection on the jet mass and on $p_{\mathrm T}$, about \VNTrainMillion{} million training jets remain.
 
 The network is that of Sophon~\cite{sophon}, a Particle Transformer~\cite{part} with \DesignParticleBlocks{}

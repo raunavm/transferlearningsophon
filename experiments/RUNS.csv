@@ -3720,3 +3720,4 @@ render-checkpoint-0f6ebe4-raunav,2026-12-16T03:32:53Z,launched,"RW-D stage-1 fin
 mtx2-tests-rwdfinal-0f6ebe4-raunav,2026-12-16T03:34:13Z,launched,"v2_tables, v2_rev38, manuscript_numbers, ev38_stats, v2_generation, mlst_results at 0f6ebe4 (75 s after the render).",experiments/MTX/k8s/v2/tests/
 render-checkpoint-0f6ebe4-raunav,2026-12-16T03:47:28Z,result,"all rc=0; review.pdf 10 pp, 0 undefined, 0 overfull, 0 font warnings, 0 Type 3; read at 150 dpi; audit/final_0f6ebe4/deliver.",-
 mtx2-tests-rwdfinal-0f6ebe4-raunav,2026-12-16T03:47:28Z,result,"315 passed, 19 skipped, 0 failed.",-
+render-checkpoint-c2921bc-raunav,2026-12-16T04:40:06Z,launched,"RW-D2 first integrated build.",experiments/FIGS/k8s/job-render-checkpoint-c2921bc-raunav.yaml
