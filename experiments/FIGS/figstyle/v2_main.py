@@ -1955,16 +1955,17 @@ MAIN = ("fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_
 # (file stem, its drawing, printed width in cm, figcheck's least panel width in cm), in the paper's order
 # (coordinator 2026-12-11: the five main figures of DECISIONS RW-3, then the appendix's in the order the text cites them;
 # the stems keep their earlier names)
-# HANDOFF RWDFIGS (user RW-D): the five figures of the MLST rebuild, then the appendix's (RWD2FIGS, user RW-D2)
+# HANDOFF RWDFIGS (user RW-D): the five figures of the MLST rebuild, then the appendix's in the order the text cites
+# them (RWD2FIGS, user RW-D2; -ca 16 Dec)
 FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.8),
            ("fig3_boundary", draw_fig3_boundary, 15.0, 6.1), ("fig4_finetune", draw_fig4_finetune, 15.0, 6.0),
-           ("fig5_transfer", draw_fig5_transfer, 15.0, 6.1),
-           ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
-           ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 3.4),
-           ("figC1_pairs", draw_figC1_pairs, 15.0, 3.8), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
-           ("figE1_mass", draw_figE1_mass, 15.0, 6.1), ("figE5_umap_mass", draw_figE5_umap_mass, 15.0, 6.1),
+           ("fig5_transfer", draw_fig5_transfer, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
+           ("figB1_validation", draw_figB1_validation, 15.0, 6.1), ("fig3_merges", draw_fig3_merges, 15.0, 6.1),
+           ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 3.4),
+           ("figC1_pairs", draw_figC1_pairs, 15.0, 3.8),
+           ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.0),
            ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1),
-           ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.0))
+           ("figE5_umap_mass", draw_figE5_umap_mass, 15.0, 6.1), ("figE1_mass", draw_figE1_mass, 15.0, 6.1))
 # not in the paper; still drawn, after the paper's: HANDOFF RWFIGS (user RW-T 4) C3 and E2; -ca 15 Dec (user RW-C 2c)
 # C8, its runs below the full sets on the mid-November step rule; HANDOFF RWD2FIGS (user RW-D2) the earlier Fig. 2s,
 # Fig. 7 (now Fig. 5a, b), Fig. 9 (Fig. 4a, b) and Fig. 8 (Fig. 5c)
@@ -1975,11 +1976,10 @@ RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdif
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "fig3_boundary": "fig:boundary",
-                "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer", "fig5_bbcc": "fig:pairs",
-                "figB1_validation": "fig:validation", "fig3_merges": "fig:merges", "fig4_umap": "fig:umap",
-                "figC1_pairs": "fig:otherpairs", "figC2_flavor": "fig:flavorcurves", "figE1_mass": "fig:mass",
-                "figE5_umap_mass": "fig:umapmass", "figE3_mass_size": "fig:masssize",
-                "figE4_probe_scaling": "fig:probescaling"}
+                "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer", "figC2_flavor": "fig:flavorcurves",
+                "figB1_validation": "fig:validation", "fig3_merges": "fig:merges", "fig5_bbcc": "fig:pairs",
+                "fig4_umap": "fig:umap", "figC1_pairs": "fig:otherpairs", "figE4_probe_scaling": "fig:probescaling",
+                "figE3_mass_size": "fig:masssize", "figE5_umap_mass": "fig:umapmass", "figE1_mass": "fig:mass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
              "fig3_boundary": (0.3, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.3),      # RW-D: dot plots of rows, wide "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),

@@ -31,14 +31,14 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer",   # HANDOFF RWDFIGS
-         "fig5_bbcc", "figB1_validation", "fig3_merges", "fig4_umap", "figC1_pairs", "figC2_flavor",
-         "figE1_mass", "figE5_umap_mass", "figE3_mass_size", "figE4_probe_scaling"]      # RWD2FIGS: the appendix
+         "figC2_flavor", "figB1_validation", "fig3_merges", "fig5_bbcc", "fig4_umap", "figC1_pairs",
+         "figE4_probe_scaling", "figE3_mass_size", "figE5_umap_mass", "figE1_mass"]    # RWD2FIGS: the text's order
 RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
            "figC8_benchmarks_size",                     # -ca 15 Dec (user RW-C 2c)
            "fig2_accuracy_pair", "fig2_accuracy", "fig7_resonance", "fig9_size", "fig8_jetclass"]    # RWD2FIGS
-LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer", "fig:pairs", "fig:validation",
-          "fig:merges", "fig:umap", "fig:otherpairs", "fig:flavorcurves", "fig:mass", "fig:umapmass", "fig:masssize",
-          "fig:probescaling"]
+LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer", "fig:flavorcurves",
+          "fig:validation", "fig:merges", "fig:pairs", "fig:umap", "fig:otherpairs", "fig:probescaling", "fig:masssize",
+          "fig:umapmass", "fig:mass"]
 N_MAIN = 5
 
 

@@ -18,10 +18,9 @@ remaining flavor. Here $\ell$ is an electron or muon and $q$ an up or down quark
 \mainfig{15cm}{fig3_boundary}{Placeholder (HANDOFF RWDFIGS): caption by -ca.}
 \mainfig{15cm}{fig4_finetune}{Placeholder (HANDOFF RWDFIGS): caption by -ca.}
 \mainfig{15cm}{fig5_transfer}{Placeholder (HANDOFF RWDFIGS): caption by -ca.}
-\mainfig{15cm}{fig5_bbcc}{Linear probes on the frozen features: rejection of $X\to c\bar c$ against $X\to b\bar b$
-efficiency (a) and of light-quark against $b$-quark QCD jets (b), with the ratio to the 188-class model below, and the
-$X\to b\bar b$ against $X\to c\bar c$ rejection at 90\% efficiency against accuracy (c). Mean and standard deviation
-over three seeds or five random groupings.}
+\mainfig{15cm}{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen features
+of the flavor-boundary groupings, which have 17 classes. Each of them puts $X\to b\bar b$ and $X\to c\bar c$ in one class.
+Lines and bands are the mean and standard deviation over two runs, or three seeds for the 188- and 17-class sets.}
 \mainfig{15cm}{figB1_validation}{Validation accuracy of the pretraining runs against epoch, each model on its own label set, so
 levels compare only between models with the same number of classes. Lines and bands are the mean and standard deviation
 over runs. The shading marks the last ten epochs, among which each run's checkpoint is the one of highest validation
@@ -30,23 +29,24 @@ accuracy.}
 17-class (b) models, under a linear probe that always predicts all 188 classes. Classes are grouped by what the
 coarser set merges them with, with their number in brackets. Markers and bars are the mean and standard deviation
 over three seeds.}
+\mainfig{15cm}{fig5_bbcc}{Linear probes on the frozen features: rejection of $X\to c\bar c$ against $X\to b\bar b$
+efficiency (a) and of light-quark against $b$-quark QCD jets (b), with the ratio to the 188-class model below, and the
+$X\to b\bar b$ against $X\to c\bar c$ rejection at 90\% efficiency against accuracy (c). Mean and standard deviation
+over three seeds or five random groupings.}
 \mainfig{15cm}{fig4_umap}{UMAP projection of the frozen features of the 188- (a), 162- (b), 43- (c) and 17-class (d)
 models for the same 2,000 test jets each of $X\to b\bar b$, $X\to c\bar c$, $X\to q\bar q$ and QCD, the QCD jets in grey.}
 \mainfig{15cm}{figC1_pairs}{Rejection of linear probes on the frozen features, for $X\to YY\to b\bar bqq$ against
 $c\bar cqq$ (a), $X\to bc$ against $X\to bq, cs$ (b) and QCD jets with $b\bar b$ against QCD jets with $c\bar c$ (c).
 Lower panels give the ratio to the 188-class model.}
-\mainfig{15cm}{figC2_flavor}{Rejection of $X\to c\bar c$ against $X\to b\bar b$ efficiency for linear probes on the frozen features
-of the flavor-boundary groupings, which have 17 classes. Each of them puts $X\to b\bar b$ and $X\to c\bar c$ in one class.
-Lines and bands are the mean and standard deviation over two runs, or three seeds for the 188- and 17-class sets.}
-\mainfig{15cm}{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of the
-networks pretrained with one (filled). The dashed line is the soft-drop mass. Markers and bars are the mean and standard
-deviation over three seeds, or two for the networks with a mass output.}
-\mainfig{15cm}{figE5_umap_mass}{UMAP projection as Fig.~C2 for the 162-class (a, b) and 17-class (c, d) models without
-(a, c) and with (b, d) the mass regression, for the jets of Fig.~C2.}
-\mainfig{15cm}{figE3_mass_size}{JetClass-II and JetClass accuracy against the number of training jets for 162 and 17
-classes without (solid) and with (dashed) the mass regression, fine-tuned (top) and with a linear probe (bottom). Lower
-panels: with minus without. Mean and standard deviation over three seeds without and two runs with.}
 \mainfig{15cm}{figE4_probe_scaling}{Linear-probe accuracy against the number of training jets on JetClass-II (188
 classes), JetClass, top tagging and quark--gluon discrimination, ending at the full sets. Lower panels: difference to
 188 classes, paired by seed. Mean and standard deviation over three seeds.}
+\mainfig{15cm}{figE3_mass_size}{JetClass-II and JetClass accuracy against the number of training jets for 162 and 17
+classes without (solid) and with (dashed) the mass regression, fine-tuned (top) and with a linear probe (bottom). Lower
+panels: with minus without. Mean and standard deviation over three seeds without and two runs with.}
+\mainfig{15cm}{figE5_umap_mass}{UMAP projection as Fig.~C2 for the 162-class (a, b) and 17-class (c, d) models without
+(a, c) and with (b, d) the mass regression, for the jets of Fig.~C2.}
+\mainfig{15cm}{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of the
+networks pretrained with one (filled). The dashed line is the soft-drop mass. Markers and bars are the mean and standard
+deviation over three seeds, or two for the networks with a mass output.}
 \end{document}
