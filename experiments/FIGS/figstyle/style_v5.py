@@ -234,13 +234,15 @@ LABEL_PT5, TICK_PT5, TITLE_PT5, LEGEND_PT5 = 9.0, 8.0, 9.0, 8.5
 
 
 FONT_DIR = pathlib.Path(__file__).resolve().parent / "fonts"     # lmroman10 (GUST Font License), from TeX
-BODY_FONT = "Latin Modern Roman"        # the paper's body font (main.tex: article, Latin Modern; maths Computer Modern)
+# the paper's body font (main.tex: article, Latin Modern; maths Computer Modern), with TrueType outlines
+# (fonts/make_lmroman_tt.py): matplotlib embeds the CFF-based OTF as a malformed TrueType font (HANDOFF RWDFIGS)
+BODY_FONT = "LM Roman 10 TT"
 
 
 def use_style5(simplify: bool = False) -> None:
     use_style(simplify)
     from matplotlib import font_manager
-    for f in sorted(FONT_DIR.glob("lmroman10-*.otf")):
+    for f in sorted(FONT_DIR.glob("lmroman10tt-*.ttf")):
         font_manager.fontManager.addfont(str(f))
     # PI 2026-11-11: every figure in the paper's body font, not STIX
     plt.rcParams.update({"font.family": BODY_FONT, "mathtext.fontset": "cm", "axes.formatter.use_mathtext": True})

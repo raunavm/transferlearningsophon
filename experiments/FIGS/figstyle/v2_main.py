@@ -1794,7 +1794,7 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
             S.title(ax, title)
             ax.set_xlabel(xlabel, fontsize=S.LABEL_PT5)
             axes.append(ax)
-        axes[0].set_ylabel("Pretraining label set", fontsize=S.LABEL_PT5)
+        axes[0].set_ylabel("Pretraining labels", fontsize=S.LABEL_PT5)            # -ca: the layout example's
         S.save(fig, path)
 
 

@@ -830,7 +830,7 @@ def test_fig2_rankings_reproduce_table2_and_table_c2(figures):
         for n, t, d in zip(V.NETS, targets, last[key]):
             assert _close(V.mean_sd(vals[key][n])[0], t, d), (key, n)
     fig = figures["fig2_rankings"]
-    panels = [ax for ax in fig.axes if re.match(r"\([abc]\) ", ax.get_title(loc="left"))]
+    panels = _panels(fig)
     assert len(panels) == 3
     for ax, (key, *_) in zip(panels, V.RANK_PANELS):
         dots = _marks(ax)
@@ -896,3 +896,17 @@ def test_fig1_marks_the_three_merges(figures):
     """RWDFIGS 1: a note at each of the three merges (QCD at 162, e with mu at 43, the quark flavors at 17)."""
     texts = _texts(figures["fig1_design"])
     assert all(n in texts for n in V.FIG1_NOTES.values())
+
+
+def test_the_body_font_is_embedded_as_true_truetype():
+    """RWDFIGS (-ca, 16 Dec: poppler's "Mismatch between font type and embedded font file"): matplotlib embeds every
+    Type 42 font as TrueType (FontFile2), so the body font must have TrueType outlines (glyf), not CFF; no Type 3."""
+    from fontTools.ttLib import TTFont
+    from matplotlib import font_manager
+    V.v2_style()
+    for style, weight in (("normal", "normal"), ("italic", "normal"), ("normal", "bold")):
+        path = font_manager.findfont(font_manager.FontProperties(family=S.BODY_FONT, style=style, weight=weight),
+                                     fallback_to_default=False)
+        f = TTFont(path)
+        assert "glyf" in f and "CFF " not in f and f["name"].getDebugName(1) == S.BODY_FONT, (style, weight, path)
+    assert matplotlib.rcParams["pdf.fonttype"] == 42
