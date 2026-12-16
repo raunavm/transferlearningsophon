@@ -255,14 +255,14 @@ model of the same seed, under a linear probe on the frozen features (open) and f
 second one.}{fig:jcclasses}
 
 \subsection{Training sizes}
-Table~\ref{tab:size} gives the fine-tuned accuracies of figure~\ref{fig:size} at every training size.
-\input{tables/table_size}
 Figure~\ref{fig:probescaling} gives the accuracy of linear probes against the number of jets they are trained on, for
 all four tasks.
 \vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the four nested label sets against the
 number of training jets, on JetClass-II (a), JetClass (b), top tagging (c) and quark--gluon discrimination (d), the last
 two up to their full training sets of \VPsFullTopN{} and \VPsFullQgN{} jets. Lower panels give the difference to the
 \Kfull-class model of the same seed.}{fig:probescaling}
+Table~\ref{tab:size} gives the fine-tuned accuracies of figure~\ref{fig:size} at every training size.
+\input{tables/table_size}
 \FloatBarrier
 
 \section{Comparison with published taggers}\label{app:published}
@@ -280,6 +280,15 @@ Table~\ref{tab:published} lists the published results beside ours.
 \FloatBarrier
 
 \section{Mass regression}\label{app:mass}
+
+\subsection{Training sizes}
+Figure~\ref{fig:masssize} compares the models with and without the mass regression at every training size.
+The linear-probe accuracy on JetClass-II of the \Kres-class model with the regression is significantly lower than
+without it at two of the smallest training sizes (figure~\ref{fig:masssize}(c)).
+\vfig{figE3_mass_size}{Accuracy of the \Kres- and \Kcoarse-class models without (solid) and with (dashed) the mass
+regression against the number of training jets, fine-tuned on JetClass-II (a) and JetClass (b), and with a linear
+probe on the frozen features on JetClass-II (c) and JetClass (d). Lower panels give the value with the regression minus that
+without it, with its uncertainty.}{fig:masssize}
 
 \subsection{Mass resolution}
 For an estimate $m_{\mathrm{est}}$ of the jet mass, with response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$, the
@@ -302,13 +311,4 @@ Figure~\ref{fig:mass} shows the resolution for each label set.
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with the regression (filled), for each label set. The dashed line is the soft-drop
 mass.}{fig:mass}
-
-\subsection{Training sizes}
-Across training sizes (figure~\ref{fig:masssize}), the linear-probe accuracy on JetClass-II of the \Kres-class model
-with the regression is, in addition, significantly lower than without it at two of the smallest training sizes
-(figure~\ref{fig:masssize}(c)).
-\vfig{figE3_mass_size}{Accuracy of the \Kres- and \Kcoarse-class models without (solid) and with (dashed) the mass
-regression against the number of training jets, fine-tuned on JetClass-II (a) and JetClass (b), and with a linear
-probe on the frozen features on JetClass-II (c) and JetClass (d). Lower panels give the value with the regression minus that
-without it, with its uncertainty.}{fig:masssize}
 \FloatBarrier

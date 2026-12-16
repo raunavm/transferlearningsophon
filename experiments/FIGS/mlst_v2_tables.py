@@ -1746,7 +1746,7 @@ def table_inputs(tex: str) -> str:
                       r"\small\setlength{\tabcolsep}{3pt}",
                       r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{4.9cm}"
                       r" *{3}{>{\centering\arraybackslash}p{1.25cm}}@{}}", r"\toprule",
-                      r"Category & Variable & Definition & {\footnotesize JetClass-II} & {\footnotesize Top tagging} & "
+                      r"Category & Variable & Definition & {\footnotesize\hspace{0pt}JetClass-II} & {\footnotesize Top tagging} & "
                       r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
