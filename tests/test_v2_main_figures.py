@@ -323,6 +323,8 @@ def test_fig5_bbcc_the_qcd_panel_only(figures):
     q, rx = fig.axes
     assert q.get_ylabel() == "Rejection of light QCD" and "QCD with $b$" in rx.get_xlabel()
     assert rx.get_shared_x_axes().joined(rx, q) and q.get_yscale() == "log"
+    for panel in (q, rx):                         # RWEFIGS follow-up: each set's SD band in both panels
+        assert len([c for c in panel.collections if len(c.get_paths())]) == len(V.NETS)
     with V.names():
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
 
@@ -844,7 +846,7 @@ def test_fig2_rankings_reproduce_table2_and_table_c2(figures):
 def test_fig3_boundary_curves(figures):
     """RWEFIGS 1 (user RW-E): rejection of X->cc against X->bb efficiency, as Fig. 5(a, b): (a) the nested label sets and
     the random groupings, (b) the three flavor-boundary groupings, each the mean of its runs (pair_curves) with an SD
-    band in the ratio panel, and 188 and 17 classes thin, their means only; one y range; each panel's own legend; no
+    band in the curve and the ratio panel, and 188 and 17 classes thin, their means only; one y range; each panel's own legend; no
     run marks."""
     fig = figures["fig3_boundary"]
     a, b = _panels(fig)
@@ -862,8 +864,9 @@ def test_fig3_boundary_curves(figures):
             assert np.allclose(y, rej.mean(axis=0)[k]), net
             thin = net in V.BOUND_REFS and ax is b
             assert lines[0].get_linewidth() == pytest.approx(V.REF_LW if thin else V.PAPER_LW_CURVE), net
-        bands = [c for c in rx.collections if c.get_array() is None and len(c.get_paths())]
-        assert len(bands) == len(nets) - (len(V.BOUND_REFS) if ax is b else 0)
+        for panel in (ax, rx):                   # -ca (page read of f3a8dd9): a band in the curve panel too, as Fig. 5
+            bands = [c for c in panel.collections if c.get_array() is None and len(c.get_paths())]
+            assert len(bands) == len(nets) - (len(V.BOUND_REFS) if ax is b else 0)
     with V.names():
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
         assert [t.get_text() for t in fig.legends[1].get_texts()] == [

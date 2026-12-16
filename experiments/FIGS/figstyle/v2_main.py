@@ -639,8 +639,8 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
                  nets: tuple = NETS, refs: tuple = ()) -> tuple:
     """One pair at (x, top) cm: each label set's mean rejection curve over its runs (NETS; the random grouping over its
     five groupings), every curve from where the 188-class one starts and only where every run lets at least 20
-    background jets through (pair_curves); below it the ratio to the 188-class mean with each curve's SD band
-    (ledger 37, 1.4); a set in refs only as a thin line of its mean and of its mean's ratio, no band (Fig. 3(b)).
+    background jets through (pair_curves); below it the ratio to the 188-class mean; each curve with its SD band in
+    both panels (ledger 37, 1.4; RWEFIGS follow-up); a set in refs only as a thin line of its mean and of its mean's ratio, no band (Fig. 3(b)).
     Returns (the curve axes, the ratio axes, the ratio values drawn)."""
     ax = S.axes_cm(fig, x, top, w, h)
     rx = S.axes_cm(fig, x, top + h + 0.1, w, rh, sharex=ax)
@@ -656,13 +656,14 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
         keep = eps >= start - 1e-9
         eps, rej = eps[keep], rej[:, keep]
         look = S.look(net, linewidth=REF_LW if net in refs else S.LW_CURVE, zorder=2.0, linestyle=CURVE_LS[net])
-        ax.plot(eps, _curve_mean(rej.T), **look)
         common, a, b = np.intersect1d(np.round(eps, 9), np.round(ref_eps, 9), return_indices=True)
         if net in refs:
+            ax.plot(eps, _curve_mean(rej.T), **look)
             r = _curve_mean(rej[:, a].T) / _curve_mean(ref_rej[:, b].T)
             rx.plot(common, r, **look)
             vals += list(r)
             continue
+        _band(ax, eps, rej.T, look["color"], line=look)      # -ca (page read): the band in the curve panel too, as Fig. 5
         m, s = _band(rx, common, rej[:, a].T, look["color"], ref_at=ref_rej[:, b].T,
                      line=look)
         vals += list(m - s) + list(m + s)
