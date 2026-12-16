@@ -183,6 +183,9 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
                          else MT.fmt_one(v[0]) if v else "--")
         out[f"VRejNinetyRand{pw}MergedRange"], out[f"VRejNinetyRand{pw}ApartRange"] = rng(mg), rng(ap)
         out[f"VRejNinetyRand{pw}MergedN"], out[f"VRejNinetyRand{pw}ApartN"] = str(len(mg)), str(len(ap))
+        # RW-D: the counts as words for the text ("three of the five"; "Three ... reach")
+        out[f"VRejNinetyRand{pw}MergedWord"], out[f"VRejNinetyRand{pw}ApartWord"] = MT.words(len(mg)), MT.words(len(ap))
+        out[f"VRejNinetyRand{pw}MergedWordCap"] = MT.words(len(mg)).capitalize()
         lines.append(f"E2 {pair}: mean Rej90 " + ", ".join(f"{a} {np.mean(v):.4g}" for a, v in vals.items())
                      + "; ratio to 188: " + ", ".join(f"{a} {r:.3f}" for (p_, a), r in ratios.items() if p_ == pair)
                      + f"; random merged {[round(x, 1) for x in mg]}, apart {[round(x, 1) for x in ap]}, partly "
@@ -221,7 +224,8 @@ def rwd_factors(all_vals: dict) -> tuple[dict, list]:
     out, lines = {}, []
     for pw, a, b in RWD_FACTORS:
         f = float(np.mean(all_vals[pw][a])) / float(np.mean(all_vals[pw][b]))
-        out[f"VRejFactor{pw}{RWD_WORD[a]}Over{RWD_WORD[b]}"] = f"{f:.1f}"
+        # one decimal below ten, whole numbers from ten ("a factor of 2.6", "14 times")
+        out[f"VRejFactor{pw}{RWD_WORD[a]}Over{RWD_WORD[b]}"] = f"{f:.1f}" if f < 9.95 else f"{f:.0f}"
         lines.append(f"RWD factor {pw}: {a} / {b} = {f:.4f}")
     for pw, a, b in BOTH_RUNS_ABOVE:
         if not min(all_vals[pw][a]) > max(all_vals[pw][b]):

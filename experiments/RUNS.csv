@@ -3707,3 +3707,6 @@ mtx2-tests-rwd1-0c80630-raunav,2026-12-16T03:06:08Z,launched,"v2_tables, v2_rev3
 render-checkpoint-0c80630-raunav,2026-12-16T03:10:54Z,failed,"NameError short (helper deleted with the table 1 rewrite); restored in e7f205a.",-
 render-checkpoint-e7f205a-raunav,2026-12-16T03:10:54Z,launched,"RW-D build after the fix.",experiments/FIGS/k8s/job-render-checkpoint-e7f205a-raunav.yaml
 mtx2-tests-rwd2-e7f205a-raunav,2026-12-16T03:11:04Z,launched,"same five files at e7f205a (after the short() fix).",experiments/MTX/k8s/v2/tests/
+mtx2-tests-rwd1-0c80630-raunav,2026-12-16T03:18:25Z,result,"3 failed (short() NameError x2, old table1 test), 185 passed.",-
+mtx2-tests-rwd2-e7f205a-raunav,2026-12-16T03:18:25Z,result,"1 failed (old table1 test, replaced in bde31052), 187 passed.",-
+render-checkpoint-e7f205a-raunav,2026-12-16T03:18:25Z,result,"all rc=0; review.pdf 13 pp; floats forced page breaks (fixed in review.py); audit/final_e7f205a.",-

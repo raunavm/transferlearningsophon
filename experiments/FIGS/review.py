@@ -13,13 +13,20 @@ SUPPORT = (("S1", "tab_eone"), ("S2", "tab_mlpgap"), ("S3", "tab_flavrej"), ("S4
 def main() -> None:
     pre, _ = (V2 / "checkpoint.tex").read_text().split(r"\begin{document}", 1)
     doc = [pre, "\\input{review_captions}\n",
+           # floats stand where they are introduced, as in the paper's appendix (here, page by page, nothing forced)
+           "\\RenewDocumentCommand{\\vfigtail}{m m}{\\begin{figure}[!htbp]\\centering\\vfigbody\\caption{#1}"
+           "\\label{#2}\\end{figure}}\n"
+           "\\let\\RevOrigTable\\table \\let\\RevOrigEndTable\\endtable\n"
+           "\\renewenvironment{table}[1][]{\\RevOrigTable[!htbp]}{\\RevOrigEndTable}\n"
+           "\\renewcommand{\\topfraction}{0.9}\\renewcommand{\\bottomfraction}{0.8}"
+           "\\renewcommand{\\textfraction}{0.07}\\renewcommand{\\floatpagefraction}{0.75}\n",
            "\\begin{document}\n",
            "\\begin{center}{\\Large Label granularity in supervised pretraining for jet tagging}\\\\[4pt]"
            "{\\large Review extract, stage 1: figures 1--5, table 1, sections 3.2, 4.1 and 4.2}\\end{center}\n",
            "\\input{review_notes}\n\\clearpage\n",
-           "\\setcounter{section}{2}\\section{Methods}\\setcounter{subsection}{1}\n\\input{methods_labels}\n\\FloatBarrier\n",
-           "\\section{Results}\n\\input{results_accuracy}\n\\FloatBarrier\n\\input{results_channels}\n\\FloatBarrier\n",
-           "\\clearpage\n\\section*{Figures 4 and 5}\n", FIG45, "\\FloatBarrier\n\\clearpage\n",
+           "\\setcounter{section}{2}\\section{Methods}\\setcounter{subsection}{1}\n\\input{methods_labels}\n",
+           "\\section{Results}\n\\input{results_accuracy}\n\\input{results_channels}\n\\FloatBarrier\n",
+           "\\clearpage\n", FIG45, "\\FloatBarrier\n\\clearpage\n",
            "\\section*{Tables cited in sections 4.1 and 4.2}\n"]
     for num, f in SUPPORT:
         doc.append(f"\\renewcommand{{\\thetable}}{{{num}}}\\input{{{f}}}\n")
