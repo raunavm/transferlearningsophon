@@ -185,7 +185,7 @@ def test_fig2_accuracy_of_each_label_set(figures):
     spans = set()
     for k, ax in enumerate(panels):
         (mode, name, filled), task = V.ACC_ROWS[k // 2], V.ACC_TASKS[k % 2]
-        means = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() in ("o", "D")]
+        means = _marks(ax)                                    # RW-D: each set its own shape
         assert len(means) == len(V.ACC_SETS)                              # one marker a label set, no runs
         assert all((ln.get_markerfacecolor() != "white") == filled for ln in means)
         got = {float(ln.get_xdata()[0]): (float(ln.get_ydata()[0]), ln.get_markeredgecolor(), ln.get_marker())
@@ -227,7 +227,7 @@ def test_fig2_pair_probe_open_and_fine_tuned_filled_in_two_panels(figures):
     runs = V.size_runs()
     for ax, task in zip(panels, V.ACC_TASKS):
         assert ax.get_ylim() == V.accuracy_ylims()[task]
-        means = [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() in ("o", "D")]
+        means = _marks(ax)                                    # RW-D: each set its own shape
         assert len(means) == 2 * len(V.ACC_SETS)
         got = {round(float(ln.get_xdata()[0]), 9): ln for ln in means}
         for x, net in zip(V.ACC_X, V.ACC_SETS):
@@ -333,7 +333,8 @@ def test_the_curves_are_told_apart_by_line_style(figures):
     from matplotlib.lines import _get_dash_pattern
     dash = {n: _get_dash_pattern(ls) for n, ls in V.CURVE_LS.items()}
     assert len(set(map(str, dash.values()))) == len(dash)
-    of = {{**S.SERIES, **V.V2_SERIES}[n].lower(): n for n in V.CURVE_LS}         # the v2 palette (V.names)
+    paper = _paper_series()
+    of = {paper[n].lower(): n for n in V.CURVE_LS}                                # the v2 palette (V.names)
     for stem in ("fig5_bbcc", "fig7_resonance", "figC1_pairs", "figC2_flavor"):
         fig, seen = figures[stem], 0
         for ax in fig.axes:
