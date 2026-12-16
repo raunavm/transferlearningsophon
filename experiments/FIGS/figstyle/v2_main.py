@@ -766,6 +766,7 @@ def _curve_panel(fig, x: float, top: float, w: float, h: float, rh: float, docs:
     R._y_range([ax])
     R._ratio_axis([rx], vals, "log")
     ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
+    S.clear_edge_labels(ax, low=True)            # RWD2FIGS: its lowest label clear of the ratio panel at 9 pt
     return ax, rx
 
 
@@ -829,6 +830,7 @@ def draw_figC2_flavor(path: pathlib.Path) -> None:
     R._ratio_axis([rx], vals + [min(v for v in vals if v > 0) / 10 ** 0.5, 10 ** 0.25], "log")
     S.clear_edge_labels(rx, low=True)          # RWD2FIGS: its lowest label clear of the first x tick at 9 pt
     ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
+    S.clear_edge_labels(ax, low=True)            # RWD2FIGS: its lowest label clear of the ratio panel at 9 pt
     S.title(ax, "(a)")
     _start_at_188(fig)
     ax.set_title("")
