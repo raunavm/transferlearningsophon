@@ -1,0 +1,117 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # FIG. 1(b) EXAMPLE JETS (HANDOFF FIG1B, -ca 17 Dec; user: panel (b) "rethought similar to panel A").
+  # As job-fig1-jets-raunav.yaml: one JetClass-II test file of the four-prong family (Res34P_1075), the training
+  # selection, the first 40 jets of each of X->YY->bbbb (15), cccc (32), ccqq (34), bbqq (18). Per class it picks
+  # the jet whose four generator quarks (|pid| 1-5) all lie within 0.7 of the jet axis and are furthest apart (the
+  # largest smallest pairwise distance), and prints it in Fig. 1's format: particles' eta, phi relative to the jet,
+  # rotated about the jet axis so that the two hardest quarks lie on the horizontal; pt; type; products = the four
+  # quarks on the same axes. /jc2 read-only; nothing written anywhere; CPU only, minutes.
+  name: fig1b-jets-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: jets
+        image: python:3.11-slim
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          pip install --quiet --no-cache-dir pyarrow numpy 2>&1 | tail -1
+          python3 - <<'PY'
+          import itertools
+          import json
+          import numpy as np
+          import pyarrow.parquet as pq
+
+          FILE = "/jc2/jet_data/Res34P_1075.parquet"
+          WANT = {15: "X_YY_bbbb", 32: "X_YY_cccc", 34: "X_YY_ccqq", 18: "X_YY_bbqq"}
+          PER_CLASS, R_IN = 40, 0.7
+          names = pq.ParquetFile(FILE).schema_arrow.names
+          part = ["part_px", "part_py", "part_pz", "part_isElectron", "part_isMuon", "part_isChargedHadron",
+                  "part_isNeutralHadron", "part_isPhoton"]
+          gen = ["aux_genpart_eta", "aux_genpart_phi", "aux_genpart_pt", "aux_genpart_pid"]
+          jet = ["jet_label", "jet_pt", "jet_eta", "jet_phi", "jet_sdmass"]
+          for n in jet + part + gen:
+              if n not in names:
+                  raise SystemExit(f"FATAL: column {n} absent")
+
+          def wrap(x):
+              return (x + np.pi) % (2 * np.pi) - np.pi
+
+          seen = {v: 0 for v in WANT.values()}
+          best = {}
+          for t in pq.ParquetFile(FILE).iter_batches(batch_size=5000, columns=jet + part + gen):
+              if all(n >= PER_CLASS for n in seen.values()):
+                  break
+              lab = t.column("jet_label").to_numpy()
+              pt = t.column("jet_pt").to_numpy()
+              sd = t.column("jet_sdmass").to_numpy()
+              ok = (pt > 200) & (pt < 2500) & (sd > 20) & (sd < 500)       # the training selection
+              for i in np.flatnonzero(ok & np.isin(lab, list(WANT))):
+                  name = WANT[int(lab[i])]
+                  if seen[name] >= PER_CLASS:
+                      continue
+                  k = seen[name]
+                  seen[name] += 1
+                  row = {c: t.column(c)[i].as_py() for c in jet + part + gen}
+                  pid = np.asarray(row["aux_genpart_pid"], int)
+                  q = np.flatnonzero((np.abs(pid) >= 1) & (np.abs(pid) <= 5))
+                  ge = np.asarray(row["aux_genpart_eta"], float)[q] - row["jet_eta"]
+                  gp = wrap(np.asarray(row["aux_genpart_phi"], float)[q] - row["jet_phi"])
+                  gpt = np.asarray(row["aux_genpart_pt"], float)[q]
+                  inside = np.hypot(ge, gp) < R_IN
+                  if inside.sum() != 4 or len(q) != 4:
+                      continue
+                  sep = min(np.hypot(ge[a] - ge[b], gp[a] - gp[b]) for a, b in itertools.combinations(range(4), 2))
+                  if name in best and best[name][0] >= sep:
+                      continue
+                  px, py, pz = (np.asarray(row[c], float) for c in ("part_px", "part_py", "part_pz"))
+                  ppt = np.hypot(px, py)
+                  de = np.arcsinh(pz / ppt) - row["jet_eta"]
+                  dp = wrap(np.arctan2(py, px) - row["jet_phi"])
+                  h = np.argsort(gpt)[::-1][:2]                                  # the two hardest quarks
+                  ang = -np.arctan2(gp[h[1]] - gp[h[0]], ge[h[1]] - ge[h[0]])
+                  c_, s_ = np.cos(ang), np.sin(ang)
+                  rot = lambda x, y: (c_ * x - s_ * y, s_ * x + c_ * y)          # noqa: E731
+                  x, y = rot(de, dp)
+                  gx, gy = rot(ge, gp)
+                  kind = np.select([np.asarray(row["part_isElectron"]) > 0, np.asarray(row["part_isMuon"]) > 0,
+                                    np.asarray(row["part_isChargedHadron"]) > 0], ["e", "mu", "ch"], "neu")
+                  best[name] = (sep, {"candidate": k, "jet_pt": round(row["jet_pt"], 1),
+                                      "jet_sdmass": round(row["jet_sdmass"], 1), "min_quark_sep": round(float(sep), 3),
+                                      "x": np.round(x, 4).tolist(), "y": np.round(y, 4).tolist(),
+                                      "pt": np.round(ppt, 2).tolist(), "type": kind.tolist(),
+                                      "products": [{"x": round(float(a), 4), "y": round(float(b), 4), "pid": int(p)}
+                                                   for a, b, p in zip(gx, gy, pid[q])]})
+          for n in WANT.values():
+              print(f"{n}: {seen[n]} seen, picked {best[n][1]['candidate'] if n in best else None}", flush=True)
+          if set(best) != set(WANT.values()):
+              raise SystemExit("FATAL: a class without a jet whose four quarks lie inside the jet")
+          print("JSON_BEGIN")
+          print(json.dumps({n: b for n, (_, b) in best.items()}))
+          print("JSON_END")
+          PY
+        resources:
+          requests: { memory: "8Gi", cpu: "1", ephemeral-storage: "4Gi" }
+          limits:   { memory: "8Gi", cpu: "1", ephemeral-storage: "4Gi" }
+        volumeMounts:
+        - { name: jc2, mountPath: /jc2, readOnly: true }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+      volumes:
+      - name: jc2
+        persistentVolumeClaim:
+          claimName: tn-pvc-base-jetclass2
+          readOnly: true

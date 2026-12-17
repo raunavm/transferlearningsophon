@@ -171,7 +171,7 @@ def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
     for _, groups in tree:
         assert all(n in texts for _, _, n in groups)
     assert {"188 classes", "162 classes", "43 classes", "17 classes"} <= set(texts)
-    assert sum(len(t.split()) for t in texts) <= 120, texts         # IOPFIGS: (b) adds its rows and headers
+    assert sum(len(t.split()) for t in texts) <= 200, texts         # FIG1B: (b)'s names and merged names (math split)
     # RWGFIGS 1 (user RW-G): no notes beside the links, every link thin grey, the row names black
     ax = fig.axes[0]
     assert not [t for t in ax.texts if t.get_gid() == V.DIRECT]
@@ -179,7 +179,7 @@ def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
     assert {(matplotlib.colors.to_hex(ln.get_color()), ln.get_linewidth()) for ln in ax.lines} == {
         (matplotlib.colors.to_hex(S.GREY_MID), V.FIG1_LW)}
     assert all(matplotlib.colors.to_hex(t.get_color()) == "#000000" for t in ax.texts if t.get_text().endswith("classes"))
-    assert round(fig.get_figheight() / S.CM, 1) <= 10.0
+    assert round(fig.get_figheight() / S.CM, 1) <= 13.0
 
 
 def test_fig2_accuracy_of_each_label_set(figures):
@@ -821,22 +821,33 @@ def _close(m: float, target: float, last: float) -> bool:
 
 
 def test_fig1b_flavor_boundary_groupings_from_the_map(figures):
-    """HANDOFF IOPFIGS: Fig. 1(b) names the three groupings in rule b's words and boxes the six channels as the 17-class
-    maps of flavour_pair_map.v2.csv class them: X->bb with X->cc always; bbbb, cccc, bbqq, ccqq in one box without a
-    boundary, (bbbb, cccc | bbqq, ccqq) with the random one, (bbbb, bbqq | cccc, ccqq) with the b-quark one."""
+    """HANDOFF FIG1B (user: (b) "rethought similar to panel A"): (b) in (a)'s language: six real jets (discs only: no
+    boxes or fills), their 188-class names, one row per flavor-boundary grouping named at the left in rule b's words,
+    (a)'s grey connectors over the merged names; the groups are the 17-class maps of flavour_pair_map.v2.csv in the
+    column order bb, cc, bbbb, cccc, ccqq, bbqq: X->bb with X->cc always; the four-quark channels together without a
+    boundary, (bbbb, cccc | ccqq, bbqq) with the random one, bbbb + bbqq around cccc + ccqq with the b-quark one."""
     fig = figures["fig1_design"]
+    ax = fig.axes[0]
     texts = _texts(fig)
     assert {"(a) Nested label sets", "(b) Flavor-boundary groupings", "no flavor boundary", "random flavor boundary",
             r"$b$-quark boundary"} <= set(texts)
-    boxes = [t for t in texts if t.startswith("$") and r"\qquad" in t]
-    assert boxes == [r"$b\bar b\qquad c\bar c$", r"$bbbb\qquad cccc\qquad bbqq\qquad ccqq$",
-                     r"$b\bar b\qquad c\bar c$", r"$bbbb\qquad cccc$", r"$bbqq\qquad ccqq$",
-                     r"$b\bar b\qquad c\bar c$", r"$bbbb\qquad bbqq$", r"$cccc\qquad ccqq$"]
-    rows = {r["class_name"]: r for r in csv.DictReader((V.LABEL_MAP.parent / "flavour_pair_map.v2.csv").open())}
+    assert {type(p).__name__ for p in ax.patches} == {"Circle"} and len(ax.patches) == len(V.FIG1_JETS) + 6
+    assert [c[0] for c in V.FIG1B_COLS] == ["X_bb", "X_cc", "X_YY_bbbb", "X_YY_cccc", "X_YY_ccqq", "X_YY_bbqq"]
+    spans = {k: {(a, b, lv) for a, b, lv, _ in g} for k, g in V.fig1b_groups()}
+    assert spans == {"FLAV_F0": {(0, 1, 1), (2, 5, 1)}, "FLAV_F1R": {(0, 1, 1), (2, 3, 1), (4, 5, 1)},
+                     "FLAV_F1": {(0, 1, 1), (2, 5, 2), (3, 4, 1)}}
+    for _, groups in V.fig1b_groups():
+        assert all(label in texts for *_, label in groups)
+    assert all(c[3] in texts for c in V.FIG1B_COLS)
+    rows = {r["class_name"]: r for r in csv.DictReader(V.FLAV_MAP.open())}
     cls = lambda q, key: rows[f"label_X_YY_{q}"][key]            # noqa: E731
     assert cls("bbbb", "FLAV_F1") == cls("bbqq", "FLAV_F1") != cls("cccc", "FLAV_F1") == cls("ccqq", "FLAV_F1")
     assert cls("bbbb", "FLAV_F1R") == cls("cccc", "FLAV_F1R") != cls("bbqq", "FLAV_F1R") == cls("ccqq", "FLAV_F1R")
     assert len({cls(q, "FLAV_F0") for q in ("bbbb", "cccc", "bbqq", "ccqq")}) == 1
+    jets = json.loads(V.FIG1B_JETS_JSON.read_text())
+    for key, pids in (("X_YY_bbbb", {5}), ("X_YY_cccc", {4}), ("X_YY_ccqq", {4, 1, 2, 3}), ("X_YY_bbqq", {5, 1, 2, 3})):
+        got = {abs(p["pid"]) for p in jets[key]["products"]}
+        assert len(jets[key]["products"]) == 4 and got <= pids and len(jets[key]["x"]) > 0, key
 
 
 def test_fig2_grid_reproduces_table2_and_table_c2(figures):

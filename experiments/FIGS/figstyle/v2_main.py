@@ -218,6 +218,7 @@ FIG1_LEVELS = (("L162", {"QCD_bb": "QCD"}),
                            "X_qq": "$X\\to q\\bar q$\n$+\\,s\\bar s, s\\bar q, gg$", "X_ee": r"$X\to\ell\ell$"}),
                ("R16_Q1", {"X_bb": r"$X\to$two quarks or gluons"}))
 FIG1_FS = 9.0       # HANDOFF RWDFIGS: every letter of a main figure at least 9 pt
+FIG1_A_H = 6.5      # cm: (a) with its title (HANDOFF IOPFIGS)
 FIG1_LW = 0.6       # pt: every link (RWGFIGS 1, user RW-G: plain thin grey lines, no notes; the caption explains)
 FIG1_INK = "#333333"
 FIG1_PARTICLE = "#2B2B2B"     # every particle one colour: the prongs are the point, not the particle types
@@ -250,38 +251,105 @@ def fig1_tree() -> list:
     return out
 
 
-def _flavor_examples(ax, width: float) -> None:
-    """Fig. 1(b) (HANDOFF IOPFIGS, -ca 17 Dec): the three flavor-boundary groupings on six channels, boxes = the
-    classes of each 17-class map in flavour_pair_map.v2.csv (X->bb with X->cc in all three; the four-quark channels
-    together without a boundary, split two and two by the random and the b-quark boundary); the build stops if the
-    map says otherwise."""
-    with (LABEL_MAP.parent / "flavour_pair_map.v2.csv").open() as src:
-        rows = {r["class_name"]: r for r in csv.DictReader(src)}
-    ink = dict(va="center", color=FIG1_INK, fontsize=FIG1_FS)
-    ax.plot([.15, width - .15], [3.6, 3.6], color=S.GREY_MID, lw=FIG1_LW)        # as the links of (a)
-    ax.text(.15, 3.27, "(b) Flavor-boundary groupings", ha="left", **ink)          # rule b's words, its own line
-    ax.text(5.9, 2.84, "Two-quark decays", ha="center", **ink)
-    ax.text(11.4, 2.84, "Four-quark decays", ha="center", **ink)
-    examples = ("bbbb", "cccc", "bbqq", "ccqq")
-    for i, (key, label, _, _) in enumerate(BOUND_SETS):
-        y = 2.1 - i * .81
-        ax.text(.15, y, label, ha="left", **ink)
-        pair = {rows["label_X_" + q][key] for q in ("bb", "cc")}
-        groups = {}
-        for q in examples:
-            groups.setdefault(rows["label_X_YY_" + q][key], []).append(q)
-        if len(pair) != 1 or not pair.isdisjoint(groups) or \
-                sorted(map(len, groups.values())) != ([4] if i == 0 else [2, 2]):
-            raise SystemExit(f"FATAL: Fig. 1(b), {key}: the channels' classes are not the drawn ones")
-        def group(x, w, items, color):
-            ax.add_patch(matplotlib.patches.FancyBboxPatch(
-                (x - w/2, y - .30), w, .60, boxstyle="round,pad=0.01,rounding_size=0.08",
-                facecolor=color, edgecolor="#79848d", lw=.55))
-            ax.text(x, y, "$" + r"\qquad ".join(items) + "$", ha="center", **ink)
-        group(5.9, 3.2, (r"b\bar b", r"c\bar c"), "#ecf2f6")
-        for j, qs in enumerate(groups.values()):
-            x = 11.4 if len(groups) == 1 else 9.61 + j * 3.58
-            group(x, 6.90 if len(groups) == 1 else 3.32, qs, "#f5f5f5")
+FIG1B_JETS_JSON = C.P.DATA / "fig1b_jets.json"      # (b)'s four-quark jets (its "_about" says where they come from)
+FLAV_MAP = LABEL_MAP.parent / "flavour_pair_map.v2.csv"
+# HANDOFF FIG1B (user: (b) "rethought similar to panel A"): (key, its jet file, name in the label map, its 188-class
+# name, short name in a merged label); this column order nests the b-quark boundary and keeps the random one adjacent
+FIG1B_COLS = (("X_bb", FIG1_JETS_JSON, "label_X_bb", r"$X\to b\bar b$", r"b\bar b"),
+              ("X_cc", FIG1_JETS_JSON, "label_X_cc", r"$X\to c\bar c$", r"c\bar c"),
+              ("X_YY_bbbb", FIG1B_JETS_JSON, "label_X_YY_bbbb", r"$YY\to b\bar b b\bar b$", r"b\bar b b\bar b"),
+              ("X_YY_cccc", FIG1B_JETS_JSON, "label_X_YY_cccc", r"$YY\to c\bar c c\bar c$", r"c\bar c c\bar c"),
+              ("X_YY_ccqq", FIG1B_JETS_JSON, "label_X_YY_ccqq", r"$YY\to c\bar c q\bar q$", r"c\bar c q\bar q"),
+              ("X_YY_bbqq", FIG1B_JETS_JSON, "label_X_YY_bbqq", r"$YY\to b\bar b q\bar q$", r"b\bar b q\bar q"))
+FIG1B_STEP, FIG1B_SPLIT = 1.95, 0.3       # cm between (b)'s jets; extra gap between the two- and four-quark jets
+FIG1_ROW, FIG1_TICK, FIG1_DROP = 0.3, 0.22, 0.38    # cm: text to a bracket, a bracket's ticks, its drop to the label
+
+
+def fig1b_groups() -> list:
+    """[(grouping, [(first column, last column, level, label)])] of Fig. 1(b): each flavor-boundary grouping's classes
+    over FIG1B_COLS, read from flavour_pair_map.v2.csv; a group whose span holds another's sits a level lower. The
+    build stops unless every group is a run of columns or encloses whole groups (no connector crosses)."""
+    rows = {r["class_name"]: r for r in csv.DictReader(FLAV_MAP.open())}
+    out = []
+    for key, *_ in BOUND_SETS:
+        ids = [rows[c[2]][key] for c in FIG1B_COLS]
+        spans = {i: (ids.index(i), len(ids) - 1 - ids[::-1].index(i)) for i in dict.fromkeys(ids)}
+        for i, (a, b) in spans.items():
+            inner = {ids[k] for k in range(a, b + 1)} - {i}
+            if any(not (a < spans[o][0] and spans[o][1] < b) for o in inner):
+                raise SystemExit(f"FATAL: Fig. 1(b), {key}: class {i} crosses another in the column order")
+        level = {}
+        for i, (a, b) in sorted(spans.items(), key=lambda t: t[1][1] - t[1][0]):
+            level[i] = 1 + max([level[o] for o in spans if o != i and a < spans[o][0] and spans[o][1] < b], default=0)
+        groups = [(a, b, level[i], "$" + " + ".join(FIG1B_COLS[k][4] for k in range(a, b + 1) if ids[k] == i) + "$")
+                  for i, (a, b) in spans.items()]
+        out.append((key, groups))
+    if any(g[0][:2] != (0, 1) for _, g in out):
+        raise SystemExit("FATAL: Fig. 1(b): X->bb and X->cc are not one class in every grouping")
+    return out
+
+
+def _jet_disc(ax, x: float, y: float, j: dict) -> None:
+    """A jet as (a) draws it: the disc of the jet radius, each particle a dot of area by the square root of its pt."""
+    r, sc = FIG1_R, FIG1_R / FIG1_DR
+    disc = matplotlib.patches.Circle((x, y), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0)
+    ax.add_patch(disc)
+    px, py, pt = (np.asarray(j[c], float) for c in ("x", "y", "pt"))
+    o = np.argsort(pt)                                           # the hardest particles on top
+    dots = ax.scatter(x + sc * px[o], y + sc * py[o], s=24 * np.sqrt(pt[o] / j["jet_pt"]) + 0.8,
+                      color=FIG1_PARTICLE, linewidths=0, zorder=2)
+    dots.set_clip_path(disc)
+
+
+def _link(ax, xs: list, top: float, mid: float, bot: float) -> None:
+    """(a)'s connector: a tick down from each x to mid, a line across, a drop from the centre to bot."""
+    kw = dict(color=S.GREY_MID, linewidth=FIG1_LW, solid_capstyle="butt")
+    xm = (min(xs) + max(xs)) / 2
+    if len(xs) == 1:
+        ax.plot([xm, xm], [top, bot], **kw)
+        return
+    for x in xs:
+        ax.plot([x, x], [top, mid], **kw)
+    ax.plot([min(xs), max(xs)], [mid, mid], **{**kw, "solid_capstyle": "projecting"})
+    ax.plot([xm, xm], [mid, bot], **kw)
+
+
+def _flavor_panel(ax, y: float, txt: dict) -> None:
+    """Fig. 1(b) from y (cm) down, in (a)'s language (HANDOFF FIG1B): a separator and its title; six real jets
+    (X->bb, X->cc, and four X->YY->four-quark classes) with their 188-class names; one row per flavor-boundary
+    grouping, named at the left, (a)'s connectors joining the columns that share a class over the merged name
+    (fig1b_groups)."""
+    W, r = S.PRINT_W, FIG1_R
+    jets = {**json.loads(FIG1_JETS_JSON.read_text()), **json.loads(FIG1B_JETS_JSON.read_text())}
+    xs = [W - 0.4 - r - (len(FIG1B_COLS) - 1 - i) * FIG1B_STEP - (FIG1B_SPLIT if i < 2 else 0)
+          for i in range(len(FIG1B_COLS))]
+    ax.plot([0.15, W - 0.15], [y, y], color=S.GREY_MID, lw=FIG1_LW)
+    ax.text(0.15, y - 0.33, "(b) Flavor-boundary groupings", **{**txt, "ha": "left"})
+    yj = y - 0.7 - r
+    for x, (key, *_) in zip(xs, FIG1B_COLS):
+        _jet_disc(ax, x, yj, jets[key])
+    y = yj - r - 0.3
+    for x, c in zip(xs, FIG1B_COLS):
+        ax.text(x, y, c[3], **txt)
+    ax.text(0.15, y, S.LEGEND["L188"], **{**txt, "ha": "left", "color": "black"})
+    names = {k: n for k, n, *_ in BOUND_SETS}
+    for key, groups in fig1b_groups():
+        top = y - FIG1_ROW
+        lab = {1: top - FIG1_TICK - FIG1_DROP}
+        for lv in range(2, max(g[2] for g in groups) + 1):
+            lab[lv] = lab[lv - 1] - FIG1_ROW - FIG1_TICK - FIG1_DROP
+        for a, b, lv, label in groups:
+            mid = lab[lv] + FIG1_DROP
+            _link(ax, [xs[a], xs[b]] if a != b else [xs[a]], top, mid, lab[lv] + 0.2)
+            ax.text((xs[a] + xs[b]) / 2, lab[lv], label, **txt)
+        ax.text(0.15, lab[1], names[key], **{**txt, "ha": "left", "color": "black"})
+        y = min(lab.values())
+
+
+def fig1b_height() -> float:
+    """cm (b) takes below its separator: title and jets, the names, each grouping's rows of labels."""
+    levels = sum(max(g[2] for g in gs) for _, gs in fig1b_groups())
+    return 0.7 + 2 * FIG1_R + 0.3 + levels * (FIG1_ROW + FIG1_TICK + FIG1_DROP) + 0.3
 
 
 def draw_fig1(path: pathlib.Path) -> None:
@@ -291,7 +359,7 @@ def draw_fig1(path: pathlib.Path) -> None:
     each row named "N classes" in black (RWGFIGS 1, user RW-G: no notes, no colours)."""
     jets = json.loads(FIG1_JETS_JSON.read_text())
     tree = fig1_tree()
-    W, H = S.PRINT_W, 10.0              # HANDOFF IOPFIGS: (b) below (a)
+    W, H = S.PRINT_W, FIG1_A_H + fig1b_height()      # HANDOFF IOPFIGS, FIG1B: (b) below (a)
     fig = S.figure_cm(W, H)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
@@ -299,20 +367,13 @@ def draw_fig1(path: pathlib.Path) -> None:
     ax.axis("off")
     fig.exact_size = True
     txt = dict(fontsize=FIG1_FS, ha="center", va="center", color=FIG1_INK)
-    r, sc = FIG1_R, FIG1_R / FIG1_DR
+    r = FIG1_R
     xs = [W - 0.4 - FIG1_R - (len(FIG1_JETS) - 1 - i) * FIG1_STEP for i in range(len(FIG1_JETS))]
     ax.text(.15, H - .27, "(a) Nested label sets", va="center", fontsize=FIG1_FS, color=FIG1_INK)
     yj = H - 0.64 - r
 
     for x, (key, _, _) in zip(xs, FIG1_JETS):
-        j = jets[key]
-        disc = matplotlib.patches.Circle((x, yj), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0)
-        ax.add_patch(disc)
-        px, py, pt = (np.asarray(j[c], float) for c in ("x", "y", "pt"))
-        o = np.argsort(pt)                                           # the hardest particles on top
-        dots = ax.scatter(x + sc * px[o], yj + sc * py[o], s=24 * np.sqrt(pt[o] / j["jet_pt"]) + 0.8,
-                          color=FIG1_PARTICLE, linewidths=0, zorder=2)
-        dots.set_clip_path(disc)
+        _jet_disc(ax, x, yj, jets[key])
 
     y = yj - r - 0.3
     prev = None
@@ -338,7 +399,7 @@ def draw_fig1(path: pathlib.Path) -> None:
             ax.text((xs[a] + xs[b]) / 2, y, name, **txt)
         ax.text(0.15, y, S.LEGEND[col], **{**txt, "ha": "left", "color": "black"})
         prev = (groups, two)
-    _flavor_examples(ax, W)
+    _flavor_panel(ax, H - FIG1_A_H, txt)
     S.save(fig, path)
 
 
