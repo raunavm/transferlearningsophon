@@ -1,24 +1,51 @@
-\subsection{Auxiliary mass regression}\label{sec:massmethod}
+\subsection{Regression target and training objective}\label{sec:massmethod}
 
-We add a regression of the jet mass, as CMS taggers do~\cite{cmsmassreg,glopartdp}, to the \Kres- and \Kcoarse-class
-label sets.
-The soft-drop mass $m_{\mathrm{SD}}$ of a jet is its mass after soft wide-angle particles are
-removed~\cite{softdrop}.
-The generator level is the simulated particles before detector simulation, and $m_{\mathrm{gen}}$ is the soft-drop
-mass of the jet built from them that matches the reconstructed jet.
-One more output $\hat\theta$ predicts $\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$.
-The loss adds a log-cosh term to the cross-entropy $\Lcls$,
+Auxiliary tasks can supply information that is absent from the class labels.
+For example, the two general-purpose experiments at the LHC, A Toroidal LHC
+ApparatuS (ATLAS) and CMS, use auxiliary objectives in jet tagging. The ATLAS
+tagger GN2 learns track origin and vertex association~\cite{gntwo}, while CMS has
+studied jet-mass regression with a
+dedicated graph network~\cite{cmsmassreg} and jointly with jet classification
+in GloParT~\cite{glopart,glopartdp}.
+We add a single mass target to the \Kres- and nested \Kcoarse-class models.
+
+
+Let $\msd$ be the reconstructed soft-drop mass and $m_{\mathrm{gen}}$ the soft-drop
+mass of the matched jet formed from simulated particles before detector simulation.
+We append a scalar output $\hat\theta$ to the $K$ classification logits.
+It predicts a logarithmic correction to the reconstructed mass,
 \begin{equation}
-  L = \Lcls + \lambda\,\langle \ln\cosh(\hat\theta - \theta)\rangle, \qquad \lambda = \MlstMassLambda,
+  \theta = \ln\!\left(\frac{m_{\mathrm{gen}}}{\msd}\right),
+  \qquad m_{\mathrm{est}} = \msd\,\exp(\hat\theta).
+  \label{eq:masscorrection}
+\end{equation}
+Let $\mathcal M\subseteq\mathcal B$ contain the jets in the minibatch with a
+generator-level match and $m_{\mathrm{gen}}>0$.
+We add a log-cosh loss to equation~\eqref{eq:classification} and minimize
+\begin{equation}
+  L = \Lcls + \frac{\lambda}{\max(1,|\mathcal M|)}
+       \sum_{j\in\mathcal M}\ln\cosh(\hat\theta_j-\theta_j),
+  \qquad \lambda=\MlstMassLambda .
   \label{eq:massloss}
 \end{equation}
-where the brackets average over the jets of a batch; $\lambda$ was not tuned.
-With the regression, each of the two label sets is pretrained twice; each run starts from the same initial weights
-and sees the same jets as a run without the regression.
-From frozen features, an MLP probe predicts $\theta$ and gives $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$.
-We judge a mass estimate by the resolution of its response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$,
+All jets contribute to the classification loss. The regression term vanishes if
+$\mathcal M$ is empty.
+We use the same regression weight as in the GloParT study
+(equation~(11.7) of Ref.~\cite{glopart}), which included two regression targets.
+GloParT v3 also uses a log-cosh loss with this weight, but has separate
+outputs for different mass targets and decay categories~\cite{glopartdp}.
+Our model predicts a single correction shared by all classes.
+We did not vary $\lambda$, so the comparison applies to this relative weighting
+of classification and regression.
+
+To compare models pretrained with and without regression, we also train an MLP
+to predict $\theta$ from their frozen class tokens.
+Following ATLAS~\cite{atlasregression}, we characterize each estimator by the median
+of the mass response $r$ and its relative resolution $\sigma_r$,
 \begin{equation}
-  \sigma_r = \frac{q_{84.1} - q_{15.9}}{2\,q_{50}} ,
+  r = \frac{m_{\mathrm{est}}}{m_{\mathrm{gen}}}, \qquad
+  \sigma_r = \frac{q_{84.1}-q_{15.9}}{2\,q_{50}},
   \label{eq:resolution}
 \end{equation}
-with $q_p$ the $p$th percentile of $r$ on the JetClass-II test jets with a matched generator-level jet.
+where $q_p$ is the $p$th percentile of $r$ on the matched test jets.
+A smaller $\sigma_r$ indicates a narrower response distribution relative to its median.

@@ -1,25 +1,35 @@
-\subsection{Accuracy and heavy-flavor separation}\label{sec:accuracy}
+\subsection{Multiclass accuracy and heavy-flavor discrimination}\label{sec:accuracy}
 
-All four nested label sets are evaluated on the same \Kfull{} JetClass-II classes (figure~\ref{fig:rankings}(a) and
-table~\ref{tab:probes}).
-With a linear probe on the frozen features, accuracy falls by \absv{\TpVPdLpJcTwoAccCoarseFull} points from the finest
-to the coarsest set, and most of that loss, \TpVStepLpJcTwoResMidRaw{} points, occurs in the step from \Kres{} to
-\Kmid{} classes.
-The classes that lose most recall there are those merged only because they differ in electron or muon flavor
-(table~\ref{tab:eone}), even though the particle type is among the inputs.
-An MLP probe on the same features ranks the label sets in the same order (appendix~\ref{app:tokens}).
+The first merger removes all flavor information from the QCD labels
+while preserving every resonance label. It has little effect on overall
+accuracy. A linear probe trained to distinguish the original
+\Kfull{} classes achieves \VLpJcTwoFull\% accuracy before this merger and
+\VLpJcTwoRes\% afterwards
+(figure~\ref{fig:rankings}(a)). Across the full hierarchy the accuracy falls by
+\absv{\TpVPdLpJcTwoAccCoarseFull} percentage points. Combining electrons with muons and
+retaining only broad categories of quark flavor in the step from \Kres{} to \Kmid{} classes accounts
+for \TpVStepLpJcTwoResMidRaw{} points of this decrease.
 
-\input{tables/table2}
-
-For an analysis that must tell bottom from charm, the decisive step comes later.
-The \Kmid-class labels still distinguish $X\to b\bar b$ from $X\to c\bar c$, and a binary probe on the \Kmid-class
-features keeps most of the charm rejection of the \Kfull-class features.
-The two decays first share a label at \Kcoarse{} classes, and there the rejection collapses.
-At 90\% $X\to b\bar b$ efficiency it falls from \TrVRejNinetyBbFull{} with the \Kfull-class features to
-\TrVRejNinetyBbCoarse{} with the \Kcoarse-class features, a factor of \VRejFactorBbFullOverCoarse{}
-(figure~\ref{fig:boundary}(a) and table~\ref{tab:rejninety}).
-Figure~\ref{fig:rankings}(b) shows the same pattern in the scores of the \Kfull-class probe, which
-figure~\ref{fig:rankings} uses so that frozen and fine-tuned models are read out alike.
-Accuracy on the pretraining classes and heavy-flavor separation are thus lost at different steps of the hierarchy.
+The losses are particularly pronounced for decays that differ only in lepton
+flavor. For the \VEOneMidLeptonN{} classes merged solely because electrons
+and muons receive the same label, mean recall is
+\absv{\TpVEOneMidLeptonMeanRaw} percentage points lower for the \Kmid-class
+model than for the \Kfull-class model (table~\ref{tab:eone}).
+Although the particle inputs explicitly identify electrons and muons, the
+linear probe has difficulty recovering this distinction from the class token.
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}
+
+The pattern differs for heavy flavor. At 1\% charm acceptance, the largest
+drop in bottom efficiency occurs in the final step, when $X\to b\bar b$ and
+$X\to c\bar c$ first share a label (figure~\ref{fig:rankings}(b)).
+This loss persists when we train a binary probe specifically to distinguish
+the two decays. At 90\% bottom efficiency, charm rejection changes from
+\TrVRejNinetyBbFull{} for the \Kfull-class model to \VRejNinetyBbMid{} for
+the \Kmid-class model, then falls to \TrVRejNinetyBbCoarse{} for the
+\Kcoarse-class model (figure~\ref{fig:boundary}(a) and
+table~\ref{tab:rejninety}). The final step alone reduces charm rejection by a factor of
+\VRejFactorBbMidOverCoarse{}, compared with a factor of
+\VRejFactorBbFullOverCoarse{} over the full hierarchy. The loss in flavor
+discrimination thus occurs mainly after the largest decline in multiclass
+accuracy.

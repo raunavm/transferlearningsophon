@@ -1,29 +1,50 @@
-\subsection{Probes and fine-tuning}\label{sec:probes}
+\subsection{Linear probing and fine-tuning}\label{sec:probes}
 
-A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, with its L2
-penalty chosen on validation jets~\cite{kornblithtransfer,simclr}.
-On JetClass-II it is trained and tested on class-capped samples, with at most a fixed number of jets per class
-(appendix~\ref{app:training}).
-An MLP probe, with one hidden layer of \VMlpHidden{} units, reads the same features nonlinearly
-(appendix~\ref{app:training}).
-As references we also probe an untrained network in \VRunsWord{} random initializations and the checkpoint released with
-Sophon~\cite{sophon}.
+To compare the representations learned with different label sets, we train a
+linear classifier on the frozen class token of each model~\cite{alain,kornblithtransfer,simclr}.
+On JetClass-II the classifier always predicts the original \Kfull{} labels.
+We standardize the features using the training sample and fit multinomial
+logistic regression with an $L_2$ penalty selected by validation cross-entropy.
+We apply the same procedure to the released Sophon checkpoint~\cite{sophon}
+and to an untrained network. To assess how much the results depend on the
+choice of classifier or representation, we also fit a multilayer perceptron
+(MLP) to the class token and a linear classifier to the mean of the particle
+tokens before class attention.
 
-A binary probe is the same regression for one pair of classes, such as $X\to b\bar b$ against $X\to c\bar c$.
-It is trained and tested on up to a fixed number of jets of each side; a side
-that combines several classes draws its jets uniformly from them, in their natural mix.
-The \Kfull-way linear probe also yields a binary score for any pair, $P_S/(P_S+P_B)$, where $P_S$ and $P_B$ sum its
-class probabilities over the signal and the background classes.
-We use this score to compare frozen and fine-tuned models with one readout on the same class-capped test jets.
+For fine-tuning we replace the output layer with a randomly initialized layer
+and update all network parameters. We vary the target number $N$ of labeled
+jets from \VSzSmallestN{} to \FtSizeESix{} on JetClass-II and JetClass.
+On JetClass-II we divide the sample as evenly as possible among classes, up to
+the number of available jets in each class. The largest sample thus contains
+\VProbeNTrain{} jets, the same jets used to fit the linear probe.
+We train the same architecture from scratch at each sample size to measure the
+benefit of pretraining. Appendix~\ref{app:training} gives the sample sizes,
+optimization schedules and model selection criteria.
 
-In fine-tuning every weight adapts, and the output layer is replaced by a new one with random weights.
-The reference is the same network trained from random weights on the downstream task alone, with
-\VScratchRunsWord{} runs.
-On JetClass-II and JetClass we fine-tune on \FtSizeESix{} jets, and on \VSzNSmallerWord{} smaller sets from
-\VSzSmallestN{} to \VSzLargestNewN{} jets, for $\max(\VSzStepsFloor, \VSzStepsPerJet\,N)$ optimizer steps on $N$
-jets.
-The weights with the best accuracy on validation jets are kept.
-The learning rate is chosen on these jets for each task and training size and shared by all pretrained models
-(appendix~\ref{app:training}).
-On top tagging and quark--gluon discrimination we fine-tune on the full training sets with the published recipe of the
-Particle Transformer~\cite{part}.
+\subsection{Flavor discrimination}\label{sec:metrics}
+
+We quantify the separation of two samples by the fractions of signal and
+background jets, $\epsS$ and $\epsB$, that pass a threshold on a classifier
+score. For bottom--charm discrimination we take $X\to b\bar b$ as signal
+and $X\to c\bar c$ as background. We use two complementary measurements.
+
+To compare frozen and fine-tuned models on the same task, we construct a
+discriminant from their \Kfull{} output probabilities $p_i$. For sets of signal
+and background classes $S$ and $B$, we define
+\begin{equation}
+ D_{S,B} = \frac{P_S}{P_S+P_B}, \qquad
+ P_S = \sum_{i\in S} p_i, \qquad P_B = \sum_{i\in B} p_i .
+ \label{eq:discriminant}
+\end{equation}
+We measure the signal efficiency at a background acceptance of 1\% on the
+same test jets for both models. All pairs of classes can be evaluated from a
+single multiclass fit.
+
+To measure how well a classifier trained specifically for a given selection can
+use the frozen features, we fit a separate binary linear probe for each pair
+of samples. We report the background rejection
+$\mathrm{Rej}_{x\%}=1/\epsB$ at a fixed signal efficiency
+$\epsS=x\%$~\cite{part}, requiring at least \MlstMinBkgPass{} background
+jets to pass. For the flavor comparisons we use 90\% signal efficiency.
+At this operating point a factor of two increase in rejection halves the
+number of background jets retained for the same signal yield.

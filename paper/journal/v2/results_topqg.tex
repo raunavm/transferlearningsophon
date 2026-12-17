@@ -1,9 +1,15 @@
-% Top tagging and quark-gluon discrimination: part of section 4.4.
 \label{sec:top}%
-Top tagging and quark--gluon discrimination come from other simulations and lack some of the inputs the network was
-pretrained with, including the track displacements (section~\ref{sec:tasks}).
-On both tasks pretraining helps: after fine-tuning on the full training sets, the \Kfull-class model is
-\TpVDFtTopAccGainPm{} points more accurate than the network trained from scratch on top tagging and
-\TpVDFtQgAccGainPm{} points on quark--gluon discrimination.
-No difference between label sets is significant on either task (table~\ref{tab:probes}).
-Appendix~\ref{app:published} compares these networks with published taggers.
+The two binary benchmarks provide a further test of whether performance
+on the original classes predicts transfer. For top tagging, the linear
+probe on the nested \Kcoarse-class model
+outperforms the random groupings in both accuracy and background rejection,
+reversing their order on JetClass-II (table~\ref{tab:probes}).
+
+After fine-tuning on the full binary training sets, the choice of pretraining
+labels has little effect on mean accuracy. The \Kfull-class model exceeds the
+nested \Kcoarse-class model by \absv{\TpVPdFtTopAccCoarseFull} percentage
+points for top tagging and \absv{\TpVPdFtQgAccCoarseFull} points for
+quark--gluon discrimination. The corresponding gains of the
+\Kfull-class model over training from scratch are larger at
+\TpVDFtTopAccGainPm{} and \TpVDFtQgAccGainPm{} percentage points,
+respectively (appendices~\ref{app:uncertainties} and~\ref{app:published}).

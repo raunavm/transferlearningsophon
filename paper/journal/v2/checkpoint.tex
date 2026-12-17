@@ -17,7 +17,7 @@
 \usepackage{capt-of}
 \usepackage{xparse}
 \usepackage{xstring}
-\usepackage{cite}       % numeric citations sorted and compressed, [9--12] (user RW-C 7)
+\usepackage[nocompress]{cite}       % numeric citations sorted and compressed, [9--12] (user RW-C 7)
 \usepackage{xspace}     % the power-of-ten macros end in \xspace (mlst_v2_tables.space_after_powers)
 \widowpenalty=10000 \clubpenalty=10000   % no single line of a paragraph alone on a page (10000, not \maxdimen:
 % club + widow of a two-line paragraph overflowed TeX's integers and lost a page, 2026-12-15)
@@ -36,10 +36,10 @@
 \usepackage[font=small,labelsep=period]{caption}
 \setlength{\belowcaptionskip}{6pt}
 % Floats near their first mention: a large figure may take most of a page instead of waiting for the end.
-\renewcommand{\topfraction}{0.9}
+\renewcommand{\topfraction}{0.96}
 \renewcommand{\bottomfraction}{0.8}
-\renewcommand{\textfraction}{0.08}
-\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\textfraction}{0.035}
+\renewcommand{\floatpagefraction}{0.82}
 \makeatletter\setlength{\@fptop}{0pt}\makeatother   % float pages fill from the top (ledger 35)
 \usepackage[hidelinks]{hyperref}
 
@@ -68,8 +68,8 @@
   \vfigtail}
 \NewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
 
-\title{Label granularity in supervised pretraining for jet tagging}
-\author{\pending{author list and affiliations}}
+\title{Label granularity in supervised pretraining\\for jet tagging}
+\author{} % Author names and affiliations to be supplied.
 \date{}
 
 \begin{document}
@@ -86,12 +86,13 @@ models, particle physics
 \input{methods}
 \input{results}
 \input{discussion}
+\par\goodbreak
 \input{conclusion}
 
 \FloatBarrier
 \input{endmatter}
 
-\FloatBarrier
+\clearpage
 \appendix
 % Appendix floats are numbered by section: A1, B1, ... (LEDGER RW-3)
 \counterwithin{table}{section}
@@ -105,13 +106,14 @@ models, particle physics
 \let\AppOrigTable\table \let\AppOrigEndTable\endtable
 \renewenvironment{table}[1][]{\AppOrigTable[!htbp]}{\AppOrigEndTable}
 \RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
-\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
-\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\topfraction}{0.96}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.82}
 \input{appendix}
 
 \let\FloatBarrier\OrigFloatBarrier
-\FloatBarrier
-{\small
+\clearpage
+{
+\raggedright
 \bibliographystyle{unsrt}
 \bibliography{../refs}
 }

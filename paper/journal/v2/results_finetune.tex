@@ -1,19 +1,28 @@
-\subsection{Fine-tuning}\label{sec:finetune}
+\subsection{Recovery of discrimination through fine-tuning}\label{sec:finetune}
 
-How much of the cost of coarse labels does fine-tuning recover?
-Figure~\ref{fig:finetune} shows the accuracy after fine-tuning all weights on JetClass-II and on JetClass against the
-number of labeled jets.
-With \VSzSmallestN{} labeled JetClass-II jets the \Kcoarse-class model trails the \Kfull-class model by
-\absv{\TpVSzJcTwoCoarseFullSmallest} points, and with \FtSizeESix{} jets by \absv{\TpVPdFtJcTwoAccCoarseFull} points.
-On JetClass the gap shrinks in the same way, and at every size the \Kcoarse-class model remains more accurate than the
-network trained from scratch (table~\ref{tab:size}).
+A linear probe can only exploit distinctions already accessible in the frozen
+representation. Fine-tuning allows the network to learn from the original
+\Kfull{} labels, including distinctions absent during pretraining.
+Figure~\ref{fig:finetune}(a) shows how the benefit of this additional
+supervision depends on the number of labeled jets.
 
-Accuracy is the only quantity we follow across training sizes.
-Bottom--charm separation is compared at \FtSizeESix{} labeled jets, where frozen and fine-tuned models are read out on
-equal terms through their \Kfull-class scores on the same test jets (figure~\ref{fig:rankings}, lower row).
-At 1\% $X\to c\bar c$ acceptance the gap in $X\to b\bar b$ efficiency between the \Kfull- and \Kcoarse-class models
-falls from \absv{\TpVEffOneDiffLpBbCoarseRaw} points with frozen features to \absv{\TpVEffOneDiffFtBbCoarseRaw} after
-fine-tuning.
-Fine-tuning thus reduces the gap between the two models in bottom--charm separation without closing it.
+With \VSzSmallestN{} jets, the \Kfull-class model retains an accuracy
+advantage of \absv{\TpVSzJcTwoCoarseFullSmallest} percentage points over
+the nested \Kcoarse-class model. By \VProbeNTrain{} jets the difference has
+fallen to \absv{\TpVPdFtJcTwoAccCoarseFull} points. The change comes mainly
+from the models pretrained with coarser labels. At this largest sample size,
+fine-tuning increases the accuracy of the \Kcoarse-class model from
+\VLpJcTwoCoarse\% to \VFtJcTwoCoarse\%, whereas the \Kfull-class model achieves
+similar accuracies with a linear probe and with fine-tuning
+(figure~\ref{fig:rankings}(a,d) and table~\ref{tab:probes}). Even the coarsest nested model outperforms
+training from scratch at every sample size on both JetClass-II and JetClass
+(table~\ref{tab:size}).
 
 \vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
+
+For bottom--charm discrimination we compare the models at the largest sample
+size using the same multiclass discriminant before and after fine-tuning
+(equation~\eqref{eq:discriminant}). At 1\% charm acceptance, the difference in
+bottom efficiency between the \Kfull- and \Kcoarse-class models narrows from
+\absv{\TpVEffOneDiffLpBbCoarseRaw} to \absv{\TpVEffOneDiffFtBbCoarseRaw}
+percentage points (figure~\ref{fig:rankings}(b,e)).

@@ -133,9 +133,9 @@ def name(maps: dict, arm: str) -> str:
     return f"{len(set(maps[arm].values()))} classes"
 
 
-TABLE1_CAPTION = (r"Pretraining label sets. Classes are counted as resonant plus QCD classes. Runs of the random "
-                  r"and flavor-boundary groupings and of the mass regression are given as label sets $\times$ runs "
-                  r"each.")
+TABLE1_CAPTION = (r"Pretraining label sets and number of runs. Class counts are given separately for resonant "
+                  r"and QCD jets. Products in the last column denote the number of label sets times the number "
+                  r"of runs per set.")
 # RW-D2 (user 2026-12-16, editorial proof p. 1): short scheme names and one "change in supervision" per row; the total is
 # checked against the runs the build reads.
 TABLE1_MERGES = {"L188": "Original JetClass-II labels", "L162": "One label for all QCD jets",
@@ -175,7 +175,7 @@ def table1(maps: dict, runs: dict) -> str:
         b.append(f"{TABLE1_NAMES[arm]} & {cls(maps[arm])} & {TABLE1_MERGES[arm]} & {len(runs[arm])}" + r" \\")
     b += [r"\midrule",
           rf"17 classes (random) & {res} + {qcd} & Group resonant classes at random & {len(rand)}\,$\times$\,1 \\",
-          rf"Flavor-boundary groupings & {res} + {qcd} & Move four-quark decays, return other classes & {len(FLAV)}\,$\times$\,{n_flav} \\",
+          rf"Flavor-boundary groupings & {res} + {qcd} & Vary flavor labels for four-quark decays & {len(FLAV)}\,$\times$\,{n_flav} \\",
           rf"Mass regression & {cls(maps['L162'])}, {cls(maps['R16_Q1'])} & Add a mass target to 162 or 17 classes & "
           rf"{len(MASS)}\,$\times$\,{n_mass} \\",
           r"\midrule", rf"Total pretraining runs & & & {total} \\", r"\bottomrule", r"\end{tabular*}"]
@@ -297,8 +297,8 @@ def table_rates_compact() -> str:
                    r"\end{tabular}"])
 
 
-RATES_COMPACT_CAPTION = (r"Fine-tuning learning rates and numbers of optimizer steps on JetClass-II and JetClass for each "
-                         r"training size. The rate of the pretrained weights is shared by all pretrained models.")
+RATES_COMPACT_CAPTION = (r"Learning rates and optimizer steps for each target training sample size. The pretrained "
+                         r"column gives the common learning rate for the pretrained layers of all models.")
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
@@ -431,10 +431,10 @@ def tables23(got: dict, maps: dict) -> tuple:
     # user 2026-12-15 (RW-T 4): Tables 2 and 3 are one table, a frozen block and a fine-tuned block, same columns
     def block(title):
         return rf"\multicolumn{{{1 + len(lp_cols)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
-    t2 = _float(r"Accuracy and background rejection at 30\% signal efficiency (Rej$_{30\%}$) on the four evaluation "
-                r"tasks, with a linear probe on the frozen features (upper block) and after fine-tuning (lower block). "
-                r"JetClass-II and JetClass are fine-tuned on \FtSizeESix{} jets, top tagging and quark--gluon "
-                r"discrimination on their full training sets.", "tab:probes",
+    t2 = _float(r"Accuracy of linear probes on frozen features and of fine-tuned models. Rejection is evaluated "
+                r"at 30\% signal efficiency. Entries with errors give the mean $\pm$ one standard deviation "
+                r"across runs or random groupings. Fine-tuning uses \VProbeNTrain{} jets for JetClass-II, "
+                r"\FtSizeESix{} for JetClass and the full binary training sets.", "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe"),
                  *lp_body, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
     t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")
@@ -1094,10 +1094,9 @@ def table_classmap(maps: dict) -> str:
         members = (rf"all \LitJetClassTwoNQcdClasses{{}} QCD classes" if (n17, n43) == qcd[0] else ", ".join(x.replace("$X\\to ", "$") for x in names))
         body.append(f"{n17 if n17 != last17 else ''} & {n43} & {members} \\\\")
         last17 = n17
-    cap = (r"\caption{The nested label sets. Each row is a class of the \Kmid-class set, under its class of the "
-           r"\Kcoarse-class set, with the JetClass-II classes it contains. The \Kres-class set keeps every resonant "
-           r"class and merges the QCD classes into one. Resonant classes are named by the decay products of $X$, and QCD classes are "
-           r"named by their quark content.}\label{tab:classmap}\\")
+    cap = (r"\caption{Mapping of the original JetClass-II labels to the nested label sets. The first two columns "
+           r"give the class indices for the \Kcoarse- and \Kmid-class sets. The \Kres-class set retains each "
+           r"resonant decay and combines all QCD jets into one class.}\label{tab:classmap}\\")
     head = [r"\toprule", r"\Kcoarse & \Kmid & JetClass-II classes \\", r"\midrule"]
     return "\n".join([r"\begin{longtable}{@{}rr>{\raggedright\arraybackslash}p{12.2cm}@{}}", cap, *head, r"\endfirsthead",
                       *head, r"\endhead", r"\bottomrule", r"\endlastfoot", *body, r"\end{longtable}", ""])
@@ -1610,16 +1609,18 @@ def main() -> int:
 # User 2026-12-15 (RW-T 4): a caption says first what is shown, then each encoding once; no results, no repeat of the
 # mean +- SD convention (section 3.5), at most 70 words. The reused tables' captions, replaced by label.
 CAPTIONS = {
-    "tab:resonance": r"Signal efficiency (\%) at \VXbxEpsB\% background efficiency on the resonance benchmark, for a "
-                     r"classifier on the frozen features of each model, for the same network trained from scratch, and "
-                     r"for Sophon's selection from the output scores, which applies only where $X\to b\bar b$ is a class.",
-    "tab:size": r"Fine-tuned accuracy (\%) on JetClass-II and JetClass against the number of labeled training jets.",
-    "tab:mass": r"Jet-mass resolution $\sigma_r$ and median response of the estimated mass over the generator-level mass, "
-                r"on JetClass-II test jets with a generator-level match.",
-    "tab:published": r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination (lower "
-                     r"block), as each paper reports them. Ours are the mean $\pm$ standard deviation over three runs. The "
-                     r"quark--gluon rows with particle types use the five types of our inputs. A dash marks a value the "
-                     r"paper does not report.",
+    "tab:resonance": r"Signal efficiency (\%) at \VXbxEpsB\% QCD acceptance for classifiers trained on frozen "
+                     r"features and networks trained from scratch. The final rows use the pretrained output "
+                     r"scores directly for models with a dedicated $X\to b\bar b$ class.",
+    "tab:size": r"Classification accuracy (\%) after fine-tuning on JetClass-II and JetClass as a function of "
+                r"the target training sample size. The JetClass-II counts are limited by the number of jets "
+                r"available in each class (appendix~\ref{app:training}).",
+    "tab:mass": r"Relative mass resolution $\sigma_r$ and median response $m_{\mathrm{est}}/m_{\mathrm{gen}}$ "
+                r"for JetClass-II test jets matched to a generator-level jet. Standard deviations printed as zero are smaller than half a unit in the last decimal place.",
+    "tab:published": r"Comparison with published results for top tagging (upper block) and quark--gluon "
+                     r"discrimination (lower block). Results from this work are means $\pm$ one standard "
+                     r"deviation over three runs. Quark--gluon models using particle identification employ the "
+                     r"five particle types in table~\ref{tab:inputs}. Spreads printed as zero are below half a unit in the last decimal place.",
 }
 
 
@@ -1728,8 +1729,8 @@ INPUT_ROWS = (
     ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
     ("", r"$d_z$", "longitudinal impact parameter of the track"),
     ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
-INPUTS_CAPTION_PART = (r"The per-particle inputs, with a check mark where a dataset provides an input and a dash where it "
-                       r"lacks it.")
+INPUTS_CAPTION_PART = (r"Particle-level inputs for each dataset. A check mark indicates an available input and a "
+                       r"dash indicates a missing input.")
 
 
 def table_inputs(tex: str) -> str:
@@ -1755,10 +1756,7 @@ def table_inputs(tex: str) -> str:
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 
-PUBLISHED_CAPTION_BLOCKS = (r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination "
-                            r"(lower block), as each paper reports them. Ours are the mean $\pm$ standard deviation over "
-                            r"three runs. The quark--gluon rows with particle types use the five types of our inputs. "
-                            r"A dash marks a value the paper does not report.")
+PUBLISHED_CAPTION_BLOCKS = CAPTIONS["tab:published"]
 # RW-E a (user 2026-12-16): no single-run rows in any table; the kinematic-inputs model has one run.
 PUBLISHED_SINGLE_RUN = "kinematic inputs only"
 
@@ -1791,6 +1789,9 @@ def published_blocks(tex: str) -> str:
         names = [n for n in list(b) + [n for n in a if n not in b] if PUBLISHED_SINGLE_RUN not in n]
         body = []
         for n in names:
+            # Focus the paper comparison on neural taggers with both rejection operating points.
+            if n.startswith(("constituent multiplicity", "linear EFP", "PFN-Ex")):
+                continue
             r = {**a.get(n, {}), **b.get(n, {})}
             cells = [r.get("parameters", "--"), r.get(r"accuracy (\%)", "--"), r.get("AUC", "--"),
                      r.get(r"Rej$_{50\%}$", "--"), r.get(r"Rej$_{30\%}$", "--")]

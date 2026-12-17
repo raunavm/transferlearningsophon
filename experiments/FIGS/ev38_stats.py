@@ -59,7 +59,11 @@ def run_gap(values: dict, b: str) -> tuple[float, float]:
     none, so the two sets' SDs combined in quadrature. No finite-test term (appendix B gives it separately)."""
     by = {}
     for m, v in values.items():
-        by.setdefault(_arm(m), {})[m.rsplit("-", 1)[1]] = v
+        arm = _arm(m)
+        # A seed identifies a pair only within the nested label sets. Different
+        # random groupings reuse seeds, so keep their complete model IDs.
+        key = m.rsplit("-", 1)[1] if arm in NESTED else m
+        by.setdefault(arm, {})[key] = v
     a_, b_ = by["L188"], by[b]
     if b in NESTED:
         if sorted(a_) != sorted(b_):
@@ -358,11 +362,27 @@ def d_cost() -> dict:
             "total_with_kinematic": sum(hours.values()), "kinematic": hours.get("mtx-l188kin-s1")}
 
 
+def mass_probe_settings() -> dict:
+    """Read the common stopping rule and check the evaluation sample across mass fits."""
+    records = [json.loads(p.read_text()) for p in (DATA / "head/atlas_res_v3").glob("mtx-*.json")]
+    keys = {r["jets"]["row_alignment_sha256"] for r in records}
+    fits = {(f["max_epochs"], f["patience"], f["min_gain"]) for r in records for f in [r["fits"]["mlp"]]}
+    if len(keys) != 1 or len(fits) != 1 or any(r["centre"] != "global" for r in records):
+        raise ValueError("Mass probes must share the test rows, global centering and stopping rule")
+    epochs, patience, gain = fits.pop()
+    exponent = int(math.log10(gain))
+    if not math.isclose(gain, 10**exponent):
+        raise ValueError("Update the mass probe tolerance format for a non-power of ten")
+    return {"MassEpochs": epochs, "MassPatience": patience, "MassMinGain": rf"10^{{{exponent}}}"}
+
+
 def build() -> tuple[dict, str]:
     files = {"e7_size_runs.csv": e7_csv()}
     m = ["% written by experiments/FIGS/ev38_stats.py (ledger 38)"]
     nc = lambda k, v: m.append(rf"\newcommand{{\Ev{k}}}{{{v}}}")  # noqa: E731
     pts = lambda x, p=2: f"{100 * x:.{p}f}"  # noqa: E731
+    for key, val in mass_probe_settings().items():
+        nc(key, val)
     a = e4()
     for k, w in (("L188", "Full"), ("R16_Q1", "Coarse"), ("RAND", "Rand"), ("R42_Q1", "Mid"), ("L162", "Res")):
         nc(f"MlpAcc{w}Pct", pts(a["mlp"][k][0], 1))

@@ -1,10 +1,24 @@
 """experiments/FIGS/ev38_stats.py (ledger 38: E4, E6, E7, E9, D)."""
+import math
 import pathlib
+import statistics
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments" / "FIGS"))
 import ev38_stats as E  # noqa: E402
+
+
+def test_run_gap_keeps_all_random_groupings_that_share_a_seed():
+    full = [0.42, 0.43, 0.44]
+    random = [0.40, 0.38, 0.39, 0.42, 0.41]
+    values = {f"mtx-l188-s{i}": v for i, v in enumerate(full, 1)}
+    values.update({f"mtx-rand2p{i}-s{seed}": v
+                   for i, (seed, v) in enumerate(zip([1, 2, 1, 2, 2], random), 1)})
+    delta, sd = E.run_gap(values, "RAND")
+    assert math.isclose(delta, statistics.fmean(full) - statistics.fmean(random))
+    assert math.isclose(sd, math.hypot(statistics.stdev(full), statistics.stdev(random)))
+    assert E.run_gap(dict(reversed(list(values.items()))), "RAND") == (delta, sd)
 
 
 def test_e4_has_the_mlp_and_linear_probe_of_every_label_set():

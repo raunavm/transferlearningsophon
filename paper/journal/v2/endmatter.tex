@@ -1,17 +1,36 @@
 \section*{Data availability}
-The label maps, the per-run values behind every table and figure and the learning-rate scans are in the data release
-that accompanies this paper, \pending{data release DOI}.
+JetClass-II is available from Hugging Face~\cite{jetclasstwo}.
+JetClass, the top-tagging sample and the Pythia quark--gluon sample are
+available from Zenodo~\cite{jetclassdata,topdata,qgpythia}.
+The original Sophon implementation and pretrained weights are available
+from the developers~\cite{sophoncode}. The separate resonance signal samples
+described in appendix~\ref{app:xbx} are outside these dataset releases and
+are not redistributed here. The supplementary material provides
+the label assignments and measurements used to reproduce the principal
+comparisons. It does not include the full training pipeline or the
+individual model checkpoints from this study.
+% Add permanent release identifiers when available.
 
-\section*{Code availability}
-The code that pretrains, fine-tunes and evaluates the networks and builds every table and figure of this paper is
-available at \pending{code repository and tag}.
+\section*{Supplementary data}
+The numerical supplement contains the class assignments, sampling
+frequencies, pretraining validation curves and results for individual
+models. A Python script computes the reported comparisons from the
+tabulated measurements.
 
 \section*{Acknowledgments}
-This work used computing resources of the National Research Platform (Nautilus). \pending{NRP acknowledgment text with
-its grant numbers; funding of the authors}
+This work used the Nautilus computing resources of the National Research
+Platform (NRP) at the University of California San Diego~\cite{nrp2025}.
+The NRP was developed and is supported in part by the US National Science
+Foundation under awards 1730158, 1540112, 1541349, 1826967, 2112167, 2100237
+and 2120019, with additional support from community partners.
+% Add author-specific funding and acknowledgments.
 
-\medskip\noindent\textit{AI disclosure statement.} During the preparation of this manuscript, the authors used Claude
-(Anthropic; Claude Opus 5.5) to write the analysis, job and figure code, to draft and edit the text, and to assist with
-editing the reference list. Every number in the paper is written by the build from the stored results and checked by its
-tests. \pending{the authors' statement of their own review and verification of the AI-assisted outputs, including the
-reference list, and of their responsibility for the content, in the wording IOP requires}
+\subsection*{Disclosure of artificial intelligence use}
+The authors used Claude (Anthropic) and Codex (OpenAI) to assist with
+software development, numerical checks, figure preparation, literature
+searches, drafting, revision and typesetting. Claude helped write the code
+for job submission, analysis and plotting. Codex was used to revise the
+analysis and plotting code and to recompute summary statistics from the
+saved evaluations. The authors checked the results and take responsibility
+for the content of the paper.
+% Confirm tool versions, division of work, author verification and responsibility before submission.

@@ -1,61 +1,89 @@
 \section{Mass regression}\label{app:mass}
 
-\subsection{Method}\label{sec:massmethod}
-We add a regression of the jet mass, as CMS taggers do~\cite{cmsmassreg,glopartdp}, to the \Kres- and \Kcoarse-class
-label sets.
-The generator level is the simulated particles before detector simulation, and $m_{\mathrm{gen}}$ is the soft-drop
-mass of the jet built from them that matches the reconstructed jet.
-One more output $\hat\theta$ predicts $\theta = \ln(m_{\mathrm{gen}}/m_{\mathrm{SD}})$.
-The loss adds a log-cosh term to the cross-entropy $\Lcls$,
-\begin{equation}
-  L = \Lcls + \lambda\,\langle \ln\cosh(\hat\theta - \theta)\rangle, \qquad \lambda = \MlstMassLambda,
-  \label{eq:massloss}
-\end{equation}
-where the brackets average over the jets of a batch.
-The weight $\lambda$ follows the CMS tagger of reference~\cite{glopartdp}, whose regression targets and output heads
-differ from ours.
-With the regression, each of the two label sets is pretrained twice; each run starts from the same initial weights
-and sees the same jets as a run without the regression.
-From frozen features, an MLP probe predicts $\theta$ and gives $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$.
-We judge a mass estimate by the resolution of its response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$,
-\begin{equation}
-  \sigma_r = \frac{q_{84.1} - q_{15.9}}{2\,q_{50}} ,
-  \label{eq:resolution}
-\end{equation}
-with $q_p$ the $p$th percentile of $r$ on the JetClass-II test jets with a matched generator-level jet.
+\input{methods_mass}
 
-\subsection{Mass resolution}\label{sec:mass}
-Table~\ref{tab:auxmass} compares the models without and with the regression on the pretraining task, the jet mass and
-the downstream tasks.
-The regression narrows the resolution of the MLP probe by \absv{\TpVEtwoMassResRes} points at \Kres{} classes and by
-\absv{\TpVEtwoMassResCoarse} points at \Kcoarse{} classes, about a quarter of its width without the regression.
-After fine-tuning on \FtSizeESix{} jets the models with the regression are about half a point less accurate on
-JetClass-II and about a tenth of a point on JetClass, at both label sets.
+\subsection{Training and evaluation of the mass estimators}\label{sec:massprobe}
+
+For each label set, we train two models with the loss in equation~\eqref{eq:massloss}.
+Each shares its initial weights in the common layers and its training sequence with
+one of the \VRunsWord{} classification-only runs.
+We select all checkpoints by classification accuracy on the validation sample.
+
+We compare the regression output learned during pretraining with an MLP fitted
+subsequently to the frozen class token.
+For both estimators we require positive reconstructed and generator-level soft-drop
+masses.
+After a preliminary split we exclude classes with fewer than fifty training jets.
+We randomly allocate three fifths of the remaining jets to training and one fifth
+each to validation and testing.
+All estimators are evaluated on the same \MassResNTest{} test jets.
+
+For the MLP, we subtract the median of $\theta$ in the training sample from all
+targets, irrespective of class.
+We standardize the inputs and the centered target using training means and standard
+deviations.
+The network has a single output and uses the hidden layer and optimizer settings
+in appendix~\ref{app:training}.
+We minimize the mean squared error on the standardized target for at most
+\EvMassEpochs{} epochs. We stop after \EvMassPatience{} epochs without an
+improvement in validation loss exceeding $\EvMassMinGain$ and restore the best
+checkpoint.
+We undo the standardization and centering and average the predicted log corrections
+over \VMlpSeedsWord{} initializations before applying equation~\eqref{eq:masscorrection}.
+The uncorrected soft-drop mass corresponds to $\hat\theta=0$.
+
+\subsection{Mass resolution and classification performance}\label{sec:mass}
+Auxiliary regression reduces $\sigma_r$ for the MLP probe by
+\absv{\TpVEtwoMassResRes} percentage points for the \Kres-class model and
+\absv{\TpVEtwoMassResCoarse} points for the \Kcoarse-class model (table~\ref{tab:auxmass}).
+The median response $q_{50}$ in equation~\eqref{eq:resolution} remains close to
+unity for both MLP probes (table~\ref{tab:mass}).
 
 \input{tables/table_auxmass}
 
-Table~\ref{tab:mass} adds the reconstructed soft-drop mass and the regression output of the pretrained network, which
-also gives $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$.
-An MLP probe on the \Kres-class features reaches \VResMlpRes\%, against \VResSoftDrop\% for the soft-drop mass;
-with the regression in pretraining it reaches \VResMlpResMass\%, and the regression output itself \VResHeadResMass\%.
-The MLP probe has the settings of appendix~\ref{app:training}, with one output trained on the mean squared error.
+For the \Kres-class model the pretrained regression head gives a resolution of
+\VResHeadResMass\%, compared with \VResMlpResMass\% for the MLP probe on the same network
+and \VResSoftDrop\% for the uncorrected mass (table~\ref{tab:mass}).
 
 \input{tables/table4}
 
-\subsection{Training sizes}
-Figure~\ref{fig:masssize} compares the models with and without the mass regression at every training size.
+\subsection{Uncertainties in the regression comparisons}
 
-\vfig{figE3_mass_size}{Accuracy of the \Kres- and \Kcoarse-class models without (solid) and with (dashed) the mass
-regression against the number of training jets, fine-tuned on JetClass-II (a) and JetClass (b), and with a linear
-probe on the frozen features on JetClass-II (c) and JetClass (d). Lower panels give the value with the regression minus
-that without it, and bands show its uncertainty.}{fig:masssize}
+Table~\ref{tab:auxmass} gives differences between the means of two runs with
+regression and \VRunsWord{} runs without it.
+For validation accuracy we use only the two run spreads in
+equation~\eqref{eq:combined}. For the other rows we also include variation due to
+the test sample.
+We estimate this term by resampling the same jets for both models, except in
+the resonance searches, where we use an analytic approximation.
 
-\subsection{Projection of the features}
-Figure~\ref{fig:umapmass} projects the frozen features of the models with and without the mass regression for the
-jets of figure~\ref{fig:umap}.
-With the regression the projections keep the structure of their label set: separate clusters of $X\to b\bar b$,
-$X\to c\bar c$ and $X\to q\bar q$ at \Kres{} classes, overlapping ones at \Kcoarse{} classes.
+For each signal classifier, let $f(\epsB)$ be the signal efficiency at background
+acceptance $\epsB$. For $N_S$ signal and $N_B$ background jets, we approximate the
+test variance of $\epsS=f(\epsB)$ by
+\begin{equation}
+ v=\frac{\epsS(1-\epsS)}{N_S}
+   +[f'(\epsB)]^2\frac{\epsB(1-\epsB)}{N_B}.
+ \label{eq:resonancevariance}
+\end{equation}
+The second term accounts for fluctuations in the threshold set by the QCD sample.
+We estimate the slope from the two points bracketing $\epsB=\VXbxEpsB\%$.
+For each pretrained network we average $v$ across classifier fits and take the
+square root. We average these standard deviations across runs for each configuration
+and combine the two results in quadrature to obtain $s_{\mathrm{test}}$.
 
-\vfig{figE5_umap_mass}{UMAP~\cite{umap} projection of the frozen features of the \Kres-class models without (a) and
-with (b) the mass regression and of the \Kcoarse-class models without (c) and with (d) it, for the jets of
-figure~\ref{fig:umap}.}{fig:umapmass}
+Figure~\ref{fig:masssize} compares the effect of the auxiliary objective on linear probing and fine-tuning
+as a function of the target number of labeled jets.
+At $N=\FtSizeESix$ we use the same uncertainties as in table~\ref{tab:auxmass}.
+At smaller sizes we approximate $s_{\mathrm{test}}^2$ by the sum of the two
+binomial variances $\bar p(1-\bar p)/n_{\mathrm{test}}$, where $\bar p$ is the
+mean accuracy as a fraction and $n_{\mathrm{test}}$ is the number of test jets.
+This approximation omits correlations between predictions on the same jets.
+
+\clearpage
+\vfig{figE3_mass_size}{Classification accuracy for models pretrained with (dashed) and without (solid)
+mass regression. The upper row shows fine-tuning on JetClass-II (a) and JetClass (b). The lower row
+shows linear probes on JetClass-II (c) and JetClass (d). The panels beneath each set of curves show the
+change in accuracy due to regression with bands given by equation~\eqref{eq:combined}.
+Bands on the accuracy curves show one standard deviation across runs.}{fig:masssize}
+
+\clearpage

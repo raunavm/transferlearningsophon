@@ -1,38 +1,41 @@
 \section{Related work}\label{sec:related}
 
-Relabeling a fixed set of images along a class hierarchy is the experiment closest to ours.
-Huh et al.\ merged the ImageNet classes along the WordNet tree and found that features trained on the coarser labels
-transferred almost as well after fine-tuning, and that nearest neighbors in those features still recovered part of the
-fine classes the network never saw~\cite{huh}; how much of a merged distinction is recoverable is therefore an
-empirical question.
-Hong et al.\ studied label hierarchies for pretraining and, as one control, assigned random class identities to
-individual images~\cite{hong}, a different operation from grouping whole classes at random.
-Yang et al.\ merged whole classes, by index and so effectively at random, and found that the merged subclasses stay
-separated in the last-layer features, more so than subclasses of a natural superclass~\cite{yang}.
-Our random groupings are closest to theirs, but they group whole physics classes under a constraint on training
-shares and are evaluated on transfer, not on the separation of the merged classes alone.
-Training on finer labels can raise the accuracy on the coarse classes themselves~\cite{chen}, though not on every
-dataset~\cite{pirovano}, and late in training the last-layer features of a class contract toward its
-mean~\cite{papyan}, yet subclasses often remain recoverable~\cite{sohoni}.
-What remains open is which merges cost which downstream distinctions when the data are held fixed and the distinctions
-have a physical meaning.
+Studies of image classification have found that networks trained on broad
+categories can retain the structure of their subclasses~\cite{huh,sohoni},
+even as the representations within each class become more concentrated during
+training~\cite{papyan}. The composition of a category matters. Yang et
+al.~\cite{yang} observed greater separation between subclasses grouped by index
+than between subclasses of a natural category. Conversely, explicit subclass
+labels can improve classification of the parent categories~\cite{chen,pirovano}
+by rewarding features that occur consistently within a subclass but rarely
+elsewhere~\cite{hong}.
 
-Supervised classification is the pretraining objective of the Particle Transformer, whose pretraining on the ten
-classes of JetClass improves top tagging and quark--gluon discrimination after fine-tuning~\cite{part}.
-Sophon moved to the much finer classes of JetClass-II and to the direct use of output scores and frozen
-features~\cite{sophon}, and CMS trains its taggers on many classes of decays~\cite{cmspart,glopartdp}.
-Masked particle modeling has been evaluated with the backbone frozen, fine-tuned and trained from scratch, as a
-function of the number of labeled jets~\cite{mpm}, and other self-supervised~\cite{jetclr,rs3l,mpmtok,rieck,jbot,rino}
-and supervised or hybrid objectives~\cite{objectives,zhaossl,superjepa,mlpf_fm} have been compared in similar ways.
-In these studies the pretraining classes are fixed or change together with the jets, so the effect of the label set
-on frozen and adapted models has not been separated.
+Several foundation models for jet physics have been proposed. They are
+pretrained with self-supervised objectives such as contrastive
+learning~\cite{jetclr,rs3l}, masked particle modeling~\cite{mpm},
+autoregressive generation of tokenized particles~\cite{omnijet} and
+joint-embedding prediction~\cite{hepjepa}, or with supervised classification
+combined with generative modeling~\cite{omnilearn,omnilearned}. Supervised
+classification into many classes remains a common
+objective~\cite{part,sophon,glopartdp}, and it is the one we study.
 
-Taggers used in the experiments' analyses add auxiliary targets to the classification, and their studies measure the
-tagger's outputs, not its features.
-Removing the two auxiliary track objectives of the ATLAS flavor tagger GN2 lowers its rejection of charm and of
-light-flavor jets by up to \LitGnTwoAuxRejectionDropPercent\%~\cite{gntwo}.
-The CMS Global Particle Transformer adds log-cosh regressions of the jet mass to its classification
-loss~\cite{glopart,glopartdp}, with targets and output heads that differ from ours, and CMS also regresses the mass of
-boosted jets with a dedicated graph network~\cite{cmsmassreg}.
-Whether such a target changes the frozen features, and at what cost to classification after adaptation, is the
-question our mass regression addresses.
+In jet tagging, Dreyer et al.~\cite{dreyertransfer} found that a graph network
+trained to identify $W$ bosons could be adapted to top tagging with relatively
+few labeled jets. Qu et al.~\cite{part} obtained gains in top tagging and
+quark--gluon discrimination by fine-tuning ParT after supervised pretraining
+on JetClass. With masked particle modeling, Golling et al.~\cite{mpm}
+demonstrated transfer both to classes omitted from pretraining and to a
+different simulated dataset. Flavor information can also emerge during particle
+reconstruction. Mokhtar et al.~\cite{mlpf_fm} improved flavor tagging by
+augmenting particle inputs with learned representations and separately probed
+the mean particle representation with a linear classifier.
+
+The composition of the pretraining sample affects how performance scales
+with the amount of data and the size of the model~\cite{datacomp}. Even on
+a fixed sample, changing the objective can improve transfer. For example,
+Elsharkawy et al.~\cite{objectives} found that adding masked particle
+prediction to supervised pretraining improved top tagging when few labeled
+jets were available for fine-tuning. Rankin and Tsoi~\cite{superjepa}
+observed gains with a joint embedding objective. We study a complementary
+choice within supervised classification by varying which processes share a
+label.

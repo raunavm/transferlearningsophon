@@ -1,16 +1,27 @@
-In supervised pretraining, the labels determine which distinctions a network learns, but how finely to divide the
-training examples for transfer learning remains unclear, partly because published comparisons also change the
-training data.
-Simulated particle jets allow a controlled test: each records how it was produced and can be relabeled at any level of
-detail.
-We pretrain Sophon (Signature-Oriented Pre-training for Heavy-resonance ObservatioN), a transformer for classifying
-jets, on the same JetClass-II jets with four nested label sets, from \Kfull{} to \Kcoarse{} classes.
-Because every jet keeps its original label, each frozen network can be evaluated by a linear classifier on all
-\Kfull{} original classes.
-This classifier reaches \TaVLpJcTwoFull\% accuracy with the finest labels and \TaVLpJcTwoCoarse\% with the coarsest,
-but the cost is far larger for some distinctions.
-For jets from bottom-quark versus charm-quark decays, the false-positive rate at a 90\% true-positive rate is
-\VRejFactorBbFullOverCoarse{} times higher with the coarsest labels than with the finest.
-Grouping the classes at random into \Kcoarse{} labels yields higher overall accuracy than a finer physics-based label
-set, yet worse separation of these decays.
-Fine-tuning the whole network on one million labeled jets instead shrinks these differences without removing them.
+The labels used to pretrain a foundation model determine which distinctions
+the model is rewarded for learning. Their value for transfer depends on
+whether those distinctions matter for downstream tasks. We study this
+dependence in jet tagging, the task of inferring the origin of a narrow spray of
+particles produced in a high-energy collision at the Large Hadron Collider (LHC).
+We pretrain the Signature-Oriented Pre-training for Heavy-resonance
+\mbox{ObservatioN}~(Sophon) model on the same simulated jets with four nested
+label sets ranging from \Kfull{} to \Kcoarse{} classes.
+We evaluate each frozen representation with a linear classifier trained
+to distinguish the original \Kfull{} classes. Grouping them into
+\Kcoarse{} categories by decay topology during pretraining reduces accuracy from \VLpJcTwoFull\% to
+\VLpJcTwoCoarse\%. For a binary classifier trained to separate decays
+to bottom and charm quark pairs, the same change in labels reduces charm
+rejection by a factor of \VRejFactorBbFullOverCoarse{} at 90\% bottom efficiency.
+Five constrained random groupings into \Kcoarse{} classes yield a mean accuracy of
+\VLpJcTwoRand\%, higher than that of the \Kmid-class model
+(\VLpJcTwoMid\%). The \Kmid-class model nevertheless achieves
+\VRejFactorBbMidOverRand{} times the mean charm rejection of the randomly
+grouped models. In a separate experiment,
+distinguishing four-quark decays that contain a bottom quark improves
+bottom--charm discrimination in two-quark decays even when the latter
+share a pretraining label. Fine-tuning on nearly one million labeled jets
+reduces the accuracy gap between the \Kfull-class model and the
+topology-based \Kcoarse-class model to
+\absmean{\TpVPdFtJcTwoAccCoarseFull} percentage points.
+These results show that overall accuracy can obscure the value of
+pretraining labels for a particular physics measurement.

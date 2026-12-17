@@ -1,11 +1,12 @@
 \section{Conclusion}\label{sec:conclusion}
 
-We varied the labels of a supervised pretraining while holding its jets fixed.
-For frozen features, the best label set depends on the distinction an analysis needs.
-Accuracy on the pretraining classes and the separation of bottom from charm are lost at different steps of the label
-hierarchy, and random groupings that keep most of the accuracy reach only half the charm rejection of a less accurate
-set.
-Candidate label sets are therefore best compared on the signal and background of interest, at the efficiency the
-analysis requires.
-Fine-tuning reduces the cost of coarse labels, but a difference in bottom--charm separation remains after training on
-a million labeled jets.
+For supervised pretraining in jet tagging, the value of a fine-grained label
+depends on which distinctions the downstream analysis requires. In Sophon,
+flavor labels assigned to four-quark decays improve the separation of
+two-quark decays even when the latter share a pretraining label.
+Overall classification accuracy can obscure this dependence and can favor
+a different model from the one that best rejects the relevant background.
+The choice of labels matters most when the representation is frozen or
+few labeled jets are available. In this regime, comparisons at the intended
+signal efficiency provide a direct test of the suitability of a pretrained
+model for a given measurement.

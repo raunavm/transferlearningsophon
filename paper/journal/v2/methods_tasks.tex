@@ -1,31 +1,47 @@
-\subsection{Downstream tasks, metrics and uncertainties}\label{sec:tasks}
+\subsection{Transfer benchmarks}\label{sec:tasks}
 
-JetClass~\cite{part} has ten classes of jets from Higgs bosons, $W$ and $Z$ bosons, top quarks and QCD.
-Unlike JetClass-II, it was simulated without pileup, and in a narrower range of $p_{\mathrm T}$.
-The top-tagging~\cite{toptag,topdata} and quark--gluon~\cite{efn,qgpythia} datasets come from other simulations and lack
-inputs the network was pretrained with: the first provides only the particle momenta, \FillTopNPresent{} of the
-\FillNFeatures{} inputs, and the second has no track displacements.
-Missing inputs are set to zero in fine-tuning and to typical values for the probes (appendix~\ref{app:training}).
-The resonance benchmark repeats Sophon's selection~\cite{sophon}.
-The soft-drop mass $m_{\mathrm{SD}}$ of a jet is its mass after soft wide-angle particles are
-removed~\cite{softdrop}.
-Within a window of \XbxWindowLo{} to \XbxWindowHi~GeV in $m_{\mathrm{SD}}$, jets from a particle $X$ of mass \XbxMx~GeV
-decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets, and we quote the signal efficiency at a background
-efficiency of \VXbxEpsB\%.
-The classifier is trained on the frozen features with labeled signal and QCD jets and has one hidden layer,
-initialized from that of the pretrained output head, as Sophon does for $X\to bs$~\cite{sophon}; we average
-\MlstXbxHeadSeedsWord{} of them per model.
+To study transfer beyond the original classification task, we first consider
+the decays $X\to b\bar b$ and $X\to bs$ of a resonance with a mass of
+$\XbxMx$~GeV against a QCD background, as in the resonance benchmark of
+Ref.~\cite{sophon}. Only the first decay has a dedicated JetClass-II class.
+Following that benchmark, we select jets with
+$\XbxWindowLo < \msd < \XbxWindowHi$~GeV. For each decay we train a binary classifier on frozen features
+using labeled signal and background jets. We initialize its hidden layer
+from the pretrained classification head and measure the signal efficiency
+at \VXbxEpsB\% QCD acceptance.
 
-We report the accuracy and the AUC, averaged over one-versus-rest problems when a task has more than two classes.
-The signal (background) efficiency $\varepsilon_S$ ($\varepsilon_B$) is the fraction of signal (background) jets that a
-selection accepts, and the background rejection is $\mathrm{Rej}_{x\%} = 1/\varepsilon_B$ at
-$\varepsilon_S = x\%$~\cite{part}; we report it only where at least \MlstMinBkgPass{} background jets pass.
-The recall of a class is the fraction of its jets that the classifier assigns to it.
+We then evaluate transfer to three independent datasets. JetClass~\cite{part,jetclassdata}
+contains ten classes of jets from Higgs bosons, $W$ and $Z$ bosons, top quarks
+and QCD processes. It covers a narrower range of jet $p_{\mathrm T}$ than
+JetClass-II and was simulated without pileup. Both datasets provide
+all \FillNFeatures{} particle features listed in table~\ref{tab:inputs}.
+The top-tagging benchmark~\cite{toptag,topdata} distinguishes hadronically
+decaying top quarks from QCD jets using only the \FillTopNPresent{} kinematic
+inputs. The Pythia quark--gluon sample~\cite{efn,qgpythia} provides particle
+identification as well, but lacks track displacement information. We treat
+quarks as signal and gluons as background. For these two benchmarks we use the
+full training sets, impute missing features for the probes and set missing
+inputs to zero for fine-tuning (appendix~\ref{app:training}).
 
-Values are the mean and standard deviation over pretraining runs, \VRunsWord{} per nested label set, two per
-flavor-boundary grouping and per label set with the mass regression, and one for each of the \VRandWord{} random
-groupings; bands and bars in the figures show the same.
-Differences between nested label sets are taken between runs of the same seed and quoted with the standard deviation of
-those differences.
-Other differences add the two standard deviations in quadrature (appendix~\ref{app:uncertainties}).
-We call a difference significant when it is larger than three times its uncertainty.
+We report classification accuracy and the recall for each class, defined as
+the fraction of jets of that class correctly identified. For the binary
+benchmarks we also report background rejection and the area under the
+receiver operating characteristic curve (AUC).
+
+\subsection{Statistical evaluation}\label{sec:uncertainties}
+
+Unless otherwise specified, we report the mean and sample standard deviation
+across runs on a common test set. Each nested label set has \VRunsWord{}
+pretraining runs. We pair runs by pretraining seed when computing differences
+between nested sets. Each flavor-boundary grouping and each model with
+auxiliary mass regression has two runs. For the \VRandWord{} random groupings
+we train one model per grouping, so the spread includes variation from both
+training and class assignment.
+
+The finite test sample provides a separate source of uncertainty. At small
+background acceptance the relative counting uncertainty at a fixed threshold
+is approximately $1/\sqrt{n_B}$, where $n_B$ is the number of background jets
+that pass. For the \Kfull-class model at 90\% $X\to b\bar b$ efficiency,
+this estimate is \EvRejNinetyCountPct\% for charm rejection, compared with
+\EvRejNinetyRunSdPct\% variation across runs. Appendix~\ref{app:uncertainties}
+describes the treatment of test-sample variation in comparisons between models.

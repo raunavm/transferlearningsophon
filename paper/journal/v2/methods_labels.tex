@@ -1,31 +1,49 @@
 \subsection{Pretraining labels}\label{sec:labelsets}
 
-We vary the labels assigned to the same JetClass-II jets (table~\ref{tab:sets}).
-For a given seed, the models see the jets in the same order and start from the same weights in the shared layers.
-
-The four nested label sets successively merge classes (figure~\ref{fig:design}; the full map is
-table~\ref{tab:classmap}).
-At \Kres{} classes all QCD jets share one label.
-At \Kmid{} classes the label distinguishes decays containing a bottom quark, those containing charm but no bottom,
-and light decays, with neither.
-It treats strange, up and down quarks and gluons alike and merges electrons with muons.
-At \Kcoarse{} classes all decays to two quarks or gluons share one label.
-
-Each random grouping assigns the \LitJetClassTwoNResonantClasses{} resonant classes to \RandVtwoNResGroups{} groups,
-whose shares of the training jets match those of the groups of the \Kcoarse-class set to within \RandVtwoShareTol{}
-of each share, and keeps one QCD class.
-Seven pairs of resonant classes, among them $X\to b\bar b$ and $X\to c\bar c$, each
-share a label in two or three of the \VRandWord{} groupings (appendix~\ref{app:random}).
-
-Three flavor-boundary groupings into \Kcoarse{} classes ask whether a flavor distinction drawn in one decay channel
-helps in another.
-All three give $X\to b\bar b$ and $X\to c\bar c$ one label and all QCD jets another.
-In the grouping with no flavor boundary, no label separates two quark flavors, and the four-quark decays $X\to YY$
-share one group.
-The other two move \VFlavOneMovedN{} of these four-quark classes to a second group and return the same
-\VFlavOneBackN{} classes of that group, which contain no four-quark decay: the \mbox{$b$-quark} boundary moves the
-four-quark classes that contain a bottom quark, and the random flavor boundary moves the same number drawn at random
-(appendix~\ref{app:flavor}).
+For each pretraining task we map the original label $y_j$ of jet $j$ to one of
+$K$ classes using a function $h$. If $p_{jk}$ is the softmax probability for
+class $k$, the cross-entropy loss on a minibatch $\mathcal B$ is
+\begin{equation}
+  \Lcls = -\frac{1}{|\mathcal B|}\sum_{j\in\mathcal B}\ln p_{j,h(y_j)} .
+  \label{eq:classification}
+\end{equation}
+We apply $h$ after sampling the jets, so that the assignment of labels
+cannot change the frequency with which a particular jet enters the loss.
+For a given seed, the networks start with identical weights in the shared
+layers and receive the same jets in the same order. Table~\ref{tab:sets}
+summarizes the pretraining runs.
 
 \input{tables/table1}
+
+Figure~\ref{fig:design}(a) illustrates the hierarchy. We first combine all QCD
+jets into a single class, leaving \Kres{} classes. We then group resonance
+decays by final state, treating electrons and muons alike and retaining three
+quark-flavor categories. The first contains at least one $b$ quark, the second
+at least one $c$ quark and no $b$ quark, and the third neither. Within each
+category, gluons and $u$, $d$ and $s$ quarks are treated alike.
+This gives \Kmid{} classes. Finally, we merge the flavor categories within
+each final state to obtain \Kcoarse{} classes. At this step $X\to b\bar b$,
+$X\to c\bar c$ and $X\to gg$ first receive the same label
+(appendix~\ref{app:sets}).
+
+For comparison at fixed class count, we construct \VRandWord{} random
+groupings of the \LitJetClassTwoNResonantClasses{} resonance classes into
+\RandVtwoNResGroups{} groups, retaining a single QCD class. Each original class
+remains intact. We favor assignments that separate channels merged in the
+nested \Kcoarse-class set. To control for class imbalance, we require the
+frequency of each group in a reference sample to match that of its
+counterpart in the hierarchy to within \RandVtwoShareTol{} in relative
+terms (appendix~\ref{app:random}).
+
+A second comparison at fixed class count examines the role of flavor labels
+in four-quark decays. We construct three further \Kcoarse-class sets in which
+$X\to b\bar b$ and $X\to c\bar c$ always share a label
+(figure~\ref{fig:design}(b)). In the first, all \VFlavOrbitN{} four-quark
+classes share one label. In the second, a random partition keeps channels
+related by exchanging $b$ and $c$ together. The third separates the
+\VFlavOneMovedN{} classes containing a $b$ quark from the rest.
+The two partitions move the same number of classes and exchange them for the
+same \VFlavOneBackN{} classes from another group (appendix~\ref{app:flavor}).
+We refer to these three assignments as the flavor-boundary groupings.
+
 \vfig{fig1_design}{\FigOneCaption}{fig:design}

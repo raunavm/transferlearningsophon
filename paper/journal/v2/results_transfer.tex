@@ -1,24 +1,40 @@
-\subsection{Transfer to other tasks}\label{sec:transfer}
+\subsection{Transfer to other tagging tasks}\label{sec:transfer}
 
-Do these differences reach tasks outside the pretraining classes?
-The resonance benchmark separates $X\to b\bar b$ and $X\to bs$ from QCD jets, and no label set has a class for
-$X\to bs$.
-Its classifier is trained on labeled signal and QCD jets and inherits a hidden layer of the pretrained output head
-(section~\ref{sec:tasks}), so it measures how well the frozen features serve a supervised search, not transfer without
-labeled examples.
-At 1\% QCD acceptance, the classifier on the \Kfull-class features selects \VXbsFull\% of the $X\to bs$ jets and that
-on the \Kcoarse-class features \VXbsCoarse\%, and for $X\to b\bar b$ the two select \VXbbFull\% and \VXbbCoarse\%
-(figure~\ref{fig:transfer}(a, b)).
-Coarse labels thus cost the search for a decay that no label set names as well as the search for one whose class they
-merge.
+The \Kfull-class model has a natural advantage on a benchmark that
+reproduces its pretraining task. To test whether its advantage extends to a new signal, we compare
+two resonance searches against the same QCD background. The pretraining labels
+include a dedicated class for $X\to b\bar b$ but none for $X\to bs$.
+Both downstream classifiers use labeled examples of their respective signals.
+
+At \VXbxEpsB\% QCD acceptance, the $X\to b\bar b$ classifier accepts
+\VXbbFull\% of the signal with the frozen \Kfull-class representation and
+\VXbbCoarse\% with the nested \Kcoarse-class representation
+(figure~\ref{fig:transfer}(a)). The difference is larger for $X\to bs$,
+where the corresponding efficiencies are \VXbsFull\% and \VXbsCoarse\%
+(figure~\ref{fig:transfer}(b)). Training the full network from scratch on the
+same $X\to bs$ and QCD samples gives \VXbsScratch\% efficiency
+(table~\ref{tab:resonance}). The mean efficiency of the nested \Kcoarse-class model therefore also
+exceeds that of the network trained from scratch.
+
+For $X\to b\bar b$ we can also form a discriminant directly from the
+pretrained output probabilities, summing the scores of the QCD classes
+in the denominator as in equation~\eqref{eq:discriminant}.
+At the same QCD acceptance this gives \VXbbDirectFullOne\% signal efficiency
+for the \Kfull-class model, compared with \VXbbFull\% after fitting a new
+classifier to the frozen features. For $X\to bs$, the absence of a dedicated output
+precludes the same construction. The gain for this signal shows that the benefit of detailed labels
+extends to a decay channel with no output of its own.
 
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
-JetClass shares no class with any label set.
-With a linear probe, the \Kcoarse-class features are \absv{\TpVPdLpJcOneAccCoarseFull} points less accurate than the
-\Kfull-class features, and the recall falls most for $H\to c\bar c$ and $H\to b\bar b$, the two classes that differ in
-the quark flavor the \Kcoarse-class set no longer distinguishes (figure~\ref{fig:transfer}(c)).
-After fine-tuning on \FtSizeESix{} jets the accuracy gap is \absv{\TpVPdFtJcOneAccCoarseFull} points, and the recall
-deficits of these two classes are smaller (figure~\ref{fig:transfer}(d)).
+On the independent JetClass sample, the effect of the pretraining labels is
+concentrated in a few decay channels. The difference in overall accuracy
+between linear probes on the \Kfull- and \Kcoarse-class models is only
+\absv{\TpVPdLpJcOneAccCoarseFull} percentage points, but the coarser labels
+lead to appreciably lower recall for $H\to c\bar c$ and $H\to b\bar b$
+(figure~\ref{fig:transfer}(c)). With \FtSizeESix{} labeled jets for
+fine-tuning, the accuracy difference falls to
+\absv{\TpVPdFtJcOneAccCoarseFull} points and the recall differences narrow
+for both Higgs decays (figures~\ref{fig:finetune}(b) and~\ref{fig:transfer}(d)).
 
 \input{results_topqg}

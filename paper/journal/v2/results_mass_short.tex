@@ -1,9 +1,10 @@
-\subsection{Auxiliary mass regression}\label{sec:massshort}
+\subsection{Auxiliary jet-mass regression}\label{sec:massshort}
 
-Labels can also add information rather than remove it.
-The \Kres- and \Kcoarse-class label sets are also pretrained with a regression of the jet mass added to the
-classification, as in CMS taggers~\cite{cmsmassreg,glopartdp} (appendix~\ref{app:mass}).
-An MLP probe on the frozen features then estimates the jet mass with a relative resolution of \VResMlpResMass\% instead of
-\VResMlpRes\% at \Kres{} classes, and of \VResMlpCoarseMass\% instead of \VResMlpCoarse\% at \Kcoarse{} classes.
-After fine-tuning on \FtSizeESix{} jets the models with the regression are about half a point less accurate on
-JetClass-II, \VFtJcTwoCoarseMass\% against \VFtJcTwoCoarse\% at \Kcoarse{} classes.
+We also varied the supervision by adding a continuous target to the
+classification loss. After pretraining Sophon to predict both the jet class
+and a mass correction, we fitted an independent mass estimator to its frozen
+features (appendix~\ref{app:mass}). The additional target improved the relative
+mass resolution from \VResMlpRes\% to \VResMlpResMass\% with \Kres{} classes and
+from \VResMlpCoarse\% to \VResMlpCoarseMass\% with \Kcoarse{} classes.
+For both label sets, mean JetClass-II accuracy after fine-tuning was about
+half a percentage point lower with auxiliary regression (table~\ref{tab:auxmass}).

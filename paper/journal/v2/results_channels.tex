@@ -1,36 +1,49 @@
-\subsection{Which merges matter}\label{sec:merges}
+\subsection{Class composition and transfer across decay channels}\label{sec:merges}
 
-How much of this loss follows simply from having fewer classes?
-The random groupings have the same \Kcoarse{} outputs as the coarsest nested set, yet their features reject
-$X\to c\bar c$ \VRejFactorBbRandOverCoarse{} times as strongly, \TrVRejNinetyBbRand{} against \TrVRejNinetyBbCoarse{}
-at 90\% $X\to b\bar b$ efficiency (figure~\ref{fig:boundary}(a)).
-The three random groupings that give the two decays one label keep most of this advantage
-(appendix~\ref{app:random}).
-With \Kcoarse{} classes, charm rejection therefore varies nearly sixfold with which decays share a label.
+Each step in the hierarchy changes the number of labels as well as their
+physical meaning. If the number alone accounted for the loss of accuracy,
+other groupings into \Kcoarse{} classes would give similar results.
+Instead, the linear probe recovers \VLpJcTwoRand\% accuracy on average across
+the \VRandWord{} random groupings, close to the \VLpJcTwoFull\% obtained with
+the original labels and well above the \VLpJcTwoCoarse\% obtained with the
+nested \Kcoarse-class set (figure~\ref{fig:rankings}(a)).
 
-The random groupings also show that accuracy is a poor guide to that choice.
-Judged by accuracy on the \Kfull{} classes, they are better than the \Kmid-class set by
-\absv{\TpVDiffLpJcTwoRandMidRaw} points (figure~\ref{fig:rankings}(a)).
-For a bottom signal with a charm background the order reverses: at the same $X\to b\bar b$ efficiency the
-\Kmid-class features give \VRejFactorBbMidOverRand{} times the charm rejection of the random groupings, and the order
-is the same when the \Kfull-class probe itself selects the decays (figure~\ref{fig:rankings}(b) and
-table~\ref{tab:rejninety}).
-
-QCD jets offer a clue to why.
-The \Kmid- and \Kcoarse-class sets both give all QCD jets one label and differ only in the labels of resonant decays,
-yet the \Kmid-class features separate QCD jets that contain a bottom quark from light QCD jets, those without a bottom,
-charm or strange quark, far better.
-At 90\% efficiency for the jets with a bottom quark they reject light QCD jets \VRejFactorQcdBMidOverCoarse{} times as
-strongly (table~\ref{tab:rejninety} and figure~\ref{fig:rankings}(c)).
-The network appears to learn to recognize bottom quarks from the decays whose labels require it and to apply this to
-jets whose labels do not.
-
-The flavor-boundary groupings test this directly.
-All three keep $X\to b\bar b$ and $X\to c\bar c$ in one class and differ in how decays to four quarks are grouped
-(section~\ref{sec:labelsets}).
-When the four-quark decays that contain a bottom quark are separated from the others, the rejection of $X\to c\bar c$
-reaches \TrVRejNinetyTabBbFlavOne, compared with \TrVRejNinetyTabBbFlavOneR{} when the same number of four-quark decays
-is moved at random (figure~\ref{fig:boundary}(b)).
-Flavor supervision in one decay channel thus carries over to another whose labels are unchanged.
+The recovery is less complete for bottom--charm discrimination.
+At 90\% bottom efficiency, the random groupings raise charm rejection by a
+factor of \VRejFactorBbRandOverCoarse{} over the nested \Kcoarse-class set,
+to \TrVRejNinetyBbRand, still less than half the rejection of the
+\Kfull-class model. The implications for model selection are clearest in the comparison with
+the \Kmid-class model. The random groupings outperform it by
+\absv{\TpVDiffLpJcTwoRandMidRaw} percentage points in overall accuracy, yet
+the \Kmid-class model gives \VRejFactorBbMidOverRand{} times the charm
+rejection. The ranking also reverses when both measurements use the same
+multiclass fit (figure~\ref{fig:rankings}(a,b)).
 
 \vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}
+
+Even the \VRejNinetyRandBbMergedWord{} random groupings in which $X\to b\bar b$
+and $X\to c\bar c$ share a label achieve a mean charm rejection of
+\VRejNinetyRandBbMergedPm{} (appendix~\ref{app:random}).
+A possible explanation is that the network learns to identify heavy flavor
+from other decay channels. We test this interpretation with the three
+groupings in figure~\ref{fig:design}(b), keeping the two-quark labels fixed.
+
+When all four-quark decays share a label, charm rejection for the two-quark
+decays is \VRejNinetyTabBbFlavZero. A random partition that preserves the
+symmetry between $b$ and $c$ raises it to \VRejNinetyTabBbFlavOneR.
+Separating four-quark decays according to the presence of a $b$ quark raises
+it further to \VRejNinetyTabBbFlavOne{} (figure~\ref{fig:boundary}(b) and
+table~\ref{tab:flavrej}). Both partitions divide the four-quark classes equally and exchange
+them for the same set of other channels. Only the partition based on the
+presence of a $b$ quark separates final states related by exchanging
+$b$ and $c$. The gain in rejection is measured on two-quark decays,
+whose labels are identical in all three training samples.
+
+A similar dependence appears in QCD jets. The nested \Kmid- and \Kcoarse-class
+models both assign a single label to all QCD jets. They differ in whether
+the resonance labels distinguish heavy flavors. At 90\% efficiency for QCD
+jets containing a $b$ quark, the light-jet rejection of the \Kmid-class model is
+\VRejFactorQcdBMidOverCoarse{} times that of the \Kcoarse-class model
+(table~\ref{tab:rejninety}). Here light jets contain no $b$, $c$ or $s$ quark
+above the labeling threshold. The ordering persists at fixed light-jet
+acceptance (figure~\ref{fig:rankings}(c)).
