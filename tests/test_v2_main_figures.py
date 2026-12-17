@@ -16,6 +16,7 @@ import matplotlib
 import matplotlib.patches
 import matplotlib.colors
 import matplotlib.text
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import numpy as np  # noqa: E402
@@ -138,8 +139,8 @@ def test_the_figures_rules(figures):
         assert not small, (stem, small)
         assert not [ax for ax in fig.axes if ax.get_legend()], stem
         # RWD2FIGS: Figs. 4 and 5 also key their panel (c)'s open/filled markers above it
-        assert len(fig.legends) == {"fig1_design": 0, "fig2_rankings": 0, "fig3_merges": 0, "fig4_finetune": 2,
-                                    "fig5_transfer": 2, "fig3_boundary": 2}.get(stem, 1), stem
+        assert len(fig.legends) == {"fig1_design": 0, "fig2_rankings": 0, "fig3_merges": 0,
+                                    "fig3_boundary": 2}.get(stem, 1), stem
         if fig.legends:
             box = fig.legends[0].get_window_extent(fig.canvas.get_renderer())
             top = max(ax.get_position().y1 for ax in fig.axes) * fig.bbox.height
@@ -885,45 +886,111 @@ def test_figE1_names(figures):
     """RWEFIGS 6: x label, the six ticks in the paper's names, "mass regression output"."""
     fig = figures["figE1_mass"]
     ax = [a for a in fig.axes if a.lines][0]
-    assert ax.get_xlabel() == "Pretraining label set"
+    assert "Pretraining label set" in _texts(fig)
     assert [t.get_text().replace("\n", " ") for t in ax.get_xticklabels()] == [
         "188 classes", "162 classes", "43 classes", "17 classes", "162 classes + mass regression",
         "17 classes + mass regression"]
     assert [t.get_text() for t in fig.legends[0].get_texts()][1] == "mass regression output"
+    # RWFFIGS 3 (rule i): (a) the MLP probe, open, all six; (b) the mass regression output, filled, the two with one
+    a, b = _panels(fig)
+    assert a.get_ylim() == b.get_ylim() and "MLP probe" in a.get_title() and "Mass regression" in b.get_title()
+    assert len(_marks(a)) == 6 and all(ln.get_markerfacecolor() in ("white", "w") for ln in _marks(a))
+    assert len(_marks(b)) == 2 and not [ln for ln in _marks(b) if ln.get_markerfacecolor() in ("white", "w")]
+    assert [t.get_text().replace("\n", " ") for t in b.get_xticklabels()] == [
+        "162 classes + mass regression", "17 classes + mass regression"]
+    assert len([ln for ax in (a, b) for ln in ax.lines if ln.get_linestyle() == "--"]) == 2      # soft-drop in both
 
 
-def test_fig4_gaps_equal_the_build_macros(figures):
-    """RWDFIGS 4: the signed 17 - 188 gap in signal efficiency at 1% background efficiency, paired by seed, mean +- SD
-    of three differences, equals the build's VEffOneDiff{Lp,Ft}{Bb,Bbqq,QcdBb}CoarseRaw; the 43 - 188 gaps beside it;
-    the zero line; the upper panels Fig. 9's."""
-    gaps = V.eff_gaps()
-    lp, ft = (rel for rel, *_ in V.GAP_DIRS)
-    want = {(lp, "bb_vs_cc"): (-9.4, 0.5), (lp, "bbqq_vs_ccqq"): (-17.4, 3.7), (lp, "qcd_bb_vs_cc"): (-21.0, 0.3),
-            (ft, "bb_vs_cc"): (-2.1, 0.4), (ft, "bbqq_vs_ccqq"): (-4.3, 1.0), (ft, "qcd_bb_vs_cc"): (-6.3, 0.6)}
-    for (rel, pair), (m, sd) in want.items():
-        got = V.mean_sd(gaps[(rel, "R16_Q1")][pair])
-        assert len(gaps[(rel, "R16_Q1")][pair]) == 3 and _close(got[0], m, 0.1) and _close(got[1], sd, 0.1), (rel, pair)
+def test_fig4_heavy_flavor_rows_equal_table_c2(figures):
+    """RWFFIGS 1 (user RW-F, rule i): (c-e) the linear probe on the frozen features (open), (f-h) fine-tuned on 10^6
+    jets (filled), a pair per column, x shared within a column; rows as Fig. 2; each marker at the mean of the runs'
+    signal efficiency at 1% background efficiency, Table C2's lower blocks (eff_abs stops on any other); the networks
+    trained from scratch a dashed vertical line in (f-h) only; the upper panels Fig. 9's."""
+    vals = V.eff_abs()
+    want = {("Lp", "bb_vs_cc", "L188"): (97.4, 0.2), ("Lp", "bb_vs_cc", "R16_Q1"): (87.9, 0.3),
+            ("Lp", "bbqq_vs_ccqq", "R16_Q1"): (75.5, 3.8), ("Lp", "qcd_bb_vs_cc", "R16_Q1"): (67.3, 0.5),
+            ("Ft", "bb_vs_cc", "SCRATCH"): (91.6, 0.2), ("Ft", "bbqq_vs_ccqq", "RAND"): (91.5, 0.3),
+            ("Ft", "qcd_bb_vs_cc", "L188"): (88.1, 0.2)}
+    for (mode, pair, net), (m, sd) in want.items():
+        got = V.mean_sd(vals[(mode, pair)][net])
+        assert _close(got[0], m, 0.1) and _close(got[1], sd, 0.1), (mode, pair, net, got)
+    assert [len(vals[("Lp", V.BBCC)][n]) for n in V.NETS] == [3, 3, 3, 3, 5]
     fig = figures["fig4_finetune"]
-    cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
-    assert len(_marks(cx)) == 12
-    # RWD2FIGS (user RW-D2): (a, b) are fine-tuned at every size; the open/filled key is (c)'s alone; signs explicit
-    assert [t.get_text() for t in fig.legends[1].get_texts()] == [n for _, n, _ in V.GAP_DIRS]
-    assert not [t for t in fig.legends[0].get_texts() if "probe" in t.get_text() or "fine-tuned" in t.get_text()]
-    assert cx.get_xlabel() == "43 or 17 minus 188 classes (points)" and "minus" in V.SIZE_LOWER_Y
-    assert [ln for ln in cx.lines if list(ln.get_xdata()) == [0.0, 0.0]]
+    grid = [[a for a in fig.axes if a.get_title().startswith(f"({k})")][0] for k in "cdefgh"]
+    for i, ax in enumerate(grid):
+        mode, filled = ("Lp", False) if i < 3 else ("Ft", True)
+        pair = V.GAP_PAIRS[i % 3]
+        marks = _marks(ax)
+        assert sorted(float(ln.get_xdata()[0]) for ln in marks) == pytest.approx(
+            sorted(V.mean_sd(vals[(mode, pair)][n])[0] for n in V.NETS))
+        assert all((ln.get_markerfacecolor() not in ("white", "w")) == filled for ln in marks)
+        assert ax.get_xlim() == grid[i % 3].get_xlim()
+        scratch = [ln for ln in ax.lines if ln.get_linestyle() == "--"]
+        assert len(scratch) == (1 if filled else 0)
+        if filled:
+            assert scratch[0].get_xdata()[0] == pytest.approx(V.mean_sd(vals[(mode, pair)]["SCRATCH"])[0])
+    assert [t.get_text() for t in grid[0].get_yticklabels()] == [V.RANK_ROWS[n] for n in V.NETS]
+    texts = _texts(fig)
+    assert all(name in texts for _, _, name, _ in V.EFF_MODES)
+    assert "Signal efficiency at 1% background efficiency (%)" in texts
     assert len([a for a in fig.axes if a.get_label() == V.RATIO_LABEL]) == 2
 
 
 def test_fig5_curves_and_recall(figures):
-    """RWDFIGS 5: Fig. 7's two panels with the 1% guide and their ratio panels, and the ten JetClass classes' paired
-    recall change, frozen and fine-tuned (two markers a class), a line at zero; one legend."""
+    """RWDFIGS 5, RWFFIGS 2 (rule i): Fig. 7's two panels with the 1% guide and their ratio panels; the ten JetClass
+    classes' paired recall change in two panels with the same rows and x, (c) linear probe (open), (d) fine-tuned
+    (filled), one marker a class; one legend."""
     fig = figures["fig5_transfer"]
     assert len([ln for ax in fig.axes for ln in ax.lines if list(ln.get_xdata()) == [1e-2, 1e-2]]) == 4
-    cx = [a for a in fig.axes if a.get_title().startswith("(c)")][0]
+    cx, dx = [[a for a in fig.axes if a.get_title().startswith(k)][0] for k in ("(c)", "(d)")]
     assert [t.get_text() for t in cx.get_yticklabels()] == [S.JC1_TEX[c] for c in S.JC1_CLASSES]
-    assert len(_marks(cx)) == 2 * len(S.JC1_CLASSES)
-    assert len(fig.legends) == 2                     # RWD2FIGS: the curves' key on top, (c)'s open/filled above (c)
-    assert [t.get_text() for t in fig.legends[1].get_texts()] == [n for _, n, _ in V.JC1_RECALL]
+    assert cx.get_xlim() == dx.get_xlim() and cx.get_ylim() == dx.get_ylim()
+    for ax, (fname, _, filled) in zip((cx, dx), V.JC1_RECALL):
+        marks = _marks(ax)
+        assert len(marks) == len(S.JC1_CLASSES)
+        assert all((ln.get_markerfacecolor() not in ("white", "w")) == filled for ln in marks)
+        assert sorted(float(ln.get_xdata()[0]) for ln in marks) == pytest.approx(
+            sorted(V.mean_sd(r)[0] for r in V.jc1_recall_change(fname)))
+    assert len(fig.legends) == 1 and V.JC1_XLABEL in _texts(fig)
+
+
+def _category_ticks(ax):
+    """(axis index 0 = x or 1 = y, tick positions) of ax's category axis (fixed ticks with fixed names), else None."""
+    for i, axis in enumerate((ax.xaxis, ax.yaxis)):
+        if isinstance(axis.get_major_formatter(), matplotlib.ticker.FixedFormatter):
+            return i, np.asarray(axis.get_major_locator().locs, float)
+    return None
+
+
+def test_rule_i_one_marker_per_position(figures):
+    """User RW-F (i): in every paper figure, no two markers share one row or one category position, by offset or
+    otherwise: each marker is assigned to its nearest category tick, and no tick gets two. (Training-size and
+    efficiency axes are continuous, not categories; -ca has their reading.)"""
+    seen = 0
+    for stem in STEMS:
+        for ax in figures[stem].axes:
+            cat = _category_ticks(ax)
+            if cat is None or not _marks(ax):
+                continue
+            i, ticks = cat
+            at = [int(np.argmin(np.abs(ticks - float((ln.get_xdata(), ln.get_ydata())[i][0])))) for ln in _marks(ax)]
+            assert len(at) == len(set(at)), (stem, ax.get_title(), sorted(at))
+            seen += 1
+    assert seen >= 14       # Fig. 2 (3), Fig. 4 (6), Fig. 5 (2), C1 (2), E3 (2)
+
+
+def test_rule_i_would_catch_an_offset_pair():
+    """The rule-i check fails on two markers dodged around one category, as Fig. 5(c) drew them before RW-F."""
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots()
+    ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([0, 1]))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FixedFormatter(["a", "b"]))
+    ax.plot([1.0], [0.0 - 0.17], marker="o")
+    ax.plot([2.0], [0.0 + 0.17], marker="o")
+    i, ticks = _category_ticks(ax)
+    at = [int(np.argmin(np.abs(ticks - float(ln.get_ydata()[0])))) for ln in _marks(ax)]
+    assert i == 1 and len(at) != len(set(at))
+    plt.close(fig)
 
 
 def test_fig1_marks_the_three_merges(figures):
