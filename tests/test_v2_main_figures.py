@@ -855,7 +855,8 @@ def test_fig2_grid_reproduces_table2_and_table_c2(figures):
     texts = _texts(fig)
     assert all(name in texts for _, _, name, _ in V.EFF_MODES)
     assert texts.count("Signal efficiency at 1% background efficiency (%)") == 1 and "Accuracy (%)" in texts
-    assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND["SCRATCH"]]
+    with V.names():
+        assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND["SCRATCH"]]
 
 
 def test_fig3_boundary_curves(figures):
