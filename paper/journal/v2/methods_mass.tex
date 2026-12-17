@@ -23,7 +23,7 @@ Let $\mathcal M\subseteq\mathcal B$ contain the jets in the minibatch with a
 generator-level match and $m_{\mathrm{gen}}>0$.
 We add a log-cosh loss to equation~\eqref{eq:classification} and minimize
 \begin{equation}
-  L = \Lcls + \frac{\lambda}{\max(1,|\mathcal M|)}
+  L = \Lcls + \frac{\lambda}{\max(|\mathcal M|,1)}
        \sum_{j\in\mathcal M}\ln\cosh(\hat\theta_j-\theta_j),
   \qquad \lambda=\MlstMassLambda .
   \label{eq:massloss}
@@ -31,7 +31,7 @@ We add a log-cosh loss to equation~\eqref{eq:classification} and minimize
 All jets contribute to the classification loss. The regression term vanishes if
 $\mathcal M$ is empty.
 We use the same regression weight as in the GloParT study
-(equation~(11.7) of Ref.~\cite{glopart}), which included two regression targets.
+\cite[equation~(11.7)]{glopart}, which included two regression targets.
 GloParT v3 also uses a log-cosh loss with this weight, but has separate
 outputs for different mass targets and decay categories~\cite{glopartdp}.
 Our model predicts a single correction shared by all classes.

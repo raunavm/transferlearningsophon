@@ -17,8 +17,8 @@ We assign whole resonant classes to groups with the same nominal sampling weight
 as in the nested \Kcoarse-class set. All QCD jets retain a single label.
 Among \RandVtwoTrials{} candidate assignments for each draw, we prefer the one with the fewest
 pairs of classes that share a label both in the candidate and in the nested set.
-We estimate the resulting group frequencies using a reference run of the
-data loader over 20 epochs. The sample contains 204.8 million draws,
+We estimate the resulting group frequencies from a reference run of the
+data loader over twenty epochs of \DesignSamplesPerEpoch{} draws each,
 including repeated jets. We apply each candidate map to the same counts of
 the original \Kfull{} classes. Let $f_i$ and $f'_i$ denote the fractions
 of draws assigned to group $i$ by the nested and random maps, respectively.
@@ -91,10 +91,10 @@ separated, \mbox{$b$-quark} boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \
 
 \subsection{Pretraining}
 We use the JetClass-II file partition distributed with the
-dataset~\cite{jetclasstwo}. The training, validation and test partitions contain
-1,340, 335 and 335 files, respectively. All pretraining updates use the training
-partition. We use a fixed subset of 25 validation files to select the
-pretraining checkpoint. The remaining 310 validation files supply the training
+dataset~\cite{jetclasstwo}. It divides the files into training, validation and test
+partitions in proportions of four to one to one. All pretraining updates use the
+training partition. We use a fixed subset of \DesignVtwoNValFiles{} validation files to
+select the pretraining checkpoint. The remaining validation files supply the training
 and validation samples for the JetClass-II classification probes and fine-tuning.
 We draw their test jets from the test partition.
 
@@ -162,7 +162,7 @@ one-versus-rest AUCs.
 Table~\ref{tab:inputs} lists the particle observables before preprocessing.
 For the track variables, the network receives $\tanh(d_0)$ and $\tanh(d_z)$,
 with the displacements expressed in millimeters. Their uncertainties are
-clipped to the interval $[0,1]$ in the same units.
+clipped to lie between zero and one in the same units.
 For top tagging, we sample a particle type from its frequency in JetClass-II, then draw the charge and
 track displacement variables conditional on that type.
 We average the frozen feature vectors over four such draws per jet.
@@ -172,9 +172,9 @@ in the input batch normalization layer.
 \subsection{Resonance samples and classifiers}\label{app:xbx}
 
 We use separate simulated $X\to b\bar b$ and $X\to bs$ samples prepared
-for the Sophon resonance study~\cite{sophon}. We randomly reserve 25\% of
+for the Sophon resonance study~\cite{sophon}. We randomly reserve a quarter of
 the jets in each signal sample for evaluation and draw training and
-validation jets from the remaining 75\%. The corresponding QCD samples
+validation jets from the remaining three quarters. The corresponding QCD samples
 come from the JetClass-II test and downstream training partitions,
 respectively. We match the numbers of signal and QCD jets in each
 $(p_{\mathrm T},\msd)$ bin of the sampling grid when constructing the
@@ -183,9 +183,10 @@ we obtain \XbbNTrainPerClass{} training jets per class for $X\to b\bar b$
 and \XbsNTrainPerClass{} for $X\to bs$.
 
 The classifier has \DesignHeadHidden{} hidden units with a ReLU activation,
-dropout probability 0.1 and two outputs. We repeatedly sample the training
-jets for a total of $2.5\times10^6$ examples per fit, using batches of
-1,024 examples and a constant learning rate of $5\times10^{-4}$.
+dropout probability \XbxHeadDropout{} and two outputs, as in
+Ref.~\cite{sophon}. We repeatedly sample the training jets for a total of
+\XbxHeadSamples{} examples per fit, using batches of \XbxHeadBatch{} examples
+and a constant learning rate of \XbxHeadLr.
 For each pretrained model, we average the signal efficiency at \VXbxEpsB\% QCD
 acceptance over \MlstXbxHeadSeedsWord{} fits of the downstream classifier.
 We also train the full network from scratch on the same samples in \MlstXbxScratchSeedsWord{} runs.

@@ -1920,6 +1920,21 @@ def emit_training_design(em: Emitter, spec: pathlib.Path, arch: pathlib.Path,
     if len(s) != 4 or len(set(s)) != 1:
         raise SystemExit(f"FATAL: {arm} scales the four-vectors by {s}, not one jet pT for all four")
     em.macro("DesignRescalePt", fmt_int(s[0]), arm, "new_variables part_{px,py,pz,energy}_scale", "GeV")
+    lengths = set(re.findall(r"^\s*length: (\d+)\s*$", arm.read_text(), re.M))
+    if len(lengths) != 1:
+        raise SystemExit(f"FATAL: {arm} pads the inputs to {sorted(lengths)} particles, not one length")
+    em.macro("DesignMaxParticles", lengths.pop(), arm, "inputs length", "particles kept per jet")
+    # the resonance classifier on frozen features (Sophon's transfer head, appendix B.3)
+    xbx = spec.parents[3] / "experiments" / "XBS" / "xbx.py"
+    x = xbx.read_text()
+    for name, const, fmt in (("XbxHeadDropout", "HEAD_DROPOUT", str),
+                             ("XbxHeadLr", "HEAD_LR", lambda v: fmt_sci(float(v))),
+                             ("XbxHeadBatch", "HEAD_BATCH", fmt_int),
+                             ("XbxHeadSamples", "HEAD_SAMPLES", lambda v: fmt_sci(int(v.replace("_", ""))))):
+        m = re.findall(rf"^{const} = ([0-9._e-]+)\s*$", x, re.M)
+        if len(m) != 1:
+            raise SystemExit(f"FATAL: {xbx} sets {const} {len(m)} times")
+        em.macro(name, fmt(m[0]), xbx, const)
 
 
 def recovery_acc(R: dict, probe: str = "linear") -> dict:

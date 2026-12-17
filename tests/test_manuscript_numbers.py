@@ -135,6 +135,8 @@ STRIP = [
     (re.compile(r"\bCIFAR-\d+\b"), " "),                    # dataset names (CIFAR-10, CIFAR-100)
     (re.compile(r"\bGPT-\d\b"), " "),                       # model names (GPT-3)
     (re.compile(r"(?<![\d.])1,\s*\\[lc]?dots\b"), " "),         # index ranges, 1,\dots,N
+    # grant numbers in the Acknowledgments (NSF awards of the NRP), identifiers, not results
+    (re.compile(r"\bawards?\s+\d{7}(?:,?\s+(?:and\s+)?\d{7})*"), " "),
 ]
 
 NUMBER = re.compile(r"(?<![A-Za-z\\])-?\d[\d,]*(?:\.\d+)?")

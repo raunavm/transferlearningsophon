@@ -13,7 +13,7 @@ For QCD jets, the labels count bottom ($b$), charm ($c$) and strange ($s$)
 quarks within the jet radius before hadronization, subject to a transverse
 momentum requirement of $p_{\mathrm T}>10$~GeV~\cite{sophon}.
 For each flavor the label distinguishes zero, one and at least two
-quarks, giving $3^3=\LitJetClassTwoNQcdClasses$ possible combinations.
+quarks, giving \LitJetClassTwoNQcdClasses{} possible combinations.
 
 The simulation uses MadGraph for the resonance production processes and
 Pythia for parton showering, hadronization and the generation of QCD
@@ -42,7 +42,7 @@ the transverse momentum of the jet before rescaling.
 Sophon represents a jet as an unordered set of particles. The
 \FillNFeatures{} inputs per particle describe its kinematics relative to the jet,
 charge, particle type and, for charged particles, track displacement from the
-primary vertex (table~\ref{tab:inputs}). We use up to 128 constituents per jet. The displacement is informative about
+primary vertex (table~\ref{tab:inputs}). We use up to \DesignMaxParticles{} constituents per jet. The displacement is informative about
 heavy flavor because hadrons containing a $b$ or $c$ quark can travel a
 measurable distance before decaying~\cite{cmsbtag,deepjet,gntwo,hfreview}.
 
