@@ -1880,6 +1880,8 @@ def draw_fig3_boundary(path: pathlib.Path) -> None:
         S.clear_edge_labels(a, low=True)
     S.letter_panels([ax, bx])
     _start_at_188(fig)
+    for a in (ax, rx, bx, rbx):          # RWHFIGS (user RW-H): 90% signal efficiency, as Fig. 5's 1% guide
+        a.axvline(0.9, **CURVE_REFERENCE, zorder=1.5)
     # RWGFIGS 4: one legend, every set once (the thin 188 and 17 in (b) are the caption's references)
     keys = [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=S.LW_CURVE, label=S.LEGEND[n])
             for n in NETS + BOUND_NETS]

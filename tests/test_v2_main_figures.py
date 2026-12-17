@@ -886,6 +886,10 @@ def test_fig3_boundary_curves(figures):
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS] + [
             "no flavor boundary", "random flavor boundary", r"$b$-quark boundary"]
     assert "one run" not in _texts(fig)
+    # RWHFIGS (user RW-H): a thin guide at 90% signal efficiency through all four panels, as Fig. 5's 1% guide
+    for panel in (a, b, ra, rb):
+        assert [ln for ln in panel.lines if list(ln.get_xdata()) == [0.9, 0.9]
+                and ln.get_color() == V.CURVE_REFERENCE["color"] and ln.get_linewidth() == V.CURVE_REFERENCE["linewidth"]]
 
 
 def test_rwe_one_vocabulary_in_every_paper_figure(figures):
