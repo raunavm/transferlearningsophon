@@ -1,34 +1,44 @@
 \section{Introduction}\label{sec:intro}
 
-Networks pretrained on large samples are increasingly reused for new tasks~\cite{bommasani}, also in particle
-physics~\cite{part,mpm,omnilearned,sophon}, and when the pretraining is supervised, its labels decide which distinctions
-the network is trained to make~\cite{mahajan}.
-Consider a search for a new particle $X$ that decays to a bottom quark and antiquark, $X\to b\bar b$.
-Its jets must be told apart from those of the similar decay to charm quarks, $X\to c\bar c$, yet a network pretrained
-with one label for both decays is never rewarded for separating them.
-Whether its features separate the two anyway decides whether it can serve such a search.
+Foundation models are pretrained once on broad data and adapted to many tasks~\cite{bommasani}.
+When that pretraining is supervised, its label set is a design choice: it decides which distinctions the network is
+rewarded for learning~\cite{mahajan}, and the same examples can be divided into few classes or many.
+In image classification, relabeling a fixed set of images along a class hierarchy costs little once the network is
+fine-tuned~\cite{huh}, but more when its features are used frozen~\cite{hong}.
+Such hierarchies are human taxonomies, however, and it is seldom clear what information a given merge removes from the
+labels.
 
-In simulation the labels are free, because each simulated jet carries a record of the process that produced it.
-The Sophon model~\cite{sophon} uses this to sort the jets of the JetClass-II dataset~\cite{jetclasstwo} into \Kfull{}
-classes, which name the particle that decayed and what it decayed into.
-Its comparison with a \LitSophonAblationNClasses-class version trained the network only on the jets of two-prong resonant decays and of QCD, a
-subset of the sample, so the labels and the training jets changed together~\cite{sophon}.
-The same holds for the other published comparisons for jets~\cite{glopartdp,datacomp,superjepa}.
-In image classification, fixed images have been relabeled along class hierarchies~\cite{huh,hong}, but such
-hierarchies are human taxonomies whose merges have no physical meaning.
+Particle physics allows this question to be put more sharply, because there the labels come from simulation.
+At the Large Hadron Collider (LHC), quarks, gluons and the decay products of heavy particles reach the detector as jets,
+collimated sprays of tens of particles.
+Identifying what produced a jet, known as jet tagging, is one of the most developed uses of machine learning in the
+field~\cite{larkoski,feickert}, with graph networks~\cite{particlenet} and transformers~\cite{part} over the jet's
+particles as the leading architectures.
+Each simulated jet comes with an exact record of the process that produced it, so its label can be made as fine as the
+simulated physics allows, and each merge removes a known physical distinction.
+A search for a new particle $X$ decaying to a bottom quark and antiquark, $X\to b\bar b$, for instance, must reject the
+similar decay to charm quarks, $X\to c\bar c$, which a network pretrained with one label for both is never rewarded
+for separating.
 
-We train Sophon's network on the same jets throughout and change only the labels.
-First we merge classes in stages, from \Kfull{} to \Kres, \Kmid{} and \Kcoarse{} classes.
-Then we group the same jets differently into the same \Kcoarse{} classes, at random or by whether decays to four quarks
-contain a bottom quark.
-This asks whether a distinction must appear in the labels of the decays we want to separate, or whether the network
-learns it from other decays.
+Networks pretrained on large sets of simulated jets use self-supervised~\cite{jetclr,rs3l,mpm,hepjepa},
+generative~\cite{omnijet} and supervised~\cite{part,omnilearn,omnilearned} objectives.
+The Sophon model~\cite{sophon} takes the supervised route furthest: it sorts the jets of the JetClass-II
+dataset~\cite{jetclasstwo} into \Kfull{} classes, which name the particle that decayed and what it decayed into.
+Whether such fine labels make a better pretrained model has not been measured for jets in a controlled way.
+In the published comparisons the training jets change together with the labels~\cite{glopartdp,datacomp,superjepa};
+Sophon's \LitSophonAblationNClasses-class version, for instance, was trained only on the jets of two-prong resonant
+decays and of QCD~\cite{sophon}.
+The effects of the labels and of the data cannot then be told apart.
 
-A pretrained tagger is used in two ways: with its weights fixed, through a linear classifier on its features (a linear
-probe on the frozen features), or after fine-tuning all its weights on a labeled sample, whose size we vary.
-We also test the features on the JetClass dataset~\cite{part}, on top tagging and quark--gluon
-discrimination~\cite{toptag,efn}, and on the resonance benchmark of Sophon~\cite{sophon}.
+Here we change the labels and nothing else.
+We pretrain Sophon's network on the same JetClass-II jets with four nested label sets of \Kfull, \Kres, \Kmid{} and
+\Kcoarse{} classes, with random groupings into \Kcoarse{} classes that control for the number of classes, and with
+groupings that differ only in where a flavor boundary is drawn.
+We evaluate each model in the two ways a pretrained network is used: through a linear classifier on its frozen
+features (a linear probe) and after fine-tuning all its weights on labeled samples of increasing size, on the
+pretraining classes and on tasks outside them.
 
 Accuracy on the pretraining classes and the separation of bottom from charm are lost at different steps of the label
-hierarchy, and two label sets ranked by accuracy can swap places on the decays of interest.
+hierarchy, so a label set chosen by accuracy can be the wrong one for the decays of interest.
+A distinction supervised in some classes also improves the separation of others whose labels are unchanged.
 Fine-tuning reduces these differences but does not remove them.
