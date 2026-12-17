@@ -217,6 +217,24 @@ mass and the downstream tasks, without and with the regression, with the same un
 
 \input{tables/table_auxmass}
 
+\subsection{Mass resolution}
+For the resolution of equation~(\ref{eq:resolution}) we compare the reconstructed soft-drop mass, the regression output of the models of section~\ref{sec:massmethod}, and an
+MLP probe that predicts $\theta$ from the frozen features of any model, the last two
+giving $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$ from their prediction $\hat\theta$.
+The MLP probe has the settings of appendix~\ref{app:training}, with one output trained on the mean squared error.
+
+An MLP probe on the \Kres-class features reaches \VResMlpRes\%, against \VResSoftDrop\% for the soft-drop mass;
+with the regression in pretraining it reaches \VResMlpResMass\%, and the regression output itself \VResHeadResMass\%
+(figure~\ref{fig:mass} and table~\ref{tab:mass}).
+
+\vfig{figE1_mass}{Jet mass resolution (a) of an MLP probe on the frozen features of each label set (open markers)
+and (b) of the mass output of the networks pretrained with the regression (filled). The dashed line is the soft-drop
+mass.}{fig:mass}
+
+\input{tables/table4}
+
+Figure~\ref{fig:mass} shows the resolution for each label set.
+
 \subsection{Projection of the features}
 Figure~\ref{fig:umapmass} projects the frozen features of the models with and without the mass regression for the
 jets of figure~\ref{fig:umap}.
@@ -236,21 +254,3 @@ without it at two of the smallest training sizes (figure~\ref{fig:masssize}(c)).
 regression against the number of training jets, fine-tuned on JetClass-II (a) and JetClass (b), and with a linear
 probe on the frozen features on JetClass-II (c) and JetClass (d). Lower panels give the value with the regression minus that
 without it, with its uncertainty.}{fig:masssize}
-
-\subsection{Mass resolution}
-For the resolution of equation~(\ref{eq:resolution}) we compare the reconstructed soft-drop mass, the regression output of the models of section~\ref{sec:massmethod}, and an
-MLP probe that predicts $\theta$ from the frozen features of any model, the last two
-giving $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$ from their prediction $\hat\theta$.
-The MLP probe has the settings of appendix~\ref{app:training}, with one output trained on the mean squared error.
-
-An MLP probe on the \Kres-class features reaches \VResMlpRes\%, against \VResSoftDrop\% for the soft-drop mass;
-with the regression in pretraining it reaches \VResMlpResMass\%, and the regression output itself \VResHeadResMass\%
-(figure~\ref{fig:mass} and table~\ref{tab:mass}).
-
-\input{tables/table4}
-
-Figure~\ref{fig:mass} shows the resolution for each label set.
-
-\vfig{figE1_mass}{Jet mass resolution (a) of an MLP probe on the frozen features of each label set (open markers)
-and (b) of the mass output of the networks pretrained with the regression (filled). The dashed line is the soft-drop
-mass.}{fig:mass}
