@@ -1,12 +1,15 @@
 \subsection{Accuracy and heavy-flavor separation}\label{sec:accuracy}
 
-All four nested label sets are evaluated on the same \Kfull{} JetClass-II classes (figure~\ref{fig:rankings}(a)).
+All four nested label sets are evaluated on the same \Kfull{} JetClass-II classes (figure~\ref{fig:rankings}(a) and
+table~\ref{tab:probes}).
 With a linear probe on the frozen features, accuracy falls by \absv{\TpVPdLpJcTwoAccCoarseFull} points from the finest
 to the coarsest set, and most of that loss, \TpVStepLpJcTwoResMidRaw{} points, occurs in the step from \Kres{} to
 \Kmid{} classes.
 The classes that lose most recall there are those merged only because they differ in electron or muon flavor
 (table~\ref{tab:eone}), even though the particle type is among the inputs.
 An MLP probe on the same features ranks the label sets in the same order (appendix~\ref{app:tokens}).
+
+\input{tables/table2}
 
 For an analysis that must tell bottom from charm, the decisive step comes later.
 The \Kmid-class labels still distinguish $X\to b\bar b$ from $X\to c\bar c$, and a binary probe on the \Kmid-class
