@@ -1617,7 +1617,7 @@ CAPTIONS = {
     "tab:mass": r"Jet-mass resolution $\sigma_r$ and median response of the estimated mass over the generator-level mass, "
                 r"on JetClass-II test jets with a generator-level match.",
     "tab:published": r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination (lower "
-                     r"block), as each paper reports them; ours are the mean $\pm$ standard deviation over three runs. The "
+                     r"block), as each paper reports them. Ours are the mean $\pm$ standard deviation over three runs. The "
                      r"quark--gluon rows with particle types use the five types of our inputs. A dash marks a value the "
                      r"paper does not report.",
 }
@@ -1756,7 +1756,7 @@ def table_inputs(tex: str) -> str:
 
 
 PUBLISHED_CAPTION_BLOCKS = (r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination "
-                            r"(lower block), as each paper reports them; ours are the mean $\pm$ standard deviation over "
+                            r"(lower block), as each paper reports them. Ours are the mean $\pm$ standard deviation over "
                             r"three runs. The quark--gluon rows with particle types use the five types of our inputs. "
                             r"A dash marks a value the paper does not report.")
 # RW-E a (user 2026-12-16): no single-run rows in any table; the kinematic-inputs model has one run.
@@ -1868,7 +1868,7 @@ def load_ovo() -> dict:
 
 
 PUBLISHED_CAPTION = (r"Published models beside ours on JetClass, top tagging and quark--gluon discrimination, as each "
-                     r"paper reports them; ours are the mean $\pm$ standard deviation over three runs, with as many decimals as the most "
+                     r"paper reports them. Ours are the mean $\pm$ standard deviation over three runs, with as many decimals as the most "
                      r"precise published value of the column. AUC on "
                      r"JetClass averages over pairs of classes, as published; with equal class counts it equals the "
                      r"average over classes against the rest. The quark--gluon rows that use particle types are each paper's variant with five types (charged and neutral hadrons, photons, electrons, muons), the types of our inputs (table~\ref{tab:inputs}). The row ``188 "

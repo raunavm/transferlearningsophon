@@ -826,7 +826,7 @@ def _grouped(rows: list, cells, ncol: int) -> list:
 # RW-D2 (user brief): the main-text table 3 holds the mass resolution of the frozen features and the two fine-tuned
 # accuracies at 10^6 jets, each dataset labeled; the full comparison (tab:auxmass) goes to appendix E.
 AUX_MAIN_ROWS = ("mass resolution", "fine-tuned accuracy")
-AUX_MAIN_CAPTION = (r"The auxiliary jet-mass regression for two label sets: the jet-mass resolution of an MLP probe on "
+AUX_MAIN_CAPTION = (r"The auxiliary jet-mass regression for two label sets, with the jet-mass resolution of an MLP probe on "
                     r"the frozen features (narrower is better) and the accuracy after fine-tuning on \FtSizeESix{} jets. "
                     r"The difference is the value with the regression minus that without it. Appendix~\ref{app:mass} "
                     r"gives every row.")
