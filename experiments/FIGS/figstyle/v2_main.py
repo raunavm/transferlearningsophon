@@ -262,7 +262,9 @@ FIG1B_COLS = (("X_bb", FIG1_JETS_JSON, "label_X_bb", r"$X\to b\bar b$", r"b\bar 
               ("X_YY_ccqq", FIG1B_JETS_JSON, "label_X_YY_ccqq", r"$YY\to c\bar c q\bar q$", r"c\bar c q\bar q"),
               ("X_YY_bbqq", FIG1B_JETS_JSON, "label_X_YY_bbqq", r"$YY\to b\bar b q\bar q$", r"b\bar b q\bar q"))
 FIG1B_STEP, FIG1B_SPLIT = 1.95, 0.3       # cm between (b)'s jets; extra gap between the two- and four-quark jets
-FIG1_ROW, FIG1_TICK, FIG1_DROP = 0.3, 0.22, 0.38    # cm: text to a bracket, a bracket's ticks, its drop to the label
+# cm: the gap from the text above to a bracket (wide: each grouping is made from the 188 classes, not from the row
+# above; -ca 18 Dec), a bracket's short ticks, its drop to the label
+FIG1_ROW, FIG1_TICK, FIG1_DROP = 0.5, 0.15, 0.38
 
 
 def fig1b_groups() -> list:
@@ -318,7 +320,7 @@ def _flavor_panel(ax, y: float, txt: dict) -> None:
     """Fig. 1(b) from y (cm) down, in (a)'s language (HANDOFF FIG1B): a separator and its title; six real jets
     (X->bb, X->cc, and four X->YY->four-quark classes) with their 188-class names; one row per flavor-boundary
     grouping, named at the left, (a)'s connectors joining the columns that share a class over the merged name
-    (fig1b_groups)."""
+    (fig1b_groups), each bracket short and apart from the row above (the groupings are alternatives)."""
     W, r = S.PRINT_W, FIG1_R
     jets = {**json.loads(FIG1_JETS_JSON.read_text()), **json.loads(FIG1B_JETS_JSON.read_text())}
     xs = [W - 0.4 - r - (len(FIG1B_COLS) - 1 - i) * FIG1B_STEP - (FIG1B_SPLIT if i < 2 else 0)
@@ -338,9 +340,9 @@ def _flavor_panel(ax, y: float, txt: dict) -> None:
         lab = {1: top - FIG1_TICK - FIG1_DROP}
         for lv in range(2, max(g[2] for g in groups) + 1):
             lab[lv] = lab[lv - 1] - FIG1_ROW - FIG1_TICK - FIG1_DROP
-        for a, b, lv, label in groups:
+        for a, b, lv, label in groups:                # self-contained: short ticks from its own tier
             mid = lab[lv] + FIG1_DROP
-            _link(ax, [xs[a], xs[b]] if a != b else [xs[a]], top, mid, lab[lv] + 0.2)
+            _link(ax, [xs[a], xs[b]] if a != b else [xs[a]], mid + FIG1_TICK, mid, lab[lv] + 0.2)
             ax.text((xs[a] + xs[b]) / 2, lab[lv], label, **txt)
         ax.text(0.15, lab[1], names[key], **{**txt, "ha": "left", "color": "black"})
         y = min(lab.values())

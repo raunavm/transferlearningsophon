@@ -179,7 +179,7 @@ def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
     assert {(matplotlib.colors.to_hex(ln.get_color()), ln.get_linewidth()) for ln in ax.lines} == {
         (matplotlib.colors.to_hex(S.GREY_MID), V.FIG1_LW)}
     assert all(matplotlib.colors.to_hex(t.get_color()) == "#000000" for t in ax.texts if t.get_text().endswith("classes"))
-    assert round(fig.get_figheight() / S.CM, 1) <= 13.0
+    assert round(fig.get_figheight() / S.CM, 1) <= 14.0
 
 
 def test_fig2_accuracy_of_each_label_set(figures):
