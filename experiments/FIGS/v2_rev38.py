@@ -130,6 +130,24 @@ def e1(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
     return out, lines
 
 
+def column_places(all_vals: dict, out: dict) -> None:
+    """RW-F 8 (user 2026-12-17): fixed decimals per column in table C2's upper block (the nested sets and the random
+    groupings) and in table A3 (the flavor-boundary groupings): each pair's cells at one place, the rule of every
+    other table (mlst_v2_tables.value_table: the most common PDG place of the column's rows, the larger on a tie)."""
+    import mlst_v2_tables as MV
+    groups = (tuple(SETS) + (("RAND", "Rand"),), tuple((a, w) for a, _, w in FLAV))
+    for pw, vals in all_vals.items():
+        for group in groups:
+            st = {w: (float(np.mean(vals[a])), float(np.std(vals[a], ddof=1)))
+                  for a, w in group if a in vals and len(vals[a]) > 1}
+            got = [p for p in (MV._place(m, s) for m, s in st.values() if s) if p is not None]
+            if not got:
+                continue
+            place = max(set(got), key=lambda p: (got.count(p), p))
+            for w, (m, s) in st.items():
+                out[f"VRejNinetyTab{pw}{w}"] = MV.pm_column(m, s, place)
+
+
 # ------------------------------------------------------------------ E2
 def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list, str]:
     """Rej90 for the seven pairs and every label set: the nested sets and the random groupings from pairs_rej90/, the
@@ -195,6 +213,7 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
                      + f"{[round(v, 1) for a, v in rand.items() if st(a) == 'partly']}"
                      + ("; flavor-boundary runs " + ", ".join(f"{a} {[round(x, 1) for x in vals[a]]}" for a, _, _ in FLAV)
                         if flav is not None else "; MISSING: no stored probe of the flavor-boundary groupings"))
+    column_places(all_vals, out)
     o, ln = rwd_factors(all_vals)
     out.update(o); lines += ln
     for arm in ("R42_Q1", "RAND"):

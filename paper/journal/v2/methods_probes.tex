@@ -2,15 +2,15 @@
 
 A linear probe~\cite{alain} is a multinomial logistic regression on the standardized frozen features, with its L2
 penalty chosen on validation jets~\cite{kornblithtransfer,simclr}.
-On JetClass-II it is trained on \VProbeNTrain{} jets, at most \VProbePerClassMax{} per class, and tested on a
-class-capped sample of \JcBalNTest{} jets, at most \JcBalTestPerClass{} per class.
+On JetClass-II it is trained and tested on class-capped samples, with at most a fixed number of jets per class
+(appendix~\ref{app:training}).
 An MLP probe, with one hidden layer of \VMlpHidden{} units, reads the same features nonlinearly
 (appendix~\ref{app:training}).
 As references we also probe an untrained network in \VRunsWord{} random initializations and the checkpoint released with
 Sophon~\cite{sophon}.
 
 A binary probe is the same regression for one pair of classes, such as $X\to b\bar b$ against $X\to c\bar c$.
-It is trained on up to \JcBalPairTrainPerSide{} and tested on up to \JcBalPairTestPerSide{} jets of each side; a side
+It is trained and tested on up to a fixed number of jets of each side; a side
 that combines several classes draws its jets uniformly from them, in their natural mix.
 The \Kfull-way linear probe also yields a binary score for any pair, $P_S/(P_S+P_B)$, where $P_S$ and $P_B$ sum its
 class probabilities over the signal and the background classes.
@@ -22,7 +22,7 @@ The reference is the same network trained from random weights on the downstream 
 On JetClass-II and JetClass we fine-tune on \FtSizeESix{} jets, and on \VSzNSmallerWord{} smaller sets from
 \VSzSmallestN{} to \VSzLargestNewN{} jets, for $\max(\VSzStepsFloor, \VSzStepsPerJet\,N)$ optimizer steps on $N$
 jets.
-The weights with the best accuracy on \FtValJetsFixed{} validation jets are kept.
+The weights with the best accuracy on validation jets are kept.
 The learning rate is chosen on these jets for each task and training size and shared by all pretrained models
 (appendix~\ref{app:training}).
 On top tagging and quark--gluon discrimination we fine-tune on the full training sets with the published recipe of the

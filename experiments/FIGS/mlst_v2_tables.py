@@ -175,7 +175,7 @@ def table1(maps: dict, runs: dict) -> str:
         b.append(f"{TABLE1_NAMES[arm]} & {cls(maps[arm])} & {TABLE1_MERGES[arm]} & {len(runs[arm])}" + r" \\")
     b += [r"\midrule",
           rf"17 classes (random) & {res} + {qcd} & Group resonant classes at random & {len(rand)}\,$\times$\,1 \\",
-          rf"Flavor-boundary groupings & {res} + {qcd} & Vary the grouping of four-quark decays & {len(FLAV)}\,$\times$\,{n_flav} \\",
+          rf"Flavor-boundary groupings & {res} + {qcd} & Move four-quark decays, return other classes & {len(FLAV)}\,$\times$\,{n_flav} \\",
           rf"Mass regression & {cls(maps['L162'])}, {cls(maps['R16_Q1'])} & Add a mass target to 162 or 17 classes & "
           rf"{len(MASS)}\,$\times$\,{n_mass} \\",
           r"\midrule", rf"Total pretraining runs & & & {total} \\", r"\bottomrule", r"\end{tabular*}"]
@@ -314,14 +314,6 @@ def paren(pm: str) -> str:
     if "." in s and float(s) < 1:
         s = str(int(s.replace(".", "")))
     return f"{m['m']}({s})"
-
-
-def paren_row(row: str) -> str:
-    """A tabular row with every "mean +- sd" cell in the concise form (paren); any other line as it is."""
-    if " & " not in row or not row.rstrip().endswith(r"\\"):
-        return row
-    cells = row.rstrip().removesuffix(r"\\").split(" & ")
-    return " & ".join([cells[0]] + [paren(c.strip()) for c in cells[1:]]) + r" \\"
 
 
 def _place(mean: float, sd: float) -> int | None:
@@ -1434,17 +1426,21 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                                          else [R._ft(per, k, m, n, "accuracy") for m in runs[a]]))
     # ledger 35, second pass (editor F10): JetClass beside JetClass-II, the two panels of the training-size figure.
     # User 2026-12-13 18:40 (item 6): every half-decade size (v2_sizes: the kept sizes from per, the new from the rows'
-    # read-out, a draft's unread cells DRAFT_CELL); seven columns fit the text only as 39.22(15) (STYLE section 2)
+    # read-out, a draft's unread cells DRAFT_CELL)
     SZ_ = SZ.Sizes(R, per, runs)
     blocks, unread = [], []
     for t, title in (("jc2b", "JetClass-II"), ("jc1", "JetClass")):
         ns = SZ_.sizes(t)
-        body, miss = value_table([(f"accuracy {n}", SZ_.column(t, n)) for n in ns], four + scr,
+        # RW-F 8 (user 2026-12-17): one notation, mean +- SD as every other table; transposed so that it fits: one row
+        # per training size, one column per model (value_table's rows are the sizes, its columns the models)
+        models = [r for r in four + scr if r is not None]
+        body, miss = value_table([(f"accuracy {name}", (lambda n, a=arm: SZ_.column(t, n)(a))) for name, arm, _k in models],
+                                 [(R._power(f"{n:e}"), n, min(k for _n, _a, k in models)) for n in ns],
                                  SZ.DRAFT_CELL if not SZ_.final else "--")
         unread += miss
-        blocks += [rf"\textit{{{title}}}\par\smallskip", r"\begin{tabular}{@{}l" + "c" * len(ns) + "@{}}", r"\toprule",
-                   " & " + " & ".join(R._power(f"{n:e}") for n in ns) + r" \\", r"\midrule", *body, r"\bottomrule",
-                   r"\end{tabular}", r"\par\medskip"]
+        blocks += [rf"\textit{{{title}}}\par\smallskip", r"\begin{tabular}{@{}l" + "c" * len(models) + "@{}}",
+                   r"\toprule", "Training jets & " + " & ".join(name for name, _a, _k in models) + r" \\", r"\midrule",
+                   *body, r"\bottomrule", r"\end{tabular}", r"\par\medskip"]
     if unread and SZ_.final:
         raise SystemExit(f"FATAL: tab:size lacks {unread} in a final build")
     if not SZ_.final:
@@ -1462,11 +1458,11 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                         [" & " + " & ".join(R._power(f"{n:e}") for n in bench[k]) + " & "
                          + R._power(f"{sizes[k]:e}") + r"$^{\dagger}$ \\"]), r"\par\medskip"]
     size = "\n".join([r"\begin{table}[t]", r"\centering",
-                       r"\caption{Fine-tuned accuracy (\%) against the number of training jets; mean and standard "
-                       r"deviation over the three seeds, the deviation in units of the last digit in brackets. "
+                       r"\caption{Fine-tuned accuracy (\%) against the number of training jets; mean $\pm$ standard "
+                       r"deviation over runs. "
                        r"The JetClass-II set of \VSzShortN{} jets holds "
                        r"\VSzJcTwoShortJets.}\label{tab:size}",
-                       r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", *map(paren_row, blocks[:-1]),
+                       r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", *blocks[:-1],
                        r"\end{table}", ""])
     sz_macros, sz_lines = SZ.macros(SZ_)
     print("\n".join(sz_lines))
@@ -1617,8 +1613,7 @@ CAPTIONS = {
     "tab:resonance": r"Signal efficiency (\%) at \VXbxEpsB\% background efficiency on the resonance benchmark, for a "
                      r"classifier on the frozen features of each model, for the same network trained from scratch, and "
                      r"for Sophon's selection from the output scores, which applies only where $X\to b\bar b$ is a class.",
-    "tab:size": r"Fine-tuned accuracy (\%) on JetClass-II and JetClass against the number of labeled training jets, with "
-                r"the standard deviation in units of the last digit in brackets.",
+    "tab:size": r"Fine-tuned accuracy (\%) on JetClass-II and JetClass against the number of labeled training jets.",
     "tab:mass": r"Jet-mass resolution $\sigma_r$ and median response of the estimated mass over the generator-level mass, "
                 r"on JetClass-II test jets with a generator-level match.",
     "tab:published": r"Published models beside ours on top tagging (upper block) and quark--gluon discrimination (lower "

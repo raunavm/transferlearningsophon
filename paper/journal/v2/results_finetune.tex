@@ -7,10 +7,13 @@ after fine-tuning on \VSzSmallestN{} jets and by \absv{\TpVPdFtJcTwoAccCoarseFul
 jets.
 At every size the \Kcoarse-class model is still more accurate than the network trained from scratch on both JetClass-II
 and JetClass (table~\ref{tab:size}).
-\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
 
 Heavy-flavor separation narrows too but stays significant (figure~\ref{fig:finetune}(c)).
-With \FtSizeESix{} labeled jets, scored by the \Kfull-way outputs on the same test jets (section~\ref{sec:probes}), the
-\Kcoarse-class model selects \absv{\TpVEffOneDiffLpBbCoarseRaw} percentage points fewer $X\to b\bar b$ jets than the
-\Kfull-class model at 1\% $X\to c\bar c$ acceptance with frozen features, and \absv{\TpVEffOneDiffFtBbCoarseRaw} points
-fewer after fine-tuning.
+Figure~\ref{fig:finetune}(c) shows the signal efficiency at 1\% background efficiency of the \Kfull-way outputs on the
+same test jets, for the linear probe on the frozen features in the upper row and after fine-tuning on \FtSizeESix{}
+jets in the lower row (section~\ref{sec:probes}).
+For $X\to b\bar b$ against $X\to c\bar c$, the \Kcoarse-class model trails the \Kfull-class model by
+\absv{\TpVEffOneDiffLpBbCoarseRaw} percentage points with frozen features and by \absv{\TpVEffOneDiffFtBbCoarseRaw}
+points after fine-tuning.
+
+\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}

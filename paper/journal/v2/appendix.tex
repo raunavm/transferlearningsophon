@@ -51,7 +51,6 @@ separated, $b$-quark boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
 \end{table}
 
 \input{tab_flavrej}
-\FloatBarrier
 
 \section{Training and evaluation}\label{app:training}
 
@@ -174,7 +173,6 @@ $X\to YY\to b\bar bqq$ against $c\bar cqq$ (a), $X\to bc$ against $X\to bq$ and 
 $b\bar b$ against QCD jets with $c\bar c$ (c). Lower panels give the ratio to the \Kfull-class model. Curves stop where
 fewer than \MlstMinBkgPass{} background jets pass.}{fig:otherpairs}
 
-\FloatBarrier
 \subsection{Probes beyond the class token}\label{app:tokens}
 Table~\ref{tab:mlpgap} compares a linear and an MLP probe on the class token with a linear probe on the outputs for the
 individual particles.
@@ -184,14 +182,12 @@ The particle-token probe gives a smaller gap between the \Kfull- and nested \Kco
 
 \input{tab_mlpgap}
 
-\FloatBarrier
 \subsection{Resonance benchmark}
 Table~\ref{tab:resonance} gives the signal efficiencies behind figure~\ref{fig:transfer}(a, b), with the network trained from
 scratch and Sophon's selection from the output scores.
 
 \input{tables/table_resonance}
 
-\FloatBarrier
 \subsection{Training sizes}
 Figure~\ref{fig:probescaling} gives the accuracy of linear probes against the number of jets they are trained on, for
 all four tasks.
@@ -203,7 +199,6 @@ to their full training sets. Lower panels give the paired difference to the \Kfu
 Table~\ref{tab:size} gives the fine-tuned accuracies of figure~\ref{fig:finetune}(a, b) at every training size.
 
 \input{tables/table_size}
-\FloatBarrier
 
 \section{Comparison with published taggers}\label{app:published}
 On quark--gluon discrimination our fine-tuned network matches the published Particle Transformer fine-tuned from
@@ -214,7 +209,6 @@ to a common jet $p_{\mathrm T}$, as Sophon does.
 Table~\ref{tab:published} lists the published results beside ours.
 
 \input{tables/table_published}
-\FloatBarrier
 
 \section{Mass regression}\label{app:mass}
 
@@ -222,9 +216,7 @@ Table~\ref{tab:auxmass} gives every row of the comparison of section~\ref{sec:ma
 mass and the downstream tasks, without and with the regression, with the same uncertainty rule.
 
 \input{tables/table_auxmass}
-\FloatBarrier
 
-\FloatBarrier
 \subsection{Training sizes}
 Figure~\ref{fig:masssize} compares the models with and without the mass regression at every training size.
 The linear-probe accuracy on JetClass-II of the \Kres-class model with the regression is significantly lower than
@@ -235,7 +227,6 @@ regression against the number of training jets, fine-tuned on JetClass-II (a) an
 probe on the frozen features on JetClass-II (c) and JetClass (d). Lower panels give the value with the regression minus that
 without it, with its uncertainty.}{fig:masssize}
 
-\FloatBarrier
 \subsection{Projection of the features}
 Figure~\ref{fig:umapmass} projects the frozen features of the models with and without the mass regression for the
 jets of figure~\ref{fig:umap}.
@@ -246,16 +237,8 @@ $X\to c\bar c$ and $X\to q\bar q$ at \Kres{} classes, overlapping ones at \Kcoar
 with (b) the mass regression and of the \Kcoarse-class models without (c) and with (d) it, for the jets of
 figure~\ref{fig:umap}.}{fig:umapmass}
 
-\FloatBarrier
 \subsection{Mass resolution}
-For an estimate $m_{\mathrm{est}}$ of the jet mass, with response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$, the
-resolution is
-\begin{equation}
-  \sigma_r = \frac{q_{84.1} - q_{15.9}}{2\,q_{50}} ,
-  \label{eq:resolution}
-\end{equation}
-with $q_p$ the $p$th percentile of $r$ on the JetClass-II test jets with a matched generator-level jet.
-We compare the reconstructed soft-drop mass, the regression output of the models of section~\ref{sec:massmethod}, and an
+For the resolution of equation~(\ref{eq:resolution}) we compare the reconstructed soft-drop mass, the regression output of the models of section~\ref{sec:massmethod}, and an
 MLP probe that predicts $\theta$ from the frozen features of any model, the last two
 giving $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$ from their prediction $\hat\theta$.
 The MLP probe has the settings of appendix~\ref{app:training}, with one output trained on the mean squared error.
@@ -271,4 +254,3 @@ Figure~\ref{fig:mass} shows the resolution for each label set.
 \vfig{figE1_mass}{Jet mass resolution of an MLP probe on the frozen features (open markers) and of the mass output of
 the networks pretrained with the regression (filled), for each label set. The dashed line is the soft-drop
 mass.}{fig:mass}
-\FloatBarrier

@@ -12,9 +12,13 @@ The loss adds a log-cosh term to the cross-entropy $\Lcls$,
   L = \Lcls + \lambda\,\langle \ln\cosh(\hat\theta - \theta)\rangle, \qquad \lambda = \MlstMassLambda,
   \label{eq:massloss}
 \end{equation}
-where the brackets average over the jets of a batch.
+where the brackets average over the jets of a batch; $\lambda$ was not tuned.
 With the regression, each of the two label sets is pretrained twice; each run starts from the same initial weights
 and sees the same jets as a run without the regression.
 From frozen features, an MLP probe predicts $\theta$ and gives $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$.
-We judge a mass estimate $m_{\mathrm{est}}$ by its resolution $\sigma_r$, the half-width of the central 68\% of
-$m_{\mathrm{est}}/m_{\mathrm{gen}}$ divided by the median of $m_{\mathrm{est}}/m_{\mathrm{gen}}$.
+We judge a mass estimate by the resolution of its response $r = m_{\mathrm{est}}/m_{\mathrm{gen}}$,
+\begin{equation}
+  \sigma_r = \frac{q_{84.1} - q_{15.9}}{2\,q_{50}} ,
+  \label{eq:resolution}
+\end{equation}
+with $q_p$ the $p$th percentile of $r$ on the JetClass-II test jets with a matched generator-level jet.
