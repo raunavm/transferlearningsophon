@@ -1683,7 +1683,7 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
     above, the y range the data's (coordinator 2026-12-11; ledger 37, 1.7 and part 3: no per-run ticks)."""
     chosen_epochs()                     # the build's checkpoints are the best of the last ten epochs
     docs, runs = M._load(C.P.DATA / "compute"), M._pooled(C.RUNS)
-    w, left, top = 11.0, 2.4, 2.75            # top: the legend's four rows
+    w, left, top = 11.0, 2.4, 2.2             # top: the legend's four rows (RWGFIGS 6: no empty band)
     h = 0.7 * w
     fig = S.figure_cm(S.PRINT_W, top + h + 1.25)
     ax = S.axes_cm(fig, left, top, w, h)
