@@ -639,7 +639,8 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
             dashed = [ln for ln in ax.lines if ln.get_color() == colours[net] and ln.get_linestyle() == "--"
                       and len(ln.get_xdata()) == len(ns)][0]
             assert np.allclose(dashed.get_ydata(), [np.mean(list(by_net[f"{net}_MASS"][n].values())) for n in ns])
-            assert dashed.get_markerfacecolor() != "white"          # every marker filled (HANDOFF RWFIGS (4))
+            # RWFFIGS 4 (rule i): open = linear probe (rows c, d), filled = fine-tuned (a, b)
+            assert (dashed.get_markerfacecolor() != "white") == (i < 2)
             want = {}
             for n in ns:                                            # recomputed here, not with v2_sizes
                 sides = []
@@ -662,7 +663,7 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
                 assert float(ln.get_ydata()[0]) == pytest.approx(d)
                 (_, y0), (_, y1) = c.get_segments()[0]
                 assert (y1 - y0) / 2 == pytest.approx(sg) and (y1 + y0) / 2 == pytest.approx(d)
-                assert ln.get_markerfacecolor() != "white"          # plain error bars, one marker style (RWFIGS (4))
+                assert (ln.get_markerfacecolor() != "white") == (i < 2)      # plain error bars; rule i fill
             filled[(i, net)] = [n for n in ns if abs(want[n][0]) > 3 * want[n][1]]       # more than 3 SD, not drawn
             if (i, net) in ((0, "R16_Q1"), (1, "R16_Q1")):       # the writing session's numbers (HANDOFF E3LOWER)
                 pins = {0: {100_000: (-0.804, 0.149), 300_000: (-0.759, 0.180)},
@@ -977,6 +978,10 @@ def test_rule_i_one_marker_per_position(figures):
             assert len(at) == len(set(at)), (stem, ax.get_title(), sorted(at))
             seen += 1
     assert seen >= 14       # Fig. 2 (3), Fig. 4 (6), Fig. 5 (2), C1 (2), E3 (2)
+    # the fill carries the read-out: Fig. 2 and C1 are linear probes on the frozen features, open
+    for stem in ("fig2_rankings", "fig3_merges"):
+        marks = [ln for ax in figures[stem].axes for ln in _marks(ax)]
+        assert marks and all(ln.get_markerfacecolor() in ("white", "w") for ln in marks), stem
 
 
 def test_rule_i_would_catch_an_offset_pair():

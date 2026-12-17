@@ -524,7 +524,7 @@ def draw_fig3_merges(path: pathlib.Path) -> None:
         runs = merge_change_runs(arm, rec, kind)
         for x, (k, _) in enumerate(MERGE_KINDS):
             if k in runs:
-                _bar(ax, x, runs[k], S.SERIES[arm], marker=S.MARKERS[arm], size=PT_DOT)
+                _bar(ax, x, runs[k], S.SERIES[arm], marker=S.MARKERS[arm], size=PT_DOT, filled=False)   # rule i: probe
                 m, s = mean_sd(runs[k])
                 vals += [m - s, m + s]
         ax.set_xlim(-0.5, len(MERGE_KINDS) - 0.5)
@@ -1309,11 +1309,12 @@ def _dodged_diffs(rx, runs_at: dict, net: str, filled: bool = True, j: float | N
     rx.plot(xs, means, color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.5)
 
 
-def _ft_look(net: str, dashed: bool = False) -> dict:
+def _ft_look(net: str, dashed: bool = False, open_: bool = False) -> dict:
+    """A size curve's look: filled markers (fine-tuned), open with open_ (a linear probe; rule i)."""
     base = net.removesuffix("_MASS")
     return {"color": S.SERIES[base], "linestyle": "--" if dashed else "-", "linewidth": S.LW_CURVE,
             "marker": S.MARKERS[base], "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[base],
-            "markeredgewidth": 0.9, "markerfacecolor": S.SERIES[base], "zorder": 2.6}
+            "markeredgewidth": 0.9, "markerfacecolor": "white" if open_ else S.SERIES[base], "zorder": 2.6}
 
 
 def draw_fig9_size(path: pathlib.Path) -> None:
@@ -1519,16 +1520,17 @@ def mass_tests(by_net: dict, net: str, n_test: int, e2_key: str) -> dict:
     return out
 
 
-def _dodged_tests(rx, tests: dict, net: str, j: float) -> None:
-    """A lower panel's tests (mass_tests), dodged by SIZE_DODGE_CM in x: delta as a filled marker with a bar of sigma,
-    joined by a line (HANDOFF RWFIGS (4): plain error bars, one marker style)."""
+def _dodged_tests(rx, tests: dict, net: str, j: float, filled: bool = True) -> None:
+    """A lower panel's tests (mass_tests), dodged by SIZE_DODGE_CM in x: delta as a marker with a bar of sigma, joined
+    by a line (HANDOFF RWFIGS (4): plain error bars); open for a linear probe (filled False; rule i)."""
     ns = sorted(tests)
     xs = [n * size_dodge(rx) ** j for n in ns]
     for x_, n in zip(xs, ns):
         d, sg = tests[n]
         rx.errorbar(x_, d, yerr=sg, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
         rx.plot([x_], [d], linestyle="none", marker=S.MARKERS[net], markersize=G.MARKER + 0.5,
-                markeredgecolor=S.SERIES[net], markeredgewidth=0.9, zorder=2.7, markerfacecolor=S.SERIES[net])
+                markeredgecolor=S.SERIES[net], markeredgewidth=0.9, zorder=2.7,
+                markerfacecolor=S.SERIES[net] if filled else "white")
     rx.plot(xs, [tests[n][0] for n in ns], color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.4)
 
 
@@ -1537,7 +1539,8 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
     17 classes without (solid) and with the mass regression (dashed, the same colour, as Fig. B1), fine-tuned
     (ft_size_runs) above, the linear probe (probe_scaling) below, mean over the three runs without and the two with;
     under each panel the build's test of with less without (mass_tests, HANDOFF E3LOWER: difference of the means,
-    combined SD, Table E2's at 10^6; HANDOFF RWFIGS (4): plain error bars, every marker filled)."""
+    combined SD, Table E2's at 10^6; HANDOFF RWFIGS (4): plain error bars; RWFFIGS 4 (rule i): the linear-probe rows'
+    markers open, the fine-tuned rows' filled)."""
     w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
     lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
     cell = h + 0.1 + lh + SIZE_ROW_GAP
@@ -1561,8 +1564,9 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
             axes.append(ax)
             for j, net in zip((-0.5, 0.5), nets):           # RWCFIGS: two sets, half a step each side
                 for m, dashed in ((net, False), (f"{net}_MASS", True)):
-                    _size_curve(ax, by_net[m], S.SERIES[net], _ft_look(m, dashed))
-                _dodged_tests(rx, mass_tests(by_net, net, n_test, E3_E2_KEY[(mode, task)]), net, j)
+                    _size_curve(ax, by_net[m], S.SERIES[net], _ft_look(m, dashed, open_=mode == "linear probe"))
+                _dodged_tests(rx, mass_tests(by_net, net, n_test, E3_E2_KEY[(mode, task)]), net, j,
+                              filled=mode == "fine-tuned")          # RWFFIGS 4 (rule i): open = linear probe
             rx.axhline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=2.0)
             _size_ylims(ax, rx)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
@@ -1788,8 +1792,8 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
         _rows(ax, [RANK_ROWS[n] for n in NETS], RANK_Y)
         ax.axhline(RANK_DIVIDER, color="0.45", linewidth=0.7, linestyle=":", zorder=0.6)
         for y, net in zip(RANK_Y, NETS):
-            _bar(ax, vals[key][net], y, S.SERIES[net], marker=CURVE_MARKERS[net], caps=RANK_CAP,
-                 size=RANK_DOT * (0.9 if CURVE_MARKERS[net] == "D" else 1.0))
+            _bar(ax, vals[key][net], y, S.SERIES[net], marker=CURVE_MARKERS[net], caps=RANK_CAP, filled=False,
+                 size=RANK_DOT * (0.9 if CURVE_MARKERS[net] == "D" else 1.0))      # RWFFIGS 4 (rule i): probes open
         if key is None:
             e = [m + k * s for n in NETS for m, s in [mean_sd(vals[None][n])] for k in (-1, 1)]
             ax.set_xlim(2 * math.floor(min(e) / 2 - 0.3), 2 * math.ceil(max(e) / 2 + 0.3))
