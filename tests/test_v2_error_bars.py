@@ -8,8 +8,9 @@ draws its own bars or bands is called. The checker is itself tested on violating
 One named exception, TEST_BARS (user 2026-12-13 ~00:25, DECISIONS_LEDGER item 1b; HANDOFF ERRBARS 15 Dec): the mass
 comparisons are quoted with the combined SD the build's test uses, not a spread over runs, in Fig. E2 (Table E2's rows,
 massdiff_rows) and in Fig. E3's lower panels (mass_tests: v2_sizes.test, Table E2's bootstrap at 10^6). Those two
-errorbar calls only, and only with bar arguments built from those values: E2's from massdiff_rows' records, E3's from
-_dodged_tests' tests argument, which every call fills with mass_tests(...). Their values are checked against Table E2
+calls only, and only with bar or band arguments built from those values: E2's errorbar from massdiff_rows' records,
+E3's band (fill_between, RWGFIGS: rule i, no markers) from _test_band's tests argument, which every call fills with
+mass_tests(...). Their values are checked against Table E2
 and a recomputed test in tests/test_v2_main_figures.py."""
 import ast
 import pathlib
@@ -26,8 +27,8 @@ SOURCE = "mean_sd"
 NOT_UNCERTAINTY = {("draw_figB1_validation", "axvspan"),      # Fig. B1: the last ten epochs shaded, not an uncertainty
                    ("draw_figE2_massdiff", "axvspan")}       # Fig. E2: the axis's linear region shaded, not an uncertainty
 # (function, call): where its bar arguments must come from, a function called or a parameter (see the docstring)
-TEST_BARS = {("draw_figE2_massdiff", "errorbar"): "massdiff_rows", ("_dodged_tests", "errorbar"): "tests"}
-TEST_FEED = ("_dodged_tests", 1, "tests", "mass_tests")       # its tests argument (position, name) is mass_tests(...)
+TEST_BARS = {("draw_figE2_massdiff", "errorbar"): "massdiff_rows", ("_test_band", "fill_between"): "tests"}
+TEST_FEED = ("_test_band", 1, "tests", "mass_tests")          # its tests argument (position, name) is mass_tests(...)
 NOT_SPREAD = {("build", "hypot")}                  # Fig. 1's jet sketches: a track's normal, geometry
 SPREAD = {"std", "nanstd", "var", "nanvar", "hypot", "percentile", "nanpercentile", "quantile", "nanquantile", "ptp",
           "sem", "_spread", "_sd", "_boot_mean", "rejection_rel_error", "_rel_error"}
@@ -68,6 +69,12 @@ def _carried(node, src: str) -> set:
         return {node.id}
     if isinstance(node, ast.Subscript):
         return _carried(node.value, src)
+    if isinstance(node, (ast.ListComp, ast.GeneratorExp)):     # [f(src[k]) for k in src]: values, indexed by keys
+        local = set().union(*(_targets(g.target) for g in node.generators))
+        elt = _carried(node.elt, src)
+        if elt & local:                                        # the loop's own names (keys) as values: not src's
+            return elt
+        return elt | set().union(*(_carried(g.iter, src) for g in node.generators))
     if isinstance(node, ast.Call):
         f = (_dotted(node.func) or "").split(".")[-1]
         if f == src:
@@ -188,11 +195,13 @@ BAD = {
                                "        ax.errorbar(1, 2, xerr=max(float(r['rel_sd_pct']), 1))\n"),
     "an E2 bar from runs": ("def draw_figE2_massdiff(ax, v):\n    recs = massdiff_rows()\n    sd = v[0]\n"
                             "    ax.errorbar(1, 2, xerr=sd)\n"),
-    "an E3 bar not from its tests": ("def _dodged_tests(rx, tests, net, j):\n    d, sg = tests[0]\n"
-                                     "    rx.errorbar(1, d, yerr=2 * j)\n"),
-    "E3 tests not from mass_tests": ("def _dodged_tests(rx, tests, net, j):\n    d, sg = tests[0]\n"
-                                     "    rx.errorbar(1, d, yerr=sg)\n\ndef draw(rx, t):\n"
-                                     "    _dodged_tests(rx, t, 'L162', 0)\n"),
+    "an E3 band not from its tests": ("def _test_band(rx, tests, net, j):\n    lo = [tests[n][0] for n in tests]\n"
+                                      "    rx.fill_between([1], y1=lo, y2=[2 * j])\n"),
+    "an E3 band from a loop name": ("def _test_band(rx, tests, net, j):\n    hi = [n for n in tests]\n"
+                                    "    rx.fill_between([1], y1=hi, y2=hi)\n"),
+    "E3 tests not from mass_tests": ("def _test_band(rx, tests, net):\n    lo = [tests[n][0] for n in tests]\n"
+                                     "    rx.fill_between([1], y1=lo, y2=lo)\n\ndef draw(rx, t):\n"
+                                     "    _test_band(rx, t, 'L162')\n"),
 }
 
 
@@ -212,8 +221,8 @@ def test_the_check_fails_on_the_figure_module_with_one_bar_added():
     assert bad != src and violations(bad)
     bad = src.replace("ax.errorbar(xm, ym, xerr=xs, yerr=ys,", "ax.errorbar(xm, ym, xerr=xs, yerr=2 * BAR,", 1)
     assert bad != src and violations(bad)
-    for old, new in (("xerr=sd, fmt", "xerr=2 * sd + BAR, fmt"), ("yerr=sg, fmt", "yerr=VS.SIGMA, fmt"),
-                     ("_dodged_tests(rx, mass_tests(", "_dodged_tests(rx, dict(")):
+    for old, new in (("xerr=sd, fmt", "xerr=2 * sd + BAR, fmt"), ("y1=lo, y2=hi", "y1=lo, y2=VS.SIGMA"),
+                     ("_test_band(rx, mass_tests(", "_test_band(rx, dict(")):
         bad = src.replace(old, new, 1)
         assert bad != src and violations(bad), old
 

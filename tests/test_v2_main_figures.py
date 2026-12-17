@@ -429,7 +429,7 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
         assert final
         assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
         # RWGFIGS 3 (rule i): a line in the set's style with its SD band at each size, no markers, no dodge
-        assert np.allclose(line.get_xdata(), sorted(diffs)) and line.get_linestyle() == V.CURVE_LS["R16_Q1"]
+        assert np.allclose(line.get_xdata(), sorted(diffs)) and line.get_linestyle() == "-"      # as the upper curve
         assert not _marks(rx) and len([c for c in rx.collections if len(c.get_paths())]) == len(V.SIZE_SETS) - 1
         assert ax.yaxis.labelpad == pytest.approx(rx.yaxis.labelpad + V.SIZE_YPAD)    # the style's pad + 1 pt
         fmt = rx.yaxis.get_major_formatter()
@@ -657,18 +657,17 @@ def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):
             row = e2[(V.E3_E2_KEY[(V.E3_ROWS[i // 2], task)], {"L162": "162 classes", "R16_Q1": "17 classes"}[net])]
             assert want[V.E3_E2_N][0] == pytest.approx(float(row["delta"]), abs=1e-3)
             want[V.E3_E2_N] = (float(row["delta"]), float(row["sigma"]))          # 10^6 = Table E2's delta, sigma
-            marks = [ln for ln in rx.lines if len(ln.get_xdata()) == 1 and ln.get_marker() not in ("None", None, "")
-                     and matplotlib.colors.same_color(ln.get_markeredgecolor(), colours[net])]
-            assert len(marks) == len(ns)
-            bars = [c for c in rx.collections if type(c).__name__ == "LineCollection"
-                    and matplotlib.colors.same_color(c.get_colors()[0], colours[net])]
-            assert len(bars) == len(ns)
-            for ln, c, n in zip(marks, bars, ns):
-                d, sg = want[n]
-                assert float(ln.get_ydata()[0]) == pytest.approx(d)
-                (_, y0), (_, y1) = c.get_segments()[0]
-                assert (y1 - y0) / 2 == pytest.approx(sg) and (y1 + y0) / 2 == pytest.approx(d)
-                assert (ln.get_markerfacecolor() != "white") == (i < 2)      # plain error bars; rule i fill
+            # RWGFIGS (rule i): a solid line of delta in the set's colour with a band of sigma; no markers, no dodge
+            assert not _marks(rx)
+            line = [ln for ln in rx.lines if len(ln.get_xdata()) == len(ns)
+                    and matplotlib.colors.same_color(ln.get_color(), colours[net])][0]
+            assert line.get_linestyle() == "-" and np.allclose(line.get_xdata(), ns)
+            assert np.allclose(line.get_ydata(), [want[n][0] for n in ns])
+            band = [c for c in rx.collections if type(c).__name__ in ("PolyCollection", "FillBetweenPolyCollection")
+                    and matplotlib.colors.same_color(c.get_facecolor()[0][:3], colours[net])][0]
+            ys = band.get_paths()[0].vertices[:, 1]
+            assert ys.min() == pytest.approx(min(want[n][0] - want[n][1] for n in ns))
+            assert ys.max() == pytest.approx(max(want[n][0] + want[n][1] for n in ns))
             filled[(i, net)] = [n for n in ns if abs(want[n][0]) > 3 * want[n][1]]       # more than 3 SD, not drawn
             if (i, net) in ((0, "R16_Q1"), (1, "R16_Q1")):       # the writing session's numbers (HANDOFF E3LOWER)
                 pins = {0: {100_000: (-0.804, 0.149), 300_000: (-0.759, 0.180)},
@@ -759,7 +758,7 @@ def test_size_figures_lower_markers_apart_and_inside(figures):
     """HANDOFF RWCFIGS (user RW-C 5): in the lower panels of Figs. 5, E2 and the released C8 the markers at one training size are
     SIZE_DODGE_CM apart in print (so their bars do not overlap); in those and Fig. C6 every marker lies inside its
     panel (C6's 10^6 and full-set points, 0.1 cm apart, are two sizes)."""
-    for stem in ("figC8_benchmarks_size", "figE3_mass_size"):       # RWGFIGS 3: Figs. 4/9 and C5 have no markers below
+    for stem in ("figC8_benchmarks_size",):        # RWGFIGS: Figs. 4/9, C5 and E3 have no markers below
         fig = figures[stem]
         fig.canvas.draw()
         cm = fig.dpi * S.CM                                                          # pixels per cm
