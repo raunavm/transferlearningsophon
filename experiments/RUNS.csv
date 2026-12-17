@@ -3761,3 +3761,7 @@ render-checkpoint-e8ebcaf-raunav,2026-12-17T01:04:54Z,launch,RW-F final build (l
 mtx2-tests-rwffinal-e8ebcaf-raunav,2026-12-17T01:06:13Z,launched,"RW-F final tests (line 90).",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwffinal-e8ebcaf-raunav.yaml
 render-checkpoint-50b3777-raunav,2026-12-17T01:17:09Z,launch,RW-F layout build (line 90),experiments/FIGS/k8s/job-render-checkpoint-50b3777-raunav.yaml
 render-checkpoint-a852c43-raunav,2026-12-17T01:20:45Z,launch,RW-F layout build 2 (line 90),experiments/FIGS/k8s/job-render-checkpoint-a852c43-raunav.yaml
+render-checkpoint-88f6c5e-raunav,2026-12-17T01:25:20Z,launch,RW-F final build (line 90),experiments/FIGS/k8s/job-render-checkpoint-88f6c5e-raunav.yaml
+mtx2-tests-rwffinal2-88f6c5e-raunav,2026-12-17T01:26:39Z,launched,"RW-F final tests (line 90).",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwffinal2-88f6c5e-raunav.yaml
+render-checkpoint-88f6c5e-raunav,2026-12-17T01:33:13Z,result,"RW-F FINAL: 35 pp, overfull 0, no ??, no Type 3; zero-hit grep; pages read at 150 dpi (97903a9 all, e8ebcaf/88f6c5e changed pages; 9-35 text identical to e8ebcaf); audit/final_88f6c5e/deliver/paper_88f6c5e.pdf. Line 90.",-
+mtx2-tests-rwffinal2-88f6c5e-raunav,2026-12-17T01:33:13Z,result,"300 passed, 19 skipped (old pre-v2 paper's table tests, PI ledger 31.4), 0 failed.",-
