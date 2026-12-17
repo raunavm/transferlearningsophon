@@ -28,9 +28,9 @@ decays with gluons, such as $X\to YY\to b\bar bgg$, are never moved.
 The two other groupings move \VFlavOneMovedN{} of these classes to a destination group and return the same
 \VFlavOneBackN{} classes, $X\to\mu\mu$ and the decays $X\to YY$ to a quark pair and a muon or hadronic-tau pair.
 The source and destination groups then hold \VFlavOneShareSrcPct\% and \VFlavOneShareDstPct\% of the training jets
-with the $b$-quark boundary and \VFlavOneRShareSrcPct\% and \VFlavOneRShareDstPct\% with the random flavor boundary,
+with the \mbox{$b$-quark} boundary and \VFlavOneRShareSrcPct\% and \VFlavOneRShareDstPct\% with the random flavor boundary,
 against \VFlavZeroShareSrcPct\% and \VFlavZeroShareDstPct\% without a boundary.
-The $b$-quark boundary moves the \VFlavOneMovedBN{} classes that contain a bottom quark; the random flavor boundary
+The \mbox{$b$-quark} boundary moves the \VFlavOneMovedBN{} classes that contain a bottom quark; the random flavor boundary
 moves \VFlavOneRMovedN{} drawn at random, keeping each pair that differs by exchanging bottom and charm together.
 Table~\ref{tab:flavmaps} counts the pairs of four-quark classes that differ along one quark axis, light meaning $s$ or
 $q$, and the pairs each grouping separates; table~\ref{tab:flavrej} gives their rejection.
@@ -45,7 +45,7 @@ them each flavor-boundary grouping puts in different classes.}\label{tab:flavmap
 pairs among the four-quark classes & \VFlavOrbitPairsBC & \VFlavOrbitPairsBLight & \VFlavOrbitPairsCLight \\
 separated, no flavor boundary & 0 & 0 & 0 \\
 separated, random flavor boundary & 0 & \VFlavOneRSplitBl & \VFlavOneRSplitCl \\
-separated, $b$-quark boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
+separated, \mbox{$b$-quark} boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -217,6 +217,24 @@ mass and the downstream tasks, without and with the regression, with the same un
 
 \input{tables/table_auxmass}
 
+\subsection{Mass resolution}
+For the resolution of equation~(\ref{eq:resolution}) we compare the reconstructed soft-drop mass, the regression output of the models of section~\ref{sec:massmethod}, and an
+MLP probe that predicts $\theta$ from the frozen features of any model, the last two
+giving $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$ from their prediction $\hat\theta$.
+The MLP probe has the settings of appendix~\ref{app:training}, with one output trained on the mean squared error.
+
+An MLP probe on the \Kres-class features reaches \VResMlpRes\%, against \VResSoftDrop\% for the soft-drop mass;
+with the regression in pretraining it reaches \VResMlpResMass\%, and the regression output itself \VResHeadResMass\%
+(figure~\ref{fig:mass} and table~\ref{tab:mass}).
+
+\input{tables/table4}
+
+Figure~\ref{fig:mass} shows the resolution for each label set.
+
+\vfig{figE1_mass}{Jet mass resolution (a) of an MLP probe on the frozen features of each label set (open markers)
+and (b) of the mass output of the networks pretrained with the regression (filled). The dashed line is the soft-drop
+mass.}{fig:mass}
+
 \subsection{Training sizes}
 Figure~\ref{fig:masssize} compares the models with and without the mass regression at every training size.
 The linear-probe accuracy on JetClass-II of the \Kres-class model with the regression is significantly lower than
@@ -237,20 +255,3 @@ $X\to c\bar c$ and $X\to q\bar q$ at \Kres{} classes, overlapping ones at \Kcoar
 with (b) the mass regression and of the \Kcoarse-class models without (c) and with (d) it, for the jets of
 figure~\ref{fig:umap}.}{fig:umapmass}
 
-\subsection{Mass resolution}
-For the resolution of equation~(\ref{eq:resolution}) we compare the reconstructed soft-drop mass, the regression output of the models of section~\ref{sec:massmethod}, and an
-MLP probe that predicts $\theta$ from the frozen features of any model, the last two
-giving $m_{\mathrm{est}} = m_{\mathrm{SD}}\,e^{\hat\theta}$ from their prediction $\hat\theta$.
-The MLP probe has the settings of appendix~\ref{app:training}, with one output trained on the mean squared error.
-
-An MLP probe on the \Kres-class features reaches \VResMlpRes\%, against \VResSoftDrop\% for the soft-drop mass;
-with the regression in pretraining it reaches \VResMlpResMass\%, and the regression output itself \VResHeadResMass\%
-(figure~\ref{fig:mass} and table~\ref{tab:mass}).
-
-\input{tables/table4}
-
-Figure~\ref{fig:mass} shows the resolution for each label set.
-
-\vfig{figE1_mass}{Jet mass resolution (a) of an MLP probe on the frozen features of each label set (open markers)
-and (b) of the mass output of the networks pretrained with the regression (filled). The dashed line is the soft-drop
-mass.}{fig:mass}

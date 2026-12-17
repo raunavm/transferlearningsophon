@@ -38,7 +38,7 @@ We pretrain Sophon's network on the same JetClass-II jets with four nested label
 \Kcoarse{} classes, which merge first the QCD classes, then classes that differ in the type of lepton or in part of the
 type of quark, then classes that differ in any remaining quark type.
 Random groupings into \Kcoarse{} classes serve as a control, flavor-boundary groupings into \Kcoarse{} classes differ
-only in how decays to four quarks are grouped, and two of the label sets are also pretrained with an auxiliary
+in where decays to four quarks are grouped, and two of the label sets are also pretrained with an auxiliary
 regression of the jet mass.
 We evaluate every model in the two ways a pretrained network is used: with its weights held fixed, through a linear
 classifier on its final representation (a linear probe on the frozen features), and after fine-tuning all its weights.
