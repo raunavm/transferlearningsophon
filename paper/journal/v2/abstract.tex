@@ -1,16 +1,16 @@
-Supervised pretraining is a common route to foundation models, and its labels decide which distinctions a network
-learns.
-Their effect is hard to isolate, because published comparisons change the training data too.
-Jet tagging in particle physics, where every simulated example records how it was produced, allows a controlled test.
-We pretrain the Sophon (Signature-Oriented Pre-training for Heavy-resonance ObservatioN) transformer on the same
-JetClass-II jets with four nested label sets from \Kfull{} to \Kcoarse{} classes, random groupings into \Kcoarse{}
-classes, and groupings that differ in one flavor boundary.
-With coarser labels, a linear classifier on the frozen representation falls from \TaVLpJcTwoFull\% to
-\TaVLpJcTwoCoarse\% accuracy on the \Kfull{} classes.
-Separating bottom-quark from charm-quark decays degrades later, when the two first share a label, and charm
-rejection at fixed bottom efficiency ends \VRejFactorBbFullOverCoarse{} times lower than with the finest labels.
-Random groupings are more accurate than the \Kmid-class set but separate bottom from charm only half as well, so
-accuracy is a poor guide to what the representation encodes.
-Labeling which four-quark decays contain a bottom quark also improves bottom--charm separation in two-quark decays with
-unchanged labels.
-Fine-tuning on a million labeled jets narrows these gaps without closing them.
+In supervised pretraining, the labels determine which distinctions a network learns, but how finely to divide the
+training examples for transfer learning remains unclear, partly because published comparisons also change the
+training data.
+Simulated particle jets allow a controlled test: each records how it was produced and can be relabeled at any level of
+detail.
+We pretrain Sophon (Signature-Oriented Pre-training for Heavy-resonance ObservatioN), a transformer for classifying
+jets, on the same JetClass-II jets with four nested label sets, from \Kfull{} to \Kcoarse{} classes.
+Because every jet keeps its original label, each frozen network can be evaluated by a linear classifier on all
+\Kfull{} original classes.
+This classifier reaches \TaVLpJcTwoFull\% accuracy with the finest labels and \TaVLpJcTwoCoarse\% with the coarsest,
+but the cost is far larger for some distinctions.
+For jets from bottom-quark versus charm-quark decays, the false-positive rate at a 90\% true-positive rate is
+\VRejFactorBbFullOverCoarse{} times higher with the coarsest labels than with the finest.
+Grouping the classes at random into \Kcoarse{} labels yields higher overall accuracy than a finer physics-based label
+set, yet worse separation of these decays.
+Fine-tuning the whole network on one million labeled jets instead shrinks these differences without removing them.
