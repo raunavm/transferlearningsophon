@@ -133,16 +133,8 @@ beside the spread of runs.
 \section{Additional results}\label{app:results}
 
 \subsection{Recall by merge}
-Figure~\ref{fig:merges} groups the JetClass-II classes by what the coarser label set merges them with and shows how
-their recall changes under a linear probe.
-
-\vfig{fig3_merges}{Change in recall of the JetClass-II classes from the \Kfull-class model to the \Kmid-class (a) and
-\Kcoarse-class (b) models, under a linear probe on the frozen features. Classes are grouped by what the coarser set
-merges them with, with their number in brackets. The vertical line separates the classes merged with a flavor partner
-from the rest.}{fig:merges}
-
-Table~\ref{tab:eone} gives the mean change of each group; at \Kmid{} classes the classes merged only with classes that
-differ in lepton flavor lose the most.
+Table~\ref{tab:eone} groups the JetClass-II classes by what the coarser label set merges them with and gives the mean
+change of their recall under a linear probe.
 
 \input{tab_eone}
 
@@ -153,25 +145,13 @@ fine-tuned network, read out in the same way on the same jets.
 
 \input{tab_rejninety}
 
-Figure~\ref{fig:pairs} gives the full rejection curves behind figure~\ref{fig:rankings}(c).
-
-\vfig{fig5_bbcc}{Rejection of light QCD jets, without bottom, charm or strange quarks, against the efficiency for QCD
-jets with a bottom quark, for binary linear probes on the frozen features. The lower panel gives the ratio to the
-\Kfull-class model. Curves stop where fewer than \MlstMinBkgPass{} background jets pass.}{fig:pairs}
-
+\subsection{Projection of the features}\label{app:umap}
 Figure~\ref{fig:umap} projects the frozen features of the four nested label sets onto two dimensions for four kinds of
 jets.
 
 \vfig{fig4_umap}{UMAP~\cite{umap} projection of the frozen features of the \Kfull- (a), \Kres- (b), \Kmid- (c)
 and \Kcoarse-class (d) models for the same \MlstUmapJetsPerGroup{} test jets each of $X\to b\bar b$, $X\to c\bar c$,
 $X\to q\bar q$ and QCD, the QCD jets in grey.}{fig:umap}
-
-Figure~\ref{fig:otherpairs} gives the rejection curves of three further pairs.
-
-\vfig{figC1_pairs}{Background rejection of linear probes on the frozen features against signal efficiency, for
-$X\to YY\to b\bar bqq$ against $c\bar cqq$ (a), $X\to bc$ against $X\to bq$ and $X\to cs$ (b), and QCD jets with
-$b\bar b$ against QCD jets with $c\bar c$ (c). Lower panels give the ratio to the \Kfull-class model. Curves stop where
-fewer than \MlstMinBkgPass{} background jets pass.}{fig:otherpairs}
 
 \subsection{Probes beyond the class token}\label{app:tokens}
 Table~\ref{tab:mlpgap} compares a linear and an MLP probe on the class token with a linear probe on the outputs for the
@@ -189,13 +169,6 @@ scratch and Sophon's selection from the output scores.
 \input{tables/table_resonance}
 
 \subsection{Training sizes}
-Figure~\ref{fig:probescaling} gives the accuracy of linear probes against the number of jets they are trained on, for
-all four tasks.
-
-\vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the nested label sets against the number
-of training jets, on (a) JetClass-II, (b) JetClass, (c) top tagging and (d) quark--gluon discrimination, the last two up
-to their full training sets. Lower panels give the paired difference to the \Kfull-class model.}{fig:probescaling}
-
 Table~\ref{tab:size} gives the fine-tuned accuracies of figure~\ref{fig:finetune}(a, b) at every training size.
 
 \input{tables/table_size}
@@ -225,15 +198,9 @@ The MLP probe has the settings of appendix~\ref{app:training}, with one output t
 
 An MLP probe on the \Kres-class features reaches \VResMlpRes\%, against \VResSoftDrop\% for the soft-drop mass;
 with the regression in pretraining it reaches \VResMlpResMass\%, and the regression output itself \VResHeadResMass\%
-(figure~\ref{fig:mass} and table~\ref{tab:mass}).
+(table~\ref{tab:mass}).
 
 \input{tables/table4}
-
-Figure~\ref{fig:mass} shows the resolution for each label set.
-
-\vfig{figE1_mass}{Jet mass resolution (a) of an MLP probe on the frozen features of each label set (open markers)
-and (b) of the mass output of the networks pretrained with the regression (filled). The dashed line is the soft-drop
-mass.}{fig:mass}
 
 \subsection{Training sizes}
 Figure~\ref{fig:masssize} compares the models with and without the mass regression at every training size.

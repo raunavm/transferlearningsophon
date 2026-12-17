@@ -3767,3 +3767,7 @@ render-checkpoint-88f6c5e-raunav,2026-12-17T01:33:13Z,result,"RW-F FINAL: 35 pp,
 mtx2-tests-rwffinal2-88f6c5e-raunav,2026-12-17T01:33:13Z,result,"300 passed, 19 skipped (old pre-v2 paper's table tests, PI ledger 31.4), 0 failed.",-
 cluster-etcd-full,2026-12-17T02:01:15Z,incident,"NRP API refused job creation: etcdserver mvcc database space exceeded (render a38c63a); retrying every 10 min, nothing else touched",-
 local-build-a38c63a,2026-12-17T02:02:55Z,result,"USER-APPROVED LOCAL BUILD (cluster etcd full): tectonic on the laptop from a38c63a source + 88f6c5e generated tables (2 caption strings patched as in the generator) + figures f7afa970; floats.pdf 20 pp, 30 captions, none with colon/semicolon; paper 35 pp, no errors. Tests not run (cluster down).",audit/final_a38c63a_local/deliver
+render-checkpoint-a38c63a-raunav,2026-12-17T02:31:14Z,launch,captions without colons/semicolons after etcd outage (line 90),experiments/FIGS/k8s/job-render-checkpoint-a38c63a-raunav.yaml
+render-checkpoint-a38c63a-raunav,2026-12-17T02:31:35Z,launch,created by retry after etcd recovered (line 90),experiments/FIGS/k8s/job-render-checkpoint-a38c63a-raunav.yaml
+mtx2-tests-rwfcap-a38c63a-raunav,2026-12-17T02:34:13Z,launched,"tests at a38c63a (line 90).",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwfcap-a38c63a-raunav.yaml
+render-checkpoint-a38c63a-raunav,2026-12-17T02:39:38Z,result,"cluster build a38c63a clean (overfull 0); tests rwfcap 300 passed 19 skipped 0 failed",-

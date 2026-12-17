@@ -7,6 +7,7 @@ step is from \Kres{} to \Kmid{} classes, \TpVStepLpJcTwoResMidRaw{} points.
 Among the classes merged at that step, those that differ only by the exchange of electrons and muons show the largest
 mean drop in recall relative to the \Kfull-class model, \absv{\TpVEOneMidLeptonMeanRaw} points (table~\ref{tab:eone}),
 although the particle inputs identify both species.
+An MLP probe on the same features gives the same order of the label sets (appendix~\ref{app:tokens}).
 
 Heavy-flavor separation falls far more, and at a different step (figure~\ref{fig:rankings}(b) and
 figure~\ref{fig:boundary}(a)).
@@ -19,6 +20,6 @@ Most of this loss comes at the last step, where $X\to b\bar b$ and $X\to c\bar c
 QCD jets keep this separation at \Kmid{} classes, although their labels there are the same as at \Kcoarse{} classes.
 At 90\% efficiency for QCD jets with a bottom quark, the \Kmid-class features reject light QCD jets, those without a
 bottom, charm or strange quark, \VRejFactorQcdBMidOverCoarse{} times as strongly as the \Kcoarse-class features
-(figure~\ref{fig:rankings}(c)).
+(figure~\ref{fig:rankings}(c) and table~\ref{tab:rejninety}).
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}

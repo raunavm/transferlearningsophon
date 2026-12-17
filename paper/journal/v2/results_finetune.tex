@@ -1,17 +1,16 @@
 \subsection{Fine-tuning}\label{sec:finetune}
 
 Fine-tuning narrows the accuracy gap between the finest and coarsest label sets, the more so with more labeled jets
-(figure~\ref{fig:finetune}(a, b)).
+(figure~\ref{fig:finetune}).
 On JetClass-II the \Kcoarse-class model trails the \Kfull-class model by \absv{\TpVSzJcTwoCoarseFullSmallest} points
 after fine-tuning on \VSzSmallestN{} jets and by \absv{\TpVPdFtJcTwoAccCoarseFull} after fine-tuning on \FtSizeESix{}
 jets.
 At every size the \Kcoarse-class model is still more accurate than the network trained from scratch on both JetClass-II
 and JetClass (table~\ref{tab:size}).
 
-Heavy-flavor separation narrows too but stays significant.
-Figure~\ref{fig:finetune}(c--h) shows the signal efficiency at 1\% background efficiency of the \Kfull-way outputs on
-the same test jets, for the linear probe on the frozen features (c--e) and after fine-tuning on \FtSizeESix{} jets
-(f--h) (section~\ref{sec:probes}).
+Heavy-flavor separation narrows too but stays significant (figure~\ref{fig:rankings}).
+Its upper and lower rows read the frozen and the fine-tuned models in the same way, by the \Kfull-way scores on the
+same test jets (section~\ref{sec:probes}).
 For $X\to b\bar b$ against $X\to c\bar c$, the \Kcoarse-class model trails the \Kfull-class model by
 \absv{\TpVEffOneDiffLpBbCoarseRaw} percentage points with frozen features and by \absv{\TpVEffOneDiffFtBbCoarseRaw}
 points after fine-tuning.
