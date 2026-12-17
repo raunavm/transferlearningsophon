@@ -123,7 +123,9 @@ def test_no_label_is_an_internal_name_and_no_main_figure_shows_the_flavor_bounda
     bad = {stem: hits for stem, fig in figures.items() if (hits := [t for t in _texts(fig) if INTERNAL.search(t)])}
     assert not bad
     # RW-D: the flavor-boundary groupings are Fig. 3; no other main figure shows them
-    assert not [s_ for s_ in V.MAIN if s_ != "fig3_boundary" and any("boundary" in t for t in _texts(figures[s_]))]
+    # HANDOFF IOPFIGS: and Fig. 1(b), which shows the three groupings on six channels
+    assert not [s_ for s_ in V.MAIN if s_ not in ("fig3_boundary", "fig1_design")
+                and any("boundary" in t for t in _texts(figures[s_]))]
 
 
 def test_the_figures_rules(figures):
@@ -169,7 +171,7 @@ def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
     for _, groups in tree:
         assert all(n in texts for _, _, n in groups)
     assert {"188 classes", "162 classes", "43 classes", "17 classes"} <= set(texts)
-    assert sum(len(t.split()) for t in texts) <= 80, texts
+    assert sum(len(t.split()) for t in texts) <= 120, texts         # IOPFIGS: (b) adds its rows and headers
     # RWGFIGS 1 (user RW-G): no notes beside the links, every link thin grey, the row names black
     ax = fig.axes[0]
     assert not [t for t in ax.texts if t.get_gid() == V.DIRECT]
@@ -177,7 +179,7 @@ def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
     assert {(matplotlib.colors.to_hex(ln.get_color()), ln.get_linewidth()) for ln in ax.lines} == {
         (matplotlib.colors.to_hex(S.GREY_MID), V.FIG1_LW)}
     assert all(matplotlib.colors.to_hex(t.get_color()) == "#000000" for t in ax.texts if t.get_text().endswith("classes"))
-    assert round(fig.get_figheight() / S.CM, 1) <= 7.0
+    assert round(fig.get_figheight() / S.CM, 1) <= 10.0
 
 
 def test_fig2_accuracy_of_each_label_set(figures):
@@ -816,6 +818,25 @@ def _marks(ax) -> list:
 def _close(m: float, target: float, last: float) -> bool:
     """m rounds to target printed to the digit last (a table's last digit)."""
     return abs(m - target) <= last / 2 + 1e-9
+
+
+def test_fig1b_flavor_boundary_groupings_from_the_map(figures):
+    """HANDOFF IOPFIGS: Fig. 1(b) names the three groupings in rule b's words and boxes the six channels as the 17-class
+    maps of flavour_pair_map.v2.csv class them: X->bb with X->cc always; bbbb, cccc, bbqq, ccqq in one box without a
+    boundary, (bbbb, cccc | bbqq, ccqq) with the random one, (bbbb, bbqq | cccc, ccqq) with the b-quark one."""
+    fig = figures["fig1_design"]
+    texts = _texts(fig)
+    assert {"(a) Nested label sets", "(b) Flavor-boundary groupings", "no flavor boundary", "random flavor boundary",
+            r"$b$-quark boundary"} <= set(texts)
+    boxes = [t for t in texts if t.startswith("$") and r"\qquad" in t]
+    assert boxes == [r"$b\bar b\qquad c\bar c$", r"$bbbb\qquad cccc\qquad bbqq\qquad ccqq$",
+                     r"$b\bar b\qquad c\bar c$", r"$bbbb\qquad cccc$", r"$bbqq\qquad ccqq$",
+                     r"$b\bar b\qquad c\bar c$", r"$bbbb\qquad bbqq$", r"$cccc\qquad ccqq$"]
+    rows = {r["class_name"]: r for r in csv.DictReader((V.LABEL_MAP.parent / "flavour_pair_map.v2.csv").open())}
+    cls = lambda q, key: rows[f"label_X_YY_{q}"][key]            # noqa: E731
+    assert cls("bbbb", "FLAV_F1") == cls("bbqq", "FLAV_F1") != cls("cccc", "FLAV_F1") == cls("ccqq", "FLAV_F1")
+    assert cls("bbbb", "FLAV_F1R") == cls("cccc", "FLAV_F1R") != cls("bbqq", "FLAV_F1R") == cls("ccqq", "FLAV_F1R")
+    assert len({cls(q, "FLAV_F0") for q in ("bbbb", "cccc", "bbqq", "ccqq")}) == 1
 
 
 def test_fig2_grid_reproduces_table2_and_table_c2(figures):

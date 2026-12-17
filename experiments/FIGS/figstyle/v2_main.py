@@ -250,6 +250,40 @@ def fig1_tree() -> list:
     return out
 
 
+def _flavor_examples(ax, width: float) -> None:
+    """Fig. 1(b) (HANDOFF IOPFIGS, -ca 17 Dec): the three flavor-boundary groupings on six channels, boxes = the
+    classes of each 17-class map in flavour_pair_map.v2.csv (X->bb with X->cc in all three; the four-quark channels
+    together without a boundary, split two and two by the random and the b-quark boundary); the build stops if the
+    map says otherwise."""
+    with (LABEL_MAP.parent / "flavour_pair_map.v2.csv").open() as src:
+        rows = {r["class_name"]: r for r in csv.DictReader(src)}
+    ink = dict(va="center", color=FIG1_INK, fontsize=FIG1_FS)
+    ax.plot([.15, width - .15], [3.6, 3.6], color=S.GREY_MID, lw=FIG1_LW)        # as the links of (a)
+    ax.text(.15, 3.27, "(b) Flavor-boundary groupings", ha="left", **ink)          # rule b's words, its own line
+    ax.text(5.9, 2.84, "Two-quark decays", ha="center", **ink)
+    ax.text(11.4, 2.84, "Four-quark decays", ha="center", **ink)
+    examples = ("bbbb", "cccc", "bbqq", "ccqq")
+    for i, (key, label, _, _) in enumerate(BOUND_SETS):
+        y = 2.1 - i * .81
+        ax.text(.15, y, label, ha="left", **ink)
+        pair = {rows["label_X_" + q][key] for q in ("bb", "cc")}
+        groups = {}
+        for q in examples:
+            groups.setdefault(rows["label_X_YY_" + q][key], []).append(q)
+        if len(pair) != 1 or not pair.isdisjoint(groups) or \
+                sorted(map(len, groups.values())) != ([4] if i == 0 else [2, 2]):
+            raise SystemExit(f"FATAL: Fig. 1(b), {key}: the channels' classes are not the drawn ones")
+        def group(x, w, items, color):
+            ax.add_patch(matplotlib.patches.FancyBboxPatch(
+                (x - w/2, y - .30), w, .60, boxstyle="round,pad=0.01,rounding_size=0.08",
+                facecolor=color, edgecolor="#79848d", lw=.55))
+            ax.text(x, y, "$" + r"\qquad ".join(items) + "$", ha="center", **ink)
+        group(5.9, 3.2, (r"b\bar b", r"c\bar c"), "#ecf2f6")
+        for j, qs in enumerate(groups.values()):
+            x = 11.4 if len(groups) == 1 else 9.61 + j * 3.58
+            group(x, 6.90 if len(groups) == 1 else 3.32, qs, "#f5f5f5")
+
+
 def draw_fig1(path: pathlib.Path) -> None:
     """User 2026-12-11: the label sets as a tree. A row of real JetClass-II jets (eta-phi, marker area by the square root
     of pt, clipped to the jet radius; user 2026-12-11: no letters for the decay products), their 188-class names, and
@@ -257,7 +291,7 @@ def draw_fig1(path: pathlib.Path) -> None:
     each row named "N classes" in black (RWGFIGS 1, user RW-G: no notes, no colours)."""
     jets = json.loads(FIG1_JETS_JSON.read_text())
     tree = fig1_tree()
-    W, H = S.PRINT_W, 5.95
+    W, H = S.PRINT_W, 10.0              # HANDOFF IOPFIGS: (b) below (a)
     fig = S.figure_cm(W, H)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
@@ -267,7 +301,8 @@ def draw_fig1(path: pathlib.Path) -> None:
     txt = dict(fontsize=FIG1_FS, ha="center", va="center", color=FIG1_INK)
     r, sc = FIG1_R, FIG1_R / FIG1_DR
     xs = [W - 0.4 - FIG1_R - (len(FIG1_JETS) - 1 - i) * FIG1_STEP for i in range(len(FIG1_JETS))]
-    yj = H - 0.12 - r
+    ax.text(.15, H - .27, "(a) Nested label sets", va="center", fontsize=FIG1_FS, color=FIG1_INK)
+    yj = H - 0.64 - r
 
     for x, (key, _, _) in zip(xs, FIG1_JETS):
         j = jets[key]
@@ -303,6 +338,7 @@ def draw_fig1(path: pathlib.Path) -> None:
             ax.text((xs[a] + xs[b]) / 2, y, name, **txt)
         ax.text(0.15, y, S.LEGEND[col], **{**txt, "ha": "left", "color": "black"})
         prev = (groups, two)
+    _flavor_examples(ax, W)
     S.save(fig, path)
 
 
