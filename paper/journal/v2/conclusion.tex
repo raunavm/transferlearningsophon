@@ -1,12 +1,11 @@
 \section{Conclusion}\label{sec:conclusion}
 
-We relabeled one fixed sample of simulated jets with nested label sets, random groupings and flavor-boundary groupings,
-and asked what coarser pretraining labels cost.
-They cost accuracy on the pretraining classes and far more in the separation of bottom from charm.
-At a fixed number of classes, which classes are merged matters more than how many remain: random groupings keep most
-of the accuracy but less than half of the charm rejection, while the less accurate \Kmid-class set keeps most of it,
-and a flavor boundary drawn among four-quark decays improves separation in decays whose labels do not change.
-Fine-tuning on a million labeled jets narrows but does not close the heavy-flavor gap, and an auxiliary mass regression
-adds mass information to the features at a small cost in accuracy.
-Pretraining labels should encode the distinctions that downstream analyses need, and a frozen tagger should be chosen by
-the physics pairs an analysis needs, not by overall accuracy.
+We varied the labels of a supervised pretraining while holding its jets fixed.
+For frozen features, the best label set depends on the distinction an analysis needs.
+Accuracy on the pretraining classes and the separation of bottom from charm are lost at different steps of the label
+hierarchy, and random groupings that keep most of the accuracy reach only half the charm rejection of a less accurate
+set.
+Candidate label sets are therefore best compared on the signal and background of interest, at the efficiency the
+analysis requires.
+Fine-tuning reduces the cost of coarse labels, but a difference in bottom--charm separation remains after training on
+a million labeled jets.

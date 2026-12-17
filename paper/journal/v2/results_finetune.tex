@@ -1,18 +1,19 @@
 \subsection{Fine-tuning}\label{sec:finetune}
 
-Fine-tuning narrows the accuracy gap between the finest and coarsest label sets, the more so with more labeled jets
-(figure~\ref{fig:finetune}).
-On JetClass-II the \Kcoarse-class model trails the \Kfull-class model by \absv{\TpVSzJcTwoCoarseFullSmallest} points
-after fine-tuning on \VSzSmallestN{} jets and by \absv{\TpVPdFtJcTwoAccCoarseFull} after fine-tuning on \FtSizeESix{}
-jets.
-At every size the \Kcoarse-class model is still more accurate than the network trained from scratch on both JetClass-II
-and JetClass (table~\ref{tab:size}).
+How much of the cost of coarse labels does fine-tuning recover?
+Figure~\ref{fig:finetune} shows the accuracy after fine-tuning all weights on JetClass-II and on JetClass against the
+number of labeled jets.
+With \VSzSmallestN{} labeled JetClass-II jets the \Kcoarse-class model trails the \Kfull-class model by
+\absv{\TpVSzJcTwoCoarseFullSmallest} points, and with \FtSizeESix{} jets by \absv{\TpVPdFtJcTwoAccCoarseFull} points.
+On JetClass the gap shrinks in the same way, and at every size the \Kcoarse-class model remains more accurate than the
+network trained from scratch (table~\ref{tab:size}).
 
-Heavy-flavor separation narrows too but stays significant (figure~\ref{fig:rankings}).
-Its upper and lower rows read the frozen and the fine-tuned models in the same way, by the \Kfull-way scores on the
-same test jets (section~\ref{sec:probes}).
-For $X\to b\bar b$ against $X\to c\bar c$, the \Kcoarse-class model trails the \Kfull-class model by
-\absv{\TpVEffOneDiffLpBbCoarseRaw} percentage points with frozen features and by \absv{\TpVEffOneDiffFtBbCoarseRaw}
-points after fine-tuning.
+Accuracy is the only quantity we follow across training sizes.
+Bottom--charm separation is compared at \FtSizeESix{} labeled jets, where frozen and fine-tuned models are read out on
+equal terms through their \Kfull-class scores on the same test jets (figure~\ref{fig:rankings}, lower row).
+At 1\% $X\to c\bar c$ acceptance the gap in $X\to b\bar b$ efficiency between the \Kfull- and \Kcoarse-class models
+falls from \absv{\TpVEffOneDiffLpBbCoarseRaw} points with frozen features to \absv{\TpVEffOneDiffFtBbCoarseRaw} after
+fine-tuning.
+Fine-tuning thus reduces the gap between the two models in bottom--charm separation without closing it.
 
 \vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}

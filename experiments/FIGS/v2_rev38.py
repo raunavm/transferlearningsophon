@@ -868,7 +868,7 @@ def aux_table(rows: list, diffs: list) -> str:
         r"\begin{table}[t]\centering",
         r"\caption{Models pretrained without and with the auxiliary jet-mass regression, for two label sets, on the "
         r"pretraining task, the jet mass and the downstream tasks. The difference is the value with the regression minus "
-        r"that without it (section~\ref{sec:mass}). The validation accuracy is that of the pretraining checkpoint. "
+        r"that without it. The validation accuracy is that of the pretraining checkpoint. "
         r"Rej$_{30\%}$ and Rej$_{90\%}$ are background rejections at 30\% and 90\% signal efficiency.}\label{tab:auxmass}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", r"\begin{adjustbox}{max width=\linewidth}",
         r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule", head,

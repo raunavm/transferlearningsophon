@@ -1,25 +1,22 @@
 \subsection{Accuracy and heavy-flavor separation}\label{sec:accuracy}
 
-Coarser labels lower the accuracy of a linear probe on the frozen features for the \Kfull{} JetClass-II classes
-(figure~\ref{fig:rankings}(a)).
-The \Kcoarse-class features trail the \Kfull-class features by \absv{\TpVPdLpJcTwoAccCoarseFull} points, and the largest
-step is from \Kres{} to \Kmid{} classes, \TpVStepLpJcTwoResMidRaw{} points.
-Among the classes merged at that step, those that differ only by the exchange of electrons and muons show the largest
-mean drop in recall relative to the \Kfull-class model, \absv{\TpVEOneMidLeptonMeanRaw} points (table~\ref{tab:eone}),
-although the particle inputs identify both species.
-An MLP probe on the same features gives the same order of the label sets (appendix~\ref{app:tokens}).
+All four nested label sets are evaluated on the same \Kfull{} JetClass-II classes (figure~\ref{fig:rankings}(a)).
+With a linear probe on the frozen features, accuracy falls by \absv{\TpVPdLpJcTwoAccCoarseFull} points from the finest
+to the coarsest set, and most of that loss, \TpVStepLpJcTwoResMidRaw{} points, occurs in the step from \Kres{} to
+\Kmid{} classes.
+The classes that lose most recall there are those merged only because they differ in electron or muon flavor
+(table~\ref{tab:eone}), even though the particle type is among the inputs.
+An MLP probe on the same features ranks the label sets in the same order (appendix~\ref{app:tokens}).
 
-Heavy-flavor separation falls far more, and at a different step (figure~\ref{fig:rankings}(b) and
-figure~\ref{fig:boundary}(a)).
-A binary probe that selects $X\to b\bar b$ jets against $X\to c\bar c$ jets rejects $X\to c\bar c$ at 90\% signal
-efficiency \VRejFactorBbFullOverCoarse{} times as strongly with the \Kfull-class features as with the \Kcoarse-class
-features, \TrVRejNinetyBbFull{} against \TrVRejNinetyBbCoarse.
-
-Most of this loss comes at the last step, where $X\to b\bar b$ and $X\to c\bar c$ first share a label: the
-\Kmid-class features still give \VRejFactorBbMidOverCoarse{} times the \Kcoarse-class rejection.
-QCD jets keep this separation at \Kmid{} classes, although their labels there are the same as at \Kcoarse{} classes.
-At 90\% efficiency for QCD jets with a bottom quark, the \Kmid-class features reject light QCD jets, those without a
-bottom, charm or strange quark, \VRejFactorQcdBMidOverCoarse{} times as strongly as the \Kcoarse-class features
-(figure~\ref{fig:rankings}(c) and table~\ref{tab:rejninety}).
+For an analysis that must tell bottom from charm, the decisive step comes later.
+The \Kmid-class labels still distinguish $X\to b\bar b$ from $X\to c\bar c$, and a binary probe on the \Kmid-class
+features keeps most of the charm rejection of the \Kfull-class features.
+The two decays first share a label at \Kcoarse{} classes, and there the rejection collapses.
+At 90\% $X\to b\bar b$ efficiency it falls from \TrVRejNinetyBbFull{} with the \Kfull-class features to
+\TrVRejNinetyBbCoarse{} with the \Kcoarse-class features, a factor of \VRejFactorBbFullOverCoarse{}
+(figure~\ref{fig:boundary}(a) and table~\ref{tab:rejninety}).
+Figure~\ref{fig:rankings}(b) shows the same pattern in the scores of the \Kfull-class probe, which
+figure~\ref{fig:rankings} uses so that frozen and fine-tuned models are read out alike.
+Accuracy on the pretraining classes and heavy-flavor separation are thus lost at different steps of the hierarchy.
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}

@@ -1,18 +1,36 @@
 \subsection{Which merges matter}\label{sec:merges}
 
-At a fixed number of classes, which classes are merged matters more than how many remain.
-The random groupings are nearly as accurate as the \Kfull-class set (figure~\ref{fig:rankings}(a)).
-They reject $X\to c\bar c$ \VRejFactorBbRandOverCoarse{} times as strongly as the \Kcoarse-class set
-(figure~\ref{fig:boundary}(a)).
-Their rejection is under half the \Kfull-class one, also for the groupings that merge $X\to b\bar b$ with
-$X\to c\bar c$ (appendix~\ref{app:random}).
-The \Kmid-class set is \absv{\TpVDiffLpJcTwoRandMidRaw} points less accurate than the random groupings.
-It rejects $X\to c\bar c$ \VRejFactorBbMidOverRand{} times as strongly as they do.
-The \Kfull-way probe's own scores give the same order (table~\ref{tab:rejninety}).
+How much of this loss follows simply from having fewer classes?
+The random groupings have the same \Kcoarse{} outputs as the coarsest nested set, yet their features reject
+$X\to c\bar c$ \VRejFactorBbRandOverCoarse{} times as strongly, \TrVRejNinetyBbRand{} against \TrVRejNinetyBbCoarse{}
+at 90\% $X\to b\bar b$ efficiency (figure~\ref{fig:boundary}(a)).
+The three random groupings that give the two decays one label keep most of this advantage
+(appendix~\ref{app:random}).
+With \Kcoarse{} classes, charm rejection therefore varies nearly sixfold with which decays share a label.
 
-Of the flavor-boundary groupings, the \mbox{$b$-quark} boundary best separates the two-quark decays, whose labels never distinguish bottom from charm (figure~\ref{fig:boundary}(b)).
-At 90\% $X\to b\bar b$ efficiency it rejects $X\to c\bar c$ at \TrVRejNinetyTabBbFlavOne, against
-\TrVRejNinetyTabBbFlavOneR{} for the random flavor boundary, a significant difference, and the same holds for QCD jets
-with $b\bar b$ against those with $c\bar c$ (table~\ref{tab:flavrej}).
+The random groupings also show that accuracy is a poor guide to that choice.
+Judged by accuracy on the \Kfull{} classes, they are better than the \Kmid-class set by
+\absv{\TpVDiffLpJcTwoRandMidRaw} points (figure~\ref{fig:rankings}(a)).
+For a bottom signal with a charm background the order reverses: at the same $X\to b\bar b$ efficiency the
+\Kmid-class features give \VRejFactorBbMidOverRand{} times the charm rejection of the random groupings, and the order
+is the same when the \Kfull-class probe itself selects the decays (figure~\ref{fig:rankings}(b) and
+table~\ref{tab:rejninety}).
+
+QCD jets offer a clue to why.
+The \Kmid- and \Kcoarse-class sets both give all QCD jets one label and differ only in the labels of resonant decays,
+yet the \Kmid-class features separate QCD jets that contain a bottom quark from light QCD jets, those without a bottom,
+charm or strange quark, far better.
+At 90\% efficiency for the jets with a bottom quark they reject light QCD jets \VRejFactorQcdBMidOverCoarse{} times as
+strongly (table~\ref{tab:rejninety} and figure~\ref{fig:rankings}(c)).
+The network appears to learn to recognize bottom quarks from the decays whose labels require it and to apply this to
+jets whose labels do not.
+
+The flavor-boundary groupings test this directly.
+All three keep $X\to b\bar b$ and $X\to c\bar c$ in one class and differ in how decays to four quarks are grouped
+(section~\ref{sec:labelsets}).
+When the four-quark decays that contain a bottom quark are separated from the others, the rejection of $X\to c\bar c$
+reaches \TrVRejNinetyTabBbFlavOne, compared with \TrVRejNinetyTabBbFlavOneR{} when the same number of four-quark decays
+is moved at random (figure~\ref{fig:boundary}(b)).
+Flavor supervision in one decay channel thus carries over to another whose labels are unchanged.
 
 \vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}

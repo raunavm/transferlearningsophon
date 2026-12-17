@@ -7,7 +7,9 @@ inputs the network was pretrained with: the first provides only the particle mom
 \FillNFeatures{} inputs, and the second has no track displacements.
 Missing inputs are set to zero in fine-tuning and to typical values for the probes (appendix~\ref{app:training}).
 The resonance benchmark repeats Sophon's selection~\cite{sophon}.
-Within a soft-drop mass window of \XbxWindowLo{} to \XbxWindowHi~GeV, jets from a particle $X$ of mass \XbxMx~GeV
+The soft-drop mass $m_{\mathrm{SD}}$ of a jet is its mass after soft wide-angle particles are
+removed~\cite{softdrop}.
+Within a window of \XbxWindowLo{} to \XbxWindowHi~GeV in $m_{\mathrm{SD}}$, jets from a particle $X$ of mass \XbxMx~GeV
 decaying to $b\bar b$ or to $bs$ are to be separated from QCD jets, and we quote the signal efficiency at a background
 efficiency of \VXbxEpsB\%.
 The classifier is trained on the frozen features with labeled signal and QCD jets and has one hidden layer,

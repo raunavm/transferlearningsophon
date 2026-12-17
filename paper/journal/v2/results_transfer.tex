@@ -1,16 +1,23 @@
 \subsection{Transfer to other tasks}\label{sec:transfer}
 
-No label set has a class for $X\to bs$, the second signal of the resonance benchmark.
+Do these differences reach tasks outside the pretraining classes?
+The resonance benchmark separates $X\to b\bar b$ and $X\to bs$ from QCD jets, and no label set has a class for
+$X\to bs$.
+Its classifier is trained on labeled signal and QCD jets and inherits a hidden layer of the pretrained output head
+(section~\ref{sec:tasks}), so it measures how well the frozen features serve a supervised search, not transfer without
+labeled examples.
 At 1\% QCD acceptance, the classifier on the \Kfull-class features selects \VXbsFull\% of the $X\to bs$ jets and that
-on the \Kcoarse-class features \VXbsCoarse\%, a larger deficit than for $X\to b\bar b$ (figure~\ref{fig:transfer}(a, b)
-and table~\ref{tab:resonance}).
+on the \Kcoarse-class features \VXbsCoarse\%, and for $X\to b\bar b$ the two select \VXbbFull\% and \VXbbCoarse\%
+(figure~\ref{fig:transfer}(a, b)).
+Coarse labels thus cost the search for a decay that no label set names as well as the search for one whose class they
+merge.
 
-On JetClass, whose ten classes are in no label set, a linear probe on the \Kcoarse-class features is
-\absv{\TpVPdLpJcOneAccCoarseFull} points less accurate than one on the \Kfull-class features, with the largest recall
-deficits for $H\to c\bar c$ and $H\to b\bar b$, the classes that differ in a flavor the \Kcoarse-class set merges
-(figure~\ref{fig:transfer}(c, d)).
-Fine-tuning on \FtSizeESix{} jets reduces both deficits and leaves an accuracy gap of
-\absv{\TpVPdFtJcOneAccCoarseFull} points.
+JetClass shares no class with any label set.
+With a linear probe, the \Kcoarse-class features are \absv{\TpVPdLpJcOneAccCoarseFull} points less accurate than the
+\Kfull-class features, and the recall falls most for $H\to c\bar c$ and $H\to b\bar b$, the two classes that differ in
+the quark flavor the \Kcoarse-class set no longer distinguishes (figure~\ref{fig:transfer}(c)).
+After fine-tuning on \FtSizeESix{} jets the accuracy gap is \absv{\TpVPdFtJcOneAccCoarseFull} points, and the recall
+deficits of these two classes are smaller (figure~\ref{fig:transfer}(d)).
 
 \input{results_topqg}
 

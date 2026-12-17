@@ -1,37 +1,38 @@
 \section{Discussion}\label{sec:discussion}
 
-For frozen features, higher accuracy on all \Kfull{} classes does not imply better charm rejection.
-Below the finest labels, the random groupings are the more accurate and the \Kmid-class set the better separator of
-$X\to b\bar b$ from $X\to c\bar c$, both with dedicated binary probes and with the \Kfull-way probe's own score.
-Accuracy averages many distinctions of very different weight, and the merge that costs it most, electrons with muons,
-is not the one that costs a heavy-flavor analysis most.
-When selecting the supervision for a frozen tagger, a practitioner should therefore benchmark the physics pairs that the
-analysis needs, at its intended working point, rather than rely on overall accuracy.
+For frozen features, accuracy on the pretraining classes is a poor guide to the separation an analysis needs.
+Accuracy averages many distinctions of unequal weight, and the merge that costs it most, electrons with muons, is not
+the one that costs a heavy-flavor analysis most.
+The random groupings and the \Kmid-class set show the consequence: ranked by accuracy and ranked by charm rejection,
+they swap places.
 
 The comparisons also suggest how flavor supervision spreads.
-QCD jets, whose labels are identical in the \Kmid- and \Kcoarse-class sets, are separated by bottom content far
-better with the former, and a \mbox{$b$-quark} boundary among four-quark decays improves bottom--charm separation in
-two-quark decays and QCD jets compared with a random flavor boundary.
+QCD jets, labeled alike in the \Kmid- and \Kcoarse-class sets, are separated by bottom content far better with the
+former, and a \mbox{$b$-quark} boundary among four-quark decays improves the bottom--charm separation of two-quark
+decays whose labels do not change.
 Random groupings that merge $X\to b\bar b$ with $X\to c\bar c$ still separate them far better than the \Kcoarse-class
 set.
-This suggests that the network learns a flavor distinction once it is rewarded somewhere and then uses it wherever the
+This suggests that the network learns a flavor distinction once some labels reward it and then uses it wherever the
 inputs support it.
 
-Access to labeled data changes the choice.
-Fine-tuning on \FtSizeESix{} labeled jets narrows the heavy-flavor gaps between the finest and coarsest label sets by
-roughly a factor of three to five, and the accuracy gap shrinks steadily with more labeled jets, but neither vanishes.
+Labeled data for the target task change the choice.
+Fine-tuning on \FtSizeESix{} labeled jets reduces the difference between the finest and coarsest label sets in
+bottom--charm separation, and the accuracy gap shrinks with more labeled jets, but neither vanishes.
 A practitioner with abundant labels for the target task has less to fear from coarse pretraining labels than one who
 uses frozen features or few labels.
+Adding a target works the other way: the mass regression adds mass information to the features at a cost of about half
+a point of fine-tuned accuracy.
 
 The study has limits.
 Each step of the nested hierarchy bundles several merges, so single distinctions are isolated only by pairs of classes
-and by the flavor-boundary groupings, which have two runs each and differ also in which heavy flavors they separate
-from light flavors.
+and by the flavor-boundary groupings.
+Those groupings have two runs each, and the \mbox{$b$-quark} and random flavor boundaries differ not only in where they
+draw the boundary but also in which heavy flavors they separate from light flavors.
 The random groupings were trained once each, so their spread mixes the choice of grouping with training variation.
-Heavy-flavor separation after fine-tuning was measured at one training size, and the resonance classifiers see
-labeled signal jets and inherit a layer of the pretrained head.
+Bottom--charm separation after fine-tuning is measured at one training size, and the resonance classifiers see
+labeled signal jets and inherit a layer of the pretrained head, so transfer without labeled examples is not tested.
 All results come from one architecture, one fast detector simulation with idealized tracking~\cite{sophon}, and one
-fine-tuning recipe, so adaptation choices such as linear probing before fine-tuning~\cite{kumar} might change the
+fine-tuning recipe; adaptation choices such as linear probing before fine-tuning~\cite{kumar} might change the
 fine-tuned comparisons.
 Repeating the comparison with full detector simulation, larger networks and other objectives would show how far these
 rankings carry.
