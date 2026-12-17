@@ -1,8 +1,9 @@
-Supervised pretraining is a common route to foundation models, and its label set decides which distinctions a network
-is rewarded for learning.
-The labels' effect is hard to isolate, because published comparisons change the training data with them.
+Supervised pretraining is a common route to foundation models, and its labels decide which distinctions a network
+learns.
+Their effect is hard to isolate, because published comparisons change the training data with the labels.
 Jet tagging in particle physics, where every simulated example records how it was produced, allows a controlled test.
-We pretrain the Sophon transformer on the same JetClass-II jets with four nested label sets from \Kfull{} to
+We pretrain the Sophon (Signature-Oriented Pre-training for Heavy-resonance ObservatioN) transformer on the same
+JetClass-II jets with four nested label sets from \Kfull{} to
 \Kcoarse{} classes, random groupings into \Kcoarse{} classes, and groupings that differ in one flavor boundary.
 With linear probes on frozen features, accuracy on the \Kfull{} classes falls from \TaVLpJcTwoFull\% to
 \TaVLpJcTwoCoarse\%, but the separation of bottom from charm quarks is lost at a different step:
