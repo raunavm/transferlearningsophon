@@ -3757,3 +3757,5 @@ mtx2-tests-rwffigs-a612589-raunav,2026-12-17T00:41:42Z,completed,"RWFFIGS (user 
 mtx2-tests-rwffigs2-f7afa97-raunav,2026-12-17T00:44:21Z,completed,"RWFFIGS at f7afa970 (rule i fill: probe markers open in figs 2, C1 and the linear-probe rows of E1): 126 passed, 12 skipped, 0 failed (line 90). render-v2figs-f7afa97-raunav (00:45:35): 0 measured findings on all 14, sheet 0 Type 3.",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwffigs2-f7afa97-raunav.yaml
 render-checkpoint-97903a9-raunav,2026-12-17T00:51:37Z,launch,RW-F build with figures f7afa970 (line 90),experiments/FIGS/k8s/job-render-checkpoint-97903a9-raunav.yaml
 mtx2-tests-rwf2-97903a9-raunav,2026-12-17T00:52:57Z,launched,"RW-F tests (line 90).",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwf2-97903a9-raunav.yaml
+render-checkpoint-e8ebcaf-raunav,2026-12-17T01:04:54Z,launch,RW-F final build (line 90),experiments/FIGS/k8s/job-render-checkpoint-e8ebcaf-raunav.yaml
+mtx2-tests-rwffinal-e8ebcaf-raunav,2026-12-17T01:06:13Z,launched,"RW-F final tests (line 90).",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rwffinal-e8ebcaf-raunav.yaml
