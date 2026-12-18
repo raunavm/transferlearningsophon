@@ -123,3 +123,14 @@ def test_the_three_seed_specs():
         assert "CEIL=90; [" in text and "|| CEIL=90" in text and "suspend: true" not in text
     with pytest.raises(SystemExit):
         L.v2_mpm_seed_specs("sometag", "3e-4")          # only a rate the smoke checked
+
+
+def test_flavor_third_run_specs():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    L = _load("_mtx_launch_flav", ROOT / "scripts" / "build_mtx_launch.py")
+    specs = L.v2_flav_third_specs("sometag")
+    assert sorted(specs) == [f"job-mtx2-flavf{x}-s3-raunav.yaml" for x in ("0", "1", "1r")]
+    for x in ("0", "1", "1r"):
+        text = specs[f"job-mtx2-flavf{x}-s3-raunav.yaml"]
+        assert f"RUN_ID=mtx-flavf{x}-s3\n" in text and "SEED=3\n" in text and "--mpm" not in text
+        assert "--num-epochs 80 " in text and "CEIL=90; [" in text and "|| CEIL=90" in text

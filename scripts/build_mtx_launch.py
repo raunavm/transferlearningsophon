@@ -1144,6 +1144,21 @@ def v2_mpm_seed_specs(tag: str, rate: str) -> dict:
                                          f"run {r} (master seed {r}), {V2_GPU}, rate {rate}.")
     return out
 
+
+FLAV_THIRD = ("FLAV_F0", "FLAV_F1", "FLAV_F1R")
+
+
+def v2_flav_third_specs(tag: str) -> dict:
+    """Third run of each flavor-boundary grouping (user 18 Dec, item 4e): run 3 on the grid's stream; F0 and F1R resume
+    their epoch-63 / epoch-24 states, F1 starts afresh (its run was lost); storage line 90 for start and resume."""
+    out = {}
+    for a in FLAV_THIRD:
+        arm = _arm(a)
+        name, rid = v2_job_name(arm["name"], 3), v2_run_id(arm["name"], 3)
+        out[f"job-{name}.yaml"] = v2_job(name, [v2_script(arm, 3, run_id=rid, ceil=MPM_CEIL)], V2_GPU, tag,
+                                         f"v2 PRETRAINING -- {arm['name']}, run 3 (master seed 3), {V2_GPU}.")
+    return out
+
 # GPUs of 24 GB or more in us-west that the cu121 image supports (not Blackwell).
 ANY_GPUS = ("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-L4",
             "NVIDIA-A100-SXM4-80GB", "NVIDIA-A100-80GB-PCIe", "NVIDIA-H100-80GB-HBM3",
@@ -1690,6 +1705,8 @@ def main() -> int:
     ap.add_argument("--v2-smoke", metavar="DIR", default=None,
                     help="write the v2 smoke, GPU-numerics and loader dry-run specs into DIR")
     ap.add_argument("--deterministic", action="store_true", help="--v2-smoke: the -det variants")
+    ap.add_argument("--v2-flav-third", metavar="DIR", default=None,
+                    help="write the third run of each flavor-boundary grouping to DIR; needs --tag")
     ap.add_argument("--v2-mpm-seeds", metavar="DIR", default=None,
                     help="write the self-supervised model's three pretraining jobs to DIR; needs --tag and --rate")
     ap.add_argument("--rate", default=None, help="--v2-mpm-seeds: the rate the smoke chose")
@@ -1761,6 +1778,16 @@ def main() -> int:
         for fn, spec in v2_anygpu_specs(args.v2_anygpu, args.tag).items():
             (V2_ANYGPU_DIR / fn).write_text(spec)
             print(V2_ANYGPU_DIR / fn)
+        return 0
+
+    if args.v2_flav_third:
+        if not args.tag:
+            ap.error("--v2-flav-third needs --tag")
+        d = pathlib.Path(args.v2_flav_third)
+        d.mkdir(parents=True, exist_ok=True)
+        for fn, spec in v2_flav_third_specs(args.tag).items():
+            (d / fn).write_text(spec)
+            print(d / fn)
         return 0
 
     if args.v2_mpm_seeds:
