@@ -10,14 +10,12 @@ labels can improve classification of the parent categories~\cite{chen,pirovano}
 by rewarding features that occur consistently within a subclass but rarely
 elsewhere~\cite{hong}.
 
-Several foundation models for jet physics have been proposed. They are
+Besides supervised classification, jet foundation models have been
 pretrained with self-supervised objectives such as contrastive
 learning~\cite{jetclr,rs3l}, masked particle modeling~\cite{mpm},
 autoregressive generation of tokenized particles~\cite{omnijet} and
 joint-embedding prediction~\cite{hepjepa}, or with supervised classification
-combined with generative modeling~\cite{omnilearn,omnilearned}. Supervised
-classification into many classes remains a common
-objective~\cite{part,sophon,glopartdp}, and it is the one we study.
+combined with generative modeling~\cite{omnilearn,omnilearned}.
 
 In jet tagging, Dreyer et al.~\cite{dreyertransfer} found that a graph network
 trained to identify $W$ bosons could be adapted to top tagging with relatively

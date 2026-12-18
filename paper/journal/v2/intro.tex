@@ -1,72 +1,133 @@
 \section{Introduction}\label{sec:intro}
 
-Foundation models enable many downstream tasks to share a representation
-learned during pretraining~\cite{bommasani}. In supervised pretraining, the choice of labels
-determines which distinctions the training objective rewards~\cite{mahajan}.
-Grouping several subclasses under a common label can leave considerable
-variation within each class. How much of that variation the model retains
-matters when a downstream task requires separating the subclasses~\cite{huh,sohoni}.
+Machine learning is now used throughout the analysis of data from the Large
+Hadron Collider (LHC)~\cite{lhc}, from data processing to precision
+measurements of the standard model and searches for new
+physics~\cite{feickert,larkoski}. One of its main applications is jet tagging,
+the identification of the particle that produced a jet, a collimated spray of
+particles from a high-energy quark or gluon or from the decay of a heavy
+particle. When a top quark, a $W$, $Z$ or Higgs boson, or a hypothetical new
+resonance is produced with large transverse momentum, its decay products are
+reconstructed as a single large-radius jet, which a tagger must separate from
+the much more common jets initiated by light quarks and
+gluons~\cite{larkoski,kogler}. Deep networks that take the reconstructed
+particles of the jet as input, first graph networks such as
+ParticleNet~\cite{particlenet} and then transformers such as the Particle
+Transformer (ParT)~\cite{part}, reject this background better than taggers
+built on a few substructure observables~\cite{toptag}. Taggers of this kind
+are used in recent Higgs boson measurements and searches for new
+particles~\cite{cmshcc,cmshhbbbb,cmsxyh}, and CMS has calibrated a particle
+transformer for boosted Higgs boson tagging~\cite{cmspart}. These taggers can exploit the
+number of prongs of the jet, the jet mass and the flavor of its quarks, which
+bottom and charm hadrons reveal through displaced tracks and secondary
+vertices~\cite[section~4.1]{cmsbtag}.
 
-Jet tagging at the Large Hadron Collider (LHC) provides a setting in which
-the same physical process can call for different levels of detail.
-A jet is a collimated spray of particles. When a heavy particle is produced
-with sufficiently high transverse momentum, its decay products can be
-reconstructed as a single jet~\cite{larkoski,feickert}.
-A search for a new resonance $X$ might count decays to bottom quarks
-($X\to b\bar b$) and charm quarks ($X\to c\bar c$) as a single signal
-against a background of jets from quantum chromodynamics (QCD) processes.
-A measurement of the relative rates of these decays would have to distinguish
-the two signals from each other.
+Following developments in language and vision, where a single model
+pretrained on a large dataset is adapted to many downstream
+tasks~\cite{bommasani,bert,mahajan,mae}, several groups have proposed jet
+foundation models. These networks are pretrained on large samples of simulated
+jets and reused in many analyses through their output scores or by
+fine-tuning~\cite{sophon,omnilearn,omnilearned,mpm,omnijet,hepjepa}. A common
+pretraining objective is supervised classification into a large number of fine
+classes~\cite{part,sophon,omnilearn}. The Signature-Oriented Pre-training for
+Heavy-resonance \mbox{ObservatioN}~(Sophon) model is pretrained on the \Kfull{}
+classes of the JetClass-II dataset~\cite{sophon,jetclasstwo}, and the Global
+Particle Transformer (GloParT) of the Compact Muon Solenoid (CMS) experiment has
+grown from \LitGlopartVoneNClasses{} classes in its first version to
+\LitGlopartVthreeNClasses{} in its third~\cite{glopartdp}. An analysis builds
+the discriminant it needs by summing the scores of the fine classes into its
+signal and its background~\cite{sophon,glopartdp}. A search for a new
+resonance $X$ might count decays to bottom quarks ($X\to b\bar b$) and charm
+quarks ($X\to c\bar c$) as a single signal against a background of jets from
+quantum chromodynamics (QCD) processes, while a measurement of the relative
+rates of these decays has to separate them. A tagger with both classes serves
+both analyses, so a finer label set, the set of classes that the model is
+trained to separate, serves more analyses.
 
-A single tagger can serve both analyses if it assigns a probability to
-each decay. For a classifier that estimates the posterior probabilities
-of mutually exclusive classes, their sum gives the probability of the
-combined signal~\cite{sophon}. This flexibility has motivated the development
-of taggers with increasingly detailed outputs. For example, the Compact
-Muon Solenoid (CMS) experiment extended the Global Particle Transformer
-(GloParT) from \LitGlopartVoneNClasses{} classes in its first version to \LitGlopartVthreeNClasses{} in its
-third~\cite{glopartdp}.
+For an ideal classifier, a finer label set loses nothing at the
+output~\cite[section~III]{sophon}. Whether the label granularity, that is, how
+finely the label set divides the jets, changes what the backbone learns is a
+different question. The backbone is the part of the network that is reused,
+either by fine-tuning or by training a new classifier on its frozen features,
+the backbone output with its weights held fixed. If bottom and charm decays
+share a label, their individual probabilities cannot be recovered from the
+output, but a new classifier may still separate them using these features.
+Published comparisons do not isolate this effect, because they changed the
+training jets together with the labels. For example, Sophon's
+\LitSophonAblationNClasses-class model was trained only on two-prong decays and
+QCD jets, and on fewer jets than the \Kfull-class
+model~\cite[section~III and appendix~B]{sophon}.\footnote{Studies that vary the
+composition of the pretraining data also change the labels together with the
+jets. Uslu et al.~\cite{datacomp} change which JetClass-II classes enter
+pretraining at a fixed total number of jets, and SuperJEPA~\cite{superjepa}
+pretrains on a subset of the JetClass classes and on all of them.}
 
-The same strategy is unavailable when the signal cuts across the pretraining
-classes. If bottom and charm decays share a label, their individual probabilities
-cannot be recovered by summing the probabilities of entire classes. A new classifier may still be able
-to distinguish the decays using the features computed by the network before
-the output layer. The extent to which these features retain information
-about quark flavor can be studied in simulation, where the decay history
-of each jet is known.
+In image classification, the effect of the labels depends on how the classes are grouped
+and on whether the pretrained features are used frozen or
+fine-tuned~\cite{huh,hong,mahajan}. Labels that follow a taxonomy
+improve a fine-tuned network up to a point, while labels assigned at random to
+individual images do not~\cite{hong}. The gain from a larger label set depends
+on how well it matches the target task, both after fine-tuning and for a linear
+classifier trained on the frozen features~\cite{mahajan}, and frozen features
+are more sensitive to the number of pretraining classes than fine-tuned
+networks~\cite{huh}. Simulated jets allow a more controlled
+test, because the generator records the decay that produced every jet, so the
+same jets can be labeled at any granularity. The decay also defines physically
+motivated groupings of the classes, by the number and type of the prongs and by
+the flavor of the quarks. These play the role of the taxonomy in image
+classification and can be compared with random groupings of the same classes.
 
-Li et al.~\cite{sophon} developed the
-Signature-Oriented Pre-training for Heavy-resonance \mbox{ObservatioN}~(Sophon)
-model for resonance searches. In its original formulation, Sophon uses the
-Particle Transformer~(ParT) architecture~\cite{part} as its backbone and a
-classification head trained on the \Kfull{} classes of JetClass-II~\cite{jetclasstwo}.
-Li et al.\ also studied a \LitSophonAblationNClasses-class variant trained on a
-subset consisting of two-prong resonance decays and QCD jets.
-Since both the labels and the sample composition changed in that comparison,
-the effect of label granularity alone was difficult to determine.
+Sophon was built so that one tagger could cover the many boosted final states
+that dedicated taggers leave underexplored~\cite[section~I]{sophon}. Its network is ParT~\cite{part} with a
+classification head whose \DesignEmbedDim{} inputs are the features reused for
+transfer. The fine distinctions come from the labels. A resonant jet is labeled
+by the quarks, gluons and leptons from the decay that it contains, with their
+flavors and the decay mode of each $\tau$ lepton, and a QCD jet by its number
+of bottom, charm and strange quarks. Jets are sampled so that groups of classes
+share the same distribution of jet transverse momentum and mass, and classes
+that differ only in quark flavor share a group~\cite[section~II and
+appendix~B]{sophon}.
 
-We pretrain Sophon on a common sample of approximately \VNTrainMillion{} million
-jets and vary both the number of classes and the assignment of decay channels to
-classes. A linear classifier fitted to the frozen representation measures which
-distinctions are directly accessible after pretraining. Fine-tuning the entire
-network then measures how much the choice of labels still matters as more
-labeled examples become available~\cite{kornblithtransfer}.
+We pretrain this network on the jets of JetClass-II and change only the
+label set. The sampling groups do not depend on the label set, so models
+pretrained with the same seed see the same jets in the same order and start
+from the same initial weights. The nested label sets are four levels of a class
+hierarchy, with \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes, whose merges
+remove in turn the quark content of QCD jets, the number of bottom or charm
+quarks together with the distinctions between gluons and light quarks and
+between electrons and muons, and quark flavor. Five random groupings assign
+the resonant classes at random to the same number of classes as the
+\Kcoarse-class set. Three
+flavor-boundary groupings keep $X\to b\bar b$ and $X\to c\bar c$ under one label
+and differ in how they divide four-quark decays by flavor. Following
+GloParT, which regresses the jet mass together with the
+classification~\cite{glopart,glopartdp}, we also pretrain the \Kres- and
+\Kcoarse-class models with an auxiliary regression of the jet mass. A linear
+probe, a linear classifier trained on the frozen features, measures which distinctions are directly accessible
+after pretraining, and fine-tuning the entire network measures how much the
+choice of labels still matters as more labeled examples become
+available~\cite{kornblithtransfer}. We evaluate the models on JetClass-II, on
+JetClass~\cite{part}, on top tagging~\cite{toptag}, on quark--gluon
+discrimination~\cite{efn,qgpythia} and on resonance decays to $b\bar b$ and to
+$bs$~\cite{sophon}.
 
-The largest decrease in overall accuracy and the largest loss of
-bottom--charm discrimination occur at different steps of the hierarchy.
-To understand this difference, we compare groupings with the same number
-of classes and then vary the flavor labels of four-quark decays while
-keeping the two-quark labels fixed. This last comparison tests whether
-supervision in one decay channel can improve discrimination in another.
-
-Accuracy on the original classes and bottom--charm discrimination rank the
-label sets differently. Random groupings into \Kcoarse{} classes nearly match
-the accuracy of the original labels, yet a \Kmid-class set that keeps broad
-flavor categories rejects charm background more effectively. Flavor labels on
-four-quark decays improve the separation of two-quark decays that share a
-label. The benefit of the finest labels extends to a resonance decay without
-a class of its own. Fine-tuning reduces the differences between label sets as
-the number of labeled jets grows. On an independent simulation, the
-differences concentrate in Higgs boson decays to bottom and charm quarks. An
-auxiliary jet-mass target shows that pretraining can also be enriched with
-information that the class labels do not carry.
+A linear probe on the frozen features loses accuracy on the classes that a
+label set merges, but the largest decrease in overall accuracy and the largest
+loss of bottom--charm discrimination occur at different steps of the
+hierarchy. Random groupings into \Kcoarse{} classes nearly match the accuracy of
+the original labels, yet the \Kmid-class set, which keeps broad flavor
+categories, rejects charm background more effectively. Separating four-quark
+decays by the presence of a bottom quark improves the separation of two-quark
+decays that share a label, so the loss depends on which classes are merged and
+not only on how many remain. The benefit of the finest labels extends to a
+resonance decay without a class of its own. Fine-tuning reduces the differences
+between label sets as the number of labeled jets grows. On JetClass, a separate
+simulation that provides every input of the network, the frozen features of the
+\Kcoarse-class model lose the most recall for Higgs boson decays to bottom and charm
+quarks, and after fine-tuning several classes keep a slightly lower recall. On top tagging and quark--gluon discrimination, whose public
+datasets lack some of the inputs, the label sets agree within the spread of
+the runs after fine-tuning. The auxiliary mass regression improves the jet mass
+resolution obtainable from the frozen features at a small cost in
+classification accuracy. A pretraining label set for jets should therefore keep
+every distinction that downstream discriminants sum over, including the flavor
+distinctions of decay channels other than the signal.
