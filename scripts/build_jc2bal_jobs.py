@@ -45,6 +45,9 @@
            best70 file -> /data/results/eval/v2_ckpt_identity/identity.json
   sophon   GPU, one pod: the released Sophon model's features on the frozen probes' splits, probe_released.py
            and qcd_hf_rejection.py -> /data/results/eval/v2_linprobe_sophon (new folder)
+  attn     GPU (RTX 3090), one model per index (--models, default 27 paper runs + initbn-s1..3 + mtx-mpm-s1..3):
+           experiments/EVAL/attentive_probe.py, the attentive probe on the frozen particle tokens, 188 classes,
+           balanced train 1e6 / test -> /data/results/eval/v2_attn/<model>/; --smoke: one model, 1e5, two epochs
 
     python3 scripts/build_jc2bal_jobs.py --tag mtx-s2.24 stage
 """
@@ -894,6 +897,72 @@ python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subproc
                                      "ledger 38 E8: linear probes on the pooled tokens"))
 
 
+# ------------------------------------------------------------------ attentive probe (ledger 2026-12-18 ~22:0x item 3)
+ATTN_ROOT = "/data/results/eval/v2_attn"
+ATTN_SSL = tuple(f"mtx-mpm-s{s}" for s in (1, 2, 3))      # configs/arms/v2_ssl_runs.txt (decision 2), K = 0
+ATTN_LABELS = f"{LP_BAL}/mtx-l188-s1/jc2bal/test/best70/label188.npy"   # the linear probes' test rows
+ATTN_SMOKE_TRAIN, ATTN_SMOKE_EPOCHS = "train_N100000_s1", 2
+
+
+def attn_models(names=()) -> list:
+    """(model, run directory, classes, regression outputs, checkpoint) of the attentive probe. Default: the 27 paper
+    runs at best70, the untrained network as the paper's row reads it (initbn-s<k>: run mtx-l188-s<k>'s init at
+    init_bn), the SSL runs at best70. A name may carry its checkpoint, e.g. init-s1 (init) or mtx-l188-s1:bestval."""
+    known = {}
+    for m, run, _rung, k, reg, ckpts, _v in models():
+        known[m] = (run, k, reg, ckpts[0])
+        if m.startswith("init-"):
+            known["initbn-" + m[len("init-"):]] = (run, 0, 0, "init_bn")
+    known.update({m: (m, 0, 0, "best70") for m in ATTN_SSL})
+    if not names:
+        names = [m for m in known if m.startswith("mtx-") and m not in ATTN_SSL] + \
+                [m for m in known if m.startswith("initbn-")] + list(ATTN_SSL)
+    out = []
+    for n in names:
+        model, _, ck = n.partition(":")
+        if model not in known:
+            raise SystemExit(f"FATAL: {model} is not a paper run, init-s<k>, initbn-s<k> or an SSL run")
+        run, k, reg, default = known[model]
+        out.append((model, run, k, reg, ck or default))
+    return out
+
+
+def attn_spec(tag: str, parallelism: int, mem: str, names=(), smoke: bool = False, name: str = "") -> tuple:
+    """GPU (RTX 3090), one model per index: experiments/EVAL/attentive_probe.py on the class-balanced JetClass-II
+    sets (train_N1000000 with a tenth held out, test) -> ATTN_ROOT/<model>/. --smoke: one model, train_N100000,
+    two epochs, -> ATTN_ROOT/smoke/<model>/ (timing for the projection)."""
+    launch = _launch()
+    ms = attn_models(names)
+    if smoke and len(ms) != 1:
+        raise SystemExit(f"FATAL: the smoke takes one model, not {len(ms)}")
+    root = f"{ATTN_ROOT}/smoke" if smoke else ATTN_ROOT
+    train, epochs = (ATTN_SMOKE_TRAIN, ATTN_SMOKE_EPOCHS) if smoke else ("train_N1000000_s1", 10)
+    cases = "".join(f"  {i}) MODEL={m}; RUN_DIR={launch.V2_ROOT}/{run}; K={k}; REG={reg}; CKPT={c};;\n"
+                    for i, (m, run, k, reg, c) in enumerate(ms))
+    script = f"""set -euo pipefail
+{_start(tag)}
+IDX=${{JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}}
+case ${{IDX}} in
+{cases}  *) echo "FATAL: no model for index ${{IDX}}"; exit 42;;
+esac
+OUT={root}/${{MODEL}}
+[ -f ${{OUT}}/metrics.json ] && {{ echo "${{MODEL}} done"; exit 0; }}
+[ -f {BAL}/DONE ] && [ -f {ATTN_LABELS} ] || {{ echo "FATAL: {BAL} or the probes' test labels missing"; exit 42; }}
+[ -f ${{RUN_DIR}}/DONE ] || {{ echo "FATAL: ${{RUN_DIR}} has not finished"; exit 42; }}
+USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+[ "${{USED}}" -le 90 ] || {{ echo "FATAL: /data at ${{USED}}%"; exit 42; }}
+{GPU_CHECK}
+python3 experiments/EVAL/attentive_probe.py --model ${{MODEL}} --run-dir ${{RUN_DIR}} --num-classes ${{K}} \\
+  --num-reg ${{REG}} --checkpoint ${{CKPT}} --data-config {CFG} --train {BAL}/{train}.parquet \\
+  --test {BAL}/test.parquet --epochs {epochs} --check-labels {ATTN_LABELS} --out ${{OUT}} || exit 1
+echo "ATTN ${{MODEL}} COMPLETE"
+"""
+    name = name or ("jc2bal-attn-smoke-raunav" if smoke else "jc2bal-attn-raunav")
+    text = _one_retry(_indexed(name, script, len(ms), parallelism, True, mem, "4",
+                               "attentive probe on the frozen particle tokens, every model (ledger 2026-12-18). GPU"))
+    return name, text   # any us-west GPU outside the bad nodes, as the other GPU kinds (no RTX 3090 free, 18 Dec)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
@@ -903,9 +972,15 @@ def main(argv=None) -> int:
     ap.add_argument("kinds", nargs="+", choices=("stage", "ref", "ref2", "split", "extract", "fit", "mlp",
                                                  "masscurves", "kin", "xfill", "fitfill", "sib", "sibstage", "sibx",
                                                  "coarse", "qcdhf", "ckptid", "sophon", "val200k", "valfixed",
-                                                 "bbccstage", "pooled", "pooledfit"))
-    ap.add_argument("--mem", default="48Gi", help="pooled, pooledfit: the pods' memory")
+                                                 "bbccstage", "pooled", "pooledfit", "attn"))
+    ap.add_argument("--mem", default=None, help="pooled, pooledfit (default 48Gi), attn (default 64Gi): the pods' memory")
+    ap.add_argument("--models", nargs="*", default=[],
+                    help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpm-s<k>), optionally "
+                         "<id>:<checkpoint>; default the 27 paper runs, initbn-s1..3 and mtx-mpm-s1..3 (put the kind "
+                         "before --models: attn --models a b)")
+    ap.add_argument("--smoke", action="store_true", help="attn: one model, train_N100000, two epochs")
     a = ap.parse_args(argv)
+    mem = a.mem or "48Gi"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for kind in a.kinds:
         name, text = {"stage": lambda: stage_spec(a.tag), "ref": lambda: ref_spec(a.tag),
@@ -924,9 +999,11 @@ def main(argv=None) -> int:
                       "val200k": lambda: stage_val200k_spec(a.tag),
                       "valfixed": lambda: valfixed_spec(a.tag),
                       "bbccstage": lambda: bbccstage_spec(a.tag),
-                      "pooled": lambda: pooled_spec(a.tag, a.parallelism, a.mem, _indices(a.only),
+                      "pooled": lambda: pooled_spec(a.tag, a.parallelism, mem, _indices(a.only),
                                                     a.name if a.only else "jc2bal-pooled-x-raunav"),
-                      "pooledfit": lambda: pooledfit_spec(a.tag, a.parallelism, a.mem)}[kind]()
+                      "pooledfit": lambda: pooledfit_spec(a.tag, a.parallelism, mem),
+                      "attn": lambda: attn_spec(a.tag, a.parallelism, a.mem or "64Gi", a.models, a.smoke,
+                                                a.name if a.name != "jc2bal-x-raunav" else "")}[kind]()
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(text)
         print(p)
