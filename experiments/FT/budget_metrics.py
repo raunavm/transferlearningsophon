@@ -19,6 +19,11 @@ so a partial read-out names every cell it lacks.
     python3 experiments/FT/budget_metrics.py --root /data/results/ft_v2/budget --out budget_metrics.json
     python3 experiments/FT/budget_metrics.py --root /data/results/ft_v2/lrsweep_v2 --out lrsweep_metrics.json
     python3 experiments/FT/budget_metrics.py --root /data/results/ft_v2/fixed --expect-fixed --out fixed_metrics.json
+    python3 experiments/FT/budget_metrics.py --root /data/results/ft_v2/ssl --expect-ssl --out ssl_metrics.json
+
+--expect-ssl: the self-supervised cells (build_ft_budget_jobs.ssl_readout_cells): run 1's search cell at each row's
+recorded rate, runs 2-3 from ft_v2/ssl, the top and quark/gluon full sets from ft_v2/best70_ssl, each keyed
+<tree>/mpm-s<k>/N<N>/s1 whatever its folder (the folder in "dir"); one not DONE is missing.
 """
 from __future__ import annotations
 
@@ -102,6 +107,14 @@ def fixed_keys() -> dict:
     return {"/".join(pathlib.Path(c["out"]).parts[-4:]): pathlib.Path(c["out"]) for c in b.paper_fixed_cells()}
 
 
+def ssl_keys(root: pathlib.Path) -> dict:
+    """{tree/mpm-s<k>/N<N>/s1: cell directory} of build_ft_budget_jobs.ssl_readout_cells, resolved from root (ft_v2/ssl)
+    so that a test's tmp root reads none of /data."""
+    b = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py")
+    ft_root = pathlib.Path(b.SSL_ROOT).parent
+    return {k: root.parent / pathlib.Path(d).relative_to(ft_root) for k, d in b.ssl_readout_cells().items()}
+
+
 def early_stop(cell: pathlib.Path) -> dict:
     """The cell's early_stop.json without its per-epoch metrics; a full-set cell of ParT's recipe (20 epochs, no
     stopping, build_ft_jobs) has best_epoch.json instead, read into the same keys."""
@@ -121,7 +134,11 @@ def main(argv=None) -> int:
     ap.add_argument("--trees", nargs="+", default=["leg_top", "leg_qg", "leg2", "leg_jc2b"])
     ap.add_argument("--expect-fixed", action="store_true",
                     help="the cells are the one rule's (build_ft_budget_jobs.fixed_cells); one not DONE is missing")
+    ap.add_argument("--expect-ssl", action="store_true",
+                    help="the self-supervised cells (build_ft_budget_jobs.ssl_readout_cells); one not DONE is missing")
     a = ap.parse_args(argv)
+    if a.expect_fixed and a.expect_ssl:
+        ap.error("--expect-fixed or --expect-ssl, not both")
     bm = _load("bench_metrics", "experiments/FT/bench_metrics.py")
     probe = _load("probe", "experiments/EVAL/probe.py")
     lp = _load("linear_probe_v2", "experiments/EVAL/linear_probe_v2.py")
@@ -138,6 +155,9 @@ def main(argv=None) -> int:
         main_tree, ft_root = pathlib.Path(b.FIXED_ROOT), pathlib.Path(b.FIXED_ROOT).parent
         expect = {k: a.root / p.relative_to(main_tree) if p.is_relative_to(main_tree)
                   else a.root.parent / p.relative_to(ft_root) for k, p in expect.items()}
+    if a.expect_ssl:
+        expect = ssl_keys(a.root)
+        doc["expected"] = len(expect)
     for tree in a.trees:
         found = [(f"{tree}/{c.relative_to(a.root / tree)}", c) for c in sorted((a.root / tree).glob("*/N*/s*"))] \
             if expect is None else [(k, expect[k]) for k in sorted(expect) if k.startswith(tree + "/")]
@@ -177,6 +197,8 @@ def main(argv=None) -> int:
             ic = cell / "init_checkpoint.json"
             if ic.exists():
                 m["init_checkpoint"] = json.loads(ic.read_text())
+            if a.expect_ssl:
+                m["dir"] = str(cell)
             doc["cells"][key] = m
             print(key, json.dumps({k: m[k] for k in ("auc", "macro_auc_ovr") if k in m}), flush=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)

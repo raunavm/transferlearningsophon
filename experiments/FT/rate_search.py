@@ -17,6 +17,9 @@ Rules, applied to the raw per-cell facts of pull_mlst_data.rate_search_scan (bud
     python3 experiments/FT/rate_search.py SCAN.json              # one line per row
     python3 experiments/FT/rate_search.py SCAN.json --sizes      # the half-decade rows (user 2026-12-12): sizes_search_plan,
                                                                  # sizes_steps/sizes_check, SIZES_ROW_RATE*; no original rate
+    python3 experiments/FT/rate_search.py SCAN.json --ssl        # the self-supervised rows (LEDGER 2026-12-18): kind "ssl",
+                                                                 # ssl_search_plan (run 1 alone), the sizes schedule at all
+                                                                 # seven sizes, SSL_ROW_RATE; never averaged with "pre"
 """
 from __future__ import annotations
 
@@ -68,17 +71,19 @@ def cell_state(rec: dict | None, lr: str, n: int, b, sched: tuple | None = None)
     return None, errs
 
 
-def evaluate(scan: dict, b=None, sizes: bool = False) -> list:
-    """One dict per row of build_ft_budget_jobs.fixed_search_plan (sizes: sizes_search_plan), in its order."""
+def evaluate(scan: dict, b=None, sizes: bool = False, ssl: bool = False) -> list:
+    """One dict per row of build_ft_budget_jobs.fixed_search_plan (sizes: sizes_search_plan; ssl: ssl_search_plan, kind
+    "ssl", on the sizes schedule), in its order."""
     b = b or builder()
     cells = scan["cells"]
     paper = {}
-    for c in (b.sizes_row_cells() if sizes else b.paper_fixed_cells()):
+    for c in (b.ssl_row_cells() if ssl else b.sizes_row_cells() if sizes else b.paper_fixed_cells()):
         if c["task"] != "topkin":
-            paper.setdefault((c["task"], c["n"], "pre" if c["init"] else "scratch"), []).append(c)
+            paper.setdefault((c["task"], c["n"], "ssl" if ssl else "pre" if c["init"] else "scratch"), []).append(c)
     rows = []
-    for (task, n, kind), rates in (b.sizes_search_plan() if sizes else b.fixed_search_plan()).items():
-        sched = (b.sizes_steps(n), b.sizes_check(n)) if sizes else None
+    plan = b.ssl_search_plan() if ssl else b.sizes_search_plan() if sizes else b.fixed_search_plan()
+    for (task, n, kind), rates in plan.items():
+        sched = (b.sizes_steps(n), b.sizes_check(n)) if sizes or ssl else None
         vals, errs = {}, []
         for lr, dirs in rates.items():
             states = []
@@ -87,7 +92,7 @@ def evaluate(scan: dict, b=None, sizes: bool = False) -> list:
                 states.append(v)
                 errs += e
             vals[lr] = DIVERGED if DIVERGED in states else (None if None in states else sum(states) / len(states))
-        recorded, original = ((b.sizes_row_rate(task, n, kind), None) if sizes
+        recorded, original = ((b.ssl_row_rate(task, n), None) if ssl else (b.sizes_row_rate(task, n, kind), None) if sizes
                               else (b.row_rate(task, n, kind), b.original_rate(task, kind)))
         rerun_diverged = []
         if recorded is not None:     # every paper cell at the recorded rate: one divergence fails the rate for the row
@@ -99,7 +104,8 @@ def evaluate(scan: dict, b=None, sizes: bool = False) -> list:
             if rerun_diverged and recorded in vals:
                 vals[recorded] = DIVERGED
         # FT-10, recorded in the builder: a rate that diverged in the row's rerun stays failed after the row moves on
-        for lr in getattr(b, "SIZES_RERUN_DIVERGED" if sizes else "FIXED_RERUN_DIVERGED", {}).get((task, n, kind), ()):
+        rerun_record = "SSL_RERUN_DIVERGED" if ssl else "SIZES_RERUN_DIVERGED" if sizes else "FIXED_RERUN_DIVERGED"
+        for lr in getattr(b, rerun_record, {}).get((task, n, kind), ()):
             if lr in vals:
                 vals[lr] = DIVERGED
                 rerun_diverged.append(f"{lr} (rerun, FIXED_RERUN_DIVERGED)")
@@ -132,7 +138,8 @@ def evaluate(scan: dict, b=None, sizes: bool = False) -> list:
         settled = status.startswith("settled")
         if settled and recorded != best:
             errs.append(f"selected {best}, recorded {recorded}: record the row's rate in "
-                        + ("SIZES_ROW_RATE" if sizes else "FIXED_ROW_RATE") + ("_SCRATCH" if kind == "scratch" else ""))
+                        + ("SSL_ROW_RATE" if ssl else "SIZES_ROW_RATE" if sizes else "FIXED_ROW_RATE")
+                        + ("_SCRATCH" if kind == "scratch" else ""))
         if not settled and recorded is not None:
             errs.append(f"recorded {recorded} but the row is {status}")
         rows.append({"task": task, "n": n, "kind": kind, "values": vals, "best": best, "status": status, "tied": tied,
@@ -148,7 +155,9 @@ def fmt(row: dict) -> str:
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    rows = evaluate(json.loads(pathlib.Path(argv[0]).read_text()), sizes="--sizes" in argv[1:])
+    if "--sizes" in argv[1:] and "--ssl" in argv[1:]:
+        raise SystemExit("FATAL: --sizes or --ssl, not both")
+    rows = evaluate(json.loads(pathlib.Path(argv[0]).read_text()), sizes="--sizes" in argv[1:], ssl="--ssl" in argv[1:])
     for r in rows:
         print(fmt(r))
         for e in r["issues"]:

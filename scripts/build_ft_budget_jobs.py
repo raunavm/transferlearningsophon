@@ -812,6 +812,181 @@ def longest_first(cells: list) -> list:
     return sorted(cells, key=lambda c: -c["epochs"] * c["spe"])
 
 
+# The self-supervised model (masked particle modelling, configs/arms/v2_ssl_runs.txt; LEDGER 2026-12-18 ~22:0x, 1): its
+# own rate wherever the supervised models had a searched rate, i.e. JetClass-II and JetClass at all seven sizes, by the
+# sizes procedure: two first-round rates on run 1 (seed 1), one more rate past an edge, settled with a lower value on each
+# side; the settled cell is run 1's own, and runs 2-3 follow at that rate. The schedule at every size is the sizes rule,
+# which reproduces the one rule's 1e4 and 1e6 cells exactly (tests/test_ft_budget.py), so every cell has the steps,
+# checks, subset, validation and test set of the supervised cells of its size. Own roots, kind "ssl" in rate_search: never
+# averaged into the supervised pretrained rows. Top and quark/gluon full sets: ParT's fixed recipe as every supervised
+# model (scripts/build_ft_jobs.py --ssl-full, under SSL_FULL_ROOT), no search. Every cell of an mpm-* init gets
+# MPM_INIT_LINES (spec): the conversion and the 39 fresh tensors at the head rate.
+SSL_RUNS_FILE = ROOT / "configs" / "arms" / "v2_ssl_runs.txt"
+SSL_ROOT, SSL_SEARCH_ROOT = "/data/results/ft_v2/ssl", "/data/results/ft_v2/ssl_search"
+SSL_FULL_ROOT = "/data/results/ft_v2/best70_ssl"
+SSL_FULL = (("top", 1_200_000), ("qg", 1_600_000))
+SSL_TASKS = ("jc2b", "jc1")                     # JetClass-II first
+SSL_SIZES = tuple(sorted(set(SIZES_NEW["jc2b"]) | set(SIZES_KEPT)))
+SSL_KEEP_LOGITS = {("jc2b", 1_000_000)}       # roc_points pairs188 --mode ft reads features/logits.npy; the rest lean
+# measured use of the supervised cells of the same task and size (launched specs: JetClass 24Gi, 52Gi at 1e6; JetClass-II
+# 48Gi at every size)
+SSL_MEM = {("jc1", 1_000_000): "52Gi"}
+SSL_MEM_TASK = {"jc2b": "48Gi", "jc1": "24Gi"}
+
+
+def ssl_runs() -> list:
+    """['mpm-s1', 'mpm-s2', 'mpm-s3']: the init names (mtx- dropped) of configs/arms/v2_ssl_runs.txt, run 1 first."""
+    return [l.strip()[len("mtx-"):] for l in SSL_RUNS_FILE.read_text().splitlines()
+            if l.strip() and not l.startswith("#")]
+
+
+def _ssl_start() -> dict:
+    """(task, n): the two first-round rates, the ones the supervised pretrained rows started from: SIZES_SEARCH_START
+    at the half-decade sizes; at 1e4 and 1e6, by the same construction, the supervised row's settled rate and its
+    runner-up (1e4: 1e-3, 3e-3; 1e6: 1e-4, 3e-5; FIXED_ROW_RATE)."""
+    kept = {10_000: ("1e-3", "3e-3"), 1_000_000: ("3e-5", "1e-4")}
+    return {(t, n): kept[n] if n in kept else SIZES_SEARCH_START[("pre", n)] for t in SSL_TASKS for n in SSL_SIZES}
+
+
+SSL_SEARCH_START = _ssl_start()
+# Filled as `rate_search.py SCAN --ssl` reads the rows (scripts/ops/rate_scan.sh OUT --ssl), as SIZES_SEARCH_EXT and
+# SIZES_ROW_RATE were: (task, n): (rate, ...) past an edge, appended (job indices of a launched ssl-ext part follow it);
+# (task, n): rate once settled.
+SSL_SEARCH_EXT = {}
+SSL_ROW_RATE = {}
+
+
+def ssl_cell(task: str, init: str, n: int, lr: str, root: str = SSL_ROOT) -> dict:
+    c = sizes_cell(task, init, n, 1, lr, root)
+    return c if (task, n) in SSL_KEEP_LOGITS else {**c, "lean": 1}
+
+
+def ssl_search_cell(task: str, n: int, lr: str) -> dict:
+    """Run 1's cell at one rate, one directory per rate (<init>_lr<rate>), as sizes_search_cell."""
+    c = ssl_cell(task, ssl_runs()[0], n, lr, SSL_SEARCH_ROOT)
+    return {**c, "out": c["out"].replace(f"/N{n}/", f"_lr{lr}/N{n}/")}
+
+
+def ssl_search_cells() -> list:
+    return [ssl_search_cell(t, n, lr) for t in SSL_TASKS for n in SSL_SIZES for lr in SSL_SEARCH_START[(t, n)]]
+
+
+def ssl_ext_cells() -> list:
+    return [ssl_search_cell(t, n, lr) for (t, n), rates in SSL_SEARCH_EXT.items() for lr in rates]
+
+
+def ssl_search_plan() -> dict:
+    """{(task, n, "ssl"): {rate: [run 1's cell directory]}}, rates ascending (rate_search.evaluate(ssl=True))."""
+    plan = {}
+    for c in ssl_search_cells() + ssl_ext_cells():
+        rates = plan.setdefault((c["task"], c["n"], "ssl"), {}).setdefault(c["lr"], [])
+        if c["out"] not in rates:
+            rates.append(c["out"])
+    return {row: dict(sorted(r.items(), key=lambda x: float(x[0]))) for row, r in sorted(plan.items())}
+
+
+def ssl_row_rate(task: str, n: int):
+    return SSL_ROW_RATE.get((task, n))
+
+
+def ssl_row_cells(with_search: bool = False) -> list:
+    """Runs 2-3 at each settled row's rate, into SSL_ROOT; with_search also run 1's search cell at that rate (the
+    read-out), which is run 1's result."""
+    out = []
+    for t in SSL_TASKS:
+        for n in SSL_SIZES:
+            lr = ssl_row_rate(t, n)
+            if lr is None:
+                continue
+            if with_search:
+                out.append(ssl_search_cell(t, n, lr))
+            out += [ssl_cell(t, r, n, lr) for r in ssl_runs()[1:]]
+    return out
+
+
+def ssl_full_dir(task: str, init: str, n: int) -> str:
+    """A full-set cell of scripts/build_ft_jobs.py --ssl-full (its init names: mpm-v2-s<k>, v2_ssl_inits there)."""
+    return f"{SSL_FULL_ROOT}/{TASKS[task][4]}/{init.replace('mpm-', 'mpm-v2-', 1)}/N{n}/s1"
+
+
+def ssl_readout_cells() -> dict:
+    """{tree/<init>/N<n>/s1: cell directory} of every cell ssl_metrics.json holds, keyed by the run (mpm-s<k>) whatever
+    the folder: run 1 from its search cell at the row's rate, runs 2-3 from SSL_ROOT, the full sets from SSL_FULL_ROOT.
+    Read by experiments/FT/budget_metrics.py --expect-ssl."""
+    out = {f"{TASKS[c['task']][4]}/{c['init']}/N{c['n']}/s1": c["out"] for c in ssl_row_cells(with_search=True)}
+    out.update({f"{TASKS[t][4]}/{r}/N{n}/s1": ssl_full_dir(t, r, n) for t, n in SSL_FULL for r in ssl_runs()})
+    return out
+
+
+def ssl_parts(cells: list) -> dict:
+    """{part: (memory, cells)}: one job per task and memory class, longest cells first."""
+    parts = {}
+    for c in cells:
+        row = (c["task"], c["n"])
+        part = c["task"] + ("e6" if row in SSL_MEM else "")
+        parts.setdefault(part, (SSL_MEM.get(row, SSL_MEM_TASK[c["task"]]), []))[1].append(c)
+    return {p: (m, longest_first(cs)) for p, (m, cs) in parts.items()}
+
+
+def ssl_readout_spec(name: str, tag: str, line: int) -> str:
+    """The SSL cells' CPU read-out, budget_metrics.py --expect-ssl -> SSL_ROOT/ssl_metrics.json (pulled as
+    budget/ssl_metrics.json); refused at build time unless every row has settled, and in the pod unless every cell of
+    ssl_readout_cells is DONE; never overwrites one already written."""
+    unsettled = [(t, n) for t in SSL_TASKS for n in SSL_SIZES if ssl_row_rate(t, n) is None]
+    if unsettled:
+        raise SystemExit(f"FATAL: SSL rows not settled (SSL_ROW_RATE): {unsettled}")
+    out = f"{SSL_ROOT}/ssl_metrics.json"
+    cells = " ".join(ssl_readout_cells().values())
+    return f"""apiVersion: batch/v1
+kind: Job
+metadata:
+  # GENERATED by scripts/build_ft_budget_jobs.py -- read-out of the self-supervised fine-tuning cells. CPU only.
+  name: {name}
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 21600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning:cu121
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          for T in 1 2 3 4 5; do git clone --depth 1 --branch "{tag}" https://github.com/raunavm/transferlearningsophon.git /workspace/repo && break; sleep 30; done
+          cd /workspace/repo
+          USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+          [ "${{USED}}" -le {line} ] || {{ echo "FATAL: /data is ${{USED}}% full"; exit 42; }}
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+          for c in {cells}; do [ -f "${{c}}/DONE" ] || {{ echo "FATAL: ${{c}} not DONE"; exit 42; }}; done
+          if [ -e {out} ]; then echo "skip {out}: exists"; exit 0; fi
+          python3 experiments/FT/budget_metrics.py --root {SSL_ROOT} --expect-ssl --out {out}.new
+          python3 -c "import json,sys;d=json.load(open(sys.argv[1]));sys.exit(0 if not d['missing'] else 'FATAL: missing %s'%d['missing'])" {out}.new
+          mv {out}.new {out}
+          echo "READOUT COMPLETE"
+        resources:
+          requests: {{ memory: "24Gi", cpu: "4", ephemeral-storage: "5Gi" }}
+          limits:   {{ memory: "24Gi", cpu: "4", ephemeral-storage: "5Gi" }}
+        volumeMounts:
+        - {{ name: data, mountPath: /data }}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol
+"""
+
+
 def fixed_sweep_all_cells() -> list:
     """The pretrained cells of the passing rows, then the from-scratch cells of every row not yet searched."""
     out = []
@@ -1500,15 +1675,45 @@ def main(argv=None) -> int:
                                                  "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
                                                  "fixed-sweep-1e4", "fixed-sweep-edge3", "fixed-sweep-edge4", "fixed-sweep-edge5", "fixed-sweep-edge6", "fixed-sweep-edge7", "fixed-sweep-edge8", "fixed-sweep-edge9", "fixed-sweep-edge10", "fixed-sweep-edge11", "fixed-sweep-edge12", "fixed-sweep-edge13", "fixed-sweep-edge14", "fixed-sweep-edge15", "fixed-sweep-edge16", "fixed-sweep-edge17", "fixed-sweep-edge18", "fixed-sweep-edge19", "fixed-sweep-edge20", "fixed-smoke-diverge", "fixed-sweep-17", "fixed-smoke-1e3",
                                                  "fixed-1e4", "fixed-1e3", "fixed-sizes-smoke", "fixed-sizes-search", "fixed-sizes-ext", "fixed-sizes-rows",
-                                                 "readout-sizes-search", "readout-sizes"))
+                                                 "readout-sizes-search", "readout-sizes",
+                                                 "ssl-search", "ssl-ext", "ssl-rows", "readout-ssl"))
     a = ap.parse_args(argv)
-    if a.part and not a.indices:
+    ssl = [k for k in a.kinds if k.startswith("ssl-") or k == "readout-ssl"]
+    if ssl and a.storage_line != storage_line.FINISHING:
+        ap.error(f"{ssl}: the storage line is {storage_line.FINISHING} (user rule h): pass --storage-line {storage_line.FINISHING}")
+    if a.part and not a.indices and not ssl:
         ap.error("--part needs --indices")
+    if ssl and a.indices and not a.part:
+        ap.error("--indices of an ssl kind needs --part (the indices are within one part)")
     if a.indices and len(a.kinds) != 1:
         ap.error("--indices needs exactly one kind")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     reruns = [(t, int(float(n))) for t, n in (r.split(":") for r in a.rerun)]
     for kind in a.kinds:
+        if kind == "readout-ssl":
+            name = "budget-readout-ssl-raunav"
+            p = OUT_DIR / f"job-{name}.yaml"
+            p.write_text(ssl_readout_spec(name, a.tag, storage_line.check(a.storage_line)))
+            print(p)
+            continue
+        if kind.startswith("ssl-"):
+            # one job per task and memory class (ssl_parts); --part writes one of them, --indices indexes into that part
+            cells = {"ssl-search": ssl_search_cells, "ssl-ext": ssl_ext_cells, "ssl-rows": ssl_row_cells}[kind]()
+            if not cells:
+                raise SystemExit(f"FATAL: {kind}: no cells (SSL_SEARCH_EXT / SSL_ROW_RATE not filled)")
+            for part, (mem, pc) in ssl_parts(cells).items():
+                if a.part and part != a.part:
+                    continue
+                name = f"ft-budget-{kind}-{part}-raunav"
+                if a.indices:
+                    pc, name = [pc[int(i)] for i in a.indices.split(",")], name.replace("-raunav", "-retry-raunav")
+                if a.name_suffix:
+                    name = name.replace("-raunav", f"-{a.name_suffix}-raunav")
+                p = OUT_DIR / f"job-{name}.yaml"
+                p.write_text(spec(name, pc, a.tag, a.parallelism, a.mem or mem, a.cpu, a.storage_line, a.gpu_pool,
+                                  a.gpu_product, regions=tuple(a.regions.split(","))))
+                print(p, len(pc), "cells")
+            continue
         if kind in ("readout-sizes-search", "readout-sizes"):
             name = f"budget-{kind}-raunav"
             p = OUT_DIR / f"job-{name}.yaml"

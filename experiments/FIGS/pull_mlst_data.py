@@ -55,6 +55,8 @@ Runs in one of our pods (it reads /data) and writes a gzipped tar to stdout:
                                    fixed_metrics_partial.json its preview read-out (job-budget-readout-fixed-preview),
                                    best70_kin_metrics.json the kinematic-only network on the full top set
   budget/sizes_search_metrics.json, sizes_metrics.json  the half-decade sizes' search and rows (budget_metrics.py)
+  budget/ssl_metrics.json          the self-supervised cells: JetClass-II and JetClass at seven sizes, top and q/g full
+                                   sets (budget_metrics.py --expect-ssl)
   probe_scaling/<model>.json       linear probes against training size (experiments/EVAL/probe_scaling.py)
   budget/fixed_sweep.json          the one rule's rate sweep at 1e4 jets (fixed_sweep below, from each cell's files)
   head/mass_sd_boot.json           each mass estimator against the soft-drop mass, paired bootstrap (mass_sd_boot.py)
@@ -211,7 +213,9 @@ def fixed_sweep() -> dict:
 # schedule check, the recorded rate). Also run alone by the watcher: python3 - rate_search < pull_mlst_data.py
 RATE_SEARCH_GLOBS = ("fixed_sweep/*/*/N*/s*", "fixed_sweep_1e4/*/*/N*/s*", "fixed_rate/*/*/N*/s*", "fixed_rate2/*/*/N*/s*",
                      "fixed/*/l188-s1/N*/s1", "fixed/*/r16q1-s1/N*/s1", "fixed/*/scratch/N*/s1",
-                     "sizes_search/*/*/N*/s*", "sizes/*/*/N*/s*")
+                     "sizes_search/*/*/N*/s*", "sizes/*/*/N*/s*",
+                     # the self-supervised rows (LEDGER 2026-12-18; rate_search.py --ssl)
+                     "ssl_search/*/*/N*/s*", "ssl/*/*/N*/s*")
 NONFINITE = ("nan", "inf", "-inf")
 
 
@@ -391,6 +395,8 @@ def main() -> int:
               # and the rows' read-out, and the linear probes against training size (experiments/EVAL/probe_scaling.py)
               (FT / "sizes_search", "budget", "sizes_search_metrics.json"),
               (FT / "sizes", "budget", "sizes_metrics.json"),
+              # the self-supervised cells (budget_metrics.py --expect-ssl; job-budget-readout-ssl)
+              (FT / "ssl", "budget", "ssl_metrics.json"),
               (EVAL / "probe_scaling", "probe_scaling", "mtx-*.json"),
               # the TEST2M disjointness proof (experiments/EVAL/check_test_disjoint.py, 2026-11-09: all 30 fine-tuned heads)
               (pathlib.Path("/data/results/checks"), "checks", "test_disjoint.json"),
