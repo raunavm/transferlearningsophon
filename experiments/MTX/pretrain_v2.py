@@ -231,6 +231,7 @@ def load_optimizer_state(opt, st: dict) -> None:
 
 
 # ---------------------------------------------------------------- objectives
+MPM_GATE_ROWS = 500_000      # dropped particles kept at validation for the predict-the-mean smoke gate
 class Objective:
     """The training loss of one arm and its validation metrics. The train step
     is weaver 0.4.17's train_classification step (utils/nn/tools.py), the hybrid
@@ -290,6 +291,14 @@ class Objective:
             acc["n_drop"] = acc.get("n_drop", 0) + ti.shape[0]
             acc["batches"] = acc.get("batches", 0) + 1
             acc["n"] = acc.get("n", 0) + inputs[0].shape[0]
+            # label-free smoke gates (user 18 Dec): the ID classes of every dropped particle, and the first
+            # MPM_GATE_ROWS dropped particles' targets and predictions, for a predict-the-mean L1 on the same rows
+            acc["id_counts"] = acc.get("id_counts", 0) + torch.bincount(ti, minlength=pi.shape[1]).double()
+            have = sum(t.shape[0] for t in acc.setdefault("gate_t", []))
+            if have < MPM_GATE_ROWS:
+                k = MPM_GATE_ROWS - have
+                acc["gate_t"].append(tc[:k].float().cpu())
+                acc.setdefault("gate_p", []).append(pc[:k].float().cpu())
             return
         out = model(*inputs)
         if self.kind == "mass":
@@ -316,11 +325,18 @@ class Objective:
             acc[k] = acc.get(k, 0.0) + v
 
     def val_summary(self, acc: dict) -> dict:
-        f = {k: (v.item() if hasattr(v, "item") else v) for k, v in acc.items()}
+        f = {k: (v.item() if hasattr(v, "item") and v.numel() == 1 else v) for k, v in acc.items()}
         if self.kind == "mpm":
+            import torch
             b = f["batches"]
+            t, p = torch.cat(acc["gate_t"]), torch.cat(acc["gate_p"])
+            counts = acc["id_counts"]
             return {"loss": f["loss"] / b, "loss_l1": f["loss_l1"] / b, "loss_ce": f["loss_ce"] / b,
-                    "id_acc": f["id_correct"] / max(f["n_drop"], 1), "n_jets": int(f["n"])}
+                    "id_acc": f["id_correct"] / max(f["n_drop"], 1), "n_jets": int(f["n"]),
+                    "gate_rows": int(t.shape[0]),
+                    "gate_l1_model": (p - t).abs().mean().item(),
+                    "gate_l1_mean_predictor": (t - t.mean(0)).abs().mean().item(),
+                    "id_majority_share": (counts.max() / counts.sum()).item()}
         n, nq = f["n"], f["n_qcd"]
         out = {"acc": f["w_correct"] / f["w"], "loss": f["w_ce"] / f["w"],
                "head_top1_acc": f["correct"] / n, "loss_unweighted": f["ce"] / n,

@@ -719,7 +719,8 @@ def v2_spec(arm: dict, run: int, gpu: str = V2_GPU, *, tag: str, **kw) -> tuple:
 
 def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
               epochs: int = V2_EPOCHS, samples: int = V2_SAMPLES, deterministic: bool = False,
-              kill_after_epoch: int | None = None, finalize: bool = False, bn_twins: bool = False) -> str:
+              kill_after_epoch: int | None = None, finalize: bool = False, bn_twins: bool = False,
+              rate: str = V2_RATE, ceil: tuple = (V2_FRESH_CEIL, V2_RESUME_CEIL)) -> str:
     """The bash for one run, after the clone. It runs in a subshell of the pod
     script, so `exit` leaves this run only. kill_after_epoch (smoke only)
     SIGKILLs the trainer during the epoch after that one, then restarts it.
@@ -756,7 +757,7 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
         "python3 experiments/MTX/pretrain_v2.py --seed ${SEED} --out ${OUT} --device cuda"
         f" --data-train {' '.join(TRAIN_GLOBS)} --data-val {' '.join(VAL_GLOBS)}"
         f" --data-config ${{CFG}} --network-config {ARCH[obj]}{head}"
-        f" --use-amp --batch-size 512 --start-lr {V2_RATE} --num-epochs {epochs}"
+        f" --use-amp --batch-size 512 --start-lr {rate} --num-epochs {epochs}"
         f" --samples-per-epoch {samples} {loader}{extra} --keep-checkpoints {V2_KEEP} --select-on {V2_SELECT}")
     if finalize and bn_twins:
         raise ValueError("finalize and bn_twins are different jobs")
@@ -827,9 +828,9 @@ for f in ${{OUT}}/net_epoch-*_resume.pt; do
   n=$(basename "$f" | sed 's/^net_epoch-\\([0-9]*\\)_resume\\.pt$/\\1/')
   if [ -f ${{OUT}}/net_epoch-${{n}}_state.pt ] && [ "$n" -gt "${{LAST}}" ]; then LAST=$n; fi
 done
-# Before anything is written: a fresh start needs /data at most {V2_FRESH_CEIL}% full; a run that
-# resumes goes on up to {V2_RESUME_CEIL}%, so that the epochs it has are not stranded.
-CEIL={V2_FRESH_CEIL}; [ "${{LAST}}" -lt 0 ] || CEIL={V2_RESUME_CEIL}
+# Before anything is written: a fresh start needs /data at most {ceil[0]}% full; a run that
+# resumes goes on up to {ceil[1]}%, so that the epochs it has are not stranded.
+CEIL={ceil[0]}; [ "${{LAST}}" -lt 0 ] || CEIL={ceil[1]}
 USE=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
 echo "/data at ${{USE}}%"
 [ "${{USE}}" -le "${{CEIL}}" ] || {{ echo "FATAL: /data at ${{USE}}%, above ${{CEIL}}%"; exit ${{HALT}}; }}
@@ -1079,6 +1080,48 @@ def v2_endrun_smoke_specs(tag: str) -> dict:
                                      pre=f"mkdir -p {ENDRUN_ROOT}\n")
     return out
 
+
+
+# The masked-particle-modelling smoke (user 18 Dec; debate must-do): run 1 of the self-supervised model for MPM_SMOKE_EPOCHS
+# full epochs at each rate of the label-free optimizer check (the supervised 5e-4 and 1e-3, chosen on validation
+# reconstruction loss only), on the grid's GPU, then experiments/MTX/mpm_smoke_gate.py on pooled features of the smoke
+# model and of its untrained start (balanced JetClass-II sets). The disk guard is the user's storage line, 90%.
+MPM_SMOKE_ROOT = V2_ROOT + "/smoke_mpm"
+MPM_SMOKE_EPOCHS = 2
+MPM_SMOKE_RATES = ("5e-4", "1e-3")
+MPM_CEIL = (90, 90)
+MPM_GATE_SETS = (("train", "/data/finetune/jc2_bal/train_N100000_s1.parquet"), ("test", "/data/finetune/jc2_bal/test.parquet"))
+
+
+def mpm_gate_block(run_id: str, out_root: str) -> str:
+    """After the smoke run: pooled features of its best epoch and of its untrained start, then the gates. Any failure
+    exits HALT, which fails the Job at once (a retry would repeat the same check)."""
+    feats = "".join(
+        f"python3 experiments/EVAL/extract_v2.py --run-dir ${{OUT}} --rung none --num-classes 0 --checkpoints bestval init "
+        f"--data-config configs/data/JetClassII_massreg.yaml --max-jets 0 --observers --feature-classes "
+        f"--prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 --data-test {f} "
+        f"--out ${{OUT}}/gate_features/{name} || exit {EXIT_HALT}\n" for name, f in MPM_GATE_SETS)
+    return (f"(\nset -euo pipefail\nOUT={out_root}/{run_id}\n"
+            f'[ -f ${{OUT}}/DONE ] || {{ echo "FATAL: ${{OUT}} did not finish"; exit {EXIT_HALT}; }}\n'
+            f"pip install --no-cache-dir -q scikit-learn || exit {EXIT_HALT}\n" + feats +
+            "python3 experiments/MTX/mpm_smoke_gate.py --run-dir ${OUT} --features ${OUT}/gate_features "
+            f"--reference {V2_ROOT}/mtx-l188-s1 2>&1 | tee ${{OUT}}/smoke_gate.txt || exit {EXIT_HALT}\n)\n")
+
+
+def v2_mpm_smoke_specs(tag: str) -> dict:
+    mpm, out = _arm("MPM"), {}
+    for r in MPM_SMOKE_RATES:
+        rid = f"smoke-mpm-lr{r}"
+        pre = (f"mkdir -p {MPM_SMOKE_ROOT}\n"
+               f"nvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,utilization.gpu --format=csv -l 60 "
+               f"> {MPM_SMOKE_ROOT}/{rid}.gpu.csv 2>&1 &\n")
+        scripts = [v2_script(mpm, 1, run_id=rid, out_root=MPM_SMOKE_ROOT, epochs=MPM_SMOKE_EPOCHS, samples=V2_SAMPLES,
+                             rate=r, ceil=MPM_CEIL), mpm_gate_block(rid, MPM_SMOKE_ROOT)]
+        name = f"mtx2-smoke-mpm-lr{r.replace('-', 'm')}-raunav"
+        out[f"job-{name}.yaml"] = v2_job(name, scripts, V2_GPU, tag,
+                                         f"v2 SELF-SUPERVISED SMOKE, run 1, {MPM_SMOKE_EPOCHS} epochs at {r}, then the "
+                                         "smoke gates.", pre=pre)
+    return out
 
 # GPUs of 24 GB or more in us-west that the cu121 image supports (not Blackwell).
 ANY_GPUS = ("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-L4",
@@ -1626,6 +1669,8 @@ def main() -> int:
     ap.add_argument("--v2-smoke", metavar="DIR", default=None,
                     help="write the v2 smoke, GPU-numerics and loader dry-run specs into DIR")
     ap.add_argument("--deterministic", action="store_true", help="--v2-smoke: the -det variants")
+    ap.add_argument("--v2-mpm-smoke", metavar="DIR", default=None,
+                    help="write the self-supervised smoke jobs (two rates, then the smoke gates) to DIR; needs --tag")
     ap.add_argument("--v2-endrun-smoke", metavar="DIR", default=None,
                     help="write the end-of-run smoke specs (self-supervised, mass output, leave-one-"
                          "family-out; RTX 3090 and the run 4-5 product) into DIR")
@@ -1692,6 +1737,16 @@ def main() -> int:
         for fn, spec in v2_anygpu_specs(args.v2_anygpu, args.tag).items():
             (V2_ANYGPU_DIR / fn).write_text(spec)
             print(V2_ANYGPU_DIR / fn)
+        return 0
+
+    if args.v2_mpm_smoke:
+        if not args.tag:
+            ap.error("--v2-mpm-smoke needs --tag")
+        d = pathlib.Path(args.v2_mpm_smoke)
+        d.mkdir(parents=True, exist_ok=True)
+        for fn, spec in v2_mpm_smoke_specs(args.tag).items():
+            (d / fn).write_text(spec)
+            print(d / fn)
         return 0
 
     if args.v2_endrun_smoke:
