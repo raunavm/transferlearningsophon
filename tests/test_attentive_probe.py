@@ -224,7 +224,7 @@ def test_the_attn_job_spec():
     assert name == "jc2bal-attn-raunav" and "completions: 33" in text and "parallelism: 3" in text
     assert "backoffLimitPerIndex: 1" in text and 'nvidia.com/gpu: "1"' in text and 'memory: "64Gi"' in text
     assert "--branch mtx-s9.99 " in text and '[ "${USED}" -le 90 ]' in text and "-le 85" not in text
-    assert 'values: ["NVIDIA-GeForce-RTX-3090"]' in text and "OUT=/data/results/eval/v2_attn/${MODEL}" in text
+    assert "gpu.product" not in text and "OUT=/data/results/eval/v2_attn/${MODEL}" in text
     assert "experiments/EVAL/attentive_probe.py" in text and "--epochs 10" in text
     assert "/data/finetune/jc2_bal/train_N1000000_s1.parquet" in text and "/data/finetune/jc2_bal/test.parquet" in text
     assert f"--check-labels {B.ATTN_LABELS}" in text
