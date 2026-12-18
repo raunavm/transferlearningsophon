@@ -4,7 +4,8 @@
 Bug checks, never tuning: no setting is chosen by them, and the bottom-charm metric is reported, never used to
 choose. All must pass before the three-seed launch.
 
-  1 reconstruction   the validation L1 of the model below a predict-the-mean L1 on the same dropped particles
+  1 reconstruction   the validation L1 of the model below the best constant (median) predictor's L1 on the same
+                     dropped particles, over all continuous inputs AND separately for each impact parameter (d0, dz)
   2 particle ID      the validation ID accuracy above the share of the most common of the eight classes
   3 pooled probes    on the mean particle token, the 188-way linear-probe accuracy and the X->bb vs X->cc
                      rejection at 90% signal efficiency above the untrained network's (the run's own init_trunk.pt,
@@ -24,6 +25,11 @@ import sys
 
 import numpy as np
 
+# The decoder's continuous targets, in the arm config's order (configs/arms/L188.yaml pf_features without the
+# charge and the five particle-type flags; mpm.feature_groups).
+CONT_NAMES = ("part_pt_scale_log", "part_e_scale_log", "part_logptrel", "part_logerel", "part_deltaR", "part_d0",
+              "part_d0err", "part_dz", "part_dzerr", "part_deta", "part_dphi")
+IMPACT = ("part_d0", "part_dz")
 BB, CC = 0, 1          # native labels of X->bb and X->cc (configs/labelmaps/flavour_pair_map.v2.csv)
 PROBE_C = 1.0
 PROBE_ITER = 300
@@ -65,8 +71,14 @@ def gates(run: pathlib.Path, feats: pathlib.Path, ref: pathlib.Path) -> dict:
     mine, theirs = epochs(run), epochs(ref)
     last = mine[max(mine)]["val"]
     out = {"epochs": sorted(mine), "val": last}
-    out["reconstruction"] = {"pass": last["gate_l1_model"] < last["gate_l1_mean_predictor"],
-                             "model": last["gate_l1_model"], "mean_predictor": last["gate_l1_mean_predictor"]}
+    mod, med = last["gate_l1_model_per_feature"], last["gate_l1_median_per_feature"]
+    ip = {n: {"model": mod[CONT_NAMES.index(n)], "median": med[CONT_NAMES.index(n)]} for n in IMPACT}
+    out["reconstruction"] = {"pass": last["gate_l1_model"] < last["gate_l1_median_predictor"]
+                             and all(v["model"] < v["median"] for v in ip.values()),
+                             "model": last["gate_l1_model"], "median_predictor": last["gate_l1_median_predictor"],
+                             "mean_predictor": last["gate_l1_mean_predictor"], "impact_parameters": ip,
+                             "per_feature": {n: {"model": mod[i], "median": med[i]} for i, n in enumerate(CONT_NAMES)}}
+    out["validation_loss_by_epoch"] = {e: mine[e]["val"]["loss"] for e in sorted(mine)}
     out["particle_id"] = {"pass": last["id_acc"] > last["id_majority_share"],
                           "model": last["id_acc"], "majority": last["id_majority_share"]}
     m = probes(feats / "train" / "bestval", feats / "test" / "bestval")

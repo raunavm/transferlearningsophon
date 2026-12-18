@@ -232,6 +232,7 @@ def load_optimizer_state(opt, st: dict) -> None:
 
 # ---------------------------------------------------------------- objectives
 MPM_GATE_ROWS = 500_000      # dropped particles kept at validation for the predict-the-mean smoke gate
+MPM_GATE_STRIDE = 80        # every 80th dropped particle: ~41M per validation pass -> ~0.5M over the whole set
 class Objective:
     """The training loss of one arm and its validation metrics. The train step
     is weaver 0.4.17's train_classification step (utils/nn/tools.py), the hybrid
@@ -291,14 +292,18 @@ class Objective:
             acc["n_drop"] = acc.get("n_drop", 0) + ti.shape[0]
             acc["batches"] = acc.get("batches", 0) + 1
             acc["n"] = acc.get("n", 0) + inputs[0].shape[0]
-            # label-free smoke gates (user 18 Dec): the ID classes of every dropped particle, and the first
-            # MPM_GATE_ROWS dropped particles' targets and predictions, for a predict-the-mean L1 on the same rows
-            acc["id_counts"] = acc.get("id_counts", 0) + torch.bincount(ti, minlength=pi.shape[1]).double()
+            # label-free smoke gates (user 18 Dec): the ID classes and per-class hits of every dropped particle,
+            # and every MPM_GATE_STRIDE-th dropped particle's targets and predictions (up to MPM_GATE_ROWS, spread
+            # over the whole validation set) for constant-predictor L1s on the same rows, per feature
+            nid = pi.shape[1]
+            acc["id_counts"] = acc.get("id_counts", 0) + torch.bincount(ti, minlength=nid).double()
+            hit = ti[pi.argmax(1) == ti]
+            acc["id_hits"] = acc.get("id_hits", 0) + torch.bincount(hit, minlength=nid).double()
             have = sum(t.shape[0] for t in acc.setdefault("gate_t", []))
             if have < MPM_GATE_ROWS:
                 k = MPM_GATE_ROWS - have
-                acc["gate_t"].append(tc[:k].float().cpu())
-                acc.setdefault("gate_p", []).append(pc[:k].float().cpu())
+                acc["gate_t"].append(tc[::MPM_GATE_STRIDE][:k].float().cpu())
+                acc.setdefault("gate_p", []).append(pc[::MPM_GATE_STRIDE][:k].float().cpu())
             return
         out = model(*inputs)
         if self.kind == "mass":
@@ -336,7 +341,13 @@ class Objective:
                     "gate_rows": int(t.shape[0]),
                     "gate_l1_model": (p - t).abs().mean().item(),
                     "gate_l1_mean_predictor": (t - t.mean(0)).abs().mean().item(),
-                    "id_majority_share": (counts.max() / counts.sum()).item()}
+                    "gate_l1_median_predictor": (t - t.median(0).values).abs().mean().item(),
+                    "gate_l1_model_per_feature": (p - t).abs().mean(0).tolist(),
+                    "gate_l1_mean_per_feature": (t - t.mean(0)).abs().mean(0).tolist(),
+                    "gate_l1_median_per_feature": (t - t.median(0).values).abs().mean(0).tolist(),
+                    "id_majority_share": (counts.max() / counts.sum()).item(),
+                    "id_counts": counts.tolist(),
+                    "id_recall_per_class": (acc["id_hits"] / counts.clamp(min=1)).tolist()}
         n, nq = f["n"], f["n_qcd"]
         out = {"acc": f["w_correct"] / f["w"], "loss": f["w_ce"] / f["w"],
                "head_top1_acc": f["correct"] / n, "loss_unweighted": f["ce"] / n,
@@ -1055,6 +1066,9 @@ def main(argv=None) -> int:
                     obj.val_batch(model, inputs, y, Z, dev, vacc)
         val = obj.val_summary(vacc)
         val["seconds"] = round(time.time() - t1, 1)
+        if not math.isfinite(val["loss"]):
+            print(f"FATAL: epoch {epoch}: validation loss {val['loss']} is not finite", flush=True)
+            return EXIT_RETRY
         name, value = obj.selection(val)
         is_best = best["value"] is None or value > best["value"]
         if is_best:

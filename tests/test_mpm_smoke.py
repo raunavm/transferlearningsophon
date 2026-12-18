@@ -52,7 +52,9 @@ def _feats(tmp, informative):
     return tmp / "f"
 
 
-VAL = {"gate_l1_model": 0.4, "gate_l1_mean_predictor": 0.7, "id_acc": 0.8, "id_majority_share": 0.5}
+VAL = {"gate_l1_model": 0.4, "gate_l1_mean_predictor": 0.7, "gate_l1_median_predictor": 0.6, "id_acc": 0.8,
+       "id_majority_share": 0.5, "loss": 1.0, "gate_l1_model_per_feature": [0.4] * 11,
+       "gate_l1_median_per_feature": [0.6] * 11}
 
 
 def test_the_gates_pass_on_a_model_that_learned_and_a_matching_stream(tmp_path):
@@ -63,18 +65,23 @@ def test_the_gates_pass_on_a_model_that_learned_and_a_matching_stream(tmp_path):
     assert res["all_pass"], res
 
 
-@pytest.mark.parametrize("what", ["l1", "id", "stream", "probe"])
+@pytest.mark.parametrize("what", ["l1", "d0", "dz", "id", "stream", "probe"])
 def test_each_gate_fails_on_its_own(tmp_path, what):
     pytest.importorskip("sklearn")
     val = dict(VAL)
     if what == "l1":
-        val["gate_l1_model"] = 0.8
+        val["gate_l1_model"] = 0.65                     # above the median predictor, below the mean predictor
+    if what in ("d0", "dz"):                            # kinematics learned, one impact parameter at the median
+        per = [0.4] * 11
+        per[gate.CONT_NAMES.index("part_" + what)] = 0.6
+        val["gate_l1_model_per_feature"] = per
     if what == "id":
         val["id_acc"] = 0.4
     run = _run(tmp_path, "run", ["a", "x" if what == "stream" else "b"], val)
     ref = _run(tmp_path, "ref", ["a", "b"], VAL)
     res = gate.gates(run, _feats(tmp_path, what != "probe"), ref)
-    key = {"l1": "reconstruction", "id": "particle_id", "stream": "stream", "probe": "pooled_probes"}[what]
+    key = {"l1": "reconstruction", "d0": "reconstruction", "dz": "reconstruction", "id": "particle_id",
+           "stream": "stream", "probe": "pooled_probes"}[what]
     assert not res[key]["pass"] and not res["all_pass"]
 
 
@@ -87,9 +94,13 @@ def test_validation_records_the_label_free_baselines():
     acc = {"loss": torch.tensor(3.0, dtype=torch.float64), "loss_l1": torch.tensor(1.0, dtype=torch.float64),
            "loss_ce": torch.tensor(2.0, dtype=torch.float64), "id_correct": torch.tensor(6), "n_drop": 10,
            "batches": 2, "n": 4, "id_counts": torch.tensor([7.0, 2.0, 1.0], dtype=torch.float64),
+           "id_hits": torch.tensor([7.0, 1.0, 0.0], dtype=torch.float64),
            "gate_t": [t], "gate_p": [torch.tensor([[1.0], [2.0], [3.0]])]}
     v = obj.val_summary(acc)
     assert v["gate_l1_model"] == pytest.approx(2 / 3) and v["gate_l1_mean_predictor"] == pytest.approx(4 / 3)
+    assert v["gate_l1_median_predictor"] == pytest.approx(4 / 3) and v["gate_l1_median_per_feature"] == [
+        pytest.approx(4 / 3)]
+    assert v["id_recall_per_class"] == [pytest.approx(1.0), pytest.approx(0.5), pytest.approx(0.0)]
     assert v["id_majority_share"] == pytest.approx(0.7) and v["id_acc"] == pytest.approx(0.6)
     assert v["gate_rows"] == 3 and v["loss"] == pytest.approx(1.5)
 
@@ -134,3 +145,18 @@ def test_flavor_third_run_specs():
         text = specs[f"job-mtx2-flavf{x}-s3-raunav.yaml"]
         assert f"RUN_ID=mtx-flavf{x}-s3\n" in text and "SEED=3\n" in text and "--mpm" not in text
         assert "--num-epochs 80 " in text and "CEIL=90; [" in text and "|| CEIL=90" in text
+
+
+def test_the_gate_names_the_decoders_targets_in_order():
+    pytest.importorskip("torch")
+    import yaml
+    mpm = _load("_mpm_groups", ROOT / "experiments" / "MTX" / "mpm.py")
+    names = [v[0] for v in yaml.safe_load((ROOT / "configs/arms/L188.yaml").read_text())["inputs"]["pf_features"]["vars"]]
+    cont = mpm.feature_groups(names)[0]
+    assert tuple(names[i] for i in cont) == gate.CONT_NAMES
+
+
+def test_validation_samples_across_the_set_and_a_nonfinite_loss_retries():
+    src = (ROOT / "experiments" / "MTX" / "pretrain_v2.py").read_text()
+    assert "tc[::MPM_GATE_STRIDE][:k]" in src and "pc[::MPM_GATE_STRIDE][:k]" in src
+    assert 'if not math.isfinite(val["loss"]):' in src
