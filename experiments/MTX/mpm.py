@@ -22,7 +22,7 @@ three corrections that reading it forced on the recipe first written into item 1
 
   * MAE-style masking, NOT BERT-style. The encoder does not see the dropped
     particles at all; they re-enter only at the decoder (paper Sec. 4).
-  * A TRANSFORMER decoder at 1/4 the encoder width. Swapping the MLP decoder for
+  * A TRANSFORMER decoder (4 layers, 4 heads, width 128; MPMv2 Table 2). Swapping the MLP decoder for
     a transformer is the single largest gain in the paper's whole ablation
     (regression 63.5 -> 79.2).
   * Positional encoding among the DROPPED particles only -- a distinct mask token
@@ -49,7 +49,7 @@ referee finding them:
      that the trunk is called through the same `embed`/`blocks` modules the
      supervised arms use, with no gather/scatter that could silently reorder the
      set -- and memory is not the binding constraint here (the supervised arms
-     already fit at 14.8 GB, and the decoder is 1/4 width).
+     already fit at 14.8 GB, and the decoder is small beside the trunk).
 
 WHY A MONKEYPATCH
 -----------------
@@ -74,7 +74,8 @@ import tqdm
 
 ENV_FLAG = "MPM_INSTALLED"
 DEFAULT_MASK_RATE = 0.40
-DEFAULT_DEC_LAYERS = 3
+DEFAULT_DEC_LAYERS = 4
+DEFAULT_DEC_DIM = 128
 DEFAULT_DEC_HEADS = 4
 DEFAULT_ID_WEIGHT = 1.0
 
@@ -149,7 +150,7 @@ def drop_pt_rank(pt: torch.Tensor, drop: torch.Tensor, max_drop: int) -> torch.T
 
 
 class Decoder(nn.Module):
-    """MPMv2's transformer decoder: 1/4 encoder width, fewer layers and heads."""
+    """MPMv2's transformer decoder: 4 layers, 4 heads, width 128 (Table 2)."""
 
     def __init__(self, embed_dim: int, dec_dim: int, num_layers: int,
                  num_heads: int, max_drop: int, n_cont: int, activation: str):
@@ -171,12 +172,15 @@ class Decoder(nn.Module):
         self.max_drop = max_drop
 
     def forward(self, z, drop, padding_mask, pt):
-        """z (P,N,C) encoder output; drop (N,P) bool; padding_mask (N,P) True=pad."""
+        """z (P,N,C) encoder output; drop (N,P) bool; padding_mask (N,P) True=pad,
+        built from the REAL-particle mask (dropped particles are not padding here)."""
         d = self.proj(z)                                     # (P, N, D)
         pdrop = drop.t()                                     # (P, N)
         rank = drop_pt_rank(pt, drop, self.max_drop)         # (N, P)
         tok = self.mask_tokens[rank.t().reshape(-1)].reshape(*pdrop.shape, -1)
         d = torch.where(pdrop.unsqueeze(-1), tok, d)
+        # padding_mask marks only the PADDED slots: mask tokens attend to the
+        # visible particles and to each other (MPMv2's full-set decoder).
         for blk in self.blocks:
             d = blk(d, x_cls=None, padding_mask=padding_mask, attn_mask=None)
         d = self.norm(d)
@@ -196,7 +200,8 @@ class MPMNet(nn.Module):
     """
 
     def __init__(self, trunk, cont_idx, type_idx, charge_idx, pt_idx,
-                 mask_rate, dec_layers, dec_heads, id_weight, activation='gelu'):
+                 mask_rate, dec_layers, dec_heads, id_weight, activation='gelu',
+                 dec_dim=DEFAULT_DEC_DIM):
         super().__init__()
         self.trunk = trunk
         self.cont_idx = list(cont_idx)
@@ -207,7 +212,9 @@ class MPMNet(nn.Module):
         self.id_weight = float(id_weight)
         mod = trunk.mod
         embed_dim = mod.norm.normalized_shape[0]
-        self.decoder = Decoder(embed_dim, max(embed_dim // 4, 16), dec_layers,
+        # Absolute width 128 and 4 layers, MPMv2 Table 2, fixed before any run
+        # (debate 18 Dec); the decoder is discarded, the trunk is unchanged.
+        self.decoder = Decoder(embed_dim, int(dec_dim), dec_layers,
                                dec_heads, max_drop=128, n_cont=len(self.cont_idx),
                                activation=activation)
 
@@ -244,8 +251,11 @@ class MPMNet(nn.Module):
             pt = x[:, self.pt_idx, :]
             # The encoder must not see the dropped particles at all (MAE).
             enc_mask = mask & ~drop.unsqueeze(1)
-        z, padding_mask = self.encode(x, v, enc_mask)
-        pred_cont, pred_id = self.decoder(z, drop, padding_mask, pt)
+        z, _ = self.encode(x, v, enc_mask)
+        # The decoder's padding is the real-particle mask, NOT ~enc_mask: with
+        # ~enc_mask the dropped positions were keys-masked, so mask tokens could
+        # not attend to each other (fixed 18 Dec, before any v2 run).
+        pred_cont, pred_id = self.decoder(z, drop, ~mask.squeeze(1), pt)
         return pred_cont, pred_id, tgt_cont, tgt_id
 
     def loss(self, pred_cont, pred_id, tgt_cont, tgt_id):

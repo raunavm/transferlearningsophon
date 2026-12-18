@@ -14,7 +14,7 @@ arm's `mod.*` and NOTHING matches -- measured 2026-09-18, 0 of the supervised
 model's 237 keys. Convert it with experiments/FT/mpm_init.py, which strips the
 prefix and drops the 39 untrained class-attention tensors.
 
-Invoke with:   -o mask_rate 0.4 -o dec_layers 3 -o dec_heads 4
+Invoke with:   -o mask_rate 0.4 -o dec_layers 4 -o dec_heads 4 -o dec_dim 128
 Train with:    experiments/E1/seed_weaver.py --mpm ...
                which calls experiments/MTX/mpm.install() before weaver.train.main.
                Without it weaver's stock classification loop would run, read a
@@ -60,13 +60,15 @@ def get_model(data_config, **kwargs):
     dec_layers = int(kwargs.pop("dec_layers", _mpm.DEFAULT_DEC_LAYERS))
     dec_heads = int(kwargs.pop("dec_heads", _mpm.DEFAULT_DEC_HEADS))
     id_weight = float(kwargs.pop("id_weight", _mpm.DEFAULT_ID_WEIGHT))
+    dec_dim = int(kwargs.pop("dec_dim", _mpm.DEFAULT_DEC_DIM))
     kwargs.pop("num_classes", None)
     kwargs.pop("fc_params", None)
 
     trunk, info = _mtx.get_model(data_config, num_classes=None, fc_params=None, **kwargs)
     groups = _mpm.feature_groups(list(data_config.input_dicts['pf_features']))
     model = _mpm.MPMNet(trunk, *groups, mask_rate=mask_rate, dec_layers=dec_layers,
-                        dec_heads=dec_heads, id_weight=id_weight)
+                        dec_heads=dec_heads, id_weight=id_weight,
+                        dec_dim=dec_dim)
     info['output_names'] = ['mpm']
     return model, info
 

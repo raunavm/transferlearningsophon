@@ -852,6 +852,28 @@ KEEPHEAD_LINES = (
      """  if [ "${KEEPHEAD:-0}" = 1 ]; then python3 -c "import sys; sys.path.insert(0, 'experiments/FT'); import smoke_checks as s; m, u = s.parse_load_log(open(sys.argv[1], errors='replace').read()); sys.exit(0 if not m and not u else 'FATAL: head kept, but missing %s, unexpected %s' % (m, u))" ${RUN}/stdout.log; else python3 experiments/FT/smoke_checks.py load-log --log ${RUN}/stdout.log; fi\n"""))
 
 
+# Fine-tuning from the self-supervised checkpoint (user 18 Dec, debate must-do): every tensor that starts from random
+# initialisation trains at the head rate. For a supervised checkpoint that is the head (mod.fc: the 512-unit hidden layer
+# and the output layer); for the self-supervised one also the class token, the two class-attention blocks and the final
+# norm, which pretraining never trains (experiments/FT/mpm_init.py drops those 39 tensors). Applied by spec only to a job
+# with a cell whose init is mpm-*, so no other job's spec text moves.
+MPM_FRESH_RE = r"mod\.(fc\.|cls_token|cls_blocks\.|norm\.).*"
+MPM_INIT_LINES = (
+    ("""  LOAD=(--load-model-weights /workspace/ckpt/${INIT}.pt --exclude-model-weights "mod\\.fc\\..*")\n""",
+     """  FRESHRE='mod\\.fc\\..*'; FRESHCHK=(); INITPT=/workspace/ckpt/${INIT}.pt\n"""
+     """  case "${INIT}" in mpm-*)\n"""
+     """    python3 experiments/FT/mpm_init.py --src /workspace/ckpt/${INIT}.pt --out /workspace/ckpt/${INIT}.trunk.pt || exit ${HALT}\n"""
+     """    cp /workspace/ckpt/${INIT}.trunk.pt.json ${CELL}/mpm_init.json\n"""
+     """    INITPT=/workspace/ckpt/${INIT}.trunk.pt; FRESHRE='mod\\.(fc\\.|cls_token|cls_blocks\\.|norm\\.).*'\n"""
+     """    FRESHCHK=(--fresh-prefix mod.cls_token mod.cls_blocks. mod.norm. --expect-fresh 39);;\n"""
+     """  esac\n"""
+     """  LOAD=(--load-model-weights ${INITPT} --exclude-model-weights "mod\\.fc\\..*")\n"""),
+    ("""  MULTARG=(--optimizer-option lr_mult "(r'mod\\.fc\\..*', ${MULT})")\n""",
+     """  MULTARG=(--optimizer-option lr_mult "(r'${FRESHRE}', ${MULT})")\n"""),
+    ("""  python3 experiments/FT/smoke_checks.py load-log --log ${RUN}/stdout.log\n""",
+     """  python3 experiments/FT/smoke_checks.py load-log --log ${RUN}/stdout.log ${FRESHCHK[@]+"${FRESHCHK[@]}"}\n"""))
+
+
 def cs15_cells(smoke: bool = False) -> list:
     """The two checks' cells, in the order headkept, head1x; smoke: the head-kept cell alone, CS15_SMOKE_CHECKS checks
     long, in CS15_SMOKE_ROOT."""
@@ -1353,6 +1375,11 @@ def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: i
         for old, new in LEAN_LINES:
             if script.count(old) != 1:
                 raise SystemExit(f"FATAL: the cell script no longer holds the line a lean cell changes: {old!r}")
+            script = script.replace(old, new)
+    if any(c["init"].startswith("mpm-") for c in cells):
+        for old, new in MPM_INIT_LINES:
+            if script.count(old) != 1:
+                raise SystemExit(f"FATAL: the cell script no longer holds the line a self-supervised init changes: {old!r}")
             script = script.replace(old, new)
     if any(c.get("copy") for c in cells):
         for old, new in COPY_LINES:
