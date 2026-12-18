@@ -1093,6 +1093,10 @@ MPM_CEIL = (90, 90)
 MPM_GATE_SETS = (("train", "/data/finetune/jc2_bal/train_N100000_s1.parquet"), ("test", "/data/finetune/jc2_bal/test.parquet"))
 
 
+# The gate's features (~0.5 GB per checkpoint) stay on the pod's disk: /data is within 5 GB of the storage line.
+MPM_GATE_LOCAL = "/workspace/gate_features"
+
+
 def mpm_gate_block(run_id: str, out_root: str) -> str:
     """After the smoke run: pooled features of its best epoch and of its untrained start, then the gates. Any failure
     exits HALT, which fails the Job at once (a retry would repeat the same check)."""
@@ -1100,11 +1104,11 @@ def mpm_gate_block(run_id: str, out_root: str) -> str:
         f"python3 experiments/EVAL/extract_v2.py --run-dir ${{OUT}} --rung none --num-classes 0 --checkpoints bestval init "
         f"--data-config configs/data/JetClassII_massreg.yaml --max-jets 0 --observers --feature-classes "
         f"--prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 --data-test {f} "
-        f"--out ${{OUT}}/gate_features/{name} || exit {EXIT_HALT}\n" for name, f in MPM_GATE_SETS)
+        f"--out {MPM_GATE_LOCAL}/{name} || exit {EXIT_HALT}\n" for name, f in MPM_GATE_SETS)
     return (f"(\nset -euo pipefail\nOUT={out_root}/{run_id}\n"
             f'[ -f ${{OUT}}/DONE ] || {{ echo "FATAL: ${{OUT}} did not finish"; exit {EXIT_HALT}; }}\n'
             f"pip install --no-cache-dir -q scikit-learn || exit {EXIT_HALT}\n" + feats +
-            "python3 experiments/MTX/mpm_smoke_gate.py --run-dir ${OUT} --features ${OUT}/gate_features "
+            f"python3 experiments/MTX/mpm_smoke_gate.py --run-dir ${{OUT}} --features {MPM_GATE_LOCAL} "
             f"--reference {V2_ROOT}/mtx-l188-s1 2>&1 | tee ${{OUT}}/smoke_gate.txt || exit {EXIT_HALT}\n)\n")
 
 

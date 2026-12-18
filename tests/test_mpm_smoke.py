@@ -107,6 +107,7 @@ def test_the_smoke_specs():
         assert "CEIL=90; [" in text and "|| CEIL=90" in text           # the user's storage line, never above
         assert text.count("extract_v2.py") == 2 and "mpm_smoke_gate.py" in text
         assert "smoke_gate.txt || exit 42" in text and "--reference /data/results/mtx_v2/mtx-l188-s1" in text
+        assert "--out /workspace/gate_features/test " in text and "--features /workspace/gate_features " in text
         assert "suspend: true" not in text and "-raunav" in fn
 
 
