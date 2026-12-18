@@ -1122,13 +1122,17 @@ def v2_mpm_smoke_specs(tag: str) -> dict:
         scripts = [v2_script(mpm, 1, run_id=rid, out_root=MPM_SMOKE_ROOT, epochs=MPM_SMOKE_EPOCHS, samples=V2_SAMPLES,
                              rate=r, ceil=MPM_CEIL), mpm_gate_block(rid, MPM_SMOKE_ROOT)]
         name = f"mtx2-smoke-mpm-lr{r.replace('-', 'm')}-raunav"
-        out[f"job-{name}.yaml"] = v2_job(name, scripts, V2_GPU, tag,
+        out[f"job-{name}.yaml"] = v2_job(name, scripts, SSL_GPUS, tag,
                                          f"v2 SELF-SUPERVISED SMOKE, run 1, {MPM_SMOKE_EPOCHS} epochs at {r}, then the "
                                          "smoke gates.", pre=pre)
     return out
 
 
 MPM_RUNS = (1, 2, 3)
+# 18 Dec: no RTX 3090 free in us-west; 24 GB+ GPUs the image supports, without the A100/H100 quota pool or the slow L4
+# (the supervised runs themselves ran on RTX 3090 and V100). Every epoch records its device.
+SSL_GPUS = ("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-RTX-A6000", "NVIDIA-A40", "Tesla-V100-SXM2-32GB",
+            "NVIDIA-TITAN-RTX")
 
 
 def v2_mpm_seed_specs(tag: str, rate: str) -> dict:
@@ -1140,8 +1144,8 @@ def v2_mpm_seed_specs(tag: str, rate: str) -> dict:
     for r in MPM_RUNS:
         name = f"mtx2-mpm-s{r}-raunav"
         out[f"job-{name}.yaml"] = v2_job(name, [v2_script(mpm, r, run_id=f"mtx-mpm-s{r}", rate=rate, ceil=MPM_CEIL)],
-                                         V2_GPU, tag, f"v2 PRETRAINING -- self-supervised (masked particle modelling), "
-                                         f"run {r} (master seed {r}), {V2_GPU}, rate {rate}.")
+                                         SSL_GPUS, tag, f"v2 PRETRAINING -- self-supervised (masked particle modelling), "
+                                         f"run {r} (master seed {r}), any 24 GB GPU, rate {rate}.")
     return out
 
 
@@ -1155,8 +1159,8 @@ def v2_flav_third_specs(tag: str) -> dict:
     for a in FLAV_THIRD:
         arm = _arm(a)
         name, rid = v2_job_name(arm["name"], 3), v2_run_id(arm["name"], 3)
-        out[f"job-{name}.yaml"] = v2_job(name, [v2_script(arm, 3, run_id=rid, ceil=MPM_CEIL)], V2_GPU, tag,
-                                         f"v2 PRETRAINING -- {arm['name']}, run 3 (master seed 3), {V2_GPU}.")
+        out[f"job-{name}.yaml"] = v2_job(name, [v2_script(arm, 3, run_id=rid, ceil=MPM_CEIL)], SSL_GPUS, tag,
+                                         f"v2 PRETRAINING -- {arm['name']}, run 3 (master seed 3), any 24 GB GPU.")
     return out
 
 # GPUs of 24 GB or more in us-west that the cu121 image supports (not Blackwell).
