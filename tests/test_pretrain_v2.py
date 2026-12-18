@@ -1186,10 +1186,23 @@ def test_a_commit_allowed_to_resume_has_this_training_code():
         # kinematic-only pretraining, configs/arms/v2/*_KIN.yaml, plan 3.7) changes no grid run
         new_arms = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "--diff-filter=A", commit,
                                    "--", "configs/arms"], capture_output=True, text=True, check=True).stdout.split()
+        # mpm.py is imported only under the masked-particle objective (pretrain_v2 --mpm); every run that may resume
+        # from these commits is a classification run, which never loads it (decoder fix, 18 Dec)
+        mpm_only = {"experiments/MTX/mpm.py"}
         assert [f for f in out if f.endswith((".py", ".yaml", ".yml"))
-                and f not in eval_only and f not in new_arms] == []
+                and f not in eval_only and f not in new_arms and f not in mpm_only] == []
         diff = subprocess.run(["git", "-C", str(root), "diff", "-U0", commit, "--",
                                "experiments/MTX/pretrain_v2.py"], capture_output=True, text=True, check=True).stdout
         removed = [ln for ln in diff.splitlines() if ln.startswith("-") and not ln.startswith("---")]
+        # the validation summary's scalar conversion (identical for classification's scalar sums) and the
+        # masked-particle branch's return line (18 Dec smoke gates) are not training code
+        summary = ('-        f = {k: (v.item() if hasattr(v, "item") else v) for k, v in acc.items()}',
+                   '-                    "id_acc": f["id_correct"] / max(f["n_drop"], 1), "n_jets": int(f["n"])}')
         assert all(("recipe" in ln or "numerics" in ln or "write_json(rpath" in ln or "return EXIT_HALT" in ln
-                    or ln.strip() == "-") for ln in removed), removed
+                    or ln.strip() == "-" or ln in summary) for ln in removed), removed
+
+
+def test_classification_runs_never_load_the_masked_particle_code():
+    src = (pathlib.Path(pv.__file__)).read_text()
+    i = src.index('mpm = _import(str(HERE / "mpm.py"), "_mpm_v2")')
+    assert "mpm" in src[src.rfind("\n    if ", 0, i):i]          # the import sits under the objective's branch
