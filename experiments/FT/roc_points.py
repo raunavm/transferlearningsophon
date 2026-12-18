@@ -37,6 +37,12 @@ discriminants are reused here.
                the fine-tuned cell's at each row's recorded rate (build_ft_budget_jobs.paper_cells, 1e6). PAIRS188:
                the pair table's pairs and the two pre-registered pairs that were missing (X->bb vs X->YY->bbbb,
                X->YY->bbqq vs X->YY->cq tau_h nu). The dedicated two-class pair probes (pairs) leave the paper.
+    pairs188_attn  the same pairs from the attentive probe's 188 logits (experiments/EVAL/attentive_probe.py,
+               ATTN_ROOT/<model>/test_logits.npz, float16; LEDGER 2026-12-18 ~22:0x, 3), on the same test jets; any
+               model of that job (paper runs, initbn-s<k>, mtx-mpm-s<k>). pairs188 --mode ft also takes the
+               self-supervised runs (mtx-mpm-s<k>): their JetClass-II cell at 10^6 of build_ft_budget_jobs.ssl_readout_cells,
+               checked against budget_metrics.py --expect-ssl's read-out (SSL_FT_METRICS); written apart from the
+               supervised cells, --out-dir .../pairs188_ft_ssl.
 
 ROC AND THE CUT. fpr, tpr = roc_curve(y, D, drop_intermediate=False) with fps = rint(fpr N_B);
 eps_B at each grid point by linear interpolation (ft_curves' convention), rejection 1/eps_B (null
@@ -60,6 +66,10 @@ in tests).
         --files 'jc2bal_pairs_*' --models mtx-l188-s1 ... --out-dir /data/results/ft_v2/curves_v2/pairs
     python3 experiments/FT/roc_points.py ft --family pairs_ft --tree /data/results/ft_v2/budget/leg_jc2b \
         --task jc2b --n 1000000 --inits l188-s1 ... --out-dir /data/results/ft_v2/curves_v2/pairs_ft
+    python3 experiments/FT/roc_points.py pairs188 --mode attn --models mtx-l188-s1 ... initbn-s1 ... mtx-mpm-s1 ... \
+        --out-dir /data/results/ft_v2/curves_v2/pairs188_attn
+    python3 experiments/FT/roc_points.py pairs188 --mode ft --models mtx-mpm-s1 mtx-mpm-s2 mtx-mpm-s3 \
+        --out-dir /data/results/ft_v2/curves_v2/pairs188_ft_ssl
 """
 from __future__ import annotations
 
@@ -125,6 +135,10 @@ FT_HEAD_ROOT = pathlib.Path("/data/results/eval/v2_ft_head")     # build_head_jo
 FT_CKPT = "net_best_epoch_state.pt"
 # the one-rule read-out (FIXED_N cells) the tables print, keyed by path below the tree's root
 FT_METRICS = functools.cache(lambda: json.loads(pathlib.Path("/data/results/ft_v2/fixed/fixed_metrics.json").read_text()))
+# the self-supervised runs' cells (build_ft_budget_jobs SSL_*): their read-out, keyed leg_jc2b/mpm-s<k>/N<N>/s1
+SSL_PREFIX = "mtx-mpm-"
+SSL_FT_METRICS = functools.cache(lambda: json.loads(pathlib.Path("/data/results/ft_v2/ssl/ssl_metrics.json").read_text()))
+ATTN_ROOT = pathlib.Path("/data/results/eval/v2_attn")      # attentive_probe.py --out (build_jc2bal_jobs.ATTN_ROOT)
 CKPTS = {"init": "init", "init_bn": "initbn"}   # an untrained trunk's checkpoint -> its model name prefix
 SIZE = re.compile(r"_N(\d+)$")
 
@@ -284,8 +298,28 @@ def probe_logits188(model: str, ck: str = "best70") -> tuple:
     return z, y, npz
 
 
+def attn_logits188(model: str) -> tuple:
+    """(the attentive probe's 188 logits, float16, true classes, source) on the balanced JetClass-II test jets. float16
+    keeps the order of the float32 logits the probe scored with except at ties, so its argmax may differ from theirs only
+    on jets whose top float16 logit is tied: the accuracy in metrics.json must be met within that many jets."""
+    d = ATTN_ROOT / model
+    m = json.loads((d / "metrics.json").read_text())
+    f = np.load(d / "test_logits.npz")
+    y, z = f["y"].astype(np.int64), f["logits"]
+    if not np.array_equal(f["rows"], np.arange(y.size)) or m["n_test"] != y.size \
+            or hashlib.sha256(y.astype(np.int16).tobytes()).hexdigest() != m["test_label188_sha256"]:
+        raise SystemExit(f"FATAL: {d}: test_logits.npz is not the jets of its metrics.json in order")
+    top = z.max(1)
+    tied = int(((z == top[:, None]).sum(1) > 1).sum())
+    if abs(int((z.argmax(1) == y).sum()) - m["test_accuracy"] * y.size) > tied + 0.5:
+        raise SystemExit(f"FATAL: {model}: the stored logits give accuracy {np.mean(z.argmax(1) == y)}, metrics.json "
+                         f"{m['test_accuracy']} ({tied} jets tied)")
+    return z, y, d / "test_logits.npz"
+
+
 def run_pairs188(a, odir: pathlib.Path) -> None:
-    """pairs188_probe / pairs188_ft: every model, the same balanced test jets in both modes (labels and jet pT)."""
+    """pairs188_probe / pairs188_ft / pairs188_attn: every model, the same balanced test jets in each mode (labels and
+    jet pT)."""
     ref = PROBE_BAL / "mtx-l188-s1" / "jc2bal" / "test" / "best70"
     y_ref = np.load(ref / "label188.npy").astype(np.int64)
     if a.mode == "ft":
@@ -293,6 +327,9 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
         bfb = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(bfb)
         cells = {m: pathlib.Path(c) for m, c in bfb.paper_cells("jc2b", 1_000_000).items()}
+        if any(m.startswith(SSL_PREFIX) for m in a.models):
+            cells.update({f"mtx-{k.split('/')[1]}": pathlib.Path(c) for k, c in bfb.ssl_readout_cells().items()
+                          if k.startswith("leg_jc2b/") and k.endswith("/N1000000/s1")})
     for model in a.models:
         out = odir / f"{model}.json"
         if out.exists():
@@ -301,7 +338,13 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
             ck = "init" if model.startswith("init-") else "best70"        # the random network's checkpoint (CKPTS)
             z, y, src = probe_logits188(model, ck)
             method, man = "linear probe on the frozen features, 188-way output", None
+        elif a.mode == "attn":
+            ck = "init_bn" if model.startswith("initbn-") else "best70"     # build_jc2bal_jobs.attn_models
+            z, y, src = attn_logits188(model)
+            method, man = "attentive probe on the frozen particle tokens, 188-way output", None
         else:
+            if model not in cells:
+                raise SystemExit(f"FATAL: {model}: no JetClass-II cell at 10^6 (a self-supervised row not settled?)")
             cell = cells[model]
             if not (cell / "DONE").exists():
                 raise SystemExit(f"FATAL: {cell} not finished")
@@ -309,8 +352,14 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
             z, y = np.load(src), np.load(cell / "features" / "label188.npy").astype(np.int64)
             method, ck, man = "fine-tuned, 188-way output", FT_CKPT, ft_manifest(cell)
             # the logits are those of the paper's cell: their accuracy is the one the tables print (fixed_metrics)
-            rel = re.search(r"(leg_[^/]+/.+)$", str(cell)).group(1)
-            want = FT_METRICS()["cells"][rel]["accuracy"]
+            if model.startswith(SSL_PREFIX):
+                rec = SSL_FT_METRICS()["cells"][f"leg_jc2b/{model[len('mtx-'):]}/N1000000/s1"]
+                if rec["dir"] != str(cell):
+                    raise SystemExit(f"FATAL: {model}: the read-out scored {rec['dir']}, not {cell}")
+                want = rec["accuracy"]
+            else:
+                rel = re.search(r"(leg_[^/]+/.+)$", str(cell)).group(1)
+                want = FT_METRICS()["cells"][rel]["accuracy"]
             if abs(float(np.mean(z.argmax(1) == y)) - want) > 1e-9:
                 raise SystemExit(f"FATAL: {model}: logits give accuracy {np.mean(z.argmax(1) == y)}, metrics {want}")
         if not np.array_equal(y, y_ref):
@@ -522,7 +571,7 @@ def main(argv=None) -> int:
     p.add_argument("--files", required=True, nargs="+", help="file stems or globs, e.g. jc1_N1000000 'jc2bal_pairs_*'")
     p.add_argument("--models", nargs="+", help="default: every model directory under the --probs-roots")
     q = sub.add_parser("pairs188")
-    q.add_argument("--mode", required=True, choices=("probe", "ft"))
+    q.add_argument("--mode", required=True, choices=("probe", "ft", "attn"))
     q.add_argument("--models", required=True, nargs="+")
     for s in (f, p, q):
         s.add_argument("--out-dir", required=True, type=pathlib.Path)

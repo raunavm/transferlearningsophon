@@ -448,6 +448,50 @@ def e2same(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
     return out, lines
 
 
+# The same read-out for the attentive probe (roc_points.py pairs188 --mode attn, every label set, the random groupings,
+# the untrained network and the self-supervised model) and for the self-supervised model fine-tuned on 10^6 JetClass-II
+# jets (pairs188 --mode ft into pairs188_ft_ssl): macros VEffOne<mode><pair><row> and VRejSame<mode><pair><row> as
+# e2same's, mode Attn or Ft, row Ssl for the self-supervised model, Init for the untrained network (a row only when every
+# run of it is in). Each family only once it is pulled (DONE); until then nothing is written.
+MORE_DIRS = (("Attn", "curves_v2/pairs188_attn"), ("Ft", "curves_v2/pairs188_ft_ssl"))
+
+
+def e2more(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
+    import v2_ssl
+    ssl = v2_ssl.ssl_runs(root)
+    out, lines = {}, []
+    for mode, rel in MORE_DIRS:
+        d = data / rel
+        if not (d / "DONE").exists():
+            continue
+        docs = {f.stem: json.loads(f.read_text()) for f in d.glob("*.json")}
+        mem = {"SSL": ssl} if mode == "Ft" else {**{a: list(runs[a]) for a, _ in SETS},
+                                                 "RAND": [runs[a][0] for a in R.RAND]}
+        lack = sorted(m for ms in mem.values() for m in ms if m not in docs)
+        if lack:
+            raise SystemExit(f"FATAL: {d} lacks {lack}")
+        if mode == "Attn":
+            mem.update({k: ms for k, ms in (("SSL", ssl), ("INIT", list(R.INIT_BN_MODELS))) if all(m in docs for m in ms)})
+        ref = json.loads((data / SAME_DIRS["Lp"] / "mtx-l188-s1.json").read_text())["curves"]
+        words = {**dict(SETS), "RAND": "Rand", "SSL": "Ssl", "INIT": "Init"}
+        for pair, pw in PAIRS:
+            if {docs[m]["curves"][pair]["label_sha256"] for ms in mem.values() for m in ms} != {ref[pair]["label_sha256"]}:
+                raise SystemExit(f"FATAL: {d} {pair}: not the test jets of {SAME_DIRS['Lp']}")
+            for arm, ms in mem.items():
+                cs = [(docs[m]["curves"][pair], docs[m]["eps_grid"]) for m in ms]
+                eff = [100 * c[EFF_KEY] for c, _ in cs]
+                out[f"VEffOne{mode}{pw}{words[arm]}"] = rf"{np.mean(eff):.1f}\,$\pm$\,{np.std(eff, ddof=1):.1f}"
+                rej = []
+                for c, g in cs:
+                    i = min(range(len(g)), key=lambda k: abs(g[k] - 0.9))
+                    rej.append(c["rejection"][i] if c["rejection"][i] is not None and c["n_bkg_pass"][i] >= 20 else None)
+                ok = all(r is not None for r in rej)
+                out[f"VRejSame{mode}{pw}{words[arm]}"] = _pm(float(np.mean(rej)), float(np.std(rej, ddof=1))) if ok else "--"
+                lines.append(f"E2 {rel} {pair} {arm}: eps_s(1%) {', '.join(f'{x:.2f}' for x in eff)}; Rej90 "
+                             + ", ".join("<20 pass" if r is None else f"{r:.4g}" for r in rej))
+    return out, lines
+
+
 # the differences section 4.2 states: (mode, pair, label set) significant (|mean| > 3 SD of the per-seed differences)
 SAME_SIGNIFICANT = {("Lp", p, w) for p in ("Bb", "Bbqq", "QcdBb") for w in ("Coarse",)} | \
                    {("Ft", p, w) for p in ("Bb", "Bbqq", "QcdBb") for w in ("Coarse",)}
@@ -1058,6 +1102,8 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## E2, fine-tuned"] + ln
     o, ln = e2same(R, data, runs)
     out.update(o); lines += ["## E2, both modes on the same jets (RW-C 1a)"] + ln
+    o, ln = e2more(R, root, data, runs)
+    out.update(o); lines += ["## E2, attentive probe and masked particle modeling on the same jets"] + ln if ln else []
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
     rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)
     diffs = aux_diffs(R, rows, got["tested"])

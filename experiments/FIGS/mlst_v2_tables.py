@@ -27,6 +27,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_tables as MT  # noqa: E402
 import rev35_stats as RV  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
+import v2_ssl as SS  # noqa: E402
 
 OUT = "paper/journal/v2/tables"
 MAPS, RAND_MAPS = "configs/labelmaps/rung_label_maps.v1.csv", "configs/labelmaps/rand_label_map.v2.csv"
@@ -401,42 +402,64 @@ def tables23(got: dict, maps: dict) -> tuple:
     fits, fill, chosen, per, runs = got["summary"][:5]
     runs = R._pooled(runs)
     pre = [(short(maps, a), a, len(runs[a])) for a in NESTED + (RAND,)]      # ledger 38 B2.4: no mass rows
+    # the self-supervised model (masked particle modeling, LEDGER 2026-12-18): a row of a block only once its read-out
+    # is pulled; frozen, its class token is untrained, so its linear probe reads the mean particle token (JetClass-II only)
+    data = REPO / "experiments/FIGS/data/v2"
+    ssl, pooled, attn, ssl_per = SS.ssl_runs(REPO), SS.pooled_accuracy(data), SS.attn_accuracy(data), SS.ssl_ft(R, data)
+    ssl_row = (SS.SSL_LABEL, SS.SSL, len(ssl))
 
     def probe(ds, met):
         g = R.summary_probe(fits, fill, chosen, ds, met)
         # the released checkpoint on top and quark/gluon: only with the substitution probes ours use (mlst_results)
-        return lambda a: [] if g is None or (a == R.SOPHON and ds in R.SUMMARY_NO_SOPHON and R.SOPHON_MODEL not in fill) \
+        return lambda a: ([pooled[m] for m in ssl] if (ds, met) == ("jc2_188", "accuracy") else []) if a == SS.SSL else \
+            [] if g is None or (a == R.SOPHON and ds in R.SUMMARY_NO_SOPHON and R.SOPHON_MODEL not in fill) \
             else [g(m) for m in runs[a]]
 
     lp_cols = [("JetClass-II accuracy", probe("jc2_188", "accuracy")), ("JetClass accuracy", probe("jc1", "accuracy")),
                ("top accuracy", probe("top", "accuracy")), ("top Rej30%", probe("top", "r30")),
                ("quark/gluon accuracy", probe("qg", "accuracy")), ("quark/gluon Rej30%", probe("qg", "r30"))]
-    lp_rows = pre + [None, ("untrained network", R.INIT_BN, len(runs[R.INIT_BN])), ("Sophon (released)", R.SOPHON, 1)]
+    lp_ssl = [ssl_row] if ssl and all(m in pooled for m in ssl) else []
+    lp_rows = pre + [None, *lp_ssl, ("untrained network", R.INIT_BN, len(runs[R.INIT_BN])), ("Sophon (released)", R.SOPHON, 1)]
     body, miss = value_table(lp_cols, lp_rows, "--")
+    miss = [x for x in miss if x[0] != SS.SSL_LABEL]       # the self-supervised model has no class-token probe
     if miss:
         raise SystemExit(f"FATAL: Table 2 has cells without a linear probe: {miss}")
     lp_body = body
+    # the attentive probe (LEDGER 2026-12-18 ~22:0x, 3): JetClass-II only, a row once every run of it is pulled
+    members = lambda a: ssl if a == SS.SSL else runs[a]      # noqa: E731
+    attn_cols = [("JetClass-II accuracy", lambda a: [attn[m] for m in members(a)])] + \
+                [(c, lambda a: []) for c, _ in lp_cols[1:]]
+    done = lambda rows: [r for r in rows if all(m in attn for m in members(r[1]))] if attn else []    # noqa: E731
+    attn_pre, attn_ref = done(pre), done([ssl_row, ("untrained network", R.INIT_BN, len(runs[R.INIT_BN]))])
+    attn_body = value_table(attn_cols, attn_pre + ([None] if attn_pre and attn_ref else []) + attn_ref, "--")[0]
     scratch = "trained from scratch"
 
     def ft(key, met):
         n = {k: n for k, n, *_ in R.SUMMARY_PANELS}[key]
         g = R.summary_ft(per, key, n, met)
-        return lambda a: R.summary_scratch(per, key, n, met) if a == scratch else [] if g is None else [g(m) for m in runs[a]]
+        return lambda a: R.summary_scratch(per, key, n, met) if a == scratch else \
+            [R._ft(ssl_per, key, m, n, met) for m in ssl] if a == SS.SSL and key in ssl_per else \
+            [] if g is None else [g(m) for m in runs[a]]
 
     ft_cols = [("JetClass-II accuracy", ft("jc2", "accuracy")), ("JetClass accuracy", ft("jc1", "accuracy")),
                ("top accuracy", ft("top", "accuracy")), ("top Rej30%", ft("top", "r30")),
                ("quark/gluon accuracy", ft("qg", "accuracy")), ("quark/gluon Rej30%", ft("qg", "r30"))]
-    ft_rows = pre + [None, (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
+    ft_rows = pre + [None, *([ssl_row] if ssl_per else []), (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
     body, pending = value_table(ft_cols, ft_rows, PENDING)
     # user 2026-12-15 (RW-T 4): Tables 2 and 3 are one table, a frozen block and a fine-tuned block, same columns
     def block(title):
         return rf"\multicolumn{{{1 + len(lp_cols)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
+    attn_block = [r"\midrule", block("Attentive probe"), *attn_body] if attn_body else []
     t2 = _float(r"Accuracy of linear probes on frozen features and of fine-tuned models. Rejection is evaluated "
                 r"at 30\% signal efficiency. Entries with errors give the mean $\pm$ one standard deviation "
                 r"across runs or random groupings. Fine-tuning uses \VProbeNTrain{} jets for JetClass-II, "
-                r"\FtSizeESix{} for JetClass and the full binary training sets.", "tab:probes",
+                r"\FtSizeESix{} for JetClass and the full binary training sets."
+                + (r" The attentive probe is one learned query attending to the frozen particle tokens, trained on "
+                   r"\VProbeNTrain{} JetClass-II jets." if attn_body else "")
+                + (r" For masked particle modeling, whose class token is not trained, the linear probe reads the mean "
+                   r"particle token." if lp_ssl else ""), "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe"),
-                 *lp_body, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
+                 *lp_body, *attn_block, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
     t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")
     t3 = ""
     return t2, t3, pending, lp_cols, ft_cols
@@ -1426,13 +1449,14 @@ def appendix_tables(got: dict, maps: dict) -> dict:
     # ledger 35, second pass (editor F10): JetClass beside JetClass-II, the two panels of the training-size figure.
     # User 2026-12-13 18:40 (item 6): every half-decade size (v2_sizes: the kept sizes from per, the new from the rows'
     # read-out, a draft's unread cells DRAFT_CELL)
-    SZ_ = SZ.Sizes(R, per, runs)
+    SZ_ = SZ.Sizes(R, per, runs, ssl=SS.ssl_ft(R, REPO / "experiments/FIGS/data/v2"))
     blocks, unread = [], []
     for t, title in (("jc2b", "JetClass-II"), ("jc1", "JetClass")):
         ns = SZ_.sizes(t)
         # RW-F 8 (user 2026-12-17): one notation, mean +- SD as every other table; transposed so that it fits: one row
         # per training size, one column per model (value_table's rows are the sizes, its columns the models)
-        models = [r for r in four + scr if r is not None]
+        models = [r for r in four + ([(SS.SSL_LABEL, SS.SSL, len(SS.ssl_runs(REPO)))] if SZ_.ssl else []) + scr
+                  if r is not None]
         body, miss = value_table([(f"accuracy {name}", (lambda n, a=arm: SZ_.column(t, n)(a))) for name, arm, _k in models],
                                  [(R._power(f"{n:e}"), n, min(k for _n, _a, k in models)) for n in ns],
                                  SZ.DRAFT_CELL if not SZ_.final else "--")

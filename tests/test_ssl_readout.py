@@ -1,0 +1,290 @@
+"""The read-out side of the self-supervised model (masked particle modeling) and of the attentive probe (LEDGER
+2026-12-18 ~22:0x; docs/ops/ssl_readout_impl_1218.txt): every table and macro is unchanged until their data is pulled
+(experiments/FIGS/v2_ssl.py readers return {}, v2_rev38.e2more nothing), and with synthetic data each appears as a row of
+mean +- SD over its three runs. roc_points.py pairs188 --mode attn on synthetic logits."""
+import hashlib
+import importlib.util
+import json
+import pathlib
+import sys
+import types
+
+import numpy as np
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "experiments" / "FIGS"))
+import mlst_v2_tables as V  # noqa: E402
+import v2_rev38 as V38  # noqa: E402
+import v2_sizes as SZ  # noqa: E402
+import v2_ssl as SS  # noqa: E402
+
+MAPS = V.class_maps(ROOT)
+SSL_RUNS = ["mtx-mpm-s1", "mtx-mpm-s2", "mtx-mpm-s3"]
+# Table 2's rows as they stood before the self-supervised model and the attentive probe (HEAD f22ca1f4)
+ROWS_BEFORE = (["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)", "untrained network",
+                "Sophon (released)"] + ["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
+                                        "trained from scratch"])
+CAPTION_BEFORE = (r"\caption{Accuracy of linear probes on frozen features and of fine-tuned models. Rejection is evaluated "
+                  r"at 30\% signal efficiency. Entries with errors give the mean $\pm$ one standard deviation across runs "
+                  r"or random groupings. Fine-tuning uses \VProbeNTrain{} jets for JetClass-II, \FtSizeESix{} for JetClass "
+                  r"and the full binary training sets.}")
+
+
+def _load(name, rel):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _rows(tex: str) -> list:
+    return [ln.split(" & ")[0] for ln in tex.splitlines() if " & " in ln and not ln.startswith(" ")]
+
+
+def _pm(cell: str) -> tuple:
+    """(mean, SD) of a printed cell; SD 0 when the runs agree and the value prints alone."""
+    m, _, sd = cell.partition(r"\,$\pm$\,")
+    return float(m.replace("{,}", "")), float(sd.replace("{,}", "") or 0)
+
+
+def _cell(tex: str, block: str, label: str) -> list:
+    """The cells of the row `label` under the italic heading `block`."""
+    cur = None
+    for ln in tex.splitlines():
+        if r"\textit{" in ln:
+            cur = ln.split(r"\textit{")[1].split("}")[0]
+        elif ln.startswith(label + " & ") and cur == block:
+            return [c.strip() for c in ln.removesuffix(r" \\").split(" & ")[1:]]
+    raise AssertionError(f"no row {label!r} under {block!r}")
+
+
+@pytest.fixture(scope="module")
+def got():
+    return V.capture(ROOT)       # one run of the paper's build (the render's input), ~1 min
+
+
+@pytest.fixture
+def absent(monkeypatch, tmp_path):
+    """The readers on a data folder without any of the new inputs."""
+    monkeypatch.setattr(SS, "pooled_accuracy", lambda data, f=SS.pooled_accuracy: f(tmp_path))
+    monkeypatch.setattr(SS, "attn_accuracy", lambda data, f=SS.attn_accuracy: f(tmp_path))
+    monkeypatch.setattr(SS, "ssl_ft", lambda R, data, f=SS.ssl_ft: f(R, tmp_path))
+
+
+def test_the_readers_return_nothing_without_their_files(tmp_path):
+    assert SS.pooled_accuracy(tmp_path) == {} and SS.attn_accuracy(tmp_path) == {} and SS.ssl_ft(None, tmp_path) == {}
+    assert V38.e2more(types.SimpleNamespace(RAND=(), INIT_BN_MODELS=()), ROOT, tmp_path, {}) == ({}, [])
+    assert SS.ssl_runs(ROOT) == SSL_RUNS
+
+
+def test_without_the_new_data_table2_and_the_size_table_are_as_before(got, absent):
+    t2 = V.tables23(got, MAPS)[0]
+    assert _rows(t2) == ROWS_BEFORE and CAPTION_BEFORE in t2
+    assert "Attentive probe" not in t2 and SS.SSL_LABEL not in t2
+    size = V.appendix_tables(got, MAPS)["table_size.tex"]
+    assert SS.SSL_LABEL not in size and size.count("trained from scratch") == 2
+
+
+def _ssl_per(acc: dict) -> dict:
+    """per of v2_ssl.ssl_ft: {key: {mpm-s<k>: {N: [record]}}} with accuracy acc[key][k-1], R30 100 + k."""
+    n = {"jc2": 1_000_000, "jc1": 1_000_000, "top": 1_200_000, "qg": 1_600_000}
+    return {key: {f"mpm-s{k}": {n[key]: [{"accuracy": a, "r30": 100.0 + k}]} for k, a in enumerate(v, 1)}
+            for key, v in acc.items()}
+
+
+def test_with_synthetic_data_each_row_is_mean_and_sd_over_three_runs(got, monkeypatch):
+    runs = got["R"]._pooled(got["summary"][4])
+    models = [m for a in V.NESTED + (V.RAND,) for m in runs[a]] + list(got["R"].INIT_BN_MODELS)
+    attn = {m: 0.40 for m in models} | dict(zip(SSL_RUNS, (0.43, 0.44, 0.45)))
+    monkeypatch.setattr(SS, "attn_accuracy", lambda data: attn)
+    monkeypatch.setattr(SS, "pooled_accuracy", lambda data: dict(zip(SSL_RUNS, (0.3010, 0.3030, 0.3050))))
+    per = _ssl_per({"jc2": (0.36, 0.37, 0.38), "jc1": (0.81, 0.82, 0.83), "top": (0.92, 0.93, 0.94),
+                    "qg": (0.82, 0.83, 0.84)})
+    monkeypatch.setattr(SS, "ssl_ft", lambda R, data: per)
+    t2 = V.tables23(got, MAPS)[0]
+    lp = _cell(t2, "Linear probe", SS.SSL_LABEL)
+    assert _pm(lp[0]) == (30.3, 0.2) and lp[1:] == ["--"] * 5      # printed values parse to these decimals exactly
+    assert _pm(_cell(t2, "Attentive probe", SS.SSL_LABEL)[0]) == (44.0, 1.0)
+    assert _cell(t2, "Attentive probe", "188 classes")[1:] == ["--"] * 5
+    assert r"$\pm$" not in _cell(t2, "Attentive probe", "188 classes")[0]       # equal runs print the value alone
+    ft = [_pm(x) for x in _cell(t2, "Fine-tuned", SS.SSL_LABEL)]
+    assert ft == [(37.0, 1.0), (82.0, 1.0), (93.0, 1.0), (102.0, 1.0), (83.0, 1.0), (102.0, 1.0)]
+    assert "The attentive probe is one learned query" in t2 and "reads the mean particle token" in t2
+    # the attentive block names every label set, the untrained network and the self-supervised model, after a rule
+    block = t2.split(r"\textit{Attentive probe}")[1].split(r"\textit{Fine-tuned}")[0]
+    assert _rows(block) == ["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
+                            SS.SSL_LABEL, "untrained network"]
+    # a model whose attentive probe is missing leaves its row out
+    monkeypatch.setattr(SS, "attn_accuracy", lambda data: {m: v for m, v in attn.items() if m != "mtx-mpm-s3"})
+    assert SS.SSL_LABEL not in V.tables23(got, MAPS)[0].split(r"\textit{Attentive probe}")[1].split(r"\textit{Fine")[0]
+
+
+def test_the_size_table_takes_the_self_supervised_model_at_every_size(got, monkeypatch):
+    B = SZ.builder()
+    sizes = sorted({*B.SIZES_KEPT, *B.SIZES_NEW["jc2b"]})
+    per = {key: {f"mpm-s{k}": {n: [{"accuracy": base + 0.01 * k}] for n in sizes} for k in (1, 2, 3)}
+           for key, base in (("jc2", 0.30), ("jc1", 0.70))}
+    monkeypatch.setattr(SS, "ssl_ft", lambda R, data: per)
+    size = V.appendix_tables(got, MAPS)["table_size.tex"]
+    head = [ln for ln in size.splitlines() if ln.startswith("Training jets")]
+    assert len(head) == 2 and all(SS.SSL_LABEL in h for h in head)
+    col = [h.split(" & ").index(SS.SSL_LABEL) for h in head][0]
+    vals = [ln.split(" & ")[col] for ln in size.splitlines() if ln.startswith(r"\ensuremath")]
+    assert len(vals) == 2 * len(sizes)
+    assert {_pm(v) for v in vals} == {(32.0, 1.0), (72.0, 1.0)}
+    S = SZ.Sizes(got["R"], {}, {}, ssl=per)
+    assert S.records("jc2b", 1000, SZ.SSL) == {m: {"accuracy": 0.30 + 0.01 * k} for k, m in enumerate(SSL_RUNS, 1)}
+
+
+def _settled_builder():
+    b = SZ.builder()
+    b.SSL_ROW_RATE.update({k: v[0] for k, v in b.SSL_SEARCH_START.items()})
+    return b
+
+
+def _ssl_readout(b) -> dict:
+    rows = {f"{b.TASKS[c['task']][4]}/{c['init']}/N{c['n']}/s1": c for c in b.ssl_row_cells(with_search=True)}
+    cells = {}
+    for key, d in b.ssl_readout_cells().items():
+        c = rows.get(key)
+        cells[key] = {"accuracy": 0.5, "dir": d, "recipe": {
+            "lr": c["lr"], "max_epochs": str(c["epochs"]), "steps_per_epoch": str(c["spe"] // b.BATCH),
+            "subset": f"/data/x/train_N{c['n']}_s1.parquet"} if c else {"lr": "1e-4"}}
+        if key.startswith("leg_qg/"):
+            cells[key]["herwig"] = {"accuracy": 0.4}
+    return {"cells": cells, "missing": [], "root": "/data/results/ft_v2/ssl"}
+
+
+def test_the_fine_tuning_read_out_is_checked_cell_by_cell(tmp_path):
+    b = _settled_builder()
+    R = types.SimpleNamespace(_rate_builder=lambda: b, _budget_cells=_load("mlst_results", "experiments/FIGS/mlst_results.py")._budget_cells)
+    doc = _ssl_readout(b)
+    (tmp_path / "budget").mkdir()
+    f = tmp_path / SS.SSL_FT
+    f.write_text(json.dumps(doc))
+    per = SS.ssl_ft(R, tmp_path)
+    assert sorted(per) == ["jc1", "jc2", "jc2_qcd", "qg", "qg_herwig", "top"]
+    assert sorted(per["jc2"]) == ["mpm-s1", "mpm-s2", "mpm-s3"] and sorted(per["jc2"]["mpm-s1"]) == list(b.SSL_SIZES)
+    assert per["top"]["mpm-s2"] == {1_200_000: [doc["cells"]["leg_top/mpm-s2/N1200000/s1"]]}
+    assert per["qg_herwig"]["mpm-s3"][1_600_000] == [{"accuracy": 0.4}]
+    for bad in ({"missing": ["leg2/mpm-s1/N1000/s1"]},
+                {"cells": {k: v for k, v in doc["cells"].items() if k != "leg2/mpm-s1/N1000/s1"}},
+                {"cells": {**doc["cells"], "leg2/mpm-s1/N1000/s1": {**doc["cells"]["leg2/mpm-s1/N1000/s1"],
+                                                                    "recipe": {**doc["cells"]["leg2/mpm-s1/N1000/s1"]["recipe"], "lr": "9e-9"}}}},
+                {"cells": {**doc["cells"], "leg_top/mpm-s1/N1200000/s1": {**doc["cells"]["leg_top/mpm-s1/N1200000/s1"], "dir": "/x"}}}):
+        f.write_text(json.dumps({**doc, **bad}))
+        with pytest.raises(SystemExit):
+            SS.ssl_ft(R, tmp_path)
+
+
+def test_attentive_probe_metrics_are_one_set_of_checked_test_jets(tmp_path):
+    d = tmp_path / SS.ATTN
+    d.mkdir()
+    for m, sha in (("mtx-l188-s1", "a"), ("mtx-mpm-s1", "a")):
+        (d / f"{m}.json").write_text(json.dumps({"test_accuracy": 0.4, "test_label188_sha256": sha,
+                                                 "labels_checked_against": "label188.npy"}))
+    assert SS.attn_accuracy(tmp_path) == {"mtx-l188-s1": 0.4, "mtx-mpm-s1": 0.4}
+    (d / "initbn-s1.json").write_text(json.dumps({"test_accuracy": 0.1, "test_label188_sha256": "b",
+                                                  "labels_checked_against": "label188.npy"}))
+    with pytest.raises(SystemExit):
+        SS.attn_accuracy(tmp_path)
+    (d / "initbn-s1.json").write_text(json.dumps({"test_accuracy": 0.1, "test_label188_sha256": "a",
+                                                  "labels_checked_against": None}))
+    with pytest.raises(SystemExit):
+        SS.attn_accuracy(tmp_path)
+
+
+def _curve_doc(eff: float, sha: str = "s") -> dict:
+    grid = [0.5, 0.9]
+    c = {"label_sha256": sha, "eps_s_at_eps_b_0.01": eff, "rejection": [50.0, 10.0 * eff], "n_bkg_pass": [100, 30],
+         "n_background": 1000}
+    return {"eps_grid": grid, "curves": {p: dict(c) for p, _ in V38.PAIRS}}
+
+
+def test_the_same_jets_macros_appear_once_their_families_are_pulled(tmp_path):
+    runs = {a: [f"mtx-{a.lower()}-s{k}" for k in (1, 2, 3)] for a, _ in V38.SETS}
+    runs.update({f"G{k}": [f"mtx-g{k}-s1"] for k in range(1, 6)})
+    R = types.SimpleNamespace(RAND=tuple(f"G{k}" for k in range(1, 6)), INIT_BN_MODELS=("initbn-s1", "initbn-s2", "initbn-s3"))
+    ref = tmp_path / V38.SAME_DIRS["Lp"]
+    ref.mkdir(parents=True)
+    (ref / "mtx-l188-s1.json").write_text(json.dumps(_curve_doc(0.9)))
+    attn = tmp_path / V38.MORE_DIRS[0][1]
+    attn.mkdir(parents=True)
+    for ms in runs.values():
+        for m in ms:
+            (attn / f"{m}.json").write_text(json.dumps(_curve_doc(0.9)))
+    for m, e in zip(SSL_RUNS, (0.50, 0.60, 0.70)):
+        (attn / f"{m}.json").write_text(json.dumps(_curve_doc(e)))
+    assert V38.e2more(R, ROOT, tmp_path, runs) == ({}, [])          # no DONE: not pulled yet
+    (attn / "DONE").touch()
+    out, lines = V38.e2more(R, ROOT, tmp_path, runs)
+    assert out["VEffOneAttnBbSsl"] == r"60.0\,$\pm$\,10.0" and out["VEffOneAttnBbFull"] == r"90.0\,$\pm$\,0.0"
+    assert "VEffOneAttnBbInit" not in out and "VEffOneAttnBbRand" in out and lines
+    assert all(k.isalpha() for k in out)
+    ft = tmp_path / V38.MORE_DIRS[1][1]
+    ft.mkdir(parents=True)
+    for m in SSL_RUNS:
+        (ft / f"{m}.json").write_text(json.dumps(_curve_doc(0.8)))
+    (ft / "DONE").touch()
+    out, _ = V38.e2more(R, ROOT, tmp_path, runs)
+    assert out["VEffOneFtQcdBSsl"] == r"80.0\,$\pm$\,0.0" and not any(k.startswith("VEffOneFt") and not k.endswith("Ssl") for k in out)
+    (ft / "mtx-mpm-s2.json").write_text(json.dumps(_curve_doc(0.8, sha="other jets")))
+    with pytest.raises(SystemExit):
+        V38.e2more(R, ROOT, tmp_path, runs)
+
+
+# ------------------------------------------------------------------ roc_points.py pairs188 --mode attn
+pytest.importorskip("sklearn")
+RP = _load("roc_points", "experiments/FT/roc_points.py")
+
+
+def _attn_inputs(tmp_path, monkeypatch, model: str = "mtx-mpm-s1"):
+    rng = np.random.default_rng(1)
+    y = np.repeat(np.arange(188), 30)
+    ref = tmp_path / "lpbal" / "mtx-l188-s1" / "jc2bal" / "test" / "best70"
+    ref.mkdir(parents=True)
+    np.save(ref / "label188.npy", y.astype(np.int16))
+    monkeypatch.setattr(RP, "PROBE_BAL", tmp_path / "lpbal")
+    monkeypatch.setattr(RP, "ATTN_ROOT", tmp_path / "attn")
+    z = rng.normal(size=(y.size, 188)).astype(np.float32)
+    z[np.arange(y.size), y] += 2.0
+    d = tmp_path / "attn" / model
+    d.mkdir(parents=True)
+    np.savez(d / "test_logits.npz", rows=np.arange(y.size, dtype=np.int64), y=y.astype(np.int16), logits=z.astype(np.float16))
+    m = {"n_test": int(y.size), "test_accuracy": float(np.mean(z.argmax(1) == y)),
+         "test_label188_sha256": hashlib.sha256(y.astype(np.int16).tobytes()).hexdigest()}
+    (d / "metrics.json").write_text(json.dumps(m))
+    return d, m
+
+
+def test_attentive_probe_pair_curves_from_its_float16_logits(tmp_path, monkeypatch):
+    _attn_inputs(tmp_path, monkeypatch)
+    out = tmp_path / "pairs188_attn"
+    RP.main(["pairs188", "--mode", "attn", "--models", "mtx-mpm-s1", "--out-dir", str(out), "--allow-out", str(tmp_path)])
+    doc = json.loads((out / "mtx-mpm-s1.json").read_text())
+    assert doc["family"] == "pairs188_attn" and doc["checkpoint"] == "best70" and (out / "DONE").exists()
+    assert sorted(doc["curves"]) == sorted(RP.PAIRS188) and doc["method"].startswith("attentive probe")
+
+
+def test_attentive_probe_logits_that_are_not_its_metrics_are_refused(tmp_path, monkeypatch):
+    d, m = _attn_inputs(tmp_path, monkeypatch)
+    (d / "metrics.json").write_text(json.dumps({**m, "test_accuracy": m["test_accuracy"] - 0.01}))
+    with pytest.raises(SystemExit):
+        RP.attn_logits188("mtx-mpm-s1")
+    (d / "metrics.json").write_text(json.dumps({**m, "test_label188_sha256": "0" * 64}))
+    with pytest.raises(SystemExit):
+        RP.attn_logits188("mtx-mpm-s1")
+
+
+def test_the_attentive_and_self_supervised_paths_agree_across_scripts():
+    jobs = _load("build_jc2bal_jobs", "scripts/build_jc2bal_jobs.py")
+    pull = _load("pull_mlst_data", "experiments/FIGS/pull_mlst_data.py")
+    assert str(RP.ATTN_ROOT) == jobs.ATTN_ROOT == str(pull.ATTN)
+    assert tuple(SSL_RUNS) == jobs.ATTN_SSL
+    assert pull.SSL_POOLED.fullmatch("mtx-mpm-s1.json") and not pull.SSL_POOLED.fullmatch("mtx-mpm-s1.tmp.json")
+    b = _settled_builder()
+    keys = b.ssl_readout_cells()
+    assert {f"leg_jc2b/{m[len('mtx-'):]}/N1000000/s1" for m in SSL_RUNS} <= set(keys)     # roc_points' SSL_FT_METRICS keys
+    assert all(m.startswith(RP.SSL_PREFIX) for m in SSL_RUNS)
+    assert [m for m, _ in V38.MORE_DIRS] == ["Attn", "Ft"]

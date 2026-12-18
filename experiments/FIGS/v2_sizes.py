@@ -21,6 +21,7 @@ import re
 import numpy as np
 
 import make_tables as MT
+from v2_ssl import SSL      # the self-supervised model, from its own read-out (Sizes.ssl)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DATA = REPO / "experiments/FIGS/data/v2"
@@ -102,17 +103,21 @@ def new_cells(B) -> tuple:
 
 class Sizes:
     """The fine-tuned cells of JetClass-II and JetClass at every size: the kept sizes from the build (per, runs: the
-    capture of mlst_v2_tables), the new ones from the rows' read-out."""
+    capture of mlst_v2_tables), the new ones from the rows' read-out; the self-supervised model's at every size from ssl
+    (v2_ssl.ssl_ft, its own rate search and read-out; {} until that is pulled)."""
 
-    def __init__(self, R, per: dict, runs: dict, B=None):
-        self.R, self.per, self.runs, self.B = R, per, runs, B or builder()
+    def __init__(self, R, per: dict, runs: dict, B=None, ssl: dict | None = None):
+        self.R, self.per, self.runs, self.B, self.ssl = R, per, runs, B or builder(), ssl or {}
         self.new, self.final = new_cells(self.B)
 
     def sizes(self, t: str) -> list:
         return sorted({*self.B.SIZES_KEPT, *self.B.SIZES_NEW[t]})
 
     def records(self, t: str, n: int, net: str) -> dict:
-        """{run: record} of a label set (L188 ...) or SCRATCH at size n of task t, the runs that are read."""
+        """{run: record} of a label set (L188 ...), SCRATCH or SSL at size n of task t, the runs that are read."""
+        if net == SSL:
+            key = dict((a, b) for a, b, _ in TASKS)[t]
+            return {f"mtx-{init}": by_n[n][0] for init, by_n in sorted(self.ssl.get(key, {}).items()) if by_n.get(n)}
         if n in self.B.SIZES_NEW[t]:
             return dict(self.new.get((t, n), {}).get(net, {}))
         key = dict((a, b) for a, b, _ in TASKS)[t]
