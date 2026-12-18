@@ -32,14 +32,16 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer",   # HANDOFF RWDFIGS
-         "figB1_validation", "fig4_umap", "figE3_mass_size", "figE5_umap_mass"]     # RWGFIGS: what the paper needs
+         "figB1_validation", "figE4_probe_scaling", "figC1_pairs", "fig4_umap",      # RWGFIGS: what the paper needs;
+         "figE1_mass", "figE3_mass_size", "figE5_umap_mass"]     # user 18 Dec: probe scaling, pairs, mass resolution back
 RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
            "figC8_benchmarks_size",                     # -ca 15 Dec (user RW-C 2c)
            "fig2_accuracy_pair", "fig2_accuracy", "fig7_resonance", "fig9_size", "fig8_jetclass",    # RWD2FIGS
            "figC2_flavor",                                                                      # RWEFIGS (now Fig. 3b)
-           "fig3_merges", "fig5_bbcc", "figC1_pairs", "figE4_probe_scaling", "figE1_mass"]     # RWGFIGS 5
+           "fig3_merges", "fig5_bbcc"]     # RWGFIGS 5 (C1 pairs, E4, E1 back in the paper, user 18 Dec)
 LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer",
-          "fig:validation", "fig:umap", "fig:masssize", "fig:umapmass"]
+          "fig:validation", "fig:probescaling", "fig:otherpairs", "fig:umap", "fig:mass", "fig:masssize",
+          "fig:umapmass"]
 N_MAIN = 5
 
 

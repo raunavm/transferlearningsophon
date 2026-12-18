@@ -19,7 +19,7 @@ drawn with the rewrite's names (RW-5):
   figE5_umap_mass     appendix: the UMAP for 162 and 17 classes without and with the mass regression
   RELEASE (drawn, not in the paper): figC3_confusion, figE2_massdiff, figC8_benchmarks_size, fig2_accuracy_pair,
                       fig2_accuracy, fig7_resonance, fig9_size, fig8_jetclass, figC2_flavor, and (RW-G) fig3_merges,
-                      fig5_bbcc, figC1_pairs, figE4_probe_scaling, figE1_mass
+                      fig5_bbcc (figC1_pairs, figE4_probe_scaling, figE1_mass back in the paper, user 18 Dec)
 
 Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
 nothing else; it is drawn only by _bar, _band and _hband, which take the runs (user RW-E (a): no figure shows a
@@ -1432,8 +1432,8 @@ def _size_ylims(ax, rx) -> None:
 def draw_figE4_probe_scaling(path: pathlib.Path) -> None:
     """Fig. E4 (HANDOFF SIZEFIGS): linear-probe accuracy against the number of training jets on JetClass-II (188
     classes), JetClass, top tagging and quark-gluon discrimination, the four nested sets, mean over the pretraining
-    runs with a band of their SD; under each panel each set's difference to 188 classes paired by seed, markers with SD
-    bars dodged in x and joined by their means; one legend above."""
+    runs with a band of their SD; under each panel each set's difference to 188 classes paired by seed as a line with an
+    SD band (RWGFIGS 3, rule i); one legend above."""
     left = G.SIZE_LEFT + 0.25                       # RWD2FIGS: the lower y label's 9-pt ticks inside the page
     w = (S.PRINT_W - left - G.SIZE_WGAP - G.SIZE_RIGHT) / 2
     h = G.SIZE_ASPECT * w
@@ -1997,7 +1997,10 @@ MAIN = ("fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_
 FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.3),
            ("fig3_boundary", draw_fig3_boundary, 15.0, 6.1), ("fig4_finetune", draw_fig4_finetune, 15.0, 6.0),
            ("fig5_transfer", draw_fig5_transfer, 15.0, 5.2),
-           ("figB1_validation", draw_figB1_validation, 15.0, 6.1), ("fig4_umap", draw_fig4_umap, 15.0, 3.4),
+           ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
+           ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.0),     # user 18 Dec: back in the appendix
+           ("figC1_pairs", draw_figC1_pairs, 15.0, 3.8), ("fig4_umap", draw_fig4_umap, 15.0, 3.4),
+           ("figE1_mass", draw_figE1_mass, 15.0, 4.0),
            ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1), ("figE5_umap_mass", draw_figE5_umap_mass, 15.0, 6.1))
 # not in the paper; still drawn, after the paper's: HANDOFF RWFIGS (user RW-T 4) C3 and E2; -ca 15 Dec (user RW-C 2c)
 # C8, its runs below the full sets on the mid-November step rule; HANDOFF RWD2FIGS (user RW-D2) the earlier Fig. 2s,
@@ -2009,13 +2012,12 @@ RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdif
            ("fig2_accuracy_pair", draw_fig2_pair, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 15.0, 6.1),
            ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1), ("fig9_size", draw_fig9_size, 15.0, 6.1),
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
-           ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1),
-           ("figC1_pairs", draw_figC1_pairs, 15.0, 3.8), ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.0),
-           ("figE1_mass", draw_figE1_mass, 15.0, 4.0))
+           ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "fig3_boundary": "fig:boundary",
                 "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer", "figB1_validation": "fig:validation",
-                "fig4_umap": "fig:umap", "figE3_mass_size": "fig:masssize", "figE5_umap_mass": "fig:umapmass"}
+                "figE4_probe_scaling": "fig:probescaling", "figC1_pairs": "fig:otherpairs", "fig4_umap": "fig:umap",
+                "figE1_mass": "fig:mass", "figE3_mass_size": "fig:masssize", "figE5_umap_mass": "fig:umapmass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
              "fig3_boundary": (0.5, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.7),      # RW-D: dot plots of rows, wide "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),

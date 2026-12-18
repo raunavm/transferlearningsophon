@@ -22,9 +22,10 @@ prongs of the jet, its mass and the flavor of its quarks, which bottom and
 charm hadrons reveal through displaced tracks and secondary
 vertices~\cite[section~4.1]{cmsbtag}. Jet foundation models are pretrained on
 large samples of simulated jets and reused through their output scores or by
-fine-tuning~\cite{sophon,omnilearn,omnilearned,mpm,omnijet,hepjepa}, and a
-common pretraining objective is supervised classification into many fine
-classes~\cite{part,sophon,omnilearn}.
+fine-tuning~\cite{sophon,omnilearn,omnilearned,mpm,omnijet,hepjepa}. ParT and
+OmniLearn are pretrained by supervised classification into the ten classes of
+JetClass~\cite{part,omnilearn}, while Sophon and GloParT classify jets into
+many fine classes~\cite{sophon,glopartdp}.
 
 A search for a new resonance $X$ might count decays to bottom quarks
 ($X\to b\bar b$) and charm quarks ($X\to c\bar c$) as a single signal against
@@ -64,7 +65,7 @@ are grouped and on whether the pretrained features are used frozen or
 fine-tuned~\cite{huh,hong,mahajan}. Labels that follow a taxonomy improve a
 fine-tuned network up to a point, while labels assigned at random to individual
 images do not~\cite{hong}, and frozen features are more sensitive to the number
-of pretraining classes than fine-tuned networks~\cite{huh}. Simulated jets
+of pretraining classes than fine-tuned networks~\cite[tables~7 and~8]{hong}. Simulated jets
 allow a more controlled test, because the generator records the decay that
 produced every jet, so the same jets can be labeled at any granularity. The
 decay also defines physically motivated groupings of the classes, by the
