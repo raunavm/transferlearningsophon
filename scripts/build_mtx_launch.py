@@ -1123,6 +1123,23 @@ def v2_mpm_smoke_specs(tag: str) -> dict:
                                          "smoke gates.", pre=pre)
     return out
 
+
+MPM_RUNS = (1, 2, 3)
+
+
+def v2_mpm_seed_specs(tag: str, rate: str) -> dict:
+    """The self-supervised model's three pretraining runs (user 18 Dec, after the smoke's gates): runs 1-3 on the grid's
+    GPU and stream, V2_EPOCHS x V2_SAMPLES, at the rate the smoke's label-free check chose; mtx-mpm-s<run>."""
+    if rate not in MPM_SMOKE_RATES:
+        raise SystemExit(f"FATAL: {rate} is not a rate the smoke checked {MPM_SMOKE_RATES}")
+    mpm, out = _arm("MPM"), {}
+    for r in MPM_RUNS:
+        name = f"mtx2-mpm-s{r}-raunav"
+        out[f"job-{name}.yaml"] = v2_job(name, [v2_script(mpm, r, run_id=f"mtx-mpm-s{r}", rate=rate, ceil=MPM_CEIL)],
+                                         V2_GPU, tag, f"v2 PRETRAINING -- self-supervised (masked particle modelling), "
+                                         f"run {r} (master seed {r}), {V2_GPU}, rate {rate}.")
+    return out
+
 # GPUs of 24 GB or more in us-west that the cu121 image supports (not Blackwell).
 ANY_GPUS = ("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-L4",
             "NVIDIA-A100-SXM4-80GB", "NVIDIA-A100-80GB-PCIe", "NVIDIA-H100-80GB-HBM3",
@@ -1669,6 +1686,9 @@ def main() -> int:
     ap.add_argument("--v2-smoke", metavar="DIR", default=None,
                     help="write the v2 smoke, GPU-numerics and loader dry-run specs into DIR")
     ap.add_argument("--deterministic", action="store_true", help="--v2-smoke: the -det variants")
+    ap.add_argument("--v2-mpm-seeds", metavar="DIR", default=None,
+                    help="write the self-supervised model's three pretraining jobs to DIR; needs --tag and --rate")
+    ap.add_argument("--rate", default=None, help="--v2-mpm-seeds: the rate the smoke chose")
     ap.add_argument("--v2-mpm-smoke", metavar="DIR", default=None,
                     help="write the self-supervised smoke jobs (two rates, then the smoke gates) to DIR; needs --tag")
     ap.add_argument("--v2-endrun-smoke", metavar="DIR", default=None,
@@ -1737,6 +1757,16 @@ def main() -> int:
         for fn, spec in v2_anygpu_specs(args.v2_anygpu, args.tag).items():
             (V2_ANYGPU_DIR / fn).write_text(spec)
             print(V2_ANYGPU_DIR / fn)
+        return 0
+
+    if args.v2_mpm_seeds:
+        if not args.tag or not args.rate:
+            ap.error("--v2-mpm-seeds needs --tag and --rate")
+        d = pathlib.Path(args.v2_mpm_seeds)
+        d.mkdir(parents=True, exist_ok=True)
+        for fn, spec in v2_mpm_seed_specs(args.tag, args.rate).items():
+            (d / fn).write_text(spec)
+            print(d / fn)
         return 0
 
     if args.v2_mpm_smoke:

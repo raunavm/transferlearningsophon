@@ -108,3 +108,17 @@ def test_the_smoke_specs():
         assert text.count("extract_v2.py") == 2 and "mpm_smoke_gate.py" in text
         assert "smoke_gate.txt || exit 42" in text and "--reference /data/results/mtx_v2/mtx-l188-s1" in text
         assert "suspend: true" not in text and "-raunav" in fn
+
+
+def test_the_three_seed_specs():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    L = _load("_mtx_launch_seeds", ROOT / "scripts" / "build_mtx_launch.py")
+    specs = L.v2_mpm_seed_specs("sometag", "5e-4")
+    assert sorted(specs) == [f"job-mtx2-mpm-s{r}-raunav.yaml" for r in (1, 2, 3)]
+    for r in (1, 2, 3):
+        text = specs[f"job-mtx2-mpm-s{r}-raunav.yaml"]
+        assert f"RUN_ID=mtx-mpm-s{r}\n" in text and f"SEED={r}\n" in text
+        assert "--num-epochs 80 " in text and "--start-lr 5e-4 " in text and "--mpm --mpm-mask-rate 0.40" in text
+        assert "CEIL=90; [" in text and "|| CEIL=90" in text and "suspend: true" not in text
+    with pytest.raises(SystemExit):
+        L.v2_mpm_seed_specs("sometag", "3e-4")          # only a rate the smoke checked
