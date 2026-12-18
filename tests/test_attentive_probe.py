@@ -244,3 +244,9 @@ def test_the_attn_kind_from_the_command_line(tmp_path, monkeypatch):
     assert 'memory: "64Gi"' in text and "MODEL=mtx-l188-s1;" in text
     assert B.main(["--tag", "mtx-s9.99", "pooledfit"]) == 0
     assert 'memory: "48Gi"' in (tmp_path / "job-jc2bal-pooled-fit-raunav.yaml").read_text()
+
+
+def test_the_loader_hands_weaver_string_paths():
+    """weaver 0.4.17 joins the file list as strings (dataset.py restart): a pathlib.Path broke the 18 Dec smoke."""
+    src = (ROOT / "experiments" / "EVAL" / "attentive_probe.py").read_text()
+    assert 'SimpleIterDataset({"_": [str(f) for f in files]}' in src

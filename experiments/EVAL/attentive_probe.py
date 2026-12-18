@@ -210,7 +210,7 @@ def fit(model, tap, probe, cache: dict, names: list, y_all: np.ndarray, tr: np.n
 def loader(files, data_config: str, batch: int):
     """weaver's test-mode stream, as extract_v2 reads it: one file at a time, in order, one worker."""
     from weaver.utils.dataset import SimpleIterDataset
-    ds = SimpleIterDataset({"_": list(files)}, data_config, for_training=False, fetch_by_files=True, fetch_step=1,
+    ds = SimpleIterDataset({"_": [str(f) for f in files]}, data_config, for_training=False, fetch_by_files=True, fetch_step=1,
                            name="attentive_probe")
     return torch.utils.data.DataLoader(ds, batch_size=batch, drop_last=False, num_workers=1, pin_memory=True,
                                        persistent_workers=False)
