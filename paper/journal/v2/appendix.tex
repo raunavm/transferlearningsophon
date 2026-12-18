@@ -125,6 +125,13 @@ labels among the final ten epochs.
 We trained the models primarily on \ComputeMainGpu{} graphics processing units (GPUs).
 Pretraining required \MlstComputeTotalGpuHours{} GPU hours, while fine-tuning and evaluation
 of frozen features required approximately \MlstFtGpuHours{} and 340 GPU hours, respectively.
+Figure~\ref{fig:validation} shows the validation accuracy during pretraining, with each model evaluated on its own
+label set.
+
+\vfig{figB1_validation}{Validation accuracy against pretraining epoch, with each model evaluated on its own label set.
+Each curve is the mean over the runs of one label set, set of groupings or mass-regression model in
+table~\ref{tab:sets}, with a band of one standard deviation. The shading marks the last ten epochs, from which the
+checkpoint is taken.}{fig:validation}
 
 \subsection{Probes}
 The JetClass-II sample for the \Kfull-class linear probe contains \VProbeNTrain{} training jets and
@@ -296,6 +303,15 @@ For the multiclass comparison, a single set of \Kfull{} output probabilities per
 construct all the discriminants.
 
 \input{tab_rejninety}
+
+\subsection{Projection of the features}\label{app:umap}
+Figure~\ref{fig:umap} projects the frozen features of the four nested label sets onto two dimensions for four kinds of
+jets. With \Kfull, \Kres{} and \Kmid{} classes, $X\to b\bar b$, $X\to c\bar c$ and $X\to q\bar q$ form separate
+clusters. With \Kcoarse{} classes, where the three decays share a label, the clusters overlap.
+
+\vfig{fig4_umap}{UMAP~\cite{umap} projection of the frozen features of the \Kfull- (a), \Kres- (b), \Kmid- (c)
+and \Kcoarse-class (d) models for the same \MlstUmapJetsPerGroup{} test jets each of $X\to b\bar b$,
+$X\to c\bar c$, $X\to q\bar q$ and QCD. QCD jets are shown in grey.}{fig:umap}
 
 \subsection{Choice of representation and classifier}\label{app:tokens}
 For each jet we average the particle tokens immediately before the first class-attention
