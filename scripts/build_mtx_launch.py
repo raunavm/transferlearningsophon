@@ -1164,9 +1164,13 @@ def v2_mpm_seed_specs(tag: str, rate: str) -> dict:
 # the L1 smokes' choice (S1, 5e-4), disclosed, not re-chosen on the flow-matching loss.
 MPM_CFM_DIR = V2_ROOT + "/ssl_cfm"
 MPM_CFM_QUANTILES = MPM_CFM_DIR + "/quantiles_v1.npz"
-MPM_CFM_QUANTILES_SHA256 = None        # pin the sha256 the fit job (v2_cfm_quantile_spec) prints, before any smoke spec
+MPM_CFM_QUANTILES_SHA256 = "3c2698206ccdac6fc8b9048d45d781e06550a55788d9053cd21f141c3f14b274"   # fit job mtx2-cfm-quantiles (mtx-cfm.1), 19 Dec
 MPM_CFM_PRECHECK = MPM_CFM_DIR + "/dips_precheck.json"
+MPM_CFM_ENDS = MPM_CFM_QUANTILES + ".ends.json"          # experiments/MTX/cfm_quantiles.py fit / ends
 MPM_CFM_RATE = "5e-4"
+# The smoke runs on the device of the cost basis e(L1) = 2.08 GPU-h/epoch, among the slowest of SSL_GPUS, so g6 is
+# conservative for the seeds, which keep SSL_GPUS (audit S1, -ca 19 Dec).
+MPM_CFM_SMOKE_GPU = "Tesla-V100-SXM2-32GB"
 MPM_CFM_SMOKE_EPOCHS = 2
 MPM_CFM_ARM_EPOCHS = 240               # 3 runs x 80 epochs
 MPM_CFM_CAP_GPU_H = 940                # whole SSL arm: the PIs' 900 (18 Dec) + 40 the user approved (LEDGER 19 Dec ~18:45)
@@ -1203,7 +1207,7 @@ def mpm_cfm_gate_block(run_id: str) -> str:
             f"pip install --no-cache-dir -q scikit-learn || exit {EXIT_HALT}\n" + feats +
             f"python3 experiments/MTX/mpm_smoke_gate.py --cfm --run-dir ${{OUT}} --features {MPM_GATE_LOCAL} "
             f"--reference {V2_ROOT}/mtx-l188-s1 --epochs {MPM_CFM_SMOKE_EPOCHS} --cap {MPM_CFM_CAP_GPU_H} "
-            f"--other-gpu-h {MPM_CFM_OTHER_GPU_H} --arm-epochs {MPM_CFM_ARM_EPOCHS} "
+            f"--other-gpu-h {MPM_CFM_OTHER_GPU_H} --arm-epochs {MPM_CFM_ARM_EPOCHS} --device {MPM_CFM_SMOKE_GPU} "
             f"2>&1 | tee ${{OUT}}/smoke_gate.txt || exit {EXIT_HALT}\n)\n")
 
 
@@ -1217,9 +1221,10 @@ def v2_mpm_cfm_smoke_specs(tag: str) -> dict:
            f">> {V2_ROOT}/{rid}/smoke_gpu.csv 2>&1 &\n")
     scripts = [v2_script(arm, 1, run_id=rid, rate=MPM_CFM_RATE, ceil=MPM_CEIL,
                          stop_after_epoch=MPM_CFM_SMOKE_EPOCHS - 1), mpm_cfm_gate_block(rid)]
-    return {f"job-{name}.yaml": v2_job(name, scripts, SSL_GPUS, tag,
+    return {f"job-{name}.yaml": v2_job(name, scripts, (MPM_CFM_SMOKE_GPU,), tag,
                                        f"v2 SELF-SUPERVISED (flow-matching head) SMOKE = run 1, epochs 0-"
-                                       f"{MPM_CFM_SMOKE_EPOCHS - 1} of 80 at {MPM_CFM_RATE}, then the gates.", pre=pre)}
+                                       f"{MPM_CFM_SMOKE_EPOCHS - 1} of 80 at {MPM_CFM_RATE} on "
+                                       f"{MPM_CFM_SMOKE_GPU}, then the gates.", pre=pre)}
 
 
 def v2_mpm_cfm_seed_specs(tag: str, runs=MPM_RUNS) -> dict:
@@ -1241,10 +1246,14 @@ def v2_mpm_cfm_seed_specs(tag: str, runs=MPM_RUNS) -> dict:
 
 def v2_cfm_quantile_spec(tag: str) -> tuple:
     """(name, spec): the CPU job that fits the flow-matching model's quantile table (experiments/MTX/cfm_quantiles.py
-    fit; refuses to overwrite a table) and records the DIPS-sign pre-check. 4 CPU / 16Gi, us-west, backoffLimit 1,
-    /data at most at the storage line (90%) before it writes."""
+    fit; refuses to overwrite a table), the table's end shares (ends; audit S6) and the DIPS-sign pre-check. Each step
+    is skipped when its output exists, so a rerun after a failed step redoes only what is missing (audit N3; a table
+    fitted before fit wrote its end shares gets them from `ends`). 4 CPU / 16Gi, us-west, backoffLimit 1, /data at most
+    at the storage line (90%) before it writes."""
     name = "mtx2-cfm-quantiles-raunav"
     line = MPM_CEIL[0]
+    rows = (f"--data-config ${{CFG}} --files {' '.join(MPM_CFM_FIT_FILES)} --jets-per-file {MPM_CFM_FIT_JETS} "
+            f"--out {MPM_CFM_QUANTILES}")
     cmd = (f"CFG={_arm('MPM')['config']}\n"
            "MD5=$(md5sum ${CFG} | cut -d' ' -f1)\n"
            "SIDECAR=${CFG%.yaml}.${MD5}.auto.yaml\n"
@@ -1253,11 +1262,12 @@ def v2_cfm_quantile_spec(tag: str) -> tuple:
            'echo "/data at ${USE}%"\n'
            f'[ "${{USE}}" -le {line} ] || {{ echo "FATAL: /data at ${{USE}}%, above {line}%"; exit 1; }}\n'
            f"mkdir -p {MPM_CFM_DIR}\n"
-           f"PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py fit --data-config ${{CFG}} "
-           f"--files {' '.join(MPM_CFM_FIT_FILES)} --jets-per-file {MPM_CFM_FIT_JETS} --out {MPM_CFM_QUANTILES} "
-           f"2>&1 | tee {MPM_CFM_QUANTILES}.log\n"
+           f"[ -f {MPM_CFM_QUANTILES} ] || PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py fit "
+           f"{rows} 2>&1 | tee {MPM_CFM_QUANTILES}.log\n"
            f"sha256sum {MPM_CFM_QUANTILES}\n"
-           f"PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py precheck "
+           f"[ -f {MPM_CFM_ENDS} ] || PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py ends "
+           f"{rows} 2>&1 | tee {MPM_CFM_ENDS[:-len('.json')]}.log\n"
+           f"[ -f {MPM_CFM_PRECHECK} ] || PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py precheck "
            f"--files {' '.join(MPM_CFM_PRECHECK_FILES)} --max-jets {MPM_CFM_PRECHECK_JETS} --out {MPM_CFM_PRECHECK} "
            f"2>&1 | tee {MPM_CFM_PRECHECK[:-len('.json')]}.log\n")
     exclude = ", ".join(f'"{n}"' for n in V2_BAD_NODES + V2_LATER_BAD_NODES)

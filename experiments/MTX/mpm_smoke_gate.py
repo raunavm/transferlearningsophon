@@ -18,17 +18,21 @@ Writes R/smoke_gate.json; exit 0 only if every gate passes.
 
 --cfm: the gates of the flow-matching model (experiments/MTX/mpm_cfm.py; docs/ops/ssl_redecision_1219.txt, written
 before its smoke), on run 1's first epochs (the smoke is run 1, stopped after epoch 1, then resumed iff all pass):
-  g1 reconstruction  the detached diagnostic head's validation cross-entropy below the marginal entropy of the same
-                     rows' bins, in nats, for each of the 7 targets and for |d0| and |dz| (mirror bins summed)
-  g2 flavour order   median |d0| of the CFM samples (EMA weights, 50-step midpoint) of masked charged tracks in QCD
-                     jets: bb > b > c > light
+  g1 reconstruction  the detached diagnostic head's validation cross-entropy, in nats, below the marginal entropy of
+                     the same rows' bins for each of the 7 targets, and for |d0| and |dz| (mirror bins summed) below
+                     H(bin | pT decile of the masked particle) on the same rows (audit S4); all three recorded
+  g2 flavour order   MEAN |tanh d0| of the CFM samples (EMA weights, 50-step midpoint, mapped back through the pinned
+                     quantile table) of masked charged tracks in QCD jets: bb > b > c > light (audit S3); the
+                     targets' means and medians on the same rows recorded beside them
   g3 particle ID     as gate 2 above
   g4 pooled probe    X->bb vs X->cc Rej90 on the mean particle token above the untrained network's, AND lower when the
                      four impact-parameter inputs (d0, d0err, dz, dzerr) are zeroed at probe time (extract_v2.py
-                     --variants mqg: F/<split>/<tag>.mqg/), the probe refitted on the zeroed features
+                     --variants mqg: F/<split>/<tag>.mqg/), the probe refitted on the zeroed features: the drop
+                     exceeds the untrained network's and twice its binomial uncertainty (audit S2)
   g5 stream          as gate 4 above
   g6 cost            measured GPU-h per epoch e (training + validation seconds, the slower epoch) and the arm's
-                     projection arm_epochs x e + other GPU-h within the cap
+                     projection arm_epochs x e + other GPU-h within the cap, every epoch on --device (V100-SXM2-32GB,
+                     the device of the 2.08 GPU-h/epoch basis; audit S1)
 """
 from __future__ import annotations
 
@@ -51,9 +55,22 @@ PROBE_ITER = 300
 
 def rej_at(sig: np.ndarray, bkg: np.ndarray, eff: float = 0.9) -> float:
     """1 / background efficiency at the threshold that keeps `eff` of the signal (higher score = signal)."""
+    return rej_counts(sig, bkg, eff)[0]
+
+
+def rej_counts(sig: np.ndarray, bkg: np.ndarray, eff: float = 0.9) -> tuple:
+    """(rejection, background jets passing, background jets) at the threshold keeping `eff` of the signal."""
     thr = np.quantile(sig, 1.0 - eff)
-    eb = float(np.mean(bkg >= thr))
-    return float("inf") if eb == 0 else 1.0 / eb
+    k, n = int(np.sum(bkg >= thr)), int(len(bkg))
+    return (float("inf") if k == 0 else n / k), k, n
+
+
+def rej_sigma(k: int, n: int) -> float:
+    """Binomial uncertainty of the rejection n / k: sigma_p / p^2 with p = k / n, sigma_p = sqrt(p (1 - p) / n)."""
+    if k == 0:
+        return float("inf")
+    p = k / n
+    return float(np.sqrt(p * (1 - p) / n) / p ** 2)
 
 
 def _load(d: pathlib.Path):
@@ -74,8 +91,9 @@ def probes(train: pathlib.Path, test: pathlib.Path, multiclass: bool = True) -> 
     pa, pb = np.isin(ya, (BB, CC)), np.isin(yb, (BB, CC))
     binary = LogisticRegression(C=PROBE_C, max_iter=PROBE_ITER).fit(xa[pa], (ya[pa] == BB).astype(int))
     s = binary.decision_function(xb[pb])
-    rej = rej_at(s[yb[pb] == BB], s[yb[pb] == CC])
-    return {"acc188": acc, "rej90_bb_vs_cc": rej, "n_train": int(len(ya)), "n_test": int(len(yb)),
+    rej, k, n = rej_counts(s[yb[pb] == BB], s[yb[pb] == CC])
+    return {"acc188": acc, "rej90_bb_vs_cc": rej, "n_bkg_pass": k, "n_bkg": n, "rej90_sigma": rej_sigma(k, n),
+            "n_train": int(len(ya)), "n_test": int(len(yb)),
             "n_test_bb": int(np.sum(yb == BB)), "n_test_cc": int(np.sum(yb == CC))}
 
 
@@ -108,26 +126,59 @@ def gates(run: pathlib.Path, feats: pathlib.Path, ref: pathlib.Path) -> dict:
 
 
 CFM_TARGETS = ("pt", "deta", "dphi", "d0", "d0err", "dz", "dzerr", "abs_d0", "abs_dz")   # mpm_cfm.TARGETS + |d0|, |dz|
+CFM_PT_BASELINE = ("abs_d0", "abs_dz")             # g1 against H(bin | pT decile) for these, the marginal for the rest
 FLAVOURS = ("bb", "b", "c", "light")                                                       # mpm_cfm.FLAVOURS
 CFM_GATES = ("reconstruction", "flavour_order", "particle_id", "pooled_probes", "stream", "cost")
+CFM_DEVICE = "Tesla-V100-SXM2-32GB"     # the device of e(L1) = 2.08 GPU-h/epoch, the cost basis (audit S1, -ca 19 Dec)
+IP_DROP_SIGMAS = 2.0
+
+
+def _device(name) -> str:
+    """torch.cuda.get_device_name ('Tesla V100-SXM2-32GB') in the node label's spelling ('Tesla-V100-SXM2-32GB')."""
+    return str(name).replace(" ", "-")
+
+
+def ip_drop(m: dict, mz: dict, u: dict, uz: dict) -> dict:
+    """g4's second half (audit S2): the trained trunk's Rej90 drop when the four impact-parameter inputs are zeroed
+    exceeds the untrained trunk's drop AND twice its binomial uncertainty (the two Rej90 sigmas in quadrature, from
+    the background jets passing each threshold)."""
+    drop, drop_u = m["rej90_bb_vs_cc"] - mz["rej90_bb_vs_cc"], u["rej90_bb_vs_cc"] - uz["rej90_bb_vs_cc"]
+    sigma = float(np.hypot(m["rej90_sigma"], mz["rej90_sigma"]))
+    finite = all(np.isfinite(x) for x in (drop, drop_u, sigma))
+    return {"pass": bool(finite and drop > drop_u and drop > IP_DROP_SIGMAS * sigma), "drop": drop,
+            "drop_untrained": drop_u, "sigma": sigma, "n_sigma": drop / sigma if finite and sigma > 0 else None,
+            "counts": {k: {"n_bkg_pass": r["n_bkg_pass"], "n_bkg": r["n_bkg"]}
+                       for k, r in (("model", m), ("model_ip_zeroed", mz), ("untrained", u),
+                                    ("untrained_ip_zeroed", uz))}}
 
 
 def cfm_gates(run: pathlib.Path, feats: pathlib.Path, ref: pathlib.Path, n_epochs: int, cap: float,
-              other_gpu_h: float, arm_epochs: int) -> dict:
+              other_gpu_h: float, arm_epochs: int, device: str = CFM_DEVICE) -> dict:
     mine, theirs = epochs(run), epochs(ref)
     if sorted(mine) != list(range(n_epochs)):
         raise SystemExit(f"FATAL: {run} holds epochs {sorted(mine)}, the smoke is epochs 0-{n_epochs - 1}")
     last = mine[n_epochs - 1]["val"]
     out = {"epochs": sorted(mine), "val": last}
+    # g1 (audit S4): |d0| and |dz| must beat what the masked particle's pT decile alone predicts
     d = last["diag"]
-    per = {n: {"ce_nats": d[n]["ce_nats"], "marginal_entropy_nats": d[n]["marginal_entropy_nats"],
-               "gain_nats": d[n]["marginal_entropy_nats"] - d[n]["ce_nats"], "rows": d[n]["rows"]} for n in CFM_TARGETS}
-    out["reconstruction"] = {"pass": all(v["ce_nats"] < v["marginal_entropy_nats"] for v in per.values()),
-                             "per_target": per}
+    per = {}
+    for n in CFM_TARGETS:
+        base = "cond_entropy_pt_decile_nats" if n in CFM_PT_BASELINE else "marginal_entropy_nats"
+        per[n] = {"ce_nats": d[n]["ce_nats"], "marginal_entropy_nats": d[n]["marginal_entropy_nats"],
+                  "cond_entropy_pt_decile_nats": d[n]["cond_entropy_pt_decile_nats"], "baseline": base,
+                  "gain_nats": d[n][base] - d[n]["ce_nats"], "rows": d[n]["rows"]}
+        per[n]["pass"] = d[n]["ce_nats"] < d[n][base]
+    out["reconstruction"] = {"pass": all(v["pass"] for v in per.values()), "per_target": per}
+    # g2 (audit S3): MEAN |tanh d0| of the CFM samples, strictly bb > b > c > light; the targets' order beside it
     s = last["gate_samples"]
-    med = [s.get(f, {}).get("sample_abs_d0_median") for f in FLAVOURS]
-    out["flavour_order"] = {"pass": None not in med and all(a > b for a, b in zip(med, med[1:])),
-                            "sample_median_abs_d0": dict(zip(FLAVOURS, med)), "samples": s,
+    mean = [s.get(f, {}).get("sample_abs_d0_mean") for f in FLAVOURS]
+    true = [s.get(f, {}).get("true_abs_d0_mean") for f in FLAVOURS]
+
+    def ordered(v):
+        return None not in v and all(a > b for a, b in zip(v, v[1:]))
+    out["flavour_order"] = {"pass": ordered(mean), "sample_mean_abs_d0": dict(zip(FLAVOURS, mean)),
+                            "true_mean_abs_d0": dict(zip(FLAVOURS, true)), "true_order_holds": ordered(true),
+                            "samples": s,
                             "weights": "EMA (0.999) copy of the velocity MLP, 50-step midpoint integration"}
     out["particle_id"] = {"pass": last["id_acc"] > last["id_majority_share"], "model": last["id_acc"],
                           "majority": last["id_majority_share"], "recall_per_class": last["id_recall_per_class"]}
@@ -135,16 +186,20 @@ def cfm_gates(run: pathlib.Path, feats: pathlib.Path, ref: pathlib.Path, n_epoch
     u = probes(feats / "train" / "init", feats / "test" / "init")
     mz = probes(feats / "train" / "bestval.mqg", feats / "test" / "bestval.mqg", multiclass=False)
     uz = probes(feats / "train" / "init.mqg", feats / "test" / "init.mqg", multiclass=False)
-    out["pooled_probes"] = {"pass": m["rej90_bb_vs_cc"] > u["rej90_bb_vs_cc"] and mz["rej90_bb_vs_cc"] < m["rej90_bb_vs_cc"],
+    ipz = ip_drop(m, mz, u, uz)
+    out["pooled_probes"] = {"pass": m["rej90_bb_vs_cc"] > u["rej90_bb_vs_cc"] and ipz["pass"], "ip_zeroed": ipz,
                             "model": m, "untrained": u, "model_ip_zeroed": mz, "untrained_ip_zeroed": uz}
     same = {e: mine[e]["stream_sha256"] == theirs[e]["stream_sha256"] for e in mine if e in theirs}
     out["stream"] = {"pass": bool(same) and all(same.values()) and len(same) == len(mine), "epochs": same}
+    # g6 (audit S1): measured on the cost basis's device only
     per_epoch = {e: (mine[e]["train"]["seconds"] + mine[e]["val"]["seconds"]) / 3600 for e in sorted(mine)}
+    devices = {k: mine[k].get("device") for k in sorted(mine)}
+    on_basis = all(_device(v) == _device(device) for v in devices.values())
     e = max(per_epoch.values())
     proj = arm_epochs * e + other_gpu_h
-    out["cost"] = {"pass": proj <= cap, "gpu_h_per_epoch": per_epoch, "e": e, "arm_epochs": arm_epochs,
+    out["cost"] = {"pass": on_basis and proj <= cap, "gpu_h_per_epoch": per_epoch, "e": e, "arm_epochs": arm_epochs,
                    "other_gpu_h": other_gpu_h, "projection_gpu_h": proj, "cap_gpu_h": cap,
-                   "devices": {k: mine[k].get("device") for k in sorted(mine)}}
+                   "devices": devices, "required_device": device, "on_required_device": on_basis}
     out["all_pass"] = all(out[k]["pass"] for k in CFM_GATES)
     return out
 
@@ -159,11 +214,12 @@ def main(argv=None) -> int:
     ap.add_argument("--cap", type=float, default=None, help="--cfm: the arm's GPU-h cap")
     ap.add_argument("--other-gpu-h", type=float, default=None, help="--cfm: the arm's GPU-h outside pretraining")
     ap.add_argument("--arm-epochs", type=int, default=240, help="--cfm: pretraining epochs of the arm (3 x 80)")
+    ap.add_argument("--device", default=CFM_DEVICE, help="--cfm: the GPU every smoke epoch must have run on")
     a = ap.parse_args(argv)
     if a.cfm:
         if a.cap is None or a.other_gpu_h is None:
             ap.error("--cfm needs --cap and --other-gpu-h")
-        res = cfm_gates(a.run_dir, a.features, a.reference, a.epochs, a.cap, a.other_gpu_h, a.arm_epochs)
+        res = cfm_gates(a.run_dir, a.features, a.reference, a.epochs, a.cap, a.other_gpu_h, a.arm_epochs, a.device)
         (a.run_dir / "smoke_gate.json").write_text(json.dumps(res, indent=1) + "\n")
         for k in CFM_GATES:
             print(f"GATE {k}: {'PASS' if res[k]['pass'] else 'FAIL'} "

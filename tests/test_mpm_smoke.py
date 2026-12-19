@@ -164,31 +164,38 @@ def test_validation_samples_across_the_set_and_a_nonfinite_loss_retries():
 
 # ------------------------------------------------------------------ the flow-matching model (option H, 19 Dec)
 def _cfm_val(**change):
-    diag = {n: {"ce_nats": 1.0, "marginal_entropy_nats": 1.5, "rows": 100, "bins": 32} for n in gate.CFM_TARGETS}
-    samples = {f: {"n": 50, "sample_abs_d0_median": m, "true_abs_d0_median": m}
-               for f, m in zip(gate.FLAVOURS, (0.14, 0.12, 0.09, 0.08))}
+    diag = {n: {"ce_nats": 1.0, "marginal_entropy_nats": 1.5, "cond_entropy_pt_decile_nats": 1.2, "rows": 100,
+                "bins": 32} for n in gate.CFM_TARGETS}
+    # medians tie (mostly prompt tracks), means order: the gate reads the means (audit S3)
+    samples = {f: {"n": 50, "sample_abs_d0_mean": m, "true_abs_d0_mean": m, "sample_abs_d0_median": 0.05,
+                   "true_abs_d0_median": 0.05} for f, m in zip(gate.FLAVOURS, (0.140, 0.124, 0.090, 0.079))}
     val = {"loss": 1.0, "id_acc": 0.8, "id_majority_share": 0.5, "id_recall_per_class": [0.8] * 8, "diag": diag,
            "gate_samples": samples, "seconds": 600.0}
     val.update(change)
     return val
 
 
-def _cfm_run(tmp, name, shas, val, seconds=6888.0):
+def _cfm_run(tmp, name, shas, val, seconds=6888.0, device="Tesla V100-SXM2-32GB"):
     d = tmp / name
     (d / "metrics").mkdir(parents=True)
-    for e, sha in enumerate(shas):
+    for e, sha in enumerate(shas):                   # device as torch.cuda.get_device_name writes it
         (d / "metrics" / f"epoch-{e:03d}.json").write_text(json.dumps(
-            {"stream_sha256": sha, "val": val, "train": {"seconds": seconds}, "device": "Tesla-V100-SXM2-32GB"}))
+            {"stream_sha256": sha, "val": val, "train": {"seconds": seconds}, "device": device}))
     return d
 
 
 def _cfm_feats(tmp, informative=True, ip_matters=True):
     """bestval and init as _feats; bestval.mqg (impact-parameter inputs zeroed) keeps less of the X->bb / X->cc
-    information when the model uses them, all of it when it does not."""
+    information when the model uses them, all of it when it does not. bestval's signal is weaker than _feats' so that
+    its Rej90 stays finite (~5, as measured) and g4's binomial uncertainty is defined."""
     f = _feats(tmp, informative)
     rng = np.random.default_rng(1)
     for split in ("train", "test"):
         y = np.load(f / split / "bestval" / "label188.npy")
+        if informative:
+            x = np.load(f / split / "init" / "pooled.npy").astype(np.float64)
+            x[np.arange(len(y)), y] += 1.5
+            np.save(f / split / "bestval" / "pooled.npy", x.astype(np.float16))
         x = rng.normal(size=(len(y), 8))
         for tag, shift in (("bestval.mqg", 0.6 if ip_matters else None), ("init.mqg", 0.0)):
             d = f / split / tag
@@ -211,31 +218,68 @@ def test_the_flow_matching_gates_pass_on_a_model_that_learned(tmp_path):
     res = gate.cfm_gates(run, _cfm_feats(tmp_path), ref, **CFM_KW)
     assert res["all_pass"], res
     assert res["cost"]["e"] == pytest.approx(2.08) and res["cost"]["projection_gpu_h"] == pytest.approx(240 * 2.08 + 387.3)
-    assert res["reconstruction"]["per_target"]["abs_d0"]["gain_nats"] == pytest.approx(0.5)
+    per = res["reconstruction"]["per_target"]
+    assert per["abs_d0"]["baseline"] == "cond_entropy_pt_decile_nats" and per["abs_d0"]["gain_nats"] == pytest.approx(0.2)
+    assert per["d0"]["baseline"] == "marginal_entropy_nats" and per["d0"]["gain_nats"] == pytest.approx(0.5)
+    assert all("cond_entropy_pt_decile_nats" in v and "marginal_entropy_nats" in v for v in per.values())
+    fo = res["flavour_order"]
+    assert fo["true_order_holds"] and fo["sample_mean_abs_d0"]["bb"] == pytest.approx(0.140)
+    ipz = res["pooled_probes"]["ip_zeroed"]
+    assert ipz["pass"] and ipz["drop"] > ipz["drop_untrained"] and ipz["drop"] > 2 * ipz["sigma"]
+    assert set(ipz["counts"]) == {"model", "model_ip_zeroed", "untrained", "untrained_ip_zeroed"}
+    assert res["cost"]["on_required_device"] and res["cost"]["required_device"] == "Tesla-V100-SXM2-32GB"
 
 
-@pytest.mark.parametrize("what", ["abs_dz", "d0", "order", "missing_flavour", "id", "probe", "ip_unused", "stream",
-                                  "cost"])
+@pytest.mark.parametrize("what", ["abs_dz", "abs_d0_pt", "d0", "order", "missing_flavour", "id", "probe", "ip_unused",
+                                  "stream", "cost", "device"])
 def test_each_flow_matching_gate_fails_on_its_own(tmp_path, what):
     pytest.importorskip("sklearn")
     val = _cfm_val()
     if what in ("abs_dz", "d0"):                       # one target no better than its marginal
         val["diag"][what]["ce_nats"] = 1.6
-    if what == "order":                                # c above b
-        val["gate_samples"]["c"]["sample_abs_d0_median"] = 0.13
+    if what == "abs_d0_pt":                            # |d0| beats its marginal, not what the pT decile predicts
+        val["diag"]["abs_d0"]["cond_entropy_pt_decile_nats"] = 0.95
+    if what == "order":                                # c above b in the sample means
+        val["gate_samples"]["c"]["sample_abs_d0_mean"] = 0.13
     if what == "missing_flavour":
         val["gate_samples"].pop("bb")
     if what == "id":
         val["id_acc"] = 0.4
     run = _cfm_run(tmp_path, "run", ["a", "x" if what == "stream" else "b"], val,
-                   seconds=8000.0 if what == "cost" else 6888.0)
+                   seconds=8000.0 if what == "cost" else 6888.0,
+                   device="NVIDIA L40" if what == "device" else "Tesla V100-SXM2-32GB")
     ref = _cfm_run(tmp_path, "ref", ["a", "b"], _cfm_val())
     res = gate.cfm_gates(run, _cfm_feats(tmp_path, what != "probe", what != "ip_unused"), ref, **CFM_KW)
-    key = {"abs_dz": "reconstruction", "d0": "reconstruction", "order": "flavour_order",
+    key = {"abs_dz": "reconstruction", "abs_d0_pt": "reconstruction", "d0": "reconstruction", "order": "flavour_order",
            "missing_flavour": "flavour_order", "id": "particle_id", "probe": "pooled_probes",
-           "ip_unused": "pooled_probes", "stream": "stream", "cost": "cost"}[what]
+           "ip_unused": "pooled_probes", "stream": "stream", "cost": "cost", "device": "cost"}[what]
     assert not res[key]["pass"] and not res["all_pass"]
     assert all(res[k]["pass"] for k in gate.CFM_GATES if k != key), {k: res[k]["pass"] for k in gate.CFM_GATES}
+
+
+def _probe(rej, k, n):
+    return {"rej90_bb_vs_cc": rej, "n_bkg_pass": k, "n_bkg": n, "rej90_sigma": gate.rej_sigma(k, n)}
+
+
+def test_rejection_counts_and_their_binomial_uncertainty():
+    sig = np.arange(100, dtype=float)
+    bkg = np.concatenate([np.full(95, -1.0), np.full(5, 50.0)])
+    assert gate.rej_counts(sig, bkg) == (20.0, 5, 100)
+    p = 0.05                                          # Rej = 1/p, sigma = sqrt(p (1 - p) / n) / p^2
+    assert gate.rej_sigma(5, 100) == pytest.approx(np.sqrt(p * (1 - p) / 100) / p ** 2)
+    assert gate.rej_sigma(0, 100) == float("inf")
+
+
+def test_the_ip_zeroing_drop_must_beat_the_untrained_drop_and_its_noise():
+    """Audit S2 with ~4.8k background jets: Rej90 ~5 rests on ~960 passing jets (sigma ~0.15 each)."""
+    n = 4800
+    m, u, uz = _probe(5.0, 960, n), _probe(1.5, 3200, n), _probe(1.45, 3310, n)
+    big, small = _probe(4.0, 1200, n), _probe(4.9, 980, n)
+    res = gate.ip_drop(m, big, u, uz)
+    assert res["pass"] and res["n_sigma"] > 2 and res["counts"]["model"] == {"n_bkg_pass": 960, "n_bkg": n}
+    assert not gate.ip_drop(m, small, u, uz)["pass"]                       # a drop of 0.1 is within the noise
+    assert not gate.ip_drop(m, big, _probe(3.0, 1600, n), _probe(1.8, 2667, n))["pass"]   # untrained drops more
+    assert not gate.ip_drop(_probe(float("inf"), 0, n), big, u, uz)["pass"]               # no count, no pass
 
 
 def test_the_flow_matching_gates_read_exactly_the_smokes_epochs(tmp_path):
@@ -247,8 +291,7 @@ def test_the_flow_matching_gates_read_exactly_the_smokes_epochs(tmp_path):
 def _launch(name, monkeypatch, pin=True):
     sys.path.insert(0, str(ROOT / "scripts"))
     L = _load(name, ROOT / "scripts" / "build_mtx_launch.py")
-    if pin:
-        monkeypatch.setattr(L, "MPM_CFM_QUANTILES_SHA256", "ab" * 32)
+    monkeypatch.setattr(L, "MPM_CFM_QUANTILES_SHA256", "ab" * 32 if pin else None)
     return L
 
 
@@ -265,12 +308,15 @@ def test_the_flow_matching_smoke_is_run_one_stopped_after_its_second_epoch(monke
     specs = L.v2_mpm_cfm_smoke_specs("sometag")
     assert sorted(specs) == ["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
     text = specs["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
+    # pinned to the cost basis's device (audit S1); the gate checks it too
+    assert 'GPU_PRODUCT\n          value: "Tesla-V100-SXM2-32GB"\n' in text and "NVIDIA-L40" not in text
+    assert 'values: ["Tesla-V100-SXM2-32GB"]' in text and "--device Tesla-V100-SXM2-32GB " in text
     assert "RUN_ID=mtx-mpmcfm-s1\n" in text and "SEED=1\n" in text and "--num-epochs 80 " in text
     assert text.count("--stop-after-epoch 1") == 1 and "--start-lr 5e-4 " in text
     assert "--mpm --mpm-mask-rate 0.40" in text and "ParT_sophon_arch_mpm_cfm.py" in text
     assert f"-o cfm_quantiles '\"{L.MPM_CFM_QUANTILES}\"'" in text and "-o cfm_quantiles_sha256 '\"" + "ab" * 32 in text
     assert "CEIL=90; [" in text and "|| CEIL=90" in text and "suspend: true" not in text
-    assert 'value: "us-west"' in text and all(g in text for g in L.SSL_GPUS)
+    assert 'value: "us-west"' in text
     assert text.count("extract_v2.py") == 2 and text.count("--checkpoints bestval init --variants mqg") == 2
     assert "mpm_smoke_gate.py --cfm " in text and "--epochs 2 --cap 940 --other-gpu-h 387.3 --arm-epochs 240" in text
     assert "smoke_gate.txt || exit 42" in text and "smoke_gpu.csv" in text
@@ -285,7 +331,7 @@ def test_the_flow_matching_seeds_resume_run_one_only_after_its_gates(monkeypatch
         assert f"RUN_ID=mtx-mpmcfm-s{r}\n" in text and f"SEED={r}\n" in text and "--num-epochs 80 " in text
         assert "--stop-after-epoch" not in text and "ParT_sophon_arch_mpm_cfm.py" in text
         assert "/data/results/mtx_v2/mtx-mpmcfm-s1/smoke_gate.json" in text and "get('all_pass') is True" in text
-        assert "CEIL=90; [" in text and 'value: "us-west"' in text
+        assert "CEIL=90; [" in text and 'value: "us-west"' in text and all(g in text for g in L.SSL_GPUS)
     assert sorted(L.v2_mpm_cfm_seed_specs("sometag", runs=(1,))) == ["job-mtx2-mpmcfm-s1-raunav.yaml"]
 
 
@@ -298,4 +344,8 @@ def test_the_quantile_fit_job_is_a_small_cpu_job_below_the_storage_line():
     assert 'requests: { memory: "16Gi", cpu: "4"' in text and 'limits:   { memory: "16Gi", cpu: "4"' in text
     assert 'values: ["us-west"]' in text and '[ "${USE}" -le 90 ]' in text
     assert "cfm_quantiles.py fit " in text and "cfm_quantiles.py precheck " in text and "sha256sum " in text
+    # each step skips when its output exists: a rerun after a failed precheck redoes only the precheck (audit N3)
+    for out, step in ((L.MPM_CFM_QUANTILES, "fit"), (L.MPM_CFM_ENDS, "ends"), (L.MPM_CFM_PRECHECK, "precheck")):
+        assert f"[ -f {out} ] || PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py {step} " in text
+    assert text.index("cfm_quantiles.py fit ") < text.index("cfm_quantiles.py ends ") < text.index("precheck ")
     assert "kind: ConfigMap" not in text and "Secret" not in text

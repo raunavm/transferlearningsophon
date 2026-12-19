@@ -724,6 +724,13 @@ def test_the_flow_matching_path_fits_its_table_stops_after_the_smoke_epochs_and_
     sha = hashlib.sha256(table.read_bytes()).hexdigest()
     assert json.loads((tmp_path / "q.npz.json").read_text())["sha256"] == sha
     assert cq.main(fit) == 1                                   # a pinned table is never overwritten
+    ends_path = tmp_path / "q.npz.ends.json"
+    ends = json.loads(ends_path.read_text())                   # written by fit (audit S6)
+    assert ends["sha256"] == sha and set(ends["ends"]) == {"pt", "deta", "dphi", "d0", "d0err", "dz", "dzerr"}
+    ends_path.unlink()                                         # a table fitted before fit wrote them: `ends`
+    assert cq.main(["ends", *fit[1:]]) == 0 and json.loads(ends_path.read_text()) == ends
+    bad = [x if x != "100" else "90" for x in fit[1:]]
+    assert cq.main(["ends", *bad]) == 1                       # other rows than the fit's are refused
     ssl = ["--network-config", str(MTX / "ParT_sophon_arch_mpm_cfm.py"), "--mpm",
            "-o", "cfm_quantiles", repr(str(table)), "-o", "cfm_quantiles_sha256", repr(sha)]
     out = tmp_path / "cfm"
@@ -736,6 +743,7 @@ def test_the_flow_matching_path_fits_its_table_stops_after_the_smoke_epochs_and_
     assert math.isfinite(v["loss"]) and v["loss"] == pytest.approx(v["loss_cfm"] + 0.3 * v["loss_ce"], rel=1e-5)
     assert set(v["diag"]) == {"pt", "deta", "dphi", "d0", "d0err", "dz", "dzerr", "abs_d0", "abs_dz"}
     assert all(math.isfinite(d["ce_nats"]) and d["rows"] > 0 for d in v["diag"].values())
+    assert all(d["cond_entropy_pt_decile_nats"] <= d["marginal_entropy_nats"] + 1e-9 for d in v["diag"].values())
     assert sum(r["n"] for r in v["gate_samples"].values()) > 0
     assert set(m[0]["grad_diag"]["grad_norm"]) == {"loss_cfm", "id_weight_loss_ce", "loss"}
     assert pv.main(_args(data, out, arm="L188", k=0, epochs=3, extra=ssl + stop)) == 0

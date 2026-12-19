@@ -268,6 +268,23 @@ def test_the_table_is_used_only_with_its_pinned_sha256(tmp_path):
         assert e.value.code == cfm.EXIT_HALT
 
 
+def test_the_fit_records_the_share_of_rows_at_the_tables_ends():
+    """Audit S6: saturated tanh(dz) (= 1 exactly) and clipped errors pile up at q[-1], where the transform sends them all
+    to the clip value; the fit records that share per target."""
+    cq = _load("_cfm_quantiles_test", MTX / "cfm_quantiles.py")
+    raw = _raw_table(n=20_000, seed=8)
+    sat = np.random.default_rng(9).uniform(size=len(raw)) < 0.01
+    raw[sat & ~np.isnan(raw[:, cfm.DZ]), cfm.DZ] = 1.0
+    q, _ = cfm.fit_quantiles(raw)
+    ends = cq.end_shares(raw, q, cfm)
+    assert set(ends) == set(cfm.TARGETS) and q[cfm.DZ, -1] == 1.0
+    dz = raw[:, cfm.DZ][~np.isnan(raw[:, cfm.DZ])]
+    assert ends["dz"]["share_at_last"] == pytest.approx(np.mean(dz == 1.0)) and ends["dz"]["share_at_last"] > 0.005
+    assert ends["dz"]["rows"] == len(dz) and ends["pt"]["rows"] == len(raw)
+    for name in ("pt", "deta", "d0"):                 # continuous: only the extreme row itself sits at each end
+        assert ends[name]["share_at_first"] <= 2 / ends[name]["rows"] and ends[name]["share_at_last"] <= 2 / ends[name]["rows"]
+
+
 # ------------------------------------------------------------------ heads
 def _table():
     q, refs = cfm.fit_quantiles(_raw_table(n=20_000, seed=6))
@@ -452,7 +469,17 @@ def test_validation_records_the_gate_quantities(monkeypatch):
     neutral = sum(int(((o["tid"] == 2) | (o["tid"] == 3)).sum()) for o in (_out(net, seed=2), _out(net, seed=3)))
     assert v["diag"]["d0"]["rows"] == v["diag"]["abs_d0"]["rows"] == 800 - neutral
     assert v["diag"]["pt"]["rows"] == 800
+    # gate 1's pT baseline (audit S4): conditioning never raises the plug-in entropy, and the pt target's own bins are
+    # nearly fixed by its decile (32 equal-probability bins, 10 deciles: ~3 bins per decile)
+    for name, d in v["diag"].items():
+        assert d["cond_entropy_pt_decile_nats"] <= d["marginal_entropy_nats"] + 1e-9, name
+    assert v["diag"]["pt"]["cond_entropy_pt_decile_nats"] < v["diag"]["pt"]["marginal_entropy_nats"] - 1.5
+    assert net._pt_decile_edges().shape == (cfm.PT_DECILES - 1,) and (net._pt_decile_edges().diff() > 0).all()
     assert set(v["gate_samples"]) == set(cfm.FLAVOURS)
     have = [f for f, r in v["gate_samples"].items() if r["n"]]
-    assert have and all(v["gate_samples"][f]["sample_abs_d0_median"] >= 0 for f in have)
+    assert have
+    for f in have:                                   # gate 2 reads the means (audit S3); medians beside them
+        r = v["gate_samples"][f]
+        for k in ("sample_abs_d0", "true_abs_d0", "sample_abs_dz", "true_abs_dz"):
+            assert r[k + "_mean"] >= 0 and r[k + "_median"] >= 0, (f, k)
     assert len(v["id_recall_per_class"]) == 8 and 0 <= v["id_acc"] <= 1

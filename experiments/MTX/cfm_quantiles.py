@@ -6,7 +6,10 @@ fit       experiments/MTX/mpm_cfm.py's 7 targets, computed by mpm_cfm.raw_target
           reweighting), from the first --jets-per-file selected jets of each TRAINING file given. As jetssl
           (notebooks/get_preprocessor.py): every real particle, the four impact-parameter columns of neutral particles
           NaN, 500 quantiles, no subsampling. Writes the table (refuses to overwrite one: it is pinned by sha256) and
-          <table>.json with its inputs; prints the sha256 to pin in scripts/build_mtx_launch.py.
+          <table>.json with its inputs and <table>.ends.json with each target's share of rows at the table's two
+          ends (audit S6); prints the sha256 to pin in scripts/build_mtx_launch.py.
+ends      <table>.ends.json for a table fitted before fit wrote it: the same rows read again, checked against
+          <table>.json, and the table's sha256.
 precheck  on raw parquet (no weaver), for charged particles: the DIPS-signed d0 and dz positive fractions by QCD
           flavour (bb, b, c, light; qcd_hf_rejection's rule) and by |IP| bin, on absolute (eta, phi) from px, py, pz
           and the jet axis as the sum of the constituents (what the model does); and three checks of that choice:
@@ -44,15 +47,11 @@ def _cfm():
     return mod
 
 
-def fit(a) -> int:
+def _rows(a, cfm):
+    """(raw (M, 7) float64 with neutral IP columns NaN, {file basename: jets}): the fit's rows."""
     import torch
     import pretrain_v2 as pv
     import stream_v2 as sv
-    cfm = _cfm()
-    out = pathlib.Path(a.out)
-    if out.exists():
-        print(f"FATAL: {out} exists and is pinned by its sha256; write a new version instead", flush=True)
-        return 1
     side = pv.sidecar(a.data_config)
     dc = sv.load_config(side)
     names = list(dc.input_dicts["pf_features"])
@@ -77,7 +76,37 @@ def fit(a) -> int:
                 break
         per_file[os.path.basename(f)] = seen
         print(f"{f}: {seen} jets", flush=True)
-    raw = np.concatenate(rows)
+    return np.concatenate(rows), per_file
+
+
+def end_shares(raw, q, cfm) -> dict:
+    """Per target, the share of its rows at the table's two ends, where sklearn's bound rule (mpm_cfm.QuantileTransform)
+    sends them to the clip value -5.2 / +5.2 sigma: x - 1e-7 < q[0] and x + 1e-7 > q[-1] (audit S6)."""
+    out = {}
+    for c, name in enumerate(cfm.TARGETS):
+        x = raw[:, c][np.isfinite(raw[:, c])]
+        out[name] = {"rows": int(len(x)), "q_first": float(q[c, 0]), "q_last": float(q[c, -1]),
+                     "share_at_first": float(np.mean(x - cfm.BOUNDS_THRESHOLD < q[c, 0])),
+                     "share_at_last": float(np.mean(x + cfm.BOUNDS_THRESHOLD > q[c, -1]))}
+    return out
+
+
+def _write_ends(table: pathlib.Path, raw, q, sha, cfm) -> None:
+    ends = {"table": str(table), "sha256": sha, "ends": end_shares(raw, q, cfm)}
+    pathlib.Path(str(table) + ".ends.json").write_text(json.dumps(ends, indent=1) + "\n")
+    for name, r in ends["ends"].items():
+        print(f"ENDS {name}: {r['share_at_first']:.5f} at q[0] = {r['q_first']:.6g}, "
+              f"{r['share_at_last']:.5f} at q[-1] = {r['q_last']:.6g} ({r['rows']} rows)", flush=True)
+
+
+def fit(a) -> int:
+    import pretrain_v2 as pv
+    cfm = _cfm()
+    out = pathlib.Path(a.out)
+    if out.exists():
+        print(f"FATAL: {out} exists and is pinned by its sha256; write a new version instead", flush=True)
+        return 1
+    raw, per_file = _rows(a, cfm)
     q, refs = cfm.fit_quantiles(raw)
     out.parent.mkdir(parents=True, exist_ok=True)
     n_rows = np.isfinite(raw).sum(0)
@@ -88,7 +117,29 @@ def fit(a) -> int:
             "neutral_ip": "NaN in the fit (charged only), as notebooks/get_preprocessor.py",
             "code": pv.code_version()}
     pathlib.Path(str(out) + ".json").write_text(json.dumps(meta, indent=1) + "\n")
+    _write_ends(out, raw, q, sha, cfm)
     print(f"TABLE {out} sha256 {sha}", flush=True)
+    return 0
+
+
+def ends(a) -> int:
+    """The end shares of a table fitted before fit wrote them: the fit's rows read again (the same files, jets per
+    file and config, checked against <table>.json) against the table on disk (its sha256 checked too)."""
+    cfm = _cfm()
+    table = pathlib.Path(a.out)
+    meta = json.loads(pathlib.Path(str(table) + ".json").read_text())
+    sha = cfm.sha256_file(table)
+    if sha != meta["sha256"] or a.data_config != meta["data_config"]:
+        print(f"FATAL: {table} (sha256 {sha}, config {a.data_config}) is not the table of {table}.json", flush=True)
+        return 1
+    raw, per_file = _rows(a, cfm)
+    if per_file != meta["jets_per_file"] or len(raw) != meta["n_particles"]:
+        print(f"FATAL: these rows ({per_file}, {len(raw)} particles) are not the fit's "
+              f"({meta['jets_per_file']}, {meta['n_particles']})", flush=True)
+        return 1
+    with np.load(table, allow_pickle=False) as f:
+        q = f["quantiles"]
+    _write_ends(table, raw, q, sha, cfm)
     return 0
 
 
@@ -201,18 +252,19 @@ def precheck(a) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    f = sub.add_parser("fit")
-    f.add_argument("--data-config", required=True)
-    f.add_argument("--files", nargs="+", required=True)
-    f.add_argument("--jets-per-file", type=int, default=20_000)
-    f.add_argument("--batch-size", type=int, default=512)
-    f.add_argument("--out", required=True)
+    for cmd in ("fit", "ends"):
+        f = sub.add_parser(cmd)
+        f.add_argument("--data-config", required=True)
+        f.add_argument("--files", nargs="+", required=True)
+        f.add_argument("--jets-per-file", type=int, default=20_000)
+        f.add_argument("--batch-size", type=int, default=512)
+        f.add_argument("--out", required=True, help="the table (ends: the existing table)")
     p = sub.add_parser("precheck")
     p.add_argument("--files", nargs="+", required=True)
     p.add_argument("--max-jets", type=int, default=400_000)
     p.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    return fit(a) if a.cmd == "fit" else precheck(a)
+    return {"fit": fit, "ends": ends, "precheck": precheck}[a.cmd](a)
 
 
 if __name__ == "__main__":

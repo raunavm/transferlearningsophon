@@ -44,7 +44,9 @@ OURS, NOT MPMv2 (for the gates, docs/ops/ssl_redecision_1219.txt):
   * a DETACHED diagnostic head: a 2-layer MLP on the decoder output .detach() predicting each target's bin
     (fixed bins from the pinned quantile table), trained by cross-entropy that cannot reach the decoder or the
     encoder. Its validation cross-entropy against the marginal entropy of the same rows' bins is gate 1, in nats;
-    d0 and dz use bins symmetric about 0, so |d0| and |dz| come from summing mirror bins.
+    d0 and dz use bins symmetric about 0, so |d0| and |dz| come from summing mirror bins. Validation also records
+    H(bin | pT decile of the masked particle) on the same rows: the decoder's mask tokens carry the dropped
+    particles' pT rank and IP resolution scales with pT, so |d0| and |dz| are gated against that (audit S4).
   * deterministic validation: t on a fixed grid of logit-normal quantiles; every noise draw comes from torch's
     generator, which pretrain_v2 reseeds from one fixed value before every validation pass.
 """
@@ -102,6 +104,7 @@ DIAG_FOLD = 15                     # d0, dz: 15 positive edges -> 32 bins symmet
 DIAG_HIDDEN = 256
 DIAG_WEIGHT = 1.0
 FLAVOURS = ("bb", "b", "c", "light")
+PT_DECILES = 10                    # gate 1's baseline H(bin | pT decile): decile edges from the pinned table's pt column
 GATE_SAMPLE_STRIDE = 16            # every 16th masked charged track of a QCD jet is sampled at validation ...
 GATE_SAMPLE_CAP = 300_000          # ... up to this many per pass
 LABEL_MAP = REPO / "configs" / "labelmaps" / "rung_label_maps.v1.csv"
@@ -475,16 +478,18 @@ class MPMCFMNet(mpm.MPMNet):
         acc["n_drop"] = acc.get("n_drop", 0) + ti.shape[0]
         acc["id_counts"] = acc.get("id_counts", 0) + torch.bincount(ti, minlength=nid).double()
         acc["id_hits"] = acc.get("id_hits", 0) + torch.bincount(ti[pi.argmax(1) == ti], minlength=nid).double()
-        # gate 1: conditional binned cross-entropy and the bins' counts, per target (charged rows for IP targets)
+        # gate 1: conditional binned cross-entropy and the bins' counts, per target (charged rows for IP targets), and
+        # the counts by the masked particle's pT decile (its pt target) for the baseline H(bin | pT decile)
         charged = ~ex["neutral"]
+        dec = torch.bucketize(out["raw"][:, 0].double(), self._pt_decile_edges())
         for c, name in enumerate(TARGETS):
             rows = charged if c in IP_COLS else torch.ones_like(charged)
             lp = torch.log_softmax(ex["logits"][c][rows].float(), -1)
             b = ex["bins"][rows, c]
-            self._diag_acc(acc, name, lp, b)
+            self._diag_acc(acc, name, lp, b, dec[rows])
             if c in SIGNED:
                 k = (lp.shape[1] - 2) // 2
-                self._diag_acc(acc, "abs_" + name, fold_logprob(lp, k), fold_bins(b, k))
+                self._diag_acc(acc, "abs_" + name, fold_logprob(lp, k), fold_bins(b, k), dec[rows])
         # gate 2: CFM samples of masked charged tracks in QCD jets, by flavour
         have = sum(len(t) for t in acc.get("gate_flav", []))
         if have < GATE_SAMPLE_CAP:
@@ -500,11 +505,19 @@ class MPMCFMNet(mpm.MPMNet):
                     acc.setdefault(f"gate_sample_abs_{name}", []).append(rs[:, c].abs().float().cpu())
                     acc.setdefault(f"gate_true_abs_{name}", []).append(raw[:, c].abs().float().cpu())
 
+    def _pt_decile_edges(self):
+        """The 9 inner decile edges of the pt target, from the pinned table (references k / 10)."""
+        q = self.decoder.qt.quantiles[0]
+        idx = torch.round(torch.linspace(0, q.numel() - 1, PT_DECILES + 1, dtype=torch.float64))[1:-1].long()
+        return q[idx.to(q.device)]
+
     @staticmethod
-    def _diag_acc(acc, name, lp, b):
+    def _diag_acc(acc, name, lp, b, dec):
+        nb = lp.shape[1]
         acc[f"diag_nll_{name}"] = acc.get(f"diag_nll_{name}", 0.0) - lp.gather(1, b[:, None]).double().sum()
-        acc[f"diag_counts_{name}"] = acc.get(f"diag_counts_{name}", 0) + torch.bincount(
-            b, minlength=lp.shape[1]).double()
+        acc[f"diag_counts_{name}"] = acc.get(f"diag_counts_{name}", 0) + torch.bincount(b, minlength=nb).double()
+        acc[f"diag_joint_{name}"] = acc.get(f"diag_joint_{name}", 0) + torch.bincount(
+            dec * nb + b, minlength=PT_DECILES * nb).double()
 
     @staticmethod
     def val_summary(acc: dict) -> dict:
@@ -520,8 +533,12 @@ class MPMCFMNet(mpm.MPMNet):
             cnt = acc[f"diag_counts_{name}"].double()
             n = float(cnt.sum())
             p = cnt[cnt > 0] / n
+            joint = acc[f"diag_joint_{name}"].double().view(PT_DECILES, len(cnt))
+            pj = joint / joint.sum(1, keepdim=True).clamp(min=1)
+            h_pt = float(-(joint[joint > 0] * pj[joint > 0].log()).sum()) / max(n, 1.0)
             diag[name] = {"ce_nats": float(acc[f"diag_nll_{name}"]) / max(n, 1.0),
-                          "marginal_entropy_nats": float(-(p * p.log()).sum()), "rows": int(n), "bins": len(cnt)}
+                          "marginal_entropy_nats": float(-(p * p.log()).sum()), "cond_entropy_pt_decile_nats": h_pt,
+                          "rows": int(n), "bins": len(cnt)}
         out["diag"] = diag
         samples = {}
         if acc.get("gate_flav"):
@@ -531,6 +548,7 @@ class MPMCFMNet(mpm.MPMNet):
                 sel = fl == i
                 rec = {"n": int(sel.sum())}
                 for k, v in cols.items():
+                    rec[k[len("gate_"):] + "_mean"] = float(v[sel].double().mean()) if rec["n"] else None
                     rec[k[len("gate_"):] + "_median"] = float(v[sel].median()) if rec["n"] else None
                 samples[f] = rec
         out["gate_samples"] = samples
