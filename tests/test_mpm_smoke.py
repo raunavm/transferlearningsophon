@@ -160,3 +160,142 @@ def test_validation_samples_across_the_set_and_a_nonfinite_loss_retries():
     src = (ROOT / "experiments" / "MTX" / "pretrain_v2.py").read_text()
     assert "tc[::MPM_GATE_STRIDE][:k]" in src and "pc[::MPM_GATE_STRIDE][:k]" in src
     assert 'if not math.isfinite(val["loss"]):' in src
+
+
+# ------------------------------------------------------------------ the flow-matching model (option H, 19 Dec)
+def _cfm_val(**change):
+    diag = {n: {"ce_nats": 1.0, "marginal_entropy_nats": 1.5, "rows": 100, "bins": 32} for n in gate.CFM_TARGETS}
+    samples = {f: {"n": 50, "sample_abs_d0_median": m, "true_abs_d0_median": m}
+               for f, m in zip(gate.FLAVOURS, (0.14, 0.12, 0.09, 0.08))}
+    val = {"loss": 1.0, "id_acc": 0.8, "id_majority_share": 0.5, "id_recall_per_class": [0.8] * 8, "diag": diag,
+           "gate_samples": samples, "seconds": 600.0}
+    val.update(change)
+    return val
+
+
+def _cfm_run(tmp, name, shas, val, seconds=6888.0):
+    d = tmp / name
+    (d / "metrics").mkdir(parents=True)
+    for e, sha in enumerate(shas):
+        (d / "metrics" / f"epoch-{e:03d}.json").write_text(json.dumps(
+            {"stream_sha256": sha, "val": val, "train": {"seconds": seconds}, "device": "Tesla-V100-SXM2-32GB"}))
+    return d
+
+
+def _cfm_feats(tmp, informative=True, ip_matters=True):
+    """bestval and init as _feats; bestval.mqg (impact-parameter inputs zeroed) keeps less of the X->bb / X->cc
+    information when the model uses them, all of it when it does not."""
+    f = _feats(tmp, informative)
+    rng = np.random.default_rng(1)
+    for split in ("train", "test"):
+        y = np.load(f / split / "bestval" / "label188.npy")
+        x = rng.normal(size=(len(y), 8))
+        for tag, shift in (("bestval.mqg", 0.6 if ip_matters else None), ("init.mqg", 0.0)):
+            d = f / split / tag
+            d.mkdir(parents=True)
+            xx = np.load(f / split / "bestval" / "pooled.npy").astype(np.float64) if shift is None else x.copy()
+            if shift:
+                xx[np.arange(len(y)), y] += shift
+            np.save(d / "pooled.npy", xx.astype(np.float16))
+            np.save(d / "label188.npy", y)
+    return f
+
+
+CFM_KW = dict(n_epochs=2, cap=940.0, other_gpu_h=387.3, arm_epochs=240)
+
+
+def test_the_flow_matching_gates_pass_on_a_model_that_learned(tmp_path):
+    pytest.importorskip("sklearn")
+    run = _cfm_run(tmp_path, "run", ["a", "b"], _cfm_val())
+    ref = _cfm_run(tmp_path, "ref", ["a", "b", "c"], _cfm_val())
+    res = gate.cfm_gates(run, _cfm_feats(tmp_path), ref, **CFM_KW)
+    assert res["all_pass"], res
+    assert res["cost"]["e"] == pytest.approx(2.08) and res["cost"]["projection_gpu_h"] == pytest.approx(240 * 2.08 + 387.3)
+    assert res["reconstruction"]["per_target"]["abs_d0"]["gain_nats"] == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize("what", ["abs_dz", "d0", "order", "missing_flavour", "id", "probe", "ip_unused", "stream",
+                                  "cost"])
+def test_each_flow_matching_gate_fails_on_its_own(tmp_path, what):
+    pytest.importorskip("sklearn")
+    val = _cfm_val()
+    if what in ("abs_dz", "d0"):                       # one target no better than its marginal
+        val["diag"][what]["ce_nats"] = 1.6
+    if what == "order":                                # c above b
+        val["gate_samples"]["c"]["sample_abs_d0_median"] = 0.13
+    if what == "missing_flavour":
+        val["gate_samples"].pop("bb")
+    if what == "id":
+        val["id_acc"] = 0.4
+    run = _cfm_run(tmp_path, "run", ["a", "x" if what == "stream" else "b"], val,
+                   seconds=8000.0 if what == "cost" else 6888.0)
+    ref = _cfm_run(tmp_path, "ref", ["a", "b"], _cfm_val())
+    res = gate.cfm_gates(run, _cfm_feats(tmp_path, what != "probe", what != "ip_unused"), ref, **CFM_KW)
+    key = {"abs_dz": "reconstruction", "d0": "reconstruction", "order": "flavour_order",
+           "missing_flavour": "flavour_order", "id": "particle_id", "probe": "pooled_probes",
+           "ip_unused": "pooled_probes", "stream": "stream", "cost": "cost"}[what]
+    assert not res[key]["pass"] and not res["all_pass"]
+    assert all(res[k]["pass"] for k in gate.CFM_GATES if k != key), {k: res[k]["pass"] for k in gate.CFM_GATES}
+
+
+def test_the_flow_matching_gates_read_exactly_the_smokes_epochs(tmp_path):
+    run = _cfm_run(tmp_path, "run", ["a", "b", "c"], _cfm_val())
+    with pytest.raises(SystemExit):
+        gate.cfm_gates(run, tmp_path, run, **CFM_KW)
+
+
+def _launch(name, monkeypatch, pin=True):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    L = _load(name, ROOT / "scripts" / "build_mtx_launch.py")
+    if pin:
+        monkeypatch.setattr(L, "MPM_CFM_QUANTILES_SHA256", "ab" * 32)
+    return L
+
+
+def test_the_flow_matching_specs_need_the_pinned_table(monkeypatch):
+    L = _launch("_mtx_launch_cfm0", monkeypatch, pin=False)
+    with pytest.raises(SystemExit):
+        L.v2_mpm_cfm_smoke_specs("sometag")
+    with pytest.raises(SystemExit):
+        L.v2_mpm_cfm_seed_specs("sometag")
+
+
+def test_the_flow_matching_smoke_is_run_one_stopped_after_its_second_epoch(monkeypatch):
+    L = _launch("_mtx_launch_cfm1", monkeypatch)
+    specs = L.v2_mpm_cfm_smoke_specs("sometag")
+    assert sorted(specs) == ["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
+    text = specs["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
+    assert "RUN_ID=mtx-mpmcfm-s1\n" in text and "SEED=1\n" in text and "--num-epochs 80 " in text
+    assert text.count("--stop-after-epoch 1") == 1 and "--start-lr 5e-4 " in text
+    assert "--mpm --mpm-mask-rate 0.40" in text and "ParT_sophon_arch_mpm_cfm.py" in text
+    assert f"-o cfm_quantiles '\"{L.MPM_CFM_QUANTILES}\"'" in text and "-o cfm_quantiles_sha256 '\"" + "ab" * 32 in text
+    assert "CEIL=90; [" in text and "|| CEIL=90" in text and "suspend: true" not in text
+    assert 'value: "us-west"' in text and all(g in text for g in L.SSL_GPUS)
+    assert text.count("extract_v2.py") == 2 and text.count("--checkpoints bestval init --variants mqg") == 2
+    assert "mpm_smoke_gate.py --cfm " in text and "--epochs 2 --cap 940 --other-gpu-h 387.3 --arm-epochs 240" in text
+    assert "smoke_gate.txt || exit 42" in text and "smoke_gpu.csv" in text
+
+
+def test_the_flow_matching_seeds_resume_run_one_only_after_its_gates(monkeypatch):
+    L = _launch("_mtx_launch_cfm2", monkeypatch)
+    specs = L.v2_mpm_cfm_seed_specs("sometag")
+    assert sorted(specs) == [f"job-mtx2-mpmcfm-s{r}-raunav.yaml" for r in (1, 2, 3)]
+    for r in (1, 2, 3):
+        text = specs[f"job-mtx2-mpmcfm-s{r}-raunav.yaml"]
+        assert f"RUN_ID=mtx-mpmcfm-s{r}\n" in text and f"SEED={r}\n" in text and "--num-epochs 80 " in text
+        assert "--stop-after-epoch" not in text and "ParT_sophon_arch_mpm_cfm.py" in text
+        assert "/data/results/mtx_v2/mtx-mpmcfm-s1/smoke_gate.json" in text and "get('all_pass') is True" in text
+        assert "CEIL=90; [" in text and 'value: "us-west"' in text
+    assert sorted(L.v2_mpm_cfm_seed_specs("sometag", runs=(1,))) == ["job-mtx2-mpmcfm-s1-raunav.yaml"]
+
+
+def test_the_quantile_fit_job_is_a_small_cpu_job_below_the_storage_line():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    L = _load("_mtx_launch_cfm3", ROOT / "scripts" / "build_mtx_launch.py")
+    name, text = L.v2_cfm_quantile_spec("sometag")
+    assert name == "mtx2-cfm-quantiles-raunav" and f"name: {name}\n" in text
+    assert "backoffLimit: 1\n" in text and "nvidia.com/gpu" not in text
+    assert 'requests: { memory: "16Gi", cpu: "4"' in text and 'limits:   { memory: "16Gi", cpu: "4"' in text
+    assert 'values: ["us-west"]' in text and '[ "${USE}" -le 90 ]' in text
+    assert "cfm_quantiles.py fit " in text and "cfm_quantiles.py precheck " in text and "sha256sum " in text
+    assert "kind: ConfigMap" not in text and "Secret" not in text

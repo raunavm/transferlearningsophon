@@ -114,6 +114,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--mass-lambda", type=float, default=None)
     ap.add_argument("--mpm", action="store_true")
     ap.add_argument("--mpm-mask-rate", type=float, default=None)
+    ap.add_argument("--stop-after-epoch", type=int, default=None,
+                    help="end with exit 0 once this epoch's records are written (not part of the recipe: the same "
+                         "command without it resumes the same run; the flow-matching smoke is run 1's first epochs)")
     ap.add_argument("--keep-checkpoints", default="all", choices=["all", "states", "window"],
                     help="all: every epoch's state and resume files (default, ~46 MB per epoch). "
                          "states: every state file and the newest resume file (~9 MB per epoch). "
@@ -251,6 +254,9 @@ class Objective:
         self.qcd_cls = None
         if kind != "mpm" and native_map is not None:
             self.qcd_cls = torch.tensor(sorted(set(native_map[161:].tolist())), dtype=torch.long)
+        # the flow-matching model (experiments/MTX/mpm_cfm.py, loaded by its network config only) computes its own
+        # terms and validation records; every other model takes the branches below unchanged
+        self.cfm = model if getattr(model, "objective_name", None) == "mpm_cfm" else None
 
     def train_loss(self, model, inputs, y, dev):
         """-> (loss, {name: detached scalar tensor}, n_correct or None)"""
@@ -264,6 +270,8 @@ class Objective:
             loss, lc, lr_, logits, label = self.hm.hybrid_loss(self.loss_func, out, y, self.k, self.lam, dev)
             return loss, {"loss": loss.detach(), "loss_cls": lc.detach(), "loss_reg": lr_.detach()}, \
                 (logits.argmax(1) == label).sum()
+        if getattr(self, "cfm", None) is not None:
+            return model.train_loss(*inputs)
         net = model
         pc, pi, tc, ti = model(*inputs)
         loss, lc, li = net.loss(pc, pi, tc, ti)
@@ -277,6 +285,8 @@ class Objective:
         if self.kind == "mass":
             _, lc, lr_, _, _ = self.hm.hybrid_loss(self.loss_func, model(*inputs), y, self.k, self.lam, dev)
             return {"loss_cls": lc, "lambda_loss_reg": self.lam * lr_}
+        if getattr(self, "cfm", None) is not None:
+            return model.grad_terms(*inputs)
         _, lc, li = model.loss(*model(*inputs))
         return {"loss_l1": lc, "id_weight_loss_ce": model.id_weight * li}
 
@@ -284,6 +294,8 @@ class Objective:
         import torch
         import torch.nn.functional as F
         if self.kind == "mpm":
+            if getattr(self, "cfm", None) is not None:
+                return model.val_batch(inputs, Z, dev, acc)
             pc, pi, tc, ti = model(*inputs)
             loss, lc, li = model.loss(pc, pi, tc, ti)
             for k, v in (("loss", loss), ("loss_l1", lc), ("loss_ce", li)):
@@ -330,6 +342,8 @@ class Objective:
             acc[k] = acc.get(k, 0.0) + v
 
     def val_summary(self, acc: dict) -> dict:
+        if getattr(self, "cfm", None) is not None:
+            return self.cfm.val_summary(acc)
         f = {k: (v.item() if hasattr(v, "item") and v.numel() == 1 else v) for k, v in acc.items()}
         if self.kind == "mpm":
             import torch
@@ -991,6 +1005,9 @@ def main(argv=None) -> int:
         print("[pretrain_v2] fresh start", flush=True)
         torch_save({"trunk": trunk_state(model)}, out / "init_trunk.pt")
 
+    if a.stop_after_epoch is not None and start > a.stop_after_epoch:
+        print(f"[pretrain_v2] epoch {a.stop_after_epoch} is complete: stopping (--stop-after-epoch)", flush=True)
+        return 0
     mem = MemMonitor()
     loader_kw = loader_kwargs(a, dev)
     input_names = list(data_config.input_names)
@@ -1082,6 +1099,8 @@ def main(argv=None) -> int:
             "selection": {"metric": name, "value": value, "is_best": is_best, "best": best},
             "stream_sha256": stream["sha256"], "peak_anon_gb": mem.take(),
             "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu"}
+        if obj.cfm is not None:
+            metrics["mpm_objective"] = obj.cfm.objective_name
         if diag is not None:
             metrics["grad_diag"] = {**epoch_diag, "batch": diag["definition"]}
             if points:
@@ -1106,6 +1125,9 @@ def main(argv=None) -> int:
         print(f"[pretrain_v2] epoch {epoch} done: lr {lr:.4e} train {train['loss']:.5f} "
               f"val {name}={value:.5f} best={best['epoch']} stream {stream['sha256'][:12]} "
               f"{train['jets_per_s']:.0f} jets/s", flush=True)
+        if a.stop_after_epoch is not None and epoch >= a.stop_after_epoch:
+            print(f"[pretrain_v2] stopping after epoch {epoch} (--stop-after-epoch)", flush=True)
+            return 0
     write_window_best(out, a.num_epochs, {**code_version(), "driver": "experiments/MTX/pretrain_v2.py"})
     write_weight_average(out, a, model, ds_train, seeds, dev, amp, loader_kw, input_names)
     (out / "DONE").write_text(json.dumps(best) + "\n")

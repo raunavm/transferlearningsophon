@@ -710,6 +710,57 @@ def test_the_self_supervised_path_runs(data, tmp_path, monkeypatch):
     assert g["cosine"] == pytest.approx((g1 @ g2 / (g1.norm() * g2.norm())).item(), abs=1e-5)
 
 
+@needs_0417
+def test_the_flow_matching_path_fits_its_table_stops_after_the_smoke_epochs_and_resumes(data, tmp_path, monkeypatch):
+    """Option H end to end on CPU: the pinned table from cfm_quantiles.py fit, a run stopped after epoch 0 (the smoke),
+    the same command again (nothing more), then without the stop (the same run resumes to its last epoch)."""
+    import cfm_quantiles as cq
+    monkeypatch.setattr(pv, "DIAG_STRIDE", 2)
+    monkeypatch.setattr(pv, "DIAG_JETS", 64)
+    table = tmp_path / "q.npz"
+    fit = ["fit", "--data-config", data["cfg"]["L188"], "--files", *data["train"]["QCD"], *data["train"]["Res2P"],
+           "--jets-per-file", "100", "--batch-size", "32", "--out", str(table)]
+    assert cq.main(fit) == 0
+    sha = hashlib.sha256(table.read_bytes()).hexdigest()
+    assert json.loads((tmp_path / "q.npz.json").read_text())["sha256"] == sha
+    assert cq.main(fit) == 1                                   # a pinned table is never overwritten
+    ssl = ["--network-config", str(MTX / "ParT_sophon_arch_mpm_cfm.py"), "--mpm",
+           "-o", "cfm_quantiles", repr(str(table)), "-o", "cfm_quantiles_sha256", repr(sha)]
+    out = tmp_path / "cfm"
+    stop = ["--stop-after-epoch", "0"]
+    assert pv.main(_args(data, out, arm="L188", k=0, epochs=3, extra=ssl + stop)) == 0
+    m = _epochs(out, "metrics")
+    assert sorted(m) == [0] and not (out / "DONE").exists() and (out / "best_epoch.json").exists()
+    v = m[0]["val"]
+    assert m[0]["mpm_objective"] == "mpm_cfm" and m[0]["selection"]["metric"] == "-val.loss"
+    assert math.isfinite(v["loss"]) and v["loss"] == pytest.approx(v["loss_cfm"] + 0.3 * v["loss_ce"], rel=1e-5)
+    assert set(v["diag"]) == {"pt", "deta", "dphi", "d0", "d0err", "dz", "dzerr", "abs_d0", "abs_dz"}
+    assert all(math.isfinite(d["ce_nats"]) and d["rows"] > 0 for d in v["diag"].values())
+    assert sum(r["n"] for r in v["gate_samples"].values()) > 0
+    assert set(m[0]["grad_diag"]["grad_norm"]) == {"loss_cfm", "id_weight_loss_ce", "loss"}
+    assert pv.main(_args(data, out, arm="L188", k=0, epochs=3, extra=ssl + stop)) == 0
+    assert sorted(_epochs(out, "metrics")) == [0]
+    assert pv.main(_args(data, out, arm="L188", k=0, epochs=3, extra=ssl)) == 0
+    m = _epochs(out, "metrics")
+    assert sorted(m) == [0, 1, 2] and (out / "DONE").exists() and (out / "net_wavg0-2_state.pt").exists()
+    assert _epochs(out, "stream")[0]["n_jets"] == 96
+    # the checkpoint carries the table and the EMA copy; the trunk keys are the L1 model's
+    state = torch.load(out / "net_epoch-2_state.pt")
+    assert torch.equal(state["decoder.qt.quantiles"].cpu(), torch.from_numpy(np.load(table)["quantiles"]))
+    assert any(k.startswith("decoder.cfm.ema.") for k in state) and any(k.startswith("trunk.") for k in state)
+    # the frozen-feature extraction reads it as it reads the L1 model's: the trunk loads whole, the decoder is dropped
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_xv_cfm", ROOT / "experiments" / "EVAL" / "extract_v2.py")
+    xv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(xv)
+    clf = _build(data, "L188", 188, {"trunk_init": 1, "head_init": 2})
+    assert xv.load_headless(clf, out / "net_epoch-2_state.pt")["format"] == "mpm"
+    torch.testing.assert_close(clf.state_dict()["mod.cls_token"], state["trunk.mod.cls_token"])
+    with pytest.raises(SystemExit) as e:                       # another table under the pinned name halts
+        pv.main(_args(data, tmp_path / "bad", arm="L188", k=0, epochs=1, extra=ssl[:-1] + [repr("0" * 64)]))
+    assert e.value.code == 42
+
+
 def test_the_loader_dry_run_draws_the_rows_training_draws(data, run_a, tmp_path):
     import loader_dryrun
     out = tmp_path / "dry.json"
@@ -1172,7 +1223,8 @@ def test_a_commit_allowed_to_resume_has_this_training_code():
     import subprocess
     root = pathlib.Path(pv.__file__).resolve().parents[2]
     files = ["experiments/MTX/stream_v2.py", "experiments/MTX/ParT_sophon_arch_mtx.py",
-             "experiments/MTX/hybrid_mass.py", "experiments/MTX/mpm.py", "configs/arms", "configs/data"]
+             "experiments/MTX/hybrid_mass.py", "experiments/MTX/mpm.py", "experiments/MTX/mpm_cfm.py",
+             "experiments/MTX/ParT_sophon_arch_mpm_cfm.py", "configs/arms", "configs/data"]
     for commit in pv.SAME_TRAINING_AS:
         if subprocess.run(["git", "-C", str(root), "cat-file", "-e", commit], capture_output=True).returncode:
             pytest.skip(f"{commit} not in this clone")
@@ -1188,7 +1240,9 @@ def test_a_commit_allowed_to_resume_has_this_training_code():
                                    "--", "configs/arms"], capture_output=True, text=True, check=True).stdout.split()
         # mpm.py is imported only under the masked-particle objective (pretrain_v2 --mpm); every run that may resume
         # from these commits is a classification run, which never loads it (decoder fix, 18 Dec)
-        mpm_only = {"experiments/MTX/mpm.py"}
+        # mpm_cfm.py and its network config (flow-matching head, 19 Dec) are loaded only by that network config,
+        # which refuses to build without --mpm
+        mpm_only = {"experiments/MTX/mpm.py", "experiments/MTX/mpm_cfm.py", "experiments/MTX/ParT_sophon_arch_mpm_cfm.py"}
         assert [f for f in out if f.endswith((".py", ".yaml", ".yml"))
                 and f not in eval_only and f not in new_arms and f not in mpm_only] == []
         diff = subprocess.run(["git", "-C", str(root), "diff", "-U0", commit, "--",
@@ -1206,3 +1260,14 @@ def test_classification_runs_never_load_the_masked_particle_code():
     src = (pathlib.Path(pv.__file__)).read_text()
     i = src.index('mpm = _import(str(HERE / "mpm.py"), "_mpm_v2")')
     assert "mpm" in src[src.rfind("\n    if ", 0, i):i]          # the import sits under the objective's branch
+    # the flow-matching model: pretrain_v2 never imports its code (its network config does), and its hooks are taken
+    # only for a model that names that objective; any other model's Objective has cfm None
+    assert "mpm_cfm.py" not in "".join(ln for ln in src.splitlines() if not ln.lstrip().startswith("#"))
+    assert src.count('getattr(self, "cfm", None) is not None') == 4 and "stop_after_epoch" not in pv.RECIPE_ARGS
+    cfg = type("Cfg", (), {"label_names": ["_label_"]})()
+    plain = torch.nn.Linear(1, 1)
+    assert pv.Objective("classification", cfg, None, plain).cfm is None
+    assert pv.Objective("mpm", cfg, None, plain).cfm is None
+    named = torch.nn.Linear(1, 1)
+    named.objective_name = "mpm_cfm"
+    assert pv.Objective("mpm", cfg, None, named).cfm is named

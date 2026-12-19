@@ -720,7 +720,8 @@ def v2_spec(arm: dict, run: int, gpu: str = V2_GPU, *, tag: str, **kw) -> tuple:
 def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
               epochs: int = V2_EPOCHS, samples: int = V2_SAMPLES, deterministic: bool = False,
               kill_after_epoch: int | None = None, finalize: bool = False, bn_twins: bool = False,
-              rate: str = V2_RATE, ceil: tuple = (V2_FRESH_CEIL, V2_RESUME_CEIL)) -> str:
+              rate: str = V2_RATE, ceil: tuple = (V2_FRESH_CEIL, V2_RESUME_CEIL),
+              stop_after_epoch: int | None = None) -> str:
     """The bash for one run, after the clone. It runs in a subshell of the pod
     script, so `exit` leaves this run only. kill_after_epoch (smoke only)
     SIGKILLs the trainer during the epoch after that one, then restarts it.
@@ -733,7 +734,11 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
 
     bn_twins (v2_bn_twins_specs) runs experiments/MTX/bn_twins_v2.py on a run that is DONE,
     behind the same guards as finalize and with its own counts; a run not DONE yet is
-    skipped, so one job can serve every run of a run index as they finish."""
+    skipped, so one job can serve every run of a run index as they finish.
+
+    stop_after_epoch (the flow-matching smoke, v2_mpm_cfm_smoke_specs) ends the trainer with exit 0 after that
+    epoch (pretrain_v2 --stop-after-epoch, not part of the recipe); the same script without it resumes the run.
+    An arm may name its own network config and options ("network_config", "network_options"; MPM_CFM)."""
     obj = arm["objective"]
     head = ""
     if obj != "mpm":
@@ -756,9 +761,11 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
     train_cmd = (
         "python3 experiments/MTX/pretrain_v2.py --seed ${SEED} --out ${OUT} --device cuda"
         f" --data-train {' '.join(TRAIN_GLOBS)} --data-val {' '.join(VAL_GLOBS)}"
-        f" --data-config ${{CFG}} --network-config {ARCH[obj]}{head}"
+        f" --data-config ${{CFG}} --network-config {arm.get('network_config') or ARCH[obj]}{head}"
+        f"{arm.get('network_options') or ''}"
         f" --use-amp --batch-size 512 --start-lr {rate} --num-epochs {epochs}"
-        f" --samples-per-epoch {samples} {loader}{extra} --keep-checkpoints {V2_KEEP} --select-on {V2_SELECT}")
+        f" --samples-per-epoch {samples} {loader}{extra} --keep-checkpoints {V2_KEEP} --select-on {V2_SELECT}"
+        f"{f' --stop-after-epoch {int(stop_after_epoch)}' if stop_after_epoch is not None else ''}")
     if finalize and bn_twins:
         raise ValueError("finalize and bn_twins are different jobs")
     if finalize:
@@ -1147,6 +1154,172 @@ def v2_mpm_seed_specs(tag: str, rate: str) -> dict:
                                          SSL_GPUS, tag, f"v2 PRETRAINING -- self-supervised (masked particle modelling), "
                                          f"run {r} (master seed {r}), any 24 GB GPU, rate {rate}.")
     return out
+
+
+# The flow-matching masked-particle model (option H, docs/ops/ssl_redecision_1219.txt, 19 Dec): MPMv2 with its CFM head,
+# experiments/MTX/mpm_cfm.py through experiments/MTX/ParT_sophon_arch_mpm_cfm.py; the L1 smoke specs above stay as they ran.
+# The smoke IS run 1's first MPM_CFM_SMOKE_EPOCHS epochs: run 1's directory and recipe (80 epochs), stopped after epoch 1
+# (pretrain_v2 --stop-after-epoch), then the gates (mpm_smoke_gate.py --cfm). The seed specs resume run 1 and start runs
+# 2-3 only if run 1's smoke_gate.json passed; resuming needs the smoke's commit (pretrain_v2.recipe_change). The rate is
+# the L1 smokes' choice (S1, 5e-4), disclosed, not re-chosen on the flow-matching loss.
+MPM_CFM_DIR = V2_ROOT + "/ssl_cfm"
+MPM_CFM_QUANTILES = MPM_CFM_DIR + "/quantiles_v1.npz"
+MPM_CFM_QUANTILES_SHA256 = None        # pin the sha256 the fit job (v2_cfm_quantile_spec) prints, before any smoke spec
+MPM_CFM_PRECHECK = MPM_CFM_DIR + "/dips_precheck.json"
+MPM_CFM_RATE = "5e-4"
+MPM_CFM_SMOKE_EPOCHS = 2
+MPM_CFM_ARM_EPOCHS = 240               # 3 runs x 80 epochs
+MPM_CFM_CAP_GPU_H = 940                # whole SSL arm: the PIs' 900 (18 Dec) + 40 the user approved (LEDGER 19 Dec ~18:45)
+MPM_CFM_OTHER_GPU_H = 387.3            # ~8.3 spent on the L1 smokes + ~379 outside pretraining (ssl_redecision_1219.txt)
+# The quantile fit (CPU): training files only, about the training stream's family mix (2 two-prong, 10 three/four-prong,
+# 3 QCD files), the first 20,000 selected jets of each. The pre-check: QCD training files (flavour needs QCD jets).
+MPM_CFM_FIT_FILES = ("/jc2/jet_data/Res2P_{0000..0001}.parquet", "/jc2/jet_data/Res34P_{0000..0009}.parquet",
+                     "/jc2/jet_data/QCD_{0000..0002}.parquet")
+MPM_CFM_FIT_JETS = 20_000
+MPM_CFM_PRECHECK_FILES = ("/jc2/jet_data/QCD_{0000..0009}.parquet",)
+MPM_CFM_PRECHECK_JETS = 400_000
+
+
+def mpm_cfm_arm() -> dict:
+    """The MPM arm (configs/arms/L188.yaml, objective mpm) with the flow-matching network and its pinned table."""
+    if not MPM_CFM_QUANTILES_SHA256:
+        raise SystemExit("FATAL: MPM_CFM_QUANTILES_SHA256 is not pinned: run the fit job (--v2-cfm-quantiles), "
+                         "then pin the sha256 it prints")
+    return {**_arm("MPM"), "name": "MPM_CFM", "network_config": "experiments/MTX/ParT_sophon_arch_mpm_cfm.py",
+            "network_options": f" -o cfm_quantiles '\"{MPM_CFM_QUANTILES}\"'"
+                               f" -o cfm_quantiles_sha256 '\"{MPM_CFM_QUANTILES_SHA256}\"'"}
+
+
+def mpm_cfm_gate_block(run_id: str) -> str:
+    """After the smoke epochs: pooled features of the best epoch and of the untrained start, each also with the four
+    impact-parameter inputs zeroed (extract_v2 --variants mqg), on the pod's disk; then the gates. Any failure exits
+    HALT: the Job fails at once and nothing resumes."""
+    feats = "".join(
+        f"python3 experiments/EVAL/extract_v2.py --run-dir ${{OUT}} --rung none --num-classes 0 --checkpoints bestval init "
+        f"--variants mqg --data-config configs/data/JetClassII_massreg.yaml --max-jets 0 --observers --feature-classes "
+        f"--prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 --data-test {f} "
+        f"--out {MPM_GATE_LOCAL}/{name} || exit {EXIT_HALT}\n" for name, f in MPM_GATE_SETS)
+    return (f"(\nset -euo pipefail\nOUT={V2_ROOT}/{run_id}\n"
+            f"pip install --no-cache-dir -q scikit-learn || exit {EXIT_HALT}\n" + feats +
+            f"python3 experiments/MTX/mpm_smoke_gate.py --cfm --run-dir ${{OUT}} --features {MPM_GATE_LOCAL} "
+            f"--reference {V2_ROOT}/mtx-l188-s1 --epochs {MPM_CFM_SMOKE_EPOCHS} --cap {MPM_CFM_CAP_GPU_H} "
+            f"--other-gpu-h {MPM_CFM_OTHER_GPU_H} --arm-epochs {MPM_CFM_ARM_EPOCHS} "
+            f"2>&1 | tee ${{OUT}}/smoke_gate.txt || exit {EXIT_HALT}\n)\n")
+
+
+def v2_mpm_cfm_smoke_specs(tag: str) -> dict:
+    """Run 1 of the flow-matching model for its first MPM_CFM_SMOKE_EPOCHS epochs of 80, then the gates."""
+    arm = mpm_cfm_arm()
+    rid = v2_run_id(arm["name"], 1)
+    name = v2_job_name(arm["name"], 1)[:-len("-raunav")] + "-smoke-raunav"
+    pre = (f"mkdir -p {V2_ROOT}/{rid}\n"
+           f"nvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,utilization.gpu --format=csv -l 60 "
+           f">> {V2_ROOT}/{rid}/smoke_gpu.csv 2>&1 &\n")
+    scripts = [v2_script(arm, 1, run_id=rid, rate=MPM_CFM_RATE, ceil=MPM_CEIL,
+                         stop_after_epoch=MPM_CFM_SMOKE_EPOCHS - 1), mpm_cfm_gate_block(rid)]
+    return {f"job-{name}.yaml": v2_job(name, scripts, SSL_GPUS, tag,
+                                       f"v2 SELF-SUPERVISED (flow-matching head) SMOKE = run 1, epochs 0-"
+                                       f"{MPM_CFM_SMOKE_EPOCHS - 1} of 80 at {MPM_CFM_RATE}, then the gates.", pre=pre)}
+
+
+def v2_mpm_cfm_seed_specs(tag: str, runs=MPM_RUNS) -> dict:
+    """Runs 1-3 of the flow-matching model to 80 epochs (run 1 resumes after its smoke), each refused (exit HALT)
+    unless run 1's smoke_gate.json says all_pass."""
+    arm = mpm_cfm_arm()
+    gate = f"{V2_ROOT}/{v2_run_id(arm['name'], 1)}/smoke_gate.json"
+    pre = (f"python3 -c \"import json, sys; sys.exit(0 if json.load(open('{gate}')).get('all_pass') is True else 1)\" "
+           f"|| {{ echo \"FATAL: {gate} is missing or did not pass\"; exit {EXIT_HALT}; }}\n")
+    out = {}
+    for r in runs:
+        name = v2_job_name(arm["name"], r)
+        out[f"job-{name}.yaml"] = v2_job(
+            name, [v2_script(arm, r, run_id=v2_run_id(arm["name"], r), rate=MPM_CFM_RATE, ceil=MPM_CEIL)], SSL_GPUS,
+            tag, f"v2 PRETRAINING -- self-supervised (masked particle modelling, flow-matching head), run {r} "
+                 f"(master seed {r}), any 24 GB GPU, rate {MPM_CFM_RATE}.", pre=pre)
+    return out
+
+
+def v2_cfm_quantile_spec(tag: str) -> tuple:
+    """(name, spec): the CPU job that fits the flow-matching model's quantile table (experiments/MTX/cfm_quantiles.py
+    fit; refuses to overwrite a table) and records the DIPS-sign pre-check. 4 CPU / 16Gi, us-west, backoffLimit 1,
+    /data at most at the storage line (90%) before it writes."""
+    name = "mtx2-cfm-quantiles-raunav"
+    line = MPM_CEIL[0]
+    cmd = (f"CFG={_arm('MPM')['config']}\n"
+           "MD5=$(md5sum ${CFG} | cut -d' ' -f1)\n"
+           "SIDECAR=${CFG%.yaml}.${MD5}.auto.yaml\n"
+           "cp /data/results/mtx/makeweight/$(basename ${SIDECAR}) ${SIDECAR}\n"
+           "USE=$(df --output=pcent /data | tail -1 | tr -dc 0-9)\n"
+           'echo "/data at ${USE}%"\n'
+           f'[ "${{USE}}" -le {line} ] || {{ echo "FATAL: /data at ${{USE}}%, above {line}%"; exit 1; }}\n'
+           f"mkdir -p {MPM_CFM_DIR}\n"
+           f"PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py fit --data-config ${{CFG}} "
+           f"--files {' '.join(MPM_CFM_FIT_FILES)} --jets-per-file {MPM_CFM_FIT_JETS} --out {MPM_CFM_QUANTILES} "
+           f"2>&1 | tee {MPM_CFM_QUANTILES}.log\n"
+           f"sha256sum {MPM_CFM_QUANTILES}\n"
+           f"PYTHONUNBUFFERED=1 python3 experiments/MTX/cfm_quantiles.py precheck "
+           f"--files {' '.join(MPM_CFM_PRECHECK_FILES)} --max-jets {MPM_CFM_PRECHECK_JETS} --out {MPM_CFM_PRECHECK} "
+           f"2>&1 | tee {MPM_CFM_PRECHECK[:-len('.json')]}.log\n")
+    exclude = ", ".join(f'"{n}"' for n in V2_BAD_NODES + V2_LATER_BAD_NODES)
+    body = "\n".join(("          " + ln) if ln else "" for ln in (
+        "set -euo pipefail\n"
+        'git clone --depth 1 --branch "${REPO_REF}" '
+        "https://github.com/raunavm/transferlearningsophon.git /workspace/transferlearningsophon\n"
+        "cd /workspace/transferlearningsophon\n"
+        f"pip install --no-cache-dir -q {V2_PYARROW} || exit 1\n" + cmd).splitlines())
+    return name, f"""apiVersion: batch/v1
+kind: Job
+metadata:
+  # FLOW-MATCHING MPM quantile table + DIPS-sign pre-check -- CPU only (option H, 19 Dec).
+  # GENERATED by scripts/build_mtx_launch.py v2_cfm_quantile_spec() -- do not hand-edit.
+  name: {name}
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  podFailurePolicy:
+    rules:
+    - action: Ignore
+      onPodConditions:
+      - type: DisruptionTarget
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: {V2_IMAGE}
+        command: ["/bin/bash", "-c"]
+        env:
+        - name: REPO_REF
+          value: "{tag}"
+        args:
+        - |
+{body}
+        resources:
+          requests: {{ memory: "16Gi", cpu: "4", ephemeral-storage: "10Gi" }}
+          limits:   {{ memory: "16Gi", cpu: "4", ephemeral-storage: "10Gi" }}
+        volumeMounts:
+        - {{ name: jc2,  mountPath: /jc2, readOnly: true }}
+        - {{ name: data, mountPath: /data }}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [{exclude}]
+      volumes:
+      - name: jc2
+        persistentVolumeClaim:
+          claimName: tn-pvc-base-jetclass2
+          readOnly: true
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol
+"""
 
 
 FLAV_THIRD = ("FLAV_F0", "FLAV_F1", "FLAV_F1R")
@@ -1716,6 +1889,14 @@ def main() -> int:
     ap.add_argument("--rate", default=None, help="--v2-mpm-seeds: the rate the smoke chose")
     ap.add_argument("--v2-mpm-smoke", metavar="DIR", default=None,
                     help="write the self-supervised smoke jobs (two rates, then the smoke gates) to DIR; needs --tag")
+    ap.add_argument("--v2-cfm-quantiles", metavar="DIR", default=None,
+                    help="write the flow-matching model's quantile-fit + DIPS pre-check CPU job to DIR; needs --tag")
+    ap.add_argument("--v2-mpm-cfm-smoke", metavar="DIR", default=None,
+                    help="write the flow-matching smoke (run 1, epochs 0-1 of 80, then the gates) to DIR; needs --tag")
+    ap.add_argument("--v2-mpm-cfm-seeds", metavar="DIR", default=None,
+                    help="write the flow-matching runs (run 1 resumed, runs 2-3) to DIR, each refused unless run 1's "
+                         "smoke gates passed; needs --tag (the smoke's tag: a resume needs the same code)")
+    ap.add_argument("--runs", type=int, nargs="+", default=list(MPM_RUNS), help="--v2-mpm-cfm-seeds: which runs")
     ap.add_argument("--v2-endrun-smoke", metavar="DIR", default=None,
                     help="write the end-of-run smoke specs (self-supervised, mass output, leave-one-"
                          "family-out; RTX 3090 and the run 4-5 product) into DIR")
@@ -1810,6 +1991,22 @@ def main() -> int:
         d = pathlib.Path(args.v2_mpm_smoke)
         d.mkdir(parents=True, exist_ok=True)
         for fn, spec in v2_mpm_smoke_specs(args.tag).items():
+            (d / fn).write_text(spec)
+            print(d / fn)
+        return 0
+
+    if args.v2_cfm_quantiles or args.v2_mpm_cfm_smoke or args.v2_mpm_cfm_seeds:
+        if not args.tag:
+            ap.error("the flow-matching specs need --tag")
+        if args.v2_cfm_quantiles:
+            n, sp = v2_cfm_quantile_spec(args.tag)
+            d, specs = pathlib.Path(args.v2_cfm_quantiles), {f"job-{n}.yaml": sp}
+        elif args.v2_mpm_cfm_smoke:
+            d, specs = pathlib.Path(args.v2_mpm_cfm_smoke), v2_mpm_cfm_smoke_specs(args.tag)
+        else:
+            d, specs = pathlib.Path(args.v2_mpm_cfm_seeds), v2_mpm_cfm_seed_specs(args.tag, tuple(args.runs))
+        d.mkdir(parents=True, exist_ok=True)
+        for fn, spec in specs.items():
             (d / fn).write_text(spec)
             print(d / fn)
         return 0
