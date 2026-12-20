@@ -635,11 +635,13 @@ def test_b_mask_tokens_attend_to_each_other_and_to_the_visible_particles(real_ne
     x, _, _, drop = _replay(net, ins, 5)
     rank = cfm.mpm.drop_pt_rank(x[:, net.pt_idx, :], drop, net.decoder.max_drop)[drop]
     jet = drop.nonzero()[:, 0]
+    saved = net.decoder.mask_tokens.detach().clone()      # restored by copy: x + 1 - 1 is not x in float32
     with torch.no_grad():
         net.decoder.mask_tokens[1] += 1.0
     o2 = _run(net, ins, 5)
     with torch.no_grad():
-        net.decoder.mask_tokens[1] -= 1.0
+        net.decoder.mask_tokens.copy_(saved)
+    assert torch.equal(_run(net, ins, 5)["sel"], o1["sel"])
     changed = (o1["sel"] != o2["sel"]).any(1)
     has1 = torch.isin(jet, jet[rank == 1])
     assert has1.any()
