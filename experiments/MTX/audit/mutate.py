@@ -37,6 +37,8 @@ MUT = [
  # which the gate records beside it. M26, M27 plant the two halves of the new rule.
  ("M26 gate g2 ignores adjacent pairs inverted beyond 2 sigma", "experiments/MTX/mpm_smoke_gate.py", "margin_sigma and not inverted)", "margin_sigma)"),
  ("M27 gate g2 heavy-light margin at 0 sigma", "experiments/MTX/mpm_smoke_gate.py", "G2_HEAVY_SIGMAS = 3.0", "G2_HEAVY_SIGMAS = 0.0"),
+ # -ca 20 Dec (user brief 2c): saturated tanh(d0), tanh(dz) at the table's edge interpolate; M28 restores sklearn's rule
+ ("M28 d0/dz edge values clip as in sklearn (old rule)", F, "EDGE_INTERPOLATED = (D0, DZ)", "EDGE_INTERPOLATED = ()"),
 ]
 only = sys.argv[3:]
 for name, f, a, b in MUT:

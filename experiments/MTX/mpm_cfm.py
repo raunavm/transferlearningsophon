@@ -23,6 +23,11 @@ WHERE EACH PIECE COMES FROM. MPMv2 = arXiv:2409.12589 (Sec. 3, 4, 4.1 eq. 4); je
                QuantileTransformer(output_distribution="normal", n_quantiles=500, no subsampling)), fitted with the
                impact-parameter columns of NEUTRAL particles set to NaN, i.e. on charged particles only (same file).
                Fitted by experiments/MTX/cfm_quantiles.py on training files, pinned by path + sha256 (load_table).
+               One departure (user 20 Dec): d0 and dz are tanh values (Sophon's inputs) and 3.4% / 2.3% of charged
+               tracks saturate at +-1, the table's ends; sklearn's bound rule sends them all to the +-5.2 clip (56% of
+               d0's second moment). In those two columns a value AT the table's edge takes the interpolated value (the
+               centre of its tied quantile range, d0 +2.26/-2.75, dz +2.58/-2.65); values outside the table still clip.
+               MPMv2 reconstructs raw d0, dz, so it has no such point mass.
   neutral IP   the four impact-parameter targets of neutral particles replaced by N(0,1) noise after the transform
                (src/datamodules/preprocessing.py, "They are zero padded anyway so contain no information!!!").
                jetssl adds 0.05 noise to the discrete error features only in its normalising-flow task (FlowTask);
@@ -87,6 +92,7 @@ SIGNED = (D0, DZ)
 ETA_PHI_CLIP = 0.8
 N_QUANTILES = 500
 BOUNDS_THRESHOLD = 1e-7            # sklearn.preprocessing._data.BOUNDS_THRESHOLD
+EDGE_INTERPOLATED = (D0, DZ)       # user 20 Dec: saturated tanh at the table's edge interpolates, not clips
 TANH_CLAMP = 1.0 - 1e-6            # atanh of the input tanh(d0), tanh(dz): saturated values cap at 7.25
 NEUTRAL_IDS = (2, 3)               # mpm.ID_CLASSES: nhad, photon
 ID_WEIGHT = 0.3
@@ -215,7 +221,9 @@ def _interp(x, xp, fp):
 
 class QuantileTransform(nn.Module):
     """sklearn QuantileTransformer(output_distribution="normal").transform / inverse_transform (_transform_col), in
-    float64 torch, from the pinned table. The table is a persistent buffer: a checkpoint carries its targets' map."""
+    float64 torch, from the pinned table. The table is a persistent buffer: a checkpoint carries its targets' map.
+    Except: in EDGE_INTERPOLATED columns only values strictly outside the table go to 0 / 1 (the clip); a value at the
+    edge keeps sklearn's interpolation, the centre of its tied quantile range. inverse is sklearn's everywhere."""
 
     def __init__(self, quantiles, references):
         super().__init__()
@@ -231,8 +239,12 @@ class QuantileTransform(nn.Module):
         for c in range(raw.shape[-1]):
             q, x = self.quantiles[c], raw[:, c]
             y = 0.5 * (_interp(x, q, r) - _interp(-x, -q.flip(0), -r.flip(0)))
-            y = torch.where(x + BOUNDS_THRESHOLD > q[-1], torch.ones_like(y), y)
-            y = torch.where(x - BOUNDS_THRESHOLD < q[0], torch.zeros_like(y), y)
+            if c in EDGE_INTERPOLATED:
+                hi, lo = x > q[-1], x < q[0]
+            else:
+                hi, lo = x + BOUNDS_THRESHOLD > q[-1], x - BOUNDS_THRESHOLD < q[0]
+            y = torch.where(hi, torch.ones_like(y), y)
+            y = torch.where(lo, torch.zeros_like(y), y)
             cols.append(torch.special.ndtri(y).clamp(*self.clip))
         return torch.stack(cols, -1)
 

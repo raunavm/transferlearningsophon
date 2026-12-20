@@ -1172,8 +1172,11 @@ MPM_CFM_RATE = "5e-4"
 # enforced by metering (user 20 Dec: a cost check must not hold the arm for one scarce card).
 MPM_CFM_SMOKE_EPOCHS = 2
 MPM_CFM_ARM_EPOCHS = 240               # 3 runs x 80 epochs
-MPM_CFM_CAP_GPU_H = 940                # whole SSL arm: the PIs' 900 (18 Dec) + 40 the user approved (LEDGER 19 Dec ~18:45)
-MPM_CFM_OTHER_GPU_H = 387.3            # ~8.3 spent on the L1 smokes + ~379 outside pretraining (ssl_redecision_1219.txt)
+MPM_CFM_CAP_GPU_H = 1000               # whole SSL arm: 940 (LEDGER 19 Dec ~18:45) -> 1,000 for the second smoke (user 20 Dec)
+MPM_CFM_OTHER_GPU_H = 392.8            # ~8.3 L1 smokes + ~379 outside pretraining (ssl_redecision_1219.txt) + 5.49 first CFM smoke
+# The first CFM smoke (mtx-cfm.4, all gates passed 20 Dec) moved here before the second (mtx-cfm.5, saturated d0/dz at the
+# table's edge interpolate): runs 2 and 3 start on its gates (user 20 Dec 2e), run 1 resumes only on its own new gates.
+MPM_CFM_SMOKE1_DIR = V2_ROOT + "/mtx-mpmcfm-s1-smoke1"
 # The quantile fit (CPU): training files only, about the training stream's family mix (2 two-prong, 10 three/four-prong,
 # 3 QCD files), the first 20,000 selected jets of each. The pre-check: QCD training files (flavour needs QCD jets).
 MPM_CFM_FIT_FILES = ("/jc2/jet_data/Res2P_{0000..0001}.parquet", "/jc2/jet_data/Res34P_{0000..0009}.parquet",
@@ -1228,13 +1231,13 @@ def v2_mpm_cfm_smoke_specs(tag: str) -> dict:
 
 def v2_mpm_cfm_seed_specs(tag: str, runs=MPM_RUNS) -> dict:
     """Runs 1-3 of the flow-matching model to 80 epochs (run 1 resumes after its smoke), each refused (exit HALT)
-    unless run 1's smoke_gate.json says all_pass."""
+    unless a smoke_gate.json says all_pass: run 1 its own smoke's, runs 2 and 3 the first smoke's (user 20 Dec 2e)."""
     arm = mpm_cfm_arm()
-    gate = f"{V2_ROOT}/{v2_run_id(arm['name'], 1)}/smoke_gate.json"
-    pre = (f"python3 -c \"import json, sys; sys.exit(0 if json.load(open('{gate}')).get('all_pass') is True else 1)\" "
-           f"|| {{ echo \"FATAL: {gate} is missing or did not pass\"; exit {EXIT_HALT}; }}\n")
     out = {}
     for r in runs:
+        gate = (f"{V2_ROOT}/{v2_run_id(arm['name'], 1)}" if r == 1 else MPM_CFM_SMOKE1_DIR) + "/smoke_gate.json"
+        pre = (f"python3 -c \"import json, sys; sys.exit(0 if json.load(open('{gate}')).get('all_pass') is True else 1)\" "
+               f"|| {{ echo \"FATAL: {gate} is missing or did not pass\"; exit {EXIT_HALT}; }}\n")
         name = v2_job_name(arm["name"], r)
         out[f"job-{name}.yaml"] = v2_job(
             name, [v2_script(arm, r, run_id=v2_run_id(arm["name"], r), rate=MPM_CFM_RATE, ceil=MPM_CEIL)], SSL_GPUS,

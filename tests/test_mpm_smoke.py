@@ -338,7 +338,7 @@ def test_the_flow_matching_smoke_is_run_one_stopped_after_its_second_epoch(monke
     assert "CEIL=90; [" in text and "|| CEIL=90" in text and "suspend: true" not in text
     assert 'value: "us-west"' in text
     assert text.count("extract_v2.py") == 2 and text.count("--checkpoints bestval init --variants mqg") == 2
-    assert "mpm_smoke_gate.py --cfm " in text and "--epochs 2 --cap 940 --other-gpu-h 387.3 --arm-epochs 240" in text
+    assert "mpm_smoke_gate.py --cfm " in text and "--epochs 2 --cap 1000 --other-gpu-h 392.8 --arm-epochs 240" in text
     assert "smoke_gate.txt || exit 42" in text and "smoke_gpu.csv" in text
 
 
@@ -350,7 +350,9 @@ def test_the_flow_matching_seeds_resume_run_one_only_after_its_gates(monkeypatch
         text = specs[f"job-mtx2-mpmcfm-s{r}-raunav.yaml"]
         assert f"RUN_ID=mtx-mpmcfm-s{r}\n" in text and f"SEED={r}\n" in text and "--num-epochs 80 " in text
         assert "--stop-after-epoch" not in text and "ParT_sophon_arch_mpm_cfm.py" in text
-        assert "/data/results/mtx_v2/mtx-mpmcfm-s1/smoke_gate.json" in text and "get('all_pass') is True" in text
+        gate = "mtx-mpmcfm-s1" if r == 1 else "mtx-mpmcfm-s1-smoke1"            # user 20 Dec 2e
+        assert f"/data/results/mtx_v2/{gate}/smoke_gate.json" in text and "get('all_pass') is True" in text
+        assert text.count("smoke_gate.json") == 2                             # the check and its FATAL message
         assert "CEIL=90; [" in text and 'value: "us-west"' in text and all(g in text for g in L.SSL_GPUS)
     assert sorted(L.v2_mpm_cfm_seed_specs("sometag", runs=(1,))) == ["job-mtx2-mpmcfm-s1-raunav.yaml"]
 

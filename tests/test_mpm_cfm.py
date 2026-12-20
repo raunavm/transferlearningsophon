@@ -243,17 +243,69 @@ def test_the_quantile_transform_maps_to_a_unit_normal_and_back():
     assert torch.allclose(qt.inverse(out), torch.from_numpy(q[:, [0]].T))
 
 
+def ndtri_np(p):
+    return float(torch.special.ndtri(torch.tensor(p, dtype=torch.float64)))
+
+
+def _saturate(raw, seed, shares=((cfm.D0, 0.008, 0.026), (cfm.DZ, 0.011, 0.012))):
+    """Charged rows of d0 and dz set to tanh's saturated -1 / +1 at the measured shares (2a: fit sample d0 0.80% /
+    2.64%, dz 1.10% / 1.22%); deta's +0.8 clip piles up too, as in the data."""
+    raw = raw.copy()
+    u = np.random.default_rng(seed).uniform(size=(len(raw), 3))
+    for k, (c, lo, hi) in enumerate(shares):
+        ok = ~np.isnan(raw[:, c])
+        raw[ok & (u[:, k] < lo), c] = -1.0
+        raw[ok & (u[:, k] > 1 - hi), c] = 1.0
+    raw[u[:, 2] < 0.01, 1] = 0.8
+    return raw
+
+
 def test_the_quantile_transform_is_sklearns():
+    """sklearn's transform everywhere but one rule (user 20 Dec): in d0 and dz a value AT the table's edge keeps the
+    interpolated value (centre of its tied quantile range) instead of sklearn's bound rule; strictly outside the table
+    both clip. deta at its +0.8 pile-up keeps sklearn's rule."""
     pre = pytest.importorskip("sklearn.preprocessing")
-    raw = _raw_table(n=20_000, seed=3)
+    raw = _saturate(_raw_table(n=20_000, seed=3), 10)
     sk = pre.QuantileTransformer(output_distribution="normal", n_quantiles=500, subsample=len(raw) + 1).fit(raw)
     q, refs = cfm.fit_quantiles(raw)
     np.testing.assert_allclose(q.T, sk.quantiles_, rtol=1e-12, atol=1e-12)
-    probe = np.nan_to_num(_raw_table(n=5_000, seed=4), nan=0.0)
+    assert q[cfm.D0, 0] == q[cfm.DZ, 0] == -1.0 and q[cfm.D0, -1] == q[cfm.DZ, -1] == 1.0 and q[1, -1] == 0.8
+    probe = np.nan_to_num(_saturate(_raw_table(n=5_000, seed=4), 11), nan=0.0)
+    probe[:3, [cfm.D0, cfm.DZ]] = [[-1.5, 1.5], [1.5, -1.5], [1.0, -1.0]]            # outside the table, then at it
     qt = cfm.QuantileTransform(q, refs)
-    np.testing.assert_allclose(qt.transform(torch.from_numpy(probe)).numpy(), sk.transform(probe), atol=1e-6)
+    ours, theirs = qt.transform(torch.from_numpy(probe)).numpy(), sk.transform(probe)
+    edge = np.zeros_like(probe, dtype=bool)
+    for c in cfm.EDGE_INTERPOLATED:
+        edge[:, c] = (probe[:, c] == q[c, 0]) | (probe[:, c] == q[c, -1])
+    np.testing.assert_allclose(ours[~edge], theirs[~edge], atol=1e-6)
+    assert edge[:, cfm.D0].sum() > 100 and np.isin(np.round(np.abs(theirs[edge]), 3), [5.199]).all()
+    np.testing.assert_allclose(np.abs(ours[:2, [cfm.D0, cfm.DZ]]), 5.199, atol=1e-3)  # outside: the clip
+    for c in cfm.EDGE_INTERPOLATED:                   # at the edge: the centre of the tied references, as numpy's
+        for end in (q[c, 0], q[c, -1]):
+            tied = refs[q[c] == end]
+            want = ndtri_np(0.5 * (np.interp(end, q[c], refs) - np.interp(-end, -q[c][::-1], -refs[::-1])))
+            assert want == pytest.approx(ndtri_np(0.5 * (tied[0] + tied[-1])), abs=1e-9)
+            np.testing.assert_allclose(ours[probe[:, c] == end, c], want, atol=1e-6)
+            assert 1.5 < abs(want) < 3.5
     z = np.random.default_rng(5).normal(size=(5_000, 7))
     np.testing.assert_allclose(qt.inverse(torch.from_numpy(z)).numpy(), sk.inverse_transform(z), atol=1e-6)
+
+
+def test_saturated_d0_and_dz_do_not_pile_up_at_the_clip_and_keep_unit_sd():
+    """[M28: old bound rule restored] With tanh's saturated values at the measured shares, the transformed d0 and dz of
+    charged rows have SD within 0.9-1.1 (sklearn's rule sends them to +-5.2: SD ~1.3, 2b on real jets 1.32 / 1.20) and
+    none sits at the clip."""
+    raw = _saturate(_raw_table(n=40_000, seed=12), 13)
+    q, refs = cfm.fit_quantiles(raw)
+    qt = cfm.QuantileTransform(q, refs)
+    z = qt.transform(torch.from_numpy(np.nan_to_num(raw, nan=0.0))).numpy()
+    lo, hi = qt.clip
+    for c in (cfm.D0, cfm.DZ):
+        charged = ~np.isnan(raw[:, c])
+        zc = z[charged, c]
+        assert np.mean(np.abs(raw[charged, c]) == 1.0) > 0.02
+        assert 0.9 <= zc.std() <= 1.1, (c, zc.std())
+        assert not ((zc <= lo + 1e-9) | (zc >= hi - 1e-9)).any()
 
 
 def test_the_table_is_used_only_with_its_pinned_sha256(tmp_path):
