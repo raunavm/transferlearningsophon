@@ -1538,12 +1538,9 @@ def cell_cases(cells: list) -> str:
 GPU_POOLS = ("gpu", "a100")     # nvidia.com/<pool>: NRP's A100s are their own resource (cms-ml quota 26, shared)
 
 
-def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: int = 4,
-         line: int = storage_line.GENERAL, pool: str = "gpu", product: str = "", retries: int = 3,
-         regions: tuple = ("us-west",), line_cap: int = storage_line.MAX) -> str:
-    if pool not in GPU_POOLS:
-        raise SystemExit(f"FATAL: GPU pool {pool}: one of {GPU_POOLS}")
-    launch = _launch()
+def cell_script(cells: list, line: int = storage_line.GENERAL, line_cap: int = storage_line.MAX) -> str:
+    """The script of a job of these cells after the clone: CELL_SCRIPT with the job's substitutions (lean, self-
+    supervised init, copy, kept head). Also run by scripts/build_ssl_rehearsal_job.py as one step of its job."""
     script = (CELL_SCRIPT.replace("__LINE__", str(storage_line.check(line, line_cap))).replace("__CASES__", cell_cases(cells)).replace("__TASKS__", task_cases())
               .replace("__BATCH__", str(BATCH)).replace("__HERWIG__", " ".join(HERWIG_TEST)))
     if any(c.get("lean") for c in cells):
@@ -1566,6 +1563,16 @@ def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: i
             if script.count(old) != 1:
                 raise SystemExit(f"FATAL: the cell script no longer holds the line a kept head changes: {old!r}")
             script = script.replace(old, new)
+    return script
+
+
+def spec(name: str, cells: list, tag: str, parallelism: int, memory: str, cpu: int = 4,
+         line: int = storage_line.GENERAL, pool: str = "gpu", product: str = "", retries: int = 3,
+         regions: tuple = ("us-west",), line_cap: int = storage_line.MAX) -> str:
+    if pool not in GPU_POOLS:
+        raise SystemExit(f"FATAL: GPU pool {pool}: one of {GPU_POOLS}")
+    launch = _launch()
+    script = cell_script(cells, line, line_cap)
     # a node's DNS can fail for minutes (cph-dgx-node4/5/8, 2026-11-03): six cells used up their three
     # attempts at the clone, in seconds, before reaching the training script
     script = ("set -euo pipefail\n"
