@@ -37,7 +37,7 @@ spec:
         - name: REGION
           value: "us-west"
         - name: REPO_REF
-          value: "mtx-cfm.4"
+          value: "mtx-cfm.5"
         args:
         - |
           set -euo pipefail
@@ -140,7 +140,7 @@ spec:
           pip install --no-cache-dir -q scikit-learn || exit 42
           python3 experiments/EVAL/extract_v2.py --run-dir ${OUT} --rung none --num-classes 0 --checkpoints bestval init --variants mqg --data-config configs/data/JetClassII_massreg.yaml --max-jets 0 --observers --feature-classes --prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 --data-test /data/finetune/jc2_bal/train_N100000_s1.parquet --out /workspace/gate_features/train || exit 42
           python3 experiments/EVAL/extract_v2.py --run-dir ${OUT} --rung none --num-classes 0 --checkpoints bestval init --variants mqg --data-config configs/data/JetClassII_massreg.yaml --max-jets 0 --observers --feature-classes --prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 --data-test /data/finetune/jc2_bal/test.parquet --out /workspace/gate_features/test || exit 42
-          python3 experiments/MTX/mpm_smoke_gate.py --cfm --run-dir ${OUT} --features /workspace/gate_features --reference /data/results/mtx_v2/mtx-l188-s1 --epochs 2 --cap 940 --other-gpu-h 387.3 --arm-epochs 240 2>&1 | tee ${OUT}/smoke_gate.txt || exit 42
+          python3 experiments/MTX/mpm_smoke_gate.py --cfm --run-dir ${OUT} --features /workspace/gate_features --reference /data/results/mtx_v2/mtx-l188-s1 --epochs 2 --cap 1000 --other-gpu-h 392.8 --arm-epochs 240 2>&1 | tee ${OUT}/smoke_gate.txt || exit 42
           )
         resources:
           requests: { memory: "48Gi", cpu: "8", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
