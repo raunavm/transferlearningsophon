@@ -14,6 +14,8 @@ MUT = [
  ("M6 d0 keeps its raw sign (no lifetime signing)", F, "d0t.abs() * s_d0, f[4]", "d0t, f[4]"),
  ("M7 dz lifetime sign inverted", F, "torch.sign(z0 * (jet_eta - trk_eta))", "torch.sign(z0 * (trk_eta - jet_eta))"),
  ("M8 EMA copy never updated", F, "            self.decoder.cfm.ema_update()          # as VectorDiffuser.get_loss: before the optimizer step\n", ""),
+ # -ca 20 Dec: M8 as written leaves the if-block empty (a syntax error); M8b is the same bug as valid code
+ ("M8b EMA update replaced by pass", F, "self.decoder.cfm.ema_update()          # as VectorDiffuser", "pass  # as VectorDiffuser"),
  ("M9 interpolant reversed", F, "xt = (1 - t) * x0 + t * eps", "xt = t * x0 + (1 - t) * eps"),
  ("M10 ID weight 1.0 instead of 0.3", F, "ID_WEIGHT = 0.3", "ID_WEIGHT = 1.0"),
  ("M11 mask tokens cannot attend to each other", F, "self.decoder(z, drop, ~mask.squeeze(1), pt)", "self.decoder(z, drop, ~enc_mask.squeeze(1), pt)"),

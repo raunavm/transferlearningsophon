@@ -783,3 +783,27 @@ def test_g_the_jet_axis_sums_every_real_particle_before_the_trimmer_cuts_any(rea
     trimmed = cfm.raw_targets(x, v, cfm.jet_momentum(v, mk), net.target_idx)[drop]
     assert torch.equal(out["raw"], want)
     assert not torch.equal(trimmed, want)
+
+
+@needs_0417
+def test_train_loss_moves_the_ema_copy_once_per_training_step_and_never_otherwise(real_net):
+    """[M8b: train_loss without ema_update] The EMA copy moves by decay / 1 - decay toward the head's weights in a
+    training step, and stays put in evaluation mode or without gradients."""
+    head = real_net.decoder.cfm
+    with torch.no_grad():
+        for p in head.mlp.parameters():
+            p.add_(0.5)                               # the weights now differ from their EMA copy
+    before = {n: b.clone() for n, b in head.ema.named_buffers()}
+    ins = _synth(8, 9)
+    real_net.eval()
+    real_net.train_loss(*ins)
+    real_net.train()
+    with torch.no_grad():
+        real_net.train_loss(*ins)
+    for n, b in head.ema.named_buffers():
+        assert torch.equal(b, before[n])
+    real_net.train_loss(*ins)
+    p = dict(head.mlp.named_parameters())
+    for n, b in head.ema.named_buffers():
+        torch.testing.assert_close(b, before[n] * cfm.EMA_DECAY + p[n].detach() * (1 - cfm.EMA_DECAY))
+        assert not torch.equal(b, before[n])
