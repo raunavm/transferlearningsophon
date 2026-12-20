@@ -37,7 +37,7 @@ spec:
         - name: REGION
           value: "us-west"
         - name: REPO_REF
-          value: "mtx-cfm.3"
+          value: "mtx-cfm.4"
         args:
         - |
           set -euo pipefail
