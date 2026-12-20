@@ -483,3 +483,301 @@ def test_validation_records_the_gate_quantities(monkeypatch):
         for k in ("sample_abs_d0", "true_abs_d0", "sample_abs_dz", "true_abs_dz"):
             assert r[k + "_mean"] >= 0 and r[k + "_median"] >= 0, (f, k)
     assert len(v["id_recall_per_class"]) == 8 and 0 <= v["id_acc"] <= 1
+
+
+# ------------------------------------------------------------------ the real trunk through MPMCFMNet.forward
+# User brief 20 Dec, section 1 (a-g): each test kills one of the planted bugs that survived the fast tests at
+# mtx-cfm.2 (mutate.py M1, M11, M20, M4, M17, M22, M16). CPU, synthetic jets as in the user's audit_cfm.py. They
+# need the image's weaver 0.4.17 (the decoder's Block takes add_bias_kv); the laptop's weaver skips them.
+def _weaver_0417():
+    try:
+        import inspect
+        import weaver.nn.model.ParticleTransformer as part
+    except Exception:
+        return False
+    return "add_bias_kv" in inspect.signature(part.Block.__init__).parameters
+
+
+needs_0417 = pytest.mark.skipif(not _weaver_0417(), reason="the installed weaver is not the image's 0.4.17")
+SLOTS = 64
+
+
+def _synth(n, seed):
+    """[points, pf_features, pf_vectors, pf_mask] of n synthetic jets with the arm's 17 inputs (audit_cfm.py jets()):
+    20-49 real particles, pT-ordered, half charged hadrons; charged tracks d0 = +-scale * U(0.5, 1.5) with a fair-coin
+    sign, neutral impact parameters 0 (as the files); part_deta flipped by sign(jet_eta) as JetClass-II's."""
+    g = torch.Generator().manual_seed(seed)
+    f = torch.zeros(n, len(NAMES), SLOTS)
+    npart = torch.randint(20, 50, (n,), generator=g)
+    m = (torch.arange(SLOTS)[None, :] < npart[:, None]).float()[:, None, :]
+    ix = {v: i for i, v in enumerate(NAMES)}
+    eta_j = torch.rand(n, generator=g) * 4 - 2
+    phi_j = (torch.rand(n, generator=g) * 2 - 1) * math.pi
+    deta = torch.randn(n, SLOTS, generator=g) * 0.25
+    dphi = torch.randn(n, SLOTS, generator=g) * 0.25
+    logpt, _ = (torch.randn(n, SLOTS, generator=g) + 1.5).sort(dim=1, descending=True)
+    pt = logpt.exp()
+    eta, phi = eta_j[:, None] + deta, phi_j[:, None] + dphi
+    e = pt * torch.cosh(eta)
+    v = torch.stack([pt * torch.cos(phi), pt * torch.sin(phi), pt * torch.sinh(eta), e], 1) * m
+    typ = torch.randint(0, 5, (n, SLOTS), generator=g)
+    typ = torch.where(torch.rand(n, SLOTS, generator=g) < 0.5, torch.zeros_like(typ), typ)
+    charged = (typ == 0) | (typ >= 3)
+    q = torch.where(charged, torch.where(torch.rand(n, SLOTS, generator=g) < 0.5, 1.0, -1.0), torch.zeros(n, SLOTS))
+    scale = torch.rand(n, generator=g) * 0.9 + 0.05
+    a = scale[:, None] * (0.5 + torch.rand(n, SLOTS, generator=g))
+    d0 = torch.where(charged, a * torch.where(torch.rand(n, SLOTS, generator=g) < 0.5, 1.0, -1.0), torch.zeros(n, SLOTS))
+    dz = torch.where(charged, 0.7 * a * torch.where(torch.rand(n, SLOTS, generator=g) < 0.5, 1.0, -1.0),
+                     torch.zeros(n, SLOTS))
+    f[:, ix["part_pt_scale_log"]] = (logpt - 1.7) * 0.7
+    f[:, ix["part_e_scale_log"]] = (e.log() - 2.0) * 0.7
+    f[:, ix["part_logptrel"]] = (logpt - 1.3) * 0.7
+    f[:, ix["part_logerel"]] = (e.log() - 1.3) * 0.7
+    f[:, ix["part_deltaR"]] = (torch.hypot(deta, dphi) - 0.2) * 4
+    f[:, ix["part_charge"]] = q
+    for k, name in enumerate(cfm.mpm._TYPE_VARS):
+        f[:, ix[name]] = (typ == k).float()
+    f[:, ix["part_d0"]] = torch.tanh(d0)
+    f[:, ix["part_dz"]] = torch.tanh(dz)
+    f[:, ix["part_d0err"]] = torch.where(charged, 0.05 + 0.1 * torch.rand(n, SLOTS, generator=g), torch.zeros(n, SLOTS))
+    f[:, ix["part_dzerr"]] = torch.where(charged, 0.05 + 0.1 * torch.rand(n, SLOTS, generator=g), torch.zeros(n, SLOTS))
+    f[:, ix["part_deta"]] = deta * torch.sign(eta_j)[:, None]
+    f[:, ix["part_dphi"]] = dphi
+    f = f * m
+    return [torch.stack([f[:, ix["part_deta"]], f[:, ix["part_dphi"]]], 1), f, v, m]
+
+
+def _synth_table():
+    _, f, v, m = _synth(3000, 123)
+    raw = cfm.raw_targets(f, v, cfm.jet_momentum(v, m), cfm.target_index(NAMES))
+    real = m[:, 0] > 0
+    r = raw[real].numpy()
+    tid = cfm.mpm.id_target(f, *cfm.mpm.feature_groups(NAMES)[1:3])[real].numpy()
+    r[np.ix_(np.isin(tid, cfm.NEUTRAL_IDS), list(cfm.IP_COLS))] = np.nan
+    return cfm.fit_quantiles(r)
+
+
+@pytest.fixture(scope="module")
+def table0417():
+    if not _weaver_0417():
+        pytest.skip("the installed weaver is not the image's 0.4.17")
+    return _synth_table()
+
+
+@pytest.fixture
+def real_net(table0417, monkeypatch):
+    """MPMCFMNet on the arms' real trunk (ParT_sophon_arch_mtx, no output layer), the production decoder settings,
+    the trimmer past its warm-up as in any real epoch."""
+    from weaver.utils.data.config import DataConfig
+    monkeypatch.setenv(cfm.mpm.ENV_FLAG, "1")
+    dc = DataConfig.load(str(ROOT / "configs" / "arms" / "L188.yaml"), load_observers=False)
+    assert list(dc.input_dicts["pf_features"]) == NAMES
+    arch = _load("_arch_mtx_cfmtest", MTX / "ParT_sophon_arch_mtx.py")
+    torch.manual_seed(0)
+    trunk, _ = arch.get_model(dc, num_classes=None, fc_params=None)
+    q, refs = table0417
+    net = cfm.MPMCFMNet(trunk, NAMES, mask_rate=0.4, dec_layers=cfm.mpm.DEFAULT_DEC_LAYERS,
+                        dec_heads=cfm.mpm.DEFAULT_DEC_HEADS, quantiles=q, references=refs)
+    for mm in net.modules():
+        if type(mm).__name__ == "SequenceTrimmer":
+            if torch.is_tensor(mm._counter):
+                mm._counter.fill_(10 ** 6)
+            else:
+                mm._counter = 10 ** 6
+    return net
+
+
+def _replay(net, ins, seed):
+    """forward's trimmer and mask, drawn again from the same seed (eval: the trimmer draws nothing)."""
+    torch.manual_seed(seed)
+    with torch.no_grad():
+        x, v, mk, _ = net.trunk.mod.trimmer(ins[1], ins[2], ins[3], None)
+        drop = cfm.mpm.draw_mask(mk, net.mask_rate)
+    return x, v, mk, drop
+
+
+def _run(net, ins, seed):
+    torch.manual_seed(seed)
+    with torch.no_grad():
+        return net(*ins)
+
+
+@needs_0417
+def test_a_the_decoder_never_sees_the_masked_particles_inputs(real_net):
+    """[M1: encode(x, v, mask)] Every input of the masked particles but their pT, and their four-vectors (scaled, so
+    finite and physical), changed: decoder output and ID logits bit-identical in evaluation mode; the targets did
+    change (the test perturbs what it claims)."""
+    net = real_net.eval()
+    ins = _synth(8, 1)
+    o1 = _run(net, ins, 5)
+    _, _, _, drop = _replay(net, ins, 5)
+    dm = torch.zeros(ins[1].shape[0], 1, SLOTS, dtype=torch.bool)
+    dm[:, 0, :drop.shape[1]] = drop
+    g = torch.Generator().manual_seed(9)
+    f2 = torch.where(dm, ins[1] + torch.randn(ins[1].shape, generator=g), ins[1])
+    f2[:, net.pt_idx] = ins[1][:, net.pt_idx]
+    v2 = torch.where(dm, ins[2] * (1.5 + torch.rand(ins[2].shape[0], 1, SLOTS, generator=g)), ins[2])
+    p2 = torch.where(dm, ins[0] + torch.randn(ins[0].shape, generator=g), ins[0])
+    o2 = _run(net, [p2, f2, v2, ins[3]], 5)
+    assert o1["sel"].shape[0] == int(drop.sum()) > 20
+    assert torch.equal(o1["sel"], o2["sel"]) and torch.equal(o1["id_logits"], o2["id_logits"])
+    assert not torch.equal(o1["raw"], o2["raw"])
+
+
+@needs_0417
+def test_b_mask_tokens_attend_to_each_other_and_to_the_visible_particles(real_net):
+    """[M11: decoder given ~enc_mask] Moving one mask token (pT rank 1 among the dropped) changes every other dropped
+    particle's decoder output in the jets that hold a rank-1 token, and none in the others; changing one visible
+    particle of jet 0 changes every dropped row of jet 0 and no other jet's."""
+    net = real_net.eval()
+    ins = _synth(16, 2)
+    o1 = _run(net, ins, 5)
+    x, _, _, drop = _replay(net, ins, 5)
+    rank = cfm.mpm.drop_pt_rank(x[:, net.pt_idx, :], drop, net.decoder.max_drop)[drop]
+    jet = drop.nonzero()[:, 0]
+    with torch.no_grad():
+        net.decoder.mask_tokens[1] += 1.0
+    o2 = _run(net, ins, 5)
+    with torch.no_grad():
+        net.decoder.mask_tokens[1] -= 1.0
+    changed = (o1["sel"] != o2["sel"]).any(1)
+    has1 = torch.isin(jet, jet[rank == 1])
+    assert has1.any()
+    assert changed[has1 & (rank != 1)].all()
+    assert not changed[~has1].any()
+    vis = torch.zeros(ins[1].shape[0], 1, SLOTS, dtype=torch.bool)
+    vis[0, 0, :drop.shape[1]] = ~drop[0] & (ins[3][0, 0, :drop.shape[1]] > 0)
+    f3 = torch.where(vis, ins[1] + 1.0, ins[1])
+    o3 = _run(net, [ins[0], f3, ins[2], ins[3]], 5)
+    changed = (o1["sel"] != o3["sel"]).any(1)
+    assert changed[jet == 0].all() and not changed[jet != 0].any()
+
+
+@needs_0417
+def test_c_rows_of_targets_ids_and_decoder_output_are_the_same_particles(real_net):
+    """[M20: targets from other rows] raw, tid and jet against drop.nonzero(); the decoder rows of jet j move with jet
+    j's visible particles and nothing else."""
+    net = real_net.eval()
+    ins = _synth(12, 3)
+    out = _run(net, ins, 7)
+    x, v, _, drop = _replay(net, ins, 7)
+    nz = drop.nonzero()
+    raw = cfm.raw_targets(x, v, cfm.jet_momentum(ins[2], ins[3]), net.target_idx)
+    tid = cfm.mpm.id_target(x, net.type_idx, net.charge_idx)
+    assert torch.equal(out["raw"], raw[nz[:, 0], nz[:, 1]])
+    assert torch.equal(out["tid"], tid[nz[:, 0], nz[:, 1]])
+    assert torch.equal(out["jet"], nz[:, 0]) and out["sel"].shape[0] == out["id_logits"].shape[0] == len(nz)
+    for j in (0, 5, 11):
+        vis = torch.zeros(ins[1].shape[0], 1, SLOTS, dtype=torch.bool)
+        vis[j, 0, :drop.shape[1]] = ~drop[j] & (ins[3][j, 0, :drop.shape[1]] > 0)
+        o2 = _run(net, [ins[0], torch.where(vis, ins[1] + 1.0, ins[1]), ins[2], ins[3]], 7)
+        changed = (out["sel"] != o2["sel"]).any(1) | (out["id_logits"] != o2["id_logits"]).any(1)
+        assert torch.equal(changed, nz[:, 0] == j), j
+
+
+@needs_0417
+def test_d_neutral_impact_parameter_targets_are_fresh_unit_normal_draws(real_net, monkeypatch):
+    """[M4: noise line removed] The flow-matching target x0: charged rows and the neutral rows' other columns are the
+    transform of raw, untouched; the neutral rows' four impact-parameter columns are N(0, 1) draws, fresh per call."""
+    net = real_net.eval()
+    ins = _synth(128, 4)
+    out = _run(net, ins, 3)
+    seen, orig = [], net.decoder.cfm.loss
+    monkeypatch.setattr(net.decoder.cfm, "loss", lambda x0, c, t, eps: (seen.append(x0.detach().clone()),
+                                                                         orig(x0, c, t, eps))[1])
+    for seed in (1, 2):
+        torch.manual_seed(seed)
+        with torch.no_grad():
+            net.terms(out)
+    z = net.decoder.qt.transform(out["raw"]).float()
+    neutral = (out["tid"] == 2) | (out["tid"] == 3)
+    ip = list(cfm.IP_COLS)
+    other = [c for c in range(len(cfm.TARGETS)) if c not in ip]
+    assert int(neutral.sum()) > 200 and int((~neutral).sum()) > 200
+    for x0 in seen:
+        assert torch.equal(x0[~neutral], z[~neutral])
+        assert torch.equal(x0[neutral][:, other], z[neutral][:, other])
+        draws = x0[neutral][:, ip]
+        assert abs(float(draws.mean())) < 0.1 and abs(float(draws.std()) - 1) < 0.1
+        assert torch.isclose(draws, z[neutral][:, ip]).float().mean() < 0.01
+    assert torch.isclose(seen[0][neutral][:, ip], seen[1][neutral][:, ip]).float().mean() < 0.01
+
+
+def test_e_the_quantile_fit_leaves_neutral_particles_out_of_the_impact_parameter_columns(monkeypatch):
+    """[M17: NaN line removed in cfm_quantiles.py] The fit's rows (cfm_quantiles._rows) through a stand-in reader:
+    the four impact-parameter columns are NaN exactly on neutral particles, every other column on no particle; the
+    table equals the fit on charged particles alone and differs from one that counts the neutral zeros."""
+    import sys
+    pts, f, v, m = _synth(400, 5)
+    batches = [({"pf_features": f[i:i + 100], "pf_vectors": v[i:i + 100], "pf_mask": m[i:i + 100]}, {},
+                {"_rowid": torch.arange(i, i + 100)}) for i in range(0, 400, 100)]
+    monkeypatch.setitem(sys.modules, "pretrain_v2", types.SimpleNamespace(sidecar=lambda c: c))
+    monkeypatch.setitem(sys.modules, "stream_v2", types.SimpleNamespace(
+        load_config=lambda side: types.SimpleNamespace(input_dicts={"pf_features": NAMES}),
+        StreamDataset=lambda files, side, mode, batch_size: batches))
+    cq = _load("_cfm_quantiles_test", MTX / "cfm_quantiles.py")
+    a = types.SimpleNamespace(data_config="cfg.yaml", files=["f.parquet"], batch_size=100, jets_per_file=400)
+    rows, per_file = cq._rows(a, cfm)
+    real = m[:, 0] > 0
+    tid = cfm.mpm.id_target(f, *cfm.mpm.feature_groups(NAMES)[1:3])[real].numpy()
+    neutral = np.isin(tid, cfm.NEUTRAL_IDS)
+    assert per_file == {"f.parquet": 400} and rows.shape == (int(real.sum()), 7) and 0.1 < neutral.mean() < 0.9
+    ip = list(cfm.IP_COLS)
+    assert np.array_equal(np.isnan(rows[:, ip]), np.repeat(neutral[:, None], len(ip), 1))
+    assert not np.isnan(np.delete(rows, ip, axis=1)).any()
+    q, _ = cfm.fit_quantiles(rows)
+    for c in ip:
+        q_charged, _ = cfm.fit_quantiles(np.repeat(rows[~neutral][:, c:c + 1], 7, 1))
+        np.testing.assert_allclose(q[c], q_charged[0], rtol=0, atol=1e-12)
+    filled = np.where(np.isnan(rows), 0.0, rows)
+    assert not np.array_equal(cfm.fit_quantiles(filled)[0][ip], q[ip])
+
+
+@needs_0417
+def test_f_the_id_loss_is_label_smoothed_cross_entropy_at_weight_0_3(real_net):
+    """[M22: label smoothing dropped; M10: ID weight] loss_ce by hand on one batch: (1 - 0.1) NLL + 0.1 x the mean
+    over the 8 classes of -log p; loss = loss_cfm + 0.3 loss_ce."""
+    net = real_net.eval()
+    ins = _synth(16, 6)
+    out = _run(net, ins, 3)
+    torch.manual_seed(4)
+    with torch.no_grad():
+        L, _ = net.terms(out)
+    lp = torch.log_softmax(out["id_logits"].double(), -1)
+    assert lp.shape[1] == 8
+    want = -(0.9 * lp.gather(1, out["tid"][:, None]).squeeze(1) + 0.1 * lp.mean(1)).mean()
+    plain = -lp.gather(1, out["tid"][:, None]).mean()
+    assert float(L["loss_ce"]) == pytest.approx(float(want), rel=1e-5)
+    assert abs(float(want) - float(plain)) > 1e-3
+    assert float(L["loss"]) == pytest.approx(float(L["loss_cfm"]) + 0.3 * float(L["loss_ce"]), rel=1e-6)
+
+
+@needs_0417
+def test_g_the_jet_axis_sums_every_real_particle_before_the_trimmer_cuts_any(real_net):
+    """[M16: jet axis from the trimmed particles] Training mode, the trimmer past its warm-up truncating the longest
+    jets: the targets are signed against the axis of ALL real particles; the trimmed axis would sign some differently."""
+    import random
+    net = real_net.train()
+    ins = _synth(128, 8)
+    for s in range(40):                               # a seed whose trimmer cut (q < 1 happens 5 times in 6)
+        random.seed(s)
+        torch.manual_seed(s)
+        with torch.no_grad():
+            x, v, mk, _ = net.trunk.mod.trimmer(ins[1], ins[2], ins[3], None)
+        if mk.sum() < ins[3].sum():
+            break
+    else:
+        raise AssertionError("the trimmer never truncated")
+    random.seed(s)
+    torch.manual_seed(s)
+    with torch.no_grad():
+        out = net(*ins)
+    random.seed(s)
+    torch.manual_seed(s)
+    with torch.no_grad():
+        x, v, mk, _ = net.trunk.mod.trimmer(ins[1], ins[2], ins[3], None)
+        drop = cfm.mpm.draw_mask(mk, net.mask_rate)
+    want = cfm.raw_targets(x, v, cfm.jet_momentum(ins[2], ins[3]), net.target_idx)[drop]
+    trimmed = cfm.raw_targets(x, v, cfm.jet_momentum(v, mk), net.target_idx)[drop]
+    assert torch.equal(out["raw"], want)
+    assert not torch.equal(trimmed, want)

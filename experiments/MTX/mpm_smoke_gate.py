@@ -22,8 +22,10 @@ before its smoke), on run 1's first epochs (the smoke is run 1, stopped after ep
                      the same rows' bins for each of the 7 targets, and for |d0| and |dz| (mirror bins summed) below
                      H(bin | pT decile of the masked particle) on the same rows (audit S4); all three recorded
   g2 flavour order   MEAN |tanh d0| of the CFM samples (EMA weights, 50-step midpoint, mapped back through the pinned
-                     quantile table) of masked charged tracks in QCD jets: bb > b > c > light (audit S3); the
-                     targets' means and medians on the same rows recorded beside them
+                     quantile table) of masked charged tracks in QCD jets (audit S3), passed by the user's rule
+                     (20 Dec): n-weighted mean of bb and b above light by > 3 sigma, no adjacent pair inverted by
+                     > 2 sigma, sigma_f = 0.25 / sqrt(n_f); the strict order bb > b > c > light and the targets'
+                     means and medians on the same rows recorded beside it
   g3 particle ID     as gate 2 above
   g4 pooled probe    X->bb vs X->cc Rej90 on the mean particle token above the untrained network's, AND lower when the
                      four impact-parameter inputs (d0, d0err, dz, dzerr) are zeroed at probe time (extract_v2.py
@@ -130,6 +132,32 @@ CFM_PT_BASELINE = ("abs_d0", "abs_dz")             # g1 against H(bin | pT decil
 FLAVOURS = ("bb", "b", "c", "light")                                                       # mpm_cfm.FLAVOURS
 CFM_GATES = ("reconstruction", "flavour_order", "particle_id", "pooled_probes", "stream", "cost")
 IP_DROP_SIGMAS = 2.0
+# g2's rule (user 20 Dec, 3a; DECISIONS_LEDGER 20 Dec ~01:45, written before any gate value): a strict order fails a
+# healthy model by chance (5% at half the true separation, 29% at a quarter). 0.25 = SD of |tanh d0| on charged
+# particles (ipcheck_tokens.json target_sd_held abs_tanh_d0 = 0.248).
+G2_SD = 0.25
+G2_HEAVY_SIGMAS = 3.0
+G2_INVERT_SIGMAS = 2.0
+
+
+def flavour_rule(s: dict) -> dict:
+    """g2: sigma_f = 0.25 / sqrt(n_f). PASS iff the n-weighted mean of bb and b exceeds light by more than 3 sigma of
+    the difference AND no adjacent pair (bb, b), (b, c), (c, light) is inverted by more than 2 sigma of its
+    difference. n_f = the masked charged tracks sampled in QCD jets of flavour f."""
+    n = [int(s.get(f, {}).get("n") or 0) for f in FLAVOURS]
+    m = [s.get(f, {}).get("sample_abs_d0_mean") for f in FLAVOURS]
+    if None in m or min(n) <= 0:
+        return {"pass": False, "reason": "a flavour has no samples", "n": dict(zip(FLAVOURS, n))}
+    sig = [G2_SD / np.sqrt(k) for k in n]
+    nh = n[0] + n[1]
+    heavy = (n[0] * m[0] + n[1] * m[1]) / nh
+    margin, margin_sigma = heavy - m[3], float(np.hypot(G2_SD / np.sqrt(nh), sig[3]))
+    pairs = {f"{FLAVOURS[i]}-{FLAVOURS[i + 1]}": {"diff": m[i] - m[i + 1], "sigma": float(np.hypot(sig[i], sig[i + 1]))}
+             for i in range(len(FLAVOURS) - 1)}
+    inverted = [k for k, p in pairs.items() if -p["diff"] > G2_INVERT_SIGMAS * p["sigma"]]
+    return {"pass": bool(margin > G2_HEAVY_SIGMAS * margin_sigma and not inverted), "n": dict(zip(FLAVOURS, n)),
+            "heavy_mean": heavy, "heavy_minus_light": margin, "heavy_minus_light_sigma": margin_sigma,
+            "heavy_minus_light_n_sigma": margin / margin_sigma, "adjacent": pairs, "inverted_beyond_2_sigma": inverted}
 
 
 def ip_drop(m: dict, mz: dict, u: dict, uz: dict) -> dict:
@@ -163,14 +191,17 @@ def cfm_gates(run: pathlib.Path, feats: pathlib.Path, ref: pathlib.Path, n_epoch
                   "gain_nats": d[n][base] - d[n]["ce_nats"], "rows": d[n]["rows"]}
         per[n]["pass"] = d[n]["ce_nats"] < d[n][base]
     out["reconstruction"] = {"pass": all(v["pass"] for v in per.values()), "per_target": per}
-    # g2 (audit S3): MEAN |tanh d0| of the CFM samples, strictly bb > b > c > light; the targets' order beside it
+    # g2 (audit S3): MEAN |tanh d0| of the CFM samples by flavour, passed by the user's rule (flavour_rule); the strict
+    # order bb > b > c > light and the targets' order recorded beside it
     s = last["gate_samples"]
     mean = [s.get(f, {}).get("sample_abs_d0_mean") for f in FLAVOURS]
     true = [s.get(f, {}).get("true_abs_d0_mean") for f in FLAVOURS]
 
     def ordered(v):
         return None not in v and all(a > b for a, b in zip(v, v[1:]))
-    out["flavour_order"] = {"pass": ordered(mean), "sample_mean_abs_d0": dict(zip(FLAVOURS, mean)),
+    rule = flavour_rule(s)
+    out["flavour_order"] = {"pass": rule["pass"], "rule": rule, "strict_order_pass": ordered(mean),
+                            "sample_mean_abs_d0": dict(zip(FLAVOURS, mean)),
                             "true_mean_abs_d0": dict(zip(FLAVOURS, true)), "true_order_holds": ordered(true),
                             "samples": s,
                             "weights": "EMA (0.999) copy of the velocity MLP, 50-step midpoint integration"}

@@ -711,6 +711,35 @@ def test_the_self_supervised_path_runs(data, tmp_path, monkeypatch):
 
 
 @needs_0417
+def test_a_resumed_flow_matching_run_repeats_the_uninterrupted_run_bitwise(data, cfm_ssl, tmp_path, monkeypatch):
+    """User 20 Dec, section 1h: the smoke's path (stopped after epoch 0, then resumed) against one uninterrupted run:
+    the same streams, and the same weights, EMA copy, quantile table, optimizer state, scheduler, trimmer counters and
+    random states, bit for bit (one CPU thread, as the gradient-diagnostic test)."""
+    monkeypatch.setattr(pv, "DIAG_STRIDE", 2)
+    monkeypatch.setattr(pv, "DIAG_JETS", 64)
+    monkeypatch.setattr(pv, "BN_JETS", 64)
+    whole, split = tmp_path / "whole", tmp_path / "split"
+    threads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        assert pv.main(_args(data, whole, arm="L188", k=0, epochs=2, extra=cfm_ssl)) == 0
+        assert pv.main(_args(data, split, arm="L188", k=0, epochs=2, extra=cfm_ssl + ["--stop-after-epoch", "0"])) == 0
+        assert sorted(_epochs(split, "metrics")) == [0]
+        assert pv.main(_args(data, split, arm="L188", k=0, epochs=2, extra=cfm_ssl)) == 0
+    finally:
+        torch.set_num_threads(threads)
+    assert {e: r["sha256"] for e, r in _epochs(whole, "stream").items()} == \
+        {e: r["sha256"] for e, r in _epochs(split, "stream").items()} and len(_epochs(whole, "stream")) == 2
+    for e in (0, 1):
+        a, b = torch.load(whole / f"net_epoch-{e}_state.pt"), torch.load(split / f"net_epoch-{e}_state.pt")
+        assert any(k.startswith("decoder.cfm.ema.") for k in a) and "decoder.qt.quantiles" in a
+        assert _same(a, b), [k for k in a if not torch.equal(a[k], b[k])][:5]
+        assert _same(*(torch.load(r / f"net_epoch-{e}_resume.pt", weights_only=False) for r in (whole, split)))
+    va, vb = _epochs(whole, "metrics")[1]["val"], _epochs(split, "metrics")[1]["val"]
+    assert va["loss"] == vb["loss"] and va["gate_samples"] == vb["gate_samples"]
+
+
+@needs_0417
 def test_the_flow_matching_path_fits_its_table_stops_after_the_smoke_epochs_and_resumes(data, tmp_path, monkeypatch):
     """Option H end to end on CPU: the pinned table from cfm_quantiles.py fit, a run stopped after epoch 0 (the smoke),
     the same command again (nothing more), then without the stop (the same run resumes to its last epoch)."""
@@ -1022,8 +1051,21 @@ def _same(a, b):
     return a == b
 
 
-@pytest.mark.parametrize("objective", ["classification", pytest.param("mpm", marks=needs_0417)])
-def test_the_gradient_diagnostic_leaves_the_run_bitwise_unchanged(data, tmp_path, monkeypatch, objective):
+@pytest.fixture(scope="module")
+def cfm_ssl(data, tmp_path_factory):
+    """pretrain_v2 arguments of the flow-matching model with a quantile table fitted here and pinned by its sha256."""
+    import cfm_quantiles as cq
+    table = tmp_path_factory.mktemp("cfmtable") / "q.npz"
+    assert cq.main(["fit", "--data-config", data["cfg"]["L188"], "--files", *data["train"]["QCD"],
+                    *data["train"]["Res2P"], "--jets-per-file", "100", "--batch-size", "32", "--out", str(table)]) == 0
+    sha = hashlib.sha256(table.read_bytes()).hexdigest()
+    return ["--network-config", str(MTX / "ParT_sophon_arch_mpm_cfm.py"), "--mpm",
+            "-o", "cfm_quantiles", repr(str(table)), "-o", "cfm_quantiles_sha256", repr(sha)]
+
+
+@pytest.mark.parametrize("objective", ["classification", pytest.param("mpm", marks=needs_0417),
+                                       pytest.param("mpm_cfm", marks=needs_0417)])
+def test_the_gradient_diagnostic_leaves_the_run_bitwise_unchanged(data, tmp_path, monkeypatch, objective, request):
     """Two short epochs with the diagnostic at initialisation, after every step and at
     each epoch end, against the same run without it: the same weights, optimizer state
     (slow weights and counter included), scheduler, trimmer counters and streams, bit
@@ -1036,6 +1078,9 @@ def test_the_gradient_diagnostic_leaves_the_run_bitwise_unchanged(data, tmp_path
     if objective == "mpm":
         arm, k = "L188", 0
         extra += ["--network-config", str(MTX / "ParT_sophon_arch_mpm.py"), "--mpm"]
+    if objective == "mpm_cfm":                              # user 20 Dec, section 1h
+        arm, k = "L188", 0
+        extra += request.getfixturevalue("cfm_ssl")
     runs, threads = {}, torch.get_num_threads()
     torch.set_num_threads(1)
     try:

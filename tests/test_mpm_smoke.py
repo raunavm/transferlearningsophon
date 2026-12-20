@@ -166,8 +166,9 @@ def test_validation_samples_across_the_set_and_a_nonfinite_loss_retries():
 def _cfm_val(**change):
     diag = {n: {"ce_nats": 1.0, "marginal_entropy_nats": 1.5, "cond_entropy_pt_decile_nats": 1.2, "rows": 100,
                 "bins": 32} for n in gate.CFM_TARGETS}
-    # medians tie (mostly prompt tracks), means order: the gate reads the means (audit S3)
-    samples = {f: {"n": 50, "sample_abs_d0_mean": m, "true_abs_d0_mean": m, "sample_abs_d0_median": 0.05,
+    # medians tie (mostly prompt tracks), means order: the gate reads the means (audit S3); n per flavour as the
+    # smoke samples them (every 16th masked charged QCD track, up to 300,000), so sigma_f = 0.25 / sqrt(n) ~ 0.0035
+    samples = {f: {"n": 5000, "sample_abs_d0_mean": m, "true_abs_d0_mean": m, "sample_abs_d0_median": 0.05,
                    "true_abs_d0_median": 0.05} for f, m in zip(gate.FLAVOURS, (0.140, 0.124, 0.090, 0.079))}
     val = {"loss": 1.0, "id_acc": 0.8, "id_majority_share": 0.5, "id_recall_per_class": [0.8] * 8, "diag": diag,
            "gate_samples": samples, "seconds": 600.0}
@@ -223,15 +224,19 @@ def test_the_flow_matching_gates_pass_on_a_model_that_learned(tmp_path):
     assert per["d0"]["baseline"] == "marginal_entropy_nats" and per["d0"]["gain_nats"] == pytest.approx(0.5)
     assert all("cond_entropy_pt_decile_nats" in v and "marginal_entropy_nats" in v for v in per.values())
     fo = res["flavour_order"]
-    assert fo["true_order_holds"] and fo["sample_mean_abs_d0"]["bb"] == pytest.approx(0.140)
+    assert fo["true_order_holds"] and fo["strict_order_pass"] and fo["sample_mean_abs_d0"]["bb"] == pytest.approx(0.140)
+    r = fo["rule"]                                  # user 20 Dec rule (3a): heavy = n-weighted mean of bb and b
+    assert r["heavy_mean"] == pytest.approx(0.132) and r["heavy_minus_light"] == pytest.approx(0.053)
+    assert r["heavy_minus_light_sigma"] == pytest.approx(np.hypot(0.25 / np.sqrt(10000), 0.25 / np.sqrt(5000)))
+    assert r["adjacent"]["c-light"]["sigma"] == pytest.approx(0.25 * np.sqrt(2 / 5000)) and not r["inverted_beyond_2_sigma"]
     ipz = res["pooled_probes"]["ip_zeroed"]
     assert ipz["pass"] and ipz["drop"] > ipz["drop_untrained"] and ipz["drop"] > 2 * ipz["sigma"]
     assert set(ipz["counts"]) == {"model", "model_ip_zeroed", "untrained", "untrained_ip_zeroed"}
     assert res["cost"]["devices_recorded"] and set(res["cost"]["devices"].values()) == {"Tesla V100-SXM2-32GB"}
 
 
-@pytest.mark.parametrize("what", ["abs_dz", "abs_d0_pt", "d0", "order", "missing_flavour", "id", "probe", "ip_unused",
-                                  "stream", "cost", "no_device"])
+@pytest.mark.parametrize("what", ["abs_dz", "abs_d0_pt", "d0", "order", "heavy_light", "missing_flavour", "id", "probe",
+                                  "ip_unused", "stream", "cost", "no_device"])
 def test_each_flow_matching_gate_fails_on_its_own(tmp_path, what):
     pytest.importorskip("sklearn")
     val = _cfm_val()
@@ -239,8 +244,11 @@ def test_each_flow_matching_gate_fails_on_its_own(tmp_path, what):
         val["diag"][what]["ce_nats"] = 1.6
     if what == "abs_d0_pt":                            # |d0| beats its marginal, not what the pT decile predicts
         val["diag"]["abs_d0"]["cond_entropy_pt_decile_nats"] = 0.95
-    if what == "order":                                # c above b in the sample means
-        val["gate_samples"]["c"]["sample_abs_d0_mean"] = 0.13
+    if what == "order":                                # c above b by 0.016 > 2 sigma (0.0099); heavy - light still large
+        val["gate_samples"]["c"]["sample_abs_d0_mean"] = 0.14
+    if what == "heavy_light":                          # ordered, but heavy - light 0.006 < 3 sigma (0.013)
+        for f, m in zip(gate.FLAVOURS, (0.086, 0.084, 0.082, 0.079)):
+            val["gate_samples"][f]["sample_abs_d0_mean"] = m
     if what == "missing_flavour":
         val["gate_samples"].pop("bb")
     if what == "id":
@@ -251,10 +259,22 @@ def test_each_flow_matching_gate_fails_on_its_own(tmp_path, what):
     ref = _cfm_run(tmp_path, "ref", ["a", "b"], _cfm_val())
     res = gate.cfm_gates(run, _cfm_feats(tmp_path, what != "probe", what != "ip_unused"), ref, **CFM_KW)
     key = {"abs_dz": "reconstruction", "abs_d0_pt": "reconstruction", "d0": "reconstruction", "order": "flavour_order",
-           "missing_flavour": "flavour_order", "id": "particle_id", "probe": "pooled_probes",
+           "heavy_light": "flavour_order", "missing_flavour": "flavour_order", "id": "particle_id", "probe": "pooled_probes",
            "ip_unused": "pooled_probes", "stream": "stream", "cost": "cost", "no_device": "cost"}[what]
     assert not res[key]["pass"] and not res["all_pass"]
     assert all(res[k]["pass"] for k in gate.CFM_GATES if k != key), {k: res[k]["pass"] for k in gate.CFM_GATES}
+
+
+def test_g2_passes_an_inversion_within_two_sigma_and_records_the_strict_order(tmp_path):
+    """User 20 Dec (3a): c above b by 0.004 (< 2 sigma = 0.0099) is noise, not a failure; the strict order is recorded."""
+    pytest.importorskip("sklearn")
+    val = _cfm_val()
+    val["gate_samples"]["c"]["sample_abs_d0_mean"] = 0.128
+    run = _cfm_run(tmp_path, "run", ["a", "b"], val)
+    ref = _cfm_run(tmp_path, "ref", ["a", "b"], _cfm_val())
+    fo = gate.cfm_gates(run, _cfm_feats(tmp_path), ref, **CFM_KW)["flavour_order"]
+    assert fo["pass"] and not fo["strict_order_pass"] and fo["rule"]["adjacent"]["b-c"]["diff"] == pytest.approx(-0.004)
+    assert not gate.flavour_rule({f: {"n": 0, "sample_abs_d0_mean": 0.1} for f in gate.FLAVOURS})["pass"]
 
 
 def _probe(rej, k, n):
