@@ -309,7 +309,8 @@ def test_the_flow_matching_smoke_is_run_one_stopped_after_its_second_epoch(monke
     assert sorted(specs) == ["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
     text = specs["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
     # any of SSL_GPUS, like the seeds (user 20 Dec); g6 projects on the card measured
-    assert all(g in text for g in L.SSL_GPUS) and "--device" not in text
+    assert all(g in text for g in L.SSL_GPUS) and "--device Tesla" not in text
+    assert f"--arm-epochs {L.MPM_CFM_ARM_EPOCHS} 2>&1 | tee" in text      # the gate's command names no device
     assert "RUN_ID=mtx-mpmcfm-s1\n" in text and "SEED=1\n" in text and "--num-epochs 80 " in text
     assert text.count("--stop-after-epoch 1") == 1 and "--start-lr 5e-4 " in text
     assert "--mpm --mpm-mask-rate 0.40" in text and "ParT_sophon_arch_mpm_cfm.py" in text
