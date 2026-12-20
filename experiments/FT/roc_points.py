@@ -37,6 +37,8 @@ discriminants are reused here.
                the fine-tuned cell's at each row's recorded rate (build_ft_budget_jobs.paper_cells, 1e6). PAIRS188:
                the pair table's pairs and the two pre-registered pairs that were missing (X->bb vs X->YY->bbbb,
                X->YY->bbqq vs X->YY->cq tau_h nu). The dedicated two-class pair probes (pairs) leave the paper.
+    pairs188_pooled  the same pairs from the linear probe on the mean particle token (pooled_probe.py), its 188
+               logits recomputed as the class token's (probe_logits188 pooled=True).
     pairs188_attn  the same pairs from the attentive probe's 188 logits (experiments/EVAL/attentive_probe.py,
                ATTN_ROOT/<model>/test_logits.npz, float16; LEDGER 2026-12-18 ~22:0x, 3), on the same test jets; any
                model of that job (paper runs, initbn-s<k>, mtx-mpm-s<k>). pairs188 --mode ft also takes the
@@ -131,6 +133,7 @@ EXTRA_PAIRS = {"bb_vs_bbbb": (("label_X_bb",), ("label_X_YY_bbbb",)),
                "gg_vs_qq": (("label_X_gg",), ("label_X_qq",))}
 PAIRS188 = FT_PAIRS + tuple(EXTRA_PAIRS)
 PROBE_BAL = pathlib.Path("/data/results/eval/v2_linprobe_bal")
+POOL_BAL = pathlib.Path("/data/results/eval/v2_pooled_bal")      # build_jc2bal_jobs.POOL_ROOT
 FT_HEAD_ROOT = pathlib.Path("/data/results/eval/v2_ft_head")     # build_head_jobs.FT_HEAD_ROOT
 FT_CKPT = "net_best_epoch_state.pt"
 # the one-rule read-out (FIXED_N cells) the tables print, keyed by path below the tree's root
@@ -271,17 +274,20 @@ def pair188_curves(z: np.ndarray, y: np.ndarray, n_train, source: pathlib.Path) 
     return out
 
 
-def probe_logits188(model: str, ck: str = "best70") -> tuple:
+def probe_logits188(model: str, ck: str = "best70", pooled: bool = False) -> tuple:
     """(188 logits in float64, true classes, source) of a v5 linear probe on the balanced JetClass-II test jets:
     recomputed in float64 from the saved coefficients, intercept and scaler on the stored test features (as
     experiments/EVAL/perclass_recall.probe_pred), a class the probe never saw at -inf; its argmax accuracy must equal
-    the fit's stored accuracy."""
-    npz = PROBE_BAL / "fits_v5_probs" / model / ck / "jc2bal_N1000000.npz"
-    fdir = PROBE_BAL / model / "jc2bal" / "test" / ck
-    fit = PROBE_BAL / "fits_v5" / f"{model}.json"
+    the fit's stored accuracy. pooled: the same probe on the mean particle token (experiments/EVAL/pooled_probe.py,
+    POOL_BAL: fits_probs, fits, pooled.npy)."""
+    root, probs, fits, feat = ((POOL_BAL, "fits_probs", "fits", "pooled.npy") if pooled
+                               else (PROBE_BAL, "fits_v5_probs", "fits_v5", "features.npy"))
+    npz = root / probs / model / ck / "jc2bal_N1000000.npz"
+    fdir = root / model / "jc2bal" / "test" / ck
+    fit = root / fits / f"{model}.json"
     d = np.load(npz)
     y = np.load(fdir / "label188.npy").astype(np.int64)
-    x = np.load(fdir / "features.npy", mmap_mode="r")
+    x = np.load(fdir / feat, mmap_mode="r")
     if not (np.array_equal(d["rows"], np.arange(y.size)) and np.array_equal(d["y"].astype(np.int64), y)):
         raise SystemExit(f"FATAL: {npz} and {fdir} do not hold the same test jets in order")
     k = LP.DATASETS["jc2_188"][0]
@@ -338,6 +344,10 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
             ck = "init" if model.startswith("init-") else "best70"        # the random network's checkpoint (CKPTS)
             z, y, src = probe_logits188(model, ck)
             method, man = "linear probe on the frozen features, 188-way output", None
+        elif a.mode == "pooled":
+            ck = "best70"
+            z, y, src = probe_logits188(model, ck, pooled=True)
+            method, man = "linear probe on the frozen mean particle token, 188-way output", None
         elif a.mode == "attn":
             ck = "init_bn" if model.startswith("initbn-") else "best70"     # build_jc2bal_jobs.attn_models
             z, y, src = attn_logits188(model)
@@ -571,7 +581,7 @@ def main(argv=None) -> int:
     p.add_argument("--files", required=True, nargs="+", help="file stems or globs, e.g. jc1_N1000000 'jc2bal_pairs_*'")
     p.add_argument("--models", nargs="+", help="default: every model directory under the --probs-roots")
     q = sub.add_parser("pairs188")
-    q.add_argument("--mode", required=True, choices=("probe", "ft", "attn"))
+    q.add_argument("--mode", required=True, choices=("probe", "ft", "attn", "pooled"))
     q.add_argument("--models", required=True, nargs="+")
     for s in (f, p, q):
         s.add_argument("--out-dir", required=True, type=pathlib.Path)

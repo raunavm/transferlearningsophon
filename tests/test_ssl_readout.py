@@ -288,3 +288,46 @@ def test_the_attentive_and_self_supervised_paths_agree_across_scripts():
     assert {f"leg_jc2b/{m[len('mtx-'):]}/N1000000/s1" for m in SSL_RUNS} <= set(keys)     # roc_points' SSL_FT_METRICS keys
     assert all(m.startswith(RP.SSL_PREFIX) for m in SSL_RUNS)
     assert [m for m, _ in V38.MORE_DIRS] == ["Attn", "Ft"]
+
+
+# ------------------------------------------------------------------ roc_points.py pairs188 --mode pooled
+def _pooled_inputs(tmp_path, monkeypatch, model: str = "mtx-l188-s1", acc_shift: float = 0.0):
+    """A fitted linear probe on the mean particle token as pooled_probe.py saves it (the class token's format)."""
+    rng = np.random.default_rng(2)
+    y = np.repeat(np.arange(188), 30)
+    ref = tmp_path / "lpbal" / "mtx-l188-s1" / "jc2bal" / "test" / "best70"
+    ref.mkdir(parents=True)
+    np.save(ref / "label188.npy", y.astype(np.int16))
+    monkeypatch.setattr(RP, "PROBE_BAL", tmp_path / "lpbal")
+    monkeypatch.setattr(RP, "POOL_BAL", tmp_path / "pool")
+    x = rng.normal(size=(y.size, 128)).astype(np.float32)
+    coef = rng.normal(size=(188, 128))
+    x += 0.5 * coef[y].astype(np.float32)
+    fdir = tmp_path / "pool" / model / "jc2bal" / "test" / "best70"
+    fdir.mkdir(parents=True)
+    np.save(fdir / "pooled.npy", x)
+    np.save(fdir / "label188.npy", y.astype(np.int16))
+    z = x.astype(np.float64) @ coef.T
+    probs = tmp_path / "pool" / "fits_probs" / model / "best70"
+    probs.mkdir(parents=True)
+    np.savez(probs / "jc2bal_N1000000.npz", rows=np.arange(y.size), y=y, coef=coef, intercept=np.zeros(188),
+             classes=np.arange(188), scaler_mean=np.zeros(128, np.float32), scaler_scale=np.ones(128, np.float32))
+    (tmp_path / "pool" / "fits").mkdir(parents=True)
+    acc = float(np.mean(z.argmax(1) == y)) + acc_shift
+    (tmp_path / "pool" / "fits" / f"{model}.json").write_text(
+        json.dumps({"cells": {"best70": {"jc2bal": {"1000000": {"accuracy": acc}}}}}))
+
+
+def test_mean_token_probe_pair_curves_from_its_saved_fit(tmp_path, monkeypatch):
+    _pooled_inputs(tmp_path, monkeypatch)
+    out = tmp_path / "pairs188_pooled"
+    RP.main(["pairs188", "--mode", "pooled", "--models", "mtx-l188-s1", "--out-dir", str(out), "--allow-out", str(tmp_path)])
+    doc = json.loads((out / "mtx-l188-s1.json").read_text())
+    assert doc["family"] == "pairs188_pooled" and doc["method"].startswith("linear probe on the frozen mean particle token")
+    assert sorted(doc["curves"]) == sorted(RP.PAIRS188) and (out / "DONE").exists()
+
+
+def test_mean_token_probe_that_is_not_its_fit_is_refused(tmp_path, monkeypatch):
+    _pooled_inputs(tmp_path, monkeypatch, acc_shift=0.01)
+    with pytest.raises(SystemExit):
+        RP.probe_logits188("mtx-l188-s1", "best70", pooled=True)
