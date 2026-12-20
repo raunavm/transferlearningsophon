@@ -156,6 +156,13 @@ def batch(a) -> int:
                "share_at_low_clip": float((zc[:, c] <= lo + 1e-9).double().mean()),
                "share_at_high_clip": float((zc[:, c] >= hi - 1e-9).double().mean())}
         for c, name in enumerate(cfm.TARGETS)}}
+    rc, ends = o1["raw"][~neutral], (zc <= lo + 1e-9) | (zc >= hi - 1e-9)
+    res["saturated_charged_rows"] = {                                       # user 20 Dec 2a: |tanh| > 1 - 1e-7
+        name: {"share_saturated": float((rc[:, c].abs() > 1 - cfm.BOUNDS_THRESHOLD).double().mean()),
+               "share_at_clip": float(ends[:, c].double().mean()),
+               "share_saturated_and_at_clip": float(((rc[:, c].abs() > 1 - cfm.BOUNDS_THRESHOLD) & ends[:, c])
+                                                    .double().mean())}
+        for c, name in enumerate(cfm.TARGETS) if name in ("d0", "dz")}
     _write(a.out, res)
     return 0
 

@@ -88,6 +88,11 @@ def end_shares(raw, q, cfm) -> dict:
         out[name] = {"rows": int(len(x)), "q_first": float(q[c, 0]), "q_last": float(q[c, -1]),
                      "share_at_first": float(np.mean(x - cfm.BOUNDS_THRESHOLD < q[c, 0])),
                      "share_at_last": float(np.mean(x + cfm.BOUNDS_THRESHOLD > q[c, -1]))}
+        if name in ("d0", "dz"):                                            # user 20 Dec 2a: saturated tanh
+            sat = np.abs(x) > 1 - cfm.BOUNDS_THRESHOLD
+            ends = (x - cfm.BOUNDS_THRESHOLD < q[c, 0]) | (x + cfm.BOUNDS_THRESHOLD > q[c, -1])
+            out[name].update(share_saturated=float(sat.mean()), share_at_ends=float(ends.mean()),
+                             share_saturated_and_at_ends=float((sat & ends).mean()))
     return out
 
 
