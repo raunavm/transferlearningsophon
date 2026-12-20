@@ -227,11 +227,11 @@ def test_the_flow_matching_gates_pass_on_a_model_that_learned(tmp_path):
     ipz = res["pooled_probes"]["ip_zeroed"]
     assert ipz["pass"] and ipz["drop"] > ipz["drop_untrained"] and ipz["drop"] > 2 * ipz["sigma"]
     assert set(ipz["counts"]) == {"model", "model_ip_zeroed", "untrained", "untrained_ip_zeroed"}
-    assert res["cost"]["on_required_device"] and res["cost"]["required_device"] == "Tesla-V100-SXM2-32GB"
+    assert res["cost"]["devices_recorded"] and set(res["cost"]["devices"].values()) == {"Tesla V100-SXM2-32GB"}
 
 
 @pytest.mark.parametrize("what", ["abs_dz", "abs_d0_pt", "d0", "order", "missing_flavour", "id", "probe", "ip_unused",
-                                  "stream", "cost", "device"])
+                                  "stream", "cost", "no_device"])
 def test_each_flow_matching_gate_fails_on_its_own(tmp_path, what):
     pytest.importorskip("sklearn")
     val = _cfm_val()
@@ -247,12 +247,12 @@ def test_each_flow_matching_gate_fails_on_its_own(tmp_path, what):
         val["id_acc"] = 0.4
     run = _cfm_run(tmp_path, "run", ["a", "x" if what == "stream" else "b"], val,
                    seconds=8000.0 if what == "cost" else 6888.0,
-                   device="NVIDIA L40" if what == "device" else "Tesla V100-SXM2-32GB")
+                   device=None if what == "no_device" else "Tesla V100-SXM2-32GB")
     ref = _cfm_run(tmp_path, "ref", ["a", "b"], _cfm_val())
     res = gate.cfm_gates(run, _cfm_feats(tmp_path, what != "probe", what != "ip_unused"), ref, **CFM_KW)
     key = {"abs_dz": "reconstruction", "abs_d0_pt": "reconstruction", "d0": "reconstruction", "order": "flavour_order",
            "missing_flavour": "flavour_order", "id": "particle_id", "probe": "pooled_probes",
-           "ip_unused": "pooled_probes", "stream": "stream", "cost": "cost", "device": "cost"}[what]
+           "ip_unused": "pooled_probes", "stream": "stream", "cost": "cost", "no_device": "cost"}[what]
     assert not res[key]["pass"] and not res["all_pass"]
     assert all(res[k]["pass"] for k in gate.CFM_GATES if k != key), {k: res[k]["pass"] for k in gate.CFM_GATES}
 
@@ -308,9 +308,8 @@ def test_the_flow_matching_smoke_is_run_one_stopped_after_its_second_epoch(monke
     specs = L.v2_mpm_cfm_smoke_specs("sometag")
     assert sorted(specs) == ["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
     text = specs["job-mtx2-mpmcfm-s1-smoke-raunav.yaml"]
-    # pinned to the cost basis's device (audit S1); the gate checks it too
-    assert 'GPU_PRODUCT\n          value: "Tesla-V100-SXM2-32GB"\n' in text and "NVIDIA-L40" not in text
-    assert 'values: ["Tesla-V100-SXM2-32GB"]' in text and "--device Tesla-V100-SXM2-32GB " in text
+    # any of SSL_GPUS, like the seeds (user 20 Dec); g6 projects on the card measured
+    assert all(g in text for g in L.SSL_GPUS) and "--device" not in text
     assert "RUN_ID=mtx-mpmcfm-s1\n" in text and "SEED=1\n" in text and "--num-epochs 80 " in text
     assert text.count("--stop-after-epoch 1") == 1 and "--start-lr 5e-4 " in text
     assert "--mpm --mpm-mask-rate 0.40" in text and "ParT_sophon_arch_mpm_cfm.py" in text

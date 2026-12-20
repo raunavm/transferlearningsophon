@@ -1168,9 +1168,8 @@ MPM_CFM_QUANTILES_SHA256 = "3c2698206ccdac6fc8b9048d45d781e06550a55788d9053cd21f
 MPM_CFM_PRECHECK = MPM_CFM_DIR + "/dips_precheck.json"
 MPM_CFM_ENDS = MPM_CFM_QUANTILES + ".ends.json"          # experiments/MTX/cfm_quantiles.py fit / ends
 MPM_CFM_RATE = "5e-4"
-# The smoke runs on the device of the cost basis e(L1) = 2.08 GPU-h/epoch, among the slowest of SSL_GPUS, so g6 is
-# conservative for the seeds, which keep SSL_GPUS (audit S1, -ca 19 Dec).
-MPM_CFM_SMOKE_GPU = "Tesla-V100-SXM2-32GB"
+# The smoke runs on any of SSL_GPUS, like the seeds; g6 projects the arm on the card measured and the budget is
+# enforced by metering (user 20 Dec: a cost check must not hold the arm for one scarce card).
 MPM_CFM_SMOKE_EPOCHS = 2
 MPM_CFM_ARM_EPOCHS = 240               # 3 runs x 80 epochs
 MPM_CFM_CAP_GPU_H = 940                # whole SSL arm: the PIs' 900 (18 Dec) + 40 the user approved (LEDGER 19 Dec ~18:45)
@@ -1207,7 +1206,7 @@ def mpm_cfm_gate_block(run_id: str) -> str:
             f"pip install --no-cache-dir -q scikit-learn || exit {EXIT_HALT}\n" + feats +
             f"python3 experiments/MTX/mpm_smoke_gate.py --cfm --run-dir ${{OUT}} --features {MPM_GATE_LOCAL} "
             f"--reference {V2_ROOT}/mtx-l188-s1 --epochs {MPM_CFM_SMOKE_EPOCHS} --cap {MPM_CFM_CAP_GPU_H} "
-            f"--other-gpu-h {MPM_CFM_OTHER_GPU_H} --arm-epochs {MPM_CFM_ARM_EPOCHS} --device {MPM_CFM_SMOKE_GPU} "
+            f"--other-gpu-h {MPM_CFM_OTHER_GPU_H} --arm-epochs {MPM_CFM_ARM_EPOCHS} "
             f"2>&1 | tee ${{OUT}}/smoke_gate.txt || exit {EXIT_HALT}\n)\n")
 
 
@@ -1221,10 +1220,10 @@ def v2_mpm_cfm_smoke_specs(tag: str) -> dict:
            f">> {V2_ROOT}/{rid}/smoke_gpu.csv 2>&1 &\n")
     scripts = [v2_script(arm, 1, run_id=rid, rate=MPM_CFM_RATE, ceil=MPM_CEIL,
                          stop_after_epoch=MPM_CFM_SMOKE_EPOCHS - 1), mpm_cfm_gate_block(rid)]
-    return {f"job-{name}.yaml": v2_job(name, scripts, (MPM_CFM_SMOKE_GPU,), tag,
+    return {f"job-{name}.yaml": v2_job(name, scripts, SSL_GPUS, tag,
                                        f"v2 SELF-SUPERVISED (flow-matching head) SMOKE = run 1, epochs 0-"
                                        f"{MPM_CFM_SMOKE_EPOCHS - 1} of 80 at {MPM_CFM_RATE} on "
-                                       f"{MPM_CFM_SMOKE_GPU}, then the gates.", pre=pre)}
+                                       f"any 24 GB GPU, then the gates.", pre=pre)}
 
 
 def v2_mpm_cfm_seed_specs(tag: str, runs=MPM_RUNS) -> dict:

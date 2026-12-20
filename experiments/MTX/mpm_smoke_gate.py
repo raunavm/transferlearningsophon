@@ -30,9 +30,9 @@ before its smoke), on run 1's first epochs (the smoke is run 1, stopped after ep
                      --variants mqg: F/<split>/<tag>.mqg/), the probe refitted on the zeroed features: the drop
                      exceeds the untrained network's and twice its binomial uncertainty (audit S2)
   g5 stream          as gate 4 above
-  g6 cost            measured GPU-h per epoch e (training + validation seconds, the slower epoch) and the arm's
-                     projection arm_epochs x e + other GPU-h within the cap, every epoch on --device (V100-SXM2-32GB,
-                     the device of the 2.08 GPU-h/epoch basis; audit S1)
+  g6 cost            measured GPU-h per epoch e (training + validation seconds, the slower epoch) on the card the
+                     smoke ran on (recorded per epoch), and the arm's projection arm_epochs x e + other GPU-h within
+                     the cap (user 20 Dec: no device pin; the budget is then enforced by metering)
 """
 from __future__ import annotations
 
@@ -129,13 +129,7 @@ CFM_TARGETS = ("pt", "deta", "dphi", "d0", "d0err", "dz", "dzerr", "abs_d0", "ab
 CFM_PT_BASELINE = ("abs_d0", "abs_dz")             # g1 against H(bin | pT decile) for these, the marginal for the rest
 FLAVOURS = ("bb", "b", "c", "light")                                                       # mpm_cfm.FLAVOURS
 CFM_GATES = ("reconstruction", "flavour_order", "particle_id", "pooled_probes", "stream", "cost")
-CFM_DEVICE = "Tesla-V100-SXM2-32GB"     # the device of e(L1) = 2.08 GPU-h/epoch, the cost basis (audit S1, -ca 19 Dec)
 IP_DROP_SIGMAS = 2.0
-
-
-def _device(name) -> str:
-    """torch.cuda.get_device_name ('Tesla V100-SXM2-32GB') in the node label's spelling ('Tesla-V100-SXM2-32GB')."""
-    return str(name).replace(" ", "-")
 
 
 def ip_drop(m: dict, mz: dict, u: dict, uz: dict) -> dict:
@@ -153,7 +147,7 @@ def ip_drop(m: dict, mz: dict, u: dict, uz: dict) -> dict:
 
 
 def cfm_gates(run: pathlib.Path, feats: pathlib.Path, ref: pathlib.Path, n_epochs: int, cap: float,
-              other_gpu_h: float, arm_epochs: int, device: str = CFM_DEVICE) -> dict:
+              other_gpu_h: float, arm_epochs: int) -> dict:
     mine, theirs = epochs(run), epochs(ref)
     if sorted(mine) != list(range(n_epochs)):
         raise SystemExit(f"FATAL: {run} holds epochs {sorted(mine)}, the smoke is epochs 0-{n_epochs - 1}")
@@ -191,15 +185,15 @@ def cfm_gates(run: pathlib.Path, feats: pathlib.Path, ref: pathlib.Path, n_epoch
                             "model": m, "untrained": u, "model_ip_zeroed": mz, "untrained_ip_zeroed": uz}
     same = {e: mine[e]["stream_sha256"] == theirs[e]["stream_sha256"] for e in mine if e in theirs}
     out["stream"] = {"pass": bool(same) and all(same.values()) and len(same) == len(mine), "epochs": same}
-    # g6 (audit S1): measured on the cost basis's device only
+    # g6: projected on the card measured (every epoch must record its card)
     per_epoch = {e: (mine[e]["train"]["seconds"] + mine[e]["val"]["seconds"]) / 3600 for e in sorted(mine)}
     devices = {k: mine[k].get("device") for k in sorted(mine)}
-    on_basis = all(_device(v) == _device(device) for v in devices.values())
+    recorded = all(devices.values())
     e = max(per_epoch.values())
     proj = arm_epochs * e + other_gpu_h
-    out["cost"] = {"pass": on_basis and proj <= cap, "gpu_h_per_epoch": per_epoch, "e": e, "arm_epochs": arm_epochs,
+    out["cost"] = {"pass": recorded and proj <= cap, "gpu_h_per_epoch": per_epoch, "e": e, "arm_epochs": arm_epochs,
                    "other_gpu_h": other_gpu_h, "projection_gpu_h": proj, "cap_gpu_h": cap,
-                   "devices": devices, "required_device": device, "on_required_device": on_basis}
+                   "devices": devices, "devices_recorded": recorded}
     out["all_pass"] = all(out[k]["pass"] for k in CFM_GATES)
     return out
 
@@ -214,12 +208,11 @@ def main(argv=None) -> int:
     ap.add_argument("--cap", type=float, default=None, help="--cfm: the arm's GPU-h cap")
     ap.add_argument("--other-gpu-h", type=float, default=None, help="--cfm: the arm's GPU-h outside pretraining")
     ap.add_argument("--arm-epochs", type=int, default=240, help="--cfm: pretraining epochs of the arm (3 x 80)")
-    ap.add_argument("--device", default=CFM_DEVICE, help="--cfm: the GPU every smoke epoch must have run on")
     a = ap.parse_args(argv)
     if a.cfm:
         if a.cap is None or a.other_gpu_h is None:
             ap.error("--cfm needs --cap and --other-gpu-h")
-        res = cfm_gates(a.run_dir, a.features, a.reference, a.epochs, a.cap, a.other_gpu_h, a.arm_epochs, a.device)
+        res = cfm_gates(a.run_dir, a.features, a.reference, a.epochs, a.cap, a.other_gpu_h, a.arm_epochs)
         (a.run_dir / "smoke_gate.json").write_text(json.dumps(res, indent=1) + "\n")
         for k in CFM_GATES:
             print(f"GATE {k}: {'PASS' if res[k]['pass'] else 'FAIL'} "
