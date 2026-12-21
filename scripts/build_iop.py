@@ -111,7 +111,7 @@ def manuscript(macros: set) -> str:
     s = clean(inline(s, macros)).replace("@AUTHORS@", AUTHORS)
     # IOP's page: the floats of the results drift across subsections (the barriers suit the draft's page only)
     i, j = s.index(r"\section{Results}"), s.index(r"\section{Discussion}")
-    return s[:i] + s[i:j].replace("\\FloatBarrier\n", "") + s[j:]
+    return s[:i] + re.sub(r"(?m)^\\FloatBarrier\n", "", s[i:j]) + s[j:]
 
 
 def used_macros(tex: str) -> dict:
