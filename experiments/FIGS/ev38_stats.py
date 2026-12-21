@@ -352,8 +352,12 @@ def e9() -> dict:
 
 # ------------------------------------------------------------------ D
 def d_cost() -> dict:
-    hours = {}
+    """GPU-hours of the supervised pretraining runs; the self-supervised ones (v2_ssl) are not counted."""
+    import v2_ssl
+    hours, ssl = {}, v2_ssl.ssl_runs(REPO)
     for f in sorted((DATA / "compute").glob("*.json")):
+        if f.stem in ssl:
+            continue
         d = json.loads(f.read_text())
         hours[d["run"]] = sum(e["train_seconds"] + e["val_seconds"] for e in d["epochs"]) / 3600
     paper = {r: h for r, h in hours.items() if r != "mtx-l188kin-s1"}

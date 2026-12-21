@@ -1,7 +1,7 @@
 """The read-out side of the self-supervised model (masked particle modeling) and of the attentive probe (LEDGER
-2026-12-18 ~22:0x; docs/ops/ssl_readout_impl_1218.txt): every table and macro is unchanged until their data is pulled
-(experiments/FIGS/v2_ssl.py readers return {}, v2_rev38.e2more nothing), and with synthetic data each appears as a row of
-mean +- SD over its three runs. roc_points.py pairs188 --mode attn on synthetic logits."""
+2026-12-18 ~22:0x; docs/ops/ssl_readout_impl_1218.txt): every table and macro is unchanged until they are shown
+(experiments/FIGS/v2_ssl.shown; its gate is tested in test_ssl_tables.py), and with synthetic data each appears as a row
+of mean +- SD over its three runs. roc_points.py pairs188 --mode attn on synthetic logits."""
 import hashlib
 import importlib.util
 import json
@@ -66,7 +66,8 @@ def got():
 
 @pytest.fixture
 def absent(monkeypatch, tmp_path):
-    """The readers on a data folder without any of the new inputs."""
+    """The gate closed, and the readers on a data folder without any of the new inputs."""
+    monkeypatch.setattr(SS, "SHOW", False)
     monkeypatch.setattr(SS, "pooled_accuracy", lambda data, f=SS.pooled_accuracy: f(tmp_path))
     monkeypatch.setattr(SS, "attn_accuracy", lambda data, f=SS.attn_accuracy: f(tmp_path))
     monkeypatch.setattr(SS, "ssl_ft", lambda R, data, f=SS.ssl_ft: f(R, tmp_path))
@@ -93,7 +94,14 @@ def _ssl_per(acc: dict) -> dict:
             for key, v in acc.items()}
 
 
-def test_with_synthetic_data_each_row_is_mean_and_sd_over_three_runs(got, monkeypatch):
+@pytest.fixture
+def shown(monkeypatch):
+    """The gate open (v2_ssl.shown), with a resonance read-out for the table built beside the size table."""
+    monkeypatch.setattr(SS, "shown", lambda root, data: SSL_RUNS)
+    monkeypatch.setattr(SS, "resonance", lambda data, runs, s: [50.0, 51.0, 52.0])
+
+
+def test_with_synthetic_data_each_row_is_mean_and_sd_over_three_runs(got, monkeypatch, shown):
     runs = got["R"]._pooled(got["summary"][4])
     models = [m for a in V.NESTED + (V.RAND,) for m in runs[a]] + list(got["R"].INIT_BN_MODELS)
     attn = {m: 0.40 for m in models} | dict(zip(SSL_RUNS, (0.43, 0.44, 0.45)))
@@ -120,7 +128,7 @@ def test_with_synthetic_data_each_row_is_mean_and_sd_over_three_runs(got, monkey
     assert SS.SSL_LABEL not in V.tables23(got, MAPS)[0].split(r"\textit{Attentive probe}")[1].split(r"\textit{Fine")[0]
 
 
-def test_the_size_table_takes_the_self_supervised_model_at_every_size(got, monkeypatch):
+def test_the_size_table_takes_the_self_supervised_model_at_every_size(got, monkeypatch, shown):
     B = SZ.builder()
     sizes = sorted({*B.SIZES_KEPT, *B.SIZES_NEW["jc2b"]})
     per = {key: {f"mpmcfm-s{k}": {n: [{"accuracy": base + 0.01 * k}] for n in sizes} for k in (1, 2, 3)}
@@ -209,24 +217,22 @@ def test_the_same_jets_macros_appear_once_their_families_are_pulled(tmp_path):
     ref = tmp_path / V38.SAME_DIRS["Lp"]
     ref.mkdir(parents=True)
     (ref / "mtx-l188-s1.json").write_text(json.dumps(_curve_doc(0.9)))
-    attn = tmp_path / V38.MORE_DIRS[0][1]
+    attn = tmp_path / dict(V38.MORE_DIRS)["Attn"]
     attn.mkdir(parents=True)
+    assert V38.e2more(R, ROOT, tmp_path, runs) == ({}, [])          # no curves: not pulled yet
     for ms in runs.values():
         for m in ms:
             (attn / f"{m}.json").write_text(json.dumps(_curve_doc(0.9)))
     for m, e in zip(SSL_RUNS, (0.50, 0.60, 0.70)):
         (attn / f"{m}.json").write_text(json.dumps(_curve_doc(e)))
-    assert V38.e2more(R, ROOT, tmp_path, runs) == ({}, [])          # no DONE: not pulled yet
-    (attn / "DONE").touch()
     out, lines = V38.e2more(R, ROOT, tmp_path, runs)
     assert out["VEffOneAttnBbSsl"] == r"60.0\,$\pm$\,10.0" and out["VEffOneAttnBbFull"] == r"90.0\,$\pm$\,0.0"
     assert "VEffOneAttnBbInit" not in out and "VEffOneAttnBbRand" in out and lines
     assert all(k.isalpha() for k in out)
-    ft = tmp_path / V38.MORE_DIRS[1][1]
+    ft = tmp_path / dict(V38.MORE_DIRS)["Ft"]
     ft.mkdir(parents=True)
     for m in SSL_RUNS:
         (ft / f"{m}.json").write_text(json.dumps(_curve_doc(0.8)))
-    (ft / "DONE").touch()
     out, _ = V38.e2more(R, ROOT, tmp_path, runs)
     assert out["VEffOneFtQcdBSsl"] == r"80.0\,$\pm$\,0.0" and not any(k.startswith("VEffOneFt") and not k.endswith("Ssl") for k in out)
     (ft / "mtx-mpmcfm-s2.json").write_text(json.dumps(_curve_doc(0.8, sha="other jets")))
@@ -292,7 +298,7 @@ def test_the_attentive_and_self_supervised_paths_agree_across_scripts():
     keys = b.ssl_readout_cells()
     assert {f"leg_jc2b/{m[len('mtx-'):]}/N1000000/s1" for m in SSL_RUNS} <= set(keys)     # roc_points' SSL_FT_METRICS keys
     assert RP.SSL_RUNS == tuple(SSL_RUNS)
-    assert [m for m, _ in V38.MORE_DIRS] == ["Attn", "Ft"]
+    assert [m for m, _ in V38.MORE_DIRS] == ["Lp", "Attn", "Ft"]
 
 
 # ------------------------------------------------------------------ roc_points.py pairs188 --mode pooled

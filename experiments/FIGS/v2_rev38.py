@@ -486,12 +486,13 @@ def e2same(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
     return out, lines
 
 
-# The same read-out for the attentive probe (roc_points.py pairs188 --mode attn, every label set, the random groupings,
+# The same read-out for the self-supervised model's linear probe on the mean particle token (--mode pooled), for the
+# attentive probe (roc_points.py pairs188 --mode attn, every label set, the random groupings,
 # the untrained network and the self-supervised model) and for the self-supervised model fine-tuned on 10^6 JetClass-II
 # jets (pairs188 --mode ft into pairs188_ft_ssl): macros VEffOne<mode><pair><row> and VRejSame<mode><pair><row> as
-# e2same's, mode Attn or Ft, row Ssl for the self-supervised model, Init for the untrained network (a row only when every
-# run of it is in). Each family only once it is pulled (DONE); until then nothing is written.
-MORE_DIRS = (("Attn", "curves_v2/pairs188_attn"), ("Ft", "curves_v2/pairs188_ft_ssl"))
+# e2same's, mode Lp, Attn or Ft, row Ssl for the self-supervised model, Init for the untrained network (a row only when
+# every run of it is in). Called only when the self-supervised model is shown (v2_ssl.shown); a family not pulled is left out.
+MORE_DIRS = (("Lp", "curves_v2/pairs188_pooled"), ("Attn", "curves_v2/pairs188_attn"), ("Ft", "curves_v2/pairs188_ft_ssl"))
 
 
 def e2more(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
@@ -500,11 +501,11 @@ def e2more(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict,
     out, lines = {}, []
     for mode, rel in MORE_DIRS:
         d = data / rel
-        if not (d / "DONE").exists():
-            continue
         docs = {f.stem: json.loads(f.read_text()) for f in d.glob("*.json")}
-        mem = {"SSL": ssl} if mode == "Ft" else {**{a: list(runs[a]) for a, _ in SETS},
-                                                 "RAND": [runs[a][0] for a in R.RAND]}
+        if not docs:
+            continue
+        mem = {"SSL": ssl} if mode != "Attn" else {**{a: list(runs[a]) for a, _ in SETS},
+                                                   "RAND": [runs[a][0] for a in R.RAND]}
         lack = sorted(m for ms in mem.values() for m in ms if m not in docs)
         if lack:
             raise SystemExit(f"FATAL: {d} lacks {lack}")
@@ -1140,8 +1141,9 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     out.update(o); lines += ["## E2, fine-tuned"] + ln
     o, ln = e2same(R, data, runs)
     out.update(o); lines += ["## E2, both modes on the same jets (RW-C 1a)"] + ln
-    o, ln = e2more(R, root, data, runs)
-    out.update(o); lines += ["## E2, attentive probe and masked particle modeling on the same jets"] + ln if ln else []
+    import v2_ssl
+    o, ln = e2more(R, root, data, runs) if v2_ssl.shown(root, data) else ({}, [])
+    out.update(o); lines += ["## E2, attentive probe and self-supervised model on the same jets"] + ln if ln else []
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
     rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)
     diffs = aux_diffs(R, rows, got["tested"])

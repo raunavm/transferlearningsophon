@@ -153,8 +153,9 @@ def short(maps: dict, arm: str) -> str:
     return name(maps, arm).replace(" + mass regression", " + mass")
 
 
-def table1(maps: dict, runs: dict, extra: int = 0) -> str:
-    """extra: the flavor-boundary third runs in runs (flav_third), counted on top of TABLE1_TOTAL."""
+def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
+    """extra: the flavor-boundary third runs in runs (flav_third), ssl: the self-supervised runs (v2_ssl.shown), each
+    counted on top of TABLE1_TOTAL."""
     rand = sorted(c for c in maps if c.startswith("RAND2_p"))
     if {len(runs[c]) for c in rand} != {1}:
         raise SystemExit("FATAL: a random grouping without exactly one run")
@@ -181,7 +182,8 @@ def table1(maps: dict, runs: dict, extra: int = 0) -> str:
           rf"Flavor-boundary groupings & {res} + {qcd} & Vary flavor labels for four-quark decays & {len(FLAV)}\,$\times$\,{n_flav} \\",
           rf"Mass regression & {cls(maps['L162'])}, {cls(maps['R16_Q1'])} & Add a mass target to 162 or 17 classes & "
           rf"{len(MASS)}\,$\times$\,{n_mass} \\",
-          r"\midrule", rf"Total pretraining runs & & & {total} \\", r"\bottomrule", r"\end{tabular*}"]
+          *([rf"{SS.SSL_LABEL.capitalize()} & -- & Predict masked particle features, no labels & {ssl} \\"] if ssl else []),
+          r"\midrule", rf"Total pretraining runs & & & {total + ssl} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(TABLE1_CAPTION, "tab:sets", b)
 
 
@@ -404,10 +406,11 @@ def tables23(got: dict, maps: dict) -> tuple:
     fits, fill, chosen, per, runs = got["summary"][:5]
     runs = R._pooled(runs)
     pre = [(short(maps, a), a, len(runs[a])) for a in NESTED + (RAND,)]      # ledger 38 B2.4: no mass rows
-    # the self-supervised model (masked particle modeling, LEDGER 2026-12-18): a row of a block only once its read-out
-    # is pulled; frozen, its class token is untrained, so its linear probe reads the mean particle token (JetClass-II only)
+    # the self-supervised model and the attentive probe (LEDGER 2026-12-18): only when shown (v2_ssl.shown); frozen, its
+    # class token is untrained, so its linear probe reads the mean particle token (JetClass-II only)
     data = REPO / "experiments/FIGS/data/v2"
-    ssl, pooled, attn, ssl_per = SS.ssl_runs(REPO), SS.pooled_accuracy(data), SS.attn_accuracy(data), SS.ssl_ft(R, data)
+    ssl = SS.shown(REPO, data)
+    pooled, attn, ssl_per = (SS.pooled_accuracy(data), SS.attn_accuracy(data), SS.ssl_ft(R, data)) if ssl else ({}, {}, {})
     ssl_row = (SS.SSL_LABEL, SS.SSL, len(ssl))
 
     def probe(ds, met):
@@ -458,7 +461,7 @@ def tables23(got: dict, maps: dict) -> tuple:
                 r"\FtSizeESix{} for JetClass and the full binary training sets."
                 + (r" The attentive probe is one learned query attending to the frozen particle tokens, trained on "
                    r"\VProbeNTrain{} JetClass-II jets." if attn_body else "")
-                + (r" For masked particle modeling, whose class token is not trained, the linear probe reads the mean "
+                + (rf" The class token of the {SS.SSL_LABEL} model is not trained, and its linear probe reads the mean "
                    r"particle token." if lp_ssl else ""), "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe"),
                  *lp_body, *attn_block, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
@@ -1472,13 +1475,15 @@ def appendix_tables(got: dict, maps: dict) -> dict:
     # ledger 35, second pass (editor F10): JetClass beside JetClass-II, the two panels of the training-size figure.
     # User 2026-12-13 18:40 (item 6): every half-decade size (v2_sizes: the kept sizes from per, the new from the rows'
     # read-out, a draft's unread cells DRAFT_CELL)
-    SZ_ = SZ.Sizes(R, per, runs, ssl=SS.ssl_ft(R, REPO / "experiments/FIGS/data/v2"))
+    data = REPO / "experiments/FIGS/data/v2"
+    ssl = SS.shown(REPO, data)
+    SZ_ = SZ.Sizes(R, per, runs, ssl=SS.ssl_ft(R, data) if ssl else {})
     blocks, unread = [], []
     for t, title in (("jc2b", "JetClass-II"), ("jc1", "JetClass")):
         ns = SZ_.sizes(t)
         # RW-F 8 (user 2026-12-17): one notation, mean +- SD as every other table; transposed so that it fits: one row
         # per training size, one column per model (value_table's rows are the sizes, its columns the models)
-        models = [r for r in four + ([(SS.SSL_LABEL, SS.SSL, len(SS.ssl_runs(REPO)))] if SZ_.ssl else []) + scr
+        models = [r for r in four + ([(SS.SSL_LABEL, SS.SSL, len(ssl))] if ssl else []) + scr
                   if r is not None]
         body, miss = value_table([(f"accuracy {name}", (lambda n, a=arm: SZ_.column(t, n)(a))) for name, arm, _k in models],
                                  [(R._power(f"{n:e}"), n, min(k for _n, _a, k in models)) for n in ns],
@@ -1527,6 +1532,10 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                                     ("162 classes, output scores", "OUT_L162", len(extra["OUT_L162"]))],
                       [r" & $X\to b\bar b$ & $X\to bs$ \\"]))
     res = resonance_rows(res, xscr)
+    if ssl:
+        res = resonance_linear(res, {sig: {**{a: [100 * XR.readout(xfits[m][sig], "linear")["eps_s_at_star"] for m in runs[a]]
+                                              for a in NESTED + (RAND,)}, SS.SSL: SS.resonance(data, ssl, sig)}
+                                     for sig in SS.SIGNALS}, maps)
     return {"table_auc.tex": auc, "table_flavor.tex": flavor, "table_herwig.tex": herwig, "table_pairs.tex": split,
             "table_size.tex": size, "table_resonance.tex": res, "size_macros.tex": size_macros,
             "sizes.txt": "\n".join(sz_lines) + "\n"}
@@ -1611,9 +1620,12 @@ def main() -> int:
     if bad:      # STYLE section 4: the build stops when a sentence's test is missing or fails
         raise SystemExit("FATAL: a clause of the text without a passing test:\n" + "\n".join(bad))
     runs = R._pooled(got["summary"][4])
-    third = FT.third(REPO, REPO / "experiments/FIGS/data/v2")
+    data = REPO / "experiments/FIGS/data/v2"
+    third, ssl = FT.third(REPO, data), SS.shown(REPO, data)
+    if line := SS.status(REPO, data):
+        print(line)
     out = {"table1.tex": table1(maps, {**runs, **{a: runs[a] + t for a, t in third.items()}},
-                                sum(len(t) for t in third.values())), "table2.tex": t2, "table3.tex": t3,
+                                sum(len(t) for t in third.values()), len(ssl)), "table2.tex": t2, "table3.tex": t3,
            "numbers.tex": numbers(got, lp_cols, ft_cols, maps, runs),
            "pending.txt": "".join(f"Table 3 | {r} | {c}\n" for r, c in pending),
            "results_generated.tex": built["results_generated.tex"],
@@ -1634,6 +1646,8 @@ def main() -> int:
            "table_rates_compact.tex": table_rates_compact(),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
+    if ssl:
+        out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()
@@ -1903,6 +1917,31 @@ def resonance_rows(tex: str, xscr: dict) -> str:
     return "\n".join(out).replace("deviation over runs.}", "deviation over the three seeds, or over the five random "
                                    "groupings, one run each; the three runs trained from scratch spread widely at this "
                                    "working point. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
+
+
+def resonance_linear(tex: str, eff: dict, maps: dict) -> str:
+    """The resonance table with two blocks below its own: the label sets' linear probe on the class token (xbx_v5) and
+    the self-supervised model's on the mean particle token, the one read-out it has; eff {signal: {arm: [percent]}}. The
+    rows above are the transfer classifier's, which the self-supervised model is not compared with."""
+    row = lambda label, a: label + " & " + " & ".join(                                    # noqa: E731
+        pm_digits(float(np.mean(eff[s][a])), float(np.std(eff[s][a], ddof=1)), 2) for s in SS.SIGNALS) + r" \\"
+    head = lambda t: [r"\midrule", rf"\multicolumn{{3}}{{@{{}}l}}{{\textit{{Linear probe on the {t}}}}} \\"]     # noqa: E731
+    new = [*head("class token"), *(row(short(maps, a), a) for a in NESTED + (RAND,)),
+           *head("mean particle token"), row(SS.SSL_LABEL, SS.SSL)]
+    if tex.count(r"\bottomrule") != 1:
+        raise SystemExit("FATAL: the resonance table does not end in one rule")
+    return tex.replace(r"\bottomrule", "\n".join(new + [r"\bottomrule"]))
+
+
+def ssl_macros(defs: str, data: pathlib.Path, ssl: list) -> str:
+    """The self-supervised model's cells of the hand-written tables C2 and C3 (its row name, the X->bb rejection at the
+    decimals of its column, the mean-token accuracy), beside v2_rev38.e2more's VEffOne{Lp,Ft}<pair>Ssl."""
+    ref = re.search(r"\\newcommand\{\\VRejNinetyTabBbFull\}\{(.*)\}", defs).group(1)
+    rej, acc = SS.bb_rej90(data, ssl), [100 * SS.pooled_accuracy(data)[m] for m in ssl]
+    v = {"VSslName": SS.SSL_LABEL,
+         "VRejNinetyTabBbSsl": pm_digits(float(np.mean(rej)), float(np.std(rej, ddof=1)), _decimals(ref)),
+         "EvPoolAccSslPct": f"{np.mean(acc):.1f}"}
+    return "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in v.items())
 
 
 TABLE4_CAPTION = (r"Jet-mass resolution and median response of the estimated mass over the generator-level mass, on "

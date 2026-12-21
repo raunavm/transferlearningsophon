@@ -62,13 +62,16 @@ Runs in one of our pods (it reads /data) and writes a gzipped tar to stdout:
                                    logits stay on /data, read by roc_points.py pairs188 --mode attn -> curves_v2/pairs188_attn)
   linprobe/pooled/mtx-mpmcfm-s<k>.json  the self-supervised runs' linear probes on the mean particle token
                                    (experiments/EVAL/pooled_probe.py)
+  xbx_ssl_v5/{xbb,xbs}/<run>.json  their linear probes on the resonance benchmark (scripts/build_xbx_jobs.py --ssl-tag)
+  bootstrap_ssl/<file>.json        their paired bootstraps (scripts/build_boot_tests_jobs.py --ssl)
   budget/fixed_sweep.json          the one rule's rate sweep at 1e4 jets (fixed_sweep below, from each cell's files)
   head/mass_sd_boot.json           each mass estimator against the soft-drop mass, paired bootstrap (mass_sd_boot.py)
   stats/confusion_share.json       the confusion-share test of the 17-group label sets (confusion_share.py)
   budget/rate_search.json          every row's rate search and the reruns at the chosen rates, raw per cell
                                    (rate_search_scan below; the rules in experiments/FT/rate_search.py)
   budget/ft_attempts.json          every attempt of every fine-tuning cell under ft_v2: pod, start, end, GPU
-                                   (ft_attempts below), for the compute table's fine-tuning GPU-hours
+                                   (ft_attempts below), for the compute table's fine-tuning GPU-hours;
+                                   the self-supervised runs' cells apart, in budget/ft_attempts_ssl.json
   budget/jc1_acc_boot_N<N>.json    the paired bootstrap of the JetClass accuracy differences (experiments/FT/jc1_acc_boot.py)
   partrepro/<variant>.json         ParT's top-tagging script reproduced (scripts/build_partrepro_jobs.py)
   dup_check/<file>.json            per-jet comparisons of near-identical results (experiments/EVAL/dup_check.py)
@@ -151,6 +154,9 @@ ATTN = EVAL / "v2_attn"
 # The runs of configs/arms/v2_ssl_runs.txt (the flow-matching runs, 19 Dec): this script runs from stdin in a pod with no
 # repository, so the pattern is written here (tests/test_ssl_readout.py holds it to the list)
 POOLED_FITS, SSL_POOLED = EVAL / "v2_pooled_bal" / "fits", re.compile(r"mtx-mpmcfm-s\d+\.json")
+XBX_SSL, BOOT_SSL = EVAL / "xbx" / "fits_ihep_ssl_v5", pathlib.Path("/data/results/bootstrap_ssl")
+# their fine-tuning cells (ft_v2 folders of build_ft_budget_jobs.py), kept out of the compute table's GPU-hours
+SSL_CELL = re.compile(r"(ssl|ssl_search|best70_ssl)/")
 PERCLASS_RECALL = EVAL / "perclass_recall"
 MTX = pathlib.Path("/data/results/mtx_v2")
 N_EPOCHS = 80
@@ -314,7 +320,9 @@ def compute(run: pathlib.Path) -> dict:
         if d["epoch"] != e or "device" not in d:
             raise SystemExit(f"FATAL: {run.name} epoch {e}: no device record")
         rec = {"epoch": e, "device": d["device"], "train_seconds": d["train"]["seconds"],
-               "val_seconds": d["val"]["seconds"], "jets_per_s": d["train"]["jets_per_s"], "val_acc": d["val"]["acc"]}
+               "val_seconds": d["val"]["seconds"], "jets_per_s": d["train"]["jets_per_s"]}
+        if "acc" in d["val"]:       # the self-supervised runs have no class accuracy
+            rec["val_acc"] = d["val"]["acc"]
         if "loss_reg" in d["train"]:
             # the mass term's share of the training loss: loss = loss_cls + lambda * loss_reg
             rec["loss_share_reg"] = (d["train"]["loss"] - d["train"]["loss_cls"]) / d["train"]["loss"]
@@ -486,6 +494,13 @@ def main() -> int:
             b = f.read_bytes()
             json.loads(b)
             add(f"linprobe/pooled/{f.name}", b)
+        # and their resonance fits (build_xbx_jobs.py --ssl-tag) and bootstraps (build_boot_tests_jobs.py --ssl), under
+        # names of their own: xbx_v5/ and bootstrap/ hold the supervised models' only
+        for d, name, pattern in ((XBX_SSL, "xbx_ssl_v5", "xb[bs]/*.json"), (BOOT_SSL, "bootstrap_ssl", "*.json")):
+            for f in sorted(d.glob(pattern)):
+                b = f.read_bytes()
+                json.loads(b)
+                add(f"{name}/{f.relative_to(d)}", b)
         for f in sorted(PERCLASS_RECALL.glob("*.json")):
             b = f.read_bytes()
             json.loads(b)
@@ -512,7 +527,10 @@ def main() -> int:
                 add(f"xbx_scratch/{f.parent.parent.name}/{f.parent.name}.json", b)
         add("budget/fixed_sweep.json", (json.dumps(fixed_sweep(), indent=1, sort_keys=True) + "\n").encode())
         add("budget/rate_search.json", (json.dumps(rate_search_scan(), indent=1, sort_keys=True) + "\n").encode())
-        add("budget/ft_attempts.json", (json.dumps(ft_attempts(), indent=1, sort_keys=True) + "\n").encode())
+        att = ft_attempts()
+        for name, ssl in (("ft_attempts", False), ("ft_attempts_ssl", True)):
+            cells = {k: v for k, v in att["cells"].items() if bool(SSL_CELL.match(k)) == ssl}
+            add(f"budget/{name}.json", (json.dumps({**att, "cells": cells}, indent=1, sort_keys=True) + "\n").encode())
         add("ft_mlst/manifests.json", (json.dumps(manifests(), indent=1) + "\n").encode())
         add("jc2_test/counts.json", (json.dumps(jc2_test_counts()) + "\n").encode())
         for run in sorted(MTX.glob("mtx-*")):

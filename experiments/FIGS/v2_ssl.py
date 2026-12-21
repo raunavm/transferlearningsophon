@@ -1,20 +1,35 @@
 """The self-supervised model (masked particle modeling following MPMv2; PIs 18 Dec 2026, LEDGER 2026-12-18) and the
-attentive probe in the v2 build: their read-outs, each {} until it is pulled to experiments/FIGS/data/v2/, so a table
-names the model or the probe only once its data is in. The runs are listed in configs/arms/v2_ssl_runs.txt, never in
-v2_paper_runs.txt, so the model is no arm of mlst_results._paper().
+attentive probe in the v2 build. Tables and macros name either only when shown() returns the runs: SHOW is on and every
+product below is pulled for all three runs; otherwise the build is the one without them, unchanged. The runs are listed
+in configs/arms/v2_ssl_runs.txt, never in v2_paper_runs.txt, so the model is no arm of mlst_results._paper().
 
   budget/ssl_metrics.json     fine-tuning, experiments/FT/budget_metrics.py --expect-ssl (job-budget-readout-ssl)
   linprobe/pooled/<run>.json  the linear probe on the mean particle token, experiments/EVAL/pooled_probe.py (the
                               self-supervised model's class token is untrained)
   attn/<model>.json           the attentive probe's metrics.json, experiments/EVAL/attentive_probe.py
+  curves_v2/<CURVES>/<run>.json  the 188-class read-outs on the class pairs, experiments/FT/roc_points.py pairs188
+  xbx_ssl_v5/{xbb,xbs}/<run>.json  the resonance benchmark's linear probe on the mean particle token,
+                              experiments/XBS/fit_xbx.py (build_xbx_jobs.py --ssl-tag)
+  bootstrap_ssl/<file>.json   the paired test-jet bootstraps (build_boot_tests_jobs.py --ssl)
 """
 from __future__ import annotations
 
 import json
 import pathlib
 
-SSL, SSL_LABEL, SSL_RUNS = "MPM", "masked particle modeling", "configs/arms/v2_ssl_runs.txt"
+# the switch: off until the user decides where the model stands in the paper and what it is called (SSL_LABEL, the row
+# name of every table, is provisional)
+SHOW = False
+SSL, SSL_LABEL, SSL_RUNS = "MPM", "self-supervised", "configs/arms/v2_ssl_runs.txt"
 SSL_FT, SSL_POOLED, ATTN = "budget/ssl_metrics.json", "linprobe/pooled", "attn"
+XBX, SIGNALS, BOOT = "xbx_ssl_v5", ("xbb", "xbs"), "bootstrap_ssl"
+CURVES = ("curves_v2/pairs188_pooled", "curves_v2/pairs188_attn", "curves_v2/pairs188_ft_ssl")
+# {bootstrap: the supervised one on the same test jets} (scripts/build_boot_tests_jobs.py ssl_inputs)
+BOOT_PAIRS = "pooled_jc2bal_pairs_bb_vs_cc.json"
+BOOTS = {**{f: "bootstrap/l3_v5/probe_jc2bal_N1000000.json" for f in
+            ("pooled_jc2bal_N1000000.json", "attn_jc2bal_N1000000.json", "ft_jc2bal_N1000000.json")},
+         BOOT_PAIRS: "bootstrap/l3_v5/probe_jc2bal_pairs_bb_vs_cc.json"}
+SAME_ACC = 5e-5     # half the last printed digit; the supervised fits and their bootstraps agree to 2.7e-5
 
 
 def _load(d: pathlib.Path) -> dict:
@@ -24,6 +39,87 @@ def _load(d: pathlib.Path) -> dict:
 def ssl_runs(root: pathlib.Path) -> list:
     """['mtx-mpmcfm-s1', ...]: the self-supervised runs (SSL_RUNS), run 1 first."""
     return [ln.strip() for ln in (root / SSL_RUNS).read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+
+
+def products(data: pathlib.Path, run: str) -> list:
+    """What the tables read of one run."""
+    return [data / SSL_POOLED / f"{run}.json", data / ATTN / f"{run}.json", *(data / d / f"{run}.json" for d in CURVES),
+            *(data / XBX / s / f"{run}.json" for s in SIGNALS)]
+
+
+def shown(root: pathlib.Path, data: pathlib.Path) -> list:
+    """The self-supervised runs when SHOW is on and each has products, else []. With every run in, a missing product or
+    one on other jets than the label sets' (check) stops the build."""
+    runs = ssl_runs(root)
+    if not SHOW or not all(any(p.exists() for p in products(data, m)) for m in runs):
+        return []
+    need = [p for m in runs for p in products(data, m)] + [data / SSL_FT] + [data / BOOT / f for f in BOOTS]
+    lack = [str(p.relative_to(data)) for p in need if not p.exists()]
+    if lack:
+        raise SystemExit(f"FATAL: the self-supervised runs are pulled without {lack}")
+    check(data, runs)
+    return runs
+
+
+def status(root: pathlib.Path, data: pathlib.Path) -> str | None:
+    """A line for the build log when SHOW is on and a run has no product yet, else None."""
+    return None if not SHOW or shown(root, data) else \
+        "self-supervised model left out: no product pulled for " + ", ".join(
+            m for m in ssl_runs(root) if not any(p.exists() for p in products(data, m)))
+
+
+def check(data: pathlib.Path, runs: list) -> None:
+    """Each product scores the test jets of the label sets it is printed beside, and the bootstraps the same fits and
+    cells; every difference stops the build. The curves' and the attentive probe's jets are checked where they are read
+    (v2_rev38.e2more, attn_accuracy)."""
+    read = lambda rel: json.loads((data / rel).read_text())      # noqa: E731
+    bad = []
+    boots = {f: read(f"{BOOT}/{f}") for f in BOOTS}
+    for f, ref in BOOTS.items():
+        if boots[f]["jets_sha256"] != read(ref)["jets_sha256"]:
+            bad.append(f"{BOOT}/{f}: not the test jets of {ref}")
+        bad += [f"{BOOT}/{f}: no {m}" for m in runs if m not in boots[f]["models"]]
+    ft, fixed, pooled = read(SSL_FT)["cells"], read("budget/fixed_metrics.json")["cells"], pooled_accuracy(data)
+    acc = lambda f, m: boots[f]["models"].get(m, {}).get("accuracy", {}).get("value", float("nan"))     # noqa: E731
+    for m in runs:
+        for f, a in (("pooled_jc2bal_N1000000.json", pooled[m]),
+                     ("ft_jc2bal_N1000000.json", ft[f"leg_jc2b/{m.removeprefix('mtx-')}/N1000000/s1"]["accuracy"])):
+            if not abs(acc(f, m) - a) < SAME_ACC:
+                bad.append(f"{BOOT}/{f} {m}: accuracy {acc(f, m)}, the read-out's {a}")
+    # fine-tuning: the number of test jets of each task (and, top and quark-gluon, their labels) as the label sets' cells
+    jets = lambda c: (c.get("n_jets"), c.get("label188_sha256"))      # noqa: E731
+    want = {t: jets(c) for k, c in fixed.items() for t in [k.split("/")[0]]}
+    bad += [f"{SSL_FT} {k}: test jets {jets(c)}, the label sets' {want.get(k.split('/')[0])}" for k, c in ft.items()
+            if jets(c) != want.get(k.split("/")[0])]
+    # the resonance benchmark: the grid, the mass window and the jets of the 188-class model's linear probe
+    for s in SIGNALS:
+        ref = _resonance_setup(read(f"xbx_v5/{s}/mtx-l188-s1.json"), s)
+        for m in runs:
+            d = read(f"{XBX}/{s}/{m}.json")
+            if d["model"] != m or not str(d.get("readout")).startswith("pooled") or _resonance_setup(d, s) != ref:
+                bad.append(f"{XBX}/{s}/{m}.json: {d['model']}, read-out {d.get('readout')}, {_resonance_setup(d, s)}; "
+                           f"the label sets' {ref}")
+    if bad:
+        raise SystemExit("FATAL: self-supervised products:\n" + "\n".join(bad))
+
+
+def _resonance_setup(d: dict, s: str) -> dict:
+    v = d["signals"][s]
+    return {**{k: d[k] for k in ("window", "mx", "grid", "linear_only")},
+            **{k: v[k] for k in ("n_train_per_class", "n_val", "n_sig_in_window", "n_qcd_in_window", "eps_b_star")},
+            **{k: v["linear"][k] for k in ("n_s", "n_b")}}
+
+
+def resonance(data: pathlib.Path, runs: list, s: str) -> list:
+    """Each run's signal efficiency in percent at the working point, linear probe on the mean particle token."""
+    return [100 * json.loads((data / XBX / s / f"{m}.json").read_text())["signals"][s]["linear"]["eps_s_at_star"]
+            for m in runs]
+
+
+def bb_rej90(data: pathlib.Path, runs: list) -> list:
+    """Each run's X->bb rejection of X->cc at 90% signal efficiency, binary linear probe on the mean particle token."""
+    d = json.loads((data / BOOT / BOOT_PAIRS).read_text())["models"]
+    return [d[m]["r90"]["value"] for m in runs]
 
 
 def ssl_ft(R, data: pathlib.Path) -> dict:
