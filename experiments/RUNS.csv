@@ -3883,3 +3883,4 @@ mtx2-tests-flavs3-a7489ea-raunav,2026-12-21T00:45Z,done,"849 passed, 9 failed: 3
 mtx2-tests-flavs3b-0aa4c48-raunav,2026-12-21T00:46Z,done,"test_flav_s3_builders + test_spec_pins: 633 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flavs3b-0aa4c48-raunav.yaml
 jc2bal-x-flavf0-s3-raunav,2026-12-21T00:47Z,launched,"flavor third run step 1: jc2bal extraction of mtx-flavf0-s3 best70 (tag mtx-s4.09 = 83031a7c; ~3 GPU-h; scope B, LEDGER 2026-12-21)",experiments/FT/k8s/jc2bal/job-jc2bal-x-flavf0-s3-raunav.yaml
 jc2bal-attn-flavf0-s3-raunav,2026-12-21T00:48Z,launched,"flavor third run step 2: attentive probe of mtx-flavf0-s3 best70 (tag mtx-s4.09; ~2.2 GPU-h)",experiments/FT/k8s/jc2bal/job-jc2bal-attn-flavf0-s3-raunav.yaml
+mtx2-mpmcfm-s1-smoke-raunav,2026-12-21T01:38Z,done,"2c complete: init 233/233 + epoch-0 stream sha 016623e1.. equal to mtx-l188-s1 (10,240,000 jets); epoch 0 ~23:11-01:3x",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-smoke-raunav.yaml
