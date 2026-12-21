@@ -276,8 +276,9 @@ def main() -> int:
                             text=True, check=True).stdout.strip()
     remote = subprocess.run(["git", "branch", "-r", "--contains", commit], cwd=ROOT,
                             capture_output=True, text=True).stdout
-    # the pod clones every branch, so the release may run from a pushed branch before it reaches main
-    if "origin/main" not in remote and not (release and "origin/" in remote):
+    # the pod clones every branch, so the release and the paper (user 2026-12-21: the framing branch) may run from a
+    # pushed branch before it reaches main
+    if "origin/main" not in remote and not ((release or "checkpoint" in mode["suffix"]) and "origin/" in remote):
         raise SystemExit(f"FATAL: {commit[:7]} is not pushed; the pod clones it from GitHub")
     out = OUT_DIR / f"job-render{mode['suffix']}-{commit[:7]}-raunav.yaml"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
