@@ -85,7 +85,11 @@ models, particle physics
 \input{related}
 \input{methods}
 \input{results}
+% the last figure of the results may stand at the top of a page of the discussion (user 2026-12-21: no half-empty page)
+\let\OrigFloatBarrier\FloatBarrier
+\let\FloatBarrier\relax
 \input{discussion}
+\let\FloatBarrier\OrigFloatBarrier
 \par\goodbreak
 \input{conclusion}
 
@@ -101,7 +105,6 @@ models, particle physics
 \renewcommand{\thefigure}{\Alph{section}\arabic{figure}}
 % In the appendix each float follows the text that introduces it (flafter); no float barriers there, so that a float that
 % does not fit lets the text fill the page (user 2026-12-17, RW-F 9: no half-empty pages, figures not shrunk)
-\let\OrigFloatBarrier\FloatBarrier
 \let\FloatBarrier\relax
 \let\AppOrigTable\table \let\AppOrigEndTable\endtable
 \renewenvironment{table}[1][]{\AppOrigTable[!htbp]}{\AppOrigEndTable}
