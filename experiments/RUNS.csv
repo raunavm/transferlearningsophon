@@ -3971,9 +3971,9 @@ render-checkpoint-2702b88-raunav,2026-12-21T22:43Z,done,"end matter fits page 15
 "audit-a-raunav audit-b2-raunav audit-e2-raunav",2026-12-21T22:47Z,deleted,"audit pods of ours, items 1a, 1b, 1e finished",
 audit-e-raunav,2026-12-21T22:47Z,deleted,"OOM-killed audit pod of ours, work in audit-e2-raunav",
 mtx2-tests-splits-21187a0-raunav,2026-12-21T22:46Z,done,"jets shared between samples: guard and two sentences",experiments/MTX/k8s/v2/tests/job-mtx2-tests-splits-21187a0-raunav.yaml
-render-checkpoint-21187a0-raunav,2026-12-21T22:47Z,launched,"two sentences on shared jets",experiments/FIGS/k8s/job-render-checkpoint-21187a0-raunav.yaml
+render-checkpoint-21187a0-raunav,2026-12-21T22:47Z,done,"two sentences on shared jets",experiments/FIGS/k8s/job-render-checkpoint-21187a0-raunav.yaml
 mtx2-tests-c1ticks-90b091d-raunav,2026-12-21T22:48Z,done,"60 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-c1ticks-90b091d-raunav.yaml
-render-checkpoint-90b091d-raunav,2026-12-21T22:49Z,launched,"figure C1 x labels apart",experiments/FIGS/k8s/job-render-checkpoint-90b091d-raunav.yaml
+render-checkpoint-90b091d-raunav,2026-12-21T22:49Z,done,"figure C1 x labels apart",experiments/FIGS/k8s/job-render-checkpoint-90b091d-raunav.yaml
 mtx2-tests-mtpar-4cd1932-raunav,2026-12-21T22:49Z,failed,"1 failed: framing copy of pooled_jc1.py older than main (copied from main)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-mtpar-4cd1932-raunav.yaml
 mtx2-tests-mtpar-6003dd6-raunav,2026-12-21T22:51Z,done,"6 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-mtpar-6003dd6-raunav.yaml
 meantoken-x-l188-s2-raunav,2026-12-21T22:51Z,launched,"trial of three parts side by side on one card (tag mtx-mt.2, builder 6003dd65), GPU-h per model",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-l188-s2-raunav.yaml
