@@ -10,7 +10,9 @@ a decision input for the framing pass, never a paper row as written here):
 Per label set and read-out: 188-class accuracy and the signal efficiency at 1% background efficiency from the 188-class
 scores for X->bb vs X->cc and QCD with b vs light, mean +- SD over runs; the gap to 188 classes, mean +- SD of the
 per-seed differences (each run against the 188-class run of the same seed: same initial trunk, same jet stream).
-A read-out a label set lacks is left out and listed. Writes <out>/readout_table.json and readout_table.txt.
+A read-out a label set lacks is left out and listed. A flavor-boundary grouping takes its third run
+(configs/arms/v2_flav_runs.txt, LEDGER 2026-12-21) in each read-out that has all three third runs, else its two runs
+(the fine-tuned read-out has no third run). Writes <out>/readout_table.json and readout_table.txt.
 
     python3 experiments/EVAL/readout_table.py --out /data/results/eval/readout_table_1220
 """
@@ -40,6 +42,8 @@ SETS = (("188", ["mtx-l188-s1", "mtx-l188-s2", "mtx-l188-s3"]),
         ("b-quark boundary", ["mtx-flavf1-s1", "mtx-flavf1-s2"]),
         ("162 + mass", ["mtx-l162mass-s1", "mtx-l162mass-s2"]),
         ("17 + mass", ["mtx-r16q1mass-s1", "mtx-r16q1mass-s2"]))
+# the rows of the flavor-boundary groupings, by grouping (flav_third.ARM)
+THIRD = {"no flavor boundary": "FLAV_F0", "random flavor boundary": "FLAV_F1R", "b-quark boundary": "FLAV_F1"}
 # the untrained network of each read-out (the fine-tuned one is trained from scratch)
 UNTRAINED = {"class token": ["init-s1", "init-s2", "init-s3"], "attentive": ["initbn-s1", "initbn-s2", "initbn-s3"],
              "fine-tuned": ["scratch-s1", "scratch-s2", "scratch-s3"]}
@@ -50,6 +54,25 @@ def _load(name: str, rel: str):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
+
+
+def third_runs() -> dict:
+    """{row name: its flavor-boundary grouping's third run} from configs/arms/v2_flav_runs.txt."""
+    ft = _load("flav_third", "experiments/FIGS/flav_third.py")
+    by_arm = {ft.arm(m): m for m in ft.listed(REPO)}
+    return {name: by_arm[a] for name, a in THIRD.items()}
+
+
+def rows_for(readout: str, d: pathlib.Path, third: dict) -> tuple:
+    """(the read-out's rows, whether it takes the third runs, a note or None): SETS and the read-out's untrained network;
+    each flavor-boundary row with its third run when d holds all three third runs; two runs a row otherwise, with a
+    note when d holds some of them."""
+    have = [m for m in third.values() if (d / f"{m}.json").exists()]
+    take = len(have) == len(third)
+    rows = tuple((name, models + [third[name]] if take and name in third else models) for name, models in SETS)
+    rows += (("untrained", UNTRAINED[readout]),) if readout in UNTRAINED else ()
+    note = None if take or not have else f"{readout}: third runs {have} only, two runs per flavor-boundary grouping"
+    return rows, take, note
 
 
 def seed(model: str) -> int:
@@ -83,12 +106,13 @@ def main(argv=None) -> int:
     rp = _load("roc_points", "experiments/FT/roc_points.py")
     bfb = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py")
     ft_cells = bfb.paper_cells("jc2b", 1_000_000)
-    labels, table, missing = set(), {}, []
+    labels, table, missing, third, taken = set(), {}, [], third_runs(), {}
     for readout, rel in READOUTS:
         d = CURVES / rel
         if not (d / "DONE").exists():
             raise SystemExit(f"FATAL: {d} not finished")
-        rows = SETS + ((("untrained", UNTRAINED[readout]),) if readout in UNTRAINED else ())
+        rows, taken[readout], note = rows_for(readout, d, third)
+        missing += [note] if note else []
         docs = {}
         for name, models in rows:
             have = [m for m in models if (d / f"{m}.json").exists()]
@@ -113,6 +137,7 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     doc = {"note": "decision input, not a paper row; efficiencies at 1% background efficiency, percent",
            "pairs": dict(PAIRS), "missing": missing, "table": table,
+           **({"flavor_runs": {r: 3 if t else 2 for r, t in taken.items()}} if any(taken.values()) else {}),
            "script_sha256": __import__("hashlib").sha256(pathlib.Path(__file__).read_bytes()).hexdigest()}
     (a.out / "readout_table.json").write_text(json.dumps(doc, indent=1) + "\n")
     f = lambda m, s: f"{m:6.2f} +- {s:4.2f}" if s is not None else f"{m:6.2f}        "  # noqa: E731
@@ -124,6 +149,8 @@ def main(argv=None) -> int:
             cells = [f"{f(met[k]['mean'], met[k]['sd'])} | {f(met[k]['gap'], met[k]['gap_sd'])}"
                      for k in ("accuracy", "bb_vs_cc", "qcd_b_vs_light")]
             lines.append(f"{name:24s} " + " ".join(f"{c:>36s}" for c in cells) + f"  (n={len(met['accuracy']['runs'])})")
+    if any(taken.values()):
+        lines.append("runs per flavor-boundary grouping: " + ", ".join(f"{r} {3 if t else 2}" for r, t in taken.items()))
     lines.append("missing: " + ("; ".join(missing) or "none"))
     (a.out / "readout_table.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

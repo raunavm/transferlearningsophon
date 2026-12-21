@@ -24,6 +24,7 @@ import numpy as np
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import flav_third as FT  # noqa: E402
 import make_tables as MT  # noqa: E402
 import rev35_stats as RV  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
@@ -143,7 +144,7 @@ TABLE1_MERGES = {"L188": "Original JetClass-II labels", "L162": "One label for a
                  "R42_Q1": r"Group by heavy flavor and merge $e$ with $\mu$",
                  "R16_Q1": "Remove remaining quark-flavor distinctions"}
 TABLE1_NAMES = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes"}
-TABLE1_TOTAL = 27
+TABLE1_TOTAL = 27      # configs/arms/v2_paper_runs.txt; the flavor-boundary third runs come on top (table1's extra)
 
 
 def short(maps: dict, arm: str) -> str:
@@ -152,7 +153,8 @@ def short(maps: dict, arm: str) -> str:
     return name(maps, arm).replace(" + mass regression", " + mass")
 
 
-def table1(maps: dict, runs: dict) -> str:
+def table1(maps: dict, runs: dict, extra: int = 0) -> str:
+    """extra: the flavor-boundary third runs in runs (flav_third), counted on top of TABLE1_TOTAL."""
     rand = sorted(c for c in maps if c.startswith("RAND2_p"))
     if {len(runs[c]) for c in rand} != {1}:
         raise SystemExit("FATAL: a random grouping without exactly one run")
@@ -167,8 +169,8 @@ def table1(maps: dict, runs: dict) -> str:
         raise SystemExit(f"FATAL: unequal runs per boundary partition {n_flav} or mass variant {n_mass}")
     n_flav, n_mass = n_flav.pop(), n_mass.pop()
     total = sum(len(runs[a]) for a in NESTED) + len(rand) + len(FLAV) * n_flav + len(MASS) * n_mass
-    if total != TABLE1_TOTAL:
-        raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL}")
+    if total != TABLE1_TOTAL + extra:
+        raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL} + {extra}")
     res, qcd = rand_counts.pop()
     b = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}",
          r"\toprule", r"Label set & Classes & Change in supervision & Runs \\", r"\midrule"]
@@ -594,6 +596,8 @@ def claims(R, tested: dict) -> tuple:
     add("appendix: X->gg vs X->qq clearly lower at 17 classes, indistinguishable at 162 and for the random groupings",
         (gg, "R16_Q1", "L188", "below"), (gg, "L162", "L188", "null"), (gg, RAND, "L188", "null"),
         (gg, "R42_Q1", "L188", "report"))
+    # tested on the runs of the JetClass-II bootstrap (l3_v5, two runs a flavor-boundary grouping): the third runs
+    # (flav_third) are not in it, and this clause is not in the v2 text
     add("appendix: the flavor-boundary groupings between the 17-class model and the random groupings",
         (r.acc, "FLAV_F0", "R16_Q1", "above"), (r.acc, "FLAV_F1", "FLAV_F0", "above"), (r.acc, "FLAV_F1R", "FLAV_F0", "above"),
         (r.acc, RAND, "FLAV_F1", "above"), (r.acc, RAND, "FLAV_F1R", "above"))
@@ -668,6 +672,7 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
     out = {"Kfull": len(set(maps["L188"].values())), "Kres": len(set(maps["L162"].values())),
            "Kmid": len(set(maps["R42_Q1"].values())), "Kcoarse": len(set(maps["R16_Q1"].values())),
            "VRunsWord": one({len(runs[a]) for a in NESTED}), "VMassRunsWord": one({len(runs[m]) for m, _ in MASS}),
+           "VFlavRunsWord": one({len(runs[a]) + len(FT.third(REPO, data).get(a, [])) for a in FLAV}),
            "VRandWord": MT.words(len([c for c in maps if c.startswith("RAND2_p")])),
            "VScratchRunsWord": MT.words(len(R.FT_SCRATCH_MODELS)),
            # the abstract's whole percents
@@ -874,6 +879,21 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
     return "% written by experiments/FIGS/mlst_v2_tables.py\n" + "".join(rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in out.items())
 
 
+def flav_lp(lp_vals, runs: dict, third: dict, data: pathlib.Path) -> dict:
+    """{flavor-boundary grouping: its runs' frozen JetClass-II linear-probe accuracies}: lp_vals(grouping) (Table 2's
+    source, the paper runs), then each third run (flav_third.third) from its v5 fit, which must give lp_vals' values for
+    the paper runs."""
+    out = {}
+    for a in FLAV:
+        v = list(lp_vals(a))
+        if a in third:
+            if [FT.fits_accuracy(data, m) for m in runs[a]] != v:
+                raise SystemExit(f"FATAL: {a}: the v5 fits of {runs[a]} are not Table 2's values {v}")
+            v += [FT.fits_accuracy(data, m) for m in third[a]]
+        out[a] = v
+    return out
+
+
 def pi_prose_1126(got, r, lp, ft, mean, vals, pct, pts, out, xfits, XR, runs) -> dict:
     """The numbers of the PI's text of 2026-11-26 (pi_prose_1126.tex, LEDGER 34) that no earlier macro gives, and the
     words it uses for ratios ("fourfold", "more than a third", "a quarter", "about half a point"), checked here so
@@ -900,8 +920,11 @@ def pi_prose_1126(got, r, lp, ft, mean, vals, pct, pts, out, xfits, XR, runs) ->
     if o["VDFtJcOneMassResOne"] != o["VDFtJcOneMassCoarseOne"]:
         raise SystemExit("FATAL: 'by ... points on JetClass, at both label sets' needs one value: "
                          f"{o['VDFtJcOneMassResOne']} and {o['VDFtJcOneMassCoarseOne']}")
-    o["VLpJcTwoFlavZero"] = pct(lp, J2, "FLAV_F0")
-    o["VLpJcTwoFlavOne"], o["VLpJcTwoFlavOneR"] = pct(lp, J2, "FLAV_F1"), pct(lp, J2, "FLAV_F1R")
+    data = REPO / "experiments/FIGS/data/v2"
+    fl = flav_lp(lambda a: vals(lp, J2, a), runs, FT.third(REPO, data), data)
+    fmean = lambda a: float(np.mean(fl[a]))                                                   # noqa: E731
+    o["VLpJcTwoFlavZero"] = f"{100 * fmean('FLAV_F0'):.1f}"
+    o["VLpJcTwoFlavOne"], o["VLpJcTwoFlavOneR"] = f"{100 * fmean('FLAV_F1'):.1f}", f"{100 * fmean('FLAV_F1R'):.1f}"
     # ledger 35, second pass (editor F04): how far the fine-tuned 188-class model ends below its own probe
     o["VDCsLpGap"] = f"{100 * (mean(lp, J2, 'L188') - mean(ft, J2, 'L188')):.1f}"
     # ledger 35 (one framing of the recovered share): fine-tuning recovers "about three quarters" of the frozen gap
@@ -919,9 +942,9 @@ def pi_prose_1126(got, r, lp, ft, mean, vals, pct, pts, out, xfits, XR, runs) ->
     rs = [S(a) for a in sep if a.startswith("RAND2_p")]
     o["VSepRandLo"], o["VSepRandHi"] = f"{min(rs):.2f}", f"{max(rs):.2f}"
     o["VSepNWord"] = MT.words(len(sep))
-    if not (S("R42_Q1") > max(S("FLAV_F0"), S("FLAV_F1")) and mean(lp, J2, "R42_Q1") < min(mean(lp, J2, "FLAV_F0"), mean(lp, J2, "FLAV_F1"))):
+    if not (S("R42_Q1") > max(S("FLAV_F0"), S("FLAV_F1")) and mean(lp, J2, "R42_Q1") < min(fmean("FLAV_F0"), fmean("FLAV_F1"))):
         raise SystemExit("FATAL: the S(L) residual the text names (43 classes above the flavor-boundary groupings in S, below in accuracy) no longer holds")
-    o["VDLpJcTwoFlavZero"] = f"{100 * (mean(lp, J2, 'FLAV_F0') - mean(lp, J2, 'R16_Q1')):.1f}"
+    o["VDLpJcTwoFlavZero"] = f"{100 * (fmean('FLAV_F0') - mean(lp, J2, 'R16_Q1')):.1f}"
     # Sophon's output-score selection of X->bb at one decimal
     recs = [XR.readout(xfits.get(m, {}).get("xbb", {}), "zero_shot_xbb") for m in runs["L188"]]
     o["VXbbDirectFullOne"] = f"{100 * float(np.mean([x['eps_s_at_star'] for x in recs])):.1f}"
@@ -1588,7 +1611,9 @@ def main() -> int:
     if bad:      # STYLE section 4: the build stops when a sentence's test is missing or fails
         raise SystemExit("FATAL: a clause of the text without a passing test:\n" + "\n".join(bad))
     runs = R._pooled(got["summary"][4])
-    out = {"table1.tex": table1(maps, runs), "table2.tex": t2, "table3.tex": t3,
+    third = FT.third(REPO, REPO / "experiments/FIGS/data/v2")
+    out = {"table1.tex": table1(maps, {**runs, **{a: runs[a] + t for a, t in third.items()}},
+                                sum(len(t) for t in third.values())), "table2.tex": t2, "table3.tex": t3,
            "numbers.tex": numbers(got, lp_cols, ft_cols, maps, runs),
            "pending.txt": "".join(f"Table 3 | {r} | {c}\n" for r, c in pending),
            "results_generated.tex": built["results_generated.tex"],

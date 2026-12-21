@@ -149,12 +149,33 @@ def column_places(all_vals: dict, out: dict) -> None:
 
 
 # ------------------------------------------------------------------ E2
+def _third_rej90(FT, data: pathlib.Path, pair: str, flav: dict, third: dict) -> dict:
+    """{third run: its Rej90 record for pair} from its own file, which must hold that run alone and score the test jets
+    of the two-run file."""
+    out = {}
+    for ms in third.values():
+        for m in ms:
+            f = FT.e38_file(data, pair, m)
+            got = json.loads(f.read_text())["models"]
+            if set(got) != {m}:
+                raise SystemExit(f"FATAL: E2 {f} holds {sorted(got)}, not {m} alone")
+            if {r["rows_sha256"] for r in flav.values()} != {got[m]["rows_sha256"]}:
+                raise SystemExit(f"FATAL: E2 {f}: not the test jets of e38/rej90_flav_{pair}.json")
+            out[m] = got[m]
+    return out
+
+
 def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list, str]:
     """Rej90 for the seven pairs and every label set: the nested sets and the random groupings from pairs_rej90/, the
     flavor-boundary groupings from e38/rej90_flav_<pair>.json (two runs each), X->gg vs X->qq included (boot-e38gg,
-    user 2026-12-12). Status from the label maps (mlst_results.merge_status; X->gg vs X->qq from the ledger 33 export,
-    which has none for the flavor-boundary groupings: blank)."""
+    user 2026-12-12), and each grouping's third run from its own e38/rej90_flav_<pair>_<run>.json once flav_third finds
+    every third run pulled (LEDGER 2026-12-21). Status from the label maps (mlst_results.merge_status; X->gg vs X->qq
+    from the ledger 33 export, which has none for the flavor-boundary groupings: blank)."""
+    import flav_third as FT
     import make_tables as MT
+    third = FT.third(root, data)
+    if FT.status(root, data):
+        print(FT.status(root, data))
     status = R.merge_status(root)
     ggx = json.loads((data / "stats/ledger33_exports.json").read_text())["gg_vs_qq"]
     gg = {**ggx["status_of_label_sets"], **{a: r["status"] for a, r in ggx["random_groupings"].items()}}
@@ -163,6 +184,8 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
         base = json.loads((data / f"pairs_rej90/{pair}.json").read_text())["models"]
         flav_f = data / f"e38/rej90_flav_{pair}.json"
         flav = json.loads(flav_f.read_text())["models"] if flav_f.exists() else None
+        if third and flav is not None:
+            flav = {**flav, **_third_rej90(FT, data, pair, flav, third)}
         st = lambda a: gg.get(a, "") if pair == "gg_vs_qq" else status[a][pair]  # noqa: E731
         vals = {}
         for arm, w in SETS:
@@ -175,7 +198,7 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
             if flav is None:
                 out[f"VRejNinetyTab{pw}{w}"] = "--"
                 continue
-            ms = list(runs[arm])
+            ms = list(runs[arm]) + third.get(arm, [])
             if not all(m in flav for m in ms):
                 raise SystemExit(f"FATAL: E2 {flav_f} lacks runs of {arm}: {ms}")
             low = [(m, flav[m]["n_bkg_pass"]) for m in ms if flav[m]["n_bkg_pass"] < 20]
@@ -232,7 +255,10 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
 
 # RW-D (user 2026-12-16): ratios of mean Rej90 between two label sets, for the text's "a factor of"; one decimal, from
 # the unrounded run values. (pair, numerator, denominator). BOTH_RUNS_ABOVE: the flavor-boundary comparisons the text
-# states for each run (both runs of the b-quark boundary above both runs of the random reassignment); the build stops if not.
+# states (the b-quark boundary above the random reassignment); the build stops if not. With two runs a grouping: both
+# runs above both runs. With three (flav_third, LEDGER 2026-12-21): the difference of the means above three times its
+# uncertainty (section 3.5, rule c), the uncertainty the runs' SDs (ddof 1) in quadrature, as Table E2 without a test
+# sample (aux_diffs): there is no bootstrap of the flavor-boundary Rej90.
 RWD_FACTORS = (("Bb", "R42_Q1", "RAND"), ("Bb", "RAND", "R16_Q1"), ("Bb", "L188", "R16_Q1"), ("Bb", "R42_Q1", "R16_Q1"),
                ("Bb", "L162", "R42_Q1"), ("QcdB", "R42_Q1", "R16_Q1"), ("QcdB", "RAND", "R16_Q1"),
                ("Bb", "FLAV_F1", "FLAV_F1R"), ("Bbqq", "FLAV_F1", "FLAV_F1R"), ("QcdBb", "FLAV_F1", "FLAV_F1R"),
@@ -250,11 +276,23 @@ def rwd_factors(all_vals: dict) -> tuple[dict, list]:
         out[f"VRejFactor{pw}{RWD_WORD[a]}Over{RWD_WORD[b]}"] = f"{f:.1f}" if f < 9.95 else f"{f:.0f}"
         lines.append(f"RWD factor {pw}: {a} / {b} = {f:.4f}")
     for pw, a, b in BOTH_RUNS_ABOVE:
-        if not min(all_vals[pw][a]) > max(all_vals[pw][b]):
-            raise SystemExit(f"FATAL: RWD {pw}: not every run of {a} {all_vals[pw][a]} above every run of {b} "
-                             f"{all_vals[pw][b]}")
-        lines.append(f"RWD both runs {pw}: {a} {all_vals[pw][a]} > {b} {all_vals[pw][b]}")
+        va, vb = all_vals[pw][a], all_vals[pw][b]
+        if len(va) == len(vb) == 2:
+            if not min(va) > max(vb):
+                raise SystemExit(f"FATAL: RWD {pw}: not every run of {a} {va} above every run of {b} {vb}")
+            lines.append(f"RWD both runs {pw}: {a} {va} > {b} {vb}")
+            continue
+        d, sigma = significance(va, vb)
+        if not d > 3 * sigma:
+            raise SystemExit(f"FATAL: RWD {pw}: {a} - {b} = {d:.4g} +- {sigma:.3g} ({d / sigma:+.2f} sigma), not "
+                             f"significantly above")
+        lines.append(f"RWD {pw}: {a} - {b} = {d:.4g} +- {sigma:.3g} ({d / sigma:+.2f} sigma, {len(va)} and {len(vb)} runs)")
     return out, lines
+
+
+def significance(a: list, b: list) -> tuple[float, float]:
+    """(mean of a - mean of b, the runs' SDs in quadrature): two label sets' runs, unpaired."""
+    return float(np.mean(a) - np.mean(b)), math.hypot(float(np.std(a, ddof=1)), float(np.std(b, ddof=1)))
 
 
 def rwd_boundary(root: pathlib.Path) -> tuple[dict, list]:

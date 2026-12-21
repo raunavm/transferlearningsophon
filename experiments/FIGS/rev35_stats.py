@@ -71,8 +71,14 @@ def naive(g: np.ndarray) -> float:
 
 
 def accuracy(arm: str) -> list[float]:
+    """The label set's runs' frozen JetClass-II probe accuracies: every pulled v5 fit of its runs except the
+    flavor-boundary third runs, which come only through flav_third (all three pulled, LEDGER 2026-12-21)."""
+    import flav_third as FT
+    third = set(FT.listed(REPO))
+    files = [f for f in sorted((DATA / "linprobe/fits_v5").glob(f"{RUNS[arm]}-s*.json")) if f.stem not in third]
+    files += [FT.fits_file(DATA, m) for m in FT.third(REPO, DATA).get(arm, [])]
     out = []
-    for f in sorted((DATA / "linprobe/fits_v5").glob(f"{RUNS[arm]}-s*.json")):
+    for f in files:
         out.append(json.loads(f.read_text())["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"])
     if not out:
         raise SystemExit(f"FATAL: no frozen JetClass-II probe for {arm}")
