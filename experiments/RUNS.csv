@@ -3899,3 +3899,9 @@ render-checkpoint-b895d03-raunav,2026-12-21T06:1xZ,launched,"render at b895d03 t
 mtx2-tests-flavp3-b895d03-raunav,2026-12-21T06:20Z,done,"97 passed, 1 failed (test fixture mkdir without parents) -> fixed 657c50b",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flavp3-b895d03-raunav.yaml
 render-checkpoint-b895d03-raunav,2026-12-21T06:18Z,done,"RENDER COMPLETE; checkpoint.txt and floats.txt identical to fd7fb4d's; overfull 0",experiments/FIGS/k8s/job-render-checkpoint-b895d03-raunav.yaml
 mtx2-tests-flavp3b-657c50b-raunav,2026-12-21T06:3xZ,done,"test_flav_s3_part3 15 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flavp3b-657c50b-raunav.yaml
+refit5-fit-flavf0-s3-raunav,2026-12-21T11:15Z,done,"flavf0-s3 probe refit complete (9 h CPU); attn jc2bal-attn-flavf0-s3 also complete",experiments/EVAL/k8s/v2/refit_v5/job-refit5-fit-flavf0-s3-raunav.yaml
+pull-host-raunav,2026-12-21T11:15Z,launched,"read-only pull pod relaunched (previous expired after 8 h)",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+boot-e38-flavf0-s3-raunav,2026-12-21T11:15Z,launched,"flavf0-s3 step 5: e38 bootstrap tests (CPU, tag mtx-s4.09)",experiments/STATS/k8s/job-boot-e38-flavf0-s3-raunav.yaml
+gallery-data-probe-v5-flavf0-s3-raunav,2026-12-21T11:17Z,launched,"flavf0-s3 step 6: probe-v5-flav gallery data (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-gallery-data-probe-v5-flavf0-s3-raunav.yaml
+readout-pairs188-flavf0-s3-raunav,2026-12-21T11:18Z,launched,"flavf0-s3 step 7: pairs188-flav readout (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-readout-pairs188-flavf0-s3-raunav.yaml
+ssl-epprobe-e009-raunav,2026-12-21T11:19Z,launched,"SSL run 1 epoch-10 frozen probe + untrained/188-class references (CPU, tag mtx-epprobe.1); waits for net_epoch-9_state.pt",experiments/EVAL/k8s/job-ssl-epprobe-e009-raunav.yaml
