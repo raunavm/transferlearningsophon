@@ -3916,3 +3916,5 @@ mtx2-tests-sslrb-0153e61-raunav,2026-12-21T20:08Z,launched,"SSL resonance mean-t
 mtx2-tests-sslrb-0153e61-raunav,2026-12-21T20:11Z,done,"772 passed, 2 failed: test checked a quoted --branch; boot builder clones unquoted -> test fixed 4fd6cde8",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslrb-0153e61-raunav.yaml
 mtx2-tests-sslrb2-4fd6cde-raunav,2026-12-21T20:11Z,launched,"retest after the branch-check test fix",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslrb2-4fd6cde-raunav.yaml
 mtx2-tests-sslrb2-4fd6cde-raunav,2026-12-21T20:12Z,done,"35 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslrb2-4fd6cde-raunav.yaml
+mtx2-tests-reviewfix-5640d26-raunav,2026-12-21T20:21Z,launched,"manuscript and reference tests after the text fixes",experiments/MTX/k8s/v2/tests/job-mtx2-tests-reviewfix-5640d26-raunav.yaml
+render-checkpoint-5640d26-raunav,2026-12-21T20:22Z,launched,"paper build after the text fixes",experiments/FIGS/k8s/job-render-checkpoint-5640d26-raunav.yaml
