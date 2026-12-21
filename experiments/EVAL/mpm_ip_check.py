@@ -185,7 +185,8 @@ def main(argv=None) -> int:
     for p in (t, r, s):
         p.add_argument("--out", type=pathlib.Path, required=True)
     a = ap.parse_args(argv)
-    doc = {"tokens": tokens, "rej": rej, "subset": subset}[a.cmd](a)
+    tf32 = _load("extract_features", "experiments/EVAL/extract_features.py").strict_fp32()
+    doc = {"tokens": tokens, "rej": rej, "subset": subset}[a.cmd](a) | {"tf32": tf32}
     doc["script_sha256"] = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
     a.out.write_text(json.dumps(doc, indent=1) + "\n")
     print(json.dumps({k: v for k, v in doc.items() if k in ("r2_held", "rej90_bb_vs_cc", "n_jets")}, indent=1))
