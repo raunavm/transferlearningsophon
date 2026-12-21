@@ -137,7 +137,9 @@ def test_the_refit_takes_the_third_run_with_skip_old(tmp_path, monkeypatch, caps
     assert R5.main(["--tag", T, "fit", "--models", RUN]) == 0
     assert sorted(p.name for p in (tmp_path / "k8s").iterdir()) == ["job-refit5-fit-flavf0-s3-raunav.yaml"]
     pinned = (tmp_path / "k8s" / "job-refit5-fit-flavf0-s3-raunav.yaml").read_text()
-    assert pinned == R5.pin_cpu(text, R5.FAMILY_CPU["linear"]) and "node-2-6.sdsc.optiputer.net" in pinned
+    # main builds at its default parallelism; one model is one completion either way
+    assert pinned == R5.pin_cpu(text.replace("parallelism: 1\n", "parallelism: 5\n"), R5.FAMILY_CPU["linear"])
+    assert "node-2-6.sdsc.optiputer.net" in pinned
     for argv in (["--tag", T, "fit", "fill", "--models", RUN], ["--tag", T, "fit", "--models", "mtx-l188-s1"]):
         with pytest.raises(SystemExit):
             R5.main(argv)
