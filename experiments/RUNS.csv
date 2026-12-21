@@ -3990,3 +3990,4 @@ mtx2-tests-suite5-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 5 o
 mtx2-tests-suite6-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 6 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite6-6e76ee5-raunav.yaml
 mtx2-tests-suite7-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 7 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite7-6e76ee5-raunav.yaml
 mtx2-tests-suite8-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 8 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite8-6e76ee5-raunav.yaml
+ssl-bench-raunav,2026-12-21T23:57Z,launched,"speed test of the SSL step: profile, 1/2/4 cards (user 21 Dec)",experiments/MTX/k8s/v2/job-ssl-bench-raunav.yaml
