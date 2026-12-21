@@ -10,7 +10,7 @@ prints the mean, the sample standard deviation and the differences of every quan
 stored in comparisons.txt.
 
 Not included: the terms from resampled test jets that enter some uncertainties (appendices @app:training@ and @app:mass@), the ROC curves of
-figures @fig:boundary@, @fig:transfer@ and @fig:otherpairs@, and the published values of table @tab:published@.
+figures @fig:boundary@, @fig:transfer@ and @fig:otherpairs@, and the values of table @tab:published@ taken from other papers.
 
 
 FILES
@@ -31,7 +31,8 @@ measurements.csv   One value per trained model.
 
     quantity                                           in the paper
     JetClass-II and JetClass accuracy                  tables @tab:probes@, @tab:mlpgap@ and @tab:size@, figures @fig:rankings@, @fig:finetune@ and @fig:probescaling@
-    top tagging, quark-gluon                           table @tab:probes@, figure @fig:probescaling@
+    top tagging, quark-gluon                           tables @tab:probes@ and @tab:published@, figure @fig:probescaling@
+    pretraining validation accuracy                    table @tab:auxmass@, the checkpoint used
     background rejection at 90% signal efficiency      tables @tab:rejninety@ and @tab:flavrej@, figure @fig:boundary@
     signal efficiency at 1% background                 table @tab:rejninety@, figure @fig:rankings@
     JetClass recall                                    figure @fig:transfer@
@@ -47,6 +48,10 @@ label_maps.csv   One row per JetClass-II class. class_index and class_name are t
     sampling_group is the group whose weight the class is drawn with, the same for every label set. The remaining columns
     give the class of each label set, counted from zero (table @tab:classmap@ counts from one). The random groupings are
     described in appendix @app:random@ and the three flavor-boundary groupings in appendix @app:flavor@.
+
+jetclass2_recall.csv   The fraction of the jets of each JetClass-II class that the linear probe on the class token identifies, in
+    percent, one column per model. "merged in 43 classes" and "merged in 17 classes" give the category of the class in
+    table @tab:eone@.
 
 sampling_groups.csv   The 30 sampling groups and their relative weights before normalization.
 

@@ -54,6 +54,17 @@ def test_reproduce_pairs_runs_and_adds_random_spreads_in_quadrature(folder):
     assert [x for x, _ in SU.uncovered(text, list(SU._reproduce().summary()))] == ["12.0 ± 1.0"]
 
 
+def test_recall_changes_by_category_are_table_c1s(folder):
+    R = importlib.import_module("mlst_results")
+    runs = {a: [f"mtx-{b}-s{k}" for k in (1, 2, 3)] for a, b in
+            (("L188", "l188"), ("L162", "l162"), ("R42_Q1", "r42q1"), ("R16_Q1", "r16q1"))}
+    runs.update({a: [f"mtx-{a.lower().replace('_', '')}-s{s}"] for a, s in zip(R.RAND, (1, 2, 1, 2, 2))})
+    SU._csv("jetclass2_recall.csv", *SU.recalls(R, DATA, runs))
+    got = {(a, b): (round(m, 1), round(s, 1), n) for a, b, m, s, n in SU._reproduce().recall_changes()}
+    assert got["43 classes minus 188 classes", "lepton flavor"] == (-16.5, 1.4, 34)
+    assert got["17 classes minus 188 classes", "quark flavor"] == (-7.7, 0.2, 77)
+
+
 def test_rounded_whole_numbers_are_matched():
     pool = [("k", "a", 1465.7, 70.4, 3)]
     assert SU.uncovered("1,470 ± 70", pool) == []

@@ -35,7 +35,8 @@ CLASS, FT = READOUT["class_token"], READOUT["fine-tuned"]
 FIELDS = ("quantity", "readout", "training_jets", "label_set", "run", "value")
 EFF_KEY = "eps_s_at_eps_b_0.01"
 FILES = ("README.txt", "reproduce.py", "comparisons.txt", "measurements.csv", "pretraining_validation.csv",
-         "label_maps.csv", "sampling_groups.csv", "sample_counts.csv")
+         "label_maps.csv", "jetclass2_recall.csv", "sampling_groups.csv", "sample_counts.csv")
+MERGED = {"Qcd": "QCD", "Quark": "quark flavor", "Lepton": "lepton flavor", "Both": "quark + lepton", "Neither": "no flavor partner"}
 
 
 def _csv(name: str, fields, rows: list) -> None:
@@ -120,6 +121,13 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
                 v = get(arm)
                 if v:
                     add(q, ro, n, a, [f * x for x in v])
+    # table D1: the two rows of this work on the binary benchmarks
+    for key, n, *_ in R.SUMMARY_PANELS:
+        if key in ("top", "qg"):
+            for met, q in (("auc", "AUC"), ("r50", "rejection at 50% signal efficiency")):
+                g = R.summary_ft(sizes.per, key, n, met)
+                add(f"{word['top' if key == 'top' else 'quark/gluon']} {q}", FT, n, "L188", [g(m) for m in mem["L188"]])
+                add(f"{word['top' if key == 'top' else 'quark/gluon']} {q}", FT, n, "SCRATCH", R.summary_scratch(sizes.per, key, n, met))
     # table C5 and figure 4, the sizes below the largest
     for t, task in (("jc2b", "JetClass-II"), ("jc1", "JetClass")):
         for n in sizes.sizes(t):
@@ -183,6 +191,11 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
             for a, ms in {**mem, **({"SCRATCH": list(V38.FT_SCRATCH)} if ro == FT else {})}.items():
                 add(f"JetClass recall, {c.removeprefix('label_')} (%)", ro, 1_000_000, a,
                     [100 * doc["models"][m]["recall"][i] for m in ms])
+    # table E1: the validation accuracy of the checkpoint used, the best of the last ten epochs
+    for a in (*nested, *mass, "RAND", *flav):
+        add("pretraining validation accuracy, own classes (%)", "pretrained output layer", "", a,
+            [100 * max(e["val_acc"] for e in sorted(_read(data / f"compute/{m}.json")["epochs"], key=lambda e: e["epoch"])[-10:])
+             for m in {**mem, **mem3}[a]])
     # table C4: the resonance benchmark
     for sig, s in (("xbb", "X->bb"), ("xbs", "X->bs")):
         q = f"resonance benchmark {s}, signal efficiency at 1% QCD acceptance (%)"
@@ -212,6 +225,20 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
     return out
 
 
+def recalls(R, data: pathlib.Path, runs: dict) -> tuple:
+    """(fields, rows) of jetclass2_recall.csv: the linear probe's recall of each JetClass-II class in percent, one column a
+    run, and the labels each class shares with 43 and 17 classes (table C1's categories, v2_rev38._kind)."""
+    import v2_rev38 as V38
+    doc = _read(data / "perclass_recall/probe_jc2.json")
+    kind, names = V38._kind(R, REPO), V38._names(REPO)
+    cols = [(f"{NAME[a]}, run {i}", doc["models"][m]["recall"]) for a in ("L188", "L162", "R42_Q1", "R16_Q1")
+            for i, m in enumerate(runs[a], 1)] + \
+           [(f"{NAME['RAND']} {i}", doc["models"][runs[a][0]]["recall"]) for i, a in enumerate(R.RAND, 1)]
+    return (["class_index", "class_name", "merged in 43 classes", "merged in 17 classes", *(n for n, _ in cols)],
+            [[c, names[c], MERGED[kind("R42_Q1", c)], MERGED[kind("R16_Q1", c)], *(f"{100 * v[c]:.6g}" for _, v in cols)]
+             for c in range(188)])
+
+
 def validation(data: pathlib.Path, runs: dict, R, third: dict) -> list:
     """The validation accuracy after every pretraining epoch: (label set, run, epoch, accuracy in percent)."""
     mem = {a: [runs[x][0] for x in R.RAND] if a == "RAND" else list(runs[a]) + third.get(a, [])
@@ -223,6 +250,7 @@ def validation(data: pathlib.Path, runs: dict, R, third: dict) -> list:
 def write(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, third: dict, ssl: list) -> None:
     label_files(data)
     _csv("measurements.csv", FIELDS, measurements(R, data, runs, lp_vals, ft_vals, sizes, third, ssl))
+    _csv("jetclass2_recall.csv", *recalls(R, data, runs))
     _csv("pretraining_validation.csv", ("label_set", "run", "epoch", "accuracy"), validation(data, runs, R, third))
 
 
@@ -266,7 +294,8 @@ def package(aux: pathlib.Path, text: pathlib.Path, numbers: pathlib.Path, out: p
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for f in FILES:
             z.writestr(f, readme if f == "README.txt" else (OUT / f).read_text())
-    left = uncovered(text.read_text(), list(_reproduce().summary()))
+    rep = _reproduce()
+    left = uncovered(text.read_text(), [*rep.summary(), *((a, b, m, s, n) for a, b, m, s, n in rep.recall_changes())])
     print(f"SUPPLEMENT: {len(FILES)} files, {out.stat().st_size} bytes; values of the paper not in it: {len(left)}")
     for v, ln in left:
         print(f"  {v:18} | {ln}")

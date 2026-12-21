@@ -40,17 +40,21 @@ def blocks():
     return out
 
 
-def differences(sets):
+def differences(sets, quantity=""):
     """(name, mean, standard deviation): runs of the nested label sets share a seed and are paired; for the random
     groupings and the mass regression the two standard deviations add in quadrature."""
     pairs = [(NESTED[0], NESTED[1]), (NESTED[1], NESTED[2]), (NESTED[2], NESTED[3]), (NESTED[0], NESTED[2]),
              (NESTED[0], NESTED[3])]
+    if "own classes" in quantity:      # each label set on its own classes: only the mass regression compares
+        pairs = []
     for a, b in pairs:
         if a in sets and b in sets:
             d = [x - y for x, y in zip(sets[a], sets[b])]
             yield f"{a} minus {b}", mean(d), stdev(d)
     loose = [(NESTED[0], RANDOM), (RANDOM, NESTED[2]), (NESTED[1] + MASS, NESTED[1]), (NESTED[3] + MASS, NESTED[3]),
              (NESTED[0], "trained from scratch")]
+    if "own classes" in quantity:
+        loose = [p for p in loose if MASS in p[0]]
     for a, b in loose:
         if a in sets and b in sets:
             yield f"{a} minus {b}", mean(sets[a]) - mean(sets[b]), hypot(stdev(sets[a]), stdev(sets[b]))
@@ -61,12 +65,23 @@ def summary():
     for key, sets in blocks().items():
         for a, v in sets.items():
             yield key, a, mean(v), stdev(v) if len(v) > 1 else None, len(v)
-        for name, m, s in differences(sets):
+        for name, m, s in differences(sets, key[0]):
             yield key, name, m, s, None
         if "rejection" in key[0]:
             for a, b in ((NESTED[0], NESTED[3]), (RANDOM, NESTED[3]), (NESTED[2], RANDOM), (NESTED[2], NESTED[3])):
                 if a in sets and b in sets:
                     yield key, f"ratio {a} / {b}", mean(sets[a]) / mean(sets[b]), None, None
+
+
+def recall_changes():
+    """(comparison, category, mean change of recall in percentage points, standard deviation, number of classes)."""
+    table = rows("jetclass2_recall.csv")
+    for coarse, base in ((NESTED[2], NESTED[0]), (NESTED[2], NESTED[1]), (NESTED[3], NESTED[0]), (NESTED[3], NESTED[1])):
+        category = f"merged in {coarse}"
+        for kind in sorted({r[category] for r in table}):
+            part = [r for r in table if r[category] == kind]
+            d = [mean(float(r[f"{coarse}, run {k}"]) - float(r[f"{base}, run {k}"]) for r in part) for k in (1, 2, 3)]
+            yield f"{coarse} minus {base}", kind, mean(d), stdev(d), len(part)
 
 
 def check_maps():
@@ -88,6 +103,9 @@ def main():
             print(f"\n{quantity}\n  {readout}" + (f", {int(jets):,} training jets" if jets else ""))
             last = key
         print(f"    {name:62} {m:10.4f}" + (f" +/- {s:8.4f}" if s is not None else "") + (f"   n={n}" if n else ""))
+    print("\nJetClass-II recall, linear probe on the class token, mean change by category (percentage points)")
+    for step, kind, m, s, n in recall_changes():
+        print(f"    {step + ', ' + kind:62} {m:10.4f} +/- {s:8.4f}   {n} classes")
 
 
 if __name__ == "__main__":
