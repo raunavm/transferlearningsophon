@@ -100,3 +100,15 @@ def test_the_class_token_check_refuses_other_jets_checkpoints_and_values(tmp_pat
     for bad in ("rows", "ckpt", "vals"):
         with pytest.raises(SystemExit):
             P.class_check(tmp_path / "a", tmp_path / bad)
+
+
+def test_a_part_that_fails_fails_the_pod():
+    """The three parts of a model run side by side; the pod waits for all and stops on any that fails."""
+    x = _script(B.x_spec(T, 1, "64Gi")[1])
+    tail = x[x.index("{\nxbx xbb/train"):x.index('echo "PEAK_BYTES')].replace(B.XB.STAGE, "/nonexistent")
+    assert tail.count("& P") == 3 and tail.count("wait ${P") == 3
+    for bad in ("none", "xbb/val", "val", "test"):
+        stub = 'set -euo pipefail\nls () { echo f; }\nTEST1=t\n' + "".join(
+            f'{fn} () {{ sleep 0.1; [ "$1" != "{bad}" ] || exit 1; }}\n' for fn in ("xbx", "jc1"))
+        r = subprocess.run(["bash"], input=stub + tail + "echo ALL\n", text=True, capture_output=True)
+        assert (r.returncode == 0 and "ALL" in r.stdout) == (bad == "none"), (bad, r)

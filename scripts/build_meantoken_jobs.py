@@ -105,15 +105,17 @@ jc1 () {{
   finish ${{OUT}} jc1/${{NAME}}
 }}
 """
+    # one data worker leaves the card 35% busy: the independent parts of a model run side by side on it
+    runs = []
     if "xbx" in parts:
-        for g in XB.IHEP_SIGNALS:
-            s += (f"xbx {g}/train $(ls {XB.STAGE}/pairs/{g}/train_*.parquet | sort)\nxbx {g}/val {XB.STAGE}/pairs/{g}/val.parquet\n"
-                  f"xbx {g}/eval $(ls {XB.STAGE}/{g}/eval/*.parquet | sort)\n")
-        s += f"xbx qcd/eval $(ls {XB.STAGE}/qcd/eval/*.parquet | sort)\n"
+        r = "".join(f"xbx {g}/train $(ls {XB.STAGE}/pairs/{g}/train_*.parquet | sort)\nxbx {g}/val {XB.STAGE}/pairs/{g}/val.parquet\n"
+                    f"xbx {g}/eval $(ls {XB.STAGE}/{g}/eval/*.parquet | sort)\n" for g in XB.IHEP_SIGNALS)
+        runs.append(r + f"xbx qcd/eval $(ls {XB.STAGE}/qcd/eval/*.parquet | sort)\n")
     if "jc1" in parts:
         s += "\n".join(l.strip() for l in LPJ.LIST_TEST1.format(classes=LPJ.BF.JC1_CLASSES).splitlines()) + "\n"
-        s += (f"jc1 train_N1000000 {LPJ.JC1}/train_N1000000_s1.parquet\njc1 val {LPJ.JC1}/val.parquet\n"
-              "jc1 test ${TEST1}\n")
+        runs += [f"jc1 train_N1000000 {LPJ.JC1}/train_N1000000_s1.parquet\njc1 val {LPJ.JC1}/val.parquet\n",
+                 "jc1 test ${TEST1}\n"]
+    s += "".join(f"{{\n{r}}} & P{i}=$!\n" for i, r in enumerate(runs)) + "".join(f"wait ${{P{i}}}\n" for i in range(len(runs)))
     s += """echo "PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unknown)"
 echo "MEANTOKEN X ${MODEL} COMPLETE $(( $(date +%s) - T0 )) s"
 """
