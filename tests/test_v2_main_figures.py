@@ -379,6 +379,10 @@ def test_figC1_the_other_pairs_in_one_figure(figures):
     (a, b, c) = [ax.get_position() for ax in panels]
     assert a.y0 == pytest.approx(b.y0) == pytest.approx(c.y0) and a.x1 < b.x0 and b.x1 < c.x0
     assert [ax.get_ylabel() for ax in panels] == [V.PAIR_YLABEL, "", ""]
+    fig.canvas.draw()
+    for ax in [a for a in fig.axes if a not in panels and a.lines]:               # the x labels clear of one another
+        box = [t.get_window_extent() for t in ax.get_xticklabels() if t.get_text() and t.get_visible()]
+        assert all(p.x1 + 0.4 * p.width < q.x0 for p, q in zip(box, box[1:]))
     with V.names():
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS]
 

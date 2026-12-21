@@ -562,7 +562,8 @@ def pair_bkg_pass() -> dict:
 # ------------------------------------------------------------------ Fig. C1: the pair curves
 def _start_at_188(fig, step: float | None = None) -> None:
     """Each pair panel's x range starts where its 188-class curve does (ledger 34.3), every curve cut there; x ticks
-    every step (by default 0.1, or 0.05 over a range under 0.35)."""
+    every step (by default 0.1, or 0.05 over a range under 0.35), every second step over a range above 0.6, where the
+    labels of a narrow panel would touch."""
     ref = S.SERIES["L188"].lower()
     for ax in fig.axes:
         if not re.match(r"\([a-z]\)", ax.get_title()):
@@ -582,11 +583,11 @@ def _start_at_188(fig, step: float | None = None) -> None:
                     keep = x >= start - 1e-9             # every curve from the same efficiency
                     ln.set_data(x[keep], y[keep])
         ax.set_xlim(lo - pad, 1 + pad)
-        st = step or (0.1 if 1 - lo > 0.35 else 0.05)
+        st = (step or (0.1 if 1 - lo > 0.35 else 0.05)) * (2 if step and 1 - lo > 0.6 else 1)
         ax.xaxis.set_major_locator(ticker.MultipleLocator(st))
         ax.xaxis.set_minor_locator(ticker.MultipleLocator(st / 2))
         ax.xaxis.set_major_formatter(ticker.FuncFormatter(
-            lambda t, _, d=1 if st == 0.1 else 2: f"{t:.{d}f}" if t <= 1 + 1e-9 else ""))
+            lambda t, _, d=1 if st >= 0.1 else 2: f"{t:.{d}f}" if t <= 1 + 1e-9 else ""))
 
 
 def pair_curves(docs: dict, net: str, key: str):
