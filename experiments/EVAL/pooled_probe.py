@@ -89,6 +89,14 @@ def bbcc(pb, root: pathlib.Path, bal: pathlib.Path, model: str, probe, save) -> 
             "n_test_signal": int(te["signal"].size), "n_test_background": int(te["background"].size)}
 
 
+def checkpoint(d: pathlib.Path) -> str:
+    """The sha256 of the one checkpoint every split's tokens came from (extract_v2's manifests; audit 21 Dec, 1e)."""
+    ck = {json.loads(p.read_text())["checkpoint_sha256"] for p in d.glob(f"*/*/{CKPT}/manifest.json")}
+    if len(ck) != 1:
+        raise SystemExit(f"FATAL: {d}: the splits come from {len(ck)} checkpoints: {sorted(ck)}")
+    return ck.pop()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", required=True)
@@ -105,7 +113,8 @@ def main(argv=None) -> int:
     pb.set_grid("v5")
     probe = _load("probe", "experiments/EVAL/probe.py")
     save = pb.lp.saver(a.probs_out, a.model, CKPT)
-    doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", **pb.grid_record("v5"),
+    doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", "checkpoint_sha256": checkpoint(a.root / a.model),
+           **pb.grid_record("v5"),
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
            "cells": {CKPT: {"jc2bal": {"1000000": jc2bal(pb, a.root, a.model, save)},
                             "jc2bal_pairs": {PAIR: bbcc(pb, a.root, a.bal, a.model, probe, save)}}}}
