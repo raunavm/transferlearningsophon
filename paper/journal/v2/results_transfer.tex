@@ -13,6 +13,8 @@ where the corresponding efficiencies are \VXbsFull\% and \VXbsCoarse\%
 (figure~\ref{fig:transfer}(b)). Training the full network from scratch on the
 same $X\to bs$ and QCD samples gives only \VXbsScratch\% (table~\ref{tab:resonance}).
 
+\vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
+
 For $X\to b\bar b$ we can also form a discriminant directly from the
 pretrained output probabilities, summing the scores of the QCD classes
 in the denominator as in equation~\eqref{eq:discriminant}.
@@ -21,8 +23,6 @@ for the \Kfull-class model, compared with \VXbbFull\% after fitting a new
 classifier to the frozen features. For $X\to bs$, the output for $X\to bq$ gives
 \VXbsNearFull\%, compared with \VXbsFull\% for the new classifier. The benefit of
 detailed labels thus extends to a decay outside the pretraining classes.
-
-\vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
 On the separate JetClass sample, the effect of the pretraining labels is
 concentrated in a few decay channels. The difference in overall accuracy
@@ -35,5 +35,7 @@ lead to appreciably lower recall for $H\to c\bar c$ and $H\to b\bar b$
 fine-tuning, the accuracy difference falls to
 \absv{\TpVPdFtJcOneAccCoarseFull} points and the recall differences narrow
 for both Higgs decays (figures~\ref{fig:finetune}(b) and~\ref{fig:transfer}(d)).
+
+\input{tables/table2}
 
 \input{results_topqg}
