@@ -1667,6 +1667,9 @@ def main() -> int:
         out[f] = space_after_powers(out[f])
     for f, text in out.items():
         (d / f).write_text(text)
+    import v2_supplement
+    v2_supplement.write(R, data, runs, lp_cols, ft_cols, SZ.Sizes(R, got["summary"][3], runs, ssl=SS.ssl_ft(R, data) if ssl else {}),
+                        third, ssl)
     print("V2 TABLES COMPLETE")
     return 0
 

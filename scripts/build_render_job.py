@@ -224,6 +224,15 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
               || echo "no review.pdf"
           fi
           for f in checkpoint floats; do pdftotext -layout ${OUT}/${f}.pdf ${OUT}/${f}.txt || exit 7; done
+          # user 2026-12-21, item 5: the numerical supplement (experiments/FIGS/v2_supplement.py)
+          python3 experiments/FIGS/v2_supplement.py --aux paper/journal/v2/checkpoint.aux --text ${OUT}/checkpoint.txt \\
+            --numbers paper/journal/v2/tables/numbers.tex --out ${OUT}/supplement.zip > ${OUT}/supplement.txt 2>&1 \\
+            || { echo "FATAL: no supplement"; tail -5 ${OUT}/supplement.txt; exit 8; }
+          head -1 ${OUT}/supplement.txt
+          # the journal's version, compiled from its own zipped source (scripts/build_iop.py)
+          python3 scripts/build_iop.py --tectonic /workspace/tectonic/tectonic --out ${OUT} || exit 9
+          pdftotext -layout ${OUT}/iop.pdf ${OUT}/iop.txt
+          grep -i -E 'undefined|error|overfull' ${OUT}/iop_tectonic.txt | head -20
 """,
               "check": """          python3 scripts/overfull_floats.py ${OUT}/tectonic.txt paper/journal/v2 > ${OUT}/overfull.txt 2>&1; rc=$?
           cat ${OUT}/overfull.txt
