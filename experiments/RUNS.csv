@@ -3889,3 +3889,4 @@ refit5-fit-flavf0-s3-raunav,2026-12-21T01:5xZ,launched,"flavor third run step 3:
 boot-e38gg-flavf0-s3-raunav,2026-12-21T01:5xZ,launched,"flavor third run step 4: X->gg vs X->qq gluon-pair fit + rej90 (new names *_flavf0-s3), CPU, tag mtx-s4.09",experiments/STATS/k8s/job-boot-e38gg-flavf0-s3-raunav.yaml
 pull-host-raunav,2026-12-21T01:54Z,launched,"pull pod relaunched after its 8 h deadline (finished job deleted first); pod pull-host-raunav-ts9c4",experiments/FIGS/k8s/job-pull-host-raunav.yaml
 mtx2-mpmcfm-s2-raunav,2026-12-21T02:50Z,done,"2c complete: init 233/233 + epoch-0 stream sha 3f34d17c.. equal to mtx-l188-s2 (10,240,000 jets)",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s2-raunav.yaml
+mtx2-mpmcfm-s3-raunav,2026-12-21T03:21Z,result,"2c init: init_trunk 233/233 equal to mtx-l188-s3 (node cph-dgx-node7; Pending ~3h50m)",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s3-raunav.yaml
