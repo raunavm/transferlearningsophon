@@ -76,7 +76,9 @@ def main(argv=None) -> int:
         s: class_check(a.root / a.model / "jc1" / s / CKPT, a.class_root / a.model / "jc1" / s / CKPT)
         for s in ("val", "test")}
     pb.lp.load_split = pooled_split(pb.lp.load_split)
-    cells = pb.old_cells(a.model, CKPT, (pb.lp_eval_arm(), None, None, None), pb.lp.saver(a.probs_out, a.model, CKPT),
+    save = pb.lp.saver(a.probs_out, a.model, CKPT)
+    save.out = a.probs_out              # old_cells reads the saved probabilities back (ovo_auc)
+    cells = pb.old_cells(a.model, CKPT, (pb.lp_eval_arm(), None, None, None), save,
                          ("jc1",), a.root)
     doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", **pb.grid_record("v5"),
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
