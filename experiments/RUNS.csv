@@ -3878,3 +3878,8 @@ ft-budget-fixed-sweep-1e4-qg-raunav,2026-11-21T19:40:00Z,launched,"exact-name re
 mtx2-cfm-initcpu-a-raunav,2026-12-20T18:4xZ,done,"completed (old code on AVX-512 node: cls_token differs); record for the spec-pin test",experiments/MTX/k8s/v2/job-mtx2-cfm-initcpu-a-raunav.yaml
 mtx2-cfm-sat-raunav,2026-12-20T18:2xZ,done,"completed (2a saturated = clip rows); record for the spec-pin test",experiments/MTX/k8s/v2/job-mtx2-cfm-sat-raunav.yaml
 mtx2-ssl-rehearsal-raunav,2026-12-20T23:36Z,done,"completed, 5 steps rc 0, 2.76 GPU-h; record for the spec-pin test",experiments/MTX/k8s/v2/job-mtx2-ssl-rehearsal-raunav.yaml
+mtx2-tests-sslrename-b6769f0-raunav,2026-12-21T00:45Z,done,"603 passed, 20 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslrename-b6769f0-raunav.yaml
+mtx2-tests-flavs3-a7489ea-raunav,2026-12-21T00:45Z,done,"849 passed, 9 failed: 3 in the new test (e38 specs untracked, parallelism pin), 6 spec pins (no exact-status run records) -> fixed 0aa4c484",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flavs3-a7489ea-raunav.yaml
+mtx2-tests-flavs3b-0aa4c48-raunav,2026-12-21T00:46Z,done,"test_flav_s3_builders + test_spec_pins: 633 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flavs3b-0aa4c48-raunav.yaml
+jc2bal-x-flavf0-s3-raunav,2026-12-21T00:47Z,launched,"flavor third run step 1: jc2bal extraction of mtx-flavf0-s3 best70 (tag mtx-s4.09 = 83031a7c; ~3 GPU-h; scope B, LEDGER 2026-12-21)",experiments/FT/k8s/jc2bal/job-jc2bal-x-flavf0-s3-raunav.yaml
+jc2bal-attn-flavf0-s3-raunav,2026-12-21T00:48Z,launched,"flavor third run step 2: attentive probe of mtx-flavf0-s3 best70 (tag mtx-s4.09; ~2.2 GPU-h)",experiments/FT/k8s/jc2bal/job-jc2bal-attn-flavf0-s3-raunav.yaml
