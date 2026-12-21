@@ -193,7 +193,7 @@ def test_the_ssl_runs_are_build_jc2bal_jobs_ssl_models():
 def test_the_ssl_frozen_jobs_read_their_readout_and_write_outside_the_pulled_folders(kind, tmp_path):
     text = BT.ssl_spec(TAG, "16Gi", kind)
     s = _script(text)
-    assert f"name: boot-ssl-{kind}-raunav\n" in text and "nvidia.com/gpu" not in text and f'--branch "{TAG}"' in text
+    assert f"name: boot-ssl-{kind}-raunav\n" in text and "nvidia.com/gpu" not in text and f'--branch {TAG} ' in text
     assert not BT.SSL_BOOT.startswith("/data/results/bootstrap/")
     ins = BT.ssl_inputs(kind)
     for out, (task, d, flags) in ins.items():
