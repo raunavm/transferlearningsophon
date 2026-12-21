@@ -100,3 +100,17 @@ def test_the_mean_token_fits_are_shown_only_complete_and_of_their_run(tmp_path):
         VR.jetclass(tmp_path, mem, own)
     other.unlink()
     assert VR.jetclass(tmp_path, mem, own) == {}
+
+
+def test_jets_shared_between_samples(tmp_path):
+    """The two shares of appendix A and B, and a downstream jet in a pretraining file or a lost control stops the build."""
+    assert VR.split_overlaps(DATA) == {"VSplitTwinPct": "0.3", "VSplitTopPct": "1.2"}
+    good = json.loads((DATA / "checks/split_jets.json").read_text())
+    (tmp_path / "checks").mkdir()
+    for name, key, n in (("qg/test", "D", 1), ("jc2_bal/val_fixed", "B", 1), ("jc2_bal/test", "G", 1),
+                         ("CONTROL jc2(v1)/train_N1000_s1", "B", 999)):
+        bad = copy.deepcopy(good)
+        bad["sets"][name]["in_pretraining"][key] = n
+        (tmp_path / "checks/split_jets.json").write_text(json.dumps(bad))
+        with pytest.raises(SystemExit):
+            VR.split_overlaps(tmp_path)

@@ -110,7 +110,10 @@ $p_{\mathrm T}$ and $\msd$ for each of the 30 sampling groups.
 Following the released implementation~\cite{sophoncode}, we construct the
 histograms from the training and validation partitions combined. The downstream
 training pool therefore contributes to the estimated sampling distributions,
-although its jets never enter a pretraining minibatch. The test partition
+although its jets never enter a pretraining minibatch. The QCD sample
+contains some generated jets passed through the detector simulation more than once,
+and \VSplitTwinPct\% of the jets used to train the JetClass-II probe share a generated jet
+with a pretraining file. No test jet does. The test partition
 contributes to neither the histograms nor checkpoint selection.
 
 We use the generator labels supplied with the jets. Each visible decay product
@@ -269,6 +272,7 @@ For top tagging and quark--gluon discrimination, we follow Ref.~\cite{part} and 
 \LitPartFtEpochs{} epochs.
 The learning rate is \MlstFtLr{} for the pretrained layers and \MlstFtHeadMult{} times this value for
 the new classification head.
+In the published top-tagging files, \VSplitTopPct\% of the test jets also occur in the training sample.
 
 \input{tables/table_rates_compact}
 

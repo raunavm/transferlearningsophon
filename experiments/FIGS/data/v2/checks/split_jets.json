@@ -1,0 +1,1027 @@
+{
+ "script": "experiments/EVAL/check_split_jets.py",
+ "script_sha256": "a6137000f28563964f9cafcd9e99b5d43749bde0605f1f399b71eca665598162",
+ "full_output_sha256": "db527f8094c5393b5ba4456cb9d694ba927c328d620e45264a1520e0ea206e8b",
+ "keys": "A-E, G: the script's header",
+ "pretraining": {
+  "n_runs": 27,
+  "train_files": 1340,
+  "val_files": 25,
+  "files_in_no_role_or_two": [],
+  "rows": {
+   "pretrain_train": 134000000,
+   "pretrain_val": 2500000,
+   "heldout": 31000000,
+   "test": 33500000
+  },
+  "rows_selected": {
+   "pretrain_train": 109938036,
+   "pretrain_val": 2058293,
+   "heldout": 25412598,
+   "test": 27469786
+  }
+ },
+ "sets": {
+  "jc2_bal/pairs_bbcc_test": {
+   "kind": "test",
+   "jets": 400000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "jc2_bal/pairs_bbcc_train": {
+   "kind": "train",
+   "jets": 200000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "jc2_bal/pairs_test": {
+   "kind": "test",
+   "jets": 2116561,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 1,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "jc2_bal/pairs_test_part0": {
+   "kind": "test",
+   "jets": 750000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "jc2_bal/pairs_test_part1": {
+   "kind": "test",
+   "jets": 700000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "jc2_bal/pairs_test_part2": {
+   "kind": "test",
+   "jets": 666561,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 1,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "jc2_bal/pairs_train": {
+   "kind": "train",
+   "jets": 1127621,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 16860,
+    "E": 15742
+   }
+  },
+  "jc2_bal/test": {
+   "kind": "test",
+   "jets": 903922,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 1,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "jc2_bal/train_N1000000_s1": {
+   "kind": "train",
+   "jets": 958933,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 3300,
+    "E": 3260
+   }
+  },
+  "jc2_bal/train_N100000_s1": {
+   "kind": "train",
+   "jets": 99494,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 426,
+    "E": 422
+   }
+  },
+  "jc2_bal/train_N10000_s1": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 53,
+    "E": 53
+   }
+  },
+  "jc2_bal/train_N1000_s1": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 7,
+    "E": 7
+   }
+  },
+  "jc2_bal/train_N100_s1": {
+   "kind": "train",
+   "jets": 100,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 1,
+    "E": 1
+   }
+  },
+  "jc2_bal/train_N300000_s1": {
+   "kind": "train",
+   "jets": 293356,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 1214,
+    "E": 1203
+   }
+  },
+  "jc2_bal/train_N30000_s1": {
+   "kind": "train",
+   "jets": 30000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 132,
+    "E": 132
+   }
+  },
+  "jc2_bal/train_N3000_s1": {
+   "kind": "train",
+   "jets": 3000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 14,
+    "E": 14
+   }
+  },
+  "jc2_bal/train_N300_s1": {
+   "kind": "train",
+   "jets": 300,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 1,
+    "E": 1
+   }
+  },
+  "jc2_bal/val": {
+   "kind": "val",
+   "jets": 19293,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 55,
+    "E": 55
+   }
+  },
+  "jc2_bal/val_200k": {
+   "kind": "val",
+   "jets": 200000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 565,
+    "E": 554
+   }
+  },
+  "jc2_bal/val_fixed": {
+   "kind": "val",
+   "jets": 199680,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 563,
+    "E": 552
+   }
+  },
+  "jc2_v2/train_N1000000_s1": {
+   "kind": "train",
+   "jets": 1000000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 4089,
+    "E": 3700
+   }
+  },
+  "jc2_v2/train_N100000_s1": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 422,
+    "E": 379
+   }
+  },
+  "jc2_v2/train_N10000_s1": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 41,
+    "E": 36
+   }
+  },
+  "jc2_v2/train_N1000_s1": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 5,
+    "E": 5
+   }
+  },
+  "jc2_v2/val": {
+   "kind": "val",
+   "jets": 20480,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 80,
+    "E": 71
+   }
+  },
+  "jc2_sib/test": {
+   "kind": "test",
+   "jets": 264078,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 0,
+    "E": 0
+   }
+  },
+  "xbx/qcd/eval": {
+   "kind": "test",
+   "jets": 1875822,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/xbb/eval": {
+   "kind": "test",
+   "jets": 25244,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/xbb/pool": {
+   "kind": "pool",
+   "jets": 76247,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/pairs/xbb/train": {
+   "kind": "train",
+   "jets": 101290,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/pairs/xbb/val": {
+   "kind": "val",
+   "jets": 51200,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/xbs/eval": {
+   "kind": "test",
+   "jets": 25725,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/xbs/pool": {
+   "kind": "pool",
+   "jets": 77616,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/pairs/xbs/train": {
+   "kind": "train",
+   "jets": 104030,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "xbx/pairs/xbs/val": {
+   "kind": "val",
+   "jets": 51200,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0
+   }
+  },
+  "jc1/train_N1000000_s1": {
+   "kind": "train",
+   "jets": 1000000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N1000000_s2": {
+   "kind": "train",
+   "jets": 1000000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N1000000_s3": {
+   "kind": "train",
+   "jets": 1000000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N100000_s1": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N100000_s2": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N100000_s3": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N10000_s1": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N10000_s2": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N10000_s3": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N1000_s1": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N1000_s2": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N1000_s3": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N300000_s1": {
+   "kind": "train",
+   "jets": 300000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N300000_s2": {
+   "kind": "train",
+   "jets": 300000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N300000_s3": {
+   "kind": "train",
+   "jets": 300000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N30000_s1": {
+   "kind": "train",
+   "jets": 30000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N30000_s2": {
+   "kind": "train",
+   "jets": 30000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N30000_s3": {
+   "kind": "train",
+   "jets": 30000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N3000_s1": {
+   "kind": "train",
+   "jets": 3000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N3000_s2": {
+   "kind": "train",
+   "jets": 3000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/train_N3000_s3": {
+   "kind": "train",
+   "jets": 3000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/val": {
+   "kind": "val",
+   "jets": 200000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/val_fixed": {
+   "kind": "val",
+   "jets": 199680,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "jc1/test": {
+   "kind": "test",
+   "jets": 2000000,
+   "in_pretraining": {
+    "B": 0,
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N100000_s1": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N100000_s2": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N100000_s3": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N10000_s1": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N10000_s2": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N10000_s3": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N1000_s1": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N1000_s2": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N1000_s3": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N1200000_s1": {
+   "kind": "train",
+   "jets": 1200000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N1200000_s2": {
+   "kind": "train",
+   "jets": 1200000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/train_N1200000_s3": {
+   "kind": "train",
+   "jets": 1200000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/val": {
+   "kind": "val",
+   "jets": 200000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/val_fixed": {
+   "kind": "val",
+   "jets": 199680,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N100000_s1": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N100000_s2": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N100000_s3": {
+   "kind": "train",
+   "jets": 100000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N10000_s1": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N10000_s2": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N10000_s3": {
+   "kind": "train",
+   "jets": 10000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N1000_s1": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N1000_s2": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N1000_s3": {
+   "kind": "train",
+   "jets": 1000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N1600000_s1": {
+   "kind": "train",
+   "jets": 1600000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N1600000_s2": {
+   "kind": "train",
+   "jets": 1600000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/train_N1600000_s3": {
+   "kind": "train",
+   "jets": 1600000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/val": {
+   "kind": "val",
+   "jets": 200000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/val_fixed": {
+   "kind": "val",
+   "jets": 199680,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "top/test": {
+   "kind": "test",
+   "jets": 404000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "qg/test": {
+   "kind": "test",
+   "jets": 200000,
+   "in_pretraining": {
+    "C": 0,
+    "D": 0
+   }
+  },
+  "CONTROL jc2(v1)/train_N1000000_s1": {
+   "kind": "control",
+   "jets": 1000000,
+   "in_pretraining": {
+    "A": 1000000,
+    "B": 1000000,
+    "C": 1000000,
+    "D": 1000000,
+    "G": 996687,
+    "E": 986289
+   }
+  },
+  "CONTROL jc2(v1)/train_N1000000_s2": {
+   "kind": "control",
+   "jets": 1000000,
+   "in_pretraining": {
+    "A": 1000000,
+    "B": 1000000,
+    "C": 1000000,
+    "D": 1000000,
+    "G": 996570,
+    "E": 986114
+   }
+  },
+  "CONTROL jc2(v1)/train_N1000000_s3": {
+   "kind": "control",
+   "jets": 1000000,
+   "in_pretraining": {
+    "A": 1000000,
+    "B": 1000000,
+    "C": 1000000,
+    "D": 1000000,
+    "G": 996634,
+    "E": 986466
+   }
+  },
+  "CONTROL jc2(v1)/train_N100000_s1": {
+   "kind": "control",
+   "jets": 100000,
+   "in_pretraining": {
+    "A": 100000,
+    "B": 100000,
+    "C": 100000,
+    "D": 100000,
+    "G": 99651,
+    "E": 98624
+   }
+  },
+  "CONTROL jc2(v1)/train_N100000_s2": {
+   "kind": "control",
+   "jets": 100000,
+   "in_pretraining": {
+    "A": 100000,
+    "B": 100000,
+    "C": 100000,
+    "D": 100000,
+    "G": 99651,
+    "E": 98645
+   }
+  },
+  "CONTROL jc2(v1)/train_N100000_s3": {
+   "kind": "control",
+   "jets": 100000,
+   "in_pretraining": {
+    "A": 100000,
+    "B": 100000,
+    "C": 100000,
+    "D": 100000,
+    "G": 99688,
+    "E": 98660
+   }
+  },
+  "CONTROL jc2(v1)/train_N10000_s1": {
+   "kind": "control",
+   "jets": 10000,
+   "in_pretraining": {
+    "A": 10000,
+    "B": 10000,
+    "C": 10000,
+    "D": 10000,
+    "G": 9961,
+    "E": 9831
+   }
+  },
+  "CONTROL jc2(v1)/train_N10000_s2": {
+   "kind": "control",
+   "jets": 10000,
+   "in_pretraining": {
+    "A": 10000,
+    "B": 10000,
+    "C": 10000,
+    "D": 10000,
+    "G": 9975,
+    "E": 9859
+   }
+  },
+  "CONTROL jc2(v1)/train_N10000_s3": {
+   "kind": "control",
+   "jets": 10000,
+   "in_pretraining": {
+    "A": 10000,
+    "B": 10000,
+    "C": 10000,
+    "D": 10000,
+    "G": 9966,
+    "E": 9855
+   }
+  },
+  "CONTROL jc2(v1)/train_N1000_s1": {
+   "kind": "control",
+   "jets": 1000,
+   "in_pretraining": {
+    "A": 1000,
+    "B": 1000,
+    "C": 1000,
+    "D": 1000,
+    "G": 997,
+    "E": 982
+   }
+  },
+  "CONTROL jc2(v1)/train_N1000_s2": {
+   "kind": "control",
+   "jets": 1000,
+   "in_pretraining": {
+    "A": 1000,
+    "B": 1000,
+    "C": 1000,
+    "D": 1000,
+    "G": 999,
+    "E": 985
+   }
+  },
+  "CONTROL jc2(v1)/train_N1000_s3": {
+   "kind": "control",
+   "jets": 1000,
+   "in_pretraining": {
+    "A": 1000,
+    "B": 1000,
+    "C": 1000,
+    "D": 1000,
+    "G": 998,
+    "E": 984
+   }
+  },
+  "CONTROL jc2(v1)/val": {
+   "kind": "control",
+   "jets": 200000,
+   "in_pretraining": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "G": 840,
+    "E": 750
+   }
+  }
+ },
+ "top_test_jets_in_training": {
+  "s1": 4674,
+  "s2": 4685,
+  "s3": 4694
+ }
+}

@@ -177,6 +177,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(attentive_settings(data, [m for ms in mem.values() for m in ms] + list(R.INIT_BN_MODELS)))
     out.update(flavor(data, runs))
     out["VXbsNearFull"] = closest_class(data, runs["L188"])
+    out.update(split_overlaps(data))
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
     out["VReadAttnAccInit"] = f"{np.mean(init):.1f}"
     return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}))
@@ -204,6 +205,25 @@ def flavor(data: pathlib.Path, runs: dict) -> dict:
              for m in runs[arm]]
         out[f"VReadEffAttnBb{w}"] = cell(v)
     return out
+
+
+def split_overlaps(data: pathlib.Path) -> dict:
+    """Jets that two samples share (experiments/EVAL/check_split_jets.py). A reconstructed downstream jet in a pretraining
+    file, or a test jet with a generated jet of one, stops the build, and so does a control set (drawn from pretraining
+    files) that is not found in full. VSplitTwinPct: the JetClass-II training jets at 10^6
+    whose generated jet is also in a pretraining file; VSplitTopPct: the top-tagging test jets also in its training sample."""
+    d = json.loads((data / "checks/split_jets.json").read_text())
+    for name, s in d["sets"].items():
+        if name.startswith("CONTROL"):
+            if s["in_pretraining"]["B"] != (0 if name.endswith("/val") else s["jets"]):
+                raise SystemExit(f"FATAL: v2_readouts: {name}: {s['in_pretraining']['B']} of {s['jets']} found")
+            continue
+        hit = {k: n for k, n in s["in_pretraining"].items() if n and (k in "ABD" or (k in "GE" and s["kind"] == "test"))}
+        if hit:
+            raise SystemExit(f"FATAL: v2_readouts: {name} shares jets with pretraining: {hit}")
+    twin, top = d["sets"]["jc2_bal/train_N1000000_s1"], d["top_test_jets_in_training"]
+    return {"VSplitTwinPct": f"{100 * twin['in_pretraining']['G'] / twin['jets']:.1f}",
+            "VSplitTopPct": f"{100 * np.mean(list(top.values())) / d['sets']['top/test']['jets']:.1f}"}
 
 
 def closest_class(data: pathlib.Path, runs: list) -> str:
