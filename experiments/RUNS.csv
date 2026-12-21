@@ -3913,3 +3913,5 @@ gallery-data-probe-v5-flavf0-s3-raunav,2026-12-21T20:08Z,done,"GALLERY DATA COMP
 readout-pairs188-flavf0-s3-raunav,2026-12-21T20:08Z,done,"GALLERY DATA COMPLETE (pairs188_probe_rwc, pairs188_attn)",experiments/FT/k8s/curves/job-readout-pairs188-flavf0-s3-raunav.yaml
 pull-host-raunav,2026-12-21T20:08Z,launched,"read-only pull pod relaunched (expired)",experiments/FIGS/k8s/job-pull-host-raunav.yaml
 mtx2-tests-sslrb-0153e61-raunav,2026-12-21T20:08Z,launched,"SSL resonance mean-token probe + SSL bootstrap jobs (agent 1f2e710b, e12e2ee1) + regressions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslrb-0153e61-raunav.yaml
+mtx2-tests-sslrb-0153e61-raunav,2026-12-21T20:11Z,done,"772 passed, 2 failed: test checked a quoted --branch; boot builder clones unquoted -> test fixed 4fd6cde8",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslrb-0153e61-raunav.yaml
+mtx2-tests-sslrb2-4fd6cde-raunav,2026-12-21T20:11Z,launched,"retest after the branch-check test fix",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslrb2-4fd6cde-raunav.yaml
