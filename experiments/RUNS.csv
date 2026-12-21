@@ -3977,3 +3977,8 @@ render-checkpoint-90b091d-raunav,2026-12-21T22:49Z,done,"figure C1 x labels apar
 mtx2-tests-mtpar-4cd1932-raunav,2026-12-21T22:49Z,failed,"1 failed: framing copy of pooled_jc1.py older than main (copied from main)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-mtpar-4cd1932-raunav.yaml
 mtx2-tests-mtpar-6003dd6-raunav,2026-12-21T22:51Z,done,"6 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-mtpar-6003dd6-raunav.yaml
 meantoken-x-l188-s2-raunav,2026-12-21T22:51Z,launched,"trial of three parts side by side on one card (tag mtx-mt.2, builder 6003dd65), GPU-h per model",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-l188-s2-raunav.yaml
+audit-d2-raunav,2026-12-21T22:57Z,launched,"planted-bug audit: more cores",experiments/AUDIT/k8s/job-audit-d2-raunav.yaml
+audit-d3-raunav,2026-12-21T22:58Z,launched,"planted-bug audit: more cores",experiments/AUDIT/k8s/job-audit-d3-raunav.yaml
+audit-d4-raunav,2026-12-21T22:59Z,launched,"planted-bug audit: more cores",experiments/AUDIT/k8s/job-audit-d4-raunav.yaml
+mtx2-tests-tf32-6e76ee5-raunav,2026-12-21T22:57Z,launched,"tf32 test after the ip check fix (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-tf32-6e76ee5-raunav.yaml
+render-checkpoint-6e76ee5-raunav,2026-12-21T22:59Z,launched,"journal version layout",experiments/FIGS/k8s/job-render-checkpoint-6e76ee5-raunav.yaml
