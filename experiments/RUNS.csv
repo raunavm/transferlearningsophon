@@ -3937,3 +3937,9 @@ meantoken-x-l188-s1-raunav,2026-12-21T21:16Z,launched,"mean-token probes: one-mo
 merged-accuracy2-1221-raunav,2026-12-21T21:16Z,launched,"CPU: 188-class accuracy with e and mu merged, 10 parts (audit referees; tag merged-1221.2); merged-accuracy-1221-raunav (tag merged-1221.1) is the slow serial version, output unused",experiments/EVAL/k8s/v2/job-merged-accuracy2-1221-raunav.yaml
 small-pairs-1221-raunav,2026-12-21T21:16Z,launched,"CPU: bottom-charm at 1,000 and 10,000 labeled jets, class token (user brief 2d; tag smallpairs-1221.1)",experiments/EVAL/k8s/v2/job-small-pairs-1221-raunav.yaml
 audit-e2-raunav,2026-12-21T21:16Z,launched,"audit 1e second pod, 48 Gi (audit-e-raunav OOMKilled 21:15 UTC, two steps at once)",experiments/AUDIT/k8s/job-audit-e2-raunav.yaml
+render-checkpoint-1daa231-raunav,2026-12-21T21:35Z,failed,"framing branch paper build; undefined macro VBinaryFtAgree (fixed 35366e0)",experiments/FIGS/k8s/job-render-checkpoint-1daa231-raunav.yaml
+render-checkpoint-35366e0-raunav,2026-12-21T21:57Z,launched,"framing branch paper build",experiments/FIGS/k8s/job-render-checkpoint-35366e0-raunav.yaml
+mtx2-tests-fram1-1daa231-raunav,2026-12-21T21:55Z,launched,"framing branch tests, part 1",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram1-1daa231-raunav.yaml
+mtx2-tests-fram2-1daa231-raunav,2026-12-21T21:57Z,launched,"framing branch tests, part 2",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram2-1daa231-raunav.yaml
+mtx2-tests-meantok4-66546d4-raunav,2026-12-21T21:58Z,launched,"mean-token observers fix",experiments/MTX/k8s/v2/tests/job-mtx2-tests-meantok4-66546d4-raunav.yaml
+meantoken-x-l188-s1-raunav,2026-12-21T21:59Z,launched,"relaunch at mtx-mt.2 (first run failed at the JetClass step: observer genjet_sdmass not in the config; failed job deleted)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-l188-s1-raunav.yaml
