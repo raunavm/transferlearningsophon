@@ -3887,3 +3887,4 @@ mtx2-mpmcfm-s1-smoke-raunav,2026-12-21T01:38Z,done,"2c complete: init 233/233 + 
 jc2bal-x-flavf0-s3-raunav,2026-12-21T01:49Z,done,"JC2BAL X mtx-flavf0-s3 COMPLETE (best70 0.563 GB; ~1 h, k8s-4090-01)",experiments/FT/k8s/jc2bal/job-jc2bal-x-flavf0-s3-raunav.yaml
 refit5-fit-flavf0-s3-raunav,2026-12-21T01:5xZ,launched,"flavor third run step 3: v5 linear probes on mtx-flavf0-s3 (--skip-old), CPU, tag mtx-s4.09",experiments/EVAL/k8s/v2/refit_v5/job-refit5-fit-flavf0-s3-raunav.yaml
 boot-e38gg-flavf0-s3-raunav,2026-12-21T01:5xZ,launched,"flavor third run step 4: X->gg vs X->qq gluon-pair fit + rej90 (new names *_flavf0-s3), CPU, tag mtx-s4.09",experiments/STATS/k8s/job-boot-e38gg-flavf0-s3-raunav.yaml
+pull-host-raunav,2026-12-21T01:54Z,launched,"pull pod relaunched after its 8 h deadline (finished job deleted first); pod pull-host-raunav-ts9c4",experiments/FIGS/k8s/job-pull-host-raunav.yaml
