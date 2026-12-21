@@ -3890,3 +3890,4 @@ boot-e38gg-flavf0-s3-raunav,2026-12-21T01:5xZ,launched,"flavor third run step 4:
 pull-host-raunav,2026-12-21T01:54Z,launched,"pull pod relaunched after its 8 h deadline (finished job deleted first); pod pull-host-raunav-ts9c4",experiments/FIGS/k8s/job-pull-host-raunav.yaml
 mtx2-mpmcfm-s2-raunav,2026-12-21T02:50Z,done,"2c complete: init 233/233 + epoch-0 stream sha 3f34d17c.. equal to mtx-l188-s2 (10,240,000 jets)",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s2-raunav.yaml
 mtx2-mpmcfm-s3-raunav,2026-12-21T03:21Z,result,"2c init: init_trunk 233/233 equal to mtx-l188-s3 (node cph-dgx-node7; Pending ~3h50m)",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s3-raunav.yaml
+mtx2-tests-epprobe-e260358-raunav,2026-12-21T04:23Z,launched,"tests of the run-1 epoch-probe builder (states 9/19/39; report docs/ops/ssl_epoch_probes_impl_1221.txt)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-epprobe-e260358-raunav.yaml
