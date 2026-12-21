@@ -3948,8 +3948,8 @@ render-checkpoint-35366e0-raunav,2026-12-21T21:49Z,completed,"framing branch ren
 render-checkpoint-7cdfc1c-raunav,2026-12-21T22:03Z,completed,"framing branch render, 43 pages",experiments/FIGS/k8s/job-render-checkpoint-7cdfc1c-raunav.yaml
 render-checkpoint-1f7798a-raunav,2026-12-21T22:05Z,completed,"framing branch render",experiments/FIGS/k8s/job-render-checkpoint-1f7798a-raunav.yaml
 render-checkpoint-d4ba00b-raunav,2026-12-21T22:09Z,completed,"framing branch render, 42 pages",experiments/FIGS/k8s/job-render-checkpoint-d4ba00b-raunav.yaml
-render-checkpoint-f02ea12-raunav,2026-12-21T22:16Z,launched,"table 2 beside figure 4",experiments/FIGS/k8s/job-render-checkpoint-f02ea12-raunav.yaml
-render-checkpoint-32ce02e-raunav,2026-12-21T22:18Z,launched,"with supplement and IOP source",experiments/FIGS/k8s/job-render-checkpoint-32ce02e-raunav.yaml
+render-checkpoint-f02ea12-raunav,2026-12-21T22:16Z,completed,"table 2 beside figure 4; 42 pp, overfull 0",experiments/FIGS/k8s/job-render-checkpoint-f02ea12-raunav.yaml
+render-checkpoint-32ce02e-raunav,2026-12-21T22:18Z,failed,"with supplement and IOP source; census key, fixed 1ef5707",experiments/FIGS/k8s/job-render-checkpoint-32ce02e-raunav.yaml
 mtx2-tests-fram1-1daa231-raunav,2026-12-21T21:55Z,completed,"7 failed, 93 passed, 2 errors: run names and a fixture of the new tests, fixed 7cdfc1c and 01abaac",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram1-1daa231-raunav.yaml
 mtx2-tests-fram2-1daa231-raunav,2026-12-21T21:57Z,completed,"225 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram2-1daa231-raunav.yaml
 mtx2-tests-fram3a-1f7798a-raunav,2026-12-21T22:07Z,completed,"231 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram3a-1f7798a-raunav.yaml
@@ -3957,5 +3957,8 @@ mtx2-tests-fram3b-1f7798a-raunav,2026-12-21T22:08Z,launched,"framing branch test
 mtx2-tests-fram4-d4ba00b-raunav,2026-12-21T22:11Z,completed,"224 passed, 2 failed (fixture, fixed 01abaac)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram4-d4ba00b-raunav.yaml
 mtx2-tests-fram5-01abaac-raunav,2026-12-21T22:13Z,completed,"44 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram5-01abaac-raunav.yaml
 mtx2-tests-poolsha-d66fcee-raunav,2026-12-21T22:12Z,completed,"15 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-poolsha-d66fcee-raunav.yaml
-mtx2-tests-supp-32ce02e-raunav,2026-12-21T22:19Z,launched,"supplement and IOP source tests",experiments/MTX/k8s/v2/tests/job-mtx2-tests-supp-32ce02e-raunav.yaml
+mtx2-tests-supp-32ce02e-raunav,2026-12-21T22:19Z,completed,"3 passed, 1 skipped, 2 errors (census key, fixed 1ef5707)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-supp-32ce02e-raunav.yaml
 audit-b-raunav,2026-12-21T22:05Z,deleted,"idle audit pod of ours, unused (work in audit-b2-raunav)",
+render-checkpoint-1ef5707-raunav,2026-12-21T22:21Z,launched,"supplement and IOP source",experiments/FIGS/k8s/job-render-checkpoint-1ef5707-raunav.yaml
+render-checkpoint-7706e29-raunav,2026-12-21T22:23Z,launched,"text fills the page before figure 5",experiments/FIGS/k8s/job-render-checkpoint-7706e29-raunav.yaml
+mtx2-tests-supp2-1ef5707-raunav,2026-12-21T22:25Z,launched,"supplement and IOP source tests",experiments/MTX/k8s/v2/tests/job-mtx2-tests-supp2-1ef5707-raunav.yaml
