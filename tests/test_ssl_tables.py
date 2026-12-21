@@ -248,6 +248,8 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     linear = [100 * _read(DATA / f"xbx_v5/xbb/mtx-l188-s{k}.json")["signals"]["xbb"]["linear"]["eps_s_at_star"] for k in (1, 2, 3)]
     assert _row(new, "188 classes", r"\textit{Linear probe on the class token}")[0].split(PM)[0] == f"{sum(linear) / 3:.2f}"
     assert L not in new.split(r"\textit{Linear probe on the mean")[0]
+    assert "The final rows" in V.set_captions(old) and "The final rows" not in V.set_captions(res)
+    assert "The two lower blocks use linear probes" in V.set_captions(res)
     # the size table: one more column in both blocks
     heads = [ln for ln in now["table_size.tex"].splitlines() if ln.startswith("Training jets")]
     assert len(heads) == 2 and all(L in h.split(" & ") for h in heads)

@@ -1687,6 +1687,9 @@ CAPTIONS = {
 }
 
 
+LINEAR_PROBE = r"\textit{Linear probe on the"
+
+
 def set_captions(tex: str) -> str:
     """The CAPTIONS caption of every float whose label is in CAPTIONS (the caption text up to its \\label)."""
     for label, cap in CAPTIONS.items():
@@ -1694,6 +1697,9 @@ def set_captions(tex: str) -> str:
         i = tex.find(key)
         if i < 0:
             continue
+        if label == "tab:resonance" and LINEAR_PROBE in tex:       # its rows are followed by resonance_linear's blocks
+            cap = cap.replace("The final rows use", "The output-score rows use") + \
+                " The two lower blocks use linear probes on the frozen features."
         j = tex.rfind(r"\caption{", 0, i)
         tex = tex[:j] + rf"\caption{{{cap}}}" + tex[i:]
     return tex
@@ -1925,7 +1931,7 @@ def resonance_linear(tex: str, eff: dict, maps: dict) -> str:
     rows above are the transfer classifier's, which the self-supervised model is not compared with."""
     row = lambda label, a: label + " & " + " & ".join(                                    # noqa: E731
         pm_digits(float(np.mean(eff[s][a])), float(np.std(eff[s][a], ddof=1)), 2) for s in SS.SIGNALS) + r" \\"
-    head = lambda t: [r"\midrule", rf"\multicolumn{{3}}{{@{{}}l}}{{\textit{{Linear probe on the {t}}}}} \\"]     # noqa: E731
+    head = lambda t: [r"\midrule", rf"\multicolumn{{3}}{{@{{}}l}}{{{LINEAR_PROBE} {t}}}}} \\"]     # noqa: E731
     new = [*head("class token"), *(row(short(maps, a), a) for a in NESTED + (RAND,)),
            *head("mean particle token"), row(SS.SSL_LABEL, SS.SSL)]
     if tex.count(r"\bottomrule") != 1:
