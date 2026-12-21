@@ -224,7 +224,7 @@ def test_the_inputs_table_has_the_layout_of_the_particle_transformer_paper():
     built from the reused table's marks; an input it does not know stops the build."""
     rows = [f"{v} & $\\bullet$ & -- \\\\" for _c, v, _d in V.INPUT_ROWS]
     tex = V.table_inputs("\n".join([r"input & top & quark/gluon \\"] + rows))
-    assert "Category & Variable & Definition &" in tex and all(x in tex for x in ("JetClass-II", "Top tagging", "Quark--gluon"))
+    assert "Category & Variable & Definition &" in tex and all(x in tex for x in ("JetClass, \\mbox{JetClass-II}", "Top tagging", "Quark--gluon"))
     assert tex.index("Kinematics") < tex.index("Particle identification") < tex.index("Track displacement")
     assert r"& \checkmark & \checkmark & -- \\" in tex
     with pytest.raises(SystemExit):

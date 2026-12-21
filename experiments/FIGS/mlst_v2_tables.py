@@ -1526,11 +1526,14 @@ def appendix_tables(got: dict, maps: dict) -> dict:
     eff = lambda sig: (lambda a: ([100 * x["eps_s_at_star"] for x in xscr.get(sig, [])] if a == S else   # noqa: E731
                                   [100 * rec["eps_s_at_star"] for m in runs[a]
                                    if (rec := XR.readout(xfits.get(m, {}).get(sig, {}), "head"))]))
+    # the output scores' X->bs column: the pretrained X->bq output, the closest class (quoted in section 4.4)
+    near = lambda a: [100 * xfits[m]["xbs"]["zero_shot_xbq"]["eps_s_at_star"] for m in runs[a[4:]]]   # noqa: E731
+    xbs = lambda a: near(a) if a in extra else eff("xbs")(a)                                          # noqa: E731
     res = one_tab(r"The resonance benchmark: signal efficiency in percent at a background efficiency of \VXbxEpsB\%, for "
                   r"a classifier on the frozen features, for the same network trained from scratch, and for "
                   r"Sophon's selection from the output scores where $X\to b\bar b$ is a class; mean $\pm$ standard "
                   r"deviation over runs.", "tab:resonance",
-                  tab([("X->bb", only(("OUT_L188", "OUT_L162"), eff("xbb"))), ("X->bs", only((), eff("xbs")))],
+                  tab([("X->bb", only(("OUT_L188", "OUT_L162"), eff("xbb"))), ("X->bs", xbs)],
                       four + scr + [None, ("188 classes, output scores", "OUT_L188", len(extra["OUT_L188"])),
                                     ("162 classes, output scores", "OUT_L162", len(extra["OUT_L162"]))],
                       [r" & $X\to b\bar b$ & $X\to bs$ \\"]))
@@ -1678,7 +1681,8 @@ def main() -> int:
 CAPTIONS = {
     "tab:resonance": r"Signal efficiency (\%) at \VXbxEpsB\% QCD acceptance for classifiers trained on frozen "
                      r"features and networks trained from scratch. The final rows use the pretrained output "
-                     r"scores directly for models with a dedicated $X\to b\bar b$ class.",
+                     r"scores directly, those of $X\to b\bar b$ in the first column and of the closest class, "
+                     r"$X\to bq$, in the second.",
     "tab:size": r"Classification accuracy (\%) after fine-tuning on JetClass-II and JetClass as a function of "
                 r"the target training sample size. The JetClass-II counts are limited by the number of jets "
                 r"available in each class (appendix~\ref{app:training}).",
@@ -1823,8 +1827,8 @@ def table_inputs(tex: str) -> str:
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\small\setlength{\tabcolsep}{3pt}",
                       r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{4.1cm}"
-                      r" *{3}{>{\centering\arraybackslash}p{1.4cm}}@{}}", r"\toprule",
-                      r"Category & Variable & Definition & {\footnotesize\hspace{0pt}JetClass-II} & {\footnotesize Top tagging} & "
+                      r" >{\centering\arraybackslash}p{1.8cm} *{2}{>{\centering\arraybackslash}p{1.3cm}}@{}}", r"\toprule",
+                      r"Category & Variable & Definition & {\footnotesize JetClass, \mbox{JetClass-II}} & {\footnotesize Top tagging} & "
                       r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
