@@ -73,10 +73,9 @@ def _run_products(d: pathlib.Path, run: str) -> None:
         _write(d / SS.XBX / s / f"{run}.json", doc)
 
 
-def _attn(acc: float, run: str = "mtx-l188-s1") -> dict:
-    return {"test_accuracy": acc, "test_label188_sha256": "a", "labels_checked_against": "label188.npy", "model": run,
-            "run_dir": f"/data/x/{run}", "checkpoint_tag": "best70", "checkpoint_sha256": f"ckpt{run[-1]}", "n_read": 958933,
-            "recipe": {"lr": 0.001}}
+def _attn(acc: float, run: str) -> dict:
+    return {**_read(DATA / SS.ATTN / "mtx-l188-s1.json"), "test_accuracy": acc, "model": run, "run_dir": f"/data/x/{run}",
+            "checkpoint_sha256": f"ckpt{run[-1]}"}
 
 
 def _shared(d: pathlib.Path) -> None:
@@ -103,10 +102,9 @@ def _shared(d: pathlib.Path) -> None:
 
 def _refs(d: pathlib.Path) -> pathlib.Path:
     """The supervised files the check compares with, copied from the pulled data."""
-    for rel in {*SS.BOOTS.values(), "budget/fixed_metrics.json", CURVE_REF, *(f"xbx_v5/{s}/mtx-l188-s1.json" for s in SS.SIGNALS)}:
+    for rel in {*SS.BOOTS.values(), f"{SS.ATTN}/mtx-l188-s1.json", "budget/fixed_metrics.json", CURVE_REF, *(f"xbx_v5/{s}/mtx-l188-s1.json" for s in SS.SIGNALS)}:
         (d / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(DATA / rel, d / rel)
-    _write(d / SS.ATTN / "mtx-l188-s1.json", _attn(0.40))
     return d
 
 
@@ -219,13 +217,14 @@ def before(got):
 
 @pytest.fixture
 def pulled(got, tmp_path, monkeypatch):
-    """Every read of the self-supervised model's data from a folder with all its products, and the attentive probe of
-    every model of its table block."""
+    """Every read of the self-supervised model's data from a folder with all its products beside the label sets' own
+    attentive probes, which the paper prints whatever the switch."""
     d = _all(tmp_path)
     runs = got["R"]._pooled(got["summary"][4])
     for m in [m for a in V.NESTED + (V.RAND,) for m in runs[a]] + list(got["R"].INIT_BN_MODELS):
-        _write(d / SS.ATTN / f"{m}.json", _attn(0.40, m))
-        _write(d / SS.CURVES[1] / f"{m}.json", _curves(0.9))
+        for rel in (SS.ATTN, SS.CURVES[1]):
+            if (DATA / rel / f"{m}.json").exists():
+                shutil.copy(DATA / rel / f"{m}.json", d / rel)
     here = lambda f: lambda *a: f(*(d if isinstance(x, pathlib.Path) and x == DATA else x for x in a))     # noqa: E731
     for mod, names in ((SS, ("shown", "status", "pooled_accuracy", "attn_accuracy", "ssl_ft", "resonance", "bb_rej90")),
                        (V38, ("e2more",))):
