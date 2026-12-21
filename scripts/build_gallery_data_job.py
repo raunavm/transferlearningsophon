@@ -18,6 +18,9 @@
     python3 scripts/build_gallery_data_job.py --tag TAG --mode jc1-fixed --storage-line 90       # JetClass, one rule, 1e6
     python3 scripts/build_gallery_data_job.py --tag TAG --mode ft-pairs-fixed --storage-line 90  # pairs, one rule, 1e6
     python3 scripts/build_gallery_data_job.py --tag TAG --mode sculpt-ft-fixed --storage-line 90 # sculpting, one rule, 1e6
+  the flavor-boundary third runs, one at a time (configs/arms/v2_flav_runs.txt, LEDGER 2026-12-21):
+    python3 scripts/build_gallery_data_job.py --tag TAG --mode probe-v5-flav --models mtx-flavf0-s3 --storage-line 90
+    python3 scripts/build_gallery_data_job.py --tag TAG --mode pairs188-flav --models mtx-flavf0-s3 --storage-line 90
 """
 import argparse
 import importlib.util
@@ -326,6 +329,41 @@ def calls_probe_v5() -> str:
     return "\n".join("          " + c for c in out)
 
 
+# the flavor-boundary third runs (configs/arms/v2_flav_runs.txt, LEDGER 2026-12-21), one run at a time, beside the paper
+# runs' files: pairs_v5 from fits_v5 alone (Fig. 3(b), Table A3: the jc2bal_pairs files; no X->ee vs X->mumu, which
+# needs the jc2sib features), and the readout table's 188-way pairs of the class token (the v5 probe) and of the
+# attentive probe. These calls write no DONE (pairs188 touches the existing one): the paper runs' families keep theirs.
+FLAV_PAIR_FILES = tuple(f for f in V5_PAIR_FILES if f != "jc2bal_pairs_ee_vs_mm")
+PAIRS188_FLAV = (("probe", "pairs188_probe_rwc"), ("attn", "pairs188_attn"))     # readout_table.READOUTS
+ATTN_ROOT = "/data/results/eval/v2_attn"                                         # build_jc2bal_jobs.ATTN_ROOT
+
+
+def _flav(models) -> list:
+    if not models:
+        raise SystemExit("FATAL: this mode takes --models (flavor-boundary third runs)")
+    return [m for m, *_ in _jb().flav_models(models)]
+
+
+def calls_probe_v5_flav(models) -> str:
+    """pairs_v5 of the flavor-boundary third runs (step 6): each run's v5 fit present and within the refit rules first;
+    roc_points.py writes only the missing model files."""
+    ms = _flav(models)
+    out = [_need([f"{V5_FITS}/{m}.json" for m in ms]), _rules([V5_FITS], ms),
+           f"python3 experiments/FT/roc_points.py probes --family pairs --probs-root {V5_PROBS} --fits-root {V5_FITS} "
+           f"--files {' '.join(FLAV_PAIR_FILES)} --models {' '.join(ms)} --out-dir {ROC}/pairs_v5"]
+    return "\n".join("          " + c for c in out)
+
+
+def calls_pairs188_flav(models) -> str:
+    """The readout table's class-token and attentive pairs of the flavor-boundary third runs (step 7): each run's v5
+    fit and attentive probe present first; into the readout table's folders (readout_table.py reads its SETS only)."""
+    ms = _flav(models)
+    out = [_need([f"{V5_FITS}/{m}.json" for m in ms] + [f"{ATTN_ROOT}/{m}/metrics.json" for m in ms])]
+    out += [f"python3 experiments/FT/roc_points.py pairs188 --mode {mode} --models {' '.join(ms)} --out-dir {ROC}/{d}"
+            for mode, d in PAIRS188_FLAV]
+    return "\n".join("          " + c for c in out)
+
+
 def calls_probe_v5_fill() -> str:
     """Top and quark/gluon linear probes of the v5 refit at the full sets under V5_FILL_CKPT (fits_v5_fill_probs),
     every paper run's fill fit present first, and the kinematic-only run's plain top probe (fits_v5_probs), as
@@ -423,22 +461,41 @@ MODES = {"": (calls, "gallery-data-raunav", "top_probe qg_probe jc2_ft_ovr"),
          "ft-pairs-fixed": (calls_ft_pairs_fixed, "gallery-data-ft-pairs-fixed-raunav", "pairs_ft_fixed"),
          "sculpt-ft-fixed": (calls_sculpt_ft_fixed, "gallery-data-sculpt-ft-fixed-raunav", SCULPT_FT_FIXED)}
 RERUNS = ("probe-v5", "probe-v5-fill", "jc1-fixed", "ft-pairs-fixed", "sculpt-ft-fixed")
+# --models modes (flavor-boundary third runs): job <name>-<runs>-raunav, RERUN_MEM
+FLAV_MODES = {"probe-v5-flav": (calls_probe_v5_flav, "gallery-data-probe-v5", "pairs_v5"),
+              "pairs188-flav": (calls_pairs188_flav, "readout-pairs188", " ".join(d for _m, d in PAIRS188_FLAV))}
 
 
-def main() -> int:
+def _jb():
+    spec = importlib.util.spec_from_file_location("build_jc2bal_jobs", ROOT / "scripts" / "build_jc2bal_jobs.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--mode", default="", choices=tuple(MODES))
+    ap.add_argument("--mode", default="", choices=tuple(MODES) + tuple(FLAV_MODES))
+    ap.add_argument("--models", nargs="+", default=[],
+                    help="probe-v5-flav, pairs188-flav: flavor-boundary third runs of configs/arms/v2_flav_runs.txt")
     storage_line.add_argument(ap)
-    a = ap.parse_args()
-    fn, name, dirs = MODES[a.mode]
+    a = ap.parse_args(argv)
+    if a.mode in FLAV_MODES:
+        fn, prefix, dirs = FLAV_MODES[a.mode]
+        name, calls = _jb().flav_job(prefix, _flav(a.models)), fn(a.models)
+    elif a.models:
+        raise SystemExit(f"FATAL: --models goes with {' or '.join(FLAV_MODES)}")
+    else:
+        fn, name, dirs = MODES[a.mode]
+        calls = fn()
     out = OUT.with_name(f"job-{name}.yaml")
     out.parent.mkdir(parents=True, exist_ok=True)
-    text = SPEC.format(image=IMAGE, tag=a.tag, roc=ROC, calls=fn(), line=storage_line.check(a.storage_line))
+    text = SPEC.format(image=IMAGE, tag=a.tag, roc=ROC, calls=calls, line=storage_line.check(a.storage_line))
     text = text.replace("name: gallery-data-raunav", f"name: {name}").replace(
         f"mkdir -p {ROC}/top_probe {ROC}/qg_probe {ROC}/jc2_ft_ovr",
         "mkdir -p " + " ".join(d if d.startswith("/") else f"{ROC}/{d}" for d in dirs.split()))
-    if a.mode in RERUNS:
+    if a.mode in RERUNS or a.mode in FLAV_MODES:
         old = 'requests: { memory: "32Gi", cpu: "8"'
         assert text.count(old) == 1 and text.count('limits:   { memory: "32Gi", cpu: "8"') == 1
         text = text.replace('memory: "32Gi", cpu: "8"', f'memory: "{RERUN_MEM}", cpu: "4"').replace(

@@ -1,0 +1,8 @@
+# Third runs of the flavor-boundary groupings, read only by the flavor consumers (LEDGER 2026-12-21).
+# Never listed in v2_paper_runs.txt (27 runs): the paper runs' builders, fixed-cell counts and tables read that file.
+# best70 only: these runs have no BatchNorm twin (net_epoch-<e>_bn_state.pt). Builders: build_jc2bal_jobs.py extract /
+# attn --models, build_refit_v5_jobs.py fit --models, build_boot_tests_jobs.py --e38 / --e38gg --flav-run,
+# build_gallery_data_job.py --mode probe-v5-flav / pairs188-flav --models.
+mtx-flavf0-s3
+mtx-flavf1r-s3
+mtx-flavf1-s3

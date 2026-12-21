@@ -48,6 +48,9 @@
   attn     GPU (RTX 3090), one model per index (--models, default 27 paper runs + initbn-s1..3 + the SSL runs):
            experiments/EVAL/attentive_probe.py, the attentive probe on the frozen particle tokens, 188 classes,
            balanced train 1e6 / test -> /data/results/eval/v2_attn/<model>/; --smoke: one model, 1e5, two epochs
+  extract / attn --models mtx-flavf0-s3: the flavor-boundary third runs (configs/arms/v2_flav_runs.txt, LEDGER
+           2026-12-21; flav_models: best70, no input variants), each job named after its runs (jc2bal-x-flavf0-s3-raunav,
+           jc2bal-attn-flavf0-s3-raunav); the paper runs' jobs and indices do not change
 
     python3 scripts/build_jc2bal_jobs.py --tag mtx-s2.24 stage
 """
@@ -211,6 +214,27 @@ def models() -> list:
     return out
 
 
+FLAV_RUNS = ROOT / "configs" / "arms" / "v2_flav_runs.txt"
+
+
+def flav_models(names=()) -> list:
+    """models()' rows of the flavor-boundary third runs (FLAV_RUNS, LEDGER 2026-12-21), outside models() so that no
+    paper job's index moves: best70 only (no BatchNorm twin), no input variants (Fig. 3(b), Table A3 and check_claims
+    read the pairs and the balanced task). names: these runs, in this order; all when empty."""
+    flav = [l.strip() for l in FLAV_RUNS.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    rows = {m: (m, run, rung, k, reg, ("best70",), ()) for m, run, rung, k, reg, _c in _probe_builder().models()
+            if m in flav}
+    bad = [m for m in (names or flav) if m not in rows]
+    if bad:
+        raise SystemExit(f"FATAL: {bad} not flavor-boundary third runs of {FLAV_RUNS.name} with a run directory")
+    return [rows[m] for m in (names or flav)]
+
+
+def flav_job(prefix: str, names) -> str:
+    """The job of these third runs alone, named after them (the paper runs' jobs keep their names)."""
+    return f"{prefix}-" + "-".join(m.removeprefix("mtx-") for m in names) + "-raunav"
+
+
 def ref_spec(tag: str, out: str = "impute_ref.npz", name: str = "jc2bal-ref-raunav") -> tuple:
     launch = _launch()
     script = f"""set -euo pipefail
@@ -226,11 +250,18 @@ echo "JC2BAL REF COMPLETE"
     return name, _cpu_job(name, script, launch, "32Gi", "4", "the imputation reference (plan 3.2)")
 
 
-def extract_spec(tag: str, parallelism: int, only: tuple = (), name: str = "jc2bal-x-raunav") -> tuple:
-    """only: the models (indices into models()) of this job, in order; all when empty."""
+def extract_spec(tag: str, parallelism: int, only: tuple = (), name: str = "jc2bal-x-raunav", names=()) -> tuple:
+    """only: the models (indices into models()) of this job, in order; all when empty. names: the flavor-boundary
+    third runs instead (flav_models), job flav_job("jc2bal-x", names) unless name is given."""
     launch = _launch()
-    ms = models()
-    ms = [ms[i] for i in only] if only else ms
+    if names and only:
+        raise SystemExit("FATAL: --only indexes the paper runs; give --models or --only")
+    if names:
+        ms = flav_models(names)
+        name = flav_job("jc2bal-x", names) if name == "jc2bal-x-raunav" else name
+    else:
+        ms = models()
+        ms = [ms[i] for i in only] if only else ms
     cases = "".join(f"  {i}) MODEL={m}; RUN_DIR={launch.V2_ROOT}/{run}; RUNG={rung}; K={k}; REG={reg}; "
                     f'CKPTS="{" ".join(c)}"; VARIANTS="{" ".join(v)}";;\n'
                     for i, (m, run, rung, k, reg, c, v) in enumerate(ms))
@@ -919,11 +950,14 @@ def attn_models(names=()) -> list:
     if not names:
         names = [m for m in known if m.startswith("mtx-") and m not in ATTN_SSL] + \
                 [m for m in known if m.startswith("initbn-")] + list(ATTN_SSL)
+    # the flavor-boundary third runs (FLAV_RUNS) by name only, never in the default list
+    known.update({m: (run, k, reg, ckpts[0]) for m, run, _rung, k, reg, ckpts, _v in flav_models()})
     out = []
     for n in names:
         model, _, ck = n.partition(":")
         if model not in known:
-            raise SystemExit(f"FATAL: {model} is not a paper run, init-s<k>, initbn-s<k> or an SSL run")
+            raise SystemExit(f"FATAL: {model} is not a paper run, a flavor-boundary third run, init-s<k>, initbn-s<k> "
+                             "or an SSL run")
         run, k, reg, default = known[model]
         out.append((model, run, k, reg, ck or default))
     return out
@@ -959,6 +993,9 @@ python3 experiments/EVAL/attentive_probe.py --model ${{MODEL}} --run-dir ${{RUN_
   --test {BAL}/test.parquet --epochs {epochs} --check-labels {ATTN_LABELS} --out ${{OUT}} || exit 1
 echo "ATTN ${{MODEL}} COMPLETE"
 """
+    flav = [m for m, *_ in flav_models()]
+    if not name and not smoke and ms and all(m in flav for m, *_ in ms):
+        name = flav_job("jc2bal-attn", [m for m, *_ in ms])     # the third runs alone: a job of their own
     name = name or ("jc2bal-attn-smoke-raunav" if smoke else "jc2bal-attn-raunav")
     text = _one_retry(_indexed(name, script, len(ms), parallelism, True, mem, "4",
                                "attentive probe on the frozen particle tokens, every model (ledger 2026-12-18). GPU"))
@@ -977,9 +1014,10 @@ def main(argv=None) -> int:
                                                  "bbccstage", "pooled", "pooledfit", "attn"))
     ap.add_argument("--mem", default=None, help="pooled, pooledfit (default 48Gi), attn (default 64Gi): the pods' memory")
     ap.add_argument("--models", nargs="*", default=[],
-                    help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpmcfm-s<k>), optionally "
-                         "<id>:<checkpoint>; default the 27 paper runs, initbn-s1..3 and mtx-mpmcfm-s1..3 (put the kind "
-                         "before --models: attn --models a b)")
+                    help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpmcfm-s<k>, the flavor-boundary "
+                         "third runs of configs/arms/v2_flav_runs.txt), optionally <id>:<checkpoint>; default the 27 "
+                         "paper runs, initbn-s1..3 and mtx-mpmcfm-s1..3 (put the kind before --models: attn --models a b). "
+                         "extract: flavor-boundary third runs only, a job of their own (jc2bal-x-<runs>-raunav)")
     ap.add_argument("--smoke", action="store_true", help="attn: one model, train_N100000, two epochs")
     a = ap.parse_args(argv)
     mem = a.mem or "48Gi"
@@ -991,7 +1029,7 @@ def main(argv=None) -> int:
                       "fitfill": lambda: fitfill_spec(a.tag, a.parallelism), "split": lambda: split_spec(a.tag),
                       "sib": lambda: sib_spec(a.tag, a.parallelism),
                       "sibstage": lambda: sibstage_spec(a.tag), "sibx": lambda: sibx_spec(a.tag, a.parallelism),
-                      "extract": lambda: extract_spec(a.tag, a.parallelism, _indices(a.only), a.name),
+                      "extract": lambda: extract_spec(a.tag, a.parallelism, _indices(a.only), a.name, a.models),
                       "fit": lambda: fit_spec(a.tag, a.parallelism, False, _indices(a.only),
                                               a.name if a.only else ""),
                       "mlp": lambda: fit_spec(a.tag, a.parallelism, True),

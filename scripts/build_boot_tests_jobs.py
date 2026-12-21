@@ -643,29 +643,40 @@ E38_DIR = "/data/results/eval/e38"
 E38_FLAV = ("flavf0", "flavf1", "flavf1r")
 
 
-def e38_rej90_out(pair: str) -> str:
-    return f"{E38_DIR}/rej90_flav_{pair}.json"
+def e38_rej90_out(pair: str, run: str = "") -> str:
+    """run: a flavor-boundary third run's own file (rej90_flav_<pair>_flavf0-s3.json, LEDGER 2026-12-21), never the
+    file of the s1/s2 runs."""
+    return f"{E38_DIR}/rej90_flav_{pair}{'_' + run if run else ''}.json"
+
+
+def e38_flav_run(model: str) -> str:
+    """A third run's short name (flavf0-s3) from its model id, refused unless configs/arms/v2_flav_runs.txt lists it."""
+    return R5.JB.flav_models([model])[0][0].removeprefix("mtx-")
 
 
 E38_CONF_OUT = f"{E38_DIR}/confusion_rand.json"
 
 
-def e38_spec(tag: str, mem: str) -> str:
-    """boot-e38-raunav: one pod, the flavor-boundary Rej90 files and the random groupings' confusion matrices."""
+def e38_spec(tag: str, mem: str, flav: str = "") -> str:
+    """boot-e38-raunav: one pod, the flavor-boundary Rej90 files and the random groupings' confusion matrices. flav: one
+    flavor-boundary third run (mtx-flavf0-s3) alone, its Rej90 files only (e38_rej90_out(pair, run)), boot-e38-<run>-raunav."""
+    run = e38_flav_run(flav) if flav else ""
     lines, ins = [], []
     for pair in REJ50_PAIRS:
-        d = {m: pair_path(pair, m) for a in E38_FLAV for m in models(a)}
+        d = {flav: pair_path(pair, flav)} if flav else {m: pair_path(pair, m) for a in E38_FLAV for m in models(a)}
         ins += list(d.values())
+        out = e38_rej90_out(pair, run)
         cmd = (f"python3 experiments/EVAL/pairs_rej90.py --pair {pair} " + " ".join(f"--model {m}={p}" for m, p in d.items())
-               + f" --out {e38_rej90_out(pair)}")
-        lines.append(f"[ -e {e38_rej90_out(pair)} ] || " + peak(cmd))
-    conf = {m: f"{R5.V5['fits_v5_probs']}/{m}/best70/jc2bal_N1000000.npz" for m in models("rand")}
+               + f" --out {out}")
+        lines.append(f"[ -e {out} ] || " + peak(cmd))
+    conf = {} if flav else {m: f"{R5.V5['fits_v5_probs']}/{m}/best70/jc2bal_N1000000.npz" for m in models("rand")}
     ins += list(conf.values())
-    lines.append(f"[ -e {E38_CONF_OUT} ] || " + peak("python3 experiments/EVAL/probe_confusion.py "
-                                                     + " ".join(f"--model {m}={p}" for m, p in conf.items())
-                                                     + f" --out {E38_CONF_OUT}"))
+    if conf:
+        lines.append(f"[ -e {E38_CONF_OUT} ] || " + peak("python3 experiments/EVAL/probe_confusion.py "
+                                                         + " ".join(f"--model {m}={p}" for m, p in conf.items())
+                                                         + f" --out {E38_CONF_OUT}"))
     row = "\n  ".join([check_inputs(ins), f"mkdir -p {E38_DIR}"] + lines)
-    return _spec(tag, "boot-e38-raunav", [row], 1, mem,
+    return _spec(tag, f"boot-e38-{run}-raunav" if run else "boot-e38-raunav", [row], 1, mem,
                  "ledger 38 E2/E3: flavor-boundary Rej90 and the random groupings' 188-class confusion matrices")
 
 
@@ -676,19 +687,27 @@ def e38_spec(tag: str, mem: str) -> str:
 GG_OUT = f"{R5.LP}/fits_v5_gg"
 
 
-def e38gg_spec(tag: str, mem: str) -> str:
-    """boot-e38gg-raunav: one CPU pod, the six probes then one pairs_rej90.py call (frozen features only)."""
-    ms = [m for a in E38_FLAV for m in models(a)]
+def e38gg_spec(tag: str, mem: str, flav: str = "") -> str:
+    """boot-e38gg-raunav: one CPU pod, the six probes then one pairs_rej90.py call (frozen features only). flav: one
+    flavor-boundary third run (mtx-flavf0-s3) alone, its probe (fits_v5_gg/<model>.json, a new model file) and its Rej90
+    file e38_rej90_out("gg_vs_qq", run), boot-e38gg-<run>-raunav."""
+    run = e38_flav_run(flav) if flav else ""
+    ms = [flav] if flav else [m for a in E38_FLAV for m in models(a)]
     fits = [f"[ -f {GG_OUT}/{m}.json ] || " + peak(f"python3 experiments/EVAL/probe_bal.py --model {m} --checkpoints best70 "
                                                   f"--gluon-pair --grid v5 --out {GG_OUT} --probs-out {GG_PROBS}")
             for m in ms]
-    out = e38_rej90_out("gg_vs_qq")
+    out = e38_rej90_out("gg_vs_qq", run)
     rej = (f"python3 experiments/EVAL/pairs_rej90.py --pair gg_vs_qq "
            + " ".join(f"--model {m}={rej90_input('gg_vs_qq', m)}" for m in ms) + f" --out {out}")
     row = "\n  ".join([check_inputs(f"{R5.LP}/{m}/DONE" for m in ms), f"mkdir -p {E38_DIR}"] + fits
                       + [f"[ -e {out} ] || " + peak(rej)])
-    return _spec(tag, "boot-e38gg-raunav", [row], 1, mem,
+    return _spec(tag, f"boot-e38gg-{run}-raunav" if run else "boot-e38gg-raunav", [row], 1, mem,
                  "X->gg vs X->qq probe and its Rej90 for the flavor-boundary groupings (user 2026-12-12)")
+
+
+def _e38_name(prefix: str, flav: str) -> str:
+    return f"{prefix}-{e38_flav_run(flav)}-raunav" if flav else f"{prefix}-raunav"
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -701,6 +720,9 @@ def main(argv=None) -> int:
     ap.add_argument("--review2", choices=("smoke", "job"), help="the second review's rows from the cache")
     ap.add_argument("--e38", action="store_true", help="boot-e38-raunav, ledger 38 E2/E3 inputs")
     ap.add_argument("--e38gg", action="store_true", help="boot-e38gg-raunav, X->gg vs X->qq for the flavor-boundary runs")
+    ap.add_argument("--flav-run", default="", metavar="MODEL",
+                    help="with --e38 or --e38gg: one flavor-boundary third run of configs/arms/v2_flav_runs.txt alone "
+                         "(e.g. mtx-flavf0-s3), its own Rej90 files and job boot-e38[gg]-<run>-raunav")
     ap.add_argument("--parte", action="store_true", help="boot-parte-raunav, the Part E read-out")
     ap.add_argument("--rej90", action="store_true", help="boot-rej90-raunav, Rej90 of the Fig. 3(c) pairs")
     ap.add_argument("--rej90mass", action="store_true", help="boot-rej90mass-raunav, Table 4's Rej90 row")
@@ -711,6 +733,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if not re.fullmatch(r"mtx-s\d+\.\d+", a.tag):
         raise SystemExit(f"FATAL: --tag {a.tag} is not an mtx-sN.NN tag")
+    if a.flav_run and not (a.e38 or a.e38gg):
+        raise SystemExit("FATAL: --flav-run goes with --e38 or --e38gg")
     review = ({"smoke": ("boot-review-smoke-raunav", review_smoke_spec(a.tag, a.mem))}
               | {k[12]: (k, v) for k, v in review_specs(a.tag, a.mem).items()}) if a.review else {}
     name, text = (("boot-review2-smoke-raunav" if a.review2 == "smoke" else "boot-review2-raunav",
@@ -720,8 +744,8 @@ def main(argv=None) -> int:
                   else ("boot-rej90-raunav", rej90_spec(a.tag, a.mem)) if a.rej90
                   else ("boot-rej90mass-raunav", rej90mass_spec(a.tag, a.mem)) if a.rej90mass
                   else ("boot-parte-raunav", part_e_spec(a.tag, a.mem)) if a.parte
-                  else ("boot-e38-raunav", e38_spec(a.tag, a.mem)) if a.e38
-                  else ("boot-e38gg-raunav", e38gg_spec(a.tag, a.mem)) if a.e38gg
+                  else (_e38_name("boot-e38", a.flav_run), e38_spec(a.tag, a.mem, a.flav_run)) if a.e38
+                  else (_e38_name("boot-e38gg", a.flav_run), e38gg_spec(a.tag, a.mem, a.flav_run)) if a.e38gg
                   else ({"smoke": "boot-ftfix-smoke-acc-raunav", "job": "boot-ftfix-raunav",
                          "bench": "boot-ftfix-bench-raunav"}[a.ftfix],
                         ftfix_spec(a.tag, a.mem, a.ftfix == "smoke", a.ftfix == "bench")) if a.ftfix

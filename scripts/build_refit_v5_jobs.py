@@ -39,6 +39,10 @@ storage_line.FINISHING. Specs in experiments/EVAL/k8s/v2/refit_v5/; plan and lau
   cpu-after  after the checks pass: atlas_rebin.py for the refitted mass networks, then mass_sd_boot.py -> v3
   bootall-ft bootall's bootstrap on the full-set fine-tuned top and quark/gluon networks -> bootstrap/l3/ft_*.all.json
 
+  fit --models mtx-flavf0-s3
+           the flavor-boundary third runs alone (configs/arms/v2_flav_runs.txt, LEDGER 2026-12-21): probe_bal.py
+           --skip-old, best70, no variants -> fits_v5, fits_v5_probs (new model files); job refit5-fit-<runs>-raunav
+
     python3 scripts/build_refit_v5_jobs.py --tag mtx-s2.98 all
 """
 from __future__ import annotations
@@ -172,12 +176,17 @@ def model_names() -> list[str]:
     return [m for m, _c, _v in models()]
 
 
-def fit_spec(tag: str, parallelism: int) -> str:
-    rows = []
-    for m, c, v in models():
+def fit_spec(tag: str, parallelism: int, names=()) -> str:
+    """names: the flavor-boundary third runs alone (JB.flav_models, LEDGER 2026-12-21), job JB.flav_job("refit5-fit",
+    names): the balanced JetClass-II task and the pairs only (--skip-old: these runs have no JetClass, top or
+    quark/gluon features), into fits_v5 beside the paper runs' fits."""
+    rows = [f'MODEL={m}; CKPTS="{" ".join(c)}"; EXTRA="--skip-old"; NEED={LP}/{m}/DONE'
+            for m, _r, _g, _k, _e, c, _v in (JB.flav_models(names) if names else ())]
+    for m, c, v in (() if names else models()):
         extra = f"--variants {' '.join(v)}" + (" --hidden" if m.startswith(JB.HIDDEN) else "")
         rows.append(f'MODEL={m}; CKPTS="{" ".join(c)}"; EXTRA="{extra}"; NEED={LP}/{m}/DONE')
-    rows.append(f'MODEL={KIN}; CKPTS="best70"; EXTRA="--old-only top"; NEED={JB.LP_OLD}/{KIN}/top/test/best70/manifest.json')
+    if not names:
+        rows.append(f'MODEL={KIN}; CKPTS="best70"; EXTRA="--old-only top"; NEED={JB.LP_OLD}/{KIN}/top/test/best70/manifest.json')
     body = f"""set -euo pipefail
 {JB._start(tag)}
 {threads("8")}
@@ -188,8 +197,8 @@ python3 experiments/EVAL/probe_bal.py --model ${{MODEL}} --checkpoints ${{CKPTS}
   --out {V5["fits_v5"]} --probs-out {V5["fits_v5_probs"]}
 echo "REFIT5 FIT ${{MODEL}} COMPLETE"
 """
-    return indexed("refit5-fit-raunav", body, len(rows), parallelism, "20Gi", "8",
-                   "v5 linear probes, fits_v4's cells on the v5 grid (PI 2026-11-14)")
+    return indexed(JB.flav_job("refit5-fit", names) if names else "refit5-fit-raunav", body, len(rows), parallelism,
+                   "20Gi", "8", "v5 linear probes, fits_v4's cells on the v5 grid (PI 2026-11-14)")
 
 
 def _per_model(tag: str, name: str, flags: str, out: str, probs: str, need: str, what: str, parallelism: int,
@@ -745,11 +754,21 @@ def main(argv=None) -> int:
                                                  "bootall", "checks", "mlp-cpu", "mlp-init-cpu", "atlas-cpu",
                                                  "atlas-part-cpu", "cpu-after", "bootall-ft", "scaling",
                                                  "scaling-mass"))
+    ap.add_argument("--models", nargs="+", default=[],
+                    help="fit only: flavor-boundary third runs of configs/arms/v2_flav_runs.txt, one job of their own "
+                         "(job-refit5-fit-<runs>-raunav.yaml), on the linear family's CPU model")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"mtx-s\d+\.\d+", a.tag):
         raise SystemExit(f"FATAL: --tag {a.tag} is not an mtx-sN.NN tag")
-    specs = build(a.tag, a.parallelism)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if a.models:
+        if a.kinds != ["fit"]:
+            raise SystemExit("FATAL: --models builds the fit kind only")
+        p = OUT_DIR / f"job-{JB.flav_job('refit5-fit', a.models)}.yaml"
+        p.write_text(pin_cpu(fit_spec(a.tag, a.parallelism, a.models), FAMILY_CPU[PINNED["fit"]]))
+        print(p.relative_to(ROOT))
+        return 0
+    specs = build(a.tag, a.parallelism)
     for kind in (specs if "all" in a.kinds else a.kinds):
         p = OUT_DIR / f"job-refit5-{kind}-raunav.yaml"
         p.write_text(specs[kind])
