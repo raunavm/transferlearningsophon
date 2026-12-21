@@ -1,5 +1,6 @@
 """experiments/FIGS/v2_readouts.py: the read-outs side by side (figure 2, table C3, sections 4.1-4.3)."""
 import copy
+import json
 import pathlib
 import re
 import sys
@@ -76,3 +77,26 @@ def test_table_c3_has_every_column_in_every_row(built):
     rows = [ln for ln in built[2].splitlines() if ln.count("&") >= 3 and "multicolumn{2}" not in ln]
     assert all(ln.count("&") == 5 for ln in rows) and len(rows) == 1 + 5 + 1 + 2 + 5 + 2
     assert re.search(r"untrained & 10\.17", built[2])
+
+
+def test_the_mean_token_fits_are_shown_only_complete_and_of_their_run(tmp_path):
+    mem = VR.members(R, RUNS)
+    d = tmp_path / "meantoken/jc1"
+    d.mkdir(parents=True)
+    acc = {m: 0.70 + 0.001 * i for i, m in enumerate(m for ms in mem.values() for m in ms)}
+    for m, x in acc.items():
+        (d / f"{m}.json").write_text(json.dumps({"model": m, "readout": "pooled particle tokens",
+                                                 "cells": {"best70": {"jc1": {"1000000": {"accuracy": x}}}}}))
+    own = {w: {a: [77.0 + i for i in range(len(ms))] for a, ms in mem.items()} for w in ("Lin", "Ft")}
+    jc = VR.jetclass(tmp_path, mem, own)
+    assert jc["Pool"]["L188"] == pytest.approx([70.0, 70.1, 70.2])
+    tex = VR.table(DATA, mem, VR.accuracies(DATA, mem), {(w, s, k): (1.0, 0.1) for w in ("Lin", "Pool", "Attn", "Ft") for _, s in VR.SCORES
+                                                         for *_, k in VR.STEPS}, R, jc=jc)
+    rows = tex.split(r"\textit{JetClass}")[1].splitlines()
+    assert len([ln for ln in rows if ln.count("&") == 5]) == 5 + 2 and "70.10" in tex
+    other = d / "mtx-l188-s1.json"
+    other.write_text(other.read_text().replace("mtx-l188-s1", "mtx-l188-s2"))
+    with pytest.raises(SystemExit, match="mean particle token of the run"):
+        VR.jetclass(tmp_path, mem, own)
+    other.unlink()
+    assert VR.jetclass(tmp_path, mem, own) == {}

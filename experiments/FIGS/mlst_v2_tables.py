@@ -29,6 +29,7 @@ import make_tables as MT  # noqa: E402
 import rev35_stats as RV  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
 import v2_ssl as SS  # noqa: E402
+import v2_readouts as RO  # noqa: E402
 
 OUT = "paper/journal/v2/tables"
 MAPS, RAND_MAPS = "configs/labelmaps/rung_label_maps.v1.csv", "configs/labelmaps/rand_label_map.v2.csv"
@@ -1533,10 +1534,11 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                                     ("162 classes, output scores", "OUT_L162", len(extra["OUT_L162"]))],
                       [r" & $X\to b\bar b$ & $X\to bs$ \\"]))
     res = resonance_rows(res, xscr)
-    if ssl:
-        res = resonance_linear(res, {sig: {**{a: [100 * XR.readout(xfits[m][sig], "linear")["eps_s_at_star"] for m in runs[a]]
-                                              for a in NESTED + (RAND,)}, SS.SSL: SS.resonance(data, ssl, sig)}
-                                     for sig in SS.SIGNALS}, maps)
+    mean = {sig: RO.meantoken_eff(data, {a: runs[a] for a in NESTED + (RAND,)}, sig) for sig in SS.SIGNALS}
+    if ssl or all(mean.values()):
+        res = resonance_linear(res, {sig: {a: [100 * XR.readout(xfits[m][sig], "linear")["eps_s_at_star"] for m in runs[a]]
+                                           for a in NESTED + (RAND,)} for sig in SS.SIGNALS},
+                               {sig: {**mean[sig], **({SS.SSL: SS.resonance(data, ssl, sig)} if ssl else {})} for sig in SS.SIGNALS}, maps)
     return {"table_auc.tex": auc, "table_flavor.tex": flavor, "table_herwig.tex": herwig, "table_pairs.tex": split,
             "table_size.tex": size, "table_resonance.tex": res, "size_macros.tex": size_macros,
             "sizes.txt": "\n".join(sz_lines) + "\n"}
@@ -1931,15 +1933,16 @@ def resonance_rows(tex: str, xscr: dict) -> str:
                                    "working point. Sophon's selection applies only where $X\\to b\\bar b$ is a class (--).}")
 
 
-def resonance_linear(tex: str, eff: dict, maps: dict) -> str:
-    """The resonance table with two blocks below its own: the label sets' linear probe on the class token (xbx_v5) and
-    the self-supervised model's on the mean particle token, the one read-out it has; eff {signal: {arm: [percent]}}. The
-    rows above are the transfer classifier's, which the self-supervised model is not compared with."""
-    row = lambda label, a: label + " & " + " & ".join(                                    # noqa: E731
-        pm_digits(float(np.mean(eff[s][a])), float(np.std(eff[s][a], ddof=1)), 2) for s in SS.SIGNALS) + r" \\"
+def resonance_linear(tex: str, eff: dict, mean: dict, maps: dict) -> str:
+    """The resonance table with two blocks below its own: the label sets' linear probe on the class token (xbx_v5), and
+    on the mean particle token the label sets' (once in) and the self-supervised model's, the one read-out it has; eff,
+    mean {signal: {arm: [percent]}}. The rows above are the transfer classifier's, which the self-supervised model is not compared with."""
+    row = lambda v, label, a: label + " & " + " & ".join(                                 # noqa: E731
+        pm_digits(float(np.mean(v[s][a])), float(np.std(v[s][a], ddof=1)), 2) for s in SS.SIGNALS) + r" \\"
     head = lambda t: [r"\midrule", rf"\multicolumn{{3}}{{@{{}}l}}{{{LINEAR_PROBE} {t}}}}} \\"]     # noqa: E731
-    new = [*head("class token"), *(row(short(maps, a), a) for a in NESTED + (RAND,)),
-           *head("mean particle token"), row(SS.SSL_LABEL, SS.SSL)]
+    new = [*head("class token"), *(row(eff, short(maps, a), a) for a in NESTED + (RAND,)),
+           *head("mean particle token"), *(row(mean, SS.SSL_LABEL if a == SS.SSL else short(maps, a), a)
+                                           for a in NESTED + (RAND, SS.SSL) if a in mean[SS.SIGNALS[0]])]
     if tex.count(r"\bottomrule") != 1:
         raise SystemExit("FATAL: the resonance table does not end in one rule")
     return tex.replace(r"\bottomrule", "\n".join(new + [r"\bottomrule"]))

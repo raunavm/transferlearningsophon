@@ -5,6 +5,8 @@ probe on the particle tokens (experiments/EVAL/attentive_probe.py) and fine-tuni
 (experiments/EVAL/merged_accuracy.py: no refit, the same scores and test jets).
 
   merged_accuracy/<read-out>__<model>.json   {"188 classes", "e and mu merged", "quark flavor merged"}: accuracy in %
+  meantoken/{jc1,xbx/xbb,xbx/xbs}/<model>.json   the mean particle token's linear probes on JetClass and on the resonance
+      benchmark (scripts/build_meantoken_jobs.py), shown once every nested and random model has them
   attn/<model>.json, curves_v2/pairs188_attn/<model>.json   the attentive probe
 
 Nested label sets are paired by seed (mean +- SD of the differences); the random groupings have no seed partners, so the
@@ -105,6 +107,36 @@ def guard(diffs: dict, effs: dict) -> None:
         raise SystemExit(f"FATAL: v2_readouts: the text's statements on the read-outs do not hold: {bad}")
 
 
+def meantoken(data: pathlib.Path, mem: dict, part: str) -> dict:
+    """{label set: each run's document} of the mean particle token's fits (meantoken/<part>); {} until all are in."""
+    files = {a: [data / "meantoken" / part / f"{m}.json" for m in ms] for a, ms in mem.items()}
+    if not all(p.exists() for ps in files.values() for p in ps):
+        return {}
+    docs = {a: [json.loads(p.read_text()) for p in ps] for a, ps in files.items()}
+    bad = [p.name for a, ps in files.items() for p, d in zip(ps, docs[a])
+           if d["model"] != p.stem or not str(d.get("readout")).startswith("pooled")]
+    if bad:
+        raise SystemExit(f"FATAL: meantoken/{part}: not the mean particle token of the run in the name: {bad}")
+    return docs
+
+
+def meantoken_eff(data: pathlib.Path, mem: dict, sig: str) -> dict:
+    """{label set: each run's signal efficiency at 1% QCD acceptance, %}, on the class token's jets and mass window."""
+    import v2_ssl as SS
+    ref = SS._resonance_setup(json.loads((data / f"xbx_v5/{sig}/mtx-l188-s1.json").read_text()), sig)
+    docs = meantoken(data, mem, f"xbx/{sig}")
+    if any(SS._resonance_setup(d, sig) != ref for v in docs.values() for d in v):
+        raise SystemExit(f"FATAL: meantoken/xbx/{sig}: other jets or another window than the class token's fits")
+    return {a: [100 * d["signals"][sig]["linear"]["eps_s_at_star"] for d in v] for a, v in docs.items()}
+
+
+def jetclass(data: pathlib.Path, mem: dict, own: dict) -> dict:
+    """{read-out: {label set: runs, %}} on JetClass: table 2's two and the mean particle token; {} until that is in."""
+    docs = meantoken(data, mem, "jc1")
+    return {**own, "Pool": {a: [100 * d["cells"]["best70"]["jc1"]["1000000"]["accuracy"] for d in v]
+                            for a, v in docs.items()}} if docs else {}
+
+
 def ssl_values(R, data: pathlib.Path, ssl: list) -> dict:
     """{read-out: the self-supervised runs' accuracies, %} for its row of table C3; {} while it is not shown."""
     import v2_ssl as SS
@@ -115,7 +147,7 @@ def ssl_values(R, data: pathlib.Path, ssl: list) -> dict:
             "Ft": [100 * R._ft(ft, "jc2", m, 1_000_000, "accuracy") for m in ssl]}
 
 
-def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = ()) -> tuple[dict, list, str]:
+def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc: dict | None = None) -> tuple[dict, list, str]:
     """({macro: value}, report lines, table C3). Macros: VRead<read-out><Lep>Acc<set> (mean, one decimal),
     VReadGap<read-out><Lep><difference>Raw, VReadEff<read-out><pair><difference>Raw, VReadClosed{Acc,Bb}Pct (the share
     of the 188 - 17 gap of the class token's linear probe that the attentive probe closes)."""
@@ -147,7 +179,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = ()) -> tupl
     out["VXbsNearFull"] = closest_class(data, runs["L188"])
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
     out["VReadAttnAccInit"] = f"{np.mean(init):.1f}"
-    return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl))
+    return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}))
 
 
 def attentive_settings(data: pathlib.Path, models: list) -> dict:
@@ -181,9 +213,10 @@ def closest_class(data: pathlib.Path, runs: list) -> str:
     return f"{np.mean(v):.1f}"
 
 
-def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | None = None) -> str:
+def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | None = None, jc: dict | None = None) -> str:
     """Table C3: the 188-class accuracy per read-out, the same with e and mu counted together, and the gaps. ssl: the
-    self-supervised model's row (ssl_values), beside the label sets' mean-token probes; its class token is untrained."""
+    self-supervised model's row (ssl_values), beside the label sets' mean-token probes; its class token is untrained.
+    jc: the same read-outs on JetClass (jetclass), a third block."""
     mlp = lambda m, d="fits_v5_mlp": 100 * json.loads((data / f"linprobe/{d}/{m}.json").read_text())[     # noqa: E731
         "cells"]["best70"]["jc2bal"]["accuracy"]
     m188 = {a: [mlp(m) for m in ms] for a, ms in mem.items()}
@@ -215,11 +248,17 @@ def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | 
         if not s:
             body.append("untrained & " + " & ".join([cell(lin0), cell(mlp0), "--", cell(init), "--"]) + r" \\")
         body += [f"{t} & " + " & ".join(diff(w, s, d) for w in cols) + r" \\" for t, d in gaps]
+    if jc:
+        diff_jc = lambda v, a, b: rf"${gap(v, a, b)[0]:.2f}$\,$\pm$\,{gap(v, a, b)[1]:.2f}"      # noqa: E731
+        body.append(r"\midrule \multicolumn{6}{@{}l}{\textit{JetClass}} \\")
+        body += [f"{name[a]} & " + " & ".join(cell(jc[w][a]) if w in jc else "--" for w in cols) + r" \\" for a, _ in SETS]
+        body += [f"{t} & " + " & ".join(diff_jc(jc[w], *d[:2]) if w in jc else "--" for w in cols) + r" \\" for t, d in gaps]
     return "\n".join((
         r"\begin{table}\centering",
         r"\caption{Accuracy (\%) on the \Kfull{} JetClass-II classes for five ways of using the same pretrained "
-        r"networks. The upper block scores all \Kfull{} classes. The lower block sums the scores of classes that differ "
-        r"only by exchanging electrons and muons. Differences are in percentage points, paired by seed for the nested "
+        r"networks. The upper block scores all \Kfull{} classes. The " + ("second" if jc else "lower") + r" block sums the scores of classes that differ "
+        r"only by exchanging electrons and muons. " + (r"The JetClass block gives the accuracy on its ten classes. " if jc else "") +
+        r"Differences are in percentage points, paired by seed for the nested "
         r"label sets and unpaired for the \VRandWord{} random groupings (appendix~\ref{app:uncertainties}).}"
         r"\label{tab:mlpgap}",
         r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{adjustbox}{max width=\textwidth}",

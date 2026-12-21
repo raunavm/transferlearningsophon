@@ -159,6 +159,9 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
     for w, v in RO.ssl_values(R, data, ssl).items():
         if w != "Ft":           # fine-tuned: with the sizes above
             add("JetClass-II accuracy (%)", READOUT[dict((b, a) for a, b in RO.READOUTS)[w]], 1_000_000, SS.SSL, v)
+    for a, docs in RO.meantoken(data, {a: mem[a] for a in (*nested, "RAND")}, "jc1").items():
+        add("JetClass accuracy (%)", READOUT["mean_token"], 1_000_000, a,
+            [100 * d["cells"]["best70"]["jc1"]["1000000"]["accuracy"] for d in docs])
     # the pairs of classes: binary linear probes (Rej90) and the 188-class outputs (efficiency at 1% background)
     for pair, label in PAIRS.items():
         rej = dict(_read(data / f"pairs_rej90/{pair}.json")["models"])
@@ -206,10 +209,14 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
         for a in ("L188", "L162"):
             add(q, "pretrained output scores", "", a,
                 [100 * doc[m]["zero_shot_xbb" if sig == "xbb" else "zero_shot_xbq"]["eps_s_at_star"] for m in mem[a]])
-        if ssl:
+        mean = RO.meantoken_eff(data, {a: mem[a] for a in (*nested, "RAND")}, sig)
+        for a, v in mean.items():
+            add(q, READOUT["mean_token"], "", a, v)
+        if ssl or mean:
             for a in (*nested, "RAND"):
                 add(q, CLASS, "", a, [100 * _read(data / f"xbx_v5/{sig}/{m}.json")["signals"][sig]["linear"]["eps_s_at_star"]
                                       for m in mem[a]])
+        if ssl:
             add(q, READOUT["mean_token"], "", SS.SSL, SS.resonance(data, ssl, sig))
         add(q, "transfer classifier and network", "", "SCRATCH",
             [100 * _read(data / f"xbx_scratch/{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)])
