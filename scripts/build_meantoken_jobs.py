@@ -99,6 +99,7 @@ jc1 () {{
   OUT={ROOT}/jc1/${{MODEL}}/jc1/$1; NAME=$1; shift
   [ -f ${{OUT}}/best70/manifest.json ] || python3 experiments/EVAL/extract_v2.py --run-dir ${{RUN_DIR}} --rung ${{RUNG}} \\
     --num-classes ${{K}} --num-reg ${{REG}} --checkpoints best70 --data-config {LPJ.DATASETS["jc1"][1]} --max-jets 0 \\
+    --observers jet_pt jet_eta jet_sdmass \\
     --feature-classes --prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 \\
     --data-test "$@" --out ${{OUT}} || exit 1
   finish ${{OUT}} jc1/${{NAME}}

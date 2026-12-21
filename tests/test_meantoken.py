@@ -46,6 +46,8 @@ def test_the_specs_run_the_paper_recipe_on_the_pooled_token():
     x, f = B.x_spec(T, 5, "48Gi")[1], B.fit_spec(T, 5, "48Gi")[1]
     assert "--no-pooled" not in x and 'nvidia.com/gpu: "1"' in x and "nvidia.com/gpu" not in f
     assert x.count("--checkpoints best70") == 2 and B.LPJ.DATASETS["jc1"][1] in x
+    # JetClass's config has no genjet_sdmass: extract_v2.py's default observers stop it (22 Dec)
+    assert x.count("--observers jet_pt jet_eta jet_sdmass") == 2
     assert f.count("--linear-only --grid v5 --readout pooled") == 2 and "--window 150 230 --mx 200" in f
     assert "/data/results/eval/xbx/" not in x + f       # nothing of the class-token folders is written
 
