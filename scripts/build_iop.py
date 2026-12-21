@@ -42,6 +42,9 @@ CAPTION = r"""% Table bodies declare the appropriate size locally.
 \makeatletter
 \long\def\@makecaption#1#2{\vskip\abovecaptionskip
   {\small\raggedright\noindent\textbf{#1.} #2\par}\vskip\belowcaptionskip}
+\setlength{\LTcapwidth}{\linewidth}
+\def\LT@makecaption#1#2#3{\LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{%
+  \small\raggedright\noindent#1{\textbf{#2.} }#3\par\vskip\belowcaptionskip}\hss}}}
 \makeatother"""
 BODY = r"""\input{tables/results_generated}
 \input{tables/numbers}
@@ -108,7 +111,7 @@ def manuscript(macros: set) -> str:
     words = re.search(r"\\textit\{Keywords\}: (.*?)\n\\end\{abstract\}", s, re.S)[1]
     head, tail = s[:s.index("% A result whose input")], s[s.index(r"\input{intro}"):]
     s = head + "\n" + BODY.replace("@KEYWORDS@", " ".join(words.split())) + once(tail, "../refs", "refs")
-    s = clean(inline(s, macros)).replace("@AUTHORS@", AUTHORS)
+    s = clean(inline(once(s, "\\clearpage\n\\appendix", "\\appendix"), macros)).replace("@AUTHORS@", AUTHORS)
     # IOP's page: the floats of the results drift across subsections (the barriers suit the draft's page only)
     i, j = s.index(r"\section{Results}"), s.index(r"\section{Discussion}")
     return s[:i] + re.sub(r"(?m)^\\FloatBarrier\n", "", s[i:j]) + s[j:]
