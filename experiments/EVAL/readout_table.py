@@ -12,7 +12,10 @@ scores for X->bb vs X->cc and QCD with b vs light, mean +- SD over runs; the gap
 per-seed differences (each run against the 188-class run of the same seed: same initial trunk, same jet stream).
 A read-out a label set lacks is left out and listed. A flavor-boundary grouping takes its third run
 (configs/arms/v2_flav_runs.txt, LEDGER 2026-12-21) in each read-out that has all three third runs, else its two runs
-(the fine-tuned read-out has no third run). Writes <out>/readout_table.json and readout_table.txt.
+(the fine-tuned read-out has no third run). The self-supervised runs (configs/arms/v2_ssl_runs.txt) are one more row
+in the mean-token, attentive and fine-tuned read-outs once all of them are scored there (their fine-tuned curves in
+pairs188_ft_ssl, accuracy from ssl_metrics.json); their gap to 188 is against the 188-class run of the same seed (same
+initial trunk and jet stream). Writes <out>/readout_table.json and readout_table.txt.
 
     python3 experiments/EVAL/readout_table.py --out /data/results/eval/readout_table_1220
 """
@@ -47,6 +50,11 @@ THIRD = {"no flavor boundary": "FLAV_F0", "random flavor boundary": "FLAV_F1R", 
 # the untrained network of each read-out (the fine-tuned one is trained from scratch)
 UNTRAINED = {"class token": ["init-s1", "init-s2", "init-s3"], "attentive": ["initbn-s1", "initbn-s2", "initbn-s3"],
              "fine-tuned": ["scratch-s1", "scratch-s2", "scratch-s3"]}
+SSL_ROW = "self-supervised"
+SSL_RUNS = [ln.strip() for ln in (REPO / "configs" / "arms" / "v2_ssl_runs.txt").read_text().splitlines()
+            if ln.strip() and not ln.startswith("#")]
+# the self-supervised runs' curves of each read-out they have (no class token: theirs is never trained)
+SSL_DIRS = {"mean token": "pairs188_pooled", "attentive": "pairs188_attn", "fine-tuned": "pairs188_ft_ssl"}
 
 
 def _load(name: str, rel: str):
@@ -75,6 +83,18 @@ def rows_for(readout: str, d: pathlib.Path, third: dict) -> tuple:
     return rows, take, note
 
 
+def ssl_docs(readout: str, curves: pathlib.Path) -> tuple:
+    """(the self-supervised row's curve documents or None, a note or None): the row only when its folder is finished
+    and holds every run; a note when it holds some of them."""
+    if readout not in SSL_DIRS or not (curves / SSL_DIRS[readout] / "DONE").exists():
+        return None, None
+    d = curves / SSL_DIRS[readout]
+    have = [m for m in SSL_RUNS if (d / f"{m}.json").exists()]
+    if have != SSL_RUNS:
+        return None, (f"{readout}: {SSL_ROW} runs {have} only, row left out" if have else None)
+    return {m: json.loads((d / f"{m}.json").read_text()) for m in SSL_RUNS}, None
+
+
 def seed(model: str) -> int:
     return int(re.search(r"-s(\d)$", model).group(1))
 
@@ -87,6 +107,8 @@ def accuracy(rp, readout: str, model: str, ft_cells: dict) -> float:
         return json.loads((rp.POOL_BAL / "fits" / f"{model}.json").read_text())["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"]
     if readout == "attentive":
         return json.loads((rp.ATTN_ROOT / model / "metrics.json").read_text())["test_accuracy"]
+    if model in SSL_RUNS:       # budget_metrics.py --expect-ssl, the cell roc_points pairs188 --mode ft scored
+        return rp.SSL_FT_METRICS()["cells"][f"leg_jc2b/{model.removeprefix('mtx-')}/N1000000/s1"]["accuracy"]
     rel = re.search(r"(leg_[^/]+/.+)$", str(ft_cells[model])).group(1)
     return rp.FT_METRICS()["cells"][rel]["accuracy"]
 
@@ -122,6 +144,10 @@ def main(argv=None) -> int:
             if have != models:
                 raise SystemExit(f"FATAL: {d}: {name} has {have} of {models}")
             docs[name] = {m: json.loads((d / f"{m}.json").read_text()) for m in models}
+        ssl, note = ssl_docs(readout, CURVES)
+        missing += [note] if note else []
+        if ssl:
+            docs[SSL_ROW] = ssl
         ref = docs["188"]
         out = {}
         for name, ds in docs.items():

@@ -51,6 +51,10 @@
   extract / attn --models mtx-flavf0-s3: the flavor-boundary third runs (configs/arms/v2_flav_runs.txt, LEDGER
            2026-12-21; flav_models: best70, no input variants), each job named after its runs (jc2bal-x-flavf0-s3-raunav,
            jc2bal-attn-flavf0-s3-raunav); the paper runs' jobs and indices do not change
+  pooled-ssl, pooledfit-ssl [--models mtx-mpmcfm-s<k> ...]: pooled and pooledfit for the self-supervised runs
+           (configs/arms/v2_ssl_runs.txt; ssl_models: rung none, no output layer, best70), a job of their own
+           (jc2bal-pooled-x-ssl-raunav, or named after the runs given); the 17 models' jobs do not change.
+           attn --models of SSL runs alone: a job named after them (jc2bal-attn-mpmcfm-s1-raunav)
 
     python3 scripts/build_jc2bal_jobs.py --tag mtx-s2.24 stage
 """
@@ -868,12 +872,45 @@ python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subproc
     return name, _one_retry(_indexed(name, script, 1, 1, False, "8Gi", "2", "ledger 38 E8: the bb/cc pair rows staged alone"))
 
 
+# the self-supervised runs (masked particle modelling, flow-matching head; LEDGER 2026-12-18): read by pooled-ssl,
+# pooledfit-ssl and attn (ATTN_SSL)
+SSL_RUNS = tuple(ln.strip() for ln in (ROOT / "configs" / "arms" / "v2_ssl_runs.txt").read_text().splitlines()
+                 if ln.strip() and not ln.startswith("#"))
+
+
+def ssl_models(names=()) -> list:
+    """(model, run directory, rung, classes, regression outputs, checkpoints) of the self-supervised runs, as the dress
+    rehearsal extracted them (scripts/build_ssl_rehearsal_job.py): rung none, no output layer (K = 0, REG = 0:
+    extract_v2.load_headless keeps trunk.* and drops decoder.*), checkpoint best70 (ft_v2.window_best: the first
+    minimum of the validation loss in epochs 70-79). names: these runs, in this order; all when empty."""
+    bad = [m for m in names if m not in SSL_RUNS]
+    if bad:
+        raise SystemExit(f"FATAL: {bad} not self-supervised runs of configs/arms/v2_ssl_runs.txt")
+    return [(m, m, "none", 0, 0, ("best70",)) for m in (names or SSL_RUNS)]
+
+
+def _ssl_job(prefix: str, names) -> str:
+    """The SSL runs' own job: <prefix>-ssl-raunav for all of them, else named after the runs given."""
+    return f"{prefix}-ssl-raunav" if not names or tuple(names) == SSL_RUNS else flav_job(prefix, names)
+
+
 def pooled_spec(tag: str, parallelism: int, mem: str, only: tuple = (), name: str = "jc2bal-pooled-x-raunav") -> tuple:
     """jc2bal-pooled-x-raunav: pooled particle tokens (extract_v2 without --no-pooled) of the 17 models on the class-
     balanced train_N1000000, val and test sets and on the staged bb/cc pair subsets. GPU, one model a pod."""
     ms = {m: (m, run, rung, k, reg, c) for m, run, rung, k, reg, c, _v in models()}
     want = [ms[m] for m in POOL_MODELS]
     want = [want[i] for i in only] if only else want
+    return name, _pooled_text(tag, parallelism, mem, want, name, "")
+
+
+def pooled_ssl_spec(tag: str, parallelism: int, mem: str, names=()) -> tuple:
+    """pooled_spec's job for the self-supervised runs (ssl_models), each refused until its run has its DONE."""
+    name = _ssl_job("jc2bal-pooled-x", names)
+    guard = '[ -f ${RUN_DIR}/DONE ] || { echo "FATAL: ${RUN_DIR} has not finished"; exit 42; }\n'
+    return name, _pooled_text(tag, parallelism, mem, ssl_models(names), name, guard)
+
+
+def _pooled_text(tag: str, parallelism: int, mem: str, want: list, name: str, guard: str) -> str:
     launch = _launch()
     cases = "".join(f"  {i}) MODEL={m}; RUN_DIR={launch.V2_ROOT}/{run}; RUNG={rung}; K={k}; REG={reg};;\n"
                     for i, (m, run, rung, k, reg, c) in enumerate(want))
@@ -884,7 +921,7 @@ case ${{IDX}} in
 {cases}  *) echo "FATAL: no model for index ${{IDX}}"; exit 42;;
 esac
 [ -f {POOL_ROOT}/${{MODEL}}/DONE ] && {{ echo "${{MODEL}} done"; exit 0; }}
-[ -f {BAL}/pairs_bbcc_index.npz ] || {{ echo "FATAL: the bb/cc pair rows are not staged"; exit 42; }}
+{guard}[ -f {BAL}/pairs_bbcc_index.npz ] || {{ echo "FATAL: the bb/cc pair rows are not staged"; exit 42; }}
 USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
 [ "${{USED}}" -le 90 ] || {{ echo "FATAL: /data at ${{USED}}%"; exit 42; }}
 {GPU_CHECK}
@@ -907,13 +944,24 @@ extract jc2bal_bbcc test {BAL}/pairs_bbcc_test.parquet
 touch {POOL_ROOT}/${{MODEL}}/DONE
 echo "POOLED X ${{MODEL}} COMPLETE $(( $(date +%s) - T0 )) s"
 """
-    return name, _one_retry(_indexed(name, script, len(want), parallelism, True, mem, "2",
-                                     "ledger 38 E8: pooled particle tokens on the class-balanced and bb/cc sets"))
+    return _one_retry(_indexed(name, script, len(want), parallelism, True, mem, "2",
+                               "ledger 38 E8: pooled particle tokens on the class-balanced and bb/cc sets"))
 
 
 def pooledfit_spec(tag: str, parallelism: int, mem: str) -> tuple:
     """jc2bal-pooled-fit-raunav: pooled_probe.py for the 17 models, once each has its DONE. CPU."""
-    cases = "".join(f"  {i}) MODEL={m};;\n" for i, m in enumerate(POOL_MODELS))
+    name = "jc2bal-pooled-fit-raunav"
+    return name, _pooledfit_text(tag, parallelism, mem, POOL_MODELS, name)
+
+
+def pooledfit_ssl_spec(tag: str, parallelism: int, mem: str, names=()) -> tuple:
+    """pooledfit_spec's job for the self-supervised runs (ssl_models), each once pooled-ssl has written its DONE."""
+    name = _ssl_job("jc2bal-pooled-fit", names)
+    return name, _pooledfit_text(tag, parallelism, mem, [m for m, *_ in ssl_models(names)], name)
+
+
+def _pooledfit_text(tag: str, parallelism: int, mem: str, models_: list, name: str) -> str:
+    cases = "".join(f"  {i}) MODEL={m};;\n" for i, m in enumerate(models_))
     script = f"""set -euo pipefail
 {_start(tag)}
 IDX=${{JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}}
@@ -923,16 +971,14 @@ esac
 [ -f {POOL_ROOT}/${{MODEL}}/DONE ] || {{ echo "FATAL: ${{MODEL}} is not extracted"; exit 42; }}
 python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subprocess.call(sys.argv[1:]); print("PEAK_RSS_MIB", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, "SECONDS", round(time.time() - t)); sys.exit(r)' python3 experiments/EVAL/pooled_probe.py --model ${{MODEL}} --root {POOL_ROOT} --out {POOL_ROOT}/fits --probs-out {POOL_ROOT}/fits_probs
 """
-    name = "jc2bal-pooled-fit-raunav"
-    return name, _one_retry(_indexed(name, script, len(POOL_MODELS), parallelism, False, mem, "8",
-                                     "ledger 38 E8: linear probes on the pooled tokens"))
+    return _one_retry(_indexed(name, script, len(models_), parallelism, False, mem, "8",
+                               "ledger 38 E8: linear probes on the pooled tokens"))
 
 
 # ------------------------------------------------------------------ attentive probe (ledger 2026-12-18 ~22:0x item 3)
 ATTN_ROOT = "/data/results/eval/v2_attn"
 # the self-supervised runs of configs/arms/v2_ssl_runs.txt (decision 2; the flow-matching runs since 19 Dec), K = 0
-ATTN_SSL = tuple(ln.strip() for ln in (ROOT / "configs" / "arms" / "v2_ssl_runs.txt").read_text().splitlines()
-                 if ln.strip() and not ln.startswith("#"))
+ATTN_SSL = SSL_RUNS
 ATTN_LABELS = f"{LP_BAL}/mtx-l188-s1/jc2bal/test/best70/label188.npy"   # the linear probes' test rows
 ATTN_SMOKE_TRAIN, ATTN_SMOKE_EPOCHS = "train_N100000_s1", 2
 
@@ -996,6 +1042,8 @@ echo "ATTN ${{MODEL}} COMPLETE"
     flav = [m for m, *_ in flav_models()]
     if not name and not smoke and ms and all(m in flav for m, *_ in ms):
         name = flav_job("jc2bal-attn", [m for m, *_ in ms])     # the third runs alone: a job of their own
+    if not name and not smoke and ms and all(m in SSL_RUNS for m, *_ in ms):
+        name = _ssl_job("jc2bal-attn", [m for m, *_ in ms])     # the self-supervised runs alone: likewise
     name = name or ("jc2bal-attn-smoke-raunav" if smoke else "jc2bal-attn-raunav")
     text = _one_retry(_indexed(name, script, len(ms), parallelism, True, mem, "4",
                                "attentive probe on the frozen particle tokens, every model (ledger 2026-12-18). GPU"))
@@ -1011,13 +1059,15 @@ def main(argv=None) -> int:
     ap.add_argument("kinds", nargs="+", choices=("stage", "ref", "ref2", "split", "extract", "fit", "mlp",
                                                  "masscurves", "kin", "xfill", "fitfill", "sib", "sibstage", "sibx",
                                                  "coarse", "qcdhf", "ckptid", "sophon", "val200k", "valfixed",
-                                                 "bbccstage", "pooled", "pooledfit", "attn"))
-    ap.add_argument("--mem", default=None, help="pooled, pooledfit (default 48Gi), attn (default 64Gi): the pods' memory")
+                                                 "bbccstage", "pooled", "pooledfit", "attn", "pooled-ssl",
+                                                 "pooledfit-ssl"))
+    ap.add_argument("--mem", default=None, help="pooled, pooledfit, pooled-ssl, pooledfit-ssl (default 48Gi), attn (default 64Gi): the pods' memory")
     ap.add_argument("--models", nargs="*", default=[],
                     help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpmcfm-s<k>, the flavor-boundary "
                          "third runs of configs/arms/v2_flav_runs.txt), optionally <id>:<checkpoint>; default the 27 "
                          "paper runs, initbn-s1..3 and mtx-mpmcfm-s1..3 (put the kind before --models: attn --models a b). "
-                         "extract: flavor-boundary third runs only, a job of their own (jc2bal-x-<runs>-raunav)")
+                         "extract: flavor-boundary third runs only, a job of their own (jc2bal-x-<runs>-raunav). "
+                         "pooled-ssl, pooledfit-ssl: self-supervised runs of configs/arms/v2_ssl_runs.txt, default all")
     ap.add_argument("--smoke", action="store_true", help="attn: one model, train_N100000, two epochs")
     a = ap.parse_args(argv)
     mem = a.mem or "48Gi"
@@ -1042,6 +1092,8 @@ def main(argv=None) -> int:
                       "pooled": lambda: pooled_spec(a.tag, a.parallelism, mem, _indices(a.only),
                                                     a.name if a.only else "jc2bal-pooled-x-raunav"),
                       "pooledfit": lambda: pooledfit_spec(a.tag, a.parallelism, mem),
+                      "pooled-ssl": lambda: pooled_ssl_spec(a.tag, a.parallelism, mem, a.models),
+                      "pooledfit-ssl": lambda: pooledfit_ssl_spec(a.tag, a.parallelism, mem, a.models),
                       "attn": lambda: attn_spec(a.tag, a.parallelism, a.mem or "64Gi", a.models, a.smoke,
                                                 a.name if a.name != "jc2bal-x-raunav" else "")}[kind]()
         p = OUT_DIR / f"job-{name}.yaml"

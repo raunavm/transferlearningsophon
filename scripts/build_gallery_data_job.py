@@ -21,6 +21,9 @@
   the flavor-boundary third runs, one at a time (configs/arms/v2_flav_runs.txt, LEDGER 2026-12-21):
     python3 scripts/build_gallery_data_job.py --tag TAG --mode probe-v5-flav --models mtx-flavf0-s3 --storage-line 90
     python3 scripts/build_gallery_data_job.py --tag TAG --mode pairs188-flav --models mtx-flavf0-s3 --storage-line 90
+  the self-supervised runs (configs/arms/v2_ssl_runs.txt), all of them at once:
+    python3 scripts/build_gallery_data_job.py --tag TAG --mode pairs188-ssl --storage-line 90      # mean token, attentive
+    python3 scripts/build_gallery_data_job.py --tag TAG --mode pairs188-ssl-ft --storage-line 90   # fine-tuned, 1e6
 """
 import argparse
 import importlib.util
@@ -364,6 +367,42 @@ def calls_pairs188_flav(models) -> str:
     return "\n".join("          " + c for c in out)
 
 
+# the self-supervised runs (configs/arms/v2_ssl_runs.txt), all three at once, beside the paper runs' files: the readout
+# table's 188-way pairs of the mean token (pooled_probe.py) and of the attentive probe, the pooled probe's binary X->bb vs
+# X->cc curve (pairs_pooled_ssl, as pairs_v5 holds the class token's), then the readout table with its self-supervised
+# row (readout_table.py; READOUT_SSL); once their JetClass-II cells at 1e6 are read out (build_ft_budget_jobs readout-ssl),
+# the fine-tuned pairs (pairs188_ft_ssl) and the table again. Each refuses (exit 42) until its inputs exist.
+POOL_BAL = "/data/results/eval/v2_pooled_bal"                                    # build_jc2bal_jobs.POOL_ROOT
+SSL_FT_METRICS = "/data/results/ft_v2/ssl/ssl_metrics.json"                       # build_ft_budget_jobs.ssl_readout_spec
+PAIRS188_SSL = (("pooled", "pairs188_pooled"), ("attn", "pairs188_attn"))         # readout_table.SSL_DIRS
+READOUT_SSL = "/data/results/eval/readout_table_ssl"
+
+
+def ssl_models() -> list:
+    return [l.strip() for l in (ROOT / "configs/arms/v2_ssl_runs.txt").read_text().splitlines()
+            if l.strip() and not l.startswith("#")]
+
+
+def calls_pairs188_ssl() -> str:
+    ms = ssl_models()
+    out = [_need([f"{POOL_BAL}/fits/{m}.json" for m in ms] + [f"{ATTN_ROOT}/{m}/metrics.json" for m in ms])]
+    out += [f"python3 experiments/FT/roc_points.py pairs188 --mode {mode} --models {' '.join(ms)} --out-dir {ROC}/{d}"
+            for mode, d in PAIRS188_SSL]
+    out += [f"python3 experiments/FT/roc_points.py probes --family pairs --probs-root {POOL_BAL}/fits_probs "
+            f"--fits-root {POOL_BAL}/fits --files jc2bal_pairs_bb_vs_cc --models {' '.join(ms)} "
+            f"--out-dir {ROC}/pairs_pooled_ssl", *_done(("pairs_pooled_ssl",)),
+            f"python3 experiments/EVAL/readout_table.py --out {READOUT_SSL}"]
+    return "\n".join("          " + c for c in out)
+
+
+def calls_pairs188_ssl_ft() -> str:
+    ms = ssl_models()
+    out = [_need([SSL_FT_METRICS]),
+           f"python3 experiments/FT/roc_points.py pairs188 --mode ft --models {' '.join(ms)} --out-dir {ROC}/pairs188_ft_ssl",
+           f"python3 experiments/EVAL/readout_table.py --out {READOUT_SSL}"]
+    return "\n".join("          " + c for c in out)
+
+
 def calls_probe_v5_fill() -> str:
     """Top and quark/gluon linear probes of the v5 refit at the full sets under V5_FILL_CKPT (fits_v5_fill_probs),
     every paper run's fill fit present first, and the kinematic-only run's plain top probe (fits_v5_probs), as
@@ -464,6 +503,10 @@ RERUNS = ("probe-v5", "probe-v5-fill", "jc1-fixed", "ft-pairs-fixed", "sculpt-ft
 # --models modes (flavor-boundary third runs): job <name>-<runs>-raunav, RERUN_MEM
 FLAV_MODES = {"probe-v5-flav": (calls_probe_v5_flav, "gallery-data-probe-v5", "pairs_v5"),
               "pairs188-flav": (calls_pairs188_flav, "readout-pairs188", " ".join(d for _m, d in PAIRS188_FLAV))}
+# the self-supervised runs, all at once (outside MODES: its specs are pinned), RERUN_MEM
+SSL_MODES = {"pairs188-ssl": (calls_pairs188_ssl, "readout-pairs188-ssl-raunav",
+                              " ".join(d for _m, d in PAIRS188_SSL) + " pairs_pooled_ssl"),
+             "pairs188-ssl-ft": (calls_pairs188_ssl_ft, "readout-pairs188-ssl-ft-raunav", "pairs188_ft_ssl")}
 
 
 def _jb():
@@ -476,7 +519,7 @@ def _jb():
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--mode", default="", choices=tuple(MODES) + tuple(FLAV_MODES))
+    ap.add_argument("--mode", default="", choices=tuple(MODES) + tuple(FLAV_MODES) + tuple(SSL_MODES))
     ap.add_argument("--models", nargs="+", default=[],
                     help="probe-v5-flav, pairs188-flav: flavor-boundary third runs of configs/arms/v2_flav_runs.txt")
     storage_line.add_argument(ap)
@@ -487,7 +530,7 @@ def main(argv=None) -> int:
     elif a.models:
         raise SystemExit(f"FATAL: --models goes with {' or '.join(FLAV_MODES)}")
     else:
-        fn, name, dirs = MODES[a.mode]
+        fn, name, dirs = {**MODES, **SSL_MODES}[a.mode]
         calls = fn()
     out = OUT.with_name(f"job-{name}.yaml")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -495,7 +538,7 @@ def main(argv=None) -> int:
     text = text.replace("name: gallery-data-raunav", f"name: {name}").replace(
         f"mkdir -p {ROC}/top_probe {ROC}/qg_probe {ROC}/jc2_ft_ovr",
         "mkdir -p " + " ".join(d if d.startswith("/") else f"{ROC}/{d}" for d in dirs.split()))
-    if a.mode in RERUNS or a.mode in FLAV_MODES:
+    if a.mode in RERUNS or a.mode in FLAV_MODES or a.mode in SSL_MODES:
         old = 'requests: { memory: "32Gi", cpu: "8"'
         assert text.count(old) == 1 and text.count('limits:   { memory: "32Gi", cpu: "8"') == 1
         text = text.replace('memory: "32Gi", cpu: "8"', f'memory: "{RERUN_MEM}", cpu: "4"').replace(
