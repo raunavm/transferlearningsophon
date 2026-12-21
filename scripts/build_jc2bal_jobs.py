@@ -45,7 +45,7 @@
            best70 file -> /data/results/eval/v2_ckpt_identity/identity.json
   sophon   GPU, one pod: the released Sophon model's features on the frozen probes' splits, probe_released.py
            and qcd_hf_rejection.py -> /data/results/eval/v2_linprobe_sophon (new folder)
-  attn     GPU (RTX 3090), one model per index (--models, default 27 paper runs + initbn-s1..3 + mtx-mpm-s1..3):
+  attn     GPU (RTX 3090), one model per index (--models, default 27 paper runs + initbn-s1..3 + the SSL runs):
            experiments/EVAL/attentive_probe.py, the attentive probe on the frozen particle tokens, 188 classes,
            balanced train 1e6 / test -> /data/results/eval/v2_attn/<model>/; --smoke: one model, 1e5, two epochs
 
@@ -899,7 +899,9 @@ python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subproc
 
 # ------------------------------------------------------------------ attentive probe (ledger 2026-12-18 ~22:0x item 3)
 ATTN_ROOT = "/data/results/eval/v2_attn"
-ATTN_SSL = tuple(f"mtx-mpm-s{s}" for s in (1, 2, 3))      # configs/arms/v2_ssl_runs.txt (decision 2), K = 0
+# the self-supervised runs of configs/arms/v2_ssl_runs.txt (decision 2; the flow-matching runs since 19 Dec), K = 0
+ATTN_SSL = tuple(ln.strip() for ln in (ROOT / "configs" / "arms" / "v2_ssl_runs.txt").read_text().splitlines()
+                 if ln.strip() and not ln.startswith("#"))
 ATTN_LABELS = f"{LP_BAL}/mtx-l188-s1/jc2bal/test/best70/label188.npy"   # the linear probes' test rows
 ATTN_SMOKE_TRAIN, ATTN_SMOKE_EPOCHS = "train_N100000_s1", 2
 
@@ -975,8 +977,8 @@ def main(argv=None) -> int:
                                                  "bbccstage", "pooled", "pooledfit", "attn"))
     ap.add_argument("--mem", default=None, help="pooled, pooledfit (default 48Gi), attn (default 64Gi): the pods' memory")
     ap.add_argument("--models", nargs="*", default=[],
-                    help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpm-s<k>), optionally "
-                         "<id>:<checkpoint>; default the 27 paper runs, initbn-s1..3 and mtx-mpm-s1..3 (put the kind "
+                    help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpmcfm-s<k>), optionally "
+                         "<id>:<checkpoint>; default the 27 paper runs, initbn-s1..3 and mtx-mpmcfm-s1..3 (put the kind "
                          "before --models: attn --models a b)")
     ap.add_argument("--smoke", action="store_true", help="attn: one model, train_N100000, two epochs")
     a = ap.parse_args(argv)

@@ -75,7 +75,13 @@ def test_each_step_is_the_pipeline_s_own_command_at_its_smallest_size():
     assert 'pp.jc2bal(pb' in SCRIPT and 'pb.set_grid("v5")' in SCRIPT
     assert (f"--train {J.BAL}/{J.ATTN_SMOKE_TRAIN}.parquet" in SCRIPT
             and f"--epochs {J.ATTN_SMOKE_EPOCHS} --check-labels {J.ATTN_LABELS}" in SCRIPT)
-    assert "len(fresh) == 39" in SCRIPT
+    # the convert step's check is the fine-tuning cells' own (smoke_checks.py fresh-check), on the JetClass-II network
+    convert = SCRIPT[SCRIPT.index("python3 experiments/FT/mpm_init.py --src " + SRC):SCRIPT.index('echo "STEP convert')]
+    assert re.sub(r"\\\n\s+", "", convert).count(
+        f"python3 experiments/FT/smoke_checks.py fresh-check --src {SRC}/net_epoch-1_state.pt "
+        f"--trunk {R.LOCAL}/convert/init.trunk.pt --network {B.TASKS['jc2b'][3]} --data-config {B.TASKS['jc2b'][1]} "
+        f"--num-classes 188 --fresh-prefix mod.cls_token mod.cls_blocks. mod.norm. --expect-fresh 39 "
+        f"--out {R.REH}/convert/fresh_check.json") == 1
 
 
 def test_the_finetuning_step_is_the_budget_builder_s_cell_with_the_self_supervised_lines():
@@ -89,6 +95,7 @@ def test_the_finetuning_step_is_the_budget_builder_s_cell_with_the_self_supervis
     assert "--rule bestval --n-epochs 2 --link" in ft and "--rule best70" not in ft
     assert "python3 experiments/FT/mpm_init.py --src /workspace/ckpt/${INIT}.pt" in ft
     assert "--expect-fresh 39" in ft and "mod\\.(fc\\.|cls_token|cls_blocks\\.|norm\\.)" in ft
+    assert ft.index("smoke_checks.py fresh-check") < ft.index("python3 experiments/FT/ft_weaver.py")
     assert f"touch {R.SHIM}/DONE" in SCRIPT and "export JOB_COMPLETION_INDEX=0" in SCRIPT
 
 

@@ -41,8 +41,8 @@ discriminants are reused here.
                logits recomputed as the class token's (probe_logits188 pooled=True).
     pairs188_attn  the same pairs from the attentive probe's 188 logits (experiments/EVAL/attentive_probe.py,
                ATTN_ROOT/<model>/test_logits.npz, float16; LEDGER 2026-12-18 ~22:0x, 3), on the same test jets; any
-               model of that job (paper runs, initbn-s<k>, mtx-mpm-s<k>). pairs188 --mode ft also takes the
-               self-supervised runs (mtx-mpm-s<k>): their JetClass-II cell at 10^6 of build_ft_budget_jobs.ssl_readout_cells,
+               model of that job (paper runs, initbn-s<k>, mtx-mpmcfm-s<k>). pairs188 --mode ft also takes the
+               self-supervised runs (SSL_RUNS, mtx-mpmcfm-s<k>): their JetClass-II cell at 10^6 of build_ft_budget_jobs.ssl_readout_cells,
                checked against budget_metrics.py --expect-ssl's read-out (SSL_FT_METRICS); written apart from the
                supervised cells, --out-dir .../pairs188_ft_ssl.
 
@@ -68,9 +68,9 @@ in tests).
         --files 'jc2bal_pairs_*' --models mtx-l188-s1 ... --out-dir /data/results/ft_v2/curves_v2/pairs
     python3 experiments/FT/roc_points.py ft --family pairs_ft --tree /data/results/ft_v2/budget/leg_jc2b \
         --task jc2b --n 1000000 --inits l188-s1 ... --out-dir /data/results/ft_v2/curves_v2/pairs_ft
-    python3 experiments/FT/roc_points.py pairs188 --mode attn --models mtx-l188-s1 ... initbn-s1 ... mtx-mpm-s1 ... \
+    python3 experiments/FT/roc_points.py pairs188 --mode attn --models mtx-l188-s1 ... initbn-s1 ... mtx-mpmcfm-s1 ... \
         --out-dir /data/results/ft_v2/curves_v2/pairs188_attn
-    python3 experiments/FT/roc_points.py pairs188 --mode ft --models mtx-mpm-s1 mtx-mpm-s2 mtx-mpm-s3 \
+    python3 experiments/FT/roc_points.py pairs188 --mode ft --models mtx-mpmcfm-s1 mtx-mpmcfm-s2 mtx-mpmcfm-s3 \
         --out-dir /data/results/ft_v2/curves_v2/pairs188_ft_ssl
 """
 from __future__ import annotations
@@ -138,8 +138,10 @@ FT_HEAD_ROOT = pathlib.Path("/data/results/eval/v2_ft_head")     # build_head_jo
 FT_CKPT = "net_best_epoch_state.pt"
 # the one-rule read-out (FIXED_N cells) the tables print, keyed by path below the tree's root
 FT_METRICS = functools.cache(lambda: json.loads(pathlib.Path("/data/results/ft_v2/fixed/fixed_metrics.json").read_text()))
-# the self-supervised runs' cells (build_ft_budget_jobs SSL_*): their read-out, keyed leg_jc2b/mpm-s<k>/N<N>/s1
-SSL_PREFIX = "mtx-mpm-"
+# the self-supervised runs (configs/arms/v2_ssl_runs.txt) and their cells (build_ft_budget_jobs SSL_*): their read-out,
+# keyed leg_jc2b/<run without mtx->/N<N>/s1
+SSL_RUNS = tuple(ln.strip() for ln in (REPO / "configs" / "arms" / "v2_ssl_runs.txt").read_text().splitlines()
+                 if ln.strip() and not ln.startswith("#"))
 SSL_FT_METRICS = functools.cache(lambda: json.loads(pathlib.Path("/data/results/ft_v2/ssl/ssl_metrics.json").read_text()))
 ATTN_ROOT = pathlib.Path("/data/results/eval/v2_attn")      # attentive_probe.py --out (build_jc2bal_jobs.ATTN_ROOT)
 CKPTS = {"init": "init", "init_bn": "initbn"}   # an untrained trunk's checkpoint -> its model name prefix
@@ -333,7 +335,7 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
         bfb = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(bfb)
         cells = {m: pathlib.Path(c) for m, c in bfb.paper_cells("jc2b", 1_000_000).items()}
-        if any(m.startswith(SSL_PREFIX) for m in a.models):
+        if any(m in SSL_RUNS for m in a.models):
             cells.update({f"mtx-{k.split('/')[1]}": pathlib.Path(c) for k, c in bfb.ssl_readout_cells().items()
                           if k.startswith("leg_jc2b/") and k.endswith("/N1000000/s1")})
     for model in a.models:
@@ -362,7 +364,7 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
             z, y = np.load(src), np.load(cell / "features" / "label188.npy").astype(np.int64)
             method, ck, man = "fine-tuned, 188-way output", FT_CKPT, ft_manifest(cell)
             # the logits are those of the paper's cell: their accuracy is the one the tables print (fixed_metrics)
-            if model.startswith(SSL_PREFIX):
+            if model in SSL_RUNS:
                 rec = SSL_FT_METRICS()["cells"][f"leg_jc2b/{model[len('mtx-'):]}/N1000000/s1"]
                 if rec["dir"] != str(cell):
                     raise SystemExit(f"FATAL: {model}: the read-out scored {rec['dir']}, not {cell}")

@@ -10,6 +10,7 @@ does not stop the next, and each prints "STEP <name> rc=<n> seconds=<s>".
   attn       attentive_probe.py at the smoke size (train_N100000_s1, two epochs, the whole test set, labels checked)
   convert    mpm_init.py on epoch 1, then the fresh-tensor check: the converted trunk loaded into the fine-tuning network
              (strict=False) misses exactly the 39 class-attention tensors and the head, nothing unexpected
+             (smoke_checks.py fresh-check, the check every self-supervised fine-tuning cell runs before training)
   finetune   one JetClass-II cell at 10^3 jets (ssl_cell at the first search rate): build_ft_budget_jobs.cell_script,
              the self-supervised init lines included, from a pod-local view of the run with a DONE marker, resolved by
              bestval over the 2 epochs (best_epoch.json: epoch 1) in place of best70
@@ -34,7 +35,8 @@ SHIM = "/workspace/reh_run"          # the pod's view of the run for the fine-tu
 EPOCH = 1
 TEST_JETS = 102_400                  # 200 batches of 512
 FT_N = 1_000
-# the cell script applies its self-supervised lines to an init named mpm-*; the flow-matching runs are mtx-mpmcfm-s<k>
+# the cell script applies its self-supervised lines to an init named mpm-* or mpmcfm-* (build_ft_budget_jobs
+# SSL_INIT_PREFIXES); the rehearsal's name is kept so its outputs stay where the 20 Dec run wrote them
 FT_INIT = "mpm-cfmsmoke1"
 LINE = 90
 MEM, CPU = "48Gi", "4"
@@ -123,30 +125,10 @@ cp {LOCAL}/attn/{model}/metrics.json {LOCAL}/attn/{model}/probe.pt {REH}/attn/{m
 mkdir -p {LOCAL}/convert {REH}/convert
 python3 experiments/FT/mpm_init.py --src {src}/net_epoch-{EPOCH}_state.pt --out {LOCAL}/convert/init.trunk.pt
 cp {LOCAL}/convert/init.trunk.pt.json {REH}/convert/mpm_init.json
-python3 - <<'PY'
-import importlib.util, json, pathlib, sys
-import torch
-from weaver.utils.data.config import DataConfig
-s = importlib.util.spec_from_file_location("extract_features", pathlib.Path("experiments/EVAL/extract_features.py").resolve())
-ex = importlib.util.module_from_spec(s)
-s.loader.exec_module(ex)
-model = ex.build_model(DataConfig.load("{ft_cfg}"), 188)          # the fine-tuning network: 188 classes, fc (512, 0.1)
-state = torch.load("{LOCAL}/convert/init.trunk.pt", map_location="cpu", weights_only=True)
-src = torch.load("{src}/net_epoch-{EPOCH}_state.pt", map_location="cpu", weights_only=True)
-missing, unexpected = model.load_state_dict(state, strict=False)
-fresh = sorted(k for k in missing if k.startswith(("mod.cls_token", "mod.cls_blocks.", "mod.norm.")))
-head = sorted(k for k in missing if k.startswith("mod.fc."))
-other = sorted(set(missing) - set(fresh) - set(head))
-now = model.state_dict()
-loaded = all(torch.equal(now[k], v) for k, v in state.items())
-same = all(torch.equal(src["trunk." + k], v) for k, v in state.items())
-doc = dict(converted=len(state), fresh=len(fresh), head=len(head), other_missing=other, unexpected=sorted(unexpected),
-           values_loaded=loaded, values_equal_source=same)
-pathlib.Path("{REH}/convert/fresh_check.json").write_text(json.dumps(doc, indent=1))
-print(json.dumps(doc))
-ok = len(fresh) == 39 and head and not other and not unexpected and loaded and same
-sys.exit(0 if ok else "FAIL fresh-tensor check: " + json.dumps(doc))
-PY
+python3 experiments/FT/smoke_checks.py fresh-check --src {src}/net_epoch-{EPOCH}_state.pt \\
+  --trunk {LOCAL}/convert/init.trunk.pt --network {bf.TASKS['jc2b'][3]} --data-config {ft_cfg} \\
+  --num-classes {bf.TASKS['jc2b'][2]} --fresh-prefix mod.cls_token mod.cls_blocks. mod.norm. --expect-fresh 39 \\
+  --out {REH}/convert/fresh_check.json
 """
     finetune = f"""
 rm -rf {SHIM}; mkdir -p {SHIM}

@@ -22,12 +22,12 @@ def _load(d: pathlib.Path) -> dict:
 
 
 def ssl_runs(root: pathlib.Path) -> list:
-    """['mtx-mpm-s1', ...]: the self-supervised runs (SSL_RUNS), run 1 first."""
+    """['mtx-mpmcfm-s1', ...]: the self-supervised runs (SSL_RUNS), run 1 first."""
     return [ln.strip() for ln in (root / SSL_RUNS).read_text().splitlines() if ln.strip() and not ln.startswith("#")]
 
 
 def ssl_ft(R, data: pathlib.Path) -> dict:
-    """{task key: {init (mpm-s<k>): {N: [record]}}} of the self-supervised model's fine-tuning, as mlst_results.load_ft's
+    """{task key: {init (mpmcfm-s<k>): {N: [record]}}} of the self-supervised model's fine-tuning, as mlst_results.load_ft's
     per (R: mlst_results); {} until SSL_FT is pulled. The read-out is written only complete
     (build_ft_budget_jobs.ssl_readout_spec); each cell must be the builder's folder for its run (ssl_readout_cells) and,
     on JetClass-II and JetClass, have run at its row's recorded rate (SSL_ROW_RATE) and schedule; else the build stops."""

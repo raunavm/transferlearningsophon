@@ -212,7 +212,7 @@ def test_the_model_list_and_checkpoints():
     assert by["mtx-l188-s1"] == ("mtx-l188-s1", 188, 0, "best70")
     assert by["mtx-l162mass-s1"] == ("mtx-l162mass-s1", 162, 1, "best70")
     assert by["initbn-s2"] == ("mtx-l188-s2", 0, 0, "init_bn")
-    assert by["mtx-mpm-s3"] == ("mtx-mpm-s3", 0, 0, "best70")
+    assert by["mtx-mpmcfm-s3"] == ("mtx-mpmcfm-s3", 0, 0, "best70")
     assert [m for m, *_ in B.attn_models(["init-s1", "mtx-r16q1-s2:bestval"])] == ["init-s1", "mtx-r16q1-s2"]
     assert B.attn_models(["init-s1"])[0][4] == "init" and B.attn_models(["mtx-r16q1-s2:bestval"])[0][4] == "bestval"
     with pytest.raises(SystemExit):

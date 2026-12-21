@@ -23,7 +23,7 @@ so a partial read-out names every cell it lacks.
 
 --expect-ssl: the self-supervised cells (build_ft_budget_jobs.ssl_readout_cells): run 1's search cell at each row's
 recorded rate, runs 2-3 from ft_v2/ssl, the top and quark/gluon full sets from ft_v2/best70_ssl, each keyed
-<tree>/mpm-s<k>/N<N>/s1 whatever its folder (the folder in "dir"); one not DONE is missing.
+<tree>/mpmcfm-s<k>/N<N>/s1 whatever its folder (the folder in "dir"); one not DONE is missing.
 """
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ def fixed_keys() -> dict:
 
 
 def ssl_keys(root: pathlib.Path) -> dict:
-    """{tree/mpm-s<k>/N<N>/s1: cell directory} of build_ft_budget_jobs.ssl_readout_cells, resolved from root (ft_v2/ssl)
+    """{tree/mpmcfm-s<k>/N<N>/s1: cell directory} of build_ft_budget_jobs.ssl_readout_cells, resolved from root (ft_v2/ssl)
     so that a test's tmp root reads none of /data."""
     b = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py")
     ft_root = pathlib.Path(b.SSL_ROOT).parent

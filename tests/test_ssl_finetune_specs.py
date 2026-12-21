@@ -2,8 +2,9 @@
 ~22:0x, 1-2): its own rate search on JetClass-II and JetClass at all seven sizes (scripts/build_ft_budget_jobs.py ssl-*
 kinds, kind "ssl" in experiments/FT/rate_search.py, never averaged with the supervised "pre" rows), the supervised
 cells' schedule at every size, ParT's fixed recipe on the full top and quark/gluon sets (scripts/build_ft_jobs.py
---ssl-full), every cell converting the init and requiring exactly the 39 fresh tensors, storage line 90, and one
-read-out (experiments/FT/budget_metrics.py --expect-ssl -> ssl_metrics.json)."""
+--ssl-full), every cell converting the init and requiring exactly the 39 fresh tensors, before training
+(smoke_checks.py fresh-check) and after, storage line 90, and one read-out (experiments/FT/budget_metrics.py --expect-ssl
+-> ssl_metrics.json). The runs are the flow-matching runs mtx-mpmcfm-s<k> (19 Dec)."""
 import importlib.util
 import json
 import pathlib
@@ -43,9 +44,12 @@ def _script(text):
 
 
 def test_the_ssl_runs_are_their_own_list():
-    assert B.ssl_runs() == ["mpm-s1", "mpm-s2", "mpm-s3"]
+    assert B.ssl_runs() == ["mpmcfm-s1", "mpmcfm-s2", "mpmcfm-s3"]
     assert not [r for r in B.paper_runs() if r.startswith("mpm")]
-    assert FJ.v2_ssl_inits() == [(f"mpm-v2-s{k}", f"{B.MTX_V2}/mtx-mpm-s{k}") for k in (1, 2, 3)]
+    assert FJ.v2_ssl_inits() == [(f"mpmcfm-s{k}", f"{B.MTX_V2}/mtx-mpmcfm-s{k}") for k in (1, 2, 3)]
+    # both builders route every run through the self-supervised path
+    assert all(r.startswith(B.SSL_INIT_PREFIXES) for r in B.ssl_runs())
+    assert all(FJ._is_mpm(n) and FJ._baseline(n) == "mpm" for n, _ in FJ.v2_ssl_inits())
     assert FJ.V2_SSL_FULL_ROOT == B.SSL_FULL_ROOT
 
 
@@ -58,10 +62,10 @@ def test_the_search_starts_where_the_supervised_pretrained_rows_started():
         else:       # 1e4 and 1e6: the supervised row's settled rate and its runner-up
             assert B.FIXED_ROW_RATE[(t, n)] in rates
     cells = B.ssl_search_cells()
-    assert len(cells) == 28 and {c["init"] for c in cells} == {"mpm-s1"} and {c["s"] for c in cells} == {1}
+    assert len(cells) == 28 and {c["init"] for c in cells} == {"mpmcfm-s1"} and {c["s"] for c in cells} == {1}
     for c in cells:
-        assert c["run_dir"] == f"{B.MTX_V2}/mtx-mpm-s1"
-        assert c["out"] == f"{B.SSL_SEARCH_ROOT}/{B.TASKS[c['task']][4]}/mpm-s1_lr{c['lr']}/N{c['n']}/s1"
+        assert c["run_dir"] == f"{B.MTX_V2}/mtx-mpmcfm-s1"
+        assert c["out"] == f"{B.SSL_SEARCH_ROOT}/{B.TASKS[c['task']][4]}/mpmcfm-s1_lr{c['lr']}/N{c['n']}/s1"
 
 
 def test_every_ssl_cell_has_the_schedule_of_the_supervised_cells_of_its_size(monkeypatch):
@@ -88,8 +92,8 @@ def test_rows_run_2_and_3_at_the_settled_rate_and_read_run_1_from_its_search_cel
     monkeypatch.setattr(B, "SSL_ROW_RATE", {("jc2b", 30_000): "1e-3"})
     new, read = B.ssl_row_cells(), B.ssl_row_cells(with_search=True)
     assert [(c["init"], c["lr"], c["out"]) for c in new] == [
-        (f"mpm-s{k}", "1e-3", f"{B.SSL_ROOT}/leg_jc2b/mpm-s{k}/N30000/s1") for k in (2, 3)]
-    assert read[0]["out"] == f"{B.SSL_SEARCH_ROOT}/leg_jc2b/mpm-s1_lr1e-3/N30000/s1" and read[1:] == new
+        (f"mpmcfm-s{k}", "1e-3", f"{B.SSL_ROOT}/leg_jc2b/mpmcfm-s{k}/N30000/s1") for k in (2, 3)]
+    assert read[0]["out"] == f"{B.SSL_SEARCH_ROOT}/leg_jc2b/mpmcfm-s1_lr1e-3/N30000/s1" and read[1:] == new
 
 
 def test_an_extension_joins_its_rows_plan_as_kind_ssl(monkeypatch):
@@ -105,8 +109,10 @@ def test_the_supervised_plans_and_cells_hold_no_ssl_cell(monkeypatch):
     for plan in (B.sizes_search_plan(), B.fixed_search_plan()):
         assert {k for *_, k in plan} <= {"pre", "scratch"}
         dirs = [d for rates in plan.values() for ds in rates.values() for d in ds]
-        assert not [d for d in dirs if "/mpm-" in d or d.startswith((B.SSL_ROOT + "/", B.SSL_SEARCH_ROOT + "/"))]
-    assert not [c for c in B.sizes_row_cells(with_search=True) + B.paper_fixed_cells() if c["init"].startswith("mpm-")]
+        assert not [d for d in dirs if any("/" + p in d for p in B.SSL_INIT_PREFIXES)
+                    or d.startswith((B.SSL_ROOT + "/", B.SSL_SEARCH_ROOT + "/"))]
+    assert not [c for c in B.sizes_row_cells(with_search=True) + B.paper_fixed_cells()
+                if c["init"].startswith(B.SSL_INIT_PREFIXES)]
 
 
 def _rec(lr, n, best):
@@ -131,7 +137,7 @@ def test_rate_search_reads_the_ssl_rows_alone(monkeypatch):
     row = next(r for r in RS.evaluate({"cells": cells}, B, ssl=True) if (r["task"], r["n"]) == (t, n))
     assert row["recorded"] == "1e-3" and not row["issues"]
     # a run 1 cell off the sizes schedule is an issue, as for the supervised rows
-    cells["ssl_search/leg_jc2b/mpm-s1_lr1e-4/N30000/s1"]["attempts"][0]["manifest"]["steps_per_epoch"] = "50"
+    cells["ssl_search/leg_jc2b/mpmcfm-s1_lr1e-4/N30000/s1"]["attempts"][0]["manifest"]["steps_per_epoch"] = "50"
     row = next(r for r in RS.evaluate({"cells": cells}, B, ssl=True) if (r["task"], r["n"]) == (t, n))
     assert any("checks of 50 steps" in e for e in row["issues"])
     # the supervised read-outs of the same scan see none of it
@@ -165,9 +171,63 @@ def test_each_ssl_kind_converts_the_init_and_checks_the_39_fresh_tensors(kind, t
         for i, c in enumerate(cells):
             ln = lines[str(i)]
             k = c["init"].rsplit("-s", 1)[1]
-            assert f"INIT=mpm-s{k}; RUN_DIR={B.MTX_V2}/mtx-mpm-s{k};" in ln and f"LR={c['lr']};" in ln
+            assert f"INIT=mpmcfm-s{k}; RUN_DIR={B.MTX_V2}/mtx-mpmcfm-s{k};" in ln and f"LR={c['lr']};" in ln
             assert f"CELL={c['out']}" in ln and c["out"].startswith(root + "/")
             assert ("LEAN=1;" in ln) == ((c["task"], c["n"]) != ("jc2b", 1_000_000))
+
+
+def _init_lines(script: str) -> str:
+    """The cell script's init lines, FRESHRE= through the LOAD that takes INITPT (MPM_INIT_LINES' first pair)."""
+    a = script.index("  FRESHRE='mod\\.fc\\..*'")
+    return script[a:script.index("\n", script.index("  LOAD=(--load-model-weights ${INITPT}")) + 1]
+
+
+def _run_init_lines(lines: str, init: str, fail: int, tmp_path) -> tuple:
+    """Run the init lines in bash with python3 and cp stubbed: python3 records its arguments and fails the fresh-check
+    with `fail`. (exit code, recorded calls, stdout)."""
+    calls = tmp_path / f"calls_{init}_{fail}"
+    sh = ("set -euo pipefail\nHALT=42; CELL=/c; NET=net.py; CFG=c.yaml; K=188; INIT=" + init + "\n"
+          f'python3 () {{ echo "$*" >> {calls}; case "$*" in *fresh-check*) return {fail};; esac; }}\n'
+          "cp () { :; }\n" + lines + 'echo "TRAINING ${INITPT}"\n')
+    r = subprocess.run(["bash", "-c", sh], capture_output=True, text=True)
+    return r.returncode, (calls.read_text().splitlines() if calls.exists() else []), r.stdout
+
+
+def test_a_self_supervised_init_is_converted_and_fresh_checked_before_training(tmp_path):
+    script = B.cell_script(B.ssl_search_cells()[:1], 90)
+    conv, chk = script.index("python3 experiments/FT/mpm_init.py"), script.index("smoke_checks.py fresh-check")
+    assert conv < chk < script.index("python3 experiments/FT/ft_weaver.py")
+    assert ("    python3 experiments/FT/smoke_checks.py fresh-check --src /workspace/ckpt/${INIT}.pt --trunk ${INITPT} \\\n"
+            '      --network ${NET} --data-config ${CFG} --num-classes ${K} "${FRESHCHK[@]}" --out ${CELL}/fresh_check.json'
+            " || exit ${HALT};;\n") in script
+    lines = _init_lines(script)
+    want = ("experiments/FT/smoke_checks.py fresh-check --src /workspace/ckpt/{i}.pt --trunk /workspace/ckpt/{i}.trunk.pt "
+            "--network net.py --data-config c.yaml --num-classes 188 --fresh-prefix mod.cls_token mod.cls_blocks. "
+            "mod.norm. --expect-fresh 39 --out /c/fresh_check.json")
+    # every run of the list and the rehearsal's mpm- init: conversion, then the check, then training from the trunk
+    for init in B.ssl_runs() + ["mpm-cfmsmoke1"]:
+        rc, calls, out = _run_init_lines(lines, init, 0, tmp_path)
+        assert rc == 0 and len(calls) == 2 and calls[0].startswith(f"experiments/FT/mpm_init.py --src /workspace/ckpt/{init}.pt")
+        assert calls[1] == want.format(i=init) and f"TRAINING /workspace/ckpt/{init}.trunk.pt" in out
+        # a failed check stops the cell with HALT before anything trains
+        rc, calls, out = _run_init_lines(lines, init, 1, tmp_path)
+        assert rc == 42 and len(calls) == 2 and "TRAINING" not in out
+
+
+def test_no_supervised_cell_gets_the_self_supervised_lines(tmp_path, monkeypatch):
+    _settle(monkeypatch)
+    sup = B.paper_fixed_cells() + B.sizes_row_cells(with_search=True)
+    assert sup and not [c for c in sup if c["init"].startswith(B.SSL_INIT_PREFIXES)]
+    for cells in (sup[:5], [c for c in sup if not c["init"]][:2]):
+        script = B.cell_script(cells, 90)
+        assert "fresh-check" not in script and "mpm_init.py" not in script and "FRESHCHK" not in script
+    # in a script that holds the lines, a supervised init takes neither the conversion nor the check
+    lines = _init_lines(B.cell_script(B.ssl_search_cells()[:1], 90))
+    for init in sorted({c["init"] for c in sup if c["init"]}):
+        rc, calls, out = _run_init_lines(lines, init, 1, tmp_path)
+        assert rc == 0 and calls == [] and f"TRAINING /workspace/ckpt/{init}.pt" in out
+    # nor any supervised full-set spec
+    assert "fresh-check" not in _script(FJ.kin_full_spec("mtx-test")[1])
 
 
 def test_ssl_kinds_run_only_at_the_storage_line_90_and_never_launch_nothing(tmp_path, monkeypatch):
@@ -205,18 +265,18 @@ def test_the_readout_keys_each_cell_by_its_run(tmp_path, monkeypatch):
             m.SSL_ROW_RATE.update(SETTLED)
         return m
     monkeypatch.setattr(bm, "_load", load)
-    cell = tmp_path / "ssl_search/leg_jc2b/mpm-s1_lr1e-3/N1000/s1"
+    cell = tmp_path / "ssl_search/leg_jc2b/mpmcfm-s1_lr1e-3/N1000/s1"
     cell.mkdir(parents=True)
     bm.LEAN.write(cell / "pred_lean.npz", np.array([1, 2, 3]), np.array([1, 2, 0]))
     (cell / "early_stop.json").write_text(json.dumps({"best_epoch": 3, "best_metric": 0.2}))
-    (cell / "ft_manifest.json").write_text(json.dumps({"lr": "1e-3", "init": "mpm-s1"}))
+    (cell / "ft_manifest.json").write_text(json.dumps({"lr": "1e-3", "init": "mpmcfm-s1"}))
     (cell / "DONE").touch()
     out = tmp_path / "ssl_metrics.json"
     bm.main(["--root", str(tmp_path / "ssl"), "--expect-ssl", "--out", str(out)])
     d = json.loads(out.read_text())
-    assert d["expected"] == 48 and list(d["cells"]) == ["leg_jc2b/mpm-s1/N1000/s1"] and len(d["missing"]) == 47
-    assert d["cells"]["leg_jc2b/mpm-s1/N1000/s1"]["dir"] == str(cell)
-    assert "leg_top/mpm-s2/N1200000/s1" in d["missing"] and "leg_qg/mpm-s3/N1600000/s1" in d["missing"]
+    assert d["expected"] == 48 and list(d["cells"]) == ["leg_jc2b/mpmcfm-s1/N1000/s1"] and len(d["missing"]) == 47
+    assert d["cells"]["leg_jc2b/mpmcfm-s1/N1000/s1"]["dir"] == str(cell)
+    assert "leg_top/mpmcfm-s2/N1200000/s1" in d["missing"] and "leg_qg/mpmcfm-s3/N1600000/s1" in d["missing"]
 
 
 def test_the_full_sets_take_the_supervised_recipe_with_the_self_supervised_init():
@@ -232,7 +292,18 @@ def test_the_full_sets_take_the_supervised_recipe_with_the_self_supervised_init(
         assert f"resolve --run-dir {run} --rule best70 --link /workspace/ckpt/{init}.src.pt" in script
         assert f"mpm_init.py --src /workspace/ckpt/{init}.src.pt --out /workspace/ckpt/{init}.pt" in script
         assert "--expect-fresh 39" in script and '[ "${NMULT}" -eq 43 ]' in script
-        assert f"ROOT_OUT={B.SSL_FULL_ROOT}\n" in script and B.ssl_full_dir(d, "mpm-s1", n).startswith(B.SSL_FULL_ROOT)
+        assert f"ROOT_OUT={B.SSL_FULL_ROOT}\n" in script and B.ssl_full_dir(d, "mpmcfm-s1", n).startswith(B.SSL_FULL_ROOT)
+        # the full-set cell's own folder is the read-out's (budget_metrics.py --expect-ssl keys it by the run)
+        assert B.ssl_full_dir(d, init, n) == f"{B.SSL_FULL_ROOT}/leg_{d}/{init}/N{n}/s1"
+        # the fresh-tensor check runs on the converted init before the training command, and stops the cell
+        check = (f"python3 experiments/FT/smoke_checks.py fresh-check --src /workspace/ckpt/${{name}}.src.pt --trunk ${{ckpt}}"
+                 " \\\n  --network experiments/MTX/ParT_sophon_arch_mtx.py --data-config ${CFG} --num-classes 2 \\\n"
+                 "  --fresh-prefix mod.cls_token mod.cls_blocks. mod.norm. --expect-fresh 39 --out ${OUT}/fresh_check.json"
+                 " || exit ${HALT}\n")
+        flat = re.sub(r"\n\s+", "\n  ", script)
+        # on the network the cell trains (bench_v2ckpt's --network-config and head width)
+        assert flat.count(check) == 1 and "--network-config experiments/MTX/ParT_sophon_arch_mtx.py -o num_classes 2 " in script
+        assert script.index("smoke_checks.py fresh-check") < script.index("python3 experiments/FT/ft_weaver.py")
         assert '[ "$p" -le 90 ]' in script and '-lt 85 ]' not in script and '-lt 92 ]' not in script
         assert f'{d})'.ljust(5) + f'echo "{n}";;' in script and f"for D in {d}; do" in script
         # the same training command as the supervised full-set cells (bench_v2ckpt; the kinematic-only spec)

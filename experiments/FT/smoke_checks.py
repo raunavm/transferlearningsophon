@@ -13,6 +13,11 @@ than as shell heredocs.
                                               with K score branches
     manifest    --out FILE key=value ...      write a fine-tune's manifest
                                               (git commit, weaver, GPU, args)
+    fresh-check --src S --trunk T ...         BEFORE training: mpm_init.py's
+                                              converted trunk T loaded into the
+                                              fine-tuning network as weaver will;
+                                              every tensor equal to S's, only the
+                                              fresh prefixes and the head missing
 
 Every check exits non-zero with a sentence on failure; the job scripts run
 under `set -e`, so a failed check stops the job at the point the evidence is.
@@ -92,6 +97,58 @@ def check_load_log(path: str, fresh: tuple = (), expect_fresh: int | None = None
         return
     print(f"PASS load-log: trunk loaded; head re-initialised "
           f"({len(missing)} head tensors missing, {len(unexpected)} unexpected, all under {HEAD_PREFIX})")
+
+
+def fresh_check(model, state: dict, src: dict, fresh: tuple, expect_fresh: int,
+                exclude: str = r"mod\.fc\..*", src_prefix: str = "trunk.") -> tuple[dict, bool]:
+    """The converted self-supervised init `state` (mpm_init.py) loaded into the fine-tuning network `model` as weaver
+    0.4.17 loads --load-model-weights (keys re.match-ing a comma-separated --exclude-model-weights pattern dropped, then
+    load_state_dict(strict=False); tests/test_ft_init_loading.py _weaver_0417_load), BEFORE any training, so a bad init
+    stops the cell before its GPU time and not in load-log after it. (record, ok):
+    ok iff exactly `expect_fresh` tensors under `fresh` and the head (HEAD_PREFIX) are missing and nothing else, nothing
+    is unexpected, and every loaded tensor equals the model's after the load and the source checkpoint's (`src`, keys
+    src_prefix + key). The record's keys are the dress rehearsal's convert/fresh_check.json (20 Dec)."""
+    import torch
+    state = {k: v for k, v in state.items() if not any(re.match(p, k) for p in exclude.split(","))}
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    fresh_k = sorted(k for k in missing if k.startswith(fresh))
+    head = sorted(k for k in missing if k.startswith(HEAD_PREFIX))
+    other = sorted(set(missing) - set(fresh_k) - set(head))
+    now = model.state_dict()
+    loaded = all(k in now and torch.equal(now[k], v) for k, v in state.items())
+    same = all(src_prefix + k in src and torch.equal(src[src_prefix + k], v) for k, v in state.items())
+    rec = dict(converted=len(state), fresh=len(fresh_k), head=len(head), other_missing=other,
+               unexpected=sorted(unexpected), values_loaded=loaded, values_equal_source=same)
+    ok = len(fresh_k) == expect_fresh and bool(head) and not other and not unexpected and loaded and same
+    return rec, ok
+
+
+def build_network(network: str, data_config: str, num_classes: int):
+    """The fine-tuning network as weaver builds it: --network-config's get_model(data config, -o num_classes K,
+    -o fc_params '[(512,0.1)]'), the cells' options."""
+    import importlib.util
+    from weaver.utils.data.config import DataConfig
+    spec = importlib.util.spec_from_file_location("_fresh_check_net", network)
+    net = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(net)
+    model, _ = net.get_model(DataConfig.load(data_config), num_classes=num_classes, fc_params=[(512, 0.1)])
+    return model
+
+
+def run_fresh_check(a) -> None:
+    """fresh-check: fresh_check on build_network's model; the record to --out; non-zero exit on failure."""
+    import torch
+    rec, ok = fresh_check(build_network(a.network, a.data_config, a.num_classes),
+                          torch.load(a.trunk, map_location="cpu", weights_only=True),
+                          torch.load(a.src, map_location="cpu", weights_only=True),
+                          tuple(a.fresh_prefix), a.expect_fresh)
+    pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    pathlib.Path(a.out).write_text(json.dumps(rec, indent=1))
+    print(json.dumps(rec))
+    if not ok:
+        raise SystemExit("FAIL fresh-check: " + json.dumps(rec))
+    print(f"PASS fresh-check: {rec['converted']} trunk tensors loaded and equal to {a.src}; {rec['fresh']} under "
+          f"{list(a.fresh_prefix)} and {rec['head']} head tensors start fresh, nothing else missing or unexpected")
 
 
 def check_features(d: str, n: int, k: int) -> None:
@@ -204,6 +261,15 @@ def main(argv=None) -> int:
     e = sub.add_parser("manifest")
     e.add_argument("--out", required=True)
     e.add_argument("kv", nargs="*")
+    f = sub.add_parser("fresh-check")
+    f.add_argument("--src", required=True, help="the pretraining checkpoint mpm_init.py converted")
+    f.add_argument("--trunk", required=True, help="mpm_init.py's output, the file weaver will load")
+    f.add_argument("--network", required=True, help="the cell's --network-config")
+    f.add_argument("--data-config", required=True)
+    f.add_argument("--num-classes", type=int, required=True)
+    f.add_argument("--fresh-prefix", nargs="+", required=True)
+    f.add_argument("--expect-fresh", type=int, required=True)
+    f.add_argument("--out", required=True)
     args = ap.parse_args(argv)
 
     if args.cmd == "head-width":
@@ -221,6 +287,8 @@ def main(argv=None) -> int:
         check_pred(args.file, args.k, args.n)
     elif args.cmd == "manifest":
         write_manifest(args.out, args.kv)
+    elif args.cmd == "fresh-check":
+        run_fresh_check(args)
     return 0
 
 

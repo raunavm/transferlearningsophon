@@ -819,8 +819,9 @@ def longest_first(cells: list) -> list:
 # which reproduces the one rule's 1e4 and 1e6 cells exactly (tests/test_ft_budget.py), so every cell has the steps,
 # checks, subset, validation and test set of the supervised cells of its size. Own roots, kind "ssl" in rate_search: never
 # averaged into the supervised pretrained rows. Top and quark/gluon full sets: ParT's fixed recipe as every supervised
-# model (scripts/build_ft_jobs.py --ssl-full, under SSL_FULL_ROOT), no search. Every cell of an mpm-* init gets
-# MPM_INIT_LINES (spec): the conversion and the 39 fresh tensors at the head rate.
+# model (scripts/build_ft_jobs.py --ssl-full, under SSL_FULL_ROOT), no search. Every cell of a self-supervised init
+# (SSL_INIT_PREFIXES) gets MPM_INIT_LINES (spec): the conversion, the fresh-tensor check and the 39 fresh tensors at the
+# head rate.
 SSL_RUNS_FILE = ROOT / "configs" / "arms" / "v2_ssl_runs.txt"
 SSL_ROOT, SSL_SEARCH_ROOT = "/data/results/ft_v2/ssl", "/data/results/ft_v2/ssl_search"
 SSL_FULL_ROOT = "/data/results/ft_v2/best70_ssl"
@@ -835,7 +836,8 @@ SSL_MEM_TASK = {"jc2b": "48Gi", "jc1": "24Gi"}
 
 
 def ssl_runs() -> list:
-    """['mpm-s1', 'mpm-s2', 'mpm-s3']: the init names (mtx- dropped) of configs/arms/v2_ssl_runs.txt, run 1 first."""
+    """['mpmcfm-s1', 'mpmcfm-s2', 'mpmcfm-s3']: the init names (mtx- dropped) of configs/arms/v2_ssl_runs.txt, run 1
+    first."""
     return [l.strip()[len("mtx-"):] for l in SSL_RUNS_FILE.read_text().splitlines()
             if l.strip() and not l.startswith("#")]
 
@@ -905,12 +907,13 @@ def ssl_row_cells(with_search: bool = False) -> list:
 
 
 def ssl_full_dir(task: str, init: str, n: int) -> str:
-    """A full-set cell of scripts/build_ft_jobs.py --ssl-full (its init names: mpm-v2-s<k>, v2_ssl_inits there)."""
+    """A full-set cell of scripts/build_ft_jobs.py --ssl-full (its init names: v2_ssl_inits there; mpmcfm-s<k> as here,
+    mpm-s<k> would be mpm-v2-s<k>)."""
     return f"{SSL_FULL_ROOT}/{TASKS[task][4]}/{init.replace('mpm-', 'mpm-v2-', 1)}/N{n}/s1"
 
 
 def ssl_readout_cells() -> dict:
-    """{tree/<init>/N<n>/s1: cell directory} of every cell ssl_metrics.json holds, keyed by the run (mpm-s<k>) whatever
+    """{tree/<init>/N<n>/s1: cell directory} of every cell ssl_metrics.json holds, keyed by the run (mpmcfm-s<k>) whatever
     the folder: run 1 from its search cell at the row's rate, runs 2-3 from SSL_ROOT, the full sets from SSL_FULL_ROOT.
     Read by experiments/FT/budget_metrics.py --expect-ssl."""
     out = {f"{TASKS[c['task']][4]}/{c['init']}/N{c['n']}/s1": c["out"] for c in ssl_row_cells(with_search=True)}
@@ -1031,16 +1034,23 @@ KEEPHEAD_LINES = (
 # initialisation trains at the head rate. For a supervised checkpoint that is the head (mod.fc: the 512-unit hidden layer
 # and the output layer); for the self-supervised one also the class token, the two class-attention blocks and the final
 # norm, which pretraining never trains (experiments/FT/mpm_init.py drops those 39 tensors). Applied by spec only to a job
-# with a cell whose init is mpm-*, so no other job's spec text moves.
+# with a cell whose init starts with one of SSL_INIT_PREFIXES (mpm-*: the masked particle modelling of 18 Dec and the
+# dress rehearsal's init; mpmcfm-*: the flow-matching runs, 19 Dec), so no other job's spec text moves. Right after the
+# conversion and before any training, smoke_checks.py fresh-check loads the converted trunk into the cell's network as
+# weaver will and stops the cell (HALT) unless every converted tensor loads and equals the source's and exactly the 39 and
+# the head start fresh (user 20 Dec); load-log after training stays.
+SSL_INIT_PREFIXES = ("mpm-", "mpmcfm-")
 MPM_FRESH_RE = r"mod\.(fc\.|cls_token|cls_blocks\.|norm\.).*"
 MPM_INIT_LINES = (
     ("""  LOAD=(--load-model-weights /workspace/ckpt/${INIT}.pt --exclude-model-weights "mod\\.fc\\..*")\n""",
      """  FRESHRE='mod\\.fc\\..*'; FRESHCHK=(); INITPT=/workspace/ckpt/${INIT}.pt\n"""
-     """  case "${INIT}" in mpm-*)\n"""
+     f"""  case "${{INIT}}" in {'|'.join(p + '*' for p in SSL_INIT_PREFIXES)})\n"""
      """    python3 experiments/FT/mpm_init.py --src /workspace/ckpt/${INIT}.pt --out /workspace/ckpt/${INIT}.trunk.pt || exit ${HALT}\n"""
      """    cp /workspace/ckpt/${INIT}.trunk.pt.json ${CELL}/mpm_init.json\n"""
      """    INITPT=/workspace/ckpt/${INIT}.trunk.pt; FRESHRE='mod\\.(fc\\.|cls_token|cls_blocks\\.|norm\\.).*'\n"""
-     """    FRESHCHK=(--fresh-prefix mod.cls_token mod.cls_blocks. mod.norm. --expect-fresh 39);;\n"""
+     """    FRESHCHK=(--fresh-prefix mod.cls_token mod.cls_blocks. mod.norm. --expect-fresh 39)\n"""
+     """    python3 experiments/FT/smoke_checks.py fresh-check --src /workspace/ckpt/${INIT}.pt --trunk ${INITPT} \\\n"""
+     """      --network ${NET} --data-config ${CFG} --num-classes ${K} "${FRESHCHK[@]}" --out ${CELL}/fresh_check.json || exit ${HALT};;\n"""
      """  esac\n"""
      """  LOAD=(--load-model-weights ${INITPT} --exclude-model-weights "mod\\.fc\\..*")\n"""),
     ("""  MULTARG=(--optimizer-option lr_mult "(r'mod\\.fc\\..*', ${MULT})")\n""",
@@ -1548,7 +1558,7 @@ def cell_script(cells: list, line: int = storage_line.GENERAL, line_cap: int = s
             if script.count(old) != 1:
                 raise SystemExit(f"FATAL: the cell script no longer holds the line a lean cell changes: {old!r}")
             script = script.replace(old, new)
-    if any(c["init"].startswith("mpm-") for c in cells):
+    if any(c["init"].startswith(SSL_INIT_PREFIXES) for c in cells):
         for old, new in MPM_INIT_LINES:
             if script.count(old) != 1:
                 raise SystemExit(f"FATAL: the cell script no longer holds the line a self-supervised init changes: {old!r}")

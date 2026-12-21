@@ -60,7 +60,7 @@ Runs in one of our pods (it reads /data) and writes a gzipped tar to stdout:
   probe_scaling/<model>.json       linear probes against training size (experiments/EVAL/probe_scaling.py)
   attn/<model>.json                the attentive probe's metrics.json (experiments/EVAL/attentive_probe.py; its test
                                    logits stay on /data, read by roc_points.py pairs188 --mode attn -> curves_v2/pairs188_attn)
-  linprobe/pooled/mtx-mpm-s<k>.json  the self-supervised runs' linear probes on the mean particle token
+  linprobe/pooled/mtx-mpmcfm-s<k>.json  the self-supervised runs' linear probes on the mean particle token
                                    (experiments/EVAL/pooled_probe.py)
   budget/fixed_sweep.json          the one rule's rate sweep at 1e4 jets (fixed_sweep below, from each cell's files)
   head/mass_sd_boot.json           each mass estimator against the soft-drop mass, paired bootstrap (mass_sd_boot.py)
@@ -147,8 +147,10 @@ RERUN_PULL_V5 = ((EVAL / "perf_vs_pt_v5" / "jc2", "perf_vs_pt_v5/jc2"),
 L3_RERUN = pathlib.Path("/data/results/bootstrap/l3_rerun")
 # the attentive probe (LEDGER 2026-12-18 ~22:0x, 3): <model>/metrics.json, written last; the smoke's are under smoke/
 ATTN = EVAL / "v2_attn"
-# the self-supervised runs' probes on the mean particle token (their class token is untrained); written via <model>.tmp.json
-POOLED_FITS, SSL_POOLED = EVAL / "v2_pooled_bal" / "fits", re.compile(r"mtx-mpm-s\d+\.json")
+# the self-supervised runs' probes on the mean particle token (their class token is untrained); written via <model>.tmp.json.
+# The runs of configs/arms/v2_ssl_runs.txt (the flow-matching runs, 19 Dec): this script runs from stdin in a pod with no
+# repository, so the pattern is written here (tests/test_ssl_readout.py holds it to the list)
+POOLED_FITS, SSL_POOLED = EVAL / "v2_pooled_bal" / "fits", re.compile(r"mtx-mpmcfm-s\d+\.json")
 PERCLASS_RECALL = EVAL / "perclass_recall"
 MTX = pathlib.Path("/data/results/mtx_v2")
 N_EPOCHS = 80
@@ -480,7 +482,7 @@ def main() -> int:
             b = f.read_bytes()
             json.loads(b)
             add(f"attn/{f.parent.name}.json", b)
-        for f in sorted(p for p in POOLED_FITS.glob("mtx-mpm-*.json") if SSL_POOLED.fullmatch(p.name)):
+        for f in sorted(p for p in POOLED_FITS.glob("mtx-mpmcfm-*.json") if SSL_POOLED.fullmatch(p.name)):
             b = f.read_bytes()
             json.loads(b)
             add(f"linprobe/pooled/{f.name}", b)

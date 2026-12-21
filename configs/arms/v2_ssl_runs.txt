@@ -1,7 +1,7 @@
-# The self-supervised pretraining runs (masked particle modelling following MPMv2; PIs approved 18 Dec 2026, LEDGER).
+# The self-supervised pretraining runs (masked particle modelling following MPMv2; flow-matching head, 19 Dec; PIs approved 18 Dec 2026, LEDGER).
 # Never listed in v2_paper_runs.txt (LEDGER 2026-12-18 ~22:0x, 2): the supervised builders' fixed-cell counts and the
 # class-token readers read that file. The fine-tuning cells of these runs: scripts/build_ft_budget_jobs.py ssl-* kinds
 # (JetClass-II and JetClass, own rate search) and scripts/build_ft_jobs.py --ssl-full (top and q/g full sets).
-mtx-mpm-s1
-mtx-mpm-s2
-mtx-mpm-s3
+mtx-mpmcfm-s1
+mtx-mpmcfm-s2
+mtx-mpmcfm-s3
