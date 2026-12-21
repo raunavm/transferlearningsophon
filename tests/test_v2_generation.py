@@ -23,9 +23,18 @@ def test_every_build_macro_the_text_uses_is_defined():
     for f in ("numbers.tex", "results_generated.tex"):
         p = tables / f if (tables / f).exists() else ROOT / "paper/journal" / f
         defined |= set(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}", p.read_text()))
-    used = set()
-    for f in ("abstract", "intro", "related", "methods", "results", "discussion", "appendix", "endmatter"):
-        text = re.sub(r"(?<!\\)%.*", "", (ROOT / "paper/journal/v2" / f"{f}.tex").read_text())
+    used, todo, seen = set(), ["checkpoint"], set()
+    while todo:                                       # every file the paper inputs
+        p = ROOT / "paper/journal/v2" / f"{todo.pop()}.tex"
+        if p in seen or not p.exists():               # tables/ come out of the build itself
+            continue
+        seen.add(p)
+        text = re.sub(r"(?<!\\)%.*", "", p.read_text())
+        # text behind \ifdefined\X is printed only when the build writes X (the self-supervised runs)
+        text = re.sub(r"\\ifdefined\\([A-Za-z]+)(.*?)\\fi\b", lambda m: m[2] if m[1] in defined else "", text,
+                      flags=re.S)
+        todo += re.findall(r"\\input\{([^}]+)\}", text)
         used |= set(re.findall(r"\\((?:V|Rev|Mlst|Design|Lit|Ft|Fill|Lp|JcBal|Xbx|Xbb|Xbs|Rand|K)[A-Za-z]*)", text))
     missing = sorted(u for u in used if u not in defined)
+    assert {"methods_labels", "results_accuracy", "appendix"} <= {p.stem for p in seen}
     assert not missing, missing
