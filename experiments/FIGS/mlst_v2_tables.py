@@ -691,6 +691,9 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
                 "VFtJcTwoScratch": pct(ft, J2, S), "VFtJcOneScratch": pct(ft, J1, S),
                 "VFtTopAccFull": pct(ft, TA, "L188", 2), "VFtTopAccScratch": pct(ft, TA, S, 2),
                 "VFtQgAccFull": pct(ft, QA, "L188", 2), "VFtQgAccScratch": pct(ft, QA, S, 2)})
+    # introduction: every label set's mean fine-tuned accuracy on top tagging and on quark/gluon lies within this many points
+    gaps = [np.ptp([100 * mean(ft, t, a) for a in (*NESTED, RAND)]) for t in (TA, QA)]
+    out["VBinaryFtAgree"] = f"{np.ceil(10 * max(gaps)) / 10:.1f}"
     lo, hi = sorted(vals(lp, J2, "R16_Q1_MASS"))[0], sorted(vals(lp, J2, "R16_Q1_MASS"))[-1]
     out.update({"VLpJcTwoCoarseMassLo": f"{100 * lo:.1f}", "VLpJcTwoCoarseMassHi": f"{100 * hi:.1f}"})
     # differences in percentage points, from the tested rows
