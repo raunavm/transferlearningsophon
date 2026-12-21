@@ -24,17 +24,16 @@ the random groupings. In the nested \Kcoarse-class set, a feature common to
 two-body hadronic decays can help identify the entire category regardless of
 quark flavor. In a random grouping, two decays with similar kinematics can
 belong to different categories, so recognizing the individual channel helps
-predict the group. This is consistent with the dependence of subclass
-separation on class composition in image classification~\cite{yang}. Our random
+predict the group, consistent with results in image
+classification~\cite{yang}. Our random
 groupings were selected to separate channels merged in the hierarchy and need
 not be typical of arbitrary partitions.
 
 The four-quark experiment provides evidence that flavor information learned
 in one decay topology can aid discrimination in another. A possible physical
-origin is the displacement of tracks from heavy-hadron decays, which can be
-informative in jets with different numbers of quarks, but our label comparisons
-leave the inputs intact and cannot identify the observables responsible. Moreover, the two four-quark partitions differ in their
-separation of heavy from light flavors as well as bottom from charm
+origin is the displacement of tracks from heavy-hadron decays, which our label
+comparisons cannot test because they leave the inputs intact. Moreover, the two
+four-quark partitions differ in their separation of heavy from light flavors as well as bottom from charm
 (table~\ref{tab:flavmaps}). We did not test whether such labels still help
 when the two signals have labels of their own.
 
@@ -45,7 +44,5 @@ benchmarks change both the inputs and the task, so we cannot attribute their
 weak dependence on label granularity after fine-tuning solely to missing track
 information. The bottom--charm comparison after fine-tuning covers only the
 largest sample, and alternative adaptation procedures may yield different
-results~\cite{kumar}. Finally, two or three runs per configuration give
-imprecise estimates of training variability. For the random groupings, a single
-run per grouping precludes separating this variability from the effect of class
-composition.
+results~\cite{kumar}. Finally, two or three runs per label set and one per
+random grouping give imprecise estimates of the training variability.
