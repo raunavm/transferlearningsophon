@@ -1,10 +1,9 @@
 \subsection{Auxiliary jet-mass regression}\label{sec:massshort}
 
-We also varied the supervision by adding a continuous target to the
-classification loss. After pretraining Sophon to predict both the jet class
-and a mass correction, we fitted an independent mass estimator to its frozen
-features (appendix~\ref{app:mass}). The additional target improved the relative
-mass resolution from \VResMlpRes\% to \VResMlpResMass\% with \Kres{} classes and
+We also pretrained Sophon to predict a mass correction together with the jet
+class and fitted an independent mass estimator to its frozen features
+(appendix~\ref{app:mass}). The additional target improved the relative mass
+resolution from \VResMlpRes\% to \VResMlpResMass\% with \Kres{} classes and
 from \VResMlpCoarse\% to \VResMlpCoarseMass\% with \Kcoarse{} classes.
 JetClass-II accuracy after fine-tuning was lower with auxiliary regression, by
 \absv{\TpVEtwoFtJcTwoRes} and \absv{\TpVEtwoFtJcTwoCoarse} percentage points,

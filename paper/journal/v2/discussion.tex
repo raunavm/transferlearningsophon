@@ -6,13 +6,11 @@ tokens without being collected there. Electrons and muons show this most
 clearly. The particle inputs identify both, yet the linear probe confuses their
 decays when they shared a label in pretraining, and the attentive probe on the
 same network recovers most of the lost accuracy (table~\ref{tab:mlpgap}).
-An MLP on the class token or an average of the particle tokens recovers less.
 Because the attentive probe and fine-tuning both learn from nearly one million
 labeled jets, they show what an analysis can recover with that many labels
 rather than what the class token already provides.
 
-In a multiclass benchmark, each class contributes to the accuracy in proportion
-to its frequency in the test sample. Decays that differ in lepton flavor
+Decays that differ in lepton flavor
 dominate the accuracy lost by the linear probe on the \Kmid-class model, but
 none of them enters a measurement of $X\to b\bar b$ against $X\to c\bar c$.
 There the random groupings, with their higher linear-probe accuracy, would admit
@@ -29,11 +27,9 @@ groupings were selected to separate channels merged in the hierarchy and need
 not be typical of arbitrary partitions.
 
 The four-quark experiment provides evidence that flavor information learned
-in one decay topology can aid discrimination in another. A possible physical
-origin is the displacement of tracks from heavy-hadron decays, which our label
-comparisons cannot test because they leave the inputs intact. Moreover, the two
-four-quark partitions differ in their separation of heavy from light flavors as well as bottom from charm
-(table~\ref{tab:flavmaps}). We did not test whether such labels still help
+in one decay topology can aid discrimination in another. The two four-quark
+partitions, however, differ in their separation of heavy from light flavors as
+well as of bottom from charm (table~\ref{tab:flavmaps}). We did not test whether such labels still help
 when the two signals have labels of their own.
 
 Our results apply to the Sophon architecture and a fast simulation with
