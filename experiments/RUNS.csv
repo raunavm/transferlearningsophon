@@ -3931,3 +3931,4 @@ audit-b-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1b",
 audit-d-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1d",experiments/AUDIT/k8s/job-audit-d-raunav.yaml
 audit-e-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1e",experiments/AUDIT/k8s/job-audit-e-raunav.yaml
 audit-i-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1i",experiments/AUDIT/k8s/job-audit-i-raunav.yaml
+audit-b2-raunav,2026-12-21T21:08Z,launched,"as audit-b with the pretraining files mounted read-only",experiments/AUDIT/k8s/job-audit-b2-raunav.yaml
