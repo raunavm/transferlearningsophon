@@ -12,7 +12,9 @@ sample's score order, a tie counting one half): nothing is sorted again per resa
 
 Inputs (--model NAME=PATH):
   <...>.npz    a linear probe's test outputs (linear_probe_v2.py --probs-out): rows, y, and s
-               (binary) or p (class probabilities)
+               (binary) or p (class probabilities); or the attentive probe's test_logits.npz (rows, y, logits:
+               experiments/EVAL/attentive_probe.py), with --headline-only alone (the argmax share, which the logits
+               give as the probabilities do)
   <cell>/      a fine-tuning cell, read as experiments/FT/ft_curves.py reads it for --task (jc1: on
                every JC1_AUC_STRIDE-th jet, the jets of leg2_metrics' macro AUC)
 Metrics (per model, 1 - AUC; its SD over the resamples):
@@ -84,6 +86,8 @@ EPS_S_R50 = 0.5
 # headline metrics; off by default, so every earlier output and cache keeps its metrics
 EPS_S_R90 = 0.9
 REJ = [("r50", EPS_S_R50), ("r30", EPS_S_R30)]
+# -ca 2026-12-21 (C6): an input of logits (the attentive probe's) is read only for the argmax share (--headline-only)
+LOGITS_OK = [False]
 
 
 @functools.cache
@@ -112,6 +116,10 @@ def load(path: pathlib.Path, task: str) -> tuple[np.ndarray, np.ndarray, np.ndar
     """(rows, labels, scores) of one model: scores (n,) for a binary task, (n, K) otherwise."""
     if path.suffix == ".npz":
         z = np.load(path)
+        if "logits" in z.files:
+            if not LOGITS_OK[0]:
+                raise SystemExit(f"FATAL: {path} holds logits, read for the argmax share alone: add --headline-only")
+            return z["rows"].astype(np.int64), z["y"].astype(np.int64), z["logits"].astype(np.float64)
         return (z["rows"].astype(np.int64), z["y"].astype(np.int64),
                 z["s"].astype(np.float64) if "s" in z else z["p"].astype(np.float64))
     if task == "npz":
@@ -336,6 +344,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=pathlib.Path)
     a = ap.parse_args(argv)
     REJ[:] = [("r50", EPS_S_R50), ("r30", EPS_S_R30)] + ([("r90", EPS_S_R90)] if a.r90 else [])
+    LOGITS_OK[0] = a.headline_only
     if (a.out is None) != a.cache_only or (a.cache_only and a.cache is None):
         raise SystemExit("FATAL: --out, or --cache-only with --cache")
     if a.out is not None and a.out.exists():

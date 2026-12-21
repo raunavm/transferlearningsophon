@@ -36,6 +36,10 @@ examples it saw from its fine-tuning manifest.
     python3 experiments/XBS/fit_xbx.py model ... --linear-only --grid v5 --out /data/results/eval/xbx/fits_ihep_v5/xbs
         (2026-11-14, PI: no selected C at either edge: the linear probe alone, on linear_probe_v2's v5 grid
         and plateau rule; the head and the zero-shot outputs stay those of the first fit)
+    python3 experiments/XBS/fit_xbx.py model ... --linear-only --grid v5 --readout pooled --out <folder>/xbs
+        (-ca 2026-12-21, B1: the self-supervised runs, whose class token is never trained: the same linear probe on
+        the mean particle token, extract_v2's pooled.npy of the same jets; the linear probe alone, as for the
+        untrained network)
     python3 experiments/XBS/fit_xbx.py scratch --sig <cell>/features_sig --qcd <cell>/features_qcd \\
         --window 93.75 143.75 --mx 125 --ft-manifest <cell>/ft_manifest.json --out <cell>/endpoints.json
 """
@@ -66,10 +70,15 @@ X = _load("xbx", "experiments/XBS/xbx.py")
 LP = _load("linear_probe_v2", "experiments/EVAL/linear_probe_v2.py")
 
 
-def load(d: pathlib.Path) -> dict:
+def load(d: pathlib.Path, readout: str = "class") -> dict:
     """Features, classes, m_SD and (if the model has an output layer) head columns of one split,
-    every jet of the staged set in its stored order (LP.load_split's checks)."""
+    every jet of the staged set in its stored order (LP.load_split's checks). readout "pooled": the features are
+    the mean particle token of the same jets (extract_v2's pooled.npy) in place of the class token."""
     x, y, man = LP.load_split(d)
+    if readout == "pooled":
+        x = np.load(d / "pooled.npy").astype(np.float32)
+        if x.shape != (y.size, 128) or not np.isfinite(x).all():
+            raise SystemExit(f"FATAL: {d}/pooled.npy is {x.shape} or not finite, for {y.size} jets")
     out = {"x": x, "y": y, "msd": np.load(d / "observers.npz")["jet_sdmass"].astype(np.float64), "manifest": man}
     if man.get("has_head"):
         h = np.load(d / "head_scores.npz")
@@ -89,8 +98,9 @@ def first_layer(man: dict) -> dict:
     return {k: sd[k] for k in (f"{X.FC0}.weight", f"{X.FC0}.bias")}
 
 
-def fit_signal(model_dir: pathlib.Path, sig: str, ckpt: str, window, seeds, linear_only: bool = False) -> dict:
-    tr, va, ev, qcd = (load(model_dir / s / part / ckpt) for s, part in
+def fit_signal(model_dir: pathlib.Path, sig: str, ckpt: str, window, seeds, linear_only: bool = False,
+               readout: str = "class") -> dict:
+    tr, va, ev, qcd = (load(model_dir / s / part / ckpt, readout) for s, part in
                        ((sig, "train"), (sig, "val"), (sig, "eval"), ("qcd", "eval")))
     for name, d, want in (("train", tr, {0, 1}), ("val", va, {0, 1}), ("eval", ev, {1}), ("qcd", qcd, {0})):
         if set(np.unique(d["y"]).tolist()) != want:
@@ -163,6 +173,8 @@ def main(argv=None) -> int:
     m.add_argument("--linear-only", action="store_true", help="the linear probe alone (no head, no zero-shot)")
     m.add_argument("--grid", choices=("v3", "v5"), default="v3",
                    help="v5: linear_probe_v2.C_GRID_V5 and its plateau rule (default: C_GRID and the argmin)")
+    m.add_argument("--readout", choices=("class", "pooled"), default="class",
+                   help="pooled: the mean particle token (pooled.npy) in place of the class token; --linear-only only")
     m.add_argument("--out", required=True, type=pathlib.Path)
     s = sub.add_parser("scratch")
     s.add_argument("--sig", required=True, type=pathlib.Path)
@@ -181,13 +193,16 @@ def main(argv=None) -> int:
     if a.cmd == "scratch":
         write_json(target, {"mx": a.mx, **scratch(a.sig, a.qcd, a.window, a.ft_manifest)})
         return 0
+    if a.readout == "pooled" and not a.linear_only:
+        raise SystemExit("FATAL: --readout pooled is the linear probe alone: add --linear-only")
     if a.grid == "v5":
         LP.C_GRID, LP.SELECT_TOL = LP.C_GRID_V5, LP.PLATEAU_TOL
     res = {"model": a.model, "checkpoint": a.checkpoint, "window": list(a.window), "mx": a.mx, "seeds": a.seeds,
            "device": LP.device(), "grid": a.grid, "c_grid": list(LP.C_GRID), "selection_tol": LP.SELECT_TOL,
-           "linear_only": a.linear_only,
+           "linear_only": a.linear_only, **({"readout": "pooled particle tokens (extract_v2 pooled.npy)"}
+                                            if a.readout == "pooled" else {}),
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
-           "signals": {s: fit_signal(a.root / a.model, s, a.checkpoint, a.window, a.seeds, a.linear_only)
+           "signals": {s: fit_signal(a.root / a.model, s, a.checkpoint, a.window, a.seeds, a.linear_only, a.readout)
                        for s in a.signals}}
     write_json(target, res)
     print(json.dumps({s: {k: v.get("neg_ln_eps_s") if isinstance(v, dict) else [h["neg_ln_eps_s"] for h in v]

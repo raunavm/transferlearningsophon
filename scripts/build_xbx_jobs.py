@@ -49,7 +49,18 @@ Models: the 27 paper runs (configs/arms/v2_paper_runs.txt) from their primary ch
 and the untrained networks init-s1..3 (the linear probe only).
 Order: stage -> x -> fit per model; the scratch jobs after their pair is staged.
 
+The self-supervised runs (configs/arms/v2_ssl_runs.txt; -ca 2026-12-21, B1): their class token is never trained and
+they have no output layer, so their read-out is the linear probe on the mean particle token (extract_v2's pooled.npy),
+the linear probe alone as for the untrained networks, on linear_probe_v2's v5 grid (the refit the paper prints,
+build_refit_v5_jobs xbx). Written only with --ssl-tag TAG, into experiments/XBS/k8s/ssl/ (the build above and its
+files do not change), each refused (exit 42) until the run has its DONE:
+  xbx-ihep-ssl-x-<run>   GPU, both samples and the QCD evaluation jets in one pod (so the QCD jets are extracted
+                         once), at rung none, no output layer, best70, with the pooled token kept
+  xbx-ihep-ssl-fit-<run> CPU, fit_xbx.py --linear-only --grid v5 --readout pooled into FITS_SSL/<signal> (its own
+                         folder: no pull or build reads it)
+
     python3 scripts/build_xbx_jobs.py [--pin-not-yet-tagged] [--check-only]
+    python3 scripts/build_xbx_jobs.py --ssl-tag TAG [--pin-not-yet-tagged]
 (mX: change MX below once the samples' mass is confirmed; --mx writes specs that differ from
 the default build, which tests/test_xbx_jobs.py holds equal to the files on disk.)
 """
@@ -139,11 +150,13 @@ IHEP_REQ = {"x": {"memory": "8Gi", "cpu": "2"}, "fit": {"memory": "24Gi", "cpu":
             "scratch": {"memory": "24Gi", "cpu": "4"}}
 
 
-def _ihep_size(name: str, text: str) -> str:
-    """One real-sample extraction, fit or from-scratch spec at IHEP_REQ (requests and limits), its GPU request kept."""
+def _ihep_size(name: str, text: str, req: dict | None = None) -> str:
+    """One real-sample extraction, fit or from-scratch spec at IHEP_REQ (requests and limits), its GPU request kept;
+    req: these requests in place of the name's."""
     pat = re.compile(r'((?:requests|limits):\s+\{ )memory: "\d+Gi", cpu: "\d+"')
-    kind = re.match(r"job-xbx-ihep-(?:(?:xbb|xbs)-(x|fit)|(scratch))-", name)
-    req = IHEP_REQ[kind[1] or kind[2]]
+    if req is None:
+        kind = re.match(r"job-xbx-ihep-(?:(?:xbb|xbs)-(x|fit)|(scratch))-", name)
+        req = IHEP_REQ[kind[1] or kind[2]]
     text, n = pat.subn(lambda m: m[1] + f'memory: "{req["memory"]}", cpu: "{req["cpu"]}"', text)
     if n != 2:
         raise SystemExit(f"FATAL: {name}: {n} requests/limits lines, expected 2")
@@ -215,15 +228,17 @@ def _need(*paths: str) -> str:
     return "".join(f'          [ -f {p} ] || {{ echo "FATAL: {p} absent: stage first"; exit 42; }}\n' for p in paths)
 
 
-def x_spec(model, run, arm, k, reg, ckpt, signals, prefix="xbx", pin=PIN, gates=()) -> str:
+def x_spec(model, run, arm, k, reg, ckpt, signals, prefix="xbx", pin=PIN, gates=(), pooled=False, guard="") -> str:
+    """pooled: the pooled embedding kept beside the class token (extract_v2 without --no-pooled); guard: lines run
+    after the staged inputs are checked, before any extraction."""
     rung = BX.v2_rung(arm) if k else "none"
     body = (_need(*[f"{STAGE}/pairs/{s}/DONE" for s in signals], *[f"{STAGE}/{s}/eval/DONE" for s in signals],
-                  f"{STAGE}/qcd/eval/DONE", *gates)
+                  f"{STAGE}/qcd/eval/DONE", *gates) + guard
             + "          extract () {\n"
             f"            OUT={EX_ROOT}/{model}/$1; shift\n"
             f"            python3 experiments/XBS/extract_xbx.py --arm {arm} --run-dir {BX.V2_ROOT}/{run} --rung {rung} \\\n"
             f"              --num-classes {k} --num-reg {reg} --checkpoints {ckpt} --data-config {CFG} \\\n"
-            f"              --observers jet_pt jet_eta jet_sdmass --no-pooled \\\n"
+            f"              --observers jet_pt jet_eta jet_sdmass{'' if pooled else ' --no-pooled'} \\\n"
             "              --data-test \"$@\" --out ${OUT} || halt\n"
             "          }\n")
     for s in signals:
@@ -545,13 +560,72 @@ def build(signals=SIGNALS, mx=MX) -> dict[str, str]:
     return _ihep_line(specs)
 
 
+# ------------------------------------------------------------------ the self-supervised runs (-ca 2026-12-21, B1)
+SSL_OUT_DIR = OUT_DIR / "ssl"          # not experiments/XBS/k8s itself, whose files are build()'s
+FITS_SSL = f"{EX_ROOT}/fits_ihep_ssl_v5"
+SSL_ARM = "L188"      # extract_xbx's vocabulary record only: no output layer, no head scores (as the untrained networks)
+# what the tag must carry: the pooled read-out of fit_xbx.py and extract_xbx.py as the real samples ran it
+NEEDED_SSL = {**NEEDED_IHEP, "experiments/XBS/fit_xbx.py": "--readout"}
+
+
+def ssl_models() -> list[tuple[str, str, str, int, int, str]]:
+    """(model, run directory, arm, classes, regression outputs, checkpoint) of configs/arms/v2_ssl_runs.txt: no output
+    layer (K 0, REG 0, rung none), best70 (as build_jc2bal_jobs.ssl_models)."""
+    runs = [ln.strip() for ln in (ROOT / "configs/arms/v2_ssl_runs.txt").read_text().splitlines()
+            if ln.strip() and not ln.startswith("#")]
+    return [(m, m, SSL_ARM, 0, 0, "best70") for m in runs]
+
+
+def _run_done(run: str) -> str:
+    d = f"{BX.V2_ROOT}/{run}"
+    return f'          [ -f {d}/DONE ] || {{ echo "FATAL: {d} has not finished"; exit 42; }}\n'
+
+
+def ssl_fit_spec(model: str, run: str, ckpt: str, tag: str, mx: float = MX) -> str:
+    """CPU: the linear probe on the pooled token, both samples, each fit once (a fit is never overwritten); refused
+    until every split of the extraction has its manifest."""
+    splits = [f"{s}/{p}" for s in IHEP_SIGNALS for p in ("train", "val", "eval")] + ["qcd/eval"]
+    body = _run_done(run) + "".join(
+        f'          [ -f {EX_ROOT}/{model}/{sp}/{ckpt}/manifest.json ] || {{ echo "FATAL: {model} {sp} not extracted"; exit 42; }}\n'
+        for sp in splits)
+    body += "".join(f"          [ -f {FITS_SSL}/{s}/{model}.json ] || python3 experiments/XBS/fit_xbx.py model --root {EX_ROOT} "
+                    f"--model {model} \\\n            --signals {s} --checkpoint {ckpt} {window_arg(mx)} --mx {mx:g} "
+                    f"--linear-only --grid v5 --readout pooled --out {FITS_SSL}/{s} || halt\n" for s in IHEP_SIGNALS)
+    return _cpu(f"xbx-ihep-ssl-fit-{model.removeprefix('mtx-')}-raunav", body, pin=tag)
+
+
+def build_ssl(tag: str, mx: float = MX) -> dict[str, str]:
+    """{file: spec} of the self-supervised runs: one GPU extraction (both samples, pooled token kept) and one CPU fit
+    per run, at the real samples' line, requests and node exclusions."""
+    specs = {}
+    for model, run, arm, k, reg, ckpt in ssl_models():
+        stem = model.removeprefix("mtx-")
+        specs[f"job-xbx-ihep-ssl-x-{stem}-raunav.yaml"] = x_spec(
+            model, run, arm, k, reg, ckpt, IHEP_SIGNALS, prefix="xbx-ihep-ssl", pin=tag,
+            gates=tuple(f"{CLOSURE_ROOT}/{s}/PASS" for s in IHEP_SIGNALS), pooled=True, guard=_run_done(run))
+        specs[f"job-xbx-ihep-ssl-fit-{stem}-raunav.yaml"] = ssl_fit_spec(model, run, ckpt, tag, mx)
+    specs = _ihep_line(specs)
+    return {n: _ihep_size(n, t, IHEP_REQ["x" if "-ssl-x-" in n else "fit"]) for n, t in specs.items()}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--ssl-tag", metavar="TAG", help="write only the self-supervised runs' specs, cloning TAG, into "
+                                                     "experiments/XBS/k8s/ssl/")
     ap.add_argument("--signals", nargs="+", default=list(SIGNALS))
     ap.add_argument("--mx", type=float, default=MX, help="the samples' resonance mass, GeV")
     ap.add_argument("--pin-not-yet-tagged", action="store_true")
     ap.add_argument("--check-only", action="store_true")
     a = ap.parse_args(argv)
+    if a.ssl_tag:
+        BX.verify_pin(a.ssl_tag, list(NEEDED_SSL), a.pin_not_yet_tagged, NEEDED_SSL)
+        specs = build_ssl(a.ssl_tag, a.mx)
+        if not a.check_only:
+            SSL_OUT_DIR.mkdir(parents=True, exist_ok=True)
+            for name, text in specs.items():
+                (SSL_OUT_DIR / name).write_text(text)
+        print(f"{len(specs)} specs {'checked' if a.check_only else 'written to ' + str(SSL_OUT_DIR.relative_to(ROOT))}")
+        return 0
     BX.verify_pin(PIN, list(NEEDED), a.pin_not_yet_tagged, NEEDED)
     BX.verify_pin(PIN_IHEP, list(NEEDED_IHEP), a.pin_not_yet_tagged, NEEDED_IHEP)
     BX.verify_pin(PIN_REPORT, list(NEEDED_REPORT), a.pin_not_yet_tagged, NEEDED_REPORT)

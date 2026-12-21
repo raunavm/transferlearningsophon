@@ -17,8 +17,12 @@ at most PARALLEL pods at once. One Indexed Job, boot-tests-raunav:
 boot-tests-herwig-raunav (one pod, --herwig): R30 on Herwig minus on Pythia jets, unpaired, into HERWIG_OUT.
 boot-tests-smoke-raunav (one pod, --smoke): every input checked, one row (X->bb vs cc, 43 - 188 classes) into SMOKE, and
 one JetClass-II network into SMOKE's cache with its peak memory and seconds, to size the job.
+boot-ssl-{pooled,attn,ft}-raunav (--ssl KIND; -ca 2026-12-21, C6): the self-supervised runs (configs/arms/v2_ssl_runs.txt)
+against the label sets on the same test jets and read-out, into SSL_BOOT (outside /data/results/bootstrap: no pull and
+no build reads it); one CPU pod each, refused (exit 42) until every input exists.
 
     python3 scripts/build_boot_tests_jobs.py --tag mtx-sN.NN [--smoke] [--mem 8Gi]
+    python3 scripts/build_boot_tests_jobs.py --tag mtx-sN.NN --ssl pooled|attn|ft
 """
 from __future__ import annotations
 
@@ -705,6 +709,79 @@ def e38gg_spec(tag: str, mem: str, flav: str = "") -> str:
                  "X->gg vs X->qq probe and its Rej90 for the flavor-boundary groupings (user 2026-12-12)")
 
 
+# ------------------------------------------------------------------ the self-supervised runs (-ca 2026-12-21, C6)
+# The test-jet terms of the build's test (decision L3: sigma^2 = each side's run SD^2 + the paired bootstrap SD^2 over
+# test jets) for the self-supervised runs against the label sets, each read-out on its own jets: the mean particle token
+# (pooled_probe.py's fits_probs: 188-class accuracy; X->bb vs X->cc with Rej90, as boot-rej90mass), the attentive probe
+# (its test_logits.npz: accuracy, the argmax share), and fine-tuned JetClass-II at 1e6 (the cells' logits: accuracy, as
+# boot-ftfix). Each SSL run k starts from the 188-class run k's initial trunk and jet stream (STATE 21 Dec, 2c), so
+# the jets are shared and the difference resampled paired. The resonance benchmark (build_xbx_jobs --ssl-tag) needs no
+# job: its term is mlst_results' analytic one (SC-2 #1), from each fit's stored curve, n_s and n_b.
+SSL_BOOT = "/data/results/bootstrap_ssl"
+SSL_ARMS = ("l188", "l162", "r42q1", "r16q1", "rand")
+SSL_ATTN_ARMS = SSL_ARMS + ("initbn",)     # the attentive probe also ran on the BatchNorm-recomputed random networks
+SSL_KINDS = ("pooled", "attn", "ft")
+
+
+def ssl_models() -> list[str]:
+    """The self-supervised runs, mtx-mpmcfm-s<k> (build_jc2bal_jobs.ssl_models: configs/arms/v2_ssl_runs.txt)."""
+    return [m for m, *_ in R5.JB.ssl_models()]
+
+
+def ssl_diffs(arms, scratch: bool = False) -> str:
+    """ssl-<set>: the mean over the self-supervised runs minus the mean over a label set's runs (or from scratch)."""
+    side = ",".join(ssl_models())
+    return " ".join([f"--diff {dname('ssl', b)}={side}/{','.join(models(b))}" for b in arms]
+                    + ([f"--diff ssl-scratch={side}/{','.join(SCRATCH)}"] if scratch else []))
+
+
+def ssl_ft_cells() -> dict[str, str]:
+    """{model: cell} of fine-tuned JetClass-II at 1e6: the self-supervised runs at their settled row's rate
+    (build_ft_budget_jobs.ssl_readout_cells: run 1's search cell, runs 2-3 in SSL_ROOT), then the label sets, the random
+    groupings and from scratch at theirs (ftfix_cells, the cells of boot-ftfix's ft_jc2bal_N1000000.json)."""
+    fb = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py")
+    if fb.ssl_row_rate("jc2b", 1_000_000) is None:
+        raise SystemExit("FATAL: the self-supervised JetClass-II 1e6 row is not settled (build_ft_budget_jobs.SSL_ROW_RATE)")
+    got = fb.ssl_readout_cells()
+    key = lambda m: f"{fb.TASKS['jc2b'][4]}/{m.removeprefix('mtx-')}/N1000000/s1"  # noqa: E731
+    ours = {m: got[key(m)] for m in ssl_models()}
+    sup = ftfix_cells("jc2b", 1_000_000, True)
+    return {**ours, **{m: sup[m] for a in SSL_ARMS for m in models(a)}, **{m: sup[m] for m in SCRATCH}}
+
+
+def ssl_inputs(kind: str) -> dict[str, tuple[str, dict[str, str], str]]:
+    """{output: (paired_bootstrap's task, {model: input}, flags)} of one SSL job."""
+    pool = f"{R5.JB.POOL_ROOT}/fits_probs"
+    if kind == "pooled":
+        npz = lambda f, arms: {m: f"{pool}/{m}/best70/{f}.npz" for m in ssl_models() + [m for a in arms for m in models(a)]}  # noqa: E731
+        return {f"{SSL_BOOT}/pooled_jc2bal_N1000000.json": ("npz", npz("jc2bal_N1000000", SSL_ARMS),
+                                                            "--headline-only " + ssl_diffs(SSL_ARMS)),
+                f"{SSL_BOOT}/pooled_jc2bal_pairs_bb_vs_cc.json": ("npz", npz("jc2bal_pairs_bb_vs_cc", SSL_ARMS),
+                                                                  "--headline --r90 " + ssl_diffs(SSL_ARMS))}
+    if kind == "attn":
+        ms = ssl_models() + [m for a in SSL_ATTN_ARMS for m in models(a)]
+        return {f"{SSL_BOOT}/attn_jc2bal_N1000000.json": (
+            "npz", {m: f"{R5.JB.ATTN_ROOT}/{m}/test_logits.npz" for m in ms}, "--headline-only " + ssl_diffs(SSL_ATTN_ARMS))}
+    if kind == "ft":
+        return {f"{SSL_BOOT}/ft_jc2bal_N1000000.json": ("jc2b", ssl_ft_cells(),
+                                                        "--headline-only " + ssl_diffs(SSL_ARMS, scratch=True))}
+    raise SystemExit(f"FATAL: --ssl {kind} is not one of {SSL_KINDS}")
+
+
+def ssl_spec(tag: str, mem: str, kind: str) -> str:
+    """boot-ssl-<kind>-raunav: one CPU pod, every input checked (a cell by its DONE and logits), each output written once."""
+    ins, lines = [], []
+    for out, (task, d, flags) in ssl_inputs(kind).items():
+        ins += [x for p in d.values() for x in ((f"{p}/DONE", f"{p}/features/logits.npy") if task != "npz" else (p,))]
+        lines.append(f"[ -e {out} ] || " + peak(pb(out, [f"--model {m}={p}" for m, p in d.items()], flags, task)
+                                                .split(" || ", 1)[1]))
+    row = "\n  ".join([check_inputs(ins), f"mkdir -p {SSL_BOOT}"] + lines)
+    what = {"pooled": "mean particle token (188-class accuracy; X->bb vs X->cc Rej90)", "attn": "attentive probe (accuracy)",
+            "ft": "fine-tuned JetClass-II at 1e6 (accuracy)"}[kind]
+    return _spec(tag, f"boot-ssl-{kind}-raunav", [row], 1, mem,
+                 f"self-supervised runs against the label sets, paired test-jet bootstrap: {what} (-ca 2026-12-21, C6)")
+
+
 def _e38_name(prefix: str, flav: str) -> str:
     return f"{prefix}-{e38_flav_run(flav)}-raunav" if flav else f"{prefix}-raunav"
 
@@ -723,6 +800,7 @@ def main(argv=None) -> int:
     ap.add_argument("--flav-run", default="", metavar="MODEL",
                     help="with --e38 or --e38gg: one flavor-boundary third run of configs/arms/v2_flav_runs.txt alone "
                          "(e.g. mtx-flavf0-s3), its own Rej90 files and job boot-e38[gg]-<run>-raunav")
+    ap.add_argument("--ssl", choices=SSL_KINDS, help="boot-ssl-<kind>-raunav: the self-supervised runs' test-jet terms")
     ap.add_argument("--parte", action="store_true", help="boot-parte-raunav, the Part E read-out")
     ap.add_argument("--rej90", action="store_true", help="boot-rej90-raunav, Rej90 of the Fig. 3(c) pairs")
     ap.add_argument("--rej90mass", action="store_true", help="boot-rej90mass-raunav, Table 4's Rej90 row")
@@ -744,6 +822,7 @@ def main(argv=None) -> int:
                   else ("boot-rej90-raunav", rej90_spec(a.tag, a.mem)) if a.rej90
                   else ("boot-rej90mass-raunav", rej90mass_spec(a.tag, a.mem)) if a.rej90mass
                   else ("boot-parte-raunav", part_e_spec(a.tag, a.mem)) if a.parte
+                  else (f"boot-ssl-{a.ssl}-raunav", ssl_spec(a.tag, a.mem, a.ssl)) if a.ssl
                   else (_e38_name("boot-e38", a.flav_run), e38_spec(a.tag, a.mem, a.flav_run)) if a.e38
                   else (_e38_name("boot-e38gg", a.flav_run), e38gg_spec(a.tag, a.mem, a.flav_run)) if a.e38gg
                   else ({"smoke": "boot-ftfix-smoke-acc-raunav", "job": "boot-ftfix-raunav",
