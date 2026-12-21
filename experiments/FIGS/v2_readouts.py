@@ -160,7 +160,7 @@ def flavor(data: pathlib.Path, runs: dict) -> dict:
     for arm, w in (("FLAV_F0", "FlavZero"), ("FLAV_F1R", "FlavOneR"), ("FLAV_F1", "FlavOne")):
         v = [100 * json.loads((data / EFF_DIRS["Attn"] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
              for m in runs[arm]]
-        out[f"VReadEffAttnBb{w}Raw"] = raw(float(np.mean(v)), float(np.std(v, ddof=1)))
+        out[f"VReadEffAttnBb{w}"] = cell(v)
     return out
 
 

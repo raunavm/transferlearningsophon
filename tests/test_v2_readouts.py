@@ -15,7 +15,7 @@ import v2_readouts as VR  # noqa: E402
 DATA = ROOT / "experiments/FIGS/data/v2"
 RUNS = {a: [f"mtx-{b}-s{k}" for k in (1, 2, 3)] for a, b in (("L188", "l188"), ("L162", "l162"), ("R42_Q1", "r42q1"),
                                                              ("R16_Q1", "r16q1"))}
-RUNS |= {a: [f"mtx-rand2p{k}-s1"] for k, a in enumerate(R.RAND, 1)}
+RUNS |= {a: [f"mtx-rand2p{k}-s{s}"] for (k, s), a in zip(((1, 1), (2, 2), (3, 1), (4, 2), (5, 2)), R.RAND)}
 RUNS |= {a: [f"mtx-{b}-s{k}" for k in (1, 2)] for a, b in (("FLAV_F0", "flavf0"), ("FLAV_F1", "flavf1"), ("FLAV_F1R", "flavf1r"))}
 
 

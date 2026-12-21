@@ -153,7 +153,7 @@ first sample for validation.
 For $X\to gg$ versus $X\to q\bar q$, we use the jets of these two classes in the multiclass
 samples, again reserving a tenth of the training jets for validation.
 We train the JetClass probe on \LpNTrainMaxJci{} jets and the top-tagging and quark--gluon probes on
-the full training samples.
+the full training samples of \VBenchFullTopN{} and \VBenchFullQgN{} jets.
 Figure~\ref{fig:probescaling} shows how the accuracy of these probes depends on the number of training jets.
 
 \vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the nested label sets against the number
@@ -188,7 +188,8 @@ The MLP probe has one hidden layer of \VMlpHidden{} rectified linear units (ReLU
 dropout probability \VMlpDropout.
 We use AdamW with a learning rate of \VMlpLr,
 weight decay of \VMlpWd{} and a batch size of \VMlpBatch.
-We select the checkpoint with the highest validation AUC and average the predicted class probabilities
+We reduce the learning rate when the validation AUC stops improving, end training when further reductions bring
+no improvement, select the checkpoint with the highest validation AUC and average the predicted class probabilities
 over \VMlpSeedsWord{} initializations. For multiclass validation, we average the
 one-versus-rest AUCs.
 
@@ -221,7 +222,8 @@ and two outputs. We apply dropout with probability \XbxHeadDropout. We repeatedl
 and a constant learning rate of \XbxHeadLr.
 For each pretrained model, we average the signal efficiency at \VXbxEpsB\% QCD
 acceptance over \MlstXbxHeadSeedsWord{} fits of the downstream classifier.
-We also train the full network from scratch on the same samples in \MlstXbxScratchSeedsWord{} runs.
+We also train the full network from scratch on the same samples in \MlstXbxScratchSeedsWord{} runs, with the
+training schedule of Ref.~\cite{sophon}.
 The smaller signal training sample and the use of JetClass-II QCD jets as
 background distinguish this evaluation from the discovery significance
 study in Ref.~\cite{sophon}. We compare the label sets on the same test jets.

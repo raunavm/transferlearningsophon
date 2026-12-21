@@ -1,12 +1,9 @@
 \subsection{Transfer to other tagging tasks}\label{sec:transfer}
 
-The \Kfull-class model has a natural advantage on a benchmark that
-reproduces its pretraining task. To test whether its advantage extends to a new signal, we compare
+To test whether the advantage of detailed labels extends to a new signal, we compare
 two resonance searches against the same QCD background. The pretraining labels
 include a dedicated class for $X\to b\bar b$ but none for $X\to bs$, for which the
 closest class is $X\to bq$.
-Both downstream classifiers use labeled examples of their respective signals
-and the frozen class token.
 
 At \VXbxEpsB\% QCD acceptance, the $X\to b\bar b$ classifier accepts
 \VXbbFull\% of the signal with the frozen \Kfull-class representation and
@@ -14,9 +11,7 @@ At \VXbxEpsB\% QCD acceptance, the $X\to b\bar b$ classifier accepts
 (figure~\ref{fig:transfer}(a)). The difference is larger for $X\to bs$,
 where the corresponding efficiencies are \VXbsFull\% and \VXbsCoarse\%
 (figure~\ref{fig:transfer}(b)). Training the full network from scratch on the
-same $X\to bs$ and QCD samples gives \VXbsScratch\% efficiency
-(table~\ref{tab:resonance}). The mean efficiency of the nested \Kcoarse-class model therefore also
-exceeds that of the network trained from scratch.
+same $X\to bs$ and QCD samples gives only \VXbsScratch\% (table~\ref{tab:resonance}).
 
 For $X\to b\bar b$ we can also form a discriminant directly from the
 pretrained output probabilities, summing the scores of the QCD classes

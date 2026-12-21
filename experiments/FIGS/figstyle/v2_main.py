@@ -1809,6 +1809,7 @@ def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, g
                 ax.tick_params(axis="y", labelleft=False)
             if r == 0:
                 S.title(ax, title)
+            if r < len(EFF_MODES) - 1:         # x shared: the numbers under the last row only, clear of the letters
                 ax.tick_params(axis="x", labelbottom=False)
             row.append(ax)
         box = row[0].get_position()
