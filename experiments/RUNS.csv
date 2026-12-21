@@ -3982,3 +3982,11 @@ audit-d3-raunav,2026-12-21T22:58Z,launched,"planted-bug audit: more cores",exper
 audit-d4-raunav,2026-12-21T22:59Z,launched,"planted-bug audit: more cores",experiments/AUDIT/k8s/job-audit-d4-raunav.yaml
 mtx2-tests-tf32-6e76ee5-raunav,2026-12-21T22:57Z,launched,"tf32 test after the ip check fix (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-tf32-6e76ee5-raunav.yaml
 render-checkpoint-6e76ee5-raunav,2026-12-21T22:59Z,launched,"journal version layout",experiments/FIGS/k8s/job-render-checkpoint-6e76ee5-raunav.yaml
+mtx2-tests-suite1-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 1 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite1-6e76ee5-raunav.yaml
+mtx2-tests-suite2-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 2 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite2-6e76ee5-raunav.yaml
+mtx2-tests-suite3-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 3 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite3-6e76ee5-raunav.yaml
+mtx2-tests-suite4-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 4 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite4-6e76ee5-raunav.yaml
+mtx2-tests-suite5-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 5 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite5-6e76ee5-raunav.yaml
+mtx2-tests-suite6-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 6 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite6-6e76ee5-raunav.yaml
+mtx2-tests-suite7-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 7 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite7-6e76ee5-raunav.yaml
+mtx2-tests-suite8-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 8 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite8-6e76ee5-raunav.yaml
