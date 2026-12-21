@@ -81,8 +81,7 @@ def label_files(data: pathlib.Path) -> None:
 
 
 def counts(census: dict, manifest: dict, names: list) -> list:
-    pool, test = census["counts"]["ft_heldout"], census["counts"]["test"]
-    cap = max(int(x) for x in manifest["test_per_class"]) if "test_per_class" in manifest else 5000
+    pool, test, cap = census["counts"]["ft_heldout"], census["counts"]["ft_test"], int(manifest["test_per_class"])
     return [[i, c, pool[i], test[i], min(cap, test[i])] for i, c in enumerate(names)]
 
 
@@ -216,7 +215,7 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
 def validation(data: pathlib.Path, runs: dict, R, third: dict) -> list:
     """The validation accuracy after every pretraining epoch: (label set, run, epoch, accuracy in percent)."""
     mem = {a: [runs[x][0] for x in R.RAND] if a == "RAND" else list(runs[a]) + third.get(a, [])
-           for a in NAME if a == "RAND" or a in runs and a not in ("INIT", "SOPHON")}
+           for a in NAME if a == "RAND" or a in runs and a not in ("INIT", "SOPHON", "SCRATCH", "SOFTDROP")}
     return [(NAME[a], i, e["epoch"] + 1, f"{100 * e['val_acc']:.4f}") for a, ms in mem.items() for i, m in enumerate(ms, 1)
             for e in sorted(_read(data / f"compute/{m}.json")["epochs"], key=lambda e: e["epoch"])]
 
