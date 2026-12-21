@@ -3905,3 +3905,4 @@ boot-e38-flavf0-s3-raunav,2026-12-21T11:15Z,launched,"flavf0-s3 step 5: e38 boot
 gallery-data-probe-v5-flavf0-s3-raunav,2026-12-21T11:17Z,launched,"flavf0-s3 step 6: probe-v5-flav gallery data (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-gallery-data-probe-v5-flavf0-s3-raunav.yaml
 readout-pairs188-flavf0-s3-raunav,2026-12-21T11:18Z,launched,"flavf0-s3 step 7: pairs188-flav readout (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-readout-pairs188-flavf0-s3-raunav.yaml
 ssl-epprobe-e009-raunav,2026-12-21T11:19Z,launched,"SSL run 1 epoch-10 frozen probe + untrained/188-class references (CPU, tag mtx-epprobe.1); waits for net_epoch-9_state.pt",experiments/EVAL/k8s/job-ssl-epprobe-e009-raunav.yaml
+mtx2-tests-sslds-b37c38c-raunav,2026-12-21T19:54Z,launched,"SSL downstream builders (pooled-ssl, pooledfit-ssl, pairs188-ssl, readout row; cherry-pick of agent ff8cfcdd) + regression files",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslds-b37c38c-raunav.yaml
