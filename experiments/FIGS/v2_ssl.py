@@ -32,6 +32,8 @@ BOOT_PAIRS = "pooled_jc2bal_pairs_bb_vs_cc.json"
 BOOTS = {**{f: "bootstrap/l3_v5/probe_jc2bal_N1000000.json" for f in
             ("pooled_jc2bal_N1000000.json", "attn_jc2bal_N1000000.json", "ft_jc2bal_N1000000.json")},
          BOOT_PAIRS: "bootstrap/l3_v5/probe_jc2bal_pairs_bb_vs_cc.json"}
+FAMILIES = {CURVES[0]: "pairs188_pooled", CURVES[1]: "pairs188_attn", CURVES[2]: "pairs188_ft_ssl"}
+HEAD_LR = 5e-3      # the head's learning rate in every fine-tuning cell of a pretrained network (table B2)
 SAME_ACC = 5e-5     # half the last printed digit; the supervised fits and their bootstraps agree to 2.7e-5
 
 
@@ -94,12 +96,14 @@ def check(data: pathlib.Path, runs: list) -> None:
             bad.append(f"{BOOT}/{f}: not the test jets of {ref}")
         bad += [f"{BOOT}/{f}: no {m}" for m in runs if m not in boots[f]["models"]]
     ft, fixed, pooled = read(SSL_FT)["cells"], read("budget/fixed_metrics.json")["cells"], pooled_accuracy(data)
+    attn = attn_accuracy(data)
     acc = lambda f, m: boots[f]["models"].get(m, {}).get("accuracy", {}).get("value", float("nan"))     # noqa: E731
     for m in runs:
-        for f, a in (("pooled_jc2bal_N1000000.json", pooled[m]),
+        for f, a in (("pooled_jc2bal_N1000000.json", pooled[m]), ("attn_jc2bal_N1000000.json", attn[m]),
                      ("ft_jc2bal_N1000000.json", ft[f"leg_jc2b/{m.removeprefix('mtx-')}/N1000000/s1"]["accuracy"])):
             if not abs(acc(f, m) - a) < SAME_ACC:
                 bad.append(f"{BOOT}/{f} {m}: accuracy {acc(f, m)}, the read-out's {a}")
+        bad += identity(data, m, {k: c for k, c in ft.items() if k.split("/")[1] == m.removeprefix("mtx-")})
     # fine-tuning: the number of test jets of each task (and, top and quark-gluon, their labels) as the label sets' cells
     jets = lambda c: (c.get("n_jets"), c.get("label188_sha256"))      # noqa: E731
     want = {t: jets(c) for k, c in fixed.items() for t in [k.split("/")[0]]}
@@ -115,6 +119,32 @@ def check(data: pathlib.Path, runs: list) -> None:
                            f"the label sets' {ref}")
     if bad:
         raise SystemExit("FATAL: self-supervised products:\n" + "\n".join(bad))
+
+
+def identity(data: pathlib.Path, run: str, ft: dict) -> list:
+    """What does not come from this run's checkpoint (audit 21 Dec, 1e): every product names the run and, where it records
+    it, the one checkpoint (the epoch of lowest validation loss among the last ten); the attentive probe is trained as
+    the label sets'; every fine-tuning cell's head trains at HEAD_LR."""
+    read = lambda rel: json.loads((data / rel).read_text())      # noqa: E731
+    a, ref, p = read(f"{ATTN}/{run}.json"), read(f"{ATTN}/mtx-l188-s1.json"), read(f"{SSL_POOLED}/{run}.json")
+    sha, bad = a["checkpoint_sha256"], []
+    want = lambda what, got, w: bad.append(f"{run} {what}: {got}, not {w}") if got != w else None      # noqa: E731
+    want("attentive probe", (a["model"], pathlib.Path(a["run_dir"]).name, a["checkpoint_tag"]), (run, run, "best70"))
+    want("attentive probe's training", (a["n_read"], a["recipe"]), (ref["n_read"], ref["recipe"]))
+    want("mean-token probe", (p["model"], p.get("checkpoint_sha256")), (run, sha))
+    for rel, family in FAMILIES.items():
+        d = read(f"{rel}/{run}.json")
+        want(rel, (d["model"], d["family"]), (run, family))
+    for s in SIGNALS:
+        want(f"{XBX}/{s} checkpoint", read(f"{XBX}/{s}/{run}.json")["checkpoint"], "best70")
+    for k, c in ft.items():
+        ic = c.get("init_checkpoint") or {}
+        want(f"fine-tuning {k} start", (pathlib.Path(ic.get("run_dir", "")).name, ic.get("metric"), ic.get("sha256")),
+             (run, "-val.loss", sha))
+        lr = float(c["recipe"]["lr"]) * float(c["recipe"].get("head_lr_mult") or "nan")
+        if not math.isclose(lr, HEAD_LR, rel_tol=1e-6):
+            bad.append(f"{run} fine-tuning {k}: head rate {lr}, not {HEAD_LR}")
+    return bad
 
 
 def _resonance_setup(d: dict, s: str) -> dict:

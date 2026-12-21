@@ -17,6 +17,7 @@ import ev38_stats as E38  # noqa: E402
 import mlst_v2_tables as V  # noqa: E402
 import v2_rev38 as V38  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
+import v2_readouts as VR  # noqa: E402
 import v2_ssl as SS  # noqa: E402
 
 MAPS = V.class_maps(ROOT)
@@ -61,10 +62,10 @@ def _run_products(d: pathlib.Path, run: str) -> None:
     """Run k: mean-token accuracy 0.299 + 0.002 k, attentive 0.42 + 0.01 k, curves 0.6 + 0.1 k, resonance 0.50 + 0.01 k."""
     k = int(run[-1])
     _write(d / SS.SSL_POOLED / f"{run}.json",
-           {"cells": {"best70": {"jc2bal": {"1000000": {"accuracy": round(0.299 + 0.002 * k, 6)}}}}})
-    _write(d / SS.ATTN / f"{run}.json", _attn(0.42 + 0.01 * k))
+           {"model": run, "checkpoint_sha256": f"ckpt{k}", "cells": {"best70": {"jc2bal": {"1000000": {"accuracy": round(0.299 + 0.002 * k, 6)}}}}})
+    _write(d / SS.ATTN / f"{run}.json", _attn(0.42 + 0.01 * k, run))
     for c in SS.CURVES:
-        _write(d / c / f"{run}.json", _curves(0.6 + 0.1 * k))
+        _write(d / c / f"{run}.json", {**_curves(0.6 + 0.1 * k), "model": run, "family": SS.FAMILIES[c]})
     for s in SS.SIGNALS:
         doc = _read(DATA / f"xbx_v5/{s}/mtx-l188-s1.json")
         doc.update(model=run, readout="pooled particle tokens (extract_v2 pooled.npy)")
@@ -72,8 +73,10 @@ def _run_products(d: pathlib.Path, run: str) -> None:
         _write(d / SS.XBX / s / f"{run}.json", doc)
 
 
-def _attn(acc: float) -> dict:
-    return {"test_accuracy": acc, "test_label188_sha256": "a", "labels_checked_against": "label188.npy"}
+def _attn(acc: float, run: str = "mtx-l188-s1") -> dict:
+    return {"test_accuracy": acc, "test_label188_sha256": "a", "labels_checked_against": "label188.npy", "model": run,
+            "run_dir": f"/data/x/{run}", "checkpoint_tag": "best70", "checkpoint_sha256": f"ckpt{run[-1]}", "n_read": 958933,
+            "recipe": {"lr": 0.001}}
 
 
 def _shared(d: pathlib.Path) -> None:
@@ -88,6 +91,8 @@ def _shared(d: pathlib.Path) -> None:
                       **{f: want[tree][f] for f in ("n_jets", "label188_sha256") if f in want[tree]},
                       "recipe": {"lr": c["lr"], "max_epochs": str(c["epochs"]), "steps_per_epoch": str(c["spe"] // B.BATCH),
                                  "subset": f"/data/x/train_N{c['n']}_s1.parquet"} if c else {"lr": "1e-4"}}
+        cells[key]["recipe"]["head_lr_mult"] = str(SS.HEAD_LR / float(cells[key]["recipe"]["lr"]))
+        cells[key]["init_checkpoint"] = {"run_dir": f"/data/x/mtx-{init}", "metric": "-val.loss", "sha256": f"ckpt{k}"}
     _write(d / SS.SSL_FT, {"cells": cells, "missing": [], "root": B.SSL_ROOT})
     acc = {"pooled": lambda k: round(0.299 + 0.002 * k, 6), "attn": lambda k: 0.42 + 0.01 * k, "ft": lambda k: 0.35 + 0.01 * k}
     for f, ref in SS.BOOTS.items():
@@ -101,6 +106,7 @@ def _refs(d: pathlib.Path) -> pathlib.Path:
     for rel in {*SS.BOOTS.values(), "budget/fixed_metrics.json", CURVE_REF, *(f"xbx_v5/{s}/mtx-l188-s1.json" for s in SS.SIGNALS)}:
         (d / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(DATA / rel, d / rel)
+    _write(d / SS.ATTN / "mtx-l188-s1.json", _attn(0.40))
     return d
 
 
@@ -155,6 +161,25 @@ BAD = {
     "another mass window": (_edit(f"{SS.XBX}/xbb/{RUNS[0]}.json", lambda x: x.update(window=[100.0, 230.0])), "xbb"),
     "other resonance jets": (_edit(f"{SS.XBX}/xbs/{RUNS[1]}.json",
                                    lambda x: x["signals"]["xbs"]["linear"].update(n_b=1)), "xbs"),
+    # audit 21 Dec, 1e: products of another run or checkpoint
+    "the pooled fit of another run": (_edit(f"{SS.SSL_POOLED}/{RUNS[0]}.json", lambda x: x.update(model="mtx-l188-s1")), "mean-token"),
+    "a pooled fit of another epoch": (_edit(f"{SS.SSL_POOLED}/{RUNS[0]}.json", lambda x: x.update(checkpoint_sha256="0")), "mean-token"),
+    "a pooled fit without its checkpoint": (_edit(f"{SS.SSL_POOLED}/{RUNS[0]}.json", lambda x: x.pop("checkpoint_sha256")),
+                                            "mean-token"),
+    "the curves of another run": (_edit(f"{SS.CURVES[0]}/{RUNS[0]}.json", lambda x: x.update(model="mtx-l188-s1")), "pairs188_pooled"),
+    "the curves of another read-out": (_edit(f"{SS.CURVES[0]}/{RUNS[0]}.json", lambda x: x.update(family="pairs188_ft_ssl")),
+                                       "pairs188_pooled"),
+    "the attentive probe of another run": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(run_dir="/data/x/mtx-l188-s1")),
+                                           "attentive probe"),
+    "an attentive probe on fewer jets": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(n_read=100000)), "training"),
+    "an attentive accuracy not its bootstrap's": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(test_accuracy=0.5)),
+                                                  "accuracy"),
+    "an untrained resonance fit": (_edit(f"{SS.XBX}/xbb/{RUNS[0]}.json", lambda x: x.update(checkpoint="init")), "checkpoint"),
+    "fine-tuning from another run": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["init_checkpoint"].update(
+        run_dir="/data/x/mtx-mpmcfm-s2")), "start"),
+    "fine-tuning from another epoch": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["init_checkpoint"].update(sha256="0")), "start"),
+    "fine-tuning with another head rate": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["recipe"].update(head_lr_mult="1")),
+                                           "head rate"),
     "a class-token resonance fit": (_edit(f"{SS.XBX}/xbb/{RUNS[2]}.json", lambda x: x.pop("readout")), "read-out None"),
 }
 
@@ -199,7 +224,7 @@ def pulled(got, tmp_path, monkeypatch):
     d = _all(tmp_path)
     runs = got["R"]._pooled(got["summary"][4])
     for m in [m for a in V.NESTED + (V.RAND,) for m in runs[a]] + list(got["R"].INIT_BN_MODELS):
-        _write(d / SS.ATTN / f"{m}.json", _attn(0.40))
+        _write(d / SS.ATTN / f"{m}.json", _attn(0.40, m))
         _write(d / SS.CURVES[1] / f"{m}.json", _curves(0.9))
     here = lambda f: lambda *a: f(*(d if isinstance(x, pathlib.Path) and x == DATA else x for x in a))     # noqa: E731
     for mod, names in ((SS, ("shown", "status", "pooled_accuracy", "attn_accuracy", "ssl_ft", "resonance", "bb_rej90")),
@@ -232,9 +257,16 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     assert _row(now["table1.tex"], L.capitalize())[0] == "--" and _row(now["table1.tex"], L.capitalize())[-1] == "3"
     total = lambda t: int(_row(t["table1.tex"], "Total pretraining runs")[-1])      # noqa: E731
     assert total(now) == total(before) + 3
-    # Table 2: the mean-token probe on JetClass-II alone, the attentive block, every fine-tuned column
+    # Table 2: no row among the class token's linear probes (audit 21 Dec, 1e M1), the attentive block, every fine-tuned
+    # column; table C3 has its mean-token probe beside the label sets'
     t2 = now["table2.tex"]
-    assert _row(t2, L, r"\textit{Linear probe}") == [f"30.30{PM}0.20"] + ["--"] * 5
+    assert L not in t2.split(r"\textit{Attentive probe}")[0]
+    ssl3 = VR.ssl_values(got["R"], pulled, RUNS)
+    assert {w: (round(sum(v) / 3, 6), len(v)) for w, v in ssl3.items()} == {"Pool": (30.3, 3), "Attn": (44.0, 3), "Ft": (37.0, 3)}
+    runs = got["R"]._pooled(got["summary"][4])
+    c3 = VR.macros(got["R"], DATA, runs, {}, RUNS)[2]
+    assert _row(c3, L) == ["--", "--", f"30.30{PM}0.20", f"44.00{PM}1.00", f"37.00{PM}1.00"] and c3.count(f"{L} & ") == 1
+    assert L not in VR.macros(got["R"], DATA, runs, {})[2]
     assert _row(t2, L, r"\textit{Attentive probe}")[1:] == ["--"] * 5
     assert float(_row(t2, L, r"\textit{Attentive probe}")[0].split(PM)[0]) == 44.0
     ft = _row(t2, L, r"\textit{Fine-tuned}")

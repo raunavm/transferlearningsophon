@@ -1157,7 +1157,7 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     import v2_readouts
     arms = [a for a, _ in v2_readouts.SETS]
     own = {w: {a: [100 * x for x in vals("JetClass-II accuracy", a)] for a in arms} for w, vals in (("Lin", lp_vals), ("Ft", ft_vals))}
-    o, ln, got["extra_files"]["table_readouts.tex"] = v2_readouts.macros(R, data, runs, own)
+    o, ln, got["extra_files"]["table_readouts.tex"] = v2_readouts.macros(R, data, runs, own, v2_ssl.shown(root, data))
     out.update(o); lines += ["## the read-outs side by side (table C3)"] + ln
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
     rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)

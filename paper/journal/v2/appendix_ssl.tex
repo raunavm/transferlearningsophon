@@ -14,5 +14,8 @@ the corresponding quantile range.
 
 The optimizer, schedule and number of epochs are those of the supervised runs, with an initial learning rate of
 \VSslLr. We did not tune this rate for the flow-matching loss.
-The self-supervised model has no trained class token, so its linear probe uses the mean particle token.
-Its fine-tuning learning rates come from a search of their own.
+We keep the epoch with the lowest validation loss among the last ten.
+Pretraining does not update the class token, the class-attention blocks or the final normalization, so the linear
+probe of the self-supervised model uses the mean particle token. In fine-tuning these layers start from random
+values and train at the learning rate of the classification head. The learning rate of the other layers comes from a
+search of its own on one pretraining run.

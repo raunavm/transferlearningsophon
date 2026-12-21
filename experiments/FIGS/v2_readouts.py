@@ -105,7 +105,17 @@ def guard(diffs: dict, effs: dict) -> None:
         raise SystemExit(f"FATAL: v2_readouts: the text's statements on the read-outs do not hold: {bad}")
 
 
-def macros(R, data: pathlib.Path, runs: dict, own: dict) -> tuple[dict, list, str]:
+def ssl_values(R, data: pathlib.Path, ssl: list) -> dict:
+    """{read-out: the self-supervised runs' accuracies, %} for its row of table C3; {} while it is not shown."""
+    import v2_ssl as SS
+    if not ssl:
+        return {}
+    pool, attn, ft = SS.pooled_accuracy(data), SS.attn_accuracy(data), SS.ssl_ft(R, data)
+    return {"Pool": [100 * pool[m] for m in ssl], "Attn": [100 * attn[m] for m in ssl],
+            "Ft": [100 * R._ft(ft, "jc2", m, 1_000_000, "accuracy") for m in ssl]}
+
+
+def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = ()) -> tuple[dict, list, str]:
     """({macro: value}, report lines, table C3). Macros: VRead<read-out><Lep>Acc<set> (mean, one decimal),
     VReadGap<read-out><Lep><difference>Raw, VReadEff<read-out><pair><difference>Raw, VReadClosed{Acc,Bb}Pct (the share
     of the 188 - 17 gap of the class token's linear probe that the attentive probe closes)."""
@@ -137,7 +147,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict) -> tuple[dict, list, st
     out["VXbsNearFull"] = closest_class(data, runs["L188"])
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
     out["VReadAttnAccInit"] = f"{np.mean(init):.1f}"
-    return out, lines, table(data, mem, acc, diffs, R)
+    return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl))
 
 
 def attentive_settings(data: pathlib.Path, models: list) -> dict:
@@ -171,8 +181,9 @@ def closest_class(data: pathlib.Path, runs: list) -> str:
     return f"{np.mean(v):.1f}"
 
 
-def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R) -> str:
-    """Table C3: the 188-class accuracy per read-out, the same with e and mu counted together, and the gaps."""
+def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | None = None) -> str:
+    """Table C3: the 188-class accuracy per read-out, the same with e and mu counted together, and the gaps. ssl: the
+    self-supervised model's row (ssl_values), beside the label sets' mean-token probes; its class token is untrained."""
     mlp = lambda m, d="fits_v5_mlp": 100 * json.loads((data / f"linprobe/{d}/{m}.json").read_text())[     # noqa: E731
         "cells"]["best70"]["jc2bal"]["accuracy"]
     m188 = {a: [mlp(m) for m in ms] for a, ms in mem.items()}
@@ -198,6 +209,9 @@ def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R) -> str:
     for s, head in (("", r"\Kfull{} classes"), ("Lep", r"electron and muon decays counted as one class")):
         body.append(rf"\midrule \multicolumn{{6}}{{@{{}}l}}{{\textit{{{head}}}}} \\")
         body += [f"{name[a]} & " + " & ".join(val(w, s, a) for w in cols) + r" \\" for a, _ in SETS]
+        if ssl and not s:
+            import v2_ssl
+            body.append(f"{v2_ssl.SSL_LABEL} & " + " & ".join(cell(ssl[w]) if w in ssl else "--" for w in cols) + r" \\")
         if not s:
             body.append("untrained & " + " & ".join([cell(lin0), cell(mlp0), "--", cell(init), "--"]) + r" \\")
         body += [f"{t} & " + " & ".join(diff(w, s, d) for w in cols) + r" \\" for t, d in gaps]

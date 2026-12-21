@@ -259,7 +259,7 @@ and then decrease it to \DesignLrEndPercent{} of its initial value.
 
 We scan learning rates spaced by factors of approximately three.
 For each task and training sample size, we choose the rate that maximizes the mean validation accuracy
-of one pretraining run of the \Kfull-class model and one of the \Kcoarse-class model, and use it for all pretrained models.
+of one pretraining run of the \Kfull-class model and one of the \Kcoarse-class model, and use it for all models pretrained on labels.
 We select the rate for training from scratch separately. We exclude rates at which a run reached a
 non-finite loss.
 Table~\ref{tab:rates} lists the learning rates and numbers of optimizer steps.

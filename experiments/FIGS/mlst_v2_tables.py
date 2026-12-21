@@ -406,27 +406,24 @@ def tables23(got: dict, maps: dict) -> tuple:
     fits, fill, chosen, per, runs = got["summary"][:5]
     runs = R._pooled(runs)
     pre = [(short(maps, a), a, len(runs[a])) for a in NESTED + (RAND,)]      # ledger 38 B2.4: no mass rows
-    # the self-supervised model and the attentive probe (LEDGER 2026-12-18): only when shown (v2_ssl.shown); frozen, its
-    # class token is untrained, so its linear probe reads the mean particle token (JetClass-II only)
+    # the self-supervised model and the attentive probe (LEDGER 2026-12-18): only when shown (v2_ssl.shown); its class
+    # token is untrained, so it has no row among the class token's linear probes (its mean-token probe: table C3)
     data = REPO / "experiments/FIGS/data/v2"
     ssl = SS.shown(REPO, data)
-    pooled, attn, ssl_per = (SS.pooled_accuracy(data), SS.attn_accuracy(data), SS.ssl_ft(R, data)) if ssl else ({}, {}, {})
+    attn, ssl_per = (SS.attn_accuracy(data), SS.ssl_ft(R, data)) if ssl else ({}, {})
     ssl_row = (SS.SSL_LABEL, SS.SSL, len(ssl))
 
     def probe(ds, met):
         g = R.summary_probe(fits, fill, chosen, ds, met)
         # the released checkpoint on top and quark/gluon: only with the substitution probes ours use (mlst_results)
-        return lambda a: ([pooled[m] for m in ssl] if (ds, met) == ("jc2_188", "accuracy") else []) if a == SS.SSL else \
-            [] if g is None or (a == R.SOPHON and ds in R.SUMMARY_NO_SOPHON and R.SOPHON_MODEL not in fill) \
+        return lambda a: [] if g is None or (a == R.SOPHON and ds in R.SUMMARY_NO_SOPHON and R.SOPHON_MODEL not in fill) \
             else [g(m) for m in runs[a]]
 
     lp_cols = [("JetClass-II accuracy", probe("jc2_188", "accuracy")), ("JetClass accuracy", probe("jc1", "accuracy")),
                ("top accuracy", probe("top", "accuracy")), ("top Rej30%", probe("top", "r30")),
                ("quark/gluon accuracy", probe("qg", "accuracy")), ("quark/gluon Rej30%", probe("qg", "r30"))]
-    lp_ssl = [ssl_row] if ssl and all(m in pooled for m in ssl) else []
-    lp_rows = pre + [None, *lp_ssl, ("untrained network", R.INIT_BN, len(runs[R.INIT_BN])), ("Sophon (released)", R.SOPHON, 1)]
+    lp_rows = pre + [None, ("untrained network", R.INIT_BN, len(runs[R.INIT_BN])), ("Sophon (released)", R.SOPHON, 1)]
     body, miss = value_table(lp_cols, lp_rows, "--")
-    miss = [x for x in miss if x[0] != SS.SSL_LABEL]       # the self-supervised model has no class-token probe
     if miss:
         raise SystemExit(f"FATAL: Table 2 has cells without a linear probe: {miss}")
     lp_body = body
@@ -460,9 +457,7 @@ def tables23(got: dict, maps: dict) -> tuple:
                 r"across runs or random groupings. Fine-tuning uses \VProbeNTrain{} jets for JetClass-II, "
                 r"\FtSizeESix{} for JetClass and the full binary training sets."
                 + (r" The attentive probe is one learned query attending to the frozen particle tokens, trained on "
-                   r"\VProbeNTrain{} JetClass-II jets." if attn_body else "")
-                + (rf" The class token of the {SS.SSL_LABEL} model is not trained, and its linear probe reads the mean "
-                   r"particle token." if lp_ssl else ""), "tab:probes",
+                   r"\VProbeNTrain{} JetClass-II jets." if attn_body else ""), "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe"),
                  *lp_body, *attn_block, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
     t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")

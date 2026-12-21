@@ -111,14 +111,13 @@ def test_with_synthetic_data_each_row_is_mean_and_sd_over_three_runs(got, monkey
                     "qg": (0.82, 0.83, 0.84)})
     monkeypatch.setattr(SS, "ssl_ft", lambda R, data: per)
     t2 = V.tables23(got, MAPS)[0]
-    lp = _cell(t2, "Linear probe", SS.SSL_LABEL)
-    assert _pm(lp[0]) == (30.3, 0.2) and lp[1:] == ["--"] * 5      # printed values parse to these decimals exactly
+    assert SS.SSL_LABEL not in t2.split(r"\textit{Attentive probe}")[0]      # no class token to probe; table C3 has the mean token
     assert _pm(_cell(t2, "Attentive probe", SS.SSL_LABEL)[0]) == (44.0, 1.0)
     assert _cell(t2, "Attentive probe", "188 classes")[1:] == ["--"] * 5
     assert r"$\pm$" not in _cell(t2, "Attentive probe", "188 classes")[0]       # equal runs print the value alone
     ft = [_pm(x) for x in _cell(t2, "Fine-tuned", SS.SSL_LABEL)]
     assert ft == [(37.0, 1.0), (82.0, 1.0), (93.0, 1.0), (102.0, 1.0), (83.0, 1.0), (102.0, 1.0)]
-    assert "The attentive probe is one learned query" in t2 and "reads the mean particle token" in t2
+    assert "The attentive probe is one learned query" in t2
     # the attentive block names every label set, the untrained network and the self-supervised model, after a rule
     block = t2.split(r"\textit{Attentive probe}")[1].split(r"\textit{Fine-tuned}")[0]
     assert _rows(block) == ["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
