@@ -227,7 +227,7 @@ def test_flavor_probe_accuracies_take_the_third_run_from_its_fit(tmp_path):
 # ------------------------------------------------------------------ the read-out table, per read-out
 def _readout_dir(tmp_path, models):
     d = tmp_path / "curves"
-    d.mkdir(exist_ok=True)
+    d.mkdir(parents=True, exist_ok=True)
     for m in models:
         (d / f"{m}.json").write_text("{}")
     return d
