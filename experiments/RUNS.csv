@@ -3932,3 +3932,4 @@ audit-d-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1d",
 audit-e-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1e",experiments/AUDIT/k8s/job-audit-e-raunav.yaml
 audit-i-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1i",experiments/AUDIT/k8s/job-audit-i-raunav.yaml
 audit-b2-raunav,2026-12-21T21:08Z,launched,"as audit-b with the pretraining files mounted read-only",experiments/AUDIT/k8s/job-audit-b2-raunav.yaml
+mtx2-tests-meantok-6f70bea-raunav,2026-12-21T21:10Z,launched,"tests of the mean token probe jobs",experiments/MTX/k8s/v2/tests/job-mtx2-tests-meantok-6f70bea-raunav.yaml
