@@ -1,23 +1,25 @@
 \subsection{Class composition and transfer across decay channels}\label{sec:merges}
 
-Each step in the hierarchy changes the number of labels as well as their
-physical meaning. If the number alone accounted for the loss of accuracy,
+If the number of labels alone accounted for the loss of accuracy,
 other groupings into \Kcoarse{} classes would give similar results.
 Instead, the linear probe recovers \VLpJcTwoRand\% accuracy on average across
 the \VRandWord{} random groupings, close to the \VLpJcTwoFull\% obtained with
 the original labels and well above the \VLpJcTwoCoarse\% obtained with the
-nested \Kcoarse-class set (figure~\ref{fig:rankings}(a)).
+nested \Kcoarse-class set. The order is the same, with smaller differences, for the
+attentive probe and after fine-tuning (figure~\ref{fig:rankings}(a,d,g)).
 
 The recovery is less complete for bottom--charm discrimination.
-At 90\% bottom efficiency, the random groupings raise charm rejection by a
-factor of \VRejFactorBbRandOverCoarse{} over the nested \Kcoarse-class set,
-to \TrVRejNinetyBbRand, still less than half the rejection of the
-\Kfull-class model. The implications for model selection are clearest in the comparison with
-the \Kmid-class model. The random groupings outperform it by
-\absv{\TpVDiffLpJcTwoRandMidRaw} percentage points in overall accuracy, yet
-the \Kmid-class model gives \VRejFactorBbMidOverRand{} times the charm
-rejection. The ranking also reverses when both measurements use the same
-multiclass fit (figure~\ref{fig:rankings}(a,b)).
+At 90\% bottom efficiency, the random groupings raise the charm rejection of the
+binary linear probe by a factor of \VRejFactorBbRandOverCoarse{} over the nested
+\Kcoarse-class set, to \TrVRejNinetyBbRand, still less than half the rejection of
+the \Kfull-class model. They exceed the linear-probe accuracy of the \Kmid-class
+model by \TpVReadGapLinRandMidRaw{} percentage points. All but
+\TpVReadGapLinLepRandMidRaw{} points come from decays that differ by exchanging
+electrons and muons, which the \Kmid-class set merges. The advantage is
+\TpVReadGapAttnRandMidRaw{} points with the attentive probe, and after fine-tuning
+the two agree. Yet the \Kmid-class model gives \VRejFactorBbMidOverRand{} times
+the charm rejection, and its bottom efficiency at fixed charm acceptance is
+higher in every readout (figure~\ref{fig:rankings}(b,e,h)).
 
 \vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}
 
@@ -29,14 +31,16 @@ from other decay channels. We test this interpretation with the three
 flavor-boundary groupings, keeping the two-quark labels fixed.
 
 When all four-quark decays share a label, charm rejection for the two-quark
-decays is \VRejNinetyTabBbFlavZero. A random partition that preserves the
-symmetry between $b$ and $c$ raises it to \VRejNinetyTabBbFlavOneR.
-Separating four-quark decays according to the presence of a $b$ quark raises
-it further to \VRejNinetyTabBbFlavOne{} (figure~\ref{fig:boundary}(b) and
-table~\ref{tab:flavrej}). Both partitions divide the four-quark classes equally and exchange
+decays is \VRejNinetyTabBbFlavZero. It is \VRejNinetyTabBbFlavOneR{} with a random
+partition that preserves the symmetry between $b$ and $c$, and
+\VRejNinetyTabBbFlavOne{} when four-quark decays are separated according to the
+presence of a $b$ quark (figure~\ref{fig:boundary}(b) and
+table~\ref{tab:flavrej}). With the attentive probe the bottom efficiencies at 1\%
+charm acceptance are \TpVReadEffAttnBbFlavZeroRaw\%,
+\TpVReadEffAttnBbFlavOneRRaw\% and \TpVReadEffAttnBbFlavOneRaw\%, respectively. Both partitions divide the four-quark classes equally and exchange
 them for the same set of other channels. Only the partition based on the
 presence of a $b$ quark separates final states related by exchanging
-$b$ and $c$. The gain in rejection is measured on two-quark decays,
+$b$ and $c$. The rejection is measured on two-quark decays,
 whose labels are identical in all three label sets.
 
 A similar dependence appears in QCD jets. The nested \Kmid- and \Kcoarse-class
@@ -46,4 +50,4 @@ jets containing a $b$ quark, the light-jet rejection of the \Kmid-class model is
 \VRejFactorQcdBMidOverCoarse{} times that of the \Kcoarse-class model
 (table~\ref{tab:rejninety}). Here light jets contain no $b$, $c$ or $s$ quark
 above the labeling threshold. The ordering persists at fixed light-jet
-acceptance (figure~\ref{fig:rankings}(c)).
+acceptance in every readout (figure~\ref{fig:rankings}(c,f,i)).

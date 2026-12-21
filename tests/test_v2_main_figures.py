@@ -821,13 +821,17 @@ def _close(m: float, target: float, last: float) -> bool:
 
 
 def test_fig2_grid_reproduces_table2_and_table_c2(figures):
-    """RWGFIGS 2 (user RW-G): two rows x three columns as RWFFIGS's Fig. 4(c-h): (a, d) accuracy on the 188 JetClass-II
-    classes = Table 2, (b, e) X->bb vs cc and (c, f) QCD with b vs light, signal efficiency at 1% background efficiency
-    = Table C2's lower blocks; top the linear probe (open), bottom fine-tuned (filled) with trained from scratch dashed;
+    """User 2026-12-21, 2c: three rows (linear probe, attentive probe, fine-tuned) x three columns: (a, d, g) accuracy
+    on the 188 JetClass-II classes = Tables 2 and C3, (b, e, h) X->bb vs cc and (c, f, i) QCD with b vs light, signal
+    efficiency at 1% background efficiency = Table C2's lower blocks; the probes open, fine-tuned filled with trained
+    from scratch dashed;
     each marker at its set's mean, rows as before, x shared within a column, one legend (trained from scratch)."""
     vals = V.rank_values()
     want = {("Lp", None): {"L188": 43.48, "L162": 43.28, "R42_Q1": 36.09, "R16_Q1": 33.41, "RAND": 42.15},
             ("Ft", None): {"L188": 43.3, "L162": 43.2, "R42_Q1": 42.3, "R16_Q1": 41.0, "RAND": 42.3, "SCRATCH": 37.3},
+            ("Attn", None): {"L188": 42.7, "L162": 42.7, "R42_Q1": 41.2, "R16_Q1": 39.8, "RAND": 42.1},
+            ("Attn", V.BBCC): {"L188": 97.3, "L162": 97.2, "R42_Q1": 97.0, "R16_Q1": 93.7, "RAND": 96.1},
+            ("Attn", V.QCD_B): {"L188": 94.0, "R16_Q1": 93.0},
             ("Lp", V.BBCC): {"L188": 97.4, "R16_Q1": 87.9, "RAND": 96.0},
             ("Ft", V.BBCC): {"L188": 97.3, "R16_Q1": 95.2, "SCRATCH": 91.6},
             ("Lp", V.QCD_B): {"L188": 94.2, "RAND": 92.4},
@@ -838,9 +842,9 @@ def test_fig2_grid_reproduces_table2_and_table_c2(figures):
             assert _close(V.mean_sd(vals[key][net])[0], m, d), (key, net, V.mean_sd(vals[key][net]))
     assert [len(vals[("Lp", None)][n]) for n in V.NETS] == [3, 3, 3, 3, 5]
     fig = figures["fig2_rankings"]
-    grid = [[a for a in fig.axes if a.get_title().startswith(f"({k})")][0] for k in "abcdef"]
+    grid = [[a for a in fig.axes if a.get_title().startswith(f"({k})")][0] for k in "abcdefghi"]
     for i, ax in enumerate(grid):
-        mode, filled = ("Lp", False) if i < 3 else ("Ft", True)
+        mode, filled = (("Lp", False), ("Attn", False), ("Ft", True))[i // 3]
         key = V.RANK_COLS[i % 3][0]
         marks = _marks(ax)
         got = sorted((float(ln.get_ydata()[0]), float(ln.get_xdata()[0])) for ln in marks)

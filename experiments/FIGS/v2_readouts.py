@@ -1,0 +1,215 @@
+"""The 188-class accuracy and the signal efficiencies of one set of networks under each way of reading them out: the
+linear probe on the class token, the MLP on the class token, the linear probe on the mean particle token, the attentive
+probe on the particle tokens (experiments/EVAL/attentive_probe.py) and fine-tuning on 10^6 JetClass-II jets. Beside the
+188-class accuracy, the accuracy with the scores of decays that differ only by e <-> mu summed
+(experiments/EVAL/merged_accuracy.py: no refit, the same scores and test jets).
+
+  merged_accuracy/<read-out>__<model>.json   {"188 classes", "e and mu merged", "quark flavor merged"}: accuracy in %
+  attn/<model>.json, curves_v2/pairs188_attn/<model>.json   the attentive probe
+
+Nested label sets are paired by seed (mean +- SD of the differences); the random groupings have no seed partners, so the
+two sets' SDs are combined in quadrature."""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+
+import numpy as np
+
+READOUTS = (("class_token", "Lin"), ("mean_token", "Pool"), ("attentive", "Attn"), ("fine-tuned", "Ft"))
+SETS = (("L188", "Full"), ("L162", "Res"), ("R42_Q1", "Mid"), ("R16_Q1", "Coarse"), ("RAND", "Rand"))
+STEPS = (("L188", "L162", "FullRes"), ("L162", "R42_Q1", "ResMid"), ("R42_Q1", "R16_Q1", "MidCoarse"),
+         ("L188", "R16_Q1", "FullCoarse"), ("L188", "R42_Q1", "FullMid"), ("RAND", "R42_Q1", "RandMid"),
+         ("L188", "RAND", "FullRand"))
+SCORES = (("188 classes", ""), ("e and mu merged", "Lep"))
+EFF_DIRS = {"Lin": "curves_v2/pairs188_probe_rwc", "Attn": "curves_v2/pairs188_attn", "Ft": "curves_v2/pairs188_ft_rwc"}
+EFF_PAIRS = (("bb_vs_cc", "Bb"), ("qcd_b_vs_light", "QcdB"))
+EFF_KEY = "eps_s_at_eps_b_0.01"
+ACC_TOL = 0.02          # points: the stored float16 logits against the read-out's own accuracy
+
+
+def raw(m: float, sd: float) -> str:
+    """mean +- sd, four decimals: the source of a text macro (mlst_v2_tables.text_round rounds it once)."""
+    return f"{m:.4f}" + r"\,$\pm$\," + f"{sd:.4f}"
+
+
+def cell(v) -> str:
+    return rf"{np.mean(v):.2f}\,$\pm$\,{np.std(v, ddof=1):.2f}"
+
+
+def members(R, runs: dict) -> dict:
+    return {**{a: list(runs[a]) for a, _ in SETS[:-1]}, "RAND": [runs[a][0] for a in R.RAND]}
+
+
+def gap(v: dict, a: str, b: str) -> tuple[float, float]:
+    """mean and SD of a - b, values {label set: runs in seed order}."""
+    if "RAND" in (a, b):
+        return float(np.mean(v[a]) - np.mean(v[b])), float(np.hypot(np.std(v[a], ddof=1), np.std(v[b], ddof=1)))
+    d = np.subtract(v[a], v[b])
+    return float(d.mean()), float(d.std(ddof=1))
+
+
+def accuracies(data: pathlib.Path, mem: dict) -> dict:
+    """{read-out: {scores: {label set: accuracy of each run, %}}}."""
+    out = {}
+    for name, w in READOUTS:
+        docs = {a: [json.loads((data / f"merged_accuracy/{name}__{m}.json").read_text()) for m in ms]
+                for a, ms in mem.items()}
+        out[w] = {s: {a: [d[key] for d in ds] for a, ds in docs.items()} for key, s in SCORES}
+    return out
+
+
+def efficiencies(data: pathlib.Path, mem: dict) -> dict:
+    """{(read-out, pair): {label set: each run's signal efficiency at 1% background efficiency, %}}, one set of jets."""
+    out, sha = {}, {}
+    for w, rel in EFF_DIRS.items():
+        for pair, _ in EFF_PAIRS:
+            cs = {a: [json.loads((data / rel / f"{m}.json").read_text())["curves"][pair] for m in ms]
+                  for a, ms in mem.items()}
+            sha.setdefault(pair, set()).update(c["label_sha256"] for v in cs.values() for c in v)
+            out[w, pair] = {a: [100 * c[EFF_KEY] for c in v] for a, v in cs.items()}
+    if any(len(s) != 1 for s in sha.values()):
+        raise SystemExit("FATAL: v2_readouts: the read-outs score different test jets")
+    return out
+
+
+def check(acc: dict, own: dict) -> None:
+    """The accuracy from the stored scores against the read-out's own: {read-out: {label set: runs, %}}."""
+    for w, sets in own.items():
+        for a, v in sets.items():
+            if not np.allclose(acc[w][""][a], v, atol=ACC_TOL, rtol=0):
+                raise SystemExit(f"FATAL: v2_readouts {w} {a}: {acc[w][''][a]} from the scores, {v} from the read-out")
+
+
+# what the text says of the read-outs: (read-out, scores, difference) above or not above three times its uncertainty
+ABOVE = {(w, s, "FullCoarse") for w in ("Lin", "Attn", "Ft") for _, s in SCORES} | {("Pool", "Lep", "FullCoarse")}
+EFF_ABOVE = {(w, "Bb", d) for w in ("Lin", "Attn", "Ft") for d in ("FullCoarse", "MidCoarse")}
+
+
+def guard(diffs: dict, effs: dict) -> None:
+    """The build stops when a clause of sections 4.1-4.3 on the read-outs no longer holds."""
+    z = lambda x: x[0] / x[1]                               # noqa: E731
+    bad = [k for k in ABOVE if not z(diffs[k]) > 3] + [k for k in EFF_ABOVE if not z(effs[k]) > 3]
+    # 4.1: the linear probe's largest step is 162 -> 43 classes, with e and mu counted together 43 -> 17
+    for s, last in (("", "ResMid"), ("Lep", "MidCoarse")):
+        d = {k: diffs["Lin", s, k][0] for k in ("FullRes", "ResMid", "MidCoarse")}
+        bad += [] if max(d, key=d.get) == last else [("Lin", s, "largest step", d)]
+    for w in ("Lin", "Attn", "Ft"):
+        d = {s: effs[w, "Bb", s][0] for s in ("FullRes", "ResMid", "MidCoarse")}
+        bad += [] if max(d, key=d.get) == "MidCoarse" else [(w, "Bb", "largest step", d)]
+    # 4.2: the random groupings above 43 classes in accuracy (frozen read-outs), below them in bottom-charm (each)
+    bad += [(w, "RandMid") for w in ("Lin", "Attn") if not diffs[w, "", "RandMid"][0] > 0]
+    bad += [(w, "Bb", "RandMid") for w in ("Lin", "Attn", "Ft") if not effs[w, "Bb", "RandMid"][0] < 0]
+    if bad:
+        raise SystemExit(f"FATAL: v2_readouts: the text's statements on the read-outs do not hold: {bad}")
+
+
+def macros(R, data: pathlib.Path, runs: dict, own: dict) -> tuple[dict, list, str]:
+    """({macro: value}, report lines, table C3). Macros: VRead<read-out><Lep>Acc<set> (mean, one decimal),
+    VReadGap<read-out><Lep><difference>Raw, VReadEff<read-out><pair><difference>Raw, VReadClosed{Acc,Bb}Pct (the share
+    of the 188 - 17 gap of the class token's linear probe that the attentive probe closes)."""
+    mem = members(R, runs)
+    acc, eff = accuracies(data, mem), efficiencies(data, mem)
+    own = {**own, "Attn": {a: [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in ms]
+                           for a, ms in mem.items()}}
+    check(acc, own)
+    diffs = {(w, s, d): gap(acc[w][s], a, b) for w in acc for _, s in SCORES for a, b, d in STEPS}
+    effs = {(w, dict(EFF_PAIRS)[p], d): gap(v, a, b) for (w, p), v in eff.items() for a, b, d in STEPS}
+    guard(diffs, effs)
+    out, lines = {}, []
+    for w in acc:
+        for _, s in SCORES:
+            for a, aw in SETS:
+                out[f"VRead{w}{s}Acc{aw}"] = f"{np.mean(acc[w][s][a]):.1f}"
+                lines.append(f"READOUT {w}{s} {a}: " + ", ".join(f"{x:.3f}" for x in acc[w][s][a]))
+    for (w, s, d), v in diffs.items():
+        out[f"VReadGap{w}{s}{d}Raw"] = raw(*v)
+        lines.append(f"READOUT gap {w}{s} {d}: {v[0]:+.3f} +- {v[1]:.3f} pts")
+    for (w, p, d), v in effs.items():
+        out[f"VReadEff{w}{p}{d}Raw"] = raw(*v)
+        lines.append(f"READOUT eff {w} {p} {d}: {v[0]:+.3f} +- {v[1]:.3f} pts")
+    share = lambda x, k: 100 * (1 - x[("Attn",) + k][0] / x[("Lin",) + k][0])        # noqa: E731
+    out["VReadClosedAccPct"] = f"{share(diffs, ('', 'FullCoarse')):.0f}"
+    out["VReadClosedBbPct"] = f"{share(effs, ('Bb', 'FullCoarse')):.0f}"
+    out.update(attentive_settings(data, [m for ms in mem.values() for m in ms] + list(R.INIT_BN_MODELS)))
+    out.update(flavor(data, runs))
+    out["VXbsNearFull"] = closest_class(data, runs["L188"])
+    init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
+    out["VReadAttnAccInit"] = f"{np.mean(init):.1f}"
+    return out, lines, table(data, mem, acc, diffs, R)
+
+
+def attentive_settings(data: pathlib.Path, models: list) -> dict:
+    """The attentive probe's size and training, from every model's metrics.json; one recipe for all."""
+    docs = [json.loads((data / f"attn/{m}.json").read_text()) for m in models]
+    got = {json.dumps([d["recipe"], d["probe_parameters"], d["n_read"]], sort_keys=True) for d in docs}
+    if len(got) != 1:
+        raise SystemExit(f"FATAL: v2_readouts: {len(got)} recipes of the attentive probe")
+    r = docs[0]["recipe"]
+    num = lambda x: f"{x:,}".replace(",", "{,}")                                      # noqa: E731
+    power = lambda x: rf"\ensuremath{{10^{{{round(np.log10(x))}}}}}"                   # noqa: E731
+    return {"VAttnParams": num(docs[0]["probe_parameters"]), "VAttnBatch": num(r["batch_size"]), "VAttnEpochs": str(r["epochs"]),
+            "VAttnHeads": re.search(r"one (\d+)-head cross-attention", docs[0]["readout"])[1],
+            "VAttnLr": power(r["lr"]), "VAttnWd": power(r["weight_decay"])}
+
+
+def flavor(data: pathlib.Path, runs: dict) -> dict:
+    """The attentive probe's X->bb efficiency at 1% X->cc of the three flavor-boundary groupings, mean +- SD."""
+    out = {}
+    for arm, w in (("FLAV_F0", "FlavZero"), ("FLAV_F1R", "FlavOneR"), ("FLAV_F1", "FlavOne")):
+        v = [100 * json.loads((data / EFF_DIRS["Attn"] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
+             for m in runs[arm]]
+        out[f"VReadEffAttnBb{w}Raw"] = raw(float(np.mean(v)), float(np.std(v, ddof=1)))
+    return out
+
+
+def closest_class(data: pathlib.Path, runs: list) -> str:
+    """X->bs at 1% QCD acceptance from the pretrained X->bq output of the 188-class model (fit_xbx's zero_shot_xbq)."""
+    v = [100 * json.loads((data / f"xbx/xbs/{m}.json").read_text())["signals"]["xbs"]["zero_shot_xbq"]["eps_s_at_star"]
+         for m in runs]
+    return f"{np.mean(v):.1f}"
+
+
+def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R) -> str:
+    """Table C3: the 188-class accuracy per read-out, the same with e and mu counted together, and the gaps."""
+    mlp = lambda m, d="fits_v5_mlp": 100 * json.loads((data / f"linprobe/{d}/{m}.json").read_text())[     # noqa: E731
+        "cells"]["best70"]["jc2bal"]["accuracy"]
+    m188 = {a: [mlp(m) for m in ms] for a, ms in mem.items()}
+    init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
+    cells = lambda d, k: json.loads((data / f"linprobe/{d}/init-s{k}.json").read_text())["cells"]["init_bn"]["jc2bal"]  # noqa: E731
+    lin0 = [100 * cells("fits_v5", k)["1000000"]["accuracy"] for k in (1, 2, 3)]
+    mlp0 = [100 * cells("fits_v5_mlp", k)["accuracy"] for k in (1, 2, 3)]
+    name = {a: rf"\K{w.lower()}{{}} classes" for a, w in SETS[:-1]} | {"RAND": r"\Kcoarse{} classes (random)"}
+    cols = ("Lin", "Mlp", "Pool", "Attn", "Ft")
+
+    def val(w: str, s: str, a: str) -> str:
+        if w == "Mlp":
+            return "--" if s else cell(m188[a])
+        return cell(acc[w][s][a])
+
+    def diff(w: str, s: str, d: tuple) -> str:
+        if w == "Mlp":
+            return "--" if s else rf"${gap(m188, *d[:2])[0]:.2f}$\,$\pm$\,{gap(m188, *d[:2])[1]:.2f}"
+        return rf"${diffs[w, s, d[2]][0]:.2f}$\,$\pm$\,{diffs[w, s, d[2]][1]:.2f}"
+    gaps = ((r"\Kfull{} $-$ \Kcoarse{} classes", ("L188", "R16_Q1", "FullCoarse")),
+            (r"random $-$ \Kmid{} classes", ("RAND", "R42_Q1", "RandMid")))
+    body = []
+    for s, head in (("", r"\Kfull{} classes"), ("Lep", r"electron and muon decays counted as one class")):
+        body.append(rf"\midrule \multicolumn{{6}}{{@{{}}l}}{{\textit{{{head}}}}} \\")
+        body += [f"{name[a]} & " + " & ".join(val(w, s, a) for w in cols) + r" \\" for a, _ in SETS]
+        if not s:
+            body.append("untrained & " + " & ".join([cell(lin0), cell(mlp0), "--", cell(init), "--"]) + r" \\")
+        body += [f"{t} & " + " & ".join(diff(w, s, d) for w in cols) + r" \\" for t, d in gaps]
+    return "\n".join((
+        r"\begin{table}\centering",
+        r"\caption{Accuracy (\%) on the \Kfull{} JetClass-II classes for five ways of using the same pretrained "
+        r"networks. The upper block scores all \Kfull{} classes. The lower block sums the scores of classes that differ "
+        r"only by exchanging electrons and muons. Differences are in percentage points, paired by seed for the nested "
+        r"label sets and unpaired for the \VRandWord{} random groupings (appendix~\ref{app:uncertainties}).}"
+        r"\label{tab:mlpgap}",
+        r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{adjustbox}{max width=\textwidth}",
+        r"\begin{tabular}{@{}lccccc@{}}", r"\toprule",
+        r" & \multicolumn{2}{c}{class token} & mean particle token & particle tokens & whole network \\",
+        r" & linear probe & MLP probe & linear probe & attentive probe & fine-tuned \\", *body,
+        r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""))

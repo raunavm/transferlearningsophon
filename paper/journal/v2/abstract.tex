@@ -1,22 +1,19 @@
 The labels used to pretrain a foundation model determine which distinctions
-the model is rewarded for learning. Their value for transfer depends on
-whether those distinctions matter downstream. We study this
-dependence in jet tagging at the Large Hadron Collider (LHC). We pretrain the
+the model is rewarded for learning. We study how this choice affects transfer
+in jet tagging at the Large Hadron Collider (LHC). We pretrain the
 Signature-Oriented Pre-training for Heavy-resonance \mbox{ObservatioN}~(Sophon)
-model on the same simulated jets with four nested label sets ranging from
-\Kfull{} to \Kcoarse{} classes. A linear classifier on the frozen features
-loses accuracy on the original \Kfull{} classes, from \VLpJcTwoFull\% to
-\VLpJcTwoCoarse\%, when pretraining groups them into \Kcoarse{} categories by
-decay topology. The same change reduces the
-rejection of decays to charm quark pairs by a factor of
-\VRejFactorBbFullOverCoarse{} at 90\% efficiency for decays to bottom quark
-pairs. Five
-constrained random groupings into \Kcoarse{} classes reach \VLpJcTwoRand\%
-accuracy, above the \Kmid-class model (\VLpJcTwoMid\%), yet the \Kmid-class
-model achieves \VRejFactorBbMidOverRand{} times their mean charm rejection.
-Flavor labels on four-quark decays also improve bottom--charm discrimination
-in two-quark decays that share a label. Fine-tuning on nearly one million
-labeled jets reduces the accuracy gap between the \Kfull- and \Kcoarse-class
-models to \absmean{\TpVPdFtJcTwoAccCoarseFull} percentage points. Overall accuracy
-can therefore obscure the value of pretraining labels for a
-particular physics measurement.
+model on the same simulated jets with nested label sets of \Kfull{} to
+\Kcoarse{} classes and with other groupings into \Kcoarse{} classes. The apparent
+cost of coarse labels depends on how the network is read out. Between \Kfull{} and
+\Kcoarse{} classes, a linear probe on the frozen class token loses
+\absmean{\TpVReadGapLinFullCoarseRaw} percentage points of accuracy on the
+original classes, an attentive probe trained on the particle tokens of the same
+network \absmean{\TpVReadGapAttnFullCoarseRaw} points, and fine-tuning
+\absmean{\TpVReadGapFtFullCoarseRaw} points. Coarse labels thus
+hide most distinctions from the class token rather than erase them from the
+network. A smaller loss remains in every readout, and the classes that share a
+label decide where it falls. Merging bottom and charm decays
+weakens their separation in every readout. Merging only
+the flavor labels of background jets leaves the accuracy almost unchanged but costs a linear
+probe \VRejDropQcdBFullResPct\% of its rejection of light jets. Overall accuracy can therefore
+obscure the value of pretraining labels for a particular physics measurement.

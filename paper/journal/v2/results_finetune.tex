@@ -1,28 +1,21 @@
 \subsection{Recovery of discrimination through fine-tuning}\label{sec:finetune}
 
-A linear probe can only exploit distinctions already accessible in the frozen
-representation. Fine-tuning allows the network to learn from the original
-\Kfull{} labels, including distinctions absent during pretraining.
+Fine-tuning allows the network to learn from the original \Kfull{} labels,
+including distinctions absent during pretraining.
 Figure~\ref{fig:finetune}(a) shows how the benefit of this additional
 supervision depends on the number of labeled jets.
-
 With \VSzSmallestN{} jets, the \Kfull-class model retains an accuracy
 advantage of \absv{\TpVSzJcTwoCoarseFullSmallest} percentage points over
 the nested \Kcoarse-class model. By \VProbeNTrain{} jets the difference has
-fallen to \absv{\TpVPdFtJcTwoAccCoarseFull} points. The change comes mainly
-from the models pretrained with coarser labels. At this largest sample size,
-fine-tuning increases the accuracy of the \Kcoarse-class model from
-\VLpJcTwoCoarse\% to \VFtJcTwoCoarse\%, whereas the \Kfull-class model achieves
-similar accuracies with a linear probe and with fine-tuning
-(figure~\ref{fig:rankings}(a,d) and table~\ref{tab:probes}). Even the coarsest nested model outperforms
+fallen to \absv{\TpVPdFtJcTwoAccCoarseFull} points.
+
+At this largest sample size, most of the recovery does not require a change to
+the network. The linear probe reaches \VLpJcTwoCoarse\% accuracy on the
+\Kcoarse-class model, the attentive probe \VReadAttnAccCoarse\% and fine-tuning
+\VFtJcTwoCoarse\%, whereas the \Kfull-class model achieves similar accuracies
+in all three readouts (figure~\ref{fig:rankings}(a,d,g) and table~\ref{tab:mlpgap}).
+Even the coarsest nested model outperforms
 training from scratch at every sample size on both JetClass-II and JetClass
 (table~\ref{tab:size}).
 
 \vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
-
-For bottom--charm discrimination we compare the models at the largest sample
-size using the same multiclass discriminant before and after fine-tuning
-(equation~\eqref{eq:discriminant}). At 1\% charm acceptance, the difference in
-bottom efficiency between the \Kfull- and \Kcoarse-class models narrows from
-\absv{\TpVEffOneDiffLpBbCoarseRaw} to \absv{\TpVEffOneDiffFtBbCoarseRaw}
-percentage points (figure~\ref{fig:rankings}(b,e)).

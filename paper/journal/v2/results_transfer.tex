@@ -3,8 +3,10 @@
 The \Kfull-class model has a natural advantage on a benchmark that
 reproduces its pretraining task. To test whether its advantage extends to a new signal, we compare
 two resonance searches against the same QCD background. The pretraining labels
-include a dedicated class for $X\to b\bar b$ but none for $X\to bs$.
-Both downstream classifiers use labeled examples of their respective signals.
+include a dedicated class for $X\to b\bar b$ but none for $X\to bs$, for which the
+closest class is $X\to bq$.
+Both downstream classifiers use labeled examples of their respective signals
+and the frozen class token.
 
 At \VXbxEpsB\% QCD acceptance, the $X\to b\bar b$ classifier accepts
 \VXbbFull\% of the signal with the frozen \Kfull-class representation and
@@ -21,18 +23,20 @@ pretrained output probabilities, summing the scores of the QCD classes
 in the denominator as in equation~\eqref{eq:discriminant}.
 At the same QCD acceptance this gives \VXbbDirectFullOne\% signal efficiency
 for the \Kfull-class model, compared with \VXbbFull\% after fitting a new
-classifier to the frozen features. For $X\to bs$, the absence of a dedicated output
-precludes the same construction. The gain for this signal shows that the benefit of detailed labels
-extends to a decay channel with no output of its own.
+classifier to the frozen features. For $X\to bs$, the output for $X\to bq$ gives
+\VXbsNearFull\%, compared with \VXbsFull\% for the new classifier. The benefit of
+detailed labels thus extends to a decay outside the pretraining classes.
 
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
-On the independent JetClass sample, the effect of the pretraining labels is
+On the separate JetClass sample, the effect of the pretraining labels is
 concentrated in a few decay channels. The difference in overall accuracy
 between linear probes on the \Kfull- and \Kcoarse-class models is only
 \absv{\TpVPdLpJcOneAccCoarseFull} percentage points, but the coarser labels
 lead to appreciably lower recall for $H\to c\bar c$ and $H\to b\bar b$
-(figure~\ref{fig:transfer}(c)). With \FtSizeESix{} labeled jets for
+(figure~\ref{fig:transfer}(c)). The random groupings, which are close to the
+\Kfull-class model on JetClass-II, give the lowest accuracy here
+(\VLpJcOneRand\%, table~\ref{tab:probes}). With \FtSizeESix{} labeled jets for
 fine-tuning, the accuracy difference falls to
 \absv{\TpVPdFtJcOneAccCoarseFull} points and the recall differences narrow
 for both Higgs decays (figures~\ref{fig:finetune}(b) and~\ref{fig:transfer}(d)).

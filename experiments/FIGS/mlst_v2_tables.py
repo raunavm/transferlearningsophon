@@ -302,7 +302,7 @@ def table_rates_compact() -> str:
                    r"\end{tabular}"])
 
 
-RATES_COMPACT_CAPTION = (r"Learning rates and optimizer steps for each target training sample size. The pretrained "
+RATES_COMPACT_CAPTION = (r"Learning rates and optimizer steps for each target sample size on JetClass-II and JetClass. The pretrained "
                          r"column gives the common learning rate for the pretrained layers of all models.")
 
 
@@ -1648,6 +1648,7 @@ def main() -> int:
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
+        out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in SS.settings(REPO).items())
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()

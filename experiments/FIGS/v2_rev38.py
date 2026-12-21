@@ -275,6 +275,10 @@ def rwd_factors(all_vals: dict) -> tuple[dict, list]:
         # one decimal below ten, whole numbers from ten ("a factor of 2.6", "14 times")
         out[f"VRejFactor{pw}{RWD_WORD[a]}Over{RWD_WORD[b]}"] = f"{f:.1f}" if f < 9.95 else f"{f:.0f}"
         lines.append(f"RWD factor {pw}: {a} / {b} = {f:.4f}")
+    # abstract: the share of the QCD b vs light rejection lost when the QCD labels are merged (188 -> 162 classes)
+    drop = 1 - float(np.mean(all_vals["QcdB"]["L162"])) / float(np.mean(all_vals["QcdB"]["L188"]))
+    out["VRejDropQcdBFullResPct"] = f"{100 * drop:.0f}"
+    lines.append(f"RWD drop QcdB: 1 - L162 / L188 = {drop:.4f}")
     for pw, a, b in BOTH_RUNS_ABOVE:
         va, vb = all_vals[pw][a], all_vals[pw][b]
         if len(va) == len(vb) == 2:
@@ -328,6 +332,8 @@ def rwd_boundary(root: pathlib.Path) -> tuple[dict, list]:
         raise SystemExit("FATAL: RWD: the two boundary partitions move different classes back")
     if sum(q["split"]["FLAV_F0"].values()) != 0 or q["split"]["FLAV_F1R"]["b<->c"] != 0:
         raise SystemExit("FATAL: RWD: the no-boundary partition splits a quark-axis pair, or the random one a b-c pair")
+    tol = re.search(r"^F1R_TOL = \((\d+), (\d+)\)", (root / "scripts/build_v2_arms.py").read_text(), re.M)
+    out["VFlavOneRShareTol"] = f"{100 * int(tol[1]) / int(tol[2]):g}\\%"
     out["VFlavOrbitN"] = str(sum(r["orbit"] == rec["split_orbit"] for r in rows))
     # RW-D2: recount the quark-axis pairs of the split orbit from the maps (configs/labelmaps/axis_doses.v2.json rule:
     # two classes differ only along an axis when, after removing their common decay products, one side's remainder is
@@ -491,15 +497,18 @@ def e2same(R, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
 # the untrained network and the self-supervised model) and for the self-supervised model fine-tuned on 10^6 JetClass-II
 # jets (pairs188 --mode ft into pairs188_ft_ssl): macros VEffOne<mode><pair><row> and VRejSame<mode><pair><row> as
 # e2same's, mode Lp, Attn or Ft, row Ssl for the self-supervised model, Init for the untrained network (a row only when
-# every run of it is in). Called only when the self-supervised model is shown (v2_ssl.shown); a family not pulled is left out.
+# every run of it is in). ssl: the self-supervised runs (v2_ssl.ssl_runs by default); with none, the attentive probe alone.
+# A family not pulled is left out.
 MORE_DIRS = (("Lp", "curves_v2/pairs188_pooled"), ("Attn", "curves_v2/pairs188_attn"), ("Ft", "curves_v2/pairs188_ft_ssl"))
 
 
-def e2more(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list]:
+def e2more(R, root: pathlib.Path, data: pathlib.Path, runs: dict, ssl: list | None = None) -> tuple[dict, list]:
     import v2_ssl
-    ssl = v2_ssl.ssl_runs(root)
+    ssl = v2_ssl.ssl_runs(root) if ssl is None else ssl
     out, lines = {}, []
     for mode, rel in MORE_DIRS:
+        if mode != "Attn" and not ssl:
+            continue
         d = data / rel
         docs = {f.stem: json.loads(f.read_text()) for f in d.glob("*.json")}
         if not docs:
@@ -510,7 +519,8 @@ def e2more(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict,
         if lack:
             raise SystemExit(f"FATAL: {d} lacks {lack}")
         if mode == "Attn":
-            mem.update({k: ms for k, ms in (("SSL", ssl), ("INIT", list(R.INIT_BN_MODELS))) if all(m in docs for m in ms)})
+            mem.update({k: ms for k, ms in (("SSL", ssl), ("INIT", list(R.INIT_BN_MODELS)))
+                        if ms and all(m in docs for m in ms)})
         ref = json.loads((data / SAME_DIRS["Lp"] / "mtx-l188-s1.json").read_text())["curves"]
         words = {**dict(SETS), "RAND": "Rand", "SSL": "Ssl", "INIT": "Init"}
         for pair, pw in PAIRS:
@@ -1142,8 +1152,13 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     o, ln = e2same(R, data, runs)
     out.update(o); lines += ["## E2, both modes on the same jets (RW-C 1a)"] + ln
     import v2_ssl
-    o, ln = e2more(R, root, data, runs) if v2_ssl.shown(root, data) else ({}, [])
+    o, ln = e2more(R, root, data, runs, v2_ssl.shown(root, data))
     out.update(o); lines += ["## E2, attentive probe and self-supervised model on the same jets"] + ln if ln else []
+    import v2_readouts
+    arms = [a for a, _ in v2_readouts.SETS]
+    own = {w: {a: [100 * x for x in vals("JetClass-II accuracy", a)] for a in arms} for w, vals in (("Lin", lp_vals), ("Ft", ft_vals))}
+    o, ln, got["extra_files"]["table_readouts.tex"] = v2_readouts.macros(R, data, runs, own)
+    out.update(o); lines += ["## the read-outs side by side (table C3)"] + ln
     got["extra_files"]["table_randpairs.tex"] = rand_table(got["extra_files"]["pairs_rej90_runs_status.csv"])
     rows = aux_rows(R, got, runs, lp_vals, ft_vals, data)
     diffs = aux_diffs(R, rows, got["tested"])

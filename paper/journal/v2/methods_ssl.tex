@@ -1,0 +1,8 @@
+\paragraph{Self-supervised pretraining.}
+As a reference without class labels, we pretrain the same network by masked particle modeling, following
+MPMv2~\cite{mpmtok} with its conditional flow-matching head. We hide \VSslMaskPct\% of the particles of each jet
+from the encoder. A decoder predicts the identity and charge of each hidden particle by cross-entropy and its seven
+continuous features by flow matching. The initial weights, the training jets and their order are those of the
+\Kfull-class run with the same seed. The sampling weights are computed from the original classes, so the
+self-supervised model sees the same mixture of jets as the supervised models. Appendix~\ref{app:ssl} gives the targets
+and the differences from MPMv2.

@@ -1,23 +1,26 @@
-\subsection{Linear probing and fine-tuning}\label{sec:probes}
+\subsection{Probes and fine-tuning}\label{sec:probes}
 
-To compare the representations learned with different label sets, we train a
-linear classifier on the frozen class token of each model~\cite{alain,kornblithtransfer,simclr}.
-On JetClass-II the classifier always predicts the original \Kfull{} labels.
-We standardize the features using the training sample and fit multinomial
-logistic regression with an $L_2$ penalty selected by validation cross-entropy.
-We apply the same procedure to the released Sophon checkpoint~\cite{sophon}
-and to an untrained network. To assess how much the results depend on the
-choice of classifier or representation, we also fit a multilayer perceptron
-(MLP) to the class token and a linear classifier to the mean of the particle
-tokens before class attention.
+We read out the representations learned with different label sets in three ways,
+each trained to predict the original \Kfull{} classes of JetClass-II. The first
+is a linear classifier on the frozen class
+token~\cite{alain,kornblithtransfer,simclr}. We standardize the features using
+the training sample and fit multinomial logistic regression with an $L_2$
+penalty selected by validation cross-entropy. The second is an attentive
+probe~\cite{attentiveprobing}, in which one learned query attends to the frozen
+particle tokens from which the network computes its class token, followed by a
+linear classifier. It has \VAttnParams{} parameters of its own and learns which
+particles to combine, so it can use information that the class token omits.
+As a control, we fit both probes to untrained networks. We also apply the linear probe to
+the released Sophon checkpoint~\cite{sophon}, and fit a multilayer perceptron
+(MLP) to the class token and a linear classifier to the mean particle token.
 
-For fine-tuning we replace the classification head, both its hidden layer and
+The third readout is fine-tuning. We replace the classification head, both its hidden layer and
 its output layer, with randomly initialized layers and update all network
 parameters. We vary the target number $N$ of labeled
 jets from \VSzSmallestN{} to \FtSizeESix{} on JetClass-II and JetClass.
 On JetClass-II we divide the sample as evenly as possible among classes, up to
 the number of available jets in each class. The largest sample thus contains
-\VProbeNTrain{} jets, the same jets used to fit the linear probe.
+\VProbeNTrain{} jets, the same jets used for the probes.
 We train the same architecture from scratch at each sample size to measure the
 benefit of pretraining. Appendix~\ref{app:training} gives the sample sizes,
 optimization schedules and model selection criteria.
@@ -29,7 +32,7 @@ background jets, $\epsS$ and $\epsB$, that pass a threshold on a classifier
 score. For bottom--charm discrimination we take $X\to b\bar b$ as signal
 and $X\to c\bar c$ as background. We use two complementary measurements.
 
-To compare frozen and fine-tuned models on the same task, we construct a
+To compare the three readouts on the same task, we construct a
 discriminant from their \Kfull{} output probabilities $p_i$. For sets of signal
 and background classes $S$ and $B$, we define
 \begin{equation}
@@ -38,11 +41,11 @@ and background classes $S$ and $B$, we define
  \label{eq:discriminant}
 \end{equation}
 We measure the signal efficiency at a background acceptance of 1\% on the
-same test jets for both models. All pairs of classes can be evaluated from a
+same test jets for every readout. All pairs of classes can be evaluated from a
 single multiclass fit.
 
 To measure how well a classifier trained specifically for a given selection can
-use the frozen features, we fit a separate binary linear probe for each pair
+use the frozen class token, we fit a separate binary linear probe for each pair
 of samples. We report the background rejection
 $\mathrm{Rej}_{x\%}=1/\epsB$ at a fixed signal efficiency
 $\epsS=x\%$~\cite{part}, requiring at least \MlstMinBkgPass{} background

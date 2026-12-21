@@ -1,68 +1,51 @@
 \section{Discussion}\label{sec:discussion}
 
-In a multiclass benchmark, a change in the recall of any
-class contributes to the total accuracy in proportion to its frequency in the
-test sample. For example, the \VEOneMidLeptonN{} classes merged solely by
-lepton flavor account for \absv{\VEOneMidLeptonContribAcc} percentage points
-of the accuracy difference between the \Kfull- and \Kmid-class models.
-None of these classes enters a measurement of $X\to b\bar b$ against
-$X\to c\bar c$. For that measurement, choosing the random groupings on the
-basis of their higher overall accuracy would admit about twice as much charm
-background as the \Kmid-class model at the same bottom efficiency.
+The pretraining loss rewards the class token only for separating the
+pretraining classes. Distinctions within a class can remain in the particle
+tokens without being collected there. Electrons and muons show this most
+clearly. The particle inputs identify both, yet the linear probe confuses their
+decays when they shared a label in pretraining, and the attentive probe on the
+same network recovers most of the lost accuracy (table~\ref{tab:mlpgap}).
+An MLP on the class token or an average of the particle tokens recovers less.
+Because the attentive probe and fine-tuning both learn from nearly one million
+labeled jets, they show what an analysis can recover with that many labels
+rather than what the class token already provides.
+
+In a multiclass benchmark, the recall of each class contributes to the accuracy
+in proportion to its frequency in the test sample. Decays that differ in lepton
+flavor dominate the accuracy lost by the linear probe on the \Kmid-class model,
+but none of them enters a measurement of $X\to b\bar b$ against $X\to c\bar c$. For that measurement,
+choosing the random groupings for their higher linear-probe accuracy would
+admit about twice as much charm background as the \Kmid-class model at the same
+bottom efficiency.
 
 Class composition offers a possible explanation for the high accuracy of
-the random groupings. In the nested
-\Kcoarse-class set, a feature common to two-body hadronic decays can help
-identify the entire category regardless of quark flavor. In a random grouping,
-two decays with similar kinematics can belong to different categories.
-Recognizing the individual decay channel can then help predict the group,
-even when many channels share its label. This interpretation is consistent
-with the dependence of subclass separation on class composition observed in
-image classification~\cite{yang}. Our random groupings were selected to
-separate channels merged in the hierarchy, so their performance need not be
-typical of arbitrary partitions.
+the random groupings. In the nested \Kcoarse-class set, a feature common to
+two-body hadronic decays can help identify the entire category regardless of
+quark flavor. In a random grouping, two decays with similar kinematics can
+belong to different categories, so recognizing the individual channel helps
+predict the group. This is consistent with the dependence of subclass
+separation on class composition in image classification~\cite{yang}. Our random
+groupings were selected to separate channels merged in the hierarchy and need
+not be typical of arbitrary partitions.
 
 The four-quark experiment provides evidence that flavor information learned
 in one decay topology can aid discrimination in another. A possible physical
 origin is the displacement of tracks from heavy-hadron decays, which can be
-informative in jets with different numbers of quarks. Other observables may
-contribute as well. In a particle-flow model, Mokhtar et al.~\cite{mlpf_fm}
-found that suppressing the learned representations of neutral particles
-degraded bottom--charm discrimination even with the track inputs available.
-Our label comparisons leave the particle inputs intact and cannot identify
-the observables responsible for the improvement. Moreover, the two
-four-quark partitions differ in their separation of heavy from light flavors
-as well as bottom from charm (table~\ref{tab:flavmaps}).
-
-The electron and muon example illustrates a limitation of linear probing.
-A probe may fail to recover information that is explicit in the inputs.
-On the same class token, replacing the linear
-probe with an MLP reduces the \Kfull- versus \Kcoarse-class accuracy gap from
-\TpEvLinGapFullCoarsePmPts{} to \TpEvMlpGapFullCoarsePmPts{} percentage
-points. Averaging the particle tokens yields a smaller gap of
-\TpEvPoolGapFullCoarsePmPts{} points, in part because it reduces the accuracy
-of the \Kfull-class model (table~\ref{tab:mlpgap}).
-Fine-tuning gives the largest recovery for the coarsely pretrained model.
-It also allows the network to learn distinctions anew, so the recovery alone
-cannot establish how much information was present after pretraining.
-
-The auxiliary mass task provides an example of the trade-off between
-downstream objectives. The classification labels describe which particles
-a jet contains, and the sampling procedure reduces differences in the
-mass spectra across channels. A classifier can therefore perform well
-without retaining all the information needed to correct the reconstructed
-mass. The improvement in resolution with the auxiliary loss persists when
-we fit an independent estimator to the frozen features. The additional supervision thus makes the mass correction easier for
-a new estimator to recover, even after discarding the original regression
-head.
+informative in jets with different numbers of quarks, but our label comparisons
+leave the inputs intact and cannot identify the observables responsible. Moreover, the two four-quark partitions differ in their
+separation of heavy from light flavors as well as bottom from charm
+(table~\ref{tab:flavmaps}). We did not test whether such labels still help
+when the two signals have labels of their own.
 
 Our results apply to the Sophon architecture and a fast simulation with
 idealized tracking~\cite{sophon}. Absolute rejection factors may differ in
-collision data. The binary benchmarks change both the inputs and the task,
-so we cannot attribute their weak dependence on label granularity after
-fine-tuning solely to missing track information.
-The bottom--charm comparison after fine-tuning covers only the largest sample,
-and alternative adaptation procedures may yield different results~\cite{kumar}.
-Finally, two or three runs per configuration give imprecise estimates of
-training variability. For the random groupings, a single run per grouping
-precludes separating this variability from the effect of class composition.
+collision data. We applied the attentive probe to JetClass-II only. The binary
+benchmarks change both the inputs and the task, so we cannot attribute their
+weak dependence on label granularity after fine-tuning solely to missing track
+information. The bottom--charm comparison after fine-tuning covers only the
+largest sample, and alternative adaptation procedures may yield different
+results~\cite{kumar}. Finally, two or three runs per configuration give
+imprecise estimates of training variability. For the random groupings, a single
+run per grouping precludes separating this variability from the effect of class
+composition.

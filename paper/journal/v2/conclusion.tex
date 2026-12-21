@@ -1,12 +1,12 @@
 \section{Conclusion}\label{sec:conclusion}
 
 For supervised pretraining in jet tagging, the value of a fine-grained label
-depends on which distinctions the downstream analysis requires. In Sophon,
-flavor labels assigned to four-quark decays improve the separation of
-two-quark decays even when the latter share a pretraining label.
-Overall classification accuracy can obscure this dependence and can favor
-a different model from the one that best rejects the relevant background.
-The choice of labels matters most when the representation is frozen or
-few labeled jets are available. In this regime, comparisons at the intended
-signal efficiency provide a direct test of the suitability of a pretrained
-model for a given measurement.
+depends on which distinctions the downstream analysis requires and on how the
+network is read out. In Sophon, coarse labels hide most distinctions from the
+class token without erasing them from the particle tokens. The choice of labels
+matters most for a linear classifier on the class token or when few labeled
+jets are available. The loss that remains in every readout falls on the
+processes that shared a label, and overall accuracy can favor a different model
+from the one that best rejects the relevant background. Comparisons at the
+intended signal efficiency, with the intended readout, provide a direct test of
+the suitability of a pretrained model for a given measurement.

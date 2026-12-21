@@ -1765,12 +1765,16 @@ def built_macros() -> dict:
 
 def rank_values() -> dict:
     """{(mode, column): {label set: runs (%)}} for Fig. 2's grid: the accuracy on the 188 JetClass-II classes at 10^6
-    jets (accuracy_runs: Table 2; checked against the build's VLpJcTwo*/VFtJcTwo* where it has just run) and the signal
+    jets (accuracy_runs: Table 2, the attentive probe's own test accuracy; checked against the build's VLpJcTwo*,
+    VReadAttnAcc* and VFtJcTwo* where it has just run) and the signal
     efficiency at 1% background efficiency of the 188-way scores for X->bb vs cc and QCD with b vs light (eff_abs:
     Table C2's lower blocks); the fine-tuned mode with the networks trained from scratch (SCRATCH)."""
-    acc, built = accuracy_runs("JetClass-II"), built_macros()
+    import v2_ssl
+    acc, built = dict(accuracy_runs("JetClass-II")), built_macros()
+    attn, runs_of = v2_ssl.attn_accuracy(C.P.DATA), M._pooled(C.RUNS)
+    acc["attn"] = {net: [PERCENT * attn[m] for m in runs_of[net]] for net in NETS}
     out = {**eff_abs((BBCC, QCD_B))}
-    for mode, key, w in (("Lp", "probe", "LpJcTwo"), ("Ft", "ft", "FtJcTwo")):
+    for mode, key, w in (("Lp", "probe", "LpJcTwo"), ("Attn", "attn", "ReadAttnAcc"), ("Ft", "ft", "FtJcTwo")):
         out[(mode, None)] = dict(acc[key])
         if mode == "Ft":
             out[(mode, None)]["SCRATCH"] = acc["scratch"]
@@ -1783,10 +1787,11 @@ def rank_values() -> dict:
 
 def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, gap_r: float, cols: tuple,
                vals: dict) -> list:
-    """Two rows of panels, one column per (key, title, x label) of cols, x shared within a column (RWFFIGS, rule i):
-    top the linear probe on the frozen features (open), bottom fine-tuned on 10^6 jets (filled) with the networks
-    trained from scratch as a dashed line and band; rows as NETS, names on the left column, each row of panels named
-    on the far left; mean +- SD over runs of vals[(mode, key)]. Returns the axes, top row first."""
+    """One row of panels per read-out (EFF_MODES), one column per (key, title, x label) of cols, x shared within a
+    column (RWFFIGS, rule i): the linear probe on the class token and the attentive probe on the particle tokens of the
+    frozen networks (open), then fine-tuned on 10^6 jets (filled) with the networks trained from scratch as a dashed
+    line and band; rows as NETS, names on the left column, each row of panels named on the far left; mean +- SD over
+    runs of vals[(mode, key)]. Returns the axes, top row first."""
     grid = []
     for r, (mode, _, name, filled) in enumerate(EFF_MODES):
         row = []
@@ -1817,28 +1822,28 @@ def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, g
         grid[0][c].set_xlim(min(ends) - pad, max(ends) + pad)
         grid[0][c].xaxis.set_major_locator(ticker.MaxNLocator(4, steps=[1, 2, 5, 10]))
         grid[0][c].xaxis.set_minor_locator(ticker.NullLocator())
-    S.letter_panels(grid[0] + grid[1])
+    S.letter_panels([ax for row in grid for ax in row])
     H = fig.get_figheight() / S.CM            # one x label under each run of columns that share it
     c = 0
     while c < len(cols):
         e = c
         while e + 1 < len(cols) and cols[e + 1][2] == cols[c][2]:
             e += 1
-        x0, x1 = grid[1][c].get_position().x0, grid[1][e].get_position().x1
-        fig.text((x0 + x1) / 2, 1 - (top + 2 * h + gap_r + 0.6) / H, cols[c][2], ha="center", va="top",
+        x0, x1 = grid[-1][c].get_position().x0, grid[-1][e].get_position().x1
+        fig.text((x0 + x1) / 2, 1 - (top + len(grid) * (h + gap_r) - gap_r + 0.6) / H, cols[c][2], ha="center", va="top",
                  fontsize=S.LABEL_PT5)
         c = e + 1
     return grid
 
 
 def draw_fig2_rankings(path: pathlib.Path) -> None:
-    """HANDOFF RWGFIGS 2 (user RW-G: "In fig 2 why is there no fine tuned version"): two rows x three columns as
-    RWFFIGS's Fig. 4(c-h) (_mode_grid): (a, d) accuracy on the 188 JetClass-II classes (Table 2), (b, e) X->bb vs cc
-    and (c, f) QCD with b vs light, signal efficiency at 1% background efficiency of the 188-way scores (Table C2's
-    lower blocks); top the linear probe (open), bottom fine-tuned on 10^6 jets (filled) with trained from scratch;
-    linear scales; one x label per column under the bottom row, (b) and (c)'s shared."""
-    left, w, gap_c, gap_r, top, h = 3.75, 3.38, 0.4, 0.65, 1.15, 3.0      # top: the key's row above the titles
-    fig = S.figure_cm(S.PRINT_W, top + 2 * h + gap_r + 1.1)
+    """User 21 Dec: three rows, one per read-out (_mode_grid), x three columns: (a, d, g) accuracy on the 188 JetClass-II
+    classes (Tables 2 and C3), (b, e, h) X->bb vs cc and (c, f, i) QCD with b vs light, signal efficiency at 1%
+    background efficiency of the 188-way scores (Table C2's lower blocks); the linear and the attentive probe (open),
+    fine-tuned on 10^6 jets (filled) with trained from scratch; linear scales; one x label per column under the bottom
+    row, (b) and (c)'s shared."""
+    left, w, gap_c, gap_r, top, h = 3.75, 3.38, 0.4, 0.6, 1.15, 2.6      # top: the key's row above the titles
+    fig = S.figure_cm(S.PRINT_W, top + len(EFF_MODES) * (h + gap_r) - gap_r + 1.1)
     _mode_grid(fig, left, top, w, h, gap_c, gap_r, RANK_COLS, rank_values())
     S.fig_legend(fig, [Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE,
                               label=S.LEGEND["SCRATCH"])], top_cm=S.LEGEND_TOP, ncol=1, handlelength=1.8)
@@ -1899,18 +1904,19 @@ GAP_KEY = "eps_s_at_eps_b_0.01"       # v2_rev38.EFF_KEY
 # RWFFIGS 1 (user RW-F, rule i): (c) two rows of three panels, the absolute signal efficiency at 1% background
 # efficiency of the 188-way output, top the linear probe on the frozen features (open), bottom fine-tuned on 10^6 jets
 # (filled), rows as Fig. 2; the values of Table C2's two lower blocks (v2_rev38.e2same; the build stops if they differ)
-EFF_MODES = (("Lp", "curves_v2/pairs188_probe_rwc", "Linear probe (frozen)", False),
-             ("Ft", "curves_v2/pairs188_ft_rwc", r"Fine-tuned ($10^6$ jets)", True))
+EFF_MODES = (("Lp", "curves_v2/pairs188_probe_rwc", "Linear probe", False),
+             ("Attn", "curves_v2/pairs188_attn", "Attentive probe", False),      # user 21 Dec: one row per read-out
+             ("Ft", "curves_v2/pairs188_ft_rwc", "Fine-tuned", True))
 EFF_MACRO = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "SCRATCH": "Scratch"}
 
 
 def eff_abs(pairs: tuple = GAP_PAIRS) -> dict:
     """{(mode, pair): {label set: runs' signal efficiency at 1% background efficiency (%)}} for pairs, the nested
     sets and the random groupings (its five groupings), and in the fine-tuned mode the networks trained from scratch;
-    FATAL unless each mean +- SD prints as Table C2's macro (v2_rev38.e2same, the build's own)."""
+    FATAL unless each mean +- SD prints as Table C2's macro (v2_rev38.e2same and e2more, the build's own)."""
     import v2_rev38 as REV
     runs = M._pooled(C.RUNS)
-    built = REV.e2same(M, C.P.DATA, runs)[0]
+    built = REV.e2same(M, C.P.DATA, runs)[0] | REV.e2more(M, C.P.REPO, C.P.DATA, runs, [])[0]
     pw = dict(REV.PAIRS)
     out = {}
     for mode, rel, _, _ in EFF_MODES:

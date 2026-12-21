@@ -14,7 +14,8 @@ For example, $bb$ denotes $X\to b\bar b$, and $bc$ includes both charge combinat
 
 \subsection{Random groupings}\label{app:random}
 We assign whole resonant classes to groups with the same nominal sampling weights
-as in the nested \Kcoarse-class set. All QCD jets retain a single label.
+as in the nested \Kcoarse-class set, where each class receives an equal share of the weight of its
+sampling group. All QCD jets retain a single label.
 Among \RandVtwoTrials{} candidate assignments for each draw, we prefer the one with the fewest
 pairs of classes that share a label both in the candidate and in the nested set.
 We estimate the resulting group frequencies from a reference run of the
@@ -23,10 +24,10 @@ including repeated jets. We apply each candidate map to the same counts of
 the original \Kfull{} classes. Let $f_i$ and $f'_i$ denote the fractions
 of draws assigned to group $i$ by the nested and random maps, respectively.
 We require $|f'_i-f_i|/f_i\leq\RandVtwoShareTol$ for each of the \RandVtwoNResGroups{} resonant
-groups.
+groups, which \RandVtwoPoolPass{} of \RandVtwoPoolDraws{} draws satisfy.
 
-To compare the effect of combining particular decay modes, we impose two further constraints
-on the \VRandWord{} groupings jointly.
+To compare the effect of combining particular decay modes, we sample sets of \VRandWord{} groupings
+from these draws at random until one satisfies two further constraints jointly.
 Each of \RandVtwoNPairs{} pairs of resonant classes must share a label in either two or three
 groupings. No two pairs may have identical or complementary patterns of shared labels across
 the groupings.
@@ -38,13 +39,13 @@ At 90\% $X\to b\bar b$ efficiency, the mean charm rejection is \VRejNinetyRandBb
 \VRejNinetyRandBbApartWord{} that separate them.
 
 \subsection{Flavor-boundary groupings}\label{app:flavor}
-The grouping without a flavor boundary is a separate \Kcoarse-class label set, built by
-placing whole sets of decays that differ only by an exchange of $b$, $c$ and light quarks into
-groups with the same nominal frequencies as those of the nested \Kcoarse-class set, and by taking,
-among such placements, the one in which the fewest pairs of classes share a label in both sets.
-Like the nested set it separates no decays by quark flavor, but, like the random groupings, its
-groups do not follow the class hierarchy, so the effect of a flavor boundary is measured
-apart from that hierarchy.
+The three groupings differ from one another only in how they divide four-quark decays, so comparing
+them isolates the effect of a flavor boundary.
+We start from the grouping without a flavor boundary. Decays that differ only by an exchange of $b$,
+$c$ and light quarks form one unit, and each unit is assigned as a whole to one of \Kcoarse{} classes with the
+same nominal sampling weights as in the nested set.
+No label therefore separates decays by quark flavor.
+Among the candidate assignments we take the one that shares the fewest pairs of classes with the nested set.
 In this grouping, all \VFlavOrbitN{} four-quark classes from $X\to YY$ belong to one group.
 We refer to this group as the source and to the group receiving a subset of these classes as the
 destination.
@@ -53,7 +54,9 @@ Decays involving gluons, such as $X\to YY\to b\bar bgg$, remain in their origina
 For the $b$-quark boundary, we transfer the \VFlavOneMovedBN{} four-quark classes containing a $b$ quark
 to the destination.
 For the random flavor boundary, we transfer \VFlavOneRMovedN{} randomly chosen four-quark classes, keeping
-together all pairs related by an exchange of $b$ and $c$.
+together all pairs in which one or more $b$ quarks are replaced by $c$ quarks. We draw until about half of
+the transferred classes contain a $b$ quark (\VFlavOneRMovedBN{} of \VFlavOneRMovedN) and every group frequency
+agrees with that of the $b$-quark boundary to within \VFlavOneRShareTol{} in relative terms.
 In both cases, we transfer the same \VFlavOneBackN{} classes in the opposite direction.
 These comprise $X\to\mu\mu$ and the $X\to YY$ decays to a quark pair and either a muon pair or a pair of
 hadronically decaying $\tau$ leptons.
@@ -126,8 +129,8 @@ The learning rate is fixed at \DesignStartLr{} for the first \DesignLrFlatPercen
 and then decreases to \DesignLrEndPercent{} of its initial value.
 We select the checkpoint with the highest validation accuracy on the pretraining
 labels among the final ten epochs.
-We trained the models primarily on \ComputeMainGpu{} graphics processing units (GPUs).
-Pretraining required \MlstComputeTotalGpuHours{} GPU hours, while fine-tuning and evaluation
+We trained the models on \ComputeGpuTypes{} graphics processing units (GPUs).
+Pretraining required \ComputeTotalGpuHours{} GPU hours, while fine-tuning and evaluation
 of frozen features required approximately \MlstFtGpuHours{} and 340 GPU hours, respectively.
 Figure~\ref{fig:validation} shows the validation accuracy during pretraining, with each model evaluated on its own
 label set.
@@ -137,8 +140,10 @@ Each curve is the mean over the runs of one label set, set of groupings or mass-
 table~\ref{tab:sets}, with a band of one standard deviation. The shading marks the last ten epochs, from which the
 checkpoint is taken.}{fig:validation}
 
+\ifdefined\VSslName\input{appendix_ssl}\fi
+
 \subsection{Probes}
-The JetClass-II sample for the \Kfull-class linear probe contains \VProbeNTrain{} training jets and
+The JetClass-II sample for the \Kfull-class probes contains \VProbeNTrain{} training jets and
 \JcBalNTest{} test jets, with at most \VProbePerClassMax{} and \JcBalTestPerClass{} jets per class,
 respectively.
 When a binary sample contains several classes, we draw jets in their natural proportions.
@@ -163,14 +168,25 @@ threshold that retains at least the requested fraction of signal jets.
 Several thresholds can give the same signal efficiency, so this count can
 differ slightly from the interpolated background efficiency times the sample size.
 
+The untrained networks have random weights and batch-normalization statistics computed from
+\DesignBnJets{} pretraining jets.
+
 For the linear probes we scan the inverse regularization strength $C$ in powers of ten
 from \LpVfiveCMin{} to \LpVfiveCMax.
 We choose the smallest $C$ for which the mean validation cross-entropy is within
 \LpPlateauTol{} nats of the minimum.
 
+The attentive probe reads the particle tokens immediately before the first class-attention block.
+One learned query attends to the unpadded tokens through \VAttnHeads-head attention, followed by layer
+normalization and a linear layer with \Kfull{} outputs.
+We train it for \VAttnEpochs{} epochs with AdamW~\cite{adamw}, a constant learning rate of \VAttnLr, weight decay of
+\VAttnWd{} and a batch size of \VAttnBatch.
+We hold out a random tenth of the training jets and select the epoch with the lowest validation cross-entropy.
+The pretrained network is not updated.
+
 The MLP probe has one hidden layer of \VMlpHidden{} rectified linear units (ReLUs) with
 dropout probability \VMlpDropout.
-We use the Adam optimizer with decoupled weight decay (AdamW), a learning rate of \VMlpLr,
+We use AdamW with a learning rate of \VMlpLr,
 weight decay of \VMlpWd{} and a batch size of \VMlpBatch.
 We select the checkpoint with the highest validation AUC and average the predicted class probabilities
 over \VMlpSeedsWord{} initializations. For multiclass validation, we average the
@@ -199,9 +215,8 @@ training and validation samples. After setting aside the validation jets,
 we obtain \XbbNTrainPerClass{} training jets per class for $X\to b\bar b$
 and \XbsNTrainPerClass{} for $X\to bs$.
 
-The classifier has \DesignHeadHidden{} hidden units with a ReLU activation,
-dropout probability \XbxHeadDropout{} and two outputs, as in
-Ref.~\cite{sophon}. We repeatedly sample the training jets for a total of
+As in Ref.~\cite{sophon}, the classifier has \DesignHeadHidden{} hidden units with a ReLU activation
+and two outputs. We apply dropout with probability \XbxHeadDropout. We repeatedly sample the training jets for a total of
 \XbxHeadSamples{} examples per fit, using batches of \XbxHeadBatch{} examples
 and a constant learning rate of \XbxHeadLr.
 For each pretrained model, we average the signal efficiency at \VXbxEpsB\% QCD
@@ -242,8 +257,9 @@ and then decrease it to \DesignLrEndPercent{} of its initial value.
 
 We scan learning rates spaced by factors of approximately three.
 For each task and training sample size, we choose the rate that maximizes the mean validation accuracy
-of the \Kfull- and \Kcoarse-class models and use it for all pretrained models.
-We select the rate for training from scratch separately.
+of one pretraining run of the \Kfull-class model and one of the \Kcoarse-class model, and use it for all pretrained models.
+We select the rate for training from scratch separately. We exclude rates at which a run reached a
+non-finite loss.
 Table~\ref{tab:rates} lists the learning rates and numbers of optimizer steps.
 
 For top tagging and quark--gluon discrimination, we follow Ref.~\cite{part} and fine-tune for
@@ -301,6 +317,7 @@ for the mean differences.
 For each original resonant class, we identify the other classes that receive the same pretraining label.
 Table~\ref{tab:eone} groups the changes in recall according to whether the resulting group contains
 partners differing in quark flavor, lepton flavor, both or neither.
+An exchange of quarks and gluons does not count as a difference in quark flavor.
 The membership of these categories depends on the pretraining label set.
 
 \input{tab_eone}
@@ -309,7 +326,7 @@ The membership of these categories depends on the pretraining label set.
 Table~\ref{tab:rejninety} compares the two measures of pairwise discrimination defined in
 section~\ref{sec:metrics}.
 The binary probe is fitted separately for each signal and background pair.
-For the multiclass comparison, a single set of \Kfull{} output probabilities per jet suffices to
+For each of the multiclass readouts, a single set of \Kfull{} output probabilities per jet suffices to
 construct all the discriminants.
 
 \input{tab_rejninety}
@@ -318,7 +335,8 @@ Figure~\ref{fig:otherpairs} gives the rejection curves of three further pairs.
 
 \vfig{figC1_pairs}{Background rejection of linear probes on the frozen features against signal efficiency, for
 $X\to YY\to b\bar bqq$ against $c\bar cqq$ (a), $X\to bc$ against $X\to bq$ and $X\to cs$ (b), and QCD jets with
-$b\bar b$ against QCD jets with $c\bar c$ (c). Each curve is the mean over the runs of one label set, with a band of
+at least two $b$ quarks and no $c$ or $s$ quark against QCD jets with at least two $c$ quarks and no $b$ or $s$
+quark (c). Each curve is the mean over the runs of one label set, with a band of
 one standard deviation. Lower panels give the ratio to the \Kfull-class model. Curves stop where fewer than
 \MlstMinBkgPass{} background jets pass.}{fig:otherpairs}
 
@@ -331,17 +349,21 @@ clusters. With \Kcoarse{} classes, where the three decays share a label, the clu
 and \Kcoarse-class (d) models for the same \MlstUmapJetsPerGroup{} test jets each of $X\to b\bar b$,
 $X\to c\bar c$, $X\to q\bar q$ and QCD. QCD jets are shown in grey.}{fig:umap}
 
-\subsection{Choice of representation and classifier}\label{app:tokens}
-For each jet we average the particle tokens immediately before the first class-attention
-block, excluding padding.
-The linear probe on this mean achieves \EvPoolAccFullPct\% accuracy for the \Kfull-class model
+\subsection{Choice of readout}\label{app:tokens}
+Table~\ref{tab:mlpgap} compares the readouts of section~\ref{sec:probes}, together with an MLP on the class token
+and a linear probe on the mean of the particle tokens that enter the first class-attention block.
+The lower block sums the output probabilities of classes that differ only by exchanging electrons and muons, without
+fitting the probes again.
+With this sum, the gap between the \Kfull- and \Kcoarse-class models becomes smaller for the linear probes and changes little
+for the attentive probe and after fine-tuning.
+The linear probe on the mean particle token achieves \EvPoolAccFullPct\% accuracy for the \Kfull-class model
 and \EvPoolAccCoarsePct\% for the \Kcoarse-class model (table~\ref{tab:mlpgap}).
 Using the class token instead increases the former accuracy to \TaVLpJcTwoFull\% and reduces
 the latter to \TaVLpJcTwoCoarse\%.
 For the random groupings the corresponding accuracies are \EvPoolAccRandPct\% with the mean
 particle token and \VLpJcTwoRand\% with the class token.
 
-\input{tab_mlpgap}
+\input{tables/table_readouts}
 
 \subsection{Resonance benchmark}
 In addition to the classifiers in figure~\ref{fig:transfer}(a,b), table~\ref{tab:resonance} includes

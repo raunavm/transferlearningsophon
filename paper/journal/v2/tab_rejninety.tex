@@ -2,9 +2,11 @@
 \caption{Pairwise discrimination on JetClass-II, with signal listed first in each column.
 The upper block gives background rejection at 90\% signal efficiency for binary linear probes.
 The remaining blocks give signal efficiency (\%) at 1\% background efficiency using the \Kfull-class scores
-of a linear probe and a network fine-tuned on \VProbeNTrain{} jets, evaluated on the same test jets.
+of a linear probe on the class token, an attentive probe on the particle tokens and a fine-tuned network,
+each trained on \VProbeNTrain{} jets and evaluated on the same test jets.
 The last column excludes jets containing a $b$ quark from the charm sample.
-Light QCD jets contain no $b$, $c$ or $s$ quark above the labeling threshold.}\label{tab:rejninety}
+Light QCD jets contain no $b$, $c$ or $s$ quark above the labeling threshold.
+QCD $b\bar b$ ($c\bar c$) jets contain at least two $b$ ($c$) quarks and no other heavy or strange quark.}\label{tab:rejninety}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lccccccc@{}}
@@ -25,6 +27,14 @@ Light QCD jets contain no $b$, $c$ or $s$ quark above the labeling threshold.}\l
 \Kmid{} classes & \VEffOneLpBbMid & \VEffOneLpBbqqMid & \VEffOneLpBcMid & \VEffOneLpGgMid & \VEffOneLpQcdBbMid & \VEffOneLpQcdBMid & \VEffOneLpQcdCMid \\
 \Kcoarse{} classes & \VEffOneLpBbCoarse & \VEffOneLpBbqqCoarse & \VEffOneLpBcCoarse & \VEffOneLpGgCoarse & \VEffOneLpQcdBbCoarse & \VEffOneLpQcdBCoarse & \VEffOneLpQcdCCoarse \\
 \Kcoarse{} classes (random) & \VEffOneLpBbRand & \VEffOneLpBbqqRand & \VEffOneLpBcRand & \VEffOneLpGgRand & \VEffOneLpQcdBbRand & \VEffOneLpQcdBRand & \VEffOneLpQcdCRand \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, attentive probe, \Kfull-class output}} \\
+\Kfull{} classes & \VEffOneAttnBbFull & \VEffOneAttnBbqqFull & \VEffOneAttnBcFull & \VEffOneAttnGgFull & \VEffOneAttnQcdBbFull & \VEffOneAttnQcdBFull & \VEffOneAttnQcdCFull \\
+\Kres{} classes & \VEffOneAttnBbRes & \VEffOneAttnBbqqRes & \VEffOneAttnBcRes & \VEffOneAttnGgRes & \VEffOneAttnQcdBbRes & \VEffOneAttnQcdBRes & \VEffOneAttnQcdCRes \\
+\Kmid{} classes & \VEffOneAttnBbMid & \VEffOneAttnBbqqMid & \VEffOneAttnBcMid & \VEffOneAttnGgMid & \VEffOneAttnQcdBbMid & \VEffOneAttnQcdBMid & \VEffOneAttnQcdCMid \\
+\Kcoarse{} classes & \VEffOneAttnBbCoarse & \VEffOneAttnBbqqCoarse & \VEffOneAttnBcCoarse & \VEffOneAttnGgCoarse & \VEffOneAttnQcdBbCoarse & \VEffOneAttnQcdBCoarse & \VEffOneAttnQcdCCoarse \\
+\Kcoarse{} classes (random) & \VEffOneAttnBbRand & \VEffOneAttnBbqqRand & \VEffOneAttnBcRand & \VEffOneAttnGgRand & \VEffOneAttnQcdBbRand & \VEffOneAttnQcdBRand & \VEffOneAttnQcdCRand \\
+untrained & \VEffOneAttnBbInit & \VEffOneAttnBbqqInit & \VEffOneAttnBcInit & \VEffOneAttnGgInit & \VEffOneAttnQcdBbInit & \VEffOneAttnQcdBInit & \VEffOneAttnQcdCInit \\
 \midrule
 \multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, fine-tuned, \Kfull-class output}} \\
 \Kfull{} classes & \VEffOneFtBbFull & \VEffOneFtBbqqFull & \VEffOneFtBcFull & \VEffOneFtGgFull & \VEffOneFtQcdBbFull & \VEffOneFtQcdBFull & \VEffOneFtQcdCFull \\

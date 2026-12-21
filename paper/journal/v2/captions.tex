@@ -2,13 +2,14 @@
 \newcommand{\FigOneCaption}{Pretraining labels in JetClass-II. Lines connect the
 labels assigned to eight jets at successive levels of the hierarchy. Dot area increases
 with particle $p_{\mathrm T}$ and $\ell$ denotes an electron or muon.}
-\newcommand{\FigTwoCaption}{JetClass-II performance of linear probes on frozen features (a--c, open symbols)
-and of networks fine-tuned on \VProbeNTrain{} jets (d--f, filled symbols). Panels (a,d) show accuracy on all
+\newcommand{\FigTwoCaption}{JetClass-II performance of linear probes on the frozen class token (a--c), attentive
+probes on the frozen particle tokens (d--f) and fine-tuned networks (g--i), each trained on \VProbeNTrain{} jets.
+Open symbols mark frozen networks. Panels (a,d,g) show accuracy on all
 \Kfull{} classes. The remaining panels show signal efficiency at 1\% background acceptance for
-$X\to b\bar b$ versus $X\to c\bar c$ (b,e) and for QCD jets containing a $b$ quark versus light QCD jets
-(c,f). Both selections use the \Kfull-class scores. Dashed lines indicate training from scratch.
+$X\to b\bar b$ versus $X\to c\bar c$ (b,e,h) and for QCD jets containing a $b$ quark versus light QCD jets
+(c,f,i). Both selections use the \Kfull-class scores. Dashed lines indicate training from scratch.
 Error bars show one standard deviation across runs or random groupings.}
-\newcommand{\FigThreeCaption}{Rejection of $X\to c\bar c$ versus $X\to b\bar b$ efficiency for binary linear probes.
+\newcommand{\FigThreeCaption}{Rejection of $X\to c\bar c$ versus $X\to b\bar b$ efficiency for binary linear probes on the class token.
 Panel (a) shows nested label sets and random groupings. Panel (b) shows the flavor-boundary groupings.
 Thin lines give the means for the nested \Kfull- and \Kcoarse-class models. Lower panels show ratios to the \Kfull-class model.
 Vertical lines mark 90\% efficiency. Bands show one standard deviation with the reference
@@ -20,7 +21,7 @@ relative to the \Kfull-class model in percentage points. Bands show one standard
 across runs, paired by seed for the differences.}
 \newcommand{\FigFiveCaption}{Transfer to resonance searches and JetClass. The upper panels show signal
 efficiency as a function of QCD acceptance for $X\to b\bar b$ (a) and $X\to bs$ (b) for $\XbxWindowLo < \msd < \XbxWindowHi$~GeV.
-The classifiers use frozen features. Vertical lines mark \VXbxEpsB\% QCD acceptance. Ratios are relative to the \Kfull-class model.
+The classifiers use the frozen class token. Vertical lines mark \VXbxEpsB\% QCD acceptance. Ratios are relative to the \Kfull-class model.
 The lower panels show the difference in JetClass recall by class (\Kcoarse{} minus \Kfull{} classes)
 for a linear probe (c, open symbols) and after fine-tuning on \FtSizeESix{} jets (d, filled symbols).
 Bands and error bars indicate one standard deviation. Ratio bands hold the reference

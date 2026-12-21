@@ -15,12 +15,15 @@ in configs/arms/v2_ssl_runs.txt, never in v2_paper_runs.txt, so the model is no 
 from __future__ import annotations
 
 import json
+import math
 import pathlib
+import re
 
 # the switch: off until the user decides where the model stands in the paper and what it is called (SSL_LABEL, the row
 # name of every table, is provisional)
 SHOW = False
 SSL, SSL_LABEL, SSL_RUNS = "MPM", "self-supervised", "configs/arms/v2_ssl_runs.txt"
+SSL_SPEC = "experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-raunav.yaml"
 SSL_FT, SSL_POOLED, ATTN = "budget/ssl_metrics.json", "linprobe/pooled", "attn"
 XBX, SIGNALS, BOOT = "xbx_ssl_v5", ("xbb", "xbs"), "bootstrap_ssl"
 CURVES = ("curves_v2/pairs188_pooled", "curves_v2/pairs188_attn", "curves_v2/pairs188_ft_ssl")
@@ -39,6 +42,17 @@ def _load(d: pathlib.Path) -> dict:
 def ssl_runs(root: pathlib.Path) -> list:
     """['mtx-mpmcfm-s1', ...]: the self-supervised runs (SSL_RUNS), run 1 first."""
     return [ln.strip() for ln in (root / SSL_RUNS).read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+
+
+def settings(root: pathlib.Path) -> dict:
+    """The settings the Methods paragraph and appendix_ssl.tex quote, from the training code and run 1's job."""
+    code = {f: (root / "experiments/MTX" / f).read_text() for f in ("mpm.py", "mpm_cfm.py")}
+    num = lambda f, k: float(re.search(rf"^{k} = ([\d.]+)", code[f], re.M)[1])                      # noqa: E731
+    lr = float(re.search(r"--start-lr[ =]+([\d.e-]+)", (root / SSL_SPEC).read_text())[1])
+    exp = math.floor(math.log10(lr))
+    return {"VSslMaskPct": f"{100 * num('mpm.py', 'DEFAULT_MASK_RATE'):g}", "VSslIdWeight": f"{num('mpm_cfm.py', 'ID_WEIGHT'):g}",
+            "VSslSmoothing": f"{num('mpm_cfm.py', 'ID_LABEL_SMOOTHING'):g}", "VSslHidden": f"{num('mpm_cfm.py', 'HIDDEN'):g}",
+            "VSslLr": rf"\ensuremath{{{lr / 10 ** exp:g}\times10^{{{exp}}}}}"}
 
 
 def products(data: pathlib.Path, run: str) -> list:

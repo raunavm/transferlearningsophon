@@ -7,7 +7,7 @@ from pathlib import Path
 V2 = Path(__file__).resolve().parents[2] / "paper/journal/v2"
 FIG45 = (r"\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}" "\n"
          r"\vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}" "\n")
-SUPPORT = (("S1", "tab_eone"), ("S2", "tab_mlpgap"), ("S3", "tab_flavrej"), ("S4", "tab_rejninety"))
+SUPPORT = (("S1", "tab_eone"), ("S2", "tables/table_readouts"), ("S3", "tab_flavrej"), ("S4", "tab_rejninety"))
 
 
 def main() -> None:
