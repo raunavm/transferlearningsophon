@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # CPU pod for one read-only audit item (user brief 2026-12-21); scripts run in it over kubectl exec.
+  name: audit-i-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 43200
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: python:3.12-slim
+        command: ["/bin/bash", "-c", "sleep 42600"]
+        resources:
+          requests: { memory: "4Gi", cpu: "1", ephemeral-storage: "20Gi" }
+          limits:   { memory: "4Gi", cpu: "1", ephemeral-storage: "20Gi" }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["cph-dgx-node6.humboldt.edu"]

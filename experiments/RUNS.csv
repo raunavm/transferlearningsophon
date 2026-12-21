@@ -3926,3 +3926,8 @@ render-checkpoint-6aec417-raunav,2026-12-21T20:52Z,launched,"paper build, tables
 mtx2-tests-ssltaba-6aec417-raunav,2026-12-21T20:53Z,done,"72 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ssltaba-6aec417-raunav.yaml
 mtx2-tests-ssltabb-6aec417-raunav,2026-12-21T20:53Z,done,"264 passed, 19 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ssltabb-6aec417-raunav.yaml
 render-checkpoint-6aec417-raunav,2026-12-21T20:55Z,done,"tables and text identical to 5640d26",experiments/FIGS/k8s/job-render-checkpoint-6aec417-raunav.yaml
+audit-a-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1a",experiments/AUDIT/k8s/job-audit-a-raunav.yaml
+audit-b-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1b",experiments/AUDIT/k8s/job-audit-b-raunav.yaml
+audit-d-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1d",experiments/AUDIT/k8s/job-audit-d-raunav.yaml
+audit-e-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1e",experiments/AUDIT/k8s/job-audit-e-raunav.yaml
+audit-i-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1i",experiments/AUDIT/k8s/job-audit-i-raunav.yaml
