@@ -44,7 +44,7 @@ FLAVOR = [f"mtx-{a}-s{k}" for a in ("flavf0", "flavf1r", "flavf1") for k in (1, 
 NETWORKS = [("frozen", m) for m in NESTED + RANDOM + FLAVOR + [f"initbn-s{k}" for k in (1, 2, 3)]] + \
            [("ft", m) for m in NESTED + RANDOM + FLAVOR + [f"scratch-s{k}" for k in (1, 2, 3)]]
 CHECK_JETS, CHECK_TOL = 2048, 1e-2
-BATCH = 512
+BATCH, PIECE = 512, 20_000
 
 
 def _load(name, rel):
@@ -126,27 +126,26 @@ class FineTuned:
             return {"fine-tuned": self.net(*inputs).numpy()}
 
 
-def stream(path, dc):
-    """(inputs, native labels) in file order, as the stored test scores were read."""
+def stream(path, dc, tmp: pathlib.Path, first: int = 0):
+    """(inputs, native labels) in file order, as the stored test scores were read; first > 0: the first jets only. The
+    loader holds a whole file in memory, so the file goes through it in pieces of PIECE jets."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
     names, label = list(dc.input_names), dc.label_names[0]
-    for X, y, _ in AP.loader([path], CONFIG, BATCH):
-        yield [X[k].float() for k in names], y[label].numpy().astype(np.int64)
-
-
-def first_jets(dc, n: int):
-    """The first n jets of the balanced test set."""
-    got = 0
-    for inputs, _ in stream(BAL / "test.parquet", dc):
-        yield inputs
-        got += len(inputs[0])
-        if got >= n:
+    piece = tmp / "piece.parquet"
+    for batch in pq.ParquetFile(path).iter_batches(batch_size=first or PIECE):
+        pq.write_table(pa.Table.from_batches([batch]), piece)
+        for X, y, _ in AP.loader([piece], CONFIG, BATCH):
+            yield [X[k].float() for k in names], y[label].numpy().astype(np.int64)
+        piece.unlink()
+        if first:
             return
 
 
-def check(nets: dict, dc) -> dict:
+def check(nets: dict, dc, tmp: pathlib.Path) -> dict:
     """{network: {readout: {median and largest |difference| of the pair scores, share of equal top class}}}."""
     z = {k: {} for k in nets}
-    for inputs in first_jets(dc, CHECK_JETS):
+    for inputs, _ in stream(BAL / "test.parquet", dc, tmp, first=CHECK_JETS):
         for k, net in nets.items():
             for r, v in net(inputs).items():
                 z[k].setdefault(r, []).append(v)
@@ -202,13 +201,13 @@ def main(argv=None) -> int:
         return 0
     dc = DataConfig.load(CONFIG, load_observers=True)
     nets = {f"{f}__{m}": (Frozen if f == "frozen" else FineTuned)(m, dc) for f, m in todo}
-    chk = check(nets, dc)
-    sides, res, jets = pair_sides(), {k: {} for k in nets}, {}
     tmp = pathlib.Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp")))
+    chk = check(nets, dc, tmp)
+    sides, res, jets = pair_sides(), {k: {} for k in nets}, {}
     for pair in PAIRS:
         path, rows, side = sample(pair, tmp, a.limit)
         got, lab, t0 = {k: {} for k in nets}, [], time.time()
-        for i, (inputs, y) in enumerate(stream(path, dc)):
+        for i, (inputs, y) in enumerate(stream(path, dc, tmp)):
             lab.append(y)
             for k, net in nets.items():
                 for r, z in net(inputs).items():
