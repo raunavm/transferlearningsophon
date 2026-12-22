@@ -48,6 +48,11 @@ def test_the_values_the_text_quotes(built):
     assert out["VAttnHeads"] == "8" and out["VAttnParams"] == "90{,}684"
 
 
+def test_rate_shift_is_the_change_of_the_gap_at_each_models_own_best_rate():
+    # 3,000 jets: 188 classes best at the common 3e-3, 17 classes .26781 at 1e-2 against .26358; 10^6: +.115 points
+    assert VR.rate_shift(DATA) == {"VFtRateShiftMax": "0.4", "VFtRateShiftFull": "0.1"}
+
+
 def test_an_accuracy_that_is_not_the_read_outs_own_stops_the_build():
     mem = VR.members(R, RUNS)
     acc = VR.accuracies(DATA, mem)

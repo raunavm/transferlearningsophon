@@ -39,7 +39,7 @@ The composition of the pretraining sample affects how performance scales
 with the amount of data and the size of the model~\cite{datacomp}. Even on
 a fixed sample, changing the objective can improve transfer. For example,
 Elsharkawy et al.~\cite{objectives} found that adding masked particle
-prediction to supervised pretraining improved top tagging with $10^4$ labeled
+prediction to supervised pretraining improved top tagging with ten thousand labeled
 jets but not with the full sample. Rankin and Tsoi~\cite{superjepa}
 observed gains from adding a joint-embedding objective to supervised pretraining, and Chen et al.~\cite{reprlearn}
 found supervised objectives ahead of self-supervised ones for a common encoder. We study a complementary

@@ -162,6 +162,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     own = {**own, "Attn": {a: [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in ms]
                            for a, ms in mem.items()}}
     check(acc, own)
+    acc["Attn"][""] = own["Attn"]      # the accuracy at full precision: ties in the stored float16 scores move the last digit
     diffs = {(w, s, d): gap(acc[w][s], a, b) for w in acc for _, s in SCORES for a, b, d in STEPS}
     effs = {(w, dict(EFF_PAIRS)[p], d): gap(v, a, b) for (w, p), v in eff.items() for a, b, d in STEPS}
     guard(diffs, effs)
@@ -195,6 +196,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
                              for m in ms])                                               # noqa: E731
     out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"] = f"{bb(R.INIT_BN_MODELS):.1f}", f"{bb(mem['R16_Q1']):.1f}"
     out.update(lepton_pairs())
+    out.update(rate_shift(data))
     return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}))
 
 
@@ -242,6 +244,31 @@ def lepton_pairs() -> dict:
         raise SystemExit(f"FATAL: v2_readouts: a nested set below 162 classes separates e from mu: {split}")
     return {"VLeptonPairs": str(len(pairs)),
             "VLeptonPairsRand": f"{np.mean([v for c, v in split.items() if c.startswith('RAND')]):.0f}"}
+
+
+def rate_shift(data: pathlib.Path) -> dict:
+    """How much the 188 - 17 difference in validation accuracy (points, JetClass-II, run 1) would change with each of the
+    two models at its own best rate instead of the row's common one: the largest over the sizes, and at 10^6 jets."""
+    import importlib.util
+    import v2_sizes as SZ
+    spec = importlib.util.spec_from_file_location("rate_search", SZ.REPO / "experiments/FT/rate_search.py")
+    RS = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(RS)
+    b, cells, shift = SZ.builder(), json.loads((data / "budget/rate_search.json").read_text())["cells"], {}
+    new = b.SIZES_NEW["jc2b"]
+    for plan, sizes in ((b.sizes_search_plan(), True), (b.fixed_search_plan(), False)):
+        for (task, n, kind), rates in plan.items():
+            if (task, kind) != ("jc2b", "pre") or (n in new) != sizes:
+                continue
+            sched, row, gain = (b.sizes_steps(n), b.sizes_check(n)) if sizes else None, SZ.rate_cell(b, task, n, kind), {}
+            for m in ("l188-s1", "r16q1-s1"):
+                v = {lr: RS.cell_state(cells.get(RS._rel(d)), lr, n, b, sched)[0]
+                     for lr, dirs in rates.items() for d in dirs if m in str(d)}
+                if not all(isinstance(x, float) for x in v.values()):
+                    raise SystemExit(f"FATAL: v2_readouts: rate search {task} {n} {m}: {v}")
+                gain[m] = max(v.values()) - v[row]
+            shift[n] = 100 * (gain["l188-s1"] - gain["r16q1-s1"])
+    return {"VFtRateShiftMax": f"{max(map(abs, shift.values())):.1f}", "VFtRateShiftFull": f"{abs(shift[1_000_000]):.1f}"}
 
 
 def split_overlaps(data: pathlib.Path) -> dict:

@@ -259,7 +259,8 @@ We use Ranger with weight decay \MlstFtWeightDecay{} and a batch size of
 We select checkpoints by accuracy on \FtValJetsFixed{} validation jets.
 For JetClass-II we draw these jets after setting aside the largest training
 sample. The \FtValAbsentClasses{} classes whose available jets all enter that
-sample have no representatives in the fine-tuning validation set. All
+sample have no representatives in the fine-tuning validation set, nor in the validation sample of the
+\Kfull-class linear probe. All
 \Kfull{} classes are present in the test set.
 The learning rate for the pretrained parameters is constant throughout fine-tuning, and the new
 classification head has a fixed learning rate of \FtHeadCap.
@@ -269,6 +270,8 @@ and then decrease it to \DesignLrEndPercent{} of its initial value.
 We scan learning rates spaced by factors of approximately three to ten.
 For each task and training sample size, we choose the rate that maximizes the mean validation accuracy
 of one pretraining run of the \Kfull-class model and one of the \Kcoarse-class model, and use it for all models pretrained on labels.
+Choosing the rate separately for these two runs would change the difference between their validation accuracies on
+JetClass-II by at most \VFtRateShiftMax{} percentage points, and by \VFtRateShiftFull{} at $N=\FtSizeESix$.
 We select the rate for training from scratch separately. We exclude rates at which a run reached a
 non-finite loss.
 Table~\ref{tab:rates} lists the learning rates and numbers of optimizer steps.
@@ -402,6 +405,7 @@ Table~\ref{tab:size} lists the accuracies in figure~\ref{fig:finetune} for each 
 \input{tables/table_size}
 
 \section{Comparison with published taggers}\label{app:published}
+{\emergencystretch=2em
 Table~\ref{tab:published} compares our \Kfull-class model with ParticleNet~\cite{particlenet},
 ParT and OmniLearned~\cite{omnilearned}. For top tagging we also include
 the More-Interaction Particle Transformer (MIParT-L)~\cite{mipart} and the
@@ -413,7 +417,7 @@ sample and in the preprocessing of the inputs. ParT was pretrained separately fo
 with only the inputs that the benchmark provides~\cite{part}, whereas our models were pretrained with all inputs. Sophon also rescales
 constituent momenta to a common jet $p_{\mathrm T}$~\cite{sophon}. The
 within-architecture comparison in table~\ref{tab:probes} controls for these
-differences.
+differences.\par}
 
 \input{tables/table_published}
 
