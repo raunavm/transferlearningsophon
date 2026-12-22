@@ -1,0 +1,54 @@
+"""The rejection of the large pair samples: a hand-countable case, the weighted threshold, and the refusals."""
+import importlib.util
+import json
+import pathlib
+
+import numpy as np
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("large_pair_rejection", ROOT / "experiments/EVAL/large_pair_rejection.py")
+R = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(R)
+
+
+def test_counts_by_hand():
+    sig, bkg = np.arange(10.0), np.array([0.5, 1.0, 2.0, 8.0])
+    assert R.passing(sig, bkg, 0.9) == 3                      # nine of ten signal jets pass at 1.0, and so do 1, 2 and 8
+    assert R.passing(sig, bkg, 0.9, np.ones(10), np.ones(4)) == 3
+    assert R.passing(sig, bkg, 0.9, np.ones(10), np.array([1, 0, 2, 1.0])) == 3
+    assert R.passing(sig, bkg, 0.5, np.ones(10), np.ones(4)) == R.passing(sig, bkg, 0.5) == 1
+
+
+def write(tmp, shift=0.0, drop=None):
+    rng = np.random.default_rng(0)
+    side = np.r_[np.ones(2000), np.zeros(20000)].astype(np.int8)
+    for name, runs in R.SETS.items():
+        for m in runs:
+            for kind, keys in (("frozen", ("linear", "attentive")), ("ft", ("fine-tuned",))):
+                sep = 3.0 if name == "188" else 2.0
+                s = {k: (rng.normal(size=side.size) + sep * side).astype(np.float32) for k in keys}
+                row = np.arange(side.size) + (1 if (kind, m) == drop else 0)
+                np.savez(tmp / f"{kind}__{m}__bb_vs_cc.npz", row=row, side=side, **s)
+
+
+def test_against_the_normal_distribution(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "REPS", 40)
+    write(tmp_path)
+    assert R.main(["--scores", str(tmp_path), "--out", str(tmp_path / "o.json"), "--pair", "bb_vs_cc"]) == 0
+    d = json.loads((tmp_path / "o.json").read_text())["bb_vs_cc"]
+    # one-sided tail beyond 3 - 1.2816 and 2 - 1.2816: 0.04286 and 0.23627
+    for r in R.READOUTS:
+        x = d[r]["0.9"]
+        assert x["sets"]["188"]["mean"] == pytest.approx(1 / 0.04286, rel=0.05)
+        assert x["sets"]["17"]["mean"] == pytest.approx(1 / 0.23627, rel=0.05)
+        assert x["ratios"]["188/17"]["ratio"] == pytest.approx(0.23627 / 0.04286, rel=0.07)
+        assert 0 < x["ratios"]["188/17"]["test"] < 0.6
+    assert "scratch" in d["fine-tuned"]["0.9"]["sets"] and "scratch" not in d["linear"]["0.9"]["sets"]
+
+
+def test_other_jets_stop_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "REPS", 2)
+    write(tmp_path, drop=("ft", "mtx-r16q1-s2"))
+    with pytest.raises(SystemExit, match="other jets"):
+        R.main(["--scores", str(tmp_path), "--out", str(tmp_path / "o.json"), "--pair", "bb_vs_cc"])
