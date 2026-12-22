@@ -4,9 +4,12 @@ three runs, a dash where nothing is measured; a missing product, or one on other
 products on the pulled supervised references."""
 import importlib.util
 import json
+import os
 import pathlib
 import shutil
+import subprocess
 import sys
+import types
 
 import pytest
 
@@ -15,6 +18,7 @@ DATA = ROOT / "experiments/FIGS/data/v2"
 sys.path.insert(0, str(ROOT / "experiments" / "FIGS"))
 import ev38_stats as E38  # noqa: E402
 import mlst_v2_tables as V  # noqa: E402
+import ssl_test_numbers as TN  # noqa: E402
 import v2_rev38 as V38  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
 import v2_readouts as VR  # noqa: E402
@@ -256,31 +260,27 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     assert _row(now["table1.tex"], L.capitalize())[0] == "--" and _row(now["table1.tex"], L.capitalize())[-1] == "3"
     total = lambda t: int(_row(t["table1.tex"], "Total pretraining runs")[-1])      # noqa: E731
     assert total(now) == total(before) + 3
-    # Table 2: no row among the class token's linear probes (audit 21 Dec, 1e M1), the attentive block, every fine-tuned
-    # column; table C3 has its mean-token probe beside the label sets'
+    # Table 2: fine-tuned alone, every column; no row among the class token's linear probes (audit 21 Dec, 1e M1). Table C3
+    # has its mean-token probe beside the label sets'
     t2 = now["table2.tex"]
-    assert L not in t2.split(r"\textit{Attentive probe}")[0]
+    assert L not in t2.split(r"\textit{Fine-tuned}")[0] and "ttentive" not in t2
+    assert [ln for ln in t2.splitlines() if not ln.startswith(L + " & ")] == before["table2.tex"].splitlines()
     ssl3 = VR.ssl_values(got["R"], pulled, RUNS)
     assert {w: (round(sum(v) / 3, 6), len(v)) for w, v in ssl3.items()} == {"Pool": (30.3, 3), "Attn": (44.0, 3), "Ft": (37.0, 3)}
     runs = got["R"]._pooled(got["summary"][4])
     c3 = VR.macros(got["R"], DATA, runs, {}, RUNS)[2]
     assert _row(c3, L) == ["--", "--", f"30.30{PM}0.20", f"44.00{PM}1.00", f"37.00{PM}1.00"] and c3.count(f"{L} & ") == 1
     assert L not in VR.macros(got["R"], DATA, runs, {})[2]
-    assert _row(t2, L, r"\textit{Attentive probe}")[1:] == ["--"] * 5
-    assert float(_row(t2, L, r"\textit{Attentive probe}")[0].split(PM)[0]) == 44.0
     ft = _row(t2, L, r"\textit{Fine-tuned}")
     assert [float(c.split(PM)[0]) for c in ft] == [37.0, 37.0, 37.0, 102.0, 37.0, 102.0]
     assert all(float(c.split(PM)[1]) == 1.0 for c in ft)
-    # the resonance table: its own rows unchanged, then two linear-probe blocks, the supervised one from xbx_v5
+    # the resonance table: a row only beside the label sets' of the same read-out (their mean-token fits)
     res, old = now["table_resonance.tex"], before["table_resonance.tex"]
-    assert res.startswith(old.split(r"\bottomrule")[0]) and res.endswith(old.split(r"\bottomrule")[1])
-    new = res.removeprefix(old.split(r"\bottomrule")[0])
-    assert _row(new, L, r"\textit{Linear probe on the mean particle token}") == [f"52.00{PM}1.00"] * 2
-    linear = [100 * _read(DATA / f"xbx_v5/xbb/mtx-l188-s{k}.json")["signals"]["xbb"]["linear"]["eps_s_at_star"] for k in (1, 2, 3)]
-    assert _row(new, "188 classes", r"\textit{Linear probe on the class token}")[0].split(PM)[0] == f"{sum(linear) / 3:.2f}"
-    assert L not in new.split(r"\textit{Linear probe on the mean")[0]
-    assert "The final rows" in V.set_captions(old) and "The final rows" not in V.set_captions(res)
-    assert "The two lower blocks use linear probes" in V.set_captions(res)
+    mean = r"\textit{Linear probe on the mean particle token}"
+    assert (mean in res) == (mean in old) == (L in res)
+    assert [ln for ln in res.splitlines() if not ln.startswith(L + " & ")] == old.splitlines()
+    if L in res:
+        assert _row(res, L, mean) == [f"52.00{PM}1.00"] * 2
     # the size table: one more column in both blocks
     heads = [ln for ln in now["table_size.tex"].splitlines() if ln.startswith("Training jets")]
     assert len(heads) == 2 and all(L in h.split(" & ") for h in heads)
@@ -328,3 +328,144 @@ def test_the_pretraining_hours_stay_the_supervised_runs(tmp_path, monkeypatch):
     _write(tmp_path / "compute/mtx-mpmcfm-s1.json", {"run": "mtx-mpmcfm-s1", "epochs": [{"train_seconds": 9e9, "val_seconds": 0}]})
     monkeypatch.setattr(E38, "DATA", tmp_path)
     assert E38.d_cost() == before
+
+
+# ------------------------------------------------------------------ the case and its macros
+def test_the_case_follows_from_the_two_differences():
+    c = lambda a, b: SS.case((a, 1.0), (b, 1.0))      # noqa: E731
+    assert [c(-3.1, -9), c(-3, -9), c(3, -5), c(3.1, -3.1), c(3.1, -3.0), c(9, 9)] == [
+        "below", "level", "level", "above", "full", "full"]
+
+
+@pytest.fixture(scope="module")
+def tests_data(tmp_path_factory):
+    """A copy of the pulled data for ssl_test_numbers.write; the products it writes are written again by each case."""
+    d = tmp_path_factory.mktemp("v2data") / "v2"
+    shutil.copytree(DATA, d)
+    return d
+
+
+@pytest.mark.parametrize("arg", [*SS.CASES, "above,below", "level,above,below,full"])
+def test_the_test_numbers_give_the_case_asked_for(arg, got, tests_data, monkeypatch):
+    if any(p.exists() for m in RUNS for p in SS.products(DATA, m)):
+        pytest.skip("the real products are in")
+    want = TN.cases(arg)
+    TN.write(tests_data, got, want, B)
+    monkeypatch.setattr(got["R"], "_rate_builder", lambda: B)
+    monkeypatch.setattr(SS, "SHOW", True)
+    with pytest.raises(SystemExit, match="does not say so"):
+        SS.shown(ROOT, tests_data)                      # not in a paper without the words
+    SS.check(tests_data, RUNS)
+    runs = got["R"]._pooled(got["summary"][4])
+    out, lines = SS.case_macros(got["R"], tests_data, got["summary"][3], runs, RUNS)
+    assert {(w, q): out[f"VSslCase{'' if w == 'Attn' else 'Ft'}{q}"] for w, q in want} == want, lines
+    same = {q: "yes" if want["Attn", q] == want["Ft", q] else "no" for q in ("Acc", "Bb")}
+    assert {q: out[f"VSslFtSame{q}"] for q in same} == same
+    assert set(out) == {f"VSslCase{f}{q}" for f in ("", "Ft") for q in ("Acc", "Bb")} | {"VSslFtSameAcc", "VSslFtSameBb"} | {
+        "VSslAccAttn", "VSslAccFt", "VSslEffAttnBb", "VSslEffFtBb"} | {
+        f"VSslGap{w}{q}{n}Raw" for w in ("Attn", "Ft") for q in ("Acc", "Bb") for n in ("Full", "Coarse")}
+    assert all(k.isalpha() for k in out)
+    # the differences are this model less the label set, paired by run number; without the efficiency's bootstrap the
+    # analytic terms take its place and are the larger
+    boot = SS.compare(got["R"], tests_data, got["summary"][3], runs, RUNS)
+    (tests_data / SS.EFF_BOOT).unlink()
+    analytic = SS.compare(got["R"], tests_data, got["summary"][3], runs, RUNS)
+    for k, v in boot.items():
+        assert v["Coarse"][:2] == analytic[k]["Coarse"][:2]
+        assert (analytic[k]["Coarse"][2] > v["Coarse"][2]) == (k[1] == "Bb")
+    acc = SS.attn_accuracy(tests_data)
+    d = [100 * (acc[a] - acc[b]) for a, b in zip(RUNS, runs["R16_Q1"])]
+    assert boot["Attn", "Acc"]["Coarse"][0] == pytest.approx(sum(d) / 3)
+    # a bootstrap of other runs or values stops
+    f = tests_data / SS.BOOT / "attn_jc2bal_N1000000.json"
+    doc = _read(f)
+    doc["diffs"]["ssl-17"]["accuracy"]["delta"] += 0.001
+    _write(f, doc)
+    with pytest.raises(SystemExit, match="the read-outs'"):
+        SS.compare(got["R"], tests_data, got["summary"][3], runs, RUNS)
+
+
+def test_the_test_numbers_stay_in_the_render_pod(tmp_path, monkeypatch):
+    done = subprocess.run([sys.executable, str(ROOT / "experiments/FIGS/ssl_test_numbers.py"), "level"], capture_output=True,
+                          text=True, env={k: v for k, v in os.environ.items() if k != TN.POD_ENV})
+    assert done.returncode and "only by the render job" in done.stderr
+    TN.no_real_product(tmp_path)
+    _write(tmp_path / SS.products(tmp_path, RUNS[1])[2].relative_to(tmp_path), {})
+    with pytest.raises(SystemExit, match="there already"):
+        TN.no_real_product(tmp_path)
+    for bad in ("", "low", "level,above,full"):
+        with pytest.raises(SystemExit):
+            TN.cases(bad)
+    # nothing it writes is committed, and the committed paper does not print the words
+    files = subprocess.run(["git", "ls-files", "experiments/FIGS/data/v2"], cwd=ROOT, capture_output=True, text=True,
+                           check=True).stdout.split()
+    assert len(files) > 1000
+    assert not [f for f in files if TN.MARK.encode() in (ROOT / f).read_bytes()]
+    assert TN.MARK not in (ROOT / SS.CHECKPOINT).read_text()
+
+
+def test_the_patched_clone_says_test_numbers_on_every_page(tmp_path, monkeypatch):
+    for f in ("experiments/FIGS/v2_ssl.py", "scripts/build_ft_budget_jobs.py", SS.CHECKPOINT):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / f, tmp_path / f)
+    TN.patch(tmp_path)
+    pre = (tmp_path / SS.CHECKPOINT).read_text().split(r"\begin{document}")[0]
+    assert r"\AddToHook{shipout/foreground}" in pre and "TEST NUMBERS" in pre
+    assert "\nSHOW = True\n" in (tmp_path / "experiments/FIGS/v2_ssl.py").read_text()
+    b = _load("patched_builder", tmp_path / "scripts/build_ft_budget_jobs.py")
+    assert b.ssl_row_cells(with_search=True)
+
+
+def test_the_render_job_names_every_test_file(tmp_path, monkeypatch, capsys):
+    R = _load("build_render_job_tn", "scripts/build_render_job.py")
+    monkeypatch.setattr(R, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(R, "ROOT", tmp_path)
+    monkeypatch.setattr(R.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="a" * 40 + " origin/main"))
+    run = lambda *a: (monkeypatch.setattr(sys, "argv", ["x", *a]), R.main())      # noqa: E731
+    run("--checkpoint", "--storage-line", "90", "--ssl-test-numbers", "above,below")
+    text = next(tmp_path.glob("*test-above-below*.yaml")).read_text()
+    assert "/render/${COMMIT:0:7}-checkpoint-TEST-above-below" in text and "name: render-checkpoint-test-above-below-" in text
+    assert text.index("trap named_test EXIT") < text.index("ssl_test_numbers.py above,below") < text.index("mlst_v2_tables.py >")
+    with pytest.raises(SystemExit):
+        run("--v2figs", "--ssl-test-numbers", "level")
+    run("--checkpoint", "--storage-line", "90")
+    assert "TEST" not in next(tmp_path.glob("job-render-checkpoint-aaaaaaa*.yaml")).read_text()
+
+
+# ------------------------------------------------------------------ figures 2 and 4
+def test_figures_2_and_4_draw_the_model_where_it_has_a_read_out(got, tests_data, monkeypatch):
+    """One row more in Fig. 2, in every panel, with a marker under the attentive probe and after fine-tuning alone; one curve
+    more in both panels of Fig. 4 with its difference below; the same panels without it while the switch is off."""
+    sys.path.insert(0, str(ROOT / "experiments/FIGS/figstyle"))
+    import v2_main as F
+    if any(p.exists() for m in RUNS for p in SS.products(DATA, m)):
+        pytest.skip("the real products are in")
+    TN.write(tests_data, got, TN.cases("level"), B)
+    caught = {}
+    monkeypatch.setattr(F.S, "save", lambda fig, path: caught.__setitem__(path, fig))
+    monkeypatch.setattr(F, "built_macros", dict)
+
+    def draw():
+        with F.names():
+            F.v2_style()
+            F.draw_fig2_rankings("fig2")
+            F.draw_fig4_finetune("fig4")
+        return caught.pop("fig2"), caught.pop("fig4")
+
+    marks = lambda ax: [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() == F.SSL_MARKER]     # noqa: E731
+    curves = lambda fig: [len([ln for ln in ax.lines if ln.get_color() == F.V2_SERIES_SSL]) for ax in fig.axes]     # noqa: E731
+    two, four = draw()
+    assert not [m for ax in two.axes for m in marks(ax)] and curves(four) == [0] * 4
+    height = two.get_figheight()
+    monkeypatch.setattr(F, "ssl_runs", lambda: RUNS)
+    monkeypatch.setattr(got["R"], "_rate_builder", lambda: B)
+    monkeypatch.setattr(F.M, "_rate_builder", lambda: B)
+    monkeypatch.setattr(F.C.P, "DATA", tests_data)
+    two, four = draw()
+    panels = [ax for ax in two.axes if ax.get_title()[:1] == "("]
+    assert len(panels) == 9 and [len(marks(ax)) for ax in panels] == [0] * 3 + [1] * 6
+    assert all(ax.get_yticklabels()[-1].get_text() == SS.SSL_LABEL for ax in panels[::3])
+    assert [m.get_markerfacecolor() == "white" for ax in panels[3:] for m in marks(ax)] == [True] * 3 + [False] * 3
+    assert two.get_figheight() > height
+    assert curves(four) == [1] * 4 and SS.SSL_LABEL in [t.get_text() for t in four.legends[0].get_texts()]
+    assert F.SSL_MARKER not in {F.CURVE_MARKERS[n] for n in F.NETS} | {"X"} and F.V2_SERIES_SSL not in F.V2_SERIES.values()

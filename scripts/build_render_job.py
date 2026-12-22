@@ -19,6 +19,10 @@ failure is read, not retried).
                                                    # render/<commit>-release/release/; may run from a pushed branch
     python3 scripts/build_render_job.py --v2figs   # the rewrite's five main figures (experiments/FIGS/figstyle/
                                                    # v2_main.py) and their sheet into render/<commit>-v2figs/
+    python3 scripts/build_render_job.py --checkpoint --ssl-test-numbers above,below
+                                                   # the checkpoint with TEST NUMBERS for the self-supervised model
+                                                   # (experiments/FIGS/ssl_test_numbers.py), the words on every page and
+                                                   # TEST in every file name, into render/<commit>-checkpoint-TEST-<case>/
 """
 from __future__ import annotations
 
@@ -258,6 +262,18 @@ V2FIGS = {"what": "rewrite's main figures", "suffix": "-v2figs", "texdir": "pape
           "check": ""}
 
 
+# after the clone, before the tables: the numbers and the words; at the end, whatever happens, TEST in every file name and
+# no zip, whose files do not carry the words
+TEST_NUMBERS = """          named_test() {{
+            find ${{OUT}} -type f -name '*.zip' -delete
+            find ${{OUT}} -type f ! -name '*TEST*' | while read -r f; do b=$(basename "$f"); mv "$f" "$(dirname "$f")/TEST_$b"; done
+          }}
+          trap named_test EXIT
+          SSL_TEST_NUMBERS=1 python3 experiments/FIGS/ssl_test_numbers.py {case} > ${{OUT}}/test_numbers.txt 2>&1 || {{ tail -5 ${{OUT}}/test_numbers.txt; exit 3; }}
+          tail -1 ${{OUT}}/test_numbers.txt
+"""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mockups", action="store_true", help="the figure mock-ups instead of the paper")
@@ -266,6 +282,8 @@ def main() -> int:
     ap.add_argument("--checkpoint", action="store_true", help="the rewrite's checkpoint PDF (paper/journal/v2/checkpoint.tex)")
     ap.add_argument("--v2figs", action="store_true", help="the rewrite's five main figures (figstyle/v2_main.py) and their sheet")
     ap.add_argument("--preview", action="store_true", help="today's partial results (MLST_FT_PREVIEW=1), the book, the paper or the release")
+    ap.add_argument("--ssl-test-numbers", metavar="CASE", default="",
+                    help="with --checkpoint: test numbers for the self-supervised model (ssl_test_numbers.py)")
     storage_line.add_argument(ap)
     a = ap.parse_args()
     mode = (MOCKUPS if a.mockups else BOOK if a.book else RELEASE if a.release else CHECKPOINT if a.checkpoint
@@ -280,6 +298,14 @@ def main() -> int:
                 "what": f"{mode['what']} (preview of partial results)",
                 # SIZEFIGS (13 Dec): the half-decade sizes' figures are drawn as stamped drafts only in a preview
                 "draw": "          export MLST_FT_PREVIEW=1\n          export MLST_SIZES_PREVIEW=1\n" + mode["draw"]}
+    if a.ssl_test_numbers:
+        import re
+        if mode is not CHECKPOINT or not re.fullmatch(r"(below|level|above|full)(,(below|level|above|full))*", a.ssl_test_numbers):
+            raise SystemExit("FATAL: --ssl-test-numbers CASE goes with --checkpoint alone (cases: ssl_test_numbers.py)")
+        mode = {**mode, "suffix": "-checkpoint-TEST-" + a.ssl_test_numbers.replace(",", "-"),
+                "what": "rewrite checkpoint with TEST NUMBERS",
+                "draw": mode["draw"].replace("          python3 experiments/FIGS/mlst_v2_tables.py", TEST_NUMBERS.format(
+                    case=a.ssl_test_numbers) + "          python3 experiments/FIGS/mlst_v2_tables.py", 1)}
     line = storage_line.check(a.storage_line)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
                             text=True, check=True).stdout.strip()
@@ -290,9 +316,10 @@ def main() -> int:
     if "origin/main" not in remote and not ((release or mode["suffix"].startswith(("-checkpoint", "-v2figs")))
                                             and "origin/" in remote):
         raise SystemExit(f"FATAL: {commit[:7]} is not pushed; the pod clones it from GitHub")
-    out = OUT_DIR / f"job-render{mode['suffix']}-{commit[:7]}-raunav.yaml"
+    out = OUT_DIR / f"job-render{mode['suffix'].lower()}-{commit[:7]}-raunav.yaml"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out.write_text(SPEC.format(short=commit[:7], commit=commit, image=IMAGE, pins=PINS, tectonic=TECTONIC, line=line, **mode))
+    text = SPEC.format(short=commit[:7], commit=commit, image=IMAGE, pins=PINS, tectonic=TECTONIC, line=line, **mode)
+    out.write_text(text.replace(f"  name: render{mode['suffix']}-", f"  name: render{mode['suffix'].lower()}-", 1))
     print(out.relative_to(ROOT))
     return 0
 
