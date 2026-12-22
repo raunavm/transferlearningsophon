@@ -90,7 +90,9 @@ def case_text(tex: str) -> str:
         case = re.search(rf"\\newcommand\{{\\{m[2]}\}}\{{(\w+)\}}", (V2 / "tables/numbers.tex").read_text())[1]
         return re.search(rf"(?ms)^\\newcommand\{{\\Ssl{m[1]}{case}\}}\{{(.*?)\}}$(?=\n\\newcommand|\n%|\s*\Z)",
                          (V2 / "ssl_cases.tex").read_text())[1]
-    return re.sub(r"\\sslcase\{(\w+)\}\{\\(\w+)\}", sentence, tex)
+    while (new := re.sub(r"\\sslcase\{(\w+)\}\{\\(\w+)\}", sentence, tex)) != tex:      # a sentence can hold another
+        tex = new
+    return tex
 
 
 def inline(tex: str, macros: set) -> str:

@@ -101,7 +101,8 @@ For rejecting charm, a severalfold loss remains. After fine-tuning on nearly one
 acceptance, but at 90\% bottom efficiency the \Kfull-class model rejects \mean{\VBigRatioFtBbFullCoarse} times more charm. The
 \Kcoarse-class model in turn rejects more than training from scratch.
 The separation of bottom from charm drops most when quark flavor disappears from
-every label. \ifdefined\VSslName\sslcase{IntAcc}{\VSslCaseAcc} \sslcase{IntBb}{\VSslCaseBb} \fi
+every label. \ifdefined\VSslName\sslcase{IntAcc}{\VSslCaseAcc} \sslcase{IntFtAcc}{\VSslFtSameAcc}
+\sslcase{IntBb}{\VSslCaseBb} \sslcase{IntFtBb}{\VSslFtSameBb} \fi
 Sharing a label does not by itself remove it, because flavor labels on
 other decays, such as four-quark decays, preserve part of the separation.
 Random groupings into \Kcoarse{} classes reach higher linear-probe accuracy

@@ -9,7 +9,9 @@ labels cost depends on the question asked. The accuracy gap between \Kfull{} and
 class token to \absmean{\TpVReadGapAttnFullCoarseRaw} points with an attentive probe on the frozen particle tokens and
 \absmean{\TpVReadGapFtFullCoarseRaw} points after fine-tuning on nearly one million labeled jets. The two fine-tuned models
 keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of bottom decays at 1\% charm acceptance, yet at 90\% bottom
-efficiency the \Kfull-class model rejects more charm by a factor of \mean{\VBigRatioFtBbFullCoarse}. The \Kcoarse-class model
-still rejects more than training from scratch. Flavor labels on other decays can preserve part of the
-separation when bottom and charm decays share a label. \ifdefined\VSslName\sslcase{AbsAcc}{\VSslCaseAcc} \sslcase{AbsBb}{\VSslCaseBb} \fi Pretraining labels should
+efficiency the \Kfull-class model rejects more charm by a factor of \mean{\VBigRatioFtBbFullCoarse}. \ifdefined\VSslName With an attentive probe,
+a model pretrained on the same jets without labels \sslcase{AbsAcc}{\VSslCaseAcc} and
+\sslcase{AbsBb}{\VSslCaseBb}.\sslcase{AbsFtAcc}{\VSslFtSameAcc}\sslcase{AbsFtBb}{\VSslFtSameBb}
+\else The \Kcoarse-class model still rejects more than training from scratch. Flavor labels on other decays can preserve
+part of the separation when bottom and charm decays share a label. \fi Pretraining labels should
 therefore be judged by the selection that an analysis will use.
