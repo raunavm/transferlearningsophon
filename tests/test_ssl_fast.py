@@ -108,6 +108,7 @@ def test_the_two_gpu_specs_check_first_and_wait_for_the_old_job_to_go():
 
 def test_the_two_gpu_jobs_keep_off_every_faulty_node():
     """22 Dec: all three landed on ry-gpu-08, which refuses two-GPU pods."""
+    import importlib.util
     s = importlib.util.spec_from_file_location("build_mtx_launch_nodes", MTX.parents[1] / "scripts/build_mtx_launch.py")
     B = importlib.util.module_from_spec(s)
     s.loader.exec_module(B)
