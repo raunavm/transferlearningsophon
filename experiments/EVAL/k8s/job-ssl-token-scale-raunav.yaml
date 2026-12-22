@@ -24,6 +24,7 @@ spec:
           [ "${USED}" -le 90 ] || { echo "FATAL: /data is ${USED}% full"; exit 42; }
           git clone -q https://github.com/raunavm/transferlearningsophon.git /workspace/repo
           cd /workspace/repo && git checkout -q ecbabebe922ecc8bea7bde2355e56c8f885da0ef && git rev-parse HEAD
+          pip install --no-cache-dir -q pyarrow==25.0.1
           python3 experiments/EVAL/token_scale.py --out /out/token_scale 2>&1 | tee -a /out/token_scale.log
         resources:
           requests: { memory: "40Gi", cpu: "8", ephemeral-storage: "20Gi" }
