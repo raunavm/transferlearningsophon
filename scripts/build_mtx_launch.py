@@ -1248,9 +1248,9 @@ def v2_mpm_cfm_seed_specs(tag: str, runs=MPM_RUNS) -> dict:
     return out
 
 
-# The same runs resumed on two GPUs of one node (experiments/MTX/ssl_fast.py, user 21 Dec): 6 GB a GPU, so 16 GB ones serve too.
-SSL_FAST_GPUS = SSL_GPUS + ("Tesla-V100-SXM2-16GB", "Tesla-V100-PCIE-16GB", "NVIDIA-GeForce-RTX-4090", "NVIDIA-L40S",
-                            "NVIDIA-RTX-A5000")
+# The same runs resumed on two GPUs of one node (experiments/MTX/ssl_fast.py, user 21 Dec). No 16 GB cards: the
+# check first runs the one-GPU step on the whole batch, which does not fit there (22 Dec, run 3's pod).
+SSL_FAST_GPUS = SSL_GPUS + ("NVIDIA-GeForce-RTX-4090", "NVIDIA-L40S", "NVIDIA-RTX-A5000")
 
 
 def v2_mpm_cfm_fast_specs(tag: str, runs=MPM_RUNS) -> dict:

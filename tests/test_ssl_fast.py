@@ -115,3 +115,13 @@ def test_the_two_gpu_jobs_keep_off_every_faulty_node():
     for text in B.v2_mpm_cfm_fast_specs("t").values():
         line = next(ln for ln in text.splitlines() if "ry-gpu-01.sdsc" in ln)
         assert all(f'"{n}"' in line for n in B.V2_BAD_NODES + B.V2_LATER_BAD_NODES)
+
+
+def test_the_two_gpu_jobs_ask_for_cards_that_hold_the_check():
+    """22 Dec: run 3's check ran out of memory on 16 GB cards (its reference is the one-GPU step on the whole batch)."""
+    import importlib.util
+    s = importlib.util.spec_from_file_location("build_mtx_launch_cards", MTX.parents[1] / "scripts/build_mtx_launch.py")
+    B = importlib.util.module_from_spec(s)
+    s.loader.exec_module(B)
+    assert not [g for g in B.SSL_FAST_GPUS if "16GB" in g]
+    assert all("16GB" not in text for text in B.v2_mpm_cfm_fast_specs("t").values())
