@@ -6,8 +6,7 @@ Rank 0 reads real training batches once and keeps them in memory; every variant 
 initial weights (nothing under /data is written). One card first (the other ranks wait): the step as it runs, then
   opt       Ranger's update with torch._foreach (same arithmetic)
   sdpa      attention through scaled_dot_product_attention instead of bmm + softmax (same function)
-  pair      pair embedding without the (N, 4, P, P) copy
-  compile   torch.compile of the attention blocks and the pair embedding
+  compile   the encoder and decoder blocks fused by torch.compile
 then the same 512-jet batch split over 2 and 4 cards: synchronized batch normalization, losses weighted by the
 global number of masked particles, gradients summed."""
 import json
@@ -26,7 +25,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent.parent)]
 import pretrain_v2 as pv  # noqa: E402
 
 RANK, WORLD = int(os.environ["RANK"]), int(os.environ["WORLD_SIZE"])
-WARM, STEPS = 8, 32
+WARM, STEPS = 24, 40
 
 
 def foreach_step(opt):
@@ -68,20 +67,42 @@ def use_sdpa(model):
             m.forward = lambda *a, _f=f, **k: _f(*a, **{**k, "need_weights": False})
 
 
-def fast_pair(model):
-    pe = pv.part_of(model).pair_embed
+def fused(model):
+    """The 8 encoder blocks, and the decoder's 4, each compiled as one function (torch.compile, any jet length):
+    the same operations, fused into fewer GPU kernels. The parameters stay where they are."""
+    torch._dynamo.config.cache_size_limit = 64
+    mod, dec = pv.part_of(model), model.decoder
 
-    def forward(x, uu=None):
-        n, _, L = x.shape
-        with torch.no_grad():
-            i, j = torch.tril_indices(L, L, offset=-1 if pe.remove_self_pair else 0, device=x.device)
-            f = pe.pairwise_lv_fts(x[:, :, i], x[:, :, j])
-        e = pe.embed(f)
-        y = torch.zeros(n, pe.out_dim, L * L, dtype=e.dtype, device=e.device)
-        y[:, :, i * L + j] = e
-        y[:, :, j * L + i] = e
-        return y.view(n, pe.out_dim, L, L)
-    pe.forward = forward
+    def stack(blocks):
+        def f(x, padding_mask, attn_mask):
+            for b in blocks:
+                x = b(x, x_cls=None, padding_mask=padding_mask, attn_mask=attn_mask)
+            return x
+        return torch.compile(f, dynamic=True)
+    enc, de = stack(mod.blocks), stack(dec.blocks)
+
+    class One(nn.Module):                                  # what `for block in blocks` iterates over
+        def __init__(self, f):
+            super().__init__(); self.f = f
+
+        def forward(self, x, x_cls=None, padding_mask=None, attn_mask=None):
+            return self.f(x, padding_mask, attn_mask)
+    model.kept = nn.ModuleList([mod.blocks, dec.blocks])     # still registered: model.parameters() has them
+    for m, g in ((mod, enc), (dec, de)):
+        del m._modules["blocks"]
+        m.__dict__["blocks"] = [One(g)]
+
+
+def foreach_ema(model):
+    head = model.decoder.cfm
+    ema, live = dict(head.ema.named_buffers()), dict(head.mlp.named_parameters())
+    names = list(live)
+
+    @torch.no_grad()
+    def update(decay=0.999):
+        e = [ema[n] for n in names]
+        torch._foreach_mul_(e, decay); torch._foreach_add_(e, [live[n].detach() for n in names], alpha=1 - decay)
+    head.ema_update = update
 
 
 def build(a, dev, flags):
@@ -90,19 +111,17 @@ def build(a, dev, flags):
     from src.utils.reproducibility import derive_all
     cfg = sv.load_config(pv.sidecar(a.data_config), a.extra_selection)
     model, _ = pv.make_model(a, kind, cfg, derive_all(a.seed), dev)
-    if "pair" in flags:
-        fast_pair(model)
+    if "opt" in flags:
+        foreach_ema(model)
     if "sdpa" in flags:
         use_sdpa(model)
     if "sync" in flags:
         nn.SyncBatchNorm.convert_sync_batchnorm(model, flags["sync"])
-    if "compile" in flags:
-        mod = pv.part_of(model)
-        for b in list(mod.blocks) + list(model.decoder.blocks):
-            b.compile(dynamic=True)
-        mod.pair_embed.embed.compile(dynamic=True)
     opt, _ = pv.make_optimizer(model, a.start_lr, a.num_epochs)
-    return model.train(), opt, torch.cuda.amp.GradScaler()
+    model.train()
+    if "compile" in flags:                                 # after the optimizer has every parameter
+        fused(model)
+    return model, opt, torch.cuda.amp.GradScaler()
 
 
 def sync_grads(model, group):
@@ -117,7 +136,8 @@ def run(name, a, dev, batches, flags, group=None, world=1):
     torch.manual_seed(1000 + RANK)
     __import__("random").seed(5)
     t = time.time(); model, opt, scaler = build(a, dev, flags)
-    losses, marks = [], []
+    n_par = sum(p.numel() for p in model.parameters())
+    losses = []
     for k in range(WARM + STEPS):
         if k == WARM:
             torch.cuda.synchronize(); t0 = time.time()
@@ -140,58 +160,12 @@ def run(name, a, dev, batches, flags, group=None, world=1):
             scaler.step(opt); scaler.update()
         losses.append(parts["loss_cfm"])
     torch.cuda.synchronize(); dt = (time.time() - t0) / STEPS
-    r = {"name": name, "ms_per_step": round(1e3 * dt, 1), "jets_per_s": round(512 / dt), "cards": world,
+    r = {"name": name, "ms_per_step": round(1e3 * dt, 1), "jets_per_s": round(512 / dt), "cards": world, "parameters": n_par,
          "loss_cfm_last10": round(torch.stack(losses[-10:]).float().mean().item(), 4),
          "peak_gb": round(torch.cuda.max_memory_allocated() / 2 ** 30, 1), "setup_and_run_s": round(time.time() - t, 1)}
     if RANK == 0:
         print("BENCH", json.dumps(r), flush=True)
     return r
-
-
-def profile(a, dev, batches):
-    from torch.profiler import ProfilerActivity, profile as prof
-    model, opt, scaler = build(a, dev, {})
-    mod, times = pv.part_of(model), {}
-
-    def timed(obj, attr, tag):
-        f = getattr(obj, attr)
-
-        def g(*x, **k):
-            torch.cuda.synchronize(); t = time.time(); r = f(*x, **k); torch.cuda.synchronize()
-            times[tag] = times.get(tag, 0) + time.time() - t
-            return r
-        setattr(obj, attr, g)
-
-    def step(X):
-        opt.zero_grad()
-        with torch.cuda.amp.autocast():
-            loss, _, _ = model.train_loss(*X)
-        torch.cuda.synchronize(); t1 = time.time()
-        scaler.scale(loss).backward(); torch.cuda.synchronize(); t2 = time.time()
-        scaler.step(opt); scaler.update(); torch.cuda.synchronize()
-        times["backward"] = times.get("backward", 0) + t2 - t1
-        times["optimizer"] = times.get("optimizer", 0) + time.time() - t2
-
-    B = [[x.to(dev) for x in b] for b in batches[:10]]
-    for X in B[:7]:
-        step(X)
-    with prof(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as p:
-        for X in B[7:10]:
-            step(X)
-    print(p.key_averages().table(sort_by="self_cuda_time_total", row_limit=28, max_name_column_width=45), flush=True)
-    n_ev = sum(e.count for e in p.key_averages() if e.self_device_time_total > 0)
-    print("GPU operator calls per step", round(n_ev / 3), flush=True)
-    for obj, attr, tag in ((mod.trimmer, "forward", "trimmer"), (mod.embed, "forward", "embed"),
-                           (mod.pair_embed, "forward", "pair_embed"), (model.decoder, "forward", "decoder"),
-                           (model, "terms", "loss terms")):
-        timed(obj, attr, tag)
-    for b in mod.blocks:
-        timed(b, "forward", "8 blocks")
-    times.clear(); t = time.time()
-    for X in B:
-        step(X)
-    print("PARTS ms/step", json.dumps({k: round(1e3 * v / len(B), 1) for k, v in times.items()}),
-          "total", round(1e3 * (time.time() - t) / len(B), 1), flush=True)
 
 
 def main():
@@ -224,20 +198,18 @@ def main():
     B = [[x.pin_memory() for x in b] for b in torch.load(cache)]
     R = []
     if RANK == 0:
-        profile(a, dev, B)
-        for name, fl in (("as it runs", {}), ("opt", {"opt": 1}), ("sdpa", {"sdpa": 1}), ("pair", {"pair": 1}),
-                         ("opt+sdpa+pair", {"opt": 1, "sdpa": 1, "pair": 1}),
-                         ("opt+sdpa+pair+compile", {"opt": 1, "sdpa": 1, "pair": 1, "compile": 1})):
+        for name, fl in (("as it runs", {}), ("opt+sdpa", {"opt": 1, "sdpa": 1}),
+                         ("opt+sdpa+compile", {"opt": 1, "sdpa": 1, "compile": 1})):
             try:
                 R.append(run(name, a, dev, B, fl))
             except Exception as e:                            # one variant failing must not hide the others
                 print("BENCH FAILED", name, repr(e)[:600], flush=True)
     dist.barrier()
-    fast = {"opt": 1, "sdpa": 1, "pair": 1}
+    fast = {"opt": 1, "sdpa": 1, "compile": 1}
     for world, grp in ((2, pair), (WORLD, allg)):
         if RANK < world:
             mine = [[x.chunk(world)[RANK].clone().pin_memory() for x in b] for b in B]
-            for nm, fl in ((f"{world} cards as it runs", {}), (f"{world} cards opt+sdpa+pair", fast)):
+            for nm, fl in ((f"{world} cards opt+sdpa", {"opt": 1, "sdpa": 1}), (f"{world} cards opt+sdpa+compile", fast)):
                 R.append(run(nm, a, dev, mine, {**fl, "sync": grp}, grp, world))
         dist.barrier()
     if RANK == 0:
