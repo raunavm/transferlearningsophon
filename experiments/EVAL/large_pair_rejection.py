@@ -30,10 +30,13 @@ SETS = {"188": [f"mtx-l188-s{k}" for k in (1, 2, 3)], "162": [f"mtx-l162-s{k}" f
 # --more (user 22 Dec): the untrained networks and the flavor-boundary groupings, --flavor-runs runs each
 MORE = {"untrained": [f"initbn-s{k}" for k in (1, 2, 3)],
         **{f: [f"mtx-{f}-s{k}" for k in (1, 2, 3)] for f in ("flavf0", "flavf1r", "flavf1")}}
-ONLY = {"scratch": "ft", "untrained": "frozen"}      # the readouts these networks have
+# --ssl: the self-supervised runs (configs/arms/v2_ssl_runs.txt); their class token is untrained, so no linear probe
+SSL = {"ssl": [f"mtx-mpmcfm-s{k}" for k in (1, 2, 3)]}
+ONLY = {"scratch": ("fine-tuned",), "untrained": ("linear", "attentive"), "ssl": ("attentive", "fine-tuned")}      # their readouts
 RATIOS = (("188", "17"), ("188", "random"), ("43", "17"), ("random", "17"))
 MORE_RATIOS = (("flavf1", "flavf0"), ("flavf1r", "flavf0"), ("flavf1", "flavf1r"),
                ("188", "162"), ("162", "43"), ("43", "random"), ("17", "scratch"), ("17", "untrained"))
+SSL_RATIOS = (("ssl", "17"), ("188", "ssl"))
 SIZES = (10_000, 100_000)          # --sizes: the fine-tuned networks at smaller training sizes
 
 
@@ -61,10 +64,12 @@ def summarize(scores: dict, eff: float, weights: list) -> dict:
 
 
 def ratio(a: dict, b: dict) -> dict:
-    """Ratio of two means; sd = the two run spreads of the means in quadrature, test = the shared replicas."""
+    """Ratio of two means; sd = the two run spreads of the means in quadrature, test = the shared replicas; the difference
+    of the two means with its own test term from the same replicas."""
     r = a["mean"] / b["mean"]
     rel = [x["sd"] / x["mean"] / np.sqrt(x["runs"]) for x in (a, b)]
-    return {"ratio": r, "sd_of_means": float(r * np.hypot(*rel)), "test": float((a["_rep"] / b["_rep"]).std(ddof=1))}
+    return {"ratio": r, "sd_of_means": float(r * np.hypot(*rel)), "test": float((a["_rep"] / b["_rep"]).std(ddof=1)),
+            "difference": a["mean"] - b["mean"], "test_difference": float((a["_rep"] - b["_rep"]).std(ddof=1))}
 
 
 def main(argv=None) -> int:
@@ -74,11 +79,13 @@ def main(argv=None) -> int:
     ap.add_argument("--pair", choices=PAIRS, nargs="+", default=list(PAIRS))
     ap.add_argument("--sizes", action="store_true", help="large_pair_scores.py --group sizes")
     ap.add_argument("--more", action="store_true", help="also the untrained networks and the flavor-boundary groupings")
+    ap.add_argument("--ssl", action="store_true", help="also the self-supervised runs (--group ssl), usually with --more")
     ap.add_argument("--flavor-runs", type=int, choices=(2, 3), default=2)
     a = ap.parse_args(argv)
     more = {k: v if k == "untrained" else v[:a.flavor_runs] for k, v in MORE.items()} if a.more else {}
+    more |= SSL if a.ssl else {}
     sets = {f"{k}_N{n}": [f"{m}_N{n}" for m in SETS[k]] for n in SIZES for k in ("188", "43", "17")} if a.sizes else SETS | more
-    ratios = [(f"{p}_N{n}", f"{q}_N{n}") for n in SIZES for p, q in (("188", "17"), ("43", "17"))] if a.sizes else RATIOS + (MORE_RATIOS if a.more else ())
+    ratios = [(f"{p}_N{n}", f"{q}_N{n}") for n in SIZES for p, q in (("188", "17"), ("43", "17"))] if a.sizes else RATIOS + (MORE_RATIOS if a.more else ()) + (SSL_RATIOS if a.ssl else ())
     doc = {"reps": REPS, "seed": SEED}
     for pair in a.pair:
         row0, weights, doc[pair] = None, None, {}
@@ -87,7 +94,7 @@ def main(argv=None) -> int:
                 continue
             res = {e: {} for e in EFFS}
             for name, runs in sets.items():
-                if ONLY.get(name, kind) != kind:
+                if readout not in ONLY.get(name, READOUTS):
                     continue
                 got = {}
                 for m in runs:

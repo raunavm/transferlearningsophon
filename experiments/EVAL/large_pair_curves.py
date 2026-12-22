@@ -38,11 +38,15 @@ def main(argv=None) -> int:
             for pair in PAIRS:
                 f = a.scores / f"{kind}__{model}__{pair}.npz"
                 with np.load(f) as z:
+                    if readout not in z:              # the self-supervised runs have no linear probe
+                        break
                     side, s = z["side"].astype(np.int64), z[readout].astype(np.float64)
                 if not np.isfinite(s).all():
                     raise SystemExit(f"FATAL: {f}: a score is not finite")
                 curves[pair] = rp.curve(side, s, [names[c] for c in sides[pair][0]], [names[c] for c in sides[pair][1]],
                                         rp.DISCR["pairs188"], None, f)
+            if not curves:
+                continue
             out = rp.curve_doc(fam, model, f"{readout}, large pair samples", meta["checkpoint"], None, curves)
             out["script"] = "experiments/EVAL/large_pair_curves.py"
             t = d / f"{model}.json.tmp"

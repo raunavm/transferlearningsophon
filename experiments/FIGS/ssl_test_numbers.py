@@ -161,18 +161,30 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
         "mean": 100 * float(np.mean([eff(SS.EFF_DIRS[w][0], SS.BB)(m) for m in ssl]) - np.mean([eff(d, SS.BB)(m) for m in ms[a]])),
         "sd_test": BOOT_EFF} for a, arm in ARM.items()}}} for w, d in sup.items()})
 
-    # the large pair samples: between the 17- and the 188-class model on a log scale, below 17 classes half as far
+    # the large pair samples, in the case of the efficiency at 1%: between the 17- and the 188-class model, below 17
+    # classes half as far on a log scale; the test terms as if the samples were independent
     ref = {p: d for p, d in read("large_pairs/rejection.json").items() if isinstance(d, dict)}
     jets = read("large_pairs/jets.json")
     big = {p: {} for p in ref}
     for p, d in ref.items():
         for w, r in (("Attn", "attentive"), ("Ft", "fine-tuned")):
-            c, f = (np.log(d[r]["0.9"]["sets"][k]["mean"]) for k in ("17", "188"))
-            s = at[w, "Bb"] if at[w, "Bb"] > 0 else at[w, "Bb"] / 2
-            n = [round(jets[p]["background"] / np.exp(c + (s + JITTER * j) * (f - c))) for j in (-1, 0, 1)]
+            sets = {k: d[r]["0.9"]["sets"][k] for k in ("17", "188")}
+            c, f = (sets[k]["mean"] for k in ("17", "188"))
+            s = share(want[w, "Bb"], sets["17"]["rejection"], sets["188"]["rejection"], max(x["test"] for x in sets.values()))
+            mid = c + s * (f - c) if s >= 0 else c * (f / c) ** (s / 2)
+            n = [round(jets[p]["background"] / (mid * (1 + JITTER * j))) for j in (-1, 0, 1)]
             rej = [jets[p]["background"] / k for k in n]
-            big[p][r] = {"0.9": {"sets": {"ssl": {"runs": 3, "passing": n, "rejection": rej, "mean": float(np.mean(rej)),
-                                                  "sd": float(np.std(rej, ddof=1)), "test": 0.0}}}}
+            sets["ssl"] = {"runs": 3, "passing": n, "rejection": rej, "mean": float(np.mean(rej)),
+                           "sd": float(np.std(rej, ddof=1)), "test": float(np.mean(rej) / np.sqrt(np.mean(n)))}
+            ratios = {}
+            for a, b in (("ssl", "17"), ("188", "ssl")):
+                x, y = sets[a], sets[b]
+                q = x["mean"] / y["mean"]
+                ratios[f"{a}/{b}"] = {
+                    "ratio": q, "sd_of_means": q * float(np.hypot(*(z["sd"] / z["mean"] / np.sqrt(3) for z in (x, y)))),
+                    "test": q * float(np.hypot(*(z["test"] / z["mean"] for z in (x, y)))),
+                    "difference": x["mean"] - y["mean"], "test_difference": float(np.hypot(x["test"], y["test"]))}
+            big[p][r] = {"0.9": {"sets": sets, "ratios": ratios}}
     put(SS.BIG, big)
     put(SS.BIG_JETS, {**jets, "networks": {f"{f}__{m}": f"test-{k + 1}" for f in ("frozen", "ft") for k, m in enumerate(ssl)}})
 
