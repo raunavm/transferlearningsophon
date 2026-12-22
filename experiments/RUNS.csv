@@ -4157,3 +4157,8 @@ mtx2-tests-ev1-1025d1b-raunav,2026-12-22T19:28Z,failed,"part 1 of 8 of ssl-eval;
 mtx2-tests-ev3-1025d1b-raunav,2026-12-22T19:28Z,failed,"part 3 of 8 of ssl-eval; result: 334 passed, 2 failed (large_pairs/sizes.json not there yet)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev3-1025d1b-raunav.yaml
 mtx2-tests-ev8-074b203-raunav,2026-12-22T19:28Z,running,"full suite of ssl-eval, one of 8 parts, first pass",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev8-074b203-raunav.yaml
 mtx2-tests-tf32-074b203-raunav,2026-12-22T19:28Z,running,TF32 record of the large pair scores,experiments/MTX/k8s/v2/tests/job-mtx2-tests-tf32-074b203-raunav.yaml
+mtx2-tests-ev6-287bf15-raunav,2026-12-22T19:29Z,failed,"part 6 of 8; the node went down and evicted the pod, repeated at 074b203",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev6-287bf15-raunav.yaml
+mtx2-tests-ev7-287bf15-raunav,2026-12-22T19:29Z,failed,"part 7 of 8; the node went down and evicted the pod, repeated at 074b203",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev7-287bf15-raunav.yaml
+mtx2-tests-tf32-074b203-raunav,2026-12-22T19:29Z,complete,TF32 record of the large pair scores; result: 22 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-tf32-074b203-raunav.yaml
+mtx2-tests-ev6-074b203-raunav,2026-12-22T19:29Z,running,"full suite of ssl-eval, one of 8 parts, first pass (repeated after a node failure)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev6-074b203-raunav.yaml
+mtx2-tests-ev7-074b203-raunav,2026-12-22T19:29Z,running,"full suite of ssl-eval, one of 8 parts, first pass (repeated after a node failure)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev7-074b203-raunav.yaml
