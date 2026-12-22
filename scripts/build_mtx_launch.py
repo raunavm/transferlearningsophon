@@ -1275,7 +1275,8 @@ def v2_mpm_cfm_fast_specs(tag: str, runs=MPM_RUNS) -> dict:
         out[f"job-{name}.yaml"] = v2_job(
             name, [script], SSL_FAST_GPUS, tag,
             f"v2 PRETRAINING -- self-supervised (flow-matching head), run {r} resumed on two GPUs, recipe unchanged.",
-            pre=pre, gpus=2, cpu="10", mem="56Gi", regions=("us-west", "us-central"))
+            pre=pre, gpus=2, cpu="10", mem="56Gi", regions=("us-west", "us-central")).replace(
+                f'"{V2_BAD_NODES[-1]}"]', ", ".join(f'"{n}"' for n in V2_BAD_NODES[-1:] + V2_LATER_BAD_NODES) + "]")
     return out
 
 

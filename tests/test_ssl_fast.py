@@ -104,3 +104,13 @@ def test_the_two_gpu_specs_check_first_and_wait_for_the_old_job_to_go():
     text = c["args"][0]
     at = [text.index(k) for k in ("check_ssl_fast.py", "exit 42; }", "FAST_READY", "until [ -f ${RUN}/FAST_GO ]", "LAST=-1", "pretrain_v2.py --seed")]
     assert at == sorted(at) and subprocess.run(["bash", "-n"], input=text, text=True).returncode == 0
+
+
+def test_the_two_gpu_jobs_keep_off_every_faulty_node():
+    """22 Dec: all three landed on ry-gpu-08, which refuses two-GPU pods."""
+    s = importlib.util.spec_from_file_location("build_mtx_launch_nodes", MTX.parents[1] / "scripts/build_mtx_launch.py")
+    B = importlib.util.module_from_spec(s)
+    s.loader.exec_module(B)
+    for text in B.v2_mpm_cfm_fast_specs("t").values():
+        line = next(ln for ln in text.splitlines() if "ry-gpu-01.sdsc" in ln)
+        assert all(f'"{n}"' in line for n in B.V2_BAD_NODES + B.V2_LATER_BAD_NODES)
