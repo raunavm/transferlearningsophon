@@ -68,3 +68,44 @@ def test_sizes(tmp_path, monkeypatch):
     assert list(d) == ["fine-tuned"] and set(d["fine-tuned"]["0.9"]["ratios"]) == {
         f"{p}_N{n}/17_N{n}" for n in R.SIZES for p in ("188", "43")}
     assert d["fine-tuned"]["0.9"]["ratios"]["188_N10000/17_N10000"]["ratio"] > 1.5
+
+
+def test_the_untrained_and_flavor_sets(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "REPS", 5)
+    write(tmp_path)
+    rng, side = np.random.default_rng(2), np.r_[np.ones(2000), np.zeros(20000)].astype(np.int8)
+    for name, runs in R.MORE.items():
+        for m in runs:
+            for kind, keys in (("frozen", ("linear", "attentive")), ("ft", ("fine-tuned",))):
+                if R.ONLY.get(name, kind) == kind:
+                    np.savez(tmp_path / f"{kind}__{m}__bb_vs_cc.npz", row=np.arange(side.size), side=side,
+                             **{k: (rng.normal(size=side.size) + side).astype(np.float32) for k in keys})
+    args = ["--scores", str(tmp_path), "--pair", "bb_vs_cc"]
+    assert R.main(args + ["--out", str(tmp_path / "a.json")]) == 0
+    assert R.main(args + ["--out", str(tmp_path / "b.json"), "--more"]) == 0
+    a, b = (json.loads((tmp_path / f).read_text())["bb_vs_cc"] for f in ("a.json", "b.json"))
+    for r in R.READOUTS:
+        x = b[r]["0.9"]["sets"]
+        assert {k: x[k] for k in a[r]["0.9"]["sets"]} == a[r]["0.9"]["sets"]      # the first sets are unchanged
+        assert x["flavf1"]["runs"] == 2 and ("untrained" in x) == (r != "fine-tuned") and ("scratch" in x) == (r == "fine-tuned")
+
+
+def test_curves_agree_with_the_rejection(tmp_path):
+    s = importlib.util.spec_from_file_location("large_pair_curves", ROOT / "experiments/EVAL/large_pair_curves.py")
+    C = importlib.util.module_from_spec(s)
+    s.loader.exec_module(C)
+    rng, side = np.random.default_rng(3), np.r_[np.ones(4000), np.zeros(40000)].astype(np.int8)
+    for kind, keys in (("frozen", ("linear", "attentive")), ("ft", ("fine-tuned",))):
+        for pair in C.PAIRS:
+            np.savez(tmp_path / f"{kind}__mtx-l188-s1__{pair}.npz", row=np.arange(side.size), side=side,
+                     **{k: (rng.normal(size=side.size) + 3 * side).astype(np.float32) for k in keys})
+        (tmp_path / f"{kind}__mtx-l188-s1.json").write_text(json.dumps({"checkpoint": "x"}))
+    assert C.main(["--scores", str(tmp_path), "--out", str(tmp_path / "o")]) == 0
+    for r, (fam, kind) in C.FAMILIES.items():
+        c = json.loads((tmp_path / "o" / fam / "mtx-l188-s1.json").read_text())
+        i = int(np.argmin(np.abs(np.array(c["eps_grid"]) - 0.9)))
+        assert c["eps_grid"][i] == pytest.approx(0.9)
+        with np.load(tmp_path / f"{kind}__mtx-l188-s1__bb_vs_cc.npz") as z:
+            n = R.passing(z[r][side == 1], z[r][side == 0], 0.9)
+        assert c["curves"]["bb_vs_cc"]["rejection"][i] == pytest.approx(40000 / n, rel=0.03)
+        assert (tmp_path / "o" / fam / "DONE").exists()

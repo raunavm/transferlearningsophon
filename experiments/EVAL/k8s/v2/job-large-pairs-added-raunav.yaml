@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # Rejection at 90% for the three readouts (large_pair_scores.py, user 22 Dec): flavor-boundary runs and untrained networks, 16 networks. CPU, nothing trained.
+  name: large-pairs-added-raunav
+  namespace: cms-ml
+spec:
+  backoffLimitPerIndex: 1
+  completionMode: Indexed
+  completions: 16
+  parallelism: 16
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          retry () { for T in 1 2 3 4 5; do "$@" && return 0; echo "attempt $T failed: $1"; sleep 30; done; return 1; }
+          clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch large-pairs.6 https://github.com/raunavm/transferlearningsophon.git tls; }
+          retry clone || exit 1
+          cd /workspace/tls
+          retry pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1
+          sleep $((JOB_COMPLETION_INDEX * 60))
+          export OMP_NUM_THREADS=8
+          python3 experiments/EVAL/large_pair_scores.py --out /data/results/eval/large_pairs --group added --shard ${JOB_COMPLETION_INDEX} 16
+          echo "PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unknown)"
+        resources:
+          requests: { memory: "10Gi", cpu: "8", ephemeral-storage: "20Gi" }
+          limits:   { memory: "10Gi", cpu: "8", ephemeral-storage: "20Gi" }
+        volumeMounts:
+        - { name: data, mountPath: /data }
+        - { name: dshm, mountPath: /dev/shm }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol
+      - name: dshm
+        emptyDir: { medium: Memory, sizeLimit: "4Gi" }

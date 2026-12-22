@@ -27,7 +27,12 @@ SETS = {"188": [f"mtx-l188-s{k}" for k in (1, 2, 3)], "162": [f"mtx-l162-s{k}" f
         "43": [f"mtx-r42q1-s{k}" for k in (1, 2, 3)], "17": [f"mtx-r16q1-s{k}" for k in (1, 2, 3)],
         "random": ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"],
         "scratch": [f"scratch-s{k}" for k in (1, 2, 3)]}
+# --more (user 22 Dec): the untrained networks and the flavor-boundary groupings, --flavor-runs runs each
+MORE = {"untrained": [f"initbn-s{k}" for k in (1, 2, 3)],
+        **{f: [f"mtx-{f}-s{k}" for k in (1, 2, 3)] for f in ("flavf0", "flavf1r", "flavf1")}}
+ONLY = {"scratch": "ft", "untrained": "frozen"}      # the readouts these networks have
 RATIOS = (("188", "17"), ("188", "random"), ("43", "17"), ("random", "17"))
+MORE_RATIOS = (("flavf1", "flavf0"), ("flavf1r", "flavf0"), ("flavf1", "flavf1r"))
 SIZES = (10_000, 100_000)          # --sizes: the fine-tuned networks at smaller training sizes
 
 
@@ -67,9 +72,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=pathlib.Path, required=True)
     ap.add_argument("--pair", choices=PAIRS, nargs="+", default=list(PAIRS))
     ap.add_argument("--sizes", action="store_true", help="large_pair_scores.py --group sizes")
+    ap.add_argument("--more", action="store_true", help="also the untrained networks and the flavor-boundary groupings")
+    ap.add_argument("--flavor-runs", type=int, choices=(2, 3), default=2)
     a = ap.parse_args(argv)
-    sets = {f"{k}_N{n}": [f"{m}_N{n}" for m in SETS[k]] for n in SIZES for k in ("188", "43", "17")} if a.sizes else SETS
-    ratios = [(f"{p}_N{n}", f"{q}_N{n}") for n in SIZES for p, q in (("188", "17"), ("43", "17"))] if a.sizes else RATIOS
+    more = {k: v if k == "untrained" else v[:a.flavor_runs] for k, v in MORE.items()} if a.more else {}
+    sets = {f"{k}_N{n}": [f"{m}_N{n}" for m in SETS[k]] for n in SIZES for k in ("188", "43", "17")} if a.sizes else SETS | more
+    ratios = [(f"{p}_N{n}", f"{q}_N{n}") for n in SIZES for p, q in (("188", "17"), ("43", "17"))] if a.sizes else RATIOS + (MORE_RATIOS if a.more else ())
     doc = {"reps": REPS, "seed": SEED}
     for pair in a.pair:
         row0, weights, doc[pair] = None, None, {}
@@ -78,7 +86,7 @@ def main(argv=None) -> int:
                 continue
             res = {e: {} for e in EFFS}
             for name, runs in sets.items():
-                if name == "scratch" and kind != "ft":
+                if ONLY.get(name, kind) != kind:
                     continue
                 got = {}
                 for m in runs:

@@ -42,8 +42,12 @@ NESTED = [f"mtx-{a}-s{k}" for a in ("l188", "l162", "r42q1", "r16q1") for k in (
 RANDOM = ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"]
 FLAVOR = [f"mtx-{a}-s{k}" for a in ("flavf0", "flavf1r", "flavf1") for k in (1, 2)]
 SCRATCH = [f"scratch-s{k}" for k in (1, 2, 3)]
+UNTRAINED = [f"initbn-s{k}" for k in (1, 2, 3)]
 GROUPS = {"labelsets": [("frozen", m) for m in NESTED + RANDOM] + [("ft", m) for m in NESTED + RANDOM + SCRATCH],
           "flavor": [(f, m) for f in ("frozen", "ft") for m in FLAVOR],
+          # the flavor-boundary runs that exist on 22 Dec and the untrained networks (user 22 Dec); the third runs later
+          "added": [(f, m) for f in ("frozen", "ft") for m in FLAVOR] + [("frozen", m) for m in ["mtx-flavf0-s3"] + UNTRAINED],
+          "flavor3": [("frozen", "mtx-flavf1r-s3"), ("frozen", "mtx-flavf1-s3")],
           # the nested sets fine-tuned on fewer jets (the networks kept: 1e4 and 1e5)
           "sizes": [("ft", f"{m}_N{n}") for n in (10_000, 100_000) for m in NESTED if "l162" not in m]}
 SIDES = {"bb_vs_cc": (20_000, 200_000), "qcd_b_vs_light": (20_000, 100_000)}      # signal, background jets, drawn with SEED
