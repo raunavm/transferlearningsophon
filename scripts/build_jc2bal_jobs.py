@@ -957,10 +957,10 @@ def pooledfit_spec(tag: str, parallelism: int, mem: str) -> tuple:
 def pooledfit_ssl_spec(tag: str, parallelism: int, mem: str, names=()) -> tuple:
     """pooledfit_spec's job for the self-supervised runs (ssl_models), each once pooled-ssl has written its DONE."""
     name = _ssl_job("jc2bal-pooled-fit", names)
-    return name, _pooledfit_text(tag, parallelism, mem, [m for m, *_ in ssl_models(names)], name)
+    return name, _pooledfit_text(tag, parallelism, mem, [m for m, *_ in ssl_models(names)], name, f" --check-labels {ATTN_LABELS}")
 
 
-def _pooledfit_text(tag: str, parallelism: int, mem: str, models_: list, name: str) -> str:
+def _pooledfit_text(tag: str, parallelism: int, mem: str, models_: list, name: str, check: str = "") -> str:
     cases = "".join(f"  {i}) MODEL={m};;\n" for i, m in enumerate(models_))
     script = f"""set -euo pipefail
 {_start(tag)}
@@ -969,7 +969,7 @@ case ${{IDX}} in
 {cases}  *) echo "FATAL: no model for index ${{IDX}}"; exit 42;;
 esac
 [ -f {POOL_ROOT}/${{MODEL}}/DONE ] || {{ echo "FATAL: ${{MODEL}} is not extracted"; exit 42; }}
-python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subprocess.call(sys.argv[1:]); print("PEAK_RSS_MIB", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, "SECONDS", round(time.time() - t)); sys.exit(r)' python3 experiments/EVAL/pooled_probe.py --model ${{MODEL}} --root {POOL_ROOT} --out {POOL_ROOT}/fits --probs-out {POOL_ROOT}/fits_probs
+python3 -c 'import resource, subprocess, sys, time; t = time.time(); r = subprocess.call(sys.argv[1:]); print("PEAK_RSS_MIB", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, "SECONDS", round(time.time() - t)); sys.exit(r)' python3 experiments/EVAL/pooled_probe.py --model ${{MODEL}} --root {POOL_ROOT} --out {POOL_ROOT}/fits --probs-out {POOL_ROOT}/fits_probs{check}
 """
     return _one_retry(_indexed(name, script, len(models_), parallelism, False, mem, "8",
                                "ledger 38 E8: linear probes on the pooled tokens"))

@@ -89,6 +89,15 @@ def bbcc(pb, root: pathlib.Path, bal: pathlib.Path, model: str, probe, save) -> 
             "n_test_signal": int(te["signal"].size), "n_test_background": int(te["background"].size)}
 
 
+def same_test_jets(d: pathlib.Path, ref: pathlib.Path) -> str:
+    """The stored test labels of the split `d` must be the ones of `ref` (the class-token probes' test rows), in order;
+    a self-supervised run has no class-token probe of its own to be compared with. Returns ref."""
+    got, want = np.load(d / "label188.npy").astype(np.int64), np.load(ref).astype(np.int64)
+    if not np.array_equal(got, want):
+        raise SystemExit(f"FATAL: {d}: the test labels ({got.size} jets) differ from {ref} ({want.size}): not the same jets in order")
+    return str(ref)
+
+
 def checkpoint(d: pathlib.Path) -> str:
     """The sha256 of the one checkpoint every split's tokens came from (extract_v2's manifests; audit 21 Dec, 1e)."""
     ck = {json.loads(p.read_text())["checkpoint_sha256"] for p in d.glob(f"*/*/{CKPT}/manifest.json")}
@@ -104,6 +113,7 @@ def main(argv=None) -> int:
     ap.add_argument("--bal", type=pathlib.Path, default=pathlib.Path("/data/finetune/jc2_bal"))
     ap.add_argument("--out", type=pathlib.Path, required=True)
     ap.add_argument("--probs-out", type=pathlib.Path, required=True)
+    ap.add_argument("--check-labels", type=pathlib.Path, default=None, help="a label188.npy the test labels must equal")
     a = ap.parse_args(argv)
     out = a.out / f"{a.model}.json"
     if out.exists():
@@ -112,9 +122,11 @@ def main(argv=None) -> int:
     pb = _load("probe_bal", "experiments/EVAL/probe_bal.py")
     pb.set_grid("v5")
     probe = _load("probe", "experiments/EVAL/probe.py")
+    checked = {} if a.check_labels is None else {
+        "labels_checked_against": same_test_jets(a.root / a.model / "jc2bal" / "test" / CKPT, a.check_labels)}
     save = pb.lp.saver(a.probs_out, a.model, CKPT)
     doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", "checkpoint_sha256": checkpoint(a.root / a.model),
-           **pb.grid_record("v5"),
+           **pb.grid_record("v5"), **checked,
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
            "cells": {CKPT: {"jc2bal": {"1000000": jc2bal(pb, a.root, a.model, save)},
                             "jc2bal_pairs": {PAIR: bbcc(pb, a.root, a.bal, a.model, probe, save)}}}}

@@ -63,6 +63,8 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=pathlib.Path, required=True)
     ap.add_argument("--class-root", type=pathlib.Path, default=CLASS_ROOT)
     ap.add_argument("--no-class-check", action="store_true", help="a run with no stored class token (self-supervised)")
+    ap.add_argument("--labels-of", default="", metavar="MODEL", help="with --no-class-check: the model in --class-root whose "
+                    "validation and test labels this run's must equal")
     ap.add_argument("--out", type=pathlib.Path, required=True)
     ap.add_argument("--probs-out", type=pathlib.Path, required=True)
     a = ap.parse_args(argv)
@@ -75,6 +77,10 @@ def main(argv=None) -> int:
     check = None if a.no_class_check else {
         s: class_check(a.root / a.model / "jc1" / s / CKPT, a.class_root / a.model / "jc1" / s / CKPT)
         for s in ("val", "test")}
+    for s in ("val", "test") if a.labels_of else ():
+        got, want = (np.load(d / "jc1" / s / CKPT / "label188.npy") for d in (a.root / a.model, a.class_root / a.labels_of))
+        if not np.array_equal(got, want):
+            raise SystemExit(f"FATAL: {a.model} jc1/{s}: the labels differ from {a.labels_of}'s: not the same jets in order")
     pb.lp.load_split = pooled_split(pb.lp.load_split)
     save = pb.lp.saver(a.probs_out, a.model, CKPT)
     save.out = a.probs_out              # old_cells reads the saved probabilities back (ovo_auc)
@@ -82,7 +88,7 @@ def main(argv=None) -> int:
                          ("jc1",), a.root)
     doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", **pb.grid_record("v5"),
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
-           "class_token_check": check, "cells": {CKPT: cells}}
+           "class_token_check": check, **({"labels_checked_against": a.labels_of} if a.labels_of else {}), "cells": {CKPT: cells}}
     a.out.mkdir(parents=True, exist_ok=True)
     tmp = a.out / f"{a.model}.tmp.json"
     tmp.write_text(json.dumps(doc, indent=1))
