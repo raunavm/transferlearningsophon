@@ -10,7 +10,8 @@ in configs/arms/v2_ssl_runs.txt, never in v2_paper_runs.txt, so the model is no 
   curves_v2/<CURVES>/<run>.json  the 188-class read-outs on the class pairs, experiments/FT/roc_points.py pairs188
   xbx_ssl_v5/{xbb,xbs}/<run>.json  the resonance benchmark's linear probe on the mean particle token,
                               experiments/XBS/fit_xbx.py (build_xbx_jobs.py --ssl-tag)
-  bootstrap_ssl/<file>.json   the paired test-jet bootstraps (build_boot_tests_jobs.py --ssl)
+  bootstrap_ssl/<file>.json   the paired test-jet bootstraps (build_boot_tests_jobs.py --ssl); eff_test_spread.json, when
+                              it is there, the X->bb efficiency's (EVAL/eff_test_spread.py's format, set SSL)
 """
 from __future__ import annotations
 
@@ -18,6 +19,8 @@ import json
 import math
 import pathlib
 import re
+
+import numpy as np
 
 # the switch: off until the user decides where the model stands in the paper and what it is called (SSL_LABEL, the row
 # name of every table, is provisional)
@@ -34,6 +37,8 @@ BOOTS = {**{f: "bootstrap/l3_v5/probe_jc2bal_N1000000.json" for f in
          BOOT_PAIRS: "bootstrap/l3_v5/probe_jc2bal_pairs_bb_vs_cc.json"}
 FAMILIES = {CURVES[0]: "pairs188_pooled", CURVES[1]: "pairs188_attn", CURVES[2]: "pairs188_ft_ssl"}
 HEAD_LR = 5e-3      # the head's learning rate in every fine-tuning cell of a pretrained network (table B2)
+# files of ssl_test_numbers.py carry this key; such numbers are built only into a paper with the words on every page
+TEST_MARK, CHECKPOINT = "TEST NUMBERS", "paper/journal/v2/checkpoint.tex"
 SAME_ACC = 5e-5     # half the last printed digit; the supervised fits and their bootstraps agree to 2.7e-5
 
 
@@ -73,6 +78,8 @@ def shown(root: pathlib.Path, data: pathlib.Path) -> list:
     lack = [str(p.relative_to(data)) for p in need if not p.exists()]
     if lack:
         raise SystemExit(f"FATAL: the self-supervised runs are pulled without {lack}")
+    if any(TEST_MARK in p.read_text() for p in need) and TEST_MARK not in (root / CHECKPOINT).read_text():
+        raise SystemExit(f"FATAL: {TEST_MARK} in a paper that does not say so on its pages")
     check(data, runs)
     return runs
 
@@ -210,3 +217,97 @@ def attn_accuracy(data: pathlib.Path) -> dict:
         raise SystemExit(f"FATAL: {data / ATTN}: {len(sha)} sets of test labels; not checked against the linear probes' "
                          f"test labels: {unchecked}")
     return {m: d["test_accuracy"] for m, d in docs.items()}
+
+
+# ------------------------------------------------------------------ the case the text states (paper/journal/v2/ssl_cases.tex)
+CASES = ("below", "level", "above", "full")
+SIGMA = 3.0                                   # v2_sizes.SIGMA: an effect is above three times its uncertainty
+EFF_KEY, BB = "eps_s_at_eps_b_0.01", "bb_vs_cc"
+EFF_DIRS = {"Attn": (CURVES[1], CURVES[1]), "Ft": (CURVES[2], "curves_v2/pairs188_ft_rwc")}    # (this model's, the label sets')
+REFS = (("Coarse", "R16_Q1"), ("Full", "L188"))
+EFF_BOOT = f"{BOOT}/eff_test_spread.json"
+
+
+def case(coarse: tuple, full: tuple) -> str:
+    """The case of (difference, uncertainty) to the nested 17-class and to the 188-class model: below or level with the
+    17-class model, above it, or above it and not significantly below the 188-class model (full)."""
+    if abs(coarse[0]) <= SIGMA * coarse[1]:
+        return "level"
+    if coarse[0] < 0:
+        return "below"
+    return "above" if full[0] < -SIGMA * full[1] else "full"
+
+
+def eff_variance(doc: dict) -> float:
+    """The test sample's variance (points^2) of one network's X->bb efficiency at 1% X->cc, from its stored curve: the
+    binomial terms of the signal jets and, through the curve's slope, of the charm jets that set the threshold (as
+    mlst_results.xbx_side; its SD is 4 to 16% above the bootstrap of checks/eff_test_spread.json for the nested sets)."""
+    c = doc["curves"][BB]
+    eps_s, eps_b = zip(*((g, 1 / r) for g, r in zip(doc["eps_grid"], c["rejection"]) if r is not None))
+    slope = float(np.diff(np.interp((0.008, 0.012), eps_b, eps_s))[0]) / 0.004
+    e = c[EFF_KEY]
+    return 1e4 * (e * (1 - e) / c["n_signal"] + slope ** 2 * 0.01 * 0.99 / c["n_background"])
+
+
+def compare(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> dict:
+    """{(read-out, quantity): {"runs": this model's values, "Coarse" | "Full": (mean, SD of the differences by run
+    number, uncertainty)}} in points against the nested 17- and the 188-class model. Read-outs Attn (the attentive probe)
+    and Ft; quantities Acc (188-class accuracy, 10^6 training jets) and Bb (X->bb efficiency at 1% X->cc). The
+    uncertainty is rule L3's: the two sets' run SDs and the test sample's in quadrature, the paired bootstrap where it
+    exists, for Bb else both sides' analytic terms."""
+    read = lambda rel: json.loads((data / rel).read_text())      # noqa: E731
+    acc, ft = attn_accuracy(data), ssl_ft(R, data)
+    value = {("Attn", "Acc"): lambda m: 100 * acc[m],
+             ("Ft", "Acc"): lambda m: 100 * R._ft(ft if m in ssl else per, "jc2", m, 1_000_000, "accuracy")}
+    for w, (own, sup) in EFF_DIRS.items():
+        value[w, "Bb"] = lambda m, own=own, sup=sup: 100 * read(f"{own if m in ssl else sup}/{m}.json")["curves"][BB][EFF_KEY]
+    boot = read(EFF_BOOT) if (data / EFF_BOOT).exists() else None
+
+    def test_variance(w: str, q: str, arm: str, delta: float) -> float:
+        ms = list(runs[arm])
+        if q == "Bb" and boot is None:
+            return sum(float(np.mean([eff_variance(read(f"{d}/{m}.json")) for m in side]))
+                       for d, side in zip(EFF_DIRS[w], (ssl, ms)))
+        if q == "Bb":
+            f, (mean, sd) = EFF_BOOT, (boot[w][BB]["differences"][f"SSL-{arm}"][k] for k in ("mean", "sd_test"))
+        else:
+            f = f"{BOOT}/{w.lower()}_jc2bal_N1000000.json"
+            got = [d["accuracy"] for d in read(f)["diffs"].values() if (d["a"], d["b"]) == (ssl, ms)]
+            if len(got) != 1:
+                raise SystemExit(f"FATAL: {f}: {len(got)} differences of {ssl} and {ms}")
+            mean, sd = 100 * got[0]["delta"], 100 * got[0]["boot_sd"]
+        if abs(mean - delta) > 0.01:
+            raise SystemExit(f"FATAL: {f} {w} {arm}: difference {mean:.4f}, the read-outs' {delta:.4f}")
+        return sd ** 2
+
+    out = {}
+    for (w, q), get in value.items():
+        a = [get(m) for m in ssl]
+        out[w, q] = {"runs": a}
+        for name, arm in REFS:
+            b = [get(m) for m in runs[arm]]
+            if [m[-3:] for m in ssl] != [m[-3:] for m in runs[arm]]:
+                raise SystemExit(f"FATAL: {ssl} and {runs[arm]} are not paired by run number")
+            d = np.subtract(a, b)
+            sigma = math.sqrt(np.var(a, ddof=1) + np.var(b, ddof=1) + test_variance(w, q, arm, float(d.mean())))
+            out[w, q][name] = (float(d.mean()), float(d.std(ddof=1)), sigma)
+    return out
+
+
+def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tuple[dict, list]:
+    """(macros, report lines). VSslCase{Acc,Bb}: the attentive probe's case, VSslCaseFt{Acc,Bb} the fine-tuned network's,
+    VSslFtSame{Acc,Bb} yes or no; the means VSslAcc{Attn,Ft}, VSslEff{Attn,Ft}Bb (%); the differences by run number,
+    this model less the label set, VSslGap{Attn,Ft}{Acc,Bb}{Full,Coarse}Raw (points)."""
+    got, out, lines, cases = compare(R, data, per, runs, ssl), {}, [], {}
+    for (w, q), d in got.items():
+        cases[w, q] = case(d["Coarse"][::2], d["Full"][::2])
+        out[f"VSslAcc{w}" if q == "Acc" else f"VSslEff{w}Bb"] = f"{np.mean(d['runs']):.1f}"
+        for name, _ in REFS:
+            m, sd, sigma = d[name]
+            out[f"VSslGap{w}{q}{name}Raw"] = f"{m:.4f}" + r"\,$\pm$\," + f"{sd:.4f}"
+            lines.append(f"SSL {w} {q} minus {name}: {m:+.3f} +- {sd:.3f} points, uncertainty {sigma:.3f}, ratio {m / sigma:+.2f}")
+        lines.append(f"SSL {w} {q}: case {cases[w, q]}")
+    for q in ("Acc", "Bb"):
+        out.update({f"VSslCase{q}": cases["Attn", q], f"VSslCaseFt{q}": cases["Ft", q],
+                    f"VSslFtSame{q}": "yes" if cases["Attn", q] == cases["Ft", q] else "no"})
+    return out, lines

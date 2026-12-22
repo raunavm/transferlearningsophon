@@ -6,7 +6,8 @@ of a linear probe on the class token, an attentive probe on the particle tokens 
 each with \VProbeNTrain{} labeled jets and evaluated on the same test jets.
 The last column excludes jets containing a $b$ quark from the charm sample.
 Light QCD jets contain no $b$, $c$ or $s$ quark above the labeling threshold.
-QCD $b\bar b$ ($c\bar c$) jets contain at least two $b$ ($c$) quarks and no other heavy or strange quark.}\label{tab:rejninety}
+QCD $b\bar b$ ($c\bar c$) jets contain at least two $b$ ($c$) quarks and no other heavy or strange quark.
+\ifdefined\VSslName The class token of the self-supervised model is not trained, so this model appears only in the two lower blocks.\fi}\label{tab:rejninety}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lccccccc@{}}
@@ -34,6 +35,9 @@ QCD $b\bar b$ ($c\bar c$) jets contain at least two $b$ ($c$) quarks and no othe
 \Kmid{} classes & \VEffOneAttnBbMid & \VEffOneAttnBbqqMid & \VEffOneAttnBcMid & \VEffOneAttnGgMid & \VEffOneAttnQcdBbMid & \VEffOneAttnQcdBMid & \VEffOneAttnQcdCMid \\
 \Kcoarse{} classes & \VEffOneAttnBbCoarse & \VEffOneAttnBbqqCoarse & \VEffOneAttnBcCoarse & \VEffOneAttnGgCoarse & \VEffOneAttnQcdBbCoarse & \VEffOneAttnQcdBCoarse & \VEffOneAttnQcdCCoarse \\
 \Kcoarse{} classes (random) & \VEffOneAttnBbRand & \VEffOneAttnBbqqRand & \VEffOneAttnBcRand & \VEffOneAttnGgRand & \VEffOneAttnQcdBbRand & \VEffOneAttnQcdBRand & \VEffOneAttnQcdCRand \\
+\ifdefined\VSslName
+\VSslName{} & \VEffOneAttnBbSsl & \VEffOneAttnBbqqSsl & \VEffOneAttnBcSsl & \VEffOneAttnGgSsl & \VEffOneAttnQcdBbSsl & \VEffOneAttnQcdBSsl & \VEffOneAttnQcdCSsl \\
+\fi
 untrained & \VEffOneAttnBbInit & \VEffOneAttnBbqqInit & \VEffOneAttnBcInit & \VEffOneAttnGgInit & \VEffOneAttnQcdBbInit & \VEffOneAttnQcdBInit & \VEffOneAttnQcdCInit \\
 \midrule
 \multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, fine-tuned, \Kfull-class output}} \\
@@ -42,6 +46,9 @@ untrained & \VEffOneAttnBbInit & \VEffOneAttnBbqqInit & \VEffOneAttnBcInit & \VE
 \Kmid{} classes & \VEffOneFtBbMid & \VEffOneFtBbqqMid & \VEffOneFtBcMid & \VEffOneFtGgMid & \VEffOneFtQcdBbMid & \VEffOneFtQcdBMid & \VEffOneFtQcdCMid \\
 \Kcoarse{} classes & \VEffOneFtBbCoarse & \VEffOneFtBbqqCoarse & \VEffOneFtBcCoarse & \VEffOneFtGgCoarse & \VEffOneFtQcdBbCoarse & \VEffOneFtQcdBCoarse & \VEffOneFtQcdCCoarse \\
 \Kcoarse{} classes (random) & \VEffOneFtBbRand & \VEffOneFtBbqqRand & \VEffOneFtBcRand & \VEffOneFtGgRand & \VEffOneFtQcdBbRand & \VEffOneFtQcdBRand & \VEffOneFtQcdCRand \\
+\ifdefined\VSslName
+\VSslName{} & \VEffOneFtBbSsl & \VEffOneFtBbqqSsl & \VEffOneFtBcSsl & \VEffOneFtGgSsl & \VEffOneFtQcdBbSsl & \VEffOneFtQcdBSsl & \VEffOneFtQcdCSsl \\
+\fi
 trained from scratch & \VEffOneFtBbScratch & \VEffOneFtBbqqScratch & \VEffOneFtBcScratch & \VEffOneFtGgScratch & \VEffOneFtQcdBbScratch & \VEffOneFtQcdBScratch & \VEffOneFtQcdCScratch \\
 \bottomrule
 \end{tabular}

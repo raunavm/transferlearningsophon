@@ -90,5 +90,7 @@ def test_inline_keeps_a_conditional_part_only_with_its_macro(tmp_path, monkeypat
     monkeypatch.setattr(IOP, "V2", tmp_path)
     (tmp_path / "part.tex").write_text("text % note\n% line\n")
     src = r"a\ifdefined\VSslName\input{part}\fi b"
-    assert IOP.inline(src, set()) == "a b"
+    assert IOP.inline(src, set()) == "ab"                       # as TeX reads it: the space after \\fi ends the word
     assert IOP.inline(src, {"VSslName"}).split() == ["a", "text", "b"]
+    src = "p. \\ifdefined\\VSslName one \\else\ntwo \\fi\nq.\\ifdefined\\VSslName\nrow\n\\fi\n\nend"
+    assert IOP.inline(src, set()) == "p. two q.\n\nend" and IOP.inline(src, {"VSslName"}) == "p. one q.row\n\n\nend"

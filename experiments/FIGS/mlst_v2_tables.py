@@ -407,12 +407,11 @@ def tables23(got: dict, maps: dict) -> tuple:
     fits, fill, chosen, per, runs = got["summary"][:5]
     runs = R._pooled(runs)
     pre = [(short(maps, a), a, len(runs[a])) for a in NESTED + (RAND,)]      # ledger 38 B2.4: no mass rows
-    # the self-supervised model and the attentive probe (LEDGER 2026-12-18): only when shown (v2_ssl.shown); its class
-    # token is untrained, so it has no row among the class token's linear probes (its mean-token probe: table C3)
+    # the self-supervised model (v2_ssl.shown): fine-tuned only, its class token is not trained (its other read-outs:
+    # tables C2 and C3)
     data = REPO / "experiments/FIGS/data/v2"
     ssl = SS.shown(REPO, data)
-    attn, ssl_per = (SS.attn_accuracy(data), SS.ssl_ft(R, data)) if ssl else ({}, {})
-    ssl_row = (SS.SSL_LABEL, SS.SSL, len(ssl))
+    ssl_per = SS.ssl_ft(R, data) if ssl else {}
 
     def probe(ds, met):
         g = R.summary_probe(fits, fill, chosen, ds, met)
@@ -428,13 +427,6 @@ def tables23(got: dict, maps: dict) -> tuple:
     if miss:
         raise SystemExit(f"FATAL: Table 2 has cells without a linear probe: {miss}")
     lp_body = body
-    # the attentive probe (LEDGER 2026-12-18 ~22:0x, 3): JetClass-II only, a row once every run of it is pulled
-    members = lambda a: ssl if a == SS.SSL else runs[a]      # noqa: E731
-    attn_cols = [("JetClass-II accuracy", lambda a: [attn[m] for m in members(a)])] + \
-                [(c, lambda a: []) for c, _ in lp_cols[1:]]
-    done = lambda rows: [r for r in rows if all(m in attn for m in members(r[1]))] if attn else []    # noqa: E731
-    attn_pre, attn_ref = done(pre), done([ssl_row, ("untrained network", R.INIT_BN, len(runs[R.INIT_BN]))])
-    attn_body = value_table(attn_cols, attn_pre + ([None] if attn_pre and attn_ref else []) + attn_ref, "--")[0]
     scratch = "trained from scratch"
 
     def ft(key, met):
@@ -447,20 +439,17 @@ def tables23(got: dict, maps: dict) -> tuple:
     ft_cols = [("JetClass-II accuracy", ft("jc2", "accuracy")), ("JetClass accuracy", ft("jc1", "accuracy")),
                ("top accuracy", ft("top", "accuracy")), ("top Rej30%", ft("top", "r30")),
                ("quark/gluon accuracy", ft("qg", "accuracy")), ("quark/gluon Rej30%", ft("qg", "r30"))]
-    ft_rows = pre + [None, *([ssl_row] if ssl_per else []), (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
+    ft_rows = pre + [None, *([(SS.SSL_LABEL, SS.SSL, len(ssl))] if ssl_per else []), (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
     body, pending = value_table(ft_cols, ft_rows, PENDING)
     # user 2026-12-15 (RW-T 4): Tables 2 and 3 are one table, a frozen block and a fine-tuned block, same columns
     def block(title):
         return rf"\multicolumn{{{1 + len(lp_cols)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
-    attn_block = [r"\midrule", block("Attentive probe"), *attn_body] if attn_body else []
     t2 = _float(r"Accuracy of linear probes on frozen features and of fine-tuned models. Rejection is evaluated "
                 r"at 30\% signal efficiency. Entries with errors give the mean $\pm$ one standard deviation "
                 r"across runs or random groupings. Fine-tuning uses \VProbeNTrain{} jets for JetClass-II, "
-                r"\FtSizeESix{} for JetClass and the full binary training sets."
-                + (r" The attentive probe is one learned query attending to the frozen particle tokens, trained on "
-                   r"\VProbeNTrain{} JetClass-II jets." if attn_body else ""), "tab:probes",
+                r"\FtSizeESix{} for JetClass and the full binary training sets.", "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe"),
-                 *lp_body, *attn_block, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
+                 *lp_body, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
     t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")
     t3 = ""
     return t2, t3, pending, lp_cols, ft_cols
@@ -1536,7 +1525,7 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                       [r" & $X\to b\bar b$ & $X\to bs$ \\"]))
     res = resonance_rows(res, xscr)
     mean = {sig: RO.meantoken_eff(data, {a: runs[a] for a in NESTED + (RAND,)}, sig) for sig in SS.SIGNALS}
-    if ssl or all(mean.values()):
+    if all(mean.values()):           # the self-supervised model's row stands beside the label sets' of the same read-out
         res = resonance_linear(res, {sig: {a: [100 * XR.readout(xfits[m][sig], "linear")["eps_s_at_star"] for m in runs[a]]
                                            for a in NESTED + (RAND,)} for sig in SS.SIGNALS},
                                {sig: {**mean[sig], **({SS.SSL: SS.resonance(data, ssl, sig)} if ssl else {})} for sig in SS.SIGNALS}, maps)
@@ -1652,7 +1641,9 @@ def main() -> int:
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
-        out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in SS.settings(REPO).items())
+        case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)
+        print("\n".join(case_lines))
+        out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in {**SS.settings(REPO), **case}.items())
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()
@@ -1764,9 +1755,12 @@ def text_round(name: str, value: str, kind: str) -> str:
 
 
 def text_macros(defs_tex: str) -> str:
-    """\\T<kind><Name> for every such macro the v2 text uses, from the build's \\<Name> (text_round)."""
+    """\\T<kind><Name> for every such macro the v2 text uses, from the build's \\<Name> (text_round); those of the
+    self-supervised model (VSsl..., ...Ssl) only when it is shown (its text stands behind \\ifdefined\\VSslName)."""
     defs = dict(re.findall(r"^\\newcommand\{\\([A-Za-z]+)\}\{(.*?)\}\s*(?:%.*)?$", defs_tex, re.M))
     used = sorted({m for f in (REPO / "paper/journal/v2").glob("*.tex") for m in TEXT_MACRO.findall(f.read_text())})
+    if "VSslName" not in defs:
+        used = [(k, n) for k, n in used if not (n.startswith("VSsl") or n.endswith("Ssl"))]
     missing = [f"\\{n}" for _, n in used if n not in defs]
     if missing:
         raise SystemExit(f"FATAL: text macros of undefined build macros: {missing}")
@@ -1937,7 +1931,7 @@ def resonance_rows(tex: str, xscr: dict) -> str:
 
 def resonance_linear(tex: str, eff: dict, mean: dict, maps: dict) -> str:
     """The resonance table with two blocks below its own: the label sets' linear probe on the class token (xbx_v5), and
-    on the mean particle token the label sets' (once in) and the self-supervised model's, the one read-out it has; eff,
+    on the mean particle token the label sets' and, when it is shown, the self-supervised model's; eff,
     mean {signal: {arm: [percent]}}. The rows above are the transfer classifier's, which the self-supervised model is not compared with."""
     row = lambda v, label, a: label + " & " + " & ".join(                                 # noqa: E731
         pm_digits(float(np.mean(v[s][a])), float(np.std(v[s][a], ddof=1)), 2) for s in SS.SIGNALS) + r" \\"
