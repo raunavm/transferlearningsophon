@@ -1056,7 +1056,13 @@ MPM_INIT_LINES = (
     ("""  MULTARG=(--optimizer-option lr_mult "(r'mod\\.fc\\..*', ${MULT})")\n""",
      """  MULTARG=(--optimizer-option lr_mult "(r'${FRESHRE}', ${MULT})")\n"""),
     ("""  python3 experiments/FT/smoke_checks.py load-log --log ${RUN}/stdout.log\n""",
-     """  python3 experiments/FT/smoke_checks.py load-log --log ${RUN}/stdout.log ${FRESHCHK[@]+"${FRESHCHK[@]}"}\n"""))
+     """  python3 experiments/FT/smoke_checks.py load-log --log ${RUN}/stdout.log ${FRESHCHK[@]+"${FRESHCHK[@]}"}\n"""),
+    # weaver prints the same header when only the head matched, so the raised parameters are counted: the head's 4, and
+    # the 39 for a self-supervised init (as build_ft_jobs._mult_count)
+    ("""  grep -q "Parameters with lr multiplied by" ${RUN}/stdout.log || { echo "FATAL: weaver did not apply the head lr multiplier"; exit 1; }\n""",
+     """  NMULT=$(awk '/Parameters with lr multiplied by/{f=1; next} f && /^ - /{n++; next} {f=0} END{print n+0}' ${RUN}/stdout.log)\n"""
+     """  WANT=4; [ ${#FRESHCHK[@]} -eq 0 ] || WANT=43\n"""
+     """  [ "${NMULT}" -eq "${WANT}" ] || { echo "FATAL: weaver raised the rate of ${NMULT} parameters, not ${WANT}"; exit ${HALT}; }\n"""))
 
 
 def cs15_cells(smoke: bool = False) -> list:

@@ -127,9 +127,13 @@ echo "MEANTOKEN X ${MODEL} COMPLETE $(( $(date +%s) - T0 )) s"
         '"node-2-3.sdsc.optiputer.net"]', f'"node-2-3.sdsc.optiputer.net", "{BAD_NODE}"]')
 
 
+# a self-supervised run has no class-token fit of its own: its JetClass labels must be the 188-class run's
+SSL_CHECK = "'--no-class-check --labels-of mtx-l188-s1'"
+
+
 def fit_spec(tag: str, parallelism: int, mem: str, names=(), parts=PARTS) -> tuple:
     _parts(names, parts)
-    s = _head(tag, rows(names), lambda m: f"MODEL={m[0]}; CHECK={'--no-class-check' if m[0] in JB.SSL_RUNS else ''}")
+    s = _head(tag, rows(names), lambda m: f"MODEL={m[0]}; CHECK={SSL_CHECK if m[0] in JB.SSL_RUNS else ''}")
     splits = ([f"xbx/${{MODEL}}/{p}" for p in SPLITS_XBX] if "xbx" in parts else []) + \
              ([f"jc1/${{MODEL}}/jc1/{p}" for p in SPLITS_JC1] if "jc1" in parts else [])
     s += "".join(f'[ -f {ROOT}/{p}/best70/pooled.npy ] && [ -f {ROOT}/{p}/best70/manifest.json ] || '

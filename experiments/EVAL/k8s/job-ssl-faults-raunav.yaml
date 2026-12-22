@@ -2,18 +2,18 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   # CPU pod for planted faults on the self-supervised evaluation path (brief 22 Dec 2026, 4); scripts run in it over kubectl exec.
-  name: ssl-faults-raunav
+  name: ssl-faults2-raunav
   namespace: cms-ml
 spec:
   backoffLimit: 0
-  activeDeadlineSeconds: 25200
+  activeDeadlineSeconds: 15000
   template:
     spec:
       restartPolicy: Never
       containers:
       - name: main
         image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
-        command: ["/bin/bash", "-c", "git clone -q https://github.com/raunavm/transferlearningsophon.git /workspace/repo && cd /workspace/repo && git checkout -q 9b3b3c5f; sleep 24600"]
+        command: ["/bin/bash", "-c", "git clone -q https://github.com/raunavm/transferlearningsophon.git /workspace/repo && cd /workspace/repo && git checkout -q 55759db8f4764bbc09a78ff9ab291c3e23bf50d0; sleep 14400"]
         resources:
           requests: { memory: "32Gi", cpu: "8", ephemeral-storage: "20Gi" }
           limits:   { memory: "32Gi", cpu: "8", ephemeral-storage: "20Gi" }

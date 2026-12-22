@@ -132,6 +132,9 @@ def build_network(network: str, data_config: str, num_classes: int):
     net = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(net)
     model, _ = net.get_model(DataConfig.load(data_config), num_classes=num_classes, fc_params=[(512, 0.1)])
+    frozen = sorted(n for n, p in model.named_parameters() if not p.requires_grad)
+    if frozen:
+        raise SystemExit(f"FAIL fresh-check: {network} freezes {len(frozen)} parameters: {frozen[:5]}")
     return model
 
 
