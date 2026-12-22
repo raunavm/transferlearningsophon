@@ -8,8 +8,8 @@ JetClass-II,"mass resolution, MLP probe (\%)",MassRes,frozen,162 classes,21.7314
 JetClass-II,"mass resolution, MLP probe (\%)",MassRes,frozen,17 classes,20.821736,15.58393,-5.2378061,0.2294113,-1,25.1555,1.10179,True
 JetClass-II,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcTwo,fine-tuned,162 classes,43.200372,42.650361,-0.55001058,0.35506921,1,-1.27316,0.821912,False
 JetClass-II,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcTwo,fine-tuned,17 classes,41.005935,40.482586,-0.52334899,0.14264629,1,-1.27628,0.347867,True
-JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, linear probe",RejNinety,frozen,162 classes,1428.6683,1128.7254,-299.94285,156.82863,1,-20.9946,10.9773,False
-JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, linear probe",RejNinety,frozen,17 classes,107.56719,101.22994,-6.337257,17.12353,1,-5.89144,15.9189,False
+JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, binary probe",RejNinety,frozen,162 classes,1428.6683,1128.7254,-299.94285,156.82863,1,-20.9946,10.9773,False
+JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, binary probe",RejNinety,frozen,17 classes,107.56719,101.22994,-6.337257,17.12353,1,-5.89144,15.9189,False
 Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,162 classes,72.38247,72.274862,-0.10760803,0.88582286,1,-0.148666,1.22381,False
 Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,17 classes,70.923473,71.323159,0.39968696,1.500287,1,0.563547,2.11536,False
 Resonance benchmark,"$X\to bs$, signal efficiency (\%)",Xbs,frozen,162 classes,70.437927,69.825901,-0.61202625,0.64810013,1,-0.868887,0.920101,False

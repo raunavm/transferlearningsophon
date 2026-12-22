@@ -322,10 +322,11 @@ grouping with the attentive probe has a bootstrap standard deviation of \VEffTes
 
 The rejections of the \Kfull-class scores at 90\% signal efficiency use larger samples from the test partition, with
 \VBigNSigBb{} $X\to b\bar b$ and \VBigNBkgBb{} $X\to c\bar c$ jets, and \VBigNSigQb{} QCD jets with a $b$ quark and
-\VBigNBkgQb{} light QCD jets. All models score the same jets. The models fine-tuned on fewer
-jets score \VBigNSigBb{} of the former and \VBigNSizes{} of the latter. The bootstrap standard deviation of a charm rejection
-after fine-tuning is at most \VBigTestFt\%, and the uncertainties of the ratios between the \Kfull- and
-\Kcoarse-class models combine it with the spread of the runs.
+\VBigNBkgQb{} light QCD jets. All models score the same jets, except that the models fine-tuned on fewer jets
+score \VBigNSigBb{} $X\to b\bar b$ and \VBigNSizes{} $X\to c\bar c$ jets. The bootstrap standard deviation of a mean charm
+rejection after fine-tuning is at most \VBigTestFt\% for the largest training sample and \VBigTestSizes\% for the smaller ones.
+The uncertainty of a ratio of two mean rejections combines in quadrature the standard error of each mean over the runs
+and the bootstrap standard deviation of the ratio.
 
 For the gains over training from scratch in section~\ref{sec:transfer}
 and the differences in table~\ref{tab:auxmass}, we report the combined spread
@@ -373,9 +374,10 @@ classes, compared with \TrVBigLinBbFull{} and \TrVBigLinBbCoarse{} for the \Kful
 $b$ quark against light QCD jets it reaches \VRejNinetyTabQcdBFull{} and \VRejNinetyTabQcdBCoarse, compared with
 \TrVBigLinQbFull{} and \TrVBigLinQbCoarse. Figure~\ref{fig:binaryboundary} shows its rejection curves for bottom against charm.
 
+{\emergencystretch=2em
 When both probes are trained on \VSmallN{} jets, the random groupings reach \TaVSmallAccRandRaw\% accuracy on the original
 classes against \TaVSmallAccFullRaw\% for the \Kfull-class model, but a charm rejection of the binary probe of only
-\TrVSmallRejRandRaw{} against \TrVSmallRejFullRaw.
+\TrVSmallRejRandRaw{} against \TrVSmallRejFullRaw.\par}
 
 \vfig{figC_boundary_binary}{Rejection of $X\to c\bar c$ versus $X\to b\bar b$ efficiency for binary linear probes on the class token,
 for the nested label sets and random groupings (a) and for the flavor-boundary groupings (b).

@@ -818,7 +818,7 @@ AUX_PAIRS = (("162 classes", "L162_MASS", "L162"), ("17 classes", "R16_Q1_MASS",
 # user 2026-12-13, review of ab0efa32, item 2).
 AUX_PLACES = {"validation accuracy, own classes (\\%)": 2, "linear probe, accuracy on 188 classes (\\%)": 2,
               "mass resolution, MLP probe (\\%)": 1, "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)": 2,
-              "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe": "pdg",
+              "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, binary probe": "pdg",
               "$X\\to b\\bar b$, signal efficiency (\\%)": 2, "$X\\to bs$, signal efficiency (\\%)": 2,
               "linear probe, accuracy (\\%)": 2, ("Top tagging", "linear probe, Rej$_{30\\%}$"): 0,
               ("Top tagging", "fine-tuned, full set, Rej$_{30\\%}$"): 0,
@@ -884,7 +884,7 @@ def aux_rows(R, got: dict, runs: dict, lp_vals, ft_vals, data: pathlib.Path) -> 
         ("JetClass-II", "mass resolution, MLP probe (\\%)", mass, "head/atlas_res_v3 (Table E1, MLP probe)"),
         ("JetClass-II", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)", pct(ft_vals, "JetClass-II accuracy"),
          "fine-tuning read-out, Table 3's JetClass-II column"),
-        ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", rej90,
+        ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, binary probe", rej90,
          "pairs_rej90/bb_vs_cc.json (Table C3); e38/rej90_mass_bb_vs_cc.json for the mass regression"),
         ("Resonance benchmark", "$X\\to b\\bar b$, signal efficiency (\\%)", eff("xbb"), "xbx_v5/xbb (Table C5)"),
         ("Resonance benchmark", "$X\\to bs$, signal efficiency (\\%)", eff("xbs"), "xbx_v5/xbs (Table C5)"),
@@ -988,7 +988,7 @@ def aux_tests(R) -> dict:
         ("JetClass-II", "mass resolution, MLP probe (\\%)"):
             ("jet mass, resolution, multilayer-perceptron probe on the frozen features", 100, "MassRes"),
         ("JetClass-II", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)"): (f"JetClass-II, accuracy, {ft}, {six}", 100, "FtJcTwo"),
-        ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe"):
+        ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, binary probe"):
             (rf"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{{90\%}}$, {lp}, mass regression", 1, "RejNinety"),
         ("Resonance benchmark", "$X\\to b\\bar b$, signal efficiency (\\%)"): (xbx["xbb"], 1, "Xbb"),
         ("Resonance benchmark", "$X\\to bs$, signal efficiency (\\%)"): (xbx["xbs"], 1, "Xbs"),

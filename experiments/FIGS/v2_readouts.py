@@ -373,7 +373,7 @@ def big_table(data: pathlib.Path, ssl: list = ()) -> str:
         r"token, an attentive probe on the particle tokens and a fine-tuned network, each with \VProbeNTrain{} labeled jets. "
         r"The signal is listed first. The test samples are the larger ones described in appendix~\ref{app:uncertainties}. "
         r"The last row gives the ratio of the mean rejections of the \Kfull- and nested \Kcoarse-class models, with an "
-        r"uncertainty that combines the spread of the runs and the test sample." +
+        r"uncertainty that combines the standard errors over the runs with the test-sample variation." +
         (r" The class token of the self-supervised model is not trained." if ssl else "") + r"}\label{tab:bigrejection}",
         r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{adjustbox}{max width=\textwidth}",
         r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
@@ -403,6 +403,9 @@ def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
             if p == "Bb" and not (max(step) == step[2] and s["43"]["mean"] > s["random"]["mean"]):
                 bad.append((w, p, "largest step", step))
         out[f"VBigTest{w}"] = f"{100 * max(x['test'] / x['mean'] for x in doc['bb_vs_cc'][readout]['0.9']['sets'].values()):.0f}"
+    x = doc["bb_vs_cc"]["fine-tuned"]["0.9"]["sets"]["188"]                              # section 3.6: counting against runs
+    out["VBigCountFt"] = f"{100 / np.sqrt(np.mean(x['passing'])):.0f}"
+    out["VBigRunSdFt"] = f"{100 * x['sd'] / x['mean']:.0f}"
     jets = json.loads((data / "large_pairs/jets.json").read_text())
     for p, pair in BIG_PAIRS:
         x = doc[pair]["fine-tuned"]["0.9"]["sets"]["188"]
@@ -442,6 +445,7 @@ def big_sizes(data: pathlib.Path) -> dict:
         out[f"VBigN{w}"] = f"{n:,}".replace(",", "{,}")
         r = d["ratios"][f"188_N{n}/17_N{n}"]
         out[f"VBigRatio{w}"] = rf"{r['ratio']:.1f}\,$\pm$\,{np.hypot(r['sd_of_means'], r['test']):.1f}"
+    out["VBigTestSizes"] = f"{100 * max(x['test'] / x['mean'] for x in d['sets'].values()):.0f}"
     x = d["sets"]["188_N100000"]
     out["VBigNSizes"] = f"{round(x['rejection'][0] * x['passing'][0]):,}".replace(",", "{,}")
     return out
