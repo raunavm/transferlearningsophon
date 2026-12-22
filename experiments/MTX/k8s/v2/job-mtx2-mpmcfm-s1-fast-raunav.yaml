@@ -37,7 +37,7 @@ spec:
         - name: REGION
           value: "us-west,us-central"
         - name: REPO_REF
-          value: "ssl-fast.2"
+          value: "ssl-fast.3"
         args:
         - |
           set -euo pipefail
