@@ -73,7 +73,7 @@ def _run_products(d: pathlib.Path, run: str) -> None:
         _write(d / c / f"{run}.json", {**_curves(0.6 + 0.1 * k), "model": run, "family": SS.FAMILIES[c]})
     for s in SS.SIGNALS:
         doc = _read(DATA / f"xbx_v5/{s}/mtx-l188-s1.json")
-        doc.update(model=run, readout="pooled particle tokens (extract_v2 pooled.npy)")
+        doc.update(model=run, readout="pooled particle tokens (extract_v2 pooled.npy)", checkpoint_sha256=f"ckpt{k}")
         doc["signals"][s]["linear"]["eps_s_at_star"] = 0.50 + 0.01 * k
         _write(d / SS.XBX / s / f"{run}.json", doc)
 
@@ -192,6 +192,7 @@ BAD = {
     "an attentive probe on fewer jets": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(n_read=100000)), "training"),
     "an attentive accuracy not its bootstrap's": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(test_accuracy=0.5)),
                                                   "accuracy"),
+    "a resonance fit of another epoch": (_edit(f"{SS.XBX}/xbs/{RUNS[1]}.json", lambda x: x.update(checkpoint_sha256="0")), "checkpoint"),
     "an untrained resonance fit": (_edit(f"{SS.XBX}/xbb/{RUNS[0]}.json", lambda x: x.update(checkpoint="init")), "checkpoint"),
     "fine-tuning from another run": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["init_checkpoint"].update(
         run_dir="/data/x/mtx-mpmcfm-s2")), "start"),
