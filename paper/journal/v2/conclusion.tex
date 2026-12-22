@@ -5,7 +5,8 @@ depends on which distinctions the downstream analysis requires and on how the
 network is read out. In Sophon, most distinctions that coarse labels hide from the
 class token remain in the particle tokens. The choice of labels
 matters most for a linear classifier on the class token or when few labeled
-jets are available. The separation of bottom from charm decays depends on which
+jets are available. \ifdefined\VSslName\sslcase{ConAcc}{\VSslCaseAcc} \sslcase{ConBb}{\VSslCaseBb} \fi
+The separation of bottom from charm decays depends on which
 quark flavors the labels still distinguish, and overall accuracy can favor a different model
 from the one that best rejects the relevant background. Pretrained models
 should be compared at the signal efficiency and with the readout intended for

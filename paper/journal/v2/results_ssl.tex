@@ -1,0 +1,14 @@
+\subsection{Pretraining without labels}\label{sec:sslresults}
+
+The self-supervised model extends the comparison to no labels at all. We read it out from the particle tokens or by
+fine-tuning, in the same way as the label sets. The attentive probe on its frozen particle tokens reaches an accuracy of
+\VSslAccAttn\% on the original classes, and \VReadAttnAccInit\% on an untrained network
+(figure~\ref{fig:rankings}(d) and table~\ref{tab:mlpgap}). \sslcase{ResAcc}{\VSslCaseAcc}
+
+\sslcase{ResBb}{\VSslCaseBb}
+
+After fine-tuning on \VProbeNTrain{} labeled jets the self-supervised model reaches \VSslAccFt\% accuracy and
+\VSslEffFtBb\% bottom efficiency at 1\% charm acceptance, compared with \VFtJcTwoCoarse\% and
+\VReadEffFtBbCoarse\% for the nested \Kcoarse-class model. Training from scratch gives
+\VFtJcTwoScratch\% and \VReadEffFtBbScratch\%. Figure~\ref{fig:finetune} shows the accuracy at
+every training size.

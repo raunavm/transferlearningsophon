@@ -41,5 +41,7 @@ benchmarks change both the inputs and the task, so we cannot attribute their
 weak dependence on label granularity after fine-tuning solely to missing track
 information. The bottom--charm comparison after fine-tuning covers only the
 largest sample, and fitting the new classification head before updating the
-network~\cite{kumar} may reduce the loss at small samples. Finally, we estimate the training variability from only two
+network~\cite{kumar} may reduce the loss at small samples. \ifdefined\VSslName We tested one self-supervised method with one set of hyperparameters. It sees the same jets for the same
+number of epochs as the supervised models but takes more GPU time, and its training jets are still sampled with weights
+computed from the original classes. \fi Finally, we estimate the training variability from only two
 or three runs per label set and one per random grouping.

@@ -11,7 +11,7 @@ original classes, \VReadLeptonShareWord{} of them between electrons and muons. A
 probe on the frozen particle tokens loses \absmean{\TpVReadGapAttnFullCoarseRaw} points and
 fine-tuning \absmean{\TpVReadGapFtFullCoarseRaw} points. Coarse labels thus
 hide most distinctions from the class token rather than erase them. Removing quark flavor from every label weakens the separation of bottom from
-charm decays in every readout, but flavor labels on other decays can preserve part of it. Merging only
+charm decays in every readout, but flavor labels on other decays can preserve part of it. \ifdefined\VSslName\sslcase{AbsAcc}{\VSslCaseAcc} \sslcase{AbsBb}{\VSslCaseBb} \else Merging only
 the flavor labels of background jets leaves the accuracy almost unchanged but costs a linear
-probe \VRejDropQcdBFullResPct\% of its light-jet rejection at 90\% efficiency. Overall accuracy can therefore
+probe \VRejDropQcdBFullResPct\% of its light-jet rejection at 90\% efficiency. \fi Overall accuracy can therefore
 obscure the value of pretraining labels for a particular measurement.
