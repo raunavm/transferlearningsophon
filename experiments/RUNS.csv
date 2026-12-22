@@ -4051,4 +4051,5 @@ mtx2-tests-meantok5-75477cb-raunav,2026-12-22T07:10Z,completed,"7 passed",experi
 audit-r2d-raunav,2026-12-22T07:10Z,deleted,"with audit-r2d2-raunav: agent gone, results saved in audit/audit_r2_d_1221/final_pods",
 mtx2-mpmcfm-s3-fast-raunav,2026-12-22T07:11Z,failed,"check out of memory on 16 GB cards (one-GPU reference step does not fit); no comparison made, run 3 untouched",
 mtx2-mpmcfm-s1-fast-raunav,2026-12-22T07:12Z,relaunched,"run 1 only, no 16 GB cards (b66057c3, tag ssl-fast.2); the three old -fast jobs deleted; runs 2 and 3 follow after run 1's first fast epoch",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-fast-raunav.yaml
-mtx2-tests-fastcards-b66057c-raunav,2026-12-22T07:12Z,launched,"two-GPU spec tests",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fastcards-b66057c-raunav.yaml
+mtx2-tests-fastcards-b66057c-raunav,2026-12-22T07:12Z,completed,"7 passed 4 warnings",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fastcards-b66057c-raunav.yaml
+render-v2figs-1d3dd92-raunav,2026-12-22T07:21Z,launched,"measured figure check of the framing branch",experiments/FIGS/k8s/job-render-v2figs-1d3dd92-raunav.yaml

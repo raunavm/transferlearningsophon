@@ -7,6 +7,7 @@ and the batch-normalization statistics must agree to rounding, in float32 and in
 steps on the same batches must give the same mean loss within its error. Also times both. Reads /data, writes FILE.
 With fewer GPUs than ranks the ranks share one (gloo)."""
 import argparse
+import copy
 import json
 import os
 import pathlib
@@ -41,7 +42,7 @@ def build(a, cfg, dev, resume=None):
     opt, _ = pv.make_optimizer(model, a.start_lr, a.num_epochs)
     scaler = torch.cuda.amp.GradScaler()
     model.load_state_dict(resume["model"])
-    pv.load_optimizer_state(opt, resume["optimizer"])
+    pv.load_optimizer_state(opt, copy.deepcopy(resume["optimizer"]))     # torch keeps the tensors it is given: the next run needs them unchanged
     scaler.load_state_dict(resume["scaler"])
     pv.set_trimmer_counters(model, resume["trimmer_counters"])
     model.train()

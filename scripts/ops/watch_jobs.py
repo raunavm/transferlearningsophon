@@ -15,7 +15,7 @@ SSL = [f"mtx2-mpmcfm-s{k}-raunav" for k in (1, 2, 3)]
 WAITING = [f"mtx2-mpmcfm-s{k}-fast-raunav" for k in (1, 2, 3)]
 FLAV = ["mtx2-flavf1r-s3-raunav", "mtx2-flavf1-s3-raunav"]
 JOBS = SSL + WAITING + FLAV + ["meantoken-x-rand2p4-s2-rand2p5-s2-raunav", "pull-host-raunav"] + sys.argv[1:]
-EPOCHS = {(SSL[0], 18), (SSL[0], 38)}
+EPOCHS = {(j, e) for j in (SSL[0], WAITING[0]) for e in (18, 38)}
 STATE = pathlib.Path(__file__).with_name("watch_jobs_state.txt")
 
 
@@ -40,10 +40,11 @@ def events():
             out.append(f"{n} started: phase {phase} on {p['spec'].get('nodeName')}")
         if job in SSL + FLAV + JOBS[8:9] and phase in ("Failed", "Unknown"):
             out.append(f"{n} pod {phase} {p['status'].get('reason', '')}")
-        if job in SSL + FLAV and phase == "Running":
+        if job in SSL + WAITING + FLAV and phase == "Running":
             log = kubectl("logs", n, "--since=45m")
+            idle = job in WAITING and not re.search(r"epoch \d+ done", kubectl("logs", n, "--tail=2000"))     # still waiting for FAST_GO
             started = time.mktime(time.strptime(p["status"]["startTime"], "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
-            if not log.strip() and time.time() - started > 5400:
+            if not idle and not log.strip() and time.time() - started > 5400:
                 out.append(f"{n} log silent for 45 min at {time.strftime('%H:%M')}")
             for e, rest in re.findall(r"epoch (\d+) done:(.*)", log):
                 if (job, int(e)) in EPOCHS:

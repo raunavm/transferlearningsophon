@@ -7,6 +7,7 @@ loss term is divided by the whole batch's number of rows, and the gradients are 
 the one-GPU code is rounding and which random numbers dropout draws on rank 1 (experiments/MTX/check_ssl_fast.py).
 Also changed: Ranger and the EMA update run on all tensors at once (the same arithmetic), and attention goes through
 torch's scaled_dot_product_attention instead of bmm + softmax (the same function)."""
+import atexit
 import datetime
 import math
 import os
@@ -174,6 +175,7 @@ class Fast:
                 os.environ["SSL_FAST_PORT"] = str(s.getsockname()[1])
             self.worker = subprocess.Popen([sys.executable, *sys.argv], env={**os.environ, RANK_ENV: "1"})
             threading.Thread(target=self._watch, daemon=True).start()
+            atexit.register(self._end)
             _connect(0, world, self.dev)
 
     def _watch(self):
@@ -181,6 +183,12 @@ class Fast:
         if self.worker is not None and rc != 0:
             print(f"FATAL: the second GPU's process ended (rc {rc})", flush=True)
             os._exit(1)
+
+    def _end(self):
+        """Rank 0 is exiting: rank 1 would wait for its next batch for hours."""
+        w, self.worker = self.worker, None
+        if w is not None:
+            w.kill()
 
     def set_epoch(self, seed: int):
         """The seed of rank 1's dropout this epoch (rank 0 draws from the run's own)."""

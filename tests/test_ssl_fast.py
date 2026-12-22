@@ -87,6 +87,52 @@ def test_the_all_tensor_ranger_step_is_weavers():
         assert s.keys() == sb["inner"]["state"][k].keys() and s["step"] == sb["inner"]["state"][k]["step"]
 
 
+def test_the_check_starts_every_comparison_from_the_saved_state(monkeypatch):
+    """22 Dec: torch's load_state_dict keeps the tensors it is given, so the first comparison's steps moved the saved
+    momentum the next one started from."""
+    pytest.importorskip("weaver")
+    import types
+
+    from weaver.utils.nn.optimizer.ranger import Ranger
+    import check_ssl_fast as C
+    torch.manual_seed(0)
+    net = torch.nn.Linear(4, 3)
+    ranger = lambda m, *a: (Ranger(m.parameters(), lr=1e-2), None)  # noqa: E731
+
+    def steps(m, opt):
+        for _ in range(8):
+            opt.zero_grad()
+            m(torch.randn(5, 4)).square().sum().backward()
+            opt.step()
+    opt = ranger(net)[0]
+    steps(net, opt)
+    st = copy.deepcopy({"model": net.state_dict(), "optimizer": C.pv.optimizer_state(opt), "scaler": {}, "trimmer_counters": None})
+    was = copy.deepcopy(st["optimizer"])
+    monkeypatch.setattr(C.pv, "make_model", lambda *a: (torch.nn.Linear(4, 3), None))
+    monkeypatch.setattr(C.pv, "objective_kind", lambda a: None)
+    monkeypatch.setattr(C.pv, "make_optimizer", ranger)
+    monkeypatch.setattr(C.pv, "set_trimmer_counters", lambda *a: None)
+    monkeypatch.setattr(C.torch.cuda.amp, "GradScaler", lambda: types.SimpleNamespace(load_state_dict=lambda s: None))
+    m, o, _ = C.build(types.SimpleNamespace(seed=1, start_lr=1e-2, num_epochs=80), None, "cpu", st)
+    steps(m, o)
+    for k, s in was["inner"]["state"].items():
+        for name in ("exp_avg", "exp_avg_sq"):
+            assert torch.equal(s[name], st["optimizer"]["inner"]["state"][k][name]), name
+    assert all(torch.equal(x, y) for x, y in zip(was["slow"], st["optimizer"]["slow"]))
+
+
+def test_the_second_process_ends_with_the_first():
+    import subprocess
+    import types
+
+    import ssl_fast as SF
+    w = subprocess.Popen(["sleep", "60"])
+    held = types.SimpleNamespace(worker=w)
+    SF.Fast._end(held)
+    assert w.wait(timeout=10) != 0 and held.worker is None
+    SF.Fast._end(held)                                            # after close() there is nothing left to end
+
+
 def test_the_two_gpu_specs_check_first_and_wait_for_the_old_job_to_go():
     import importlib.util
     import subprocess
