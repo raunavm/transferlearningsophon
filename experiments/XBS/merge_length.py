@@ -40,6 +40,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     todo = {}
     for f in sorted(a.fits.glob("xb[bs]/*.json")):
+        if not f.stem.startswith(("mtx-", "init-")):         # the paper's networks; no refit of the released checkpoint
+            continue
         doc, sig = json.loads(f.read_text()), f.parent.name
         if doc["signals"][sig].get("head"):
             doc = merge(doc, sig, json.loads((a.length / sig / f.name).read_text()))
