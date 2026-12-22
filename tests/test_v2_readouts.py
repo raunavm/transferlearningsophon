@@ -80,7 +80,7 @@ def test_a_clause_of_the_text_that_fails_stops_the_build(key, value):
 
 def test_table_c3_has_every_column_in_every_row(built):
     rows = [ln for ln in built[2].splitlines() if ln.count("&") >= 3 and "multicolumn{2}" not in ln]
-    assert all(ln.count("&") == 5 for ln in rows) and len(rows) == 1 + 5 + 1 + 2 + 5 + 2
+    assert all(ln.count("&") == 5 for ln in rows) and len(rows) == 1 + 5 + 1 + 2 + 2 * (5 + 2)      # JetClass
     assert re.search(r"untrained & 10\.17", built[2])
 
 
@@ -142,9 +142,9 @@ def test_the_test_sample_spread_of_the_efficiencies(built, tmp_path):
 
 
 def test_frozen_feature_gpu_hours():
-    """The 340 hours of the job records and the attentive probes' own clocks (62.9 h)."""
+    """The hours of the job records (340, the mean-token features) and the attentive probes' own clocks (62.9 h)."""
     s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in (DATA / "attn").glob("*.json"))
-    assert s / 3600 == pytest.approx(62.9, abs=0.1) and VR.frozen_gpu_hours(DATA) == "400"
+    assert s / 3600 == pytest.approx(62.9, abs=0.1) and VR.frozen_gpu_hours(DATA) == "430"
 
 
 def test_the_comparison_at_1000_jets(built):
