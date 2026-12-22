@@ -4146,3 +4146,4 @@ mtx2-tests-ev2-1025d1b-raunav,2026-12-22T19:14Z,complete,"full suite of ssl-eval
 mtx2-tests-evlate-5bf3624-raunav,2026-12-22T19:14Z,failed,"builder of the large pair samples; result: no test ran, a file name in the list does not exist",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evlate-5bf3624-raunav.yaml
 mtx2-tests-evlate-2eac047-raunav,2026-12-22T19:14Z,failed,"large pair builder after the merge; result: 51 passed, 3 failed (test setup), repaired in 287bf15e",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evlate-2eac047-raunav.yaml
 mtx2-tests-evlate-52f52f7-raunav,2026-12-22T19:14Z,deleted,"builder and rehearsal tests; an import was missing, replaced by 287bf15",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evlate-52f52f7-raunav.yaml
+mtx2-tests-evlate-287bf15-raunav,2026-12-22T19:16Z,complete,builder of the large pair samples and rehearsal tests; result: 54 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evlate-287bf15-raunav.yaml
