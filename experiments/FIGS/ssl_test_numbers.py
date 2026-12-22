@@ -122,7 +122,7 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
         for s in SS.SIGNALS:
             doc = read(f"xbx_v5/{s}/{ms['188'][0]}.json")
             doc["signals"][s]["linear"]["eps_s_at_star"] = res[s][k]
-            put(f"{SS.XBX}/{s}/{m}.json", {**doc, "model": m, "readout": "pooled (test)"})
+            put(f"{SS.XBX}/{s}/{m}.json", {**doc, "model": m, "checkpoint_sha256": sha, "readout": "pooled (test)"})
 
     # the fine-tuning read-out: every cell of the builder, its recipe, the label sets' test jets
     fixed = {k.split("/")[0]: c for k, c in read("budget/fixed_metrics.json")["cells"].items()}
