@@ -189,6 +189,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(split_overlaps(data))
     out.update(test_spread(data, effs))
     out.update(big_pairs(data, ssl))
+    out.update(big_sizes(data))
     out.update(big_random(data, [a for a in R.RAND], R.merge_status(pathlib.Path(__file__).resolve().parents[2])))
     out["VFrozenGpuHours"] = frozen_gpu_hours(data)
     out.update(small_sample(small_values(data, mem)))
@@ -428,6 +429,21 @@ def big_random(data: pathlib.Path, arms: list, status: dict) -> dict:
         if w == "Lin" and not (abs(m["merged"][0] - m["apart"][0]) < spread and
                                m["merged"][0] - s["17"]["mean"] > 3 * np.hypot(m["merged"][1], s["17"]["sd"])):
             raise SystemExit(f"FATAL: v2_readouts: random groupings, linear probe: {v}, 17 classes {s['17']['mean']}")
+    return out
+
+
+def big_sizes(data: pathlib.Path) -> dict:
+    """Section 4.3: the charm rejection at 90% bottom efficiency after fine-tuning on fewer jets (large_pair_rejection.py
+    --sizes), and the ratio of the 188- to the nested 17-class model, its uncertainty as in big_pairs."""
+    d, out = json.loads((data / "large_pairs/sizes.json").read_text())["bb_vs_cc"]["fine-tuned"]["0.9"], {}
+    for w, n in (("EFour", 10_000), ("EFive", 100_000)):
+        for a, k in (("Full", "188"), ("Mid", "43"), ("Coarse", "17")):
+            out[f"VBig{w}{a}"] = raw(d["sets"][f"{k}_N{n}"]["mean"], d["sets"][f"{k}_N{n}"]["sd"])
+        out[f"VBigN{w}"] = f"{n:,}".replace(",", "{,}")
+        r = d["ratios"][f"188_N{n}/17_N{n}"]
+        out[f"VBigRatio{w}"] = rf"{r['ratio']:.1f}\,$\pm$\,{np.hypot(r['sd_of_means'], r['test']):.1f}"
+    x = d["sets"]["188_N100000"]
+    out["VBigNSizes"] = f"{round(x['rejection'][0] * x['passing'][0]):,}".replace(",", "{,}")
     return out
 
 
