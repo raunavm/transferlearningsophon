@@ -894,7 +894,9 @@ def test_fig3_takes_only_the_curves_of_the_rejection_table(tmp_path, monkeypatch
         V.big_curves("linear")
     src = ROOT / "experiments/FIGS/data/v2"
     for f in (src / "curves_v2/pairs188_probe_rwc").glob("mtx-*.json"):
-        (d / f.name).write_text(f.read_text())
+        doc = json.loads(f.read_text())
+        doc["curves"][V.BBCC]["cut"] = {"eps_s": 0.5}       # as on a large sample, enough background jets pass at 90%
+        (d / f.name).write_text(json.dumps(doc))
     (d / "DONE").touch()
     (tmp_path / "large_pairs").mkdir()
     doc = json.loads((src / "large_pairs/rejection.json").read_text())
