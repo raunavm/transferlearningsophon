@@ -1,84 +1,119 @@
-% The self-supervised model's sentences for every case (user brief 22 Dec, item 2). The build chooses the case from the
-% numbers: \VSslCaseAcc for the 188-class accuracy and \VSslCaseBb for X->bb at 1% X->cc acceptance, each one of
+% The self-supervised model's sentences for every case. The build chooses the case of each measure and readout from the
+% numbers (v2_ssl.case_macros): \VSslCase{Acc,Bb,BigBb} for the attentive probe and \VSslCaseFt{Acc,Bb,BigBb} after
+% fine-tuning, for the 188-class accuracy, the X->bb efficiency at 1% X->cc and the rejection at 90%. Each is one of
 %   below   significantly below the nested 17-class model
-%   level   no significant difference from it
+%   level   the difference from it is not resolved
 %   above   significantly above it and significantly below the 188-class model
-%   full    significantly above it and no significant difference from the 188-class model
+%   full    significantly above it, the difference from the 188-class model is not resolved
+% \VSslFtSame{Acc,Bb,BigBb} is yes when the two readouts fall in the same case, else no.
 \newcommand{\sslcase}[2]{\csname Ssl#1#2\endcsname}
 %
-% --- results, accuracy
-\newcommand{\SslResAccbelow}{This is \absv{\TpVSslGapAttnAccCoarseRaw} percentage points below the nested \Kcoarse-class
-model. Even labels that merge all quark flavors teach the network more about the original classes than predicting hidden
-particles does.}
-\newcommand{\SslResAcclevel}{This does not differ significantly from the \VReadAttnAccCoarse\% of the nested
-\Kcoarse-class model. What the coarsest labels teach the network about the original classes can thus also be learned
-without labels.}
-\newcommand{\SslResAccabove}{This is \absv{\TpVSslGapAttnAccCoarseRaw} percentage points above the nested \Kcoarse-class
-model and \absv{\TpVSslGapAttnAccFullRaw} points below the \Kfull-class model. The coarsest labels are therefore worse
-than none for naming the decay, while fine labels still help.}
-\newcommand{\SslResAccfull}{This is \absv{\TpVSslGapAttnAccCoarseRaw} percentage points above the nested \Kcoarse-class
-model and does not differ significantly from the \Kfull-class model. Fine labels thus give no measurable advantage for
-naming the decay here, and the coarsest labels are worse than none.}
+% --- results, after "is X%, "
+\newcommand{\SslResAttnAccbelow}{\absv{\TpVSslGapAttnAccCoarseRaw} percentage points below the nested \Kcoarse-class model}
+\newcommand{\SslResAttnAcclevel}{and its difference of \TpVSslGapAttnAccCoarseRaw{} percentage points from the nested
+\Kcoarse-class model is not resolved}
+\newcommand{\SslResAttnAccabove}{\absv{\TpVSslGapAttnAccCoarseRaw} percentage points above the nested \Kcoarse-class model and
+\absv{\TpVSslGapAttnAccFullRaw} points below the \Kfull-class model}
+\newcommand{\SslResAttnAccfull}{\absv{\TpVSslGapAttnAccCoarseRaw} percentage points above the nested \Kcoarse-class model, and
+its difference of \TpVSslGapAttnAccFullRaw{} points from the \Kfull-class model is not resolved}
+\newcommand{\SslResFtAccbelow}{\absv{\TpVSslGapFtAccCoarseRaw} percentage points below the nested \Kcoarse-class model}
+\newcommand{\SslResFtAcclevel}{and its difference of \TpVSslGapFtAccCoarseRaw{} percentage points from the nested
+\Kcoarse-class model is not resolved}
+\newcommand{\SslResFtAccabove}{\absv{\TpVSslGapFtAccCoarseRaw} percentage points above the nested \Kcoarse-class model and
+\absv{\TpVSslGapFtAccFullRaw} points below the \Kfull-class model}
+\newcommand{\SslResFtAccfull}{\absv{\TpVSslGapFtAccCoarseRaw} percentage points above the nested \Kcoarse-class model, and
+its difference of \TpVSslGapFtAccFullRaw{} points from the \Kfull-class model is not resolved}
+\newcommand{\SslResAttnBbbelow}{\absv{\TpVSslGapAttnBbCoarseRaw} percentage points below the nested \Kcoarse-class model}
+\newcommand{\SslResAttnBblevel}{and its difference of \TpVSslGapAttnBbCoarseRaw{} percentage points from the nested
+\Kcoarse-class model is not resolved}
+\newcommand{\SslResAttnBbabove}{\absv{\TpVSslGapAttnBbCoarseRaw} percentage points above the nested \Kcoarse-class model and
+\absv{\TpVSslGapAttnBbFullRaw} points below the \Kfull-class model}
+\newcommand{\SslResAttnBbfull}{\absv{\TpVSslGapAttnBbCoarseRaw} percentage points above the nested \Kcoarse-class model, and
+its difference of \TpVSslGapAttnBbFullRaw{} points from the \Kfull-class model is not resolved}
+\newcommand{\SslResFtBbbelow}{\absv{\TpVSslGapFtBbCoarseRaw} percentage points below the nested \Kcoarse-class model}
+\newcommand{\SslResFtBblevel}{and its difference of \TpVSslGapFtBbCoarseRaw{} percentage points from the nested
+\Kcoarse-class model is not resolved}
+\newcommand{\SslResFtBbabove}{\absv{\TpVSslGapFtBbCoarseRaw} percentage points above the nested \Kcoarse-class model and
+\absv{\TpVSslGapFtBbFullRaw} points below the \Kfull-class model}
+\newcommand{\SslResFtBbfull}{\absv{\TpVSslGapFtBbCoarseRaw} percentage points above the nested \Kcoarse-class model, and
+its difference of \TpVSslGapFtBbFullRaw{} points from the \Kfull-class model is not resolved}
 %
-% --- results, bottom against charm
-\newcommand{\SslResBbbelow}{The efficiency for $X\to b\bar b$ at 1\% charm acceptance is \VSslEffAttnBb\%, compared with
-\VReadEffAttnBbCoarse\% for the \Kcoarse-class model and \VReadEffAttnBbInit\% for an untrained network. Labels that never
-separate quark flavors still help the network to encode it.}
-\newcommand{\SslResBblevel}{The efficiency for $X\to b\bar b$ at 1\% charm acceptance is \VSslEffAttnBb\%, which does not
-differ significantly from the \VReadEffAttnBbCoarse\% of the \Kcoarse-class model. An untrained network reaches
-\VReadEffAttnBbInit\%. The flavor information of a model whose labels separate no quark flavor can therefore be learned
-from the jets alone.}
-\newcommand{\SslResBbabove}{The efficiency for $X\to b\bar b$ at 1\% charm acceptance is \VSslEffAttnBb\%, between the
-\VReadEffAttnBbCoarse\% of the \Kcoarse-class model and the \VReadEffAttnBbFull\% of the \Kfull-class model. Labels that
-merge quark flavors therefore leave less flavor information in the network than no labels.}
-\newcommand{\SslResBbfull}{The efficiency for $X\to b\bar b$ at 1\% charm acceptance is \VSslEffAttnBb\%, which does not
-differ significantly from the \VReadEffAttnBbFull\% of the \Kfull-class model, whereas the \Kcoarse-class model reaches
-\VReadEffAttnBbCoarse\%. Merging quark flavors in the labels therefore costs flavor information that pretraining without
-labels retains.}
+% --- results, the rejection at 90%, after the ratio to the nested 17-class model
+\newcommand{\SslResBigbelow}{so it rejects less charm}
+\newcommand{\SslResBiglevel}{a difference that is not resolved}
+\newcommand{\SslResBigabove}{so it rejects more charm than that model but less than the \Kfull-class model}
+\newcommand{\SslResBigfull}{so it rejects more charm than that model, while its difference from the \Kfull-class model is not
+resolved}
 %
-% --- abstract (one sentence, accuracy then bottom against charm)
-\newcommand{\SslAbsAccbelow}{A self-supervised model pretrained on the same jets without labels is less accurate than the
-\Kcoarse-class model}
-\newcommand{\SslAbsAcclevel}{A self-supervised model pretrained on the same jets without labels matches the accuracy of the
-\Kcoarse-class model}
-\newcommand{\SslAbsAccabove}{A self-supervised model pretrained on the same jets without labels is more accurate than the
-\Kcoarse-class model but less than the \Kfull-class model}
-\newcommand{\SslAbsAccfull}{A self-supervised model pretrained on the same jets without labels matches the accuracy of the
-\Kfull-class model}
-\newcommand{\SslAbsBbbelow}{and separates bottom from charm less well.}
-\newcommand{\SslAbsBblevel}{and separates bottom from charm as well as that model.}
-\newcommand{\SslAbsBbabove}{and separates bottom from charm better than labels without quark flavor.}
-\newcommand{\SslAbsBbfull}{and separates bottom from charm as well as the finest labels.}
+% --- results, what the attentive probe says about the labels
+\newcommand{\SslMeanAccbelow}{With the attentive probe, even the coarsest labels thus teach the network more about the original
+classes than this self-supervised objective.}
+\newcommand{\SslMeanAcclevel}{The attentive probe thus does not separate the coarsest labels from this self-supervised
+objective in accuracy.}
+\newcommand{\SslMeanAccabove}{With the attentive probe, the coarsest labels thus teach the network less about the original
+classes than this self-supervised objective.}
+\newcommand{\SslMeanAccfull}{With the attentive probe, the coarsest labels thus teach the network less about the original
+classes than this self-supervised objective.}
+%
+% --- abstract, after "With an attentive probe, a self-supervised model pretrained on the same jets without labels"
+\newcommand{\SslAbsAccbelow}{is less accurate than the \Kcoarse-class model}
+\newcommand{\SslAbsAcclevel}{differs from the \Kcoarse-class model by \TpVSslGapAttnAccCoarseRaw{} points in accuracy}
+\newcommand{\SslAbsAccabove}{lies between the \Kcoarse- and \Kfull-class models in accuracy}
+\newcommand{\SslAbsAccfull}{is more accurate than the \Kcoarse-class model}
+\newcommand{\SslAbsBbbelow}{keeps fewer bottom decays than the \Kcoarse-class model}
+\newcommand{\SslAbsBblevel}{differs from it by \TpVSslGapAttnBbCoarseRaw{} points in bottom efficiency, which is not resolved}
+\newcommand{\SslAbsBbabove}{keeps more bottom decays than the \Kcoarse-class model}
+\newcommand{\SslAbsBbfull}{keeps more bottom decays than the \Kcoarse-class model}
+\newcommand{\SslAbsFtAccyes}{}
+\newcommand{\SslAbsFtAccno}{ After fine-tuning, its accuracy \sslcase{AbsFt}{\VSslCaseFtAcc}.}
+\newcommand{\SslAbsFtBbyes}{}
+\newcommand{\SslAbsFtBbno}{ Its fine-tuned bottom efficiency \sslcase{AbsFt}{\VSslCaseFtBb}.}
+\newcommand{\SslAbsFtbelow}{falls below that model}
+\newcommand{\SslAbsFtlevel}{is not resolved from that model}
+\newcommand{\SslAbsFtabove}{exceeds that model}
+\newcommand{\SslAbsFtfull}{exceeds that model}
+%
+% --- the fine-tuned readout in the abstract, introduction and conclusion, after "it" or "the self-supervised model"
+\newcommand{\SslFtBbbelow}{falls below the \Kcoarse-class model}
+\newcommand{\SslFtBblevel}{is not resolved from the \Kcoarse-class model}
+\newcommand{\SslFtBbabove}{lies between the \Kcoarse- and \Kfull-class models}
+\newcommand{\SslFtBbfull}{exceeds the \Kcoarse-class model and is not resolved from the \Kfull-class model}
+\newcommand{\SslFtAccbelow}{falls below the \Kcoarse-class model}
+\newcommand{\SslFtAcclevel}{is not resolved from the \Kcoarse-class model}
+\newcommand{\SslFtAccabove}{lies between the \Kcoarse- and \Kfull-class models}
+\newcommand{\SslFtAccfull}{exceeds the \Kcoarse-class model and is not resolved from the \Kfull-class model}
 %
 % --- end of the introduction
-\newcommand{\SslIntAccbelow}{Without any labels, the same network learns the original classes less well than with the
-\Kcoarse{} nested classes.}
-\newcommand{\SslIntAcclevel}{Without any labels, the same network learns the original classes as well as with the
-\Kcoarse{} nested classes.}
-\newcommand{\SslIntAccabove}{Without any labels, the same network learns the original classes better than with the
-\Kcoarse{} nested classes, though less well than with all \Kfull.}
-\newcommand{\SslIntAccfull}{Without any labels, the same network learns the original classes as well as with all \Kfull{}
-labels.}
-\newcommand{\SslIntBbbelow}{It also separates bottom from charm less well than that model, whose labels name no quark
-flavor.}
-\newcommand{\SslIntBblevel}{It separates bottom from charm as well as a model whose labels name no quark flavor.}
-\newcommand{\SslIntBbabove}{It separates bottom from charm better than a model whose labels name no quark flavor, but
-less well than the \Kfull-class model.}
-\newcommand{\SslIntBbfull}{It separates bottom from charm as well as the \Kfull-class model.}
+\newcommand{\SslIntAccbelow}{Without any labels, the network read by the attentive probe is less accurate on the original
+classes than with the \Kcoarse{} nested classes.}
+\newcommand{\SslIntAcclevel}{Without any labels, the network read by the attentive probe differs in accuracy from the nested
+\Kcoarse-class model by \TpVSslGapAttnAccCoarseRaw{} points, which is not resolved.}
+\newcommand{\SslIntAccabove}{Without any labels, the network read by the attentive probe is more accurate on the original classes
+than with the \Kcoarse{} nested classes and less accurate than with all \Kfull.}
+\newcommand{\SslIntAccfull}{Without any labels, the network read by the attentive probe is more accurate on the original classes
+than with the \Kcoarse{} nested classes, and its difference of \TpVSslGapAttnAccFullRaw{} points from the \Kfull-class model
+is not resolved.}
+\newcommand{\SslIntFtAccyes}{The same holds after fine-tuning.}
+\newcommand{\SslIntFtAccno}{After fine-tuning, its accuracy \sslcase{FtAcc}{\VSslCaseFtAcc}.}
+\newcommand{\SslIntBbbelow}{With this probe it also keeps fewer bottom decays at 1\% charm acceptance than the nested
+\Kcoarse-class model.}
+\newcommand{\SslIntBblevel}{With this probe its bottom efficiency at 1\% charm acceptance differs from the nested \Kcoarse-class
+model by \TpVSslGapAttnBbCoarseRaw{} points, which is not resolved.}
+\newcommand{\SslIntBbabove}{With this probe it keeps more bottom decays at 1\% charm acceptance than the nested \Kcoarse-class
+model and fewer than the \Kfull-class model.}
+\newcommand{\SslIntBbfull}{With this probe it keeps more bottom decays at 1\% charm acceptance than the nested \Kcoarse-class
+model, and its difference of \TpVSslGapAttnBbFullRaw{} points from the \Kfull-class model is not resolved.}
+\newcommand{\SslIntFtBbyes}{The order in bottom efficiency is the same after fine-tuning.}
+\newcommand{\SslIntFtBbno}{After fine-tuning, its bottom efficiency \sslcase{FtBb}{\VSslCaseFtBb}.}
 %
 % --- conclusion
-\newcommand{\SslConAccbelow}{Labels help at every granularity we tested. Even \Kcoarse{} nested classes teach the network
-more about the original classes than one self-supervised objective on the same jets.}
-\newcommand{\SslConAcclevel}{For naming the decay, \Kcoarse{} nested classes teach the network no more than one
-self-supervised objective on the same jets, whereas fine labels do.}
-\newcommand{\SslConAccabove}{For naming the decay, no labels are better than \Kcoarse{} nested classes, and fine labels are
-better than both.}
-\newcommand{\SslConAccfull}{For naming the decay, one self-supervised objective on the same jets replaces the
-\Kfull{} labels, whereas \Kcoarse{} nested classes do not.}
-\newcommand{\SslConBbbelow}{For bottom against charm the order is the same, although the \Kcoarse{} classes name no quark
-flavor.}
-\newcommand{\SslConBblevel}{For bottom against charm, labels that name no quark flavor are worth as much as no labels.}
-\newcommand{\SslConBbabove}{For bottom against charm, labels that name no quark flavor are worse than no labels, and labels
-that name it are best.}
-\newcommand{\SslConBbfull}{For bottom against charm, no labels are as good as labels that name the quark flavor and better
-than labels that do not.}
+\newcommand{\SslConAccbelow}{With the attentive probe, even \Kcoarse{} nested classes teach the network more about the original
+classes than one self-supervised objective on the same jets.}
+\newcommand{\SslConAcclevel}{With the attentive probe, the accuracies after pretraining with \Kcoarse{} nested classes and with one
+self-supervised objective on the same jets differ by \absv{\TpVSslGapAttnAccCoarseRaw} points, which is not resolved.}
+\newcommand{\SslConAccabove}{With the attentive probe, one self-supervised objective on the same jets gives a higher accuracy than
+\Kcoarse{} nested classes, and all \Kfull{} labels a higher one than both.}
+\newcommand{\SslConAccfull}{With the attentive probe, one self-supervised objective on the same jets gives a higher accuracy than
+\Kcoarse{} nested classes, and its difference from all \Kfull{} labels is not resolved.}
+\newcommand{\SslConFtAccyes}{The accuracy after fine-tuning gives the same picture.}
+\newcommand{\SslConFtAccno}{After fine-tuning, the accuracy of the self-supervised model \sslcase{FtAcc}{\VSslCaseFtAcc}.}

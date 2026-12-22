@@ -102,9 +102,10 @@ def test_the_iop_source_prints_the_sentence_of_the_case(tmp_path, monkeypatch):
     used = [m for f in sorted(IOP.V2.glob("*.tex")) for m in re.findall(r"\\sslcase\{\w+\}\{\\\w+\}", f.read_text())]
     monkeypatch.setattr(IOP, "V2", tmp_path)
     assert len(used) >= 8
-    for case in ("below", "level", "above", "full"):
+    case_macros = {m for one in used for m in re.findall(r"\\(VSsl\w+)", one)} | {"VSslCaseFtAcc", "VSslCaseFtBb"}
+    for case, same in ((c, s) for c in ("below", "level", "above", "full") for s in ("yes", "no")):
         (tmp_path / "tables/numbers.tex").write_text(
-            "".join(f"\\newcommand{{\\{m}}}{{{case}}}\n" for m in ("VSslCaseAcc", "VSslCaseBb")))
+            "".join(f"\\newcommand{{\\{m}}}{{{same if 'Same' in m else case}}}\n" for m in sorted(case_macros)))
         for one in used:
             text = IOP.inline(one, set())
-            assert text and "sslcase" not in text and "newcommand" not in text and text.count("{") == text.count("}")
+            assert (text or (same == "yes" and "AbsFt" in one)) and "sslcase" not in text and "newcommand" not in text and text.count("{") == text.count("}")
