@@ -271,15 +271,14 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     ft = _row(t2, L, r"\textit{Fine-tuned}")
     assert [float(c.split(PM)[0]) for c in ft] == [37.0, 37.0, 37.0, 102.0, 37.0, 102.0]
     assert all(float(c.split(PM)[1]) == 1.0 for c in ft)
-    # the resonance table: its own rows unchanged, then two linear-probe blocks, the supervised one from xbx_v5
+    # the resonance table: one row more, below the label sets' of the same read-out (their mean-token fits)
     res, old = now["table_resonance.tex"], before["table_resonance.tex"]
-    assert res.startswith(old.split(r"\bottomrule")[0]) and res.endswith(old.split(r"\bottomrule")[1])
-    new = res.removeprefix(old.split(r"\bottomrule")[0])
-    assert _row(new, L, r"\textit{Linear probe on the mean particle token}") == [f"52.00{PM}1.00"] * 2
+    mean = r"\textit{Linear probe on the mean particle token}"
+    assert mean in old and L not in old
+    assert [ln for ln in res.splitlines() if not ln.startswith(L + " & ")] == old.splitlines()
+    assert _row(res, L, mean) == [f"52.00{PM}1.00"] * 2 and res.count(f"{L} & ") == 1
     linear = [100 * _read(DATA / f"xbx_v5/xbb/mtx-l188-s{k}.json")["signals"]["xbb"]["linear"]["eps_s_at_star"] for k in (1, 2, 3)]
-    assert _row(new, "188 classes", r"\textit{Linear probe on the class token}")[0].split(PM)[0] == f"{sum(linear) / 3:.2f}"
-    assert L not in new.split(r"\textit{Linear probe on the mean")[0]
-    assert "The final rows" in V.set_captions(old) and "The final rows" not in V.set_captions(res)
+    assert _row(res, "188 classes", r"\textit{Linear probe on the class token}")[0].split(PM)[0] == f"{sum(linear) / 3:.2f}"
     assert "The two lower blocks use linear probes" in V.set_captions(res)
     # the size table: one more column in both blocks
     heads = [ln for ln in now["table_size.tex"].splitlines() if ln.startswith("Training jets")]
