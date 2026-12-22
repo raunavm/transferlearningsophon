@@ -3934,7 +3934,7 @@ audit-e-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1e",
 audit-i-raunav,2026-12-21T21:05Z,launched,"CPU pod for read-only audit item 1i",experiments/AUDIT/k8s/job-audit-i-raunav.yaml
 audit-b2-raunav,2026-12-21T21:08Z,launched,"as audit-b with the pretraining files mounted read-only",experiments/AUDIT/k8s/job-audit-b2-raunav.yaml
 mtx2-tests-meantok-6f70bea-raunav,2026-12-21T21:10Z,launched,"tests of the mean token probe jobs",experiments/MTX/k8s/v2/tests/job-mtx2-tests-meantok-6f70bea-raunav.yaml
-meantoken-x-l188-s1-raunav,2026-12-21T21:16Z,launched,"mean-token probes: one-model cost test (user 21 Dec 4; tag mtx-mt.1; tests meantok3-3627fb4 9 passed)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-l188-s1-raunav.yaml
+meantoken-x-l188-s1-raunav,2026-12-21T21:16Z,done,"mean-token probes: one-model cost test (user 21 Dec 4; tag mtx-mt.1; tests meantok3-3627fb4 9 passed)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-l188-s1-raunav.yaml
 merged-accuracy2-1221-raunav,2026-12-21T21:16Z,launched,"CPU: 188-class accuracy with e and mu merged, 10 parts (audit referees; tag merged-1221.2); merged-accuracy-1221-raunav (tag merged-1221.1) is the slow serial version, output unused",experiments/EVAL/k8s/v2/job-merged-accuracy2-1221-raunav.yaml
 small-pairs-1221-raunav,2026-12-21T21:16Z,launched,"CPU: bottom-charm at 1,000 and 10,000 labeled jets, class token (user brief 2d; tag smallpairs-1221.1)",experiments/EVAL/k8s/v2/job-small-pairs-1221-raunav.yaml
 audit-e2-raunav,2026-12-21T21:16Z,launched,"audit 1e second pod, 48 Gi (audit-e-raunav OOMKilled 21:15 UTC, two steps at once)",experiments/AUDIT/k8s/job-audit-e2-raunav.yaml
@@ -3943,7 +3943,7 @@ render-checkpoint-35366e0-raunav,2026-12-21T21:57Z,launched,"framing branch pape
 mtx2-tests-fram1-1daa231-raunav,2026-12-21T21:55Z,launched,"framing branch tests, part 1",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram1-1daa231-raunav.yaml
 mtx2-tests-fram2-1daa231-raunav,2026-12-21T21:57Z,launched,"framing branch tests, part 2",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fram2-1daa231-raunav.yaml
 mtx2-tests-meantok4-66546d4-raunav,2026-12-21T21:58Z,launched,"mean-token observers fix",experiments/MTX/k8s/v2/tests/job-mtx2-tests-meantok4-66546d4-raunav.yaml
-meantoken-x-l188-s1-raunav,2026-12-21T21:59Z,launched,"relaunch at mtx-mt.2 (first run failed at the JetClass step: observer genjet_sdmass not in the config; failed job deleted)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-l188-s1-raunav.yaml
+meantoken-x-l188-s1-raunav,2026-12-21T21:59Z,done,"relaunch at mtx-mt.2 (first run failed at the JetClass step: observer genjet_sdmass not in the config; failed job deleted)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-l188-s1-raunav.yaml
 render-checkpoint-35366e0-raunav,2026-12-21T21:49Z,completed,"framing branch render",experiments/FIGS/k8s/job-render-checkpoint-35366e0-raunav.yaml
 render-checkpoint-7cdfc1c-raunav,2026-12-21T22:03Z,completed,"framing branch render, 43 pages",experiments/FIGS/k8s/job-render-checkpoint-7cdfc1c-raunav.yaml
 render-checkpoint-1f7798a-raunav,2026-12-21T22:05Z,completed,"framing branch render",experiments/FIGS/k8s/job-render-checkpoint-1f7798a-raunav.yaml
@@ -3990,4 +3990,6 @@ mtx2-tests-suite5-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 5 o
 mtx2-tests-suite6-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 6 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite6-6e76ee5-raunav.yaml
 mtx2-tests-suite7-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 7 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite7-6e76ee5-raunav.yaml
 mtx2-tests-suite8-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 8 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite8-6e76ee5-raunav.yaml
-ssl-bench-raunav,2026-12-21T23:57Z,launched,"speed test of the SSL step: profile, 1/2/4 cards (user 21 Dec)",experiments/MTX/k8s/v2/job-ssl-bench-raunav.yaml
+ssl-bench-raunav,2026-12-21T23:57Z,done,"1 card 1,399 jets/s as it runs, 1,655 faster optimizer + attention; 2 cards 2,851; 4 cards 3,368 (~0.5 GPU-h)",experiments/MTX/k8s/v2/job-ssl-bench-raunav.yaml
+mtx2-tests-macros-15c0da1-raunav,2026-12-21T23:58Z,done,"macro test after its fix (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-macros-15c0da1-raunav.yaml
+ssl-bench2-raunav,2026-12-22T00:08Z,launched,"speed test: fused encoder and decoder blocks",experiments/MTX/k8s/v2/job-ssl-bench2-raunav.yaml
