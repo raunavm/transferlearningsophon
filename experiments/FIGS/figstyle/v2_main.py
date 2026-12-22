@@ -1883,7 +1883,8 @@ def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, g
                 for m, sd in [mean_sd(v)] for k in (-1, 1)]
         if key:                                  # a rejection: a log scale
             pad = (max(ends) / min(ends)) ** 0.08
-            _log_ticks(grid[0][c], min(ends) / pad, max(ends) * pad, steps=(1, 3))
+            lo, hi = min(ends) / pad, max(ends) * pad
+            _log_ticks(grid[0][c], lo, hi, steps=(1, 2, 5) if hi / lo < 12 else (1, 3))      # labels apart at 9 pt
             continue
         pad = 0.08 * (max(ends) - min(ends))
         grid[0][c].set_xlim(min(ends) - pad, max(ends) + pad)
