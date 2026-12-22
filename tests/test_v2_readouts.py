@@ -118,7 +118,9 @@ def test_jets_shared_between_samples(tmp_path):
 
 def test_the_test_sample_spread_of_the_efficiencies(built, tmp_path):
     """Appendix B.5: figure 2's means, the printed spreads by hand, and a difference within the spread stops the build."""
-    out, effs, _ = built
+    out = built[0]
+    eff = VR.efficiencies(DATA, VR.members(R, RUNS))
+    effs = {(w, dict(VR.EFF_PAIRS)[p], d): VR.gap(v, a, b) for (w, p), v in eff.items() for a, b, d in VR.STEPS}
     doc = json.loads((DATA / "checks/eff_test_spread.json").read_text())
     for w in VR.EFF_DIRS:
         d = doc[w]["bb_vs_cc"]["differences"]["L188-R16_Q1"]
@@ -130,7 +132,7 @@ def test_the_test_sample_spread_of_the_efficiencies(built, tmp_path):
         bad = copy.deepcopy(doc)
         bad["Attn"]["bb_vs_cc"]["differences"]["L188-R16_Q1"][key] = x
         (tmp_path / "checks/eff_test_spread.json").write_text(json.dumps(bad))
-        with pytest.raises(SystemExit):
+        with pytest.raises(SystemExit, match="figure 2|test sample's spread"):
             VR.test_spread(tmp_path, effs)
 
 
