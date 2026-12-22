@@ -200,7 +200,8 @@ def test_the_index_covers_every_kind_of_pulled_file():
         # 2026-12-21: the attentive probe and the self-supervised runs' products (v2_ssl.py)
         "attn", "linprobe/pooled", "xbx_ssl_v5", "bootstrap_ssl",
         "merged_accuracy",      # 2026-12-21: accuracy with the electron and muon decays as one class
-        "small_pairs"}          # 2026-12-21: both kinds of linear probe trained on 1,000 jets
+        "small_pairs",          # 2026-12-21: both kinds of linear probe trained on 1,000 jets
+        "meantoken"}          # 2026-12-22: the linear probe on the mean particle token
 
 
 def _ft_tree(d, inits, n_seeds_scratch=3, bound=False, budget=True):
