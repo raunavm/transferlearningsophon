@@ -43,7 +43,9 @@ RANDOM = ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2"
 FLAVOR = [f"mtx-{a}-s{k}" for a in ("flavf0", "flavf1r", "flavf1") for k in (1, 2)]
 SCRATCH = [f"scratch-s{k}" for k in (1, 2, 3)]
 GROUPS = {"labelsets": [("frozen", m) for m in NESTED + RANDOM] + [("ft", m) for m in NESTED + RANDOM + SCRATCH],
-          "flavor": [(f, m) for f in ("frozen", "ft") for m in FLAVOR]}
+          "flavor": [(f, m) for f in ("frozen", "ft") for m in FLAVOR],
+          # the nested sets fine-tuned on fewer jets (the networks kept: 1e4 and 1e5)
+          "sizes": [("ft", f"{m}_N{n}") for n in (10_000, 100_000) for m in NESTED if "l162" not in m]}
 SIDES = {"bb_vs_cc": (20_000, 200_000), "qcd_b_vs_light": (20_000, 100_000)}      # signal, background jets, drawn with SEED
 SEED = 1222
 CHECK_JETS, CHECK_TOL = 2048, 1e-2
@@ -113,9 +115,9 @@ class Frozen:
 
 class FineTuned:
     def __init__(self, model: str, dc):
-        cell = pathlib.Path("/data/results/ft_v2/fixed_rate/leg_jc2b")
-        cell = cell / "scratch/N1000000" / model.split("-")[1] if model.startswith("scratch") else \
-            cell / model.removeprefix("mtx-") / "N1000000/s1"
+        run, _, n = model.removeprefix("mtx-").partition("_N")
+        cell = pathlib.Path("/data/results/ft_v2/fixed_rate/leg_jc2b") / \
+            (f"scratch/N1000000/{run.split('-')[1]}" if run.startswith("scratch") else f"{run}/N{n or 1000000}/s1")
         path = cell / "net_best_epoch_state.pt"
         self.net = EX.build_model(dc, AP.N_CLASSES)
         self.net.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
@@ -174,13 +176,13 @@ def pair_sides() -> dict:
     return {p: s[p] for p in PAIRS}
 
 
-def sample(pair: str, tmp: pathlib.Path, limit: int) -> tuple:
+def sample(pair: str, tmp: pathlib.Path, limit: int, counts=None) -> tuple:
     """(parquet of the pair's test jets in file order, their rows in pairs_test, side of each)."""
     st = _load("stage_bbcc_pairs", "experiments/EVAL/stage_bbcc_pairs.py")
     with np.load(BAL / "pairs_index.npz") as z:
         sig, bkg = (z[f"test/{pair}/{s}"].astype(np.int64) for s in ("signal", "background"))
     rng = np.random.default_rng([SEED, PAIRS.index(pair)])
-    sig, bkg = (rng.choice(x, min(limit or n, x.size), replace=False) for x, n in zip((sig, bkg), SIDES[pair]))
+    sig, bkg = (rng.choice(x, min(limit or n, x.size), replace=False) for x, n in zip((sig, bkg), counts or SIDES[pair]))
     rows = np.sort(np.concatenate([sig, bkg]))
     if np.unique(rows).size != rows.size:
         raise SystemExit(f"FATAL: {pair}: a row on both sides")
@@ -195,6 +197,8 @@ def main(argv=None) -> int:
     ap.add_argument("--group", choices=sorted(GROUPS), required=True)
     ap.add_argument("--shard", type=int, nargs=2, required=True, metavar=("K", "N"))
     ap.add_argument("--limit", type=int, default=0, help="jets per side (a smoke run)")
+    ap.add_argument("--pairs", nargs="+", choices=PAIRS, default=list(PAIRS))
+    ap.add_argument("--counts", type=int, nargs=2, metavar=("SIGNAL", "BACKGROUND"), help="jets drawn (default: SIDES)")
     a = ap.parse_args(argv)
     from weaver.utils.data.config import DataConfig
     EX.strict_fp32()
@@ -208,8 +212,8 @@ def main(argv=None) -> int:
     tmp = pathlib.Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp")))
     chk = check(nets, dc, tmp)
     sides, jets = pair_sides(), {}
-    for pair in PAIRS:
-        path, rows, side = sample(pair, tmp, a.limit)
+    for pair in a.pairs:
+        path, rows, side = sample(pair, tmp, a.limit, a.counts)
         jets[pair] = {"signal": int((side == 1).sum()), "background": int((side == 0).sum()),
                       "rows_sha256": hashlib.sha256(rows.tobytes()).hexdigest()}
         out = {k: a.out / f"{k}__{pair}.npz" for k in nets}
@@ -235,7 +239,7 @@ def main(argv=None) -> int:
         path.unlink()
     for k, net in nets.items():
         doc = {"network": k, **net.meta, "check": chk[k], "jets": jets, "script_sha256": sha256(__file__),
-               "npz_sha256": {pair: sha256(a.out / f"{k}__{pair}.npz") for pair in PAIRS}}
+               "npz_sha256": {pair: sha256(a.out / f"{k}__{pair}.npz") for pair in a.pairs}}
         t = a.out / f"{k}.json.tmp"
         t.write_text(json.dumps(doc, indent=1))
         os.replace(t, a.out / f"{k}.json")

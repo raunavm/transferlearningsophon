@@ -52,3 +52,19 @@ def test_other_jets_stop_it(tmp_path, monkeypatch):
     write(tmp_path, drop=("ft", "mtx-r16q1-s2"))
     with pytest.raises(SystemExit, match="other jets"):
         R.main(["--scores", str(tmp_path), "--out", str(tmp_path / "o.json"), "--pair", "bb_vs_cc"])
+
+
+def test_sizes(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "REPS", 5)
+    rng = np.random.default_rng(1)
+    side = np.r_[np.ones(500), np.zeros(5000)].astype(np.int8)
+    for n in R.SIZES:
+        for k in ("188", "43", "17"):
+            for m in R.SETS[k]:
+                np.savez(tmp_path / f"ft__{m}_N{n}__bb_vs_cc.npz", row=np.arange(side.size), side=side,
+                         **{"fine-tuned": (rng.normal(size=side.size) + (2 if k == "188" else 1) * side).astype(np.float32)})
+    assert R.main(["--scores", str(tmp_path), "--out", str(tmp_path / "o.json"), "--pair", "bb_vs_cc", "--sizes"]) == 0
+    d = json.loads((tmp_path / "o.json").read_text())["bb_vs_cc"]
+    assert list(d) == ["fine-tuned"] and set(d["fine-tuned"]["0.9"]["ratios"]) == {
+        f"{p}_N{n}/17_N{n}" for n in R.SIZES for p in ("188", "43")}
+    assert d["fine-tuned"]["0.9"]["ratios"]["188_N10000/17_N10000"]["ratio"] > 1.5

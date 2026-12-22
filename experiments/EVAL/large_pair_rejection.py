@@ -28,6 +28,7 @@ SETS = {"188": [f"mtx-l188-s{k}" for k in (1, 2, 3)], "162": [f"mtx-l162-s{k}" f
         "random": ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"],
         "scratch": [f"scratch-s{k}" for k in (1, 2, 3)]}
 RATIOS = (("188", "17"), ("188", "random"), ("43", "17"), ("random", "17"))
+SIZES = (10_000, 100_000)          # --sizes: the fine-tuned networks at smaller training sizes
 
 
 def passing(sig: np.ndarray, bkg: np.ndarray, eff: float, ws=None, wb=None) -> float:
@@ -65,13 +66,18 @@ def main(argv=None) -> int:
     ap.add_argument("--scores", type=pathlib.Path, required=True)
     ap.add_argument("--out", type=pathlib.Path, required=True)
     ap.add_argument("--pair", choices=PAIRS, nargs="+", default=list(PAIRS))
+    ap.add_argument("--sizes", action="store_true", help="large_pair_scores.py --group sizes")
     a = ap.parse_args(argv)
+    sets = {f"{k}_N{n}": [f"{m}_N{n}" for m in SETS[k]] for n in SIZES for k in ("188", "43", "17")} if a.sizes else SETS
+    ratios = [(f"{p}_N{n}", f"{q}_N{n}") for n in SIZES for p, q in (("188", "17"), ("43", "17"))] if a.sizes else RATIOS
     doc = {"reps": REPS, "seed": SEED}
     for pair in a.pair:
         row0, weights, doc[pair] = None, None, {}
         for readout, (kind, key) in READOUTS.items():
+            if a.sizes and kind != "ft":
+                continue
             res = {e: {} for e in EFFS}
-            for name, runs in SETS.items():
+            for name, runs in sets.items():
                 if name == "scratch" and kind != "ft":
                     continue
                 got = {}
@@ -93,7 +99,7 @@ def main(argv=None) -> int:
                           f"passing {x['passing']}", flush=True)
             doc[pair][readout] = {}
             for e in EFFS:
-                r = {f"{p}/{q}": ratio(res[e][p], res[e][q]) for p, q in RATIOS}
+                r = {f"{p}/{q}": ratio(res[e][p], res[e][q]) for p, q in ratios}
                 for k, v in r.items():
                     print(f"{pair} {readout} eps_s {e} ratio {k}: {v['ratio']:.2f} +- {v['sd_of_means']:.2f} +- {v['test']:.2f}", flush=True)
                 doc[pair][readout][str(e)] = {"sets": {k: {q: w for q, w in v.items() if q != "_rep"} for k, v in res[e].items()},
