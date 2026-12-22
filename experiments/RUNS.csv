@@ -4044,3 +4044,11 @@ render-checkpoint-83c91f9-raunav,2026-12-22T01:56Z,completed,"42 pp, overfull 0,
 mtx2-mpmcfm-s1-fast-raunav,2026-12-22T02:14Z,relaunched,"runs 1-3: two pods each refused at admission by ry-gpu-08 (faulty, NVLink error) at 02:10Z, never started; relaunched 65 s apart off every faulty node (6e1d483, tag ssl-fast.2); the one-GPU runs were not touched",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-fast-raunav.yaml
 mtx2-tests-fastnodes-6e1d483-raunav,2026-12-22T02:14Z,completed,"5 passed, 1 failed (missing import in the new test, not the specs)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fastnodes-6e1d483-raunav.yaml
 mtx2-tests-fastnodes2-dc5db52-raunav,2026-12-22T02:15Z,completed,"6 passed 4 warnings",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fastnodes2-dc5db52-raunav.yaml
+meantoken-x-raunav,2026-12-22T07:07Z,failed,"indexes 0-14 done; 15 and 16 (mtx-rand2p4-s2, mtx-rand2p5-s2) lost to ucm-fiona01 (no healthy GPU)",
+pull-host-raunav,2026-12-22T07:09Z,relaunched,"expired; renewed",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+meantoken-x-rand2p4-s2-rand2p5-s2-raunav,2026-12-22T07:10Z,launched,"the two missing models, off ucm-fiona01 (75477cb0, tag mtx-mt.2)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-rand2p4-s2-rand2p5-s2-raunav.yaml
+mtx2-tests-meantok5-75477cb-raunav,2026-12-22T07:10Z,completed,"7 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-meantok5-75477cb-raunav.yaml
+audit-r2d-raunav,2026-12-22T07:10Z,deleted,"with audit-r2d2-raunav: agent gone, results saved in audit/audit_r2_d_1221/final_pods",
+mtx2-mpmcfm-s3-fast-raunav,2026-12-22T07:11Z,failed,"check out of memory on 16 GB cards (one-GPU reference step does not fit); no comparison made, run 3 untouched",
+mtx2-mpmcfm-s1-fast-raunav,2026-12-22T07:12Z,relaunched,"run 1 only, no 16 GB cards (b66057c3, tag ssl-fast.2); the three old -fast jobs deleted; runs 2 and 3 follow after run 1's first fast epoch",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-fast-raunav.yaml
+mtx2-tests-fastcards-b66057c-raunav,2026-12-22T07:12Z,launched,"two-GPU spec tests",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fastcards-b66057c-raunav.yaml
