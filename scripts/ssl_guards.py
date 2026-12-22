@@ -12,6 +12,7 @@ GUARDS = {      # path: what its copy at the tag must contain
     "experiments/EVAL/pooled_probe.py": ('"checkpoint_sha256"', '"--check-labels"'),
     "experiments/EVAL/pooled_jc1.py": ('"--labels-of"',),
     "experiments/EVAL/attentive_probe.py": ('"--check-labels"',),
+    "experiments/XBS/fit_xbx.py": ("the splits come from {len(ck)} checkpoints",),
     "experiments/FT/smoke_checks.py": ("fresh-check: {network} freezes",),
     "scripts/build_ft_budget_jobs.py": ("weaver raised the rate of ${NMULT} parameters",),
     "tests/test_ssl_guards.py": ("def test_the_probe_trains_on_each_jets_own_inputs_and_label",),
