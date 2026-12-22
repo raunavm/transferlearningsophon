@@ -114,3 +114,35 @@ def test_jets_shared_between_samples(tmp_path):
         (tmp_path / "checks/split_jets.json").write_text(json.dumps(bad))
         with pytest.raises(SystemExit):
             VR.split_overlaps(tmp_path)
+
+
+def test_the_comparison_at_1000_jets(built):
+    """Section 4.2: the values from the per-run files by hand, and a reversed clause stops the build."""
+    out = built[0]
+    runs = {a: [json.loads((DATA / f"small_pairs/{m}.json").read_text()) for m in ms]
+            for a, ms in VR.members(R, RUNS).items()}
+    for a, w in (("L188", "Full"), ("RAND", "Rand")):
+        acc = [100 * d["output188"]["1000"]["accuracy"] for d in runs[a]]
+        rej = [sum(d["binary"]["bb_vs_cc"]["1000"]["rejection90"]) / 5 for d in runs[a]]
+        assert val(out, f"VSmallAcc{w}Raw") == pytest.approx((np.mean(acc), np.std(acc, ddof=1)), abs=1e-4)
+        assert val(out, f"VSmallRej{w}Raw") == pytest.approx((np.mean(rej), np.std(rej, ddof=1)), abs=1e-4)
+        # the 188-class probe refitted for its scores is the paper's probe
+        assert all(abs(d["output188"]["1000"]["accuracy"] - d["output188"]["1000"]["stored_accuracy"]) < 2e-5 for d in runs[a])
+    assert len(runs["RAND"]) == 5 and out["VSmallN"] == "1{,}000" and out["VSmallDrawsWord"] == "five"
+    for q, a, x in (("accuracy", "RAND", 31.0), ("rejection", "RAND", 700.0)):
+        v = VR.small_values(DATA, VR.members(R, RUNS))
+        v[q][a] = [x + 0.1 * i for i in range(5)]
+        with pytest.raises(SystemExit, match="at 1000 jets"):
+            VR.small_sample(v)
+
+
+def test_a_1000_jet_file_of_another_run_stops_the_build(tmp_path):
+    mem = VR.members(R, RUNS)
+    (tmp_path / "small_pairs").mkdir()
+    for ms in mem.values():
+        for m in ms:
+            (tmp_path / f"small_pairs/{m}.json").write_text((DATA / f"small_pairs/{m}.json").read_text())
+    assert VR.small_values(tmp_path, mem) == VR.small_values(DATA, mem)
+    (tmp_path / "small_pairs/mtx-l188-s1.json").write_text((DATA / "small_pairs/mtx-l188-s2.json").read_text())
+    with pytest.raises(SystemExit, match="another run"):
+        VR.small_values(tmp_path, mem)

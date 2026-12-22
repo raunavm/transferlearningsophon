@@ -187,6 +187,11 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
             if ssl:
                 add(f"{label}, signal efficiency at 1% background (%)", ro, 1_000_000, SS.SSL,
                     [100 * _read(data / f"curves_v2/{d}/{m}.json")["curves"][pair][EFF_KEY] for m in ssl])
+    # section 4.2: both kinds of probe on the class token trained on 1,000 jets
+    small = RO.small_values(data, {a: mem[a] for a in (*nested, "RAND")})
+    add("JetClass-II accuracy (%)", CLASS, RO.SMALL_N, "RAND", small["accuracy"]["RAND"])       # nested: figure B2
+    for a, v in small["rejection"].items():
+        add(f"{PAIRS['bb_vs_cc']}, background rejection at 90% signal efficiency", "binary linear probe, class token", RO.SMALL_N, a, v)
     # figure 5(c, d) and table C1: the fraction of each JetClass class identified
     for ro, f in ((CLASS, "probe_jc1"), (FT, "ft_jc1_N1000000")):
         doc = _read(data / f"perclass_recall/{f}.json")

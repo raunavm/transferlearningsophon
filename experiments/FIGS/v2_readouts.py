@@ -8,6 +8,8 @@ probe on the particle tokens (experiments/EVAL/attentive_probe.py) and fine-tuni
   meantoken/{jc1,xbx/xbb,xbx/xbs}/<model>.json   the mean particle token's linear probes on JetClass and on the resonance
       benchmark (scripts/build_meantoken_jobs.py), shown once every nested and random model has them
   attn/<model>.json, curves_v2/pairs188_attn/<model>.json   the attentive probe
+  small_pairs/<model>.json   the class token's 188-class and binary probes trained on 1,000 and 10,000 jets
+      (experiments/EVAL/small_sample_pairs.py)
 
 Nested label sets are paired by seed (mean +- SD of the differences); the random groupings have no seed partners, so the
 two sets' SDs are combined in quadrature."""
@@ -178,6 +180,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(flavor(data, runs))
     out["VXbsNearFull"] = closest_class(data, runs["L188"])
     out.update(split_overlaps(data))
+    out.update(small_sample(small_values(data, mem)))
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
     out["VReadAttnAccInit"] = f"{np.mean(init):.1f}"
     return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}))
@@ -224,6 +227,37 @@ def split_overlaps(data: pathlib.Path) -> dict:
     twin, top = d["sets"]["jc2_bal/train_N1000000_s1"], d["top_test_jets_in_training"]
     return {"VSplitTwinPct": f"{100 * twin['in_pretraining']['G'] / twin['jets']:.1f}",
             "VSplitTopPct": f"{100 * np.mean(list(top.values())) / d['sets']['top/test']['jets']:.1f}"}
+
+
+SMALL_N = 1000          # the training size of section 4.2's comparison
+
+
+def small_values(data: pathlib.Path, mem: dict) -> dict:
+    """{quantity: {label set: each run's value}} of the class token's probes trained on SMALL_N jets: the 188-class
+    accuracy (%) and the binary X->bb vs X->cc probe's rejection at 90%, the mean over its training samples."""
+    out = {"accuracy": {}, "rejection": {}, "draws": set()}
+    for a, ms in mem.items():
+        docs = [json.loads((data / f"small_pairs/{m}.json").read_text()) for m in ms]
+        if [d["model"] for d in docs] != list(ms):
+            raise SystemExit(f"FATAL: v2_readouts: small_pairs of {a}: another run than the name says")
+        cells = [d["binary"]["bb_vs_cc"][str(SMALL_N)]["rejection90"] for d in docs]
+        out["accuracy"][a] = [100 * d["output188"][str(SMALL_N)]["accuracy"] for d in docs]
+        out["rejection"][a] = [float(np.mean(c)) for c in cells]
+        out["draws"] |= {len(c) for c in cells}
+    return out
+
+
+def small_sample(v: dict) -> dict:
+    """Section 4.2: at SMALL_N jets the random groupings are above the 188-class model in accuracy and below it in charm
+    rejection; the build stops when either no longer holds."""
+    acc, rej = gap(v["accuracy"], "RAND", "L188"), gap(v["rejection"], "L188", "RAND")
+    if not (acc[0] > 0 and rej[0] > 3 * rej[1] and len(v["draws"]) == 1):
+        raise SystemExit(f"FATAL: v2_readouts: at {SMALL_N} jets random - 188 classes: accuracy {acc}, 188 - random rejection {rej}")
+    out = {"VSmallN": f"{SMALL_N:,}".replace(",", "{,}"), "VSmallDrawsWord": {5: "five"}[v["draws"].pop()]}
+    for q, w in (("accuracy", "Acc"), ("rejection", "Rej")):
+        for a, aw in (("L188", "Full"), ("RAND", "Rand")):
+            out[f"VSmall{w}{aw}Raw"] = raw(np.mean(v[q][a]), np.std(v[q][a], ddof=1))
+    return out
 
 
 def closest_class(data: pathlib.Path, runs: list) -> str:
