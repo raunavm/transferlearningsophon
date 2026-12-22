@@ -721,7 +721,7 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
               epochs: int = V2_EPOCHS, samples: int = V2_SAMPLES, deterministic: bool = False,
               kill_after_epoch: int | None = None, finalize: bool = False, bn_twins: bool = False,
               rate: str = V2_RATE, ceil: tuple = (V2_FRESH_CEIL, V2_RESUME_CEIL),
-              stop_after_epoch: int | None = None) -> str:
+              stop_after_epoch: int | None = None, fast: int = 0) -> str:
     """The bash for one run, after the clone. It runs in a subshell of the pod
     script, so `exit` leaves this run only. kill_after_epoch (smoke only)
     SIGKILLs the trainer during the epoch after that one, then restarts it.
@@ -765,7 +765,8 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
         f"{arm.get('network_options') or ''}"
         f" --use-amp --batch-size 512 --start-lr {rate} --num-epochs {epochs}"
         f" --samples-per-epoch {samples} {loader}{extra} --keep-checkpoints {V2_KEEP} --select-on {V2_SELECT}"
-        f"{f' --stop-after-epoch {int(stop_after_epoch)}' if stop_after_epoch is not None else ''}")
+        f"{f' --stop-after-epoch {int(stop_after_epoch)}' if stop_after_epoch is not None else ''}"
+        f"{f' --fast {int(fast)}' if fast else ''}")
     if finalize and bn_twins:
         raise ValueError("finalize and bn_twins are different jobs")
     if finalize:
@@ -896,7 +897,8 @@ PY
 
 
 def v2_job(name: str, scripts: list, gpu, tag: str, title: str, *,
-           cpu: str = V2_CPU, mem: str = V2_MEM, pre: str = "", suspend: bool = False) -> str:
+           cpu: str = V2_CPU, mem: str = V2_MEM, pre: str = "", suspend: bool = False, gpus: int = 1,
+           regions: tuple = ("us-west",)) -> str:
     """A Job that clones `tag` and runs each script in turn, with the retry policy
     of scripts/build_ft_jobs.py's resumable specs: evictions ignored, exit 42 fails
     the Job at once, node faults (43) and other failures counted up to V2_BACKOFF.
@@ -947,15 +949,15 @@ spec:
         - name: POD_NAME
           valueFrom: {{ fieldRef: {{ fieldPath: metadata.name }} }}
         - name: REGION
-          value: "us-west"
+          value: "{",".join(regions)}"
         - name: REPO_REF
           value: "{tag}"
         args:
         - |
 {body}
         resources:
-          requests: {{ memory: "{mem}", cpu: "{cpu}", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }}
-          limits:   {{ memory: "{mem}", cpu: "{cpu}", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }}
+          requests: {{ memory: "{mem}", cpu: "{cpu}", nvidia.com/gpu: "{gpus}", ephemeral-storage: "20Gi" }}
+          limits:   {{ memory: "{mem}", cpu: "{cpu}", nvidia.com/gpu: "{gpus}", ephemeral-storage: "20Gi" }}
         volumeMounts:
         - {{ name: jc2,  mountPath: /jc2, readOnly: true }}
         - {{ name: data, mountPath: /data }}
@@ -969,7 +971,7 @@ spec:
             - matchExpressions:
               - key: topology.kubernetes.io/region
                 operator: In
-                values: ["us-west"]
+                values: [{", ".join(f'"{r}"' for r in regions)}]
               - key: nvidia.com/gpu.product
                 operator: In
                 values: [{", ".join(f'"{g}"' for g in ([gpu] if isinstance(gpu, str) else gpu))}]
@@ -1243,6 +1245,37 @@ def v2_mpm_cfm_seed_specs(tag: str, runs=MPM_RUNS) -> dict:
             name, [v2_script(arm, r, run_id=v2_run_id(arm["name"], r), rate=MPM_CFM_RATE, ceil=MPM_CEIL)], SSL_GPUS,
             tag, f"v2 PRETRAINING -- self-supervised (masked particle modelling, flow-matching head), run {r} "
                  f"(master seed {r}), any 24 GB GPU, rate {MPM_CFM_RATE}.", pre=pre)
+    return out
+
+
+# The same runs resumed on two GPUs of one node (experiments/MTX/ssl_fast.py, user 21 Dec): 6 GB a GPU, so 16 GB ones serve too.
+SSL_FAST_GPUS = SSL_GPUS + ("Tesla-V100-SXM2-16GB", "Tesla-V100-PCIE-16GB", "NVIDIA-GeForce-RTX-4090", "NVIDIA-L40S",
+                            "NVIDIA-RTX-A5000")
+
+
+def v2_mpm_cfm_fast_specs(tag: str, runs=MPM_RUNS) -> dict:
+    """Runs of v2_mpm_cfm_seed_specs resumed with pretrain_v2 --fast 2. On its GPUs the pod first checks the faster step
+    against the run's own from the newest saved state (check_ssl_fast.py; a failure exits HALT and nothing resumes), then
+    waits until <run>/FAST_GO says that the one-GPU job is gone."""
+    arm, out = mpm_cfm_arm(), {}
+    for r in runs:
+        rid = v2_run_id(arm["name"], r)
+        script = v2_script(arm, r, run_id=rid, rate=MPM_CFM_RATE, ceil=MPM_CEIL, fast=2)
+        cmd = re.search(r"python3 experiments/MTX/pretrain_v2\.py (--seed .*?) 2>&1", script)[1]
+        cfg = re.search(r"^CFG=(\S+)$", script, re.M)[1]
+        pre = (f"RUN={V2_ROOT}/{rid}\nCFG={cfg}\nOUT=/tmp/check\nSEED={r}\nmkdir -p ${{OUT}}\n"
+               f"if [ ! -f ${{RUN}}/FAST_GO ]; then\n"
+               f"cp /data/results/mtx/makeweight/$(basename ${{CFG%.yaml}}).$(md5sum ${{CFG}} | cut -d' ' -f1).auto.yaml configs/arms/\n"
+               f"cp $(ls -v ${{RUN}}/net_epoch-*_resume.pt | tail -1) /tmp/state.pt\n"
+               f"PYTHONUNBUFFERED=1 python3 experiments/MTX/check_ssl_fast.py --resume /tmp/state.pt --gpus 2 "
+               f"--out ${{RUN}}/fast_check.json -- {cmd} || {{ echo \"FATAL: the faster step does not match\"; exit {EXIT_HALT}; }}\n"
+               f"echo \"READY $(date -u) ${{POD_NAME}} ${{NODE_NAME}}\" | tee ${{RUN}}/FAST_READY\n"
+               f"until [ -f ${{RUN}}/FAST_GO ]; do sleep 5; done\nfi\nrm -rf ${{OUT}}\nunset OUT CFG SEED\n")
+        name = v2_job_name(arm["name"], r)[:-len("-raunav")] + "-fast-raunav"
+        out[f"job-{name}.yaml"] = v2_job(
+            name, [script], SSL_FAST_GPUS, tag,
+            f"v2 PRETRAINING -- self-supervised (flow-matching head), run {r} resumed on two GPUs, recipe unchanged.",
+            pre=pre, gpus=2, cpu="10", mem="56Gi", regions=("us-west", "us-central"))
     return out
 
 
@@ -1908,7 +1941,9 @@ def main() -> int:
     ap.add_argument("--v2-mpm-cfm-seeds", metavar="DIR", default=None,
                     help="write the flow-matching runs (run 1 resumed, runs 2-3) to DIR, each refused unless run 1's "
                          "smoke gates passed; needs --tag (the smoke's tag: a resume needs the same code)")
-    ap.add_argument("--runs", type=int, nargs="+", default=list(MPM_RUNS), help="--v2-mpm-cfm-seeds: which runs")
+    ap.add_argument("--v2-mpm-cfm-fast", metavar="DIR", default=None,
+                    help="write the flow-matching runs resumed on two GPUs (pretrain_v2 --fast 2) to DIR; needs --tag")
+    ap.add_argument("--runs", type=int, nargs="+", default=list(MPM_RUNS), help="--v2-mpm-cfm-seeds, -fast: which runs")
     ap.add_argument("--v2-endrun-smoke", metavar="DIR", default=None,
                     help="write the end-of-run smoke specs (self-supervised, mass output, leave-one-"
                          "family-out; RTX 3090 and the run 4-5 product) into DIR")
@@ -2007,7 +2042,7 @@ def main() -> int:
             print(d / fn)
         return 0
 
-    if args.v2_cfm_quantiles or args.v2_mpm_cfm_smoke or args.v2_mpm_cfm_seeds:
+    if args.v2_cfm_quantiles or args.v2_mpm_cfm_smoke or args.v2_mpm_cfm_seeds or args.v2_mpm_cfm_fast:
         if not args.tag:
             ap.error("the flow-matching specs need --tag")
         if args.v2_cfm_quantiles:
@@ -2015,6 +2050,8 @@ def main() -> int:
             d, specs = pathlib.Path(args.v2_cfm_quantiles), {f"job-{n}.yaml": sp}
         elif args.v2_mpm_cfm_smoke:
             d, specs = pathlib.Path(args.v2_mpm_cfm_smoke), v2_mpm_cfm_smoke_specs(args.tag)
+        elif args.v2_mpm_cfm_fast:
+            d, specs = pathlib.Path(args.v2_mpm_cfm_fast), v2_mpm_cfm_fast_specs(args.tag, tuple(args.runs))
         else:
             d, specs = pathlib.Path(args.v2_mpm_cfm_seeds), v2_mpm_cfm_seed_specs(args.tag, tuple(args.runs))
         d.mkdir(parents=True, exist_ok=True)

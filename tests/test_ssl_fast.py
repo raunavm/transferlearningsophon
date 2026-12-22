@@ -2,6 +2,7 @@
 its running statistics; the GPU check, experiments/MTX/check_ssl_fast.py, covers the synchronized one), and the
 all-tensor Ranger update is weaver's."""
 import copy
+import random
 import sys
 
 import pytest
@@ -38,11 +39,11 @@ def test_the_shares_add_up_to_the_step_as_it_runs(real_net, world):  # noqa: F81
         one.trunk.mod.embed.input_bn.running_var.fill_(1.7)
         many.trunk.mod.embed.input_bn.running_var.fill_(1.7)
     ins = _synth(25, 4)
-    torch.manual_seed(3)
+    torch.manual_seed(3), random.seed(3)                          # the trimmer draws from `random`
     loss, parts, _ = one.train_loss(*ins)
     loss.backward()
     SF._prepare(many, 1)
-    torch.manual_seed(3)
+    torch.manual_seed(3), random.seed(3)
     batch = SF.draw(many, ins)
     got = 0
     for r in range(world):
@@ -84,3 +85,22 @@ def test_the_all_tensor_ranger_step_is_weavers():
     assert sa["step_counter"] == sb["step_counter"] and str(sa["inner"].keys()) == str(sb["inner"].keys())
     for k, s in sa["inner"]["state"].items():
         assert s.keys() == sb["inner"]["state"][k].keys() and s["step"] == sb["inner"]["state"][k]["step"]
+
+
+def test_the_two_gpu_specs_check_first_and_wait_for_the_old_job_to_go():
+    import importlib.util
+    import subprocess
+
+    import yaml
+    s = importlib.util.spec_from_file_location("build_mtx_launch_fast", MTX.parents[1] / "scripts/build_mtx_launch.py")
+    B = importlib.util.module_from_spec(s)
+    s.loader.exec_module(B)
+    old, new = B.v2_mpm_cfm_seed_specs("t", (2,)), B.v2_mpm_cfm_fast_specs("t", (2,))
+    cmd = lambda t: next(x for x in t.splitlines() if "pretrain_v2.py --seed" in x).split(" 2>&1")[0]  # noqa: E731
+    (o,), (n,) = old.values(), new.values()
+    assert cmd(n) == cmd(o) + " --fast 2"                       # the recipe's command, unchanged
+    c = yaml.safe_load(n)["spec"]["template"]["spec"]["containers"][0]
+    assert c["resources"]["limits"]["nvidia.com/gpu"] == "2" and yaml.safe_load(n)["metadata"]["name"] == "mtx2-mpmcfm-s2-fast-raunav"
+    text = c["args"][0]
+    at = [text.index(k) for k in ("check_ssl_fast.py", "exit 42; }", "FAST_READY", "until [ -f ${RUN}/FAST_GO ]", "LAST=-1", "pretrain_v2.py --seed")]
+    assert at == sorted(at) and subprocess.run(["bash", "-n"], input=text, text=True).returncode == 0
