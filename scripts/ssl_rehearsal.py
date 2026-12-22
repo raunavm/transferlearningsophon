@@ -62,6 +62,8 @@ GROUPS = {
                                            ([GA, "--tag", TAG, "--mode", "pairs188-ssl-ft", "--storage-line", "90"], ""),
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
     "stage-large": (False, 4, "16Gi", 7200, []),
+    "stage-untrained": (False, 4, "16Gi", 3600, []),
+    "control": (True, 2, "16Gi", 3600, []),
     "large": (False, 8, "16Gi", 7200, []),
     "table": (False, 4, "24Gi", 7200, []),
 }
@@ -77,7 +79,7 @@ CONTROL = "set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q
 SCAN = ("set -euo pipefail\ncd /workspace/cache\npython3 - rate_search < experiments/FIGS/pull_mlst_data.py > /data/steps/rate_scan_ssl.json\n"
         "python3 experiments/FT/rate_search.py /data/steps/rate_scan_ssl.json --ssl")
 BEFORE = {"scores": [("supervised-curves", SUPERVISED)]}
-AFTER = {"tokens": [("control", CONTROL)], "rows": [("rate-scan", SCAN)]}
+AFTER = {"tokens": [("control", CONTROL)], "control": [("control", CONTROL)], "rows": [("rate-scan", SCAN)]}
 # the pull, merge and table build in a checkout of the paper's branch, with the two files that know the rehearsal's schedule
 SHORT = "scripts/build_ft_budget_jobs.py experiments/FT/rate_search.py configs/arms/ssl_rehearsal.json"
 TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7\n"
@@ -86,7 +88,7 @@ TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q 
          "python3 experiments/EVAL/ssl_table_rehearsal.py @WHAT@ --tree /workspace/tree --out /data/pull/@TREE@")
 GPU_TEST = """gpu_ok () { timeout 300 python3 -c 'import torch; torch.ones(8, device="cuda").add_(1).sum().item()' >/dev/null 2>&1; }"""
 GPU_PROBE = "python3 experiments/FT/gpu_probe.py || { sleep 120; exit 43; }"
-CONTROLS = ("mtx-ctl188-s1", "mtx-ctlinit-s1")      # stage_ssl_rehearsal.py: stored networks in the self-supervised form
+CONTROLS = ("mtx-ctl188-s1", "mtx-ctluntr-s1")      # stage_ssl_rehearsal.py: stored networks in the self-supervised form
 
 
 def built(argv: list, part: str) -> dict:
@@ -134,7 +136,7 @@ def steps(group: str, ref: str) -> list:
             text, env = text.replace(TAG, ref), {k: v.replace(TAG, ref) for k, v in env.items()}
             short = name.removesuffix("-raunav")
             out += [(f"{short}.{i}", text, {**env, "JOB_COMPLETION_INDEX": str(i)}) for i in range(n)] if n else [(short, text, env)]
-    if group == "tokens":
+    if group in ("tokens", "control"):
         out += control_tokens(ref)
     return out + [(n, s, {}) for n, s in AFTER.get(group, ())]
 
@@ -282,8 +284,8 @@ def main(argv=None) -> int:
     for g in a.groups:
         if g == "stage":
             text = stage_spec(a.ref, a.commit)
-        elif g == "stage-large":
-            text = stage_spec(a.ref, a.commit, "large", g)
+        elif g.startswith("stage-"):
+            text = stage_spec(a.ref, a.commit, g.removeprefix("stage-"), g)
         else:
             gpu, cpu, mem, deadline, _ = GROUPS[g]
             if a.no_gpu:
@@ -297,7 +299,7 @@ def main(argv=None) -> int:
                 todo = [(n, s.replace(GPU_TEST, "gpu_ok () { true; }").replace(GPU_PROBE, "true")
                          .replace("NUM_THREADS=4", "NUM_THREADS=16"), e) for n, s, e in todo]
             text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=[] if gpu else cpu_pin(g),
-                        off=bad_nodes(g) if gpu else ())
+                        off=bad_nodes("tokens") if gpu else ())
             print(f"{g}: {len(todo)} steps")
         p = OUT_DIR / f"job-ssl-proof-{g}-raunav.yaml"
         p.write_text(text)

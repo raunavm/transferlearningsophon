@@ -7,6 +7,7 @@ import pathlib
 import subprocess
 import sys
 
+import numpy as np
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -150,3 +151,13 @@ def test_the_large_sample_steps_read_their_own_index():
     m = d["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]
     assert m[1] == R.LARGE_INDEX and m[1]["subPath"].startswith("results/eval/ssl_proof_1222/root/large/")
     assert "stage_ssl_rehearsal.py --root /data/results/eval/ssl_proof_1222/root large\n" in R.stage_spec("REF", SHA, "large", "stage-large")
+
+
+def test_the_control_alone_and_its_tolerance():
+    """One float16 step at the value's own size is the stored arrays' rounding; two steps are not."""
+    assert [n for n, _s, _e in R.steps("control", "REF")] == ["control-pooled-x.0", "control-pooled-x.1", "control"]
+    assert "stage_ssl_rehearsal.py --root /data/results/eval/ssl_proof_1222/root untrained\n" in R.stage_spec("REF", SHA, "untrained", "stage-untrained")
+    c = _load("ssl_path_control", "experiments/EVAL/ssl_path_control.py")
+    a = np.array([100.0, 1.0, 0.0], np.float16)
+    assert c.beyond_step(a, a + np.array([0.0625, 0, 0], np.float16)) <= 0 < 0.06 < c.beyond_step(a, a + np.array([0.125, 0, 0], np.float16))
+    assert set(c.CONTROLS) == set(R.CONTROLS)
