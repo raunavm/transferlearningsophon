@@ -4067,3 +4067,14 @@ render-checkpoint-60ea13d-raunav,2026-12-22T08:00Z,completed,"43 pages, abstract
 xbx-length-raunav,2026-12-22T08:12Z,launched,"resonance classifiers of 27 models fitted up to 5e7 examples with their curves, length by validation loss (framing, tag xbx-longer.2), 10 CPU pods",experiments/XBS/k8s/job-xbx-length-raunav.yaml
 meantoken-fit-l188-s1-raunav,2026-12-22T08:16Z,completed,"14 min, peak 8 GB; mean-token fits, one model to size the other 16 (tag mtx-mt.2), CPU",experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-l188-s1-raunav.yaml
 meantoken-fit-raunav,2026-12-22T08:30Z,launched,"mean-token fits of the other 16 models (tag mtx-mt.2), 5 CPU pods",experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-raunav.yaml
+meantoken-fit-raunav,2026-12-22T09:20Z,completed,"17 of 17 mean-token fits (JetClass, X->bb, X->bs)",
+xbx-length-raunav,2026-12-22T09:50Z,completed,"54 resonance fits, 1 to 50M examples, curves saved (tag xbx-longer.2)",
+large-pairs-raunav,2026-12-22T14:20Z,completed,"37 networks on the large pair samples (tag large-pairs.3)",
+large-pairs-rej-raunav,2026-12-22T18:13Z,launched,"rejection at 80 and 90% from the large pair scores, paired resampling (tag large-pairs.4), CPU",experiments/EVAL/k8s/v2/job-large-pairs-rej-raunav.yaml
+mtx2-tests-pairrej-3356033-raunav,2026-12-22T08:50Z,completed,"6 passed, 0 failed (rejection and refit merge)",
+mtx2-tests-gpuchk1-a1c3dd5-raunav,2026-12-22T08:51Z,completed,"80 passed, 1 failed (tolerance of the cached-token fit, key bias)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gpuchk1-a1c3dd5-raunav.yaml
+mtx2-tests-gpuchk2-a1c3dd5-raunav,2026-12-22T08:52Z,completed,"630 passed, 27 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gpuchk2-a1c3dd5-raunav.yaml
+mtx2-tests-gpuchk3-053b271-raunav,2026-12-22T18:12Z,completed,"16 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gpuchk3-053b271-raunav.yaml
+jc2bal-attnsmall-first-raunav,2026-12-22T18:16Z,launched,"attentive probe at 1e3, 1e4, 1e5 labeled jets, 17-class run 1, measures the cost (tag mtx-gc.1; 40 GPU-h budget of 22 Dec)",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-first-raunav.yaml
+mtx2-tests-refit1-5fc7691-raunav,2026-12-22T18:14Z,launched,"tests after the resonance refit and the mean-token results",
+render-checkpoint-5fc7691-raunav,2026-12-22T18:15Z,launched,"framing render after the resonance refit",
