@@ -198,7 +198,8 @@ def test_the_index_covers_every_kind_of_pulled_file():
         # 2026-12-13 (data 05565953): linear probes against training size (experiments/EVAL/probe_scaling.py)
         "probe_scaling",
         # 2026-12-21: the attentive probe and the self-supervised runs' products (v2_ssl.py)
-        "attn", "linprobe/pooled", "xbx_ssl_v5", "bootstrap_ssl"}
+        "attn", "linprobe/pooled", "xbx_ssl_v5", "bootstrap_ssl",
+        "merged_accuracy"}      # 2026-12-21: accuracy with the electron and muon decays as one class
 
 
 def _ft_tree(d, inits, n_seeds_scratch=3, bound=False, budget=True):

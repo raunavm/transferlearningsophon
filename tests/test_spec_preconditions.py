@@ -55,7 +55,8 @@ def _reads_features(text):
     True -> False) while every genuine consumer stays in."""
     live = "\n".join(l for l in text.splitlines()
                      if not l.lstrip().startswith("#"))
-    return any(s in live for s in FEATURE_CONSUMERS)
+    # the script itself, not one whose name ends in it (ssl_epoch_probe.py makes its own features)
+    return any(re.search(r"(?<!\w)" + re.escape(s), live) for s in FEATURE_CONSUMERS)
 
 
 def _windowed_tasks():

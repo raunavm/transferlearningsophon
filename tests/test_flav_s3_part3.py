@@ -111,6 +111,8 @@ def test_two_runs_give_the_base_commits_outputs():
     if FT.third(ROOT, DATA):
         pytest.skip("the third runs are pulled: the two-run identity no longer applies")
     out, lines, csv_text = V.e2(R, ROOT, DATA, RUNS)
+    del out["VRejDropQcdBFullResPct"]                      # added 2026-12-21, after the base commit
+    lines = [ln for ln in lines if not ln.startswith("RWD drop")]
     got = {"e2_macros": _sha(json.dumps(out, sort_keys=True)), "e2_lines": _sha("\n".join(lines)), "e2_csv": _sha(csv_text),
            "table1": _sha(T.table1(T.class_maps(ROOT), RUNS)),
            "rev35_accuracy": _sha(json.dumps({a: RV.accuracy(a) for a in RV.RUNS})),
@@ -165,7 +167,10 @@ def test_a_third_run_file_of_other_jets_or_other_runs_stops(tmp_path):
 def _guard(monkeypatch, va, vb):
     monkeypatch.setattr(V, "RWD_FACTORS", ())
     monkeypatch.setattr(V, "BOTH_RUNS_ABOVE", (("Bb", "A", "B"),))
-    return V.rwd_factors({"Bb": {"A": va, "B": vb}})[1]
+    qcd = {"L162": [2.0, 2.0], "L188": [3.0, 3.0]}
+    lines = V.rwd_factors({"Bb": {"A": va, "B": vb}, "QcdB": qcd})[1]
+    assert lines[0] == "RWD drop QcdB: 1 - L162 / L188 = 0.3333"
+    return lines[1:]
 
 
 def test_the_guard_with_three_runs_is_the_significance_of_the_means(monkeypatch):
