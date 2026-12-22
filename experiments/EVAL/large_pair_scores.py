@@ -225,7 +225,7 @@ def main(argv=None) -> int:
     ap.add_argument("--counts", type=int, nargs=2, metavar=("SIGNAL", "BACKGROUND"), help="jets drawn (default: SIDES)")
     a = ap.parse_args(argv)
     from weaver.utils.data.config import DataConfig
-    EX.strict_fp32()
+    tf32 = EX.strict_fp32()
     a.out.mkdir(parents=True, exist_ok=True)
     todo = [(f, m) for f, m in GROUPS[a.group][a.shard[0]::a.shard[1]] if not (a.out / f"{f}__{m}.json").exists()]
     if not todo:
@@ -262,7 +262,7 @@ def main(argv=None) -> int:
             os.replace(t, f)
         path.unlink()
     for k, net in nets.items():
-        doc = {"network": k, **net.meta, "check": chk[k], "jets": jets, "script_sha256": sha256(__file__),
+        doc = {"network": k, **net.meta, "check": chk[k], "jets": jets, "tf32": tf32, "script_sha256": sha256(__file__),
                "npz_sha256": {pair: sha256(a.out / f"{k}__{pair}.npz") for pair in a.pairs}}
         t = a.out / f"{k}.json.tmp"
         t.write_text(json.dumps(doc, indent=1))
