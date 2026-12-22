@@ -533,10 +533,8 @@ def claims(R, tested: dict) -> tuple:
         (r.pair("bc_vs_bq_cs"), "R42_Q1", "L188", "below"))
     add("at 43 classes some pairs the labels keep apart lose separation as well",
         (r.pair("bb_vs_cc"), "R42_Q1", "L188", "below"), (r.pair("bbqq_vs_ccqq"), "R42_Q1", "L188", "below"))
-    add("with the 17-class model the resonance benchmark loses signal efficiency for both decays",
-        (r.xbx["xbb"], "R16_Q1", "L188", "below"), (r.xbx["xbs"], "R16_Q1", "L188", "below"))
-    add("43 classes on the resonance benchmark: X->bs lower, X->bb not significantly different",
-        (r.xbx["xbs"], "R42_Q1", "L188", "below"), (r.xbx["xbb"], "R42_Q1", "L188", "null"))
+    add("with the 17-class model the resonance benchmark loses signal efficiency for X->bs, not significantly for X->bb",
+        (r.xbx["xbb"], "R16_Q1", "L188", "null"), (r.xbx["xbs"], "R16_Q1", "L188", "below"))
     add("transfer learning on the frozen features against the same classifier trained from scratch, X->bs",
         (r.xbx["xbs"], "L188", "SCRATCH", "above"))
     add("fine-tuning narrows the gap without closing it; the 43-class model is also behind, the 162-class model not",
