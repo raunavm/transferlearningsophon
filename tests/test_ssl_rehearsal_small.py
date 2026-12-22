@@ -93,3 +93,11 @@ def test_the_table_pod_builds_the_named_commit_not_its_own_clone():
     others = ("budget/fixed_metrics.json", "attn/mtx-l188-s1.json", "curves_v2/pairs188_pooled/mtx-l188-s1.json", "index.json",
               "bootstrap/l3_v5/probe_jc2bal_N1000000.json", "linprobe/fits_v5/mtx-l188-s1.json")
     assert all(T.OURS.fullmatch(f) for f in ours) and not any(T.OURS.fullmatch(f) for f in others)
+
+
+def test_the_bootstraps_keep_their_cpu_model():
+    """Their script stops on another CPU, so the pod takes the node expressions the builder writes."""
+    for group in ("scores", "finetuned"):
+        keys = [e["key"] for e in R.cpu_pin(group)]
+        assert keys.count("kubernetes.io/hostname") == 1 and "feature.node.kubernetes.io/cpu-model.id" in keys, (group, keys)
+    assert R.cpu_pin("fits") == [] and R.cpu_pin("table") == []

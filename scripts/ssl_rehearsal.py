@@ -56,9 +56,9 @@ GROUPS = {
     "rows": (True, 2, "16Gi", 5400, [([*BUDGET, "ssl-rows"], "")]),
     "full": (True, 2, "16Gi", 5400, [([FT, "--ssl-full", TAG], "")]),
     "fits": (False, 8, "24Gi", 7200, [([JB, "--tag", TAG, "pooledfit-ssl", "--models", *SSL], ""), (XBX, "-ssl-fit-")]),
-    "scores": (False, 8, "24Gi", 7200, [([GA, "--tag", TAG, "--mode", "pairs188-ssl", "--storage-line", "90"], ""),
+    "scores": (False, 4, "16Gi", 7200, [([GA, "--tag", TAG, "--mode", "pairs188-ssl", "--storage-line", "90"], ""),
                                         ([BO, "--tag", TAG, "--ssl", "pooled"], ""), ([BO, "--tag", TAG, "--ssl", "attn"], "")]),
-    "finetuned": (False, 8, "24Gi", 7200, [([*BUDGET, "readout-ssl"], ""),
+    "finetuned": (False, 4, "24Gi", 7200, [([*BUDGET, "readout-ssl"], ""),
                                            ([GA, "--tag", TAG, "--mode", "pairs188-ssl-ft", "--storage-line", "90"], ""),
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
     "table": (False, 4, "24Gi", 7200, []),
@@ -132,6 +132,18 @@ def steps(group: str, ref: str) -> list:
     return out + [(n, s, {}) for n, s in AFTER.get(group, ())]
 
 
+def cpu_pin(group: str) -> list:
+    """The node expressions by which the group's builders pin a job to one CPU model (the bootstraps), for the pod."""
+    out = []
+    for argv, part in GROUPS[group][4]:
+        for d in built(argv, part).values():
+            terms = d["spec"]["template"]["spec"]["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
+            for e in (e for t in terms for e in t["matchExpressions"]):
+                if (e["key"].startswith("feature.node") or (e["key"], e["operator"]) == ("kubernetes.io/hostname", "In")) and e not in out:
+                    out.append(e)
+    return out
+
+
 def table_steps(tree: str) -> list:
     """The pull with that commit's own script, then its tables."""
     here = at_commit("/workspace/tree", "tree", tree).replace(REPO, REPO.removesuffix(".git"))      # not the pod's own clone
@@ -187,11 +199,12 @@ step () {{
         f'\necho "REHEARSAL {group} COMPLETE; failed:${{FAILED:- none}}"\n'
 
 
-def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, deadline: int, whole: bool = False) -> str:
+def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, deadline: int, whole: bool = False,
+         pin: list = ()) -> str:
     sys.path.insert(0, str(ROOT / "scripts"))
     import build_mtx_launch as launch
     res = {"memory": mem, "cpu": str(cpu), "ephemeral-storage": "20Gi", **({"nvidia.com/gpu": "1"} if gpu else {})}
-    where = [{"key": "topology.kubernetes.io/region", "operator": "In", "values": ["us-west"]}]
+    where = [{"key": "topology.kubernetes.io/region", "operator": "In", "values": ["us-west"]}, *pin]
     if gpu:
         where += [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": list(launch.V2_BAD_NODES + launch.V2_LATER_BAD_NODES)}]
     field = lambda n, p: {"name": n, "valueFrom": {"fieldRef": {"fieldPath": p}}}      # noqa: E731
@@ -247,7 +260,7 @@ def main(argv=None) -> int:
             if g == "table" and len(a.tree or "") != 40:
                 ap.error("table needs --tree SHA")
             todo = table_steps(a.tree) if g == "table" else steps(g, a.ref)
-            text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline)
+            text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=[] if gpu else cpu_pin(g))
             print(f"{g}: {len(todo)} steps")
         p = OUT_DIR / f"job-ssl-proof-{g}-raunav.yaml"
         p.write_text(text)
