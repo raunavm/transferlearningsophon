@@ -4012,3 +4012,6 @@ mtx2-tests-small1-e319b08-raunav,2026-12-22T00:33Z,completed,"145 passed 0 faile
 mtx2-tests-small2-e319b08-raunav,2026-12-22T00:33Z,completed,"174 passed 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small2-e319b08-raunav.yaml
 render-checkpoint-e319b08-raunav,2026-12-22T00:34Z,completed,"clean but text runs onto p. 16; shortened in 6f9ccbb",experiments/FIGS/k8s/job-render-checkpoint-e319b08-raunav.yaml
 render-checkpoint-6f9ccbb-raunav,2026-12-22T00:35Z,launched,"framing branch, shorter paragraph in 4.2",experiments/FIGS/k8s/job-render-checkpoint-6f9ccbb-raunav.yaml
+render-checkpoint-6f9ccbb-raunav,2026-12-22T00:37Z,completed,"42 pp, overfull 0, text ends on p. 15",experiments/FIGS/k8s/job-render-checkpoint-6f9ccbb-raunav.yaml
+mtx2-tests-small3-6f9ccbb-raunav,2026-12-22T00:38Z,launched,"manuscript, tables, readouts tests (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small3-6f9ccbb-raunav.yaml
+audit-r2a-raunav,2026-12-22T00:39Z,launched,"CPU pod for the second audit round, item a (read-only)",experiments/AUDIT/k8s/job-audit-r2a-raunav.yaml
