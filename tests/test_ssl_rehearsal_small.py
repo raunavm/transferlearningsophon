@@ -81,3 +81,15 @@ def test_the_controls_take_the_self_supervised_job():
     assert "--rung none" not in text.split("case")[0] and "MODEL=mtx-ctl188-s1" in text and "K=0; REG=0" in text
     assert os.path.exists(ROOT / "experiments/EVAL/ssl_path_control.py") and "ssl_path_control.py" in R.CONTROL
     assert sys.modules["build_jc2bal_jobs"].SSL_RUNS == tuple(R.SSL)
+
+
+def test_the_table_pod_builds_the_named_commit_not_its_own_clone():
+    (a, pull, _e), (b, build, _f) = R.table_steps("1" * 40)
+    assert (a, b) == ("pull-11111111", "build-11111111")
+    assert R.REPO.removesuffix(".git") + " " + "1" * 40 in pull and R.REPO not in pull      # the pod reads R.REPO from its clone
+    T = _load("ssl_table_rehearsal", "experiments/EVAL/ssl_table_rehearsal.py")
+    ours = ("budget/ssl_metrics.json", "linprobe/pooled/mtx-mpmcfm-s1.json", "attn/mtx-mpmcfm-s3.json", "xbx_ssl_v5/xbs/mtx-mpmcfm-s2.json",
+            "curves_v2/pairs188_ft_ssl/mtx-mpmcfm-s1.json", "bootstrap_ssl/ft_jc2bal_N1000000.json", "budget/ft_attempts_ssl.json")
+    others = ("budget/fixed_metrics.json", "attn/mtx-l188-s1.json", "curves_v2/pairs188_pooled/mtx-l188-s1.json", "index.json",
+              "bootstrap/l3_v5/probe_jc2bal_N1000000.json", "linprobe/fits_v5/mtx-l188-s1.json")
+    assert all(T.OURS.fullmatch(f) for f in ours) and not any(T.OURS.fullmatch(f) for f in others)

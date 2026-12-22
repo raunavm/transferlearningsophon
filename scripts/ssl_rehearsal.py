@@ -15,6 +15,7 @@ A step that fails does not stop the next; each prints STEP <name> rc=<n> seconds
 
     python3 scripts/ssl_rehearsal.py --commit SHA stage          CPU: the samples (mounts the whole of /data)
     python3 scripts/ssl_rehearsal.py --commit SHA tokens         one GPU: mean tokens, attentive probes, resonance tokens
+    python3 scripts/ssl_rehearsal.py --commit SHA --tree SHA2 table    CPU, last: pull, merge, tables at SHA2
 """
 from __future__ import annotations
 
@@ -49,17 +50,18 @@ XBX = [XB, "--ssl-tag", TAG, "--pin-not-yet-tagged"]
 BUDGET = [BU, "--tag", TAG, "--storage-line", "90"]
 # group: (GPU, cpu, memory, deadline in seconds, [(builder's command, the specs taken by a part of their name)])
 GROUPS = {
-    "tokens": (True, 4, "24Gi", 3600, [([JB, "--tag", TAG, "pooled-ssl", "--models", *SSL], ""),
+    "tokens": (True, 2, "16Gi", 3600, [([JB, "--tag", TAG, "pooled-ssl", "--models", *SSL], ""),
                                        ([JB, "--tag", TAG, "attn", "--models", *SSL], ""), (XBX, "-ssl-x-")]),
-    "search": (True, 4, "24Gi", 5400, [([*BUDGET, "ssl-search"], ""), ([*BUDGET, "ssl-ext"], "")]),
-    "rows": (True, 4, "24Gi", 5400, [([*BUDGET, "ssl-rows"], "")]),
-    "full": (True, 4, "24Gi", 5400, [([FT, "--ssl-full", TAG], "")]),
+    "search": (True, 2, "16Gi", 5400, [([*BUDGET, "ssl-search"], ""), ([*BUDGET, "ssl-ext"], "")]),
+    "rows": (True, 2, "16Gi", 5400, [([*BUDGET, "ssl-rows"], "")]),
+    "full": (True, 2, "16Gi", 5400, [([FT, "--ssl-full", TAG], "")]),
     "fits": (False, 8, "24Gi", 7200, [([JB, "--tag", TAG, "pooledfit-ssl", "--models", *SSL], ""), (XBX, "-ssl-fit-")]),
     "scores": (False, 8, "24Gi", 7200, [([GA, "--tag", TAG, "--mode", "pairs188-ssl", "--storage-line", "90"], ""),
                                         ([BO, "--tag", TAG, "--ssl", "pooled"], ""), ([BO, "--tag", TAG, "--ssl", "attn"], "")]),
     "finetuned": (False, 8, "24Gi", 7200, [([*BUDGET, "readout-ssl"], ""),
                                            ([GA, "--tag", TAG, "--mode", "pairs188-ssl-ft", "--storage-line", "90"], ""),
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
+    "table": (False, 4, "24Gi", 7200, []),
 }
 PROBE_SETS = "mtx-l188-s1 mtx-l188-s2 mtx-l188-s3 mtx-r16q1-s1 mtx-r16q1-s2 mtx-r16q1-s3"
 # steps of this rehearsal alone, run before a group's: the label sets' curves on the small test set, by the same script
@@ -74,6 +76,12 @@ SCAN = ("set -euo pipefail\ncd /workspace/cache\npython3 - rate_search < experim
         "python3 experiments/FT/rate_search.py /data/steps/rate_scan_ssl.json --ssl")
 BEFORE = {"scores": [("supervised-curves", SUPERVISED)]}
 AFTER = {"tokens": [("control", CONTROL)], "rows": [("rate-scan", SCAN)]}
+# the pull, merge and table build in a checkout of the paper's branch, with the two files that know the rehearsal's schedule
+SHORT = "scripts/build_ft_budget_jobs.py experiments/FT/rate_search.py configs/arms/ssl_rehearsal.json"
+TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7\n"
+         "rm -rf /workspace/tree\n@CHECKOUT@\n"
+         f"for F in {SHORT}; do cp $F /workspace/tree/$F; done\n"
+         "python3 experiments/EVAL/ssl_table_rehearsal.py @WHAT@ --tree /workspace/tree --out /data/pull/@TREE@")
 CONTROLS = ("mtx-ctl188-s1", "mtx-ctlinit-s1")      # stage_ssl_rehearsal.py: stored networks in the self-supervised form
 
 
@@ -122,6 +130,13 @@ def steps(group: str, ref: str) -> list:
     if group == "tokens":
         out += control_tokens(ref)
     return out + [(n, s, {}) for n, s in AFTER.get(group, ())]
+
+
+def table_steps(tree: str) -> list:
+    """The pull with that commit's own script, then its tables."""
+    here = at_commit("/workspace/tree", "tree", tree).replace(REPO, REPO.removesuffix(".git"))      # not the pod's own clone
+    text = TABLE.replace("@CHECKOUT@", here).replace("@TREE@", tree[:8])
+    return [(f"{what}-{tree[:8]}", text.replace("@WHAT@", what), {}) for what in ("pull", "build")]
 
 
 def control_tokens(ref: str) -> list:
@@ -220,6 +235,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--commit", required=True, help="the full sha, pushed, the pods run")
     ap.add_argument("--ref", default="ssl-proof", help="the branch name the pods make at that commit")
+    ap.add_argument("--tree", help="table: the full sha, pushed, whose pull script and tables are built")
     ap.add_argument("groups", nargs="+", choices=("stage", *GROUPS))
     a = ap.parse_args(argv)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -228,7 +244,9 @@ def main(argv=None) -> int:
             text = stage_spec(a.ref, a.commit)
         else:
             gpu, cpu, mem, deadline, _ = GROUPS[g]
-            todo = steps(g, a.ref)
+            if g == "table" and len(a.tree or "") != 40:
+                ap.error("table needs --tree SHA")
+            todo = table_steps(a.tree) if g == "table" else steps(g, a.ref)
             text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline)
             print(f"{g}: {len(todo)} steps")
         p = OUT_DIR / f"job-ssl-proof-{g}-raunav.yaml"
