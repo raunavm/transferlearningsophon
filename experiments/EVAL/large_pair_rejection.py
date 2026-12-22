@@ -8,7 +8,8 @@ test-sample uncertainty of a mean over runs, and of a ratio of two label sets, k
 
     python3 experiments/EVAL/large_pair_rejection.py --scores /data/results/eval/large_pairs --out <file>.json --pair bb_vs_cc
 
-<out>: {pair: {readout: {label set: {eps_s: {runs, passing, mean, sd, test}}, "ratio_<a>_<b>": ...}}}
+<out>: {pair: {readout: {eps_s: {"sets": {label set: {runs, passing, rejection, mean, sd, test}}, "ratios": {"a/b": ...}}}}}
+--ssl also writes jets_ssl.json beside <out>: the jets, and the checkpoint of each self-supervised network.
 """
 from __future__ import annotations
 
@@ -72,6 +73,15 @@ def ratio(a: dict, b: dict) -> dict:
             "difference": a["mean"] - b["mean"], "test_difference": float((a["_rep"] - b["_rep"]).std(ddof=1))}
 
 
+def jets_doc(scores: pathlib.Path, pairs: list) -> dict:
+    """The self-supervised networks scored and the jets they were scored on, as v2_ssl.large_pairs reads them."""
+    docs = {f"{k}__{m}": json.loads((scores / f"{k}__{m}.json").read_text()) for k in ("frozen", "ft") for m in SSL["ssl"]}
+    first = next(iter(docs.values()))["jets"]
+    if any(d["jets"] != first for d in docs.values()):
+        raise SystemExit("FATAL: the self-supervised networks were scored on different jets")
+    return {**{p: first[p] for p in pairs}, "networks": {k: d["checkpoint_sha256"] for k, d in docs.items()}}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--scores", type=pathlib.Path, required=True)
@@ -120,9 +130,11 @@ def main(argv=None) -> int:
                     print(f"{pair} {readout} eps_s {e} ratio {k}: {v['ratio']:.2f} +- {v['sd_of_means']:.2f} +- {v['test']:.2f}", flush=True)
                 doc[pair][readout][str(e)] = {"sets": {k: {q: w for q, w in v.items() if q != "_rep"} for k, v in res[e].items()},
                                               "ratios": r}
-    t = a.out.with_suffix(".tmp")
-    t.write_text(json.dumps(doc, indent=1))
-    os.replace(t, a.out)
+    docs = {a.out: doc} | ({a.out.with_name("jets_ssl.json"): jets_doc(a.scores, a.pair)} if a.ssl else {})
+    for f, d in docs.items():
+        t = f.with_suffix(".tmp")
+        t.write_text(json.dumps(d, indent=1))
+        os.replace(t, f)
     print("LARGE PAIR REJECTION COMPLETE")
     return 0
 

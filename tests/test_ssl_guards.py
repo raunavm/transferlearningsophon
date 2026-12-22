@@ -387,6 +387,7 @@ def test_a_tag_without_the_checks_is_refused(monkeypatch):
     ("scripts/build_gallery_data_job.py", ["--tag", T, "--mode", "pairs188-ssl", "--storage-line", "90"]),
     ("scripts/build_gallery_data_job.py", ["--tag", T, "--mode", "pairs188-ssl-ft", "--storage-line", "90"]),
     ("scripts/build_boot_tests_jobs.py", ["--tag", T, "--ssl", "pooled"]),
+    ("scripts/build_large_pairs_jobs.py", ["--tag", T, "ssl"]), ("scripts/build_large_pairs_jobs.py", ["--tag", T, "ssl-rej"]),
     ("scripts/build_ft_budget_jobs.py", ["--tag", T, "--storage-line", "90", "ssl-search"])])
 def test_every_builder_refuses_a_tag_that_does_not_exist(path, argv, monkeypatch, tmp_path):
     monkeypatch.delenv("TLS_SSL_REHEARSAL", raising=False)

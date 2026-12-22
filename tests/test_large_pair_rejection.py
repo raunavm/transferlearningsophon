@@ -103,10 +103,19 @@ def test_the_self_supervised_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "REPS", 60)
     write(tmp_path)
     write_more(tmp_path, R.SSL, sep=2.5)
+    jets = {"bb_vs_cc": {"signal": 2000, "background": 20000, "rows_sha256": "r"}}
+    nets = [f"{k}__{m}" for k in ("frozen", "ft") for m in R.SSL["ssl"]]
+    for n in nets:
+        (tmp_path / f"{n}.json").write_text(json.dumps({"jets": jets, "checkpoint_sha256": "sha " + n}))
     args = ["--scores", str(tmp_path), "--pair", "bb_vs_cc"]
     assert R.main(args + ["--out", str(tmp_path / "a.json")]) == 0
     assert R.main(args + ["--out", str(tmp_path / "b.json"), "--ssl"]) == 0
     a, b = (json.loads((tmp_path / f).read_text())["bb_vs_cc"] for f in ("a.json", "b.json"))
+    assert json.loads((tmp_path / "jets_ssl.json").read_text()) == {**jets, "networks": {n: "sha " + n for n in nets}}
+    with pytest.MonkeyPatch.context() as mp:                    # one network on other jets
+        mp.setattr(R.json, "loads", lambda s, f=json.loads: f(s.replace('"r"', '"q"') if "ft__mtx-mpmcfm-s3" in s else s))
+        with pytest.raises(SystemExit, match="different jets"):
+            R.jets_doc(tmp_path, ["bb_vs_cc"])
     assert "ssl" not in b["linear"]["0.9"]["sets"] and not [q for q in b["linear"]["0.9"]["ratios"] if "ssl" in q]
     for r in ("attentive", "fine-tuned"):
         x, q = b[r]["0.9"]["sets"], b[r]["0.9"]["ratios"]
