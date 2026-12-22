@@ -97,6 +97,12 @@ def _shared(d: pathlib.Path) -> None:
         cells[key]["recipe"]["head_lr_mult"] = str(SS.HEAD_LR / float(cells[key]["recipe"]["lr"]))
         cells[key]["init_checkpoint"] = {"run_dir": f"/data/x/mtx-{init}", "metric": "-val.loss", "sha256": f"ckpt{k}"}
     _write(d / SS.SSL_FT, {"cells": cells, "missing": [], "root": B.SSL_ROOT})
+    jets, k3 = _read(DATA / "large_pairs/jets.json"), (1, 2, 3)
+    _write(d / SS.BIG_JETS, {**jets, "networks": {f"{f}__mtx-mpmcfm-s{k}": f"ckpt{k}" for f in ("frozen", "ft") for k in k3}})
+    big = lambda n: {"runs": 3, "passing": [n // (100 * k) for k in k3], "rejection": [n / (n // (100 * k)) for k in k3],    # noqa: E731
+                     "mean": 200.0, "sd": 100.0, "test": 5.0}
+    _write(d / SS.BIG, {p: {r: {"0.9": {"sets": {"ssl": big(j["background"])}}} for r in ("attentive", "fine-tuned")}
+                        for p, j in jets.items()})
     acc = {"pooled": lambda k: round(0.299 + 0.002 * k, 6), "attn": lambda k: 0.42 + 0.01 * k, "ft": lambda k: 0.35 + 0.01 * k}
     for f, ref in SS.BOOTS.items():
         rec = lambda k: {"r90": {"value": 80.0 + 10 * k}} if f == SS.BOOT_PAIRS else {      # noqa: E731
@@ -106,7 +112,8 @@ def _shared(d: pathlib.Path) -> None:
 
 def _refs(d: pathlib.Path) -> pathlib.Path:
     """The supervised files the check compares with, copied from the pulled data."""
-    for rel in {*SS.BOOTS.values(), f"{SS.ATTN}/mtx-l188-s1.json", "budget/fixed_metrics.json", CURVE_REF, *(f"xbx_v5/{s}/mtx-l188-s1.json" for s in SS.SIGNALS)}:
+    for rel in {*SS.BOOTS.values(), f"{SS.ATTN}/mtx-l188-s1.json", "budget/fixed_metrics.json", CURVE_REF, "large_pairs/jets.json",
+                "large_pairs/rejection.json", *(f"xbx_v5/{s}/mtx-l188-s1.json" for s in SS.SIGNALS)}:
         (d / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(DATA / rel, d / rel)
     return d
@@ -182,6 +189,13 @@ BAD = {
     "fine-tuning from another epoch": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["init_checkpoint"].update(sha256="0")), "start"),
     "fine-tuning with another head rate": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["recipe"].update(head_lr_mult="1")),
                                            "head rate"),
+    "the large-sample rejections missing": (lambda d: (d / SS.BIG).unlink(), "pulled without"),
+    "rejections on other jets": (_edit(SS.BIG_JETS, lambda x: x["bb_vs_cc"].update(rows_sha256="0")), "bb_vs_cc"),
+    "rejections of another checkpoint": (_edit(SS.BIG_JETS, lambda x: x["networks"].update({f"frozen__{RUNS[1]}": "0"})),
+                                         "attentive probe's checkpoint"),
+    "rejections without a fine-tuned run": (_edit(SS.BIG_JETS, lambda x: x["networks"].pop(f"ft__{RUNS[2]}")), "networks"),
+    "rejections of two runs": (_edit(SS.BIG, lambda x: x["bb_vs_cc"]["attentive"]["0.9"]["sets"]["ssl"].update(runs=2)),
+                               "2 runs"),
     "a class-token resonance fit": (_edit(f"{SS.XBX}/xbb/{RUNS[2]}.json", lambda x: x.pop("readout")), "read-out None"),
 }
 
@@ -230,7 +244,8 @@ def pulled(got, tmp_path, monkeypatch):
             if (DATA / rel / f"{m}.json").exists():
                 shutil.copy(DATA / rel / f"{m}.json", d / rel)
     here = lambda f: lambda *a: f(*(d if isinstance(x, pathlib.Path) and x == DATA else x for x in a))     # noqa: E731
-    for mod, names in ((SS, ("shown", "status", "pooled_accuracy", "attn_accuracy", "ssl_ft", "resonance", "bb_rej90")),
+    for mod, names in ((SS, ("shown", "status", "pooled_accuracy", "attn_accuracy", "ssl_ft", "resonance", "bb_rej90",
+                       "big_rejection")),
                        (V38, ("e2more",))):
         for n in names:
             monkeypatch.setattr(mod, n, here(getattr(mod, n)))
@@ -291,6 +306,14 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     assert extra and all("Ssl}" in ln or "Attn" in ln for ln in extra)
     for w in ("Lp", "Attn", "Ft"):
         assert rf"\newcommand{{\VEffOne{w}BbSsl}}{{80.0{PM}10.0}}" in extra
+
+
+def test_the_rejection_table_has_the_model_where_it_has_a_readout(tmp_path):
+    d = _all(tmp_path)
+    out, tex = VR.big_pairs(d, RUNS), VR.big_table(d, RUNS)
+    assert _row(tex, r"\VSslName{}") == ["--", f"200{PM}100", f"200{PM}100"] * 2
+    assert {k for k in out if k.endswith("Ssl")} == {f"VBig{w}{p}Ssl" for w in ("Attn", "Ft") for p in ("Bb", "Qb")}
+    assert out.items() >= VR.big_pairs(d).items() and "VSslName" not in VR.big_table(d)
 
 
 def test_the_cells_of_the_hand_written_tables(tmp_path):
@@ -444,6 +467,7 @@ def test_figures_2_and_4_draw_the_model_where_it_has_a_read_out(got, tests_data,
     caught = {}
     monkeypatch.setattr(F.S, "save", lambda fig, path: caught.__setitem__(path, fig))
     monkeypatch.setattr(F, "built_macros", dict)
+    assert SS.large_pairs(tests_data, RUNS) == []
 
     def draw():
         with F.names():

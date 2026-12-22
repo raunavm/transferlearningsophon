@@ -1635,6 +1635,7 @@ def main() -> int:
                                                          "tab:published", r"\footnotesize", ovo=load_ovo(),
                                                          drop=("JetClass",))),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
+           "table_bigrejection.tex": RO.big_table(data, ssl),
            "table_rates.tex": table_rates(),
            "table_rates_compact.tex": table_rates_compact(),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}

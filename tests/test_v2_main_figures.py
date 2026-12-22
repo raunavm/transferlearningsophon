@@ -824,25 +824,25 @@ def _close(m: float, target: float, last: float) -> bool:
     return abs(m - target) <= last / 2 + 1e-9
 
 
-def test_fig2_grid_reproduces_table2_and_table_c2(figures):
+def test_fig2_grid_reproduces_table2_and_the_rejection_table(figures):
     """User 2026-12-21, 2c: three rows (linear probe, attentive probe, fine-tuned) x three columns: (a, d, g) accuracy
-    on the 188 JetClass-II classes = Tables 2 and C3, (b, e, h) X->bb vs cc and (c, f, i) QCD with b vs light, signal
-    efficiency at 1% background efficiency = Table C2's lower blocks; the probes open, fine-tuned filled with trained
-    from scratch dashed;
+    on the 188 JetClass-II classes = Tables 2 and C3, (b, e, h) X->bb vs cc and (c, f, i) QCD with b vs light,
+    background rejection at 90% signal efficiency on the large samples = the table tab:bigrejection, on log scales; the
+    probes open, fine-tuned filled with trained from scratch dashed;
     each marker at its set's mean, rows as before, x shared within a column, one legend (trained from scratch)."""
     vals = V.rank_values()
     want = {("Lp", None): {"L188": 43.48, "L162": 43.28, "R42_Q1": 36.09, "R16_Q1": 33.41, "RAND": 42.15},
             ("Ft", None): {"L188": 43.3, "L162": 43.2, "R42_Q1": 42.3, "R16_Q1": 41.0, "RAND": 42.3, "SCRATCH": 37.3},
             ("Attn", None): {"L188": 42.7, "L162": 42.7, "R42_Q1": 41.2, "R16_Q1": 39.8, "RAND": 42.1},
-            ("Attn", V.BBCC): {"L188": 97.3, "L162": 97.2, "R42_Q1": 97.0, "R16_Q1": 93.7, "RAND": 96.1},
-            ("Attn", V.QCD_B): {"L188": 94.0, "R16_Q1": 93.0},
-            ("Lp", V.BBCC): {"L188": 97.4, "R16_Q1": 87.9, "RAND": 96.0},
-            ("Ft", V.BBCC): {"L188": 97.3, "R16_Q1": 95.2, "SCRATCH": 91.6},
-            ("Lp", V.QCD_B): {"L188": 94.2, "RAND": 92.4},
-            ("Ft", V.QCD_B): {"L188": 94.1, "RAND": 93.3, "SCRATCH": 92.7}}
+            ("Attn", V.BBCC): {"L188": 1054, "L162": 1051, "R42_Q1": 829, "R16_Q1": 243, "RAND": 581},
+            ("Attn", V.QCD_B): {"L188": 609, "R16_Q1": 273},
+            ("Lp", V.BBCC): {"L188": 1244, "R16_Q1": 77, "RAND": 497},
+            ("Ft", V.BBCC): {"L188": 1299, "R16_Q1": 357, "SCRATCH": 135},
+            ("Lp", V.QCD_B): {"L188": 710, "RAND": 262},
+            ("Ft", V.QCD_B): {"L188": 677, "RAND": 400, "SCRATCH": 309}}
     for key, sets in want.items():
         for net, m in sets.items():
-            d = 0.01 if key == ("Lp", None) else 0.1
+            d = 1 if key[1] else 0.01 if key == ("Lp", None) else 0.1
             assert _close(V.mean_sd(vals[key][net])[0], m, d), (key, net, V.mean_sd(vals[key][net]))
     assert [len(vals[("Lp", None)][n]) for n in V.NETS] == [3, 3, 3, 3, 5]
     fig = figures["fig2_rankings"]
@@ -855,17 +855,33 @@ def test_fig2_grid_reproduces_table2_and_table_c2(figures):
         assert [y for y, _ in got] == list(V.RANK_Y)
         assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[(mode, key)][n])[0] for n in V.NETS])
         assert all((ln.get_markerfacecolor() not in ("white", "w")) == filled for ln in marks)
-        assert ax.get_xlim() == grid[i % 3].get_xlim() and ax.get_xscale() == "linear"
+        assert ax.get_xlim() == grid[i % 3].get_xlim() and ax.get_xscale() == ("log" if key else "linear")
+        assert len([t for t in ax.get_xticks() if ax.get_xlim()[0] <= t <= ax.get_xlim()[1]]) >= 2
         scratch = [ln for ln in ax.lines if ln.get_linestyle() == "--"]
         assert len(scratch) == (1 if filled else 0)
         if filled:
             assert scratch[0].get_xdata()[0] == pytest.approx(V.mean_sd(vals[(mode, key)]["SCRATCH"])[0])
     assert [t.get_text() for t in grid[0].get_yticklabels()] == [V.RANK_ROWS[n] for n in V.NETS]
     texts = _texts(fig)
-    assert all(name in texts for _, _, name, _ in V.EFF_MODES)
-    assert texts.count("Signal efficiency at 1% background efficiency (%)") == 1 and "Accuracy (%)" in texts
+    assert all(name in texts for _, name, _ in V.EFF_MODES)
+    assert texts.count("Background rejection at 90% signal efficiency") == 1 and "Accuracy (%)" in texts
     with V.names():
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND["SCRATCH"]]
+
+
+def test_fig2_stops_when_the_build_prints_other_rejections(monkeypatch):
+    import v2_readouts as RO
+    key = "VBigFtBbCoarse"
+    good = RO.big_pairs(V.C.P.DATA)[key]
+    monkeypatch.setattr(V, "built_macros", lambda: {key: good})
+    V.big_rejections()
+    monkeypatch.setattr(V, "built_macros", lambda: {key: good.replace("357", "358")})
+    with pytest.raises(SystemExit, match="Fig. 2 Ft bb_vs_cc R16_Q1"):
+        V.big_rejections()
+    monkeypatch.setattr(V, "built_macros", dict)
+    monkeypatch.setattr(RO, "big_table", lambda *a: "")
+    with pytest.raises(SystemExit, match="Fig. 2"):
+        V.big_rejections()
 
 
 def test_fig3_boundary_curves(figures):

@@ -54,7 +54,7 @@ def in_render_pod() -> bool:
 
 def no_real_product(data: pathlib.Path) -> None:
     runs = SS.ssl_runs(REPO)
-    there = [p for p in [*(p for m in runs for p in SS.products(data, m)), data / SS.SSL_FT, data / SS.BOOT] if p.exists()]
+    there = [p for p in [*(p for m in runs for p in SS.products(data, m)), data / SS.SSL_FT, data / SS.BOOT, data / SS.BIG] if p.exists()]
     if there:
         raise SystemExit(f"FATAL: products of the self-supervised model are there already: {there[:3]}")
 
@@ -160,6 +160,21 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
     put(SS.EFF_BOOT, {w: {SS.BB: {"differences": {f"SSL-{arm}": {
         "mean": 100 * float(np.mean([eff(SS.EFF_DIRS[w][0], SS.BB)(m) for m in ssl]) - np.mean([eff(d, SS.BB)(m) for m in ms[a]])),
         "sd_test": BOOT_EFF} for a, arm in ARM.items()}}} for w, d in sup.items()})
+
+    # the large pair samples: between the 17- and the 188-class model on a log scale, below 17 classes half as far
+    ref = {p: d for p, d in read("large_pairs/rejection.json").items() if isinstance(d, dict)}
+    jets = read("large_pairs/jets.json")
+    big = {p: {} for p in ref}
+    for p, d in ref.items():
+        for w, r in (("Attn", "attentive"), ("Ft", "fine-tuned")):
+            c, f = (np.log(d[r]["0.9"]["sets"][k]["mean"]) for k in ("17", "188"))
+            s = at[w, "Bb"] if at[w, "Bb"] > 0 else at[w, "Bb"] / 2
+            n = [round(jets[p]["background"] / np.exp(c + (s + JITTER * j) * (f - c))) for j in (-1, 0, 1)]
+            rej = [jets[p]["background"] / k for k in n]
+            big[p][r] = {"0.9": {"sets": {"ssl": {"runs": 3, "passing": n, "rejection": rej, "mean": float(np.mean(rej)),
+                                                  "sd": float(np.std(rej, ddof=1)), "test": 0.0}}}}
+    put(SS.BIG, big)
+    put(SS.BIG_JETS, {**jets, "networks": {f"{f}__{m}": f"test-{k + 1}" for f in ("frozen", "ft") for k, m in enumerate(ssl)}})
 
     # table C4 shows the model's row only beside the label sets' mean-token rows; until those are pulled, the class
     # token's numbers stand in for them
