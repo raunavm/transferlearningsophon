@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT_DIR / "scripts"))
 OUT_DIR = ROOT_DIR / "experiments" / "EVAL" / "k8s" / "v2" / "meantoken"
 ROOT = "/data/results/eval/v2_meantoken"
 PARTS = ("xbx", "jc1")
+BAD_NODE = "ucm-fiona01.ucmerced.edu"      # 2026-12-22: "no healthy devices", five pods lost
 
 
 def _load(name: str, rel: str):
@@ -122,7 +123,8 @@ echo "MEANTOKEN X ${MODEL} COMPLETE $(( $(date +%s) - T0 )) s"
     name, ms = _name("x", names), rows(names)
     return name, JB._one_retry(JB._indexed(name, s, len(ms), parallelism, True, mem, "4",
                                            "mean particle token on the resonance and JetClass splits (user 2026-12-21)")
-                               ).replace("scripts/build_jc2bal_jobs.py", "scripts/build_meantoken_jobs.py")
+                               ).replace("scripts/build_jc2bal_jobs.py", "scripts/build_meantoken_jobs.py").replace(
+        '"node-2-3.sdsc.optiputer.net"]', f'"node-2-3.sdsc.optiputer.net", "{BAD_NODE}"]')
 
 
 def fit_spec(tag: str, parallelism: int, mem: str, names=(), parts=PARTS) -> tuple:
