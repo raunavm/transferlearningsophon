@@ -9,8 +9,8 @@ validation and training jets only, never the test set, on CPU, and writes no num
           over the tokens, the largest channel, the participation ratio of the token covariance (how many directions carry
           the spread); the fresh probe's attention entropy (divided by the log of the particle count) and gradient norms
           on those jets; for a model with a stored probe.pt, the same of the trained probe.
-  fit     the probe's own recipe and number of updates (2,110, batch 4,096) on the tokens of the 10^5-jet training file, a
-          tenth held out by the probe's rule, for the input as it is (as_is), every channel standardized over the training
+  fit     the probe's own recipe and number of updates (2,110, batch 4,096) on the tokens of --fit-n jets of the 10^5-jet training
+          file, a tenth held out by the probe's rule, for the input as it is (as_is), every channel standardized over the training
           tokens (standardized), and the input as it is at three times the rate (lr3e-3).
 
     python3 experiments/EVAL/token_scale.py --out DIR
@@ -150,16 +150,7 @@ def save(path, doc):
     tmp.replace(path)
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", required=True, type=pathlib.Path)
-    ap.add_argument("--n", type=int, default=4096)
-    ap.add_argument("--data-config", default=str(REPO / "configs/data/JetClassII_massreg.yaml"))
-    a = ap.parse_args(argv)
-    from weaver.utils.data.config import DataConfig
-    dc = DataConfig.load(a.data_config, load_observers=True)
-    names, label = list(dc.input_names), dc.label_names[0]
-    a.out.mkdir(parents=True, exist_ok=True)
+def run_scale(a, dc, names, label) -> None:
     cache, y = AP.read_all([f"{BAL}/val.parquet"], a.data_config, names, label)
     rows = np.sort(np.random.default_rng(22).choice(y.size, a.n, replace=False))
     yv, doc = torch.from_numpy(y[rows]), {"file": f"{BAL}/val.parquet", "jets": int(a.n), "models": {}}
@@ -176,8 +167,25 @@ def main(argv=None) -> int:
         doc["models"][name] = rec
         save(a.out / "scale.json", doc)
         print(name, json.dumps(rec), round(time.time() - t0), "s", flush=True)
-    del cache
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--out", required=True, type=pathlib.Path)
+    ap.add_argument("--n", type=int, default=4096)
+    ap.add_argument("--fit-n", type=int, default=60000, help="jets of the 10^5-jet training file the fits use (CPU time)")
+    ap.add_argument("--part", choices=("all", "fit"), default="all")
+    ap.add_argument("--data-config", default=str(REPO / "configs/data/JetClassII_massreg.yaml"))
+    a = ap.parse_args(argv)
+    from weaver.utils.data.config import DataConfig
+    dc = DataConfig.load(a.data_config, load_observers=True)
+    names, label = list(dc.input_names), dc.label_names[0]
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.part == "all":
+        run_scale(a, dc, names, label)
     cache, y = AP.read_all([f"{BAL}/train_N100000_s1.parquet"], a.data_config, names, label)
+    keep = np.sort(np.random.default_rng(23).choice(y.size, min(a.fit_n, y.size), replace=False))
+    cache, y = {k: v[torch.from_numpy(keep)] for k, v in cache.items()}, y[keep]
     isval = np.random.default_rng([1, 1]).random(y.size) < 0.1
     tr, va, yt = np.flatnonzero(~isval), np.flatnonzero(isval), torch.from_numpy(y)
     for name in FIT:
