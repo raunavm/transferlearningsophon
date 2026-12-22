@@ -131,6 +131,9 @@ def build_parser() -> argparse.ArgumentParser:
                     help="torch.use_deterministic_algorithms (smoke and numerics checks)")
     ap.add_argument("--device", default=None)
     ap.add_argument("--log-every", type=int, default=2000)
+    ap.add_argument("--fast", type=int, default=0, choices=[0, 1, 2],
+                    help="flow-matching run only: the same training step made faster, on this many GPUs "
+                         "(experiments/MTX/ssl_fast.py; not part of the recipe, recorded in every epoch's metrics)")
     return ap
 
 
@@ -814,16 +817,19 @@ def recipe_of(a) -> dict:
 # none of stream_v2.py, the network configs or the data configs, and in this file only
 # recipe_change. A run started under one of them may resume under this code.
 SAME_TRAINING_AS = {"c521c8634a7c564ef8607d6fad84bbeebf9154c8"}      # mtx-s1.98, the v2 grid
+# The flow-matching runs' commit (mtx-cfm.5): --fast resumes them with the same losses and gradients
+# (experiments/MTX/check_ssl_fast.py); the one-GPU step is unchanged.
+FAST_RESUMES = {"96f75d82a3c07400e2ef8b6e028a2f165f79149c"}
 
 
-def recipe_change(saved: dict, now: dict) -> list:
+def recipe_change(saved: dict, now: dict, same=frozenset()) -> list:
     """The recipe keys that forbid resuming `saved` as `now`. The GPU product may change
     (PI, 2026-10-21: any GPU type, reported per run; every epoch's metrics record its
     device). The code may change only to a commit with the same training code."""
     bad = sorted(k for k in set(saved) | set(now)
                  if k not in ("device", "code") and saved.get(k) != now.get(k))
     old, new = (saved.get("code") or {}).get("commit"), (now.get("code") or {}).get("commit")
-    if old != new and old not in SAME_TRAINING_AS:
+    if old != new and old not in SAME_TRAINING_AS | same:
         bad.append("code")
     return bad
 
@@ -948,6 +954,13 @@ def main(argv=None) -> int:
             return EXIT_NO_GPU
 
     kind = objective_kind(a)
+    if a.fast:
+        import ssl_fast
+        if ssl_fast.rank():                              # the second GPU's process, started by the first
+            torch.cuda.set_device(ssl_fast.rank() % torch.cuda.device_count())
+            model, _ = make_model(a, kind, sv.load_config(sidecar(a.data_config), a.extra_selection),
+                                  derive_all(a.seed), torch.device("cuda", torch.cuda.current_device()))
+            return ssl_fast.worker(model, a.fast)
 
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -955,7 +968,7 @@ def main(argv=None) -> int:
     recipe = recipe_of(a)
     rpath = out / "recipe.json"
     if rpath.exists():
-        bad = recipe_change(json.loads(rpath.read_text()), recipe)
+        bad = recipe_change(json.loads(rpath.read_text()), recipe, FAST_RESUMES if a.fast else frozenset())
         if bad:
             print(f"FATAL: {out} holds a different recipe ({', '.join(bad)}):\n  on disk "
                   f"{rpath.read_text()}\n  this run {json.dumps(recipe)}", flush=True)
@@ -1011,12 +1024,15 @@ def main(argv=None) -> int:
     mem = MemMonitor()
     loader_kw = loader_kwargs(a, dev)
     input_names = list(data_config.input_names)
+    fast = ssl_fast.Fast(model, opt, scaler, amp, a.fast) if a.fast and start < a.num_epochs else None
     for epoch in range(start, a.num_epochs):
         lr = opt.param_groups[0]["lr"]
         seed_all(epoch_seed(seeds["dropout"], "train", epoch))
         ds_train.set_epoch(epoch)
         rec = StreamRecord()
         model.train()
+        if fast is not None:
+            fast.set_epoch(epoch_seed(seeds["dropout"], "train-gpu1", epoch))
         points = []                                     # the diagnostic within the epoch
         if diag is not None and epoch == 0:
             points.append({"step": 0, **grad_diag(model, obj, diag, dev, input_names)})   # before any step
@@ -1029,16 +1045,19 @@ def main(argv=None) -> int:
             max_fetch = max(max_fetch, int(Z["_fetch"].max()))
             rec.update(Z, last=step >= int(0.8 * steps))
             inputs = [X[k].to(dev, non_blocking=True) for k in input_names]
-            opt.zero_grad()
-            with torch.cuda.amp.autocast(enabled=amp):
-                loss, parts, corr = obj.train_loss(model, inputs, y, dev)
-            if amp:
-                scaler.scale(loss).backward()
-                scaler.step(opt)
-                scaler.update()
+            if fast is not None:
+                parts, corr = fast.step(inputs), None
             else:
-                loss.backward()
-                opt.step()
+                opt.zero_grad()
+                with torch.cuda.amp.autocast(enabled=amp):
+                    loss, parts, corr = obj.train_loss(model, inputs, y, dev)
+                if amp:
+                    scaler.scale(loss).backward()
+                    scaler.step(opt)
+                    scaler.update()
+                else:
+                    loss.backward()
+                    opt.step()
             for k, v in parts.items():
                 sums[k] = sums.get(k, 0.0) + v.double()
             if corr is not None:
@@ -1101,6 +1120,8 @@ def main(argv=None) -> int:
             "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu"}
         if obj.cfm is not None:
             metrics["mpm_objective"] = obj.cfm.objective_name
+        if a.fast:
+            metrics["fast_gpus"] = a.fast
         if diag is not None:
             metrics["grad_diag"] = {**epoch_diag, "batch": diag["definition"]}
             if points:
@@ -1127,7 +1148,11 @@ def main(argv=None) -> int:
               f"{train['jets_per_s']:.0f} jets/s", flush=True)
         if a.stop_after_epoch is not None and epoch >= a.stop_after_epoch:
             print(f"[pretrain_v2] stopping after epoch {epoch} (--stop-after-epoch)", flush=True)
+            if fast is not None:
+                fast.close()
             return 0
+    if fast is not None:
+        fast.close()
     write_window_best(out, a.num_epochs, {**code_version(), "driver": "experiments/MTX/pretrain_v2.py"})
     write_weight_average(out, a, model, ds_train, seeds, dev, amp, loader_kw, input_names)
     (out / "DONE").write_text(json.dumps(best) + "\n")

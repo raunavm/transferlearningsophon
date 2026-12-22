@@ -112,3 +112,9 @@ def test_a_part_that_fails_fails_the_pod():
             f'{fn} () {{ sleep 0.1; [ "$1" != "{bad}" ] || exit 1; }}\n' for fn in ("xbx", "jc1"))
         r = subprocess.run(["bash"], input=stub + tail + "echo ALL\n", text=True, capture_output=True)
         assert (r.returncode == 0 and "ALL" in r.stdout) == (bad == "none"), (bad, r)
+
+
+def test_the_extraction_keeps_off_the_node_that_lost_five_pods():
+    x = B.x_spec(T, 2, "48Gi", ("mtx-rand2p4-s2", "mtx-rand2p5-s2"))[1]
+    line = next(ln for ln in x.splitlines() if "ry-gpu-01.sdsc" in ln)
+    assert '"ucm-fiona01.ucmerced.edu"]' in line and '"ry-gpu-08.sdsc.optiputer.net"' in line

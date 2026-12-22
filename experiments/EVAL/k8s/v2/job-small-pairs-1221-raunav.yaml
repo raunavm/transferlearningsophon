@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # User 21 Dec, brief 2d: bottom-charm separation of the frozen class token at 1,000 and 10,000 labeled jets
+  # (small_sample_pairs.py). CPU.
+  name: small-pairs-1221-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          retry () { for T in 1 2 3 4 5; do "$@" && return 0; echo "attempt $T failed: $1"; sleep 30; done; return 1; }
+          clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch smallpairs-1221.1 https://github.com/raunavm/transferlearningsophon.git tls; }
+          retry clone || exit 1
+          cd /workspace/tls
+          USE=$(df --output=pcent /data | tail -1 | tr -dc 0-9); [ "$USE" -le 90 ] || { echo "FATAL: /data at $USE% > 90"; exit 1; }
+          export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2; P=""
+          python3 experiments/EVAL/small_sample_pairs.py --out /data/results/eval/small_sample_pairs_1221 --models mtx-l188-s1 mtx-r16q1-s1 mtx-r42q1-s2 mtx-l162-s3 mtx-rand2p1-s1 mtx-rand2p4-s2 & P="$P $!"
+          python3 experiments/EVAL/small_sample_pairs.py --out /data/results/eval/small_sample_pairs_1221 --models mtx-l162-s1 mtx-l188-s2 mtx-r16q1-s2 mtx-r42q1-s3 mtx-rand2p2-s2 mtx-rand2p5-s2 & P="$P $!"
+          python3 experiments/EVAL/small_sample_pairs.py --out /data/results/eval/small_sample_pairs_1221 --models mtx-r42q1-s1 mtx-l162-s2 mtx-l188-s3 mtx-r16q1-s3 mtx-rand2p3-s1 & P="$P $!"
+          for p in $P; do wait $p || exit 1; done
+        resources:
+          requests: { memory: "32Gi", cpu: "6", ephemeral-storage: "5Gi" }
+          limits:   { memory: "32Gi", cpu: "6", ephemeral-storage: "5Gi" }
+        volumeMounts:
+        - { name: data, mountPath: /data }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol

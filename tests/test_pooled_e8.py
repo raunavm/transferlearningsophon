@@ -77,6 +77,20 @@ def test_the_pooled_probe_uses_the_pairs_rows_and_split(monkeypatch, tmp_path):
     assert seen["rows"].tolist() == np.concatenate([te_sig, te_bkg]).tolist() and seen["y"].sum() == 300
 
 
+def test_the_fit_records_the_one_checkpoint_of_its_tokens(tmp_path):
+    P = _load("pooled_probe", "experiments/EVAL/pooled_probe.py")
+    with pytest.raises(SystemExit, match="0 checkpoints"):
+        P.checkpoint(tmp_path)
+    for split, sha in (("test", "a"), ("val", "a")):
+        d = tmp_path / "jc2bal" / split / P.CKPT
+        d.mkdir(parents=True)
+        (d / "manifest.json").write_text(f'{{"checkpoint_sha256": "{sha}"}}')
+    assert P.checkpoint(tmp_path) == "a"
+    (tmp_path / "jc2bal/val" / P.CKPT / "manifest.json").write_text('{"checkpoint_sha256": "b"}')
+    with pytest.raises(SystemExit, match="2 checkpoints"):
+        P.checkpoint(tmp_path)
+
+
 def test_the_e8_post_job_bootstraps_the_gaps_and_checks_the_rows_against_the_class_token():
     BJ = _load("build_mlp_scores_jobs", "scripts/build_mlp_scores_jobs.py")
     text = BJ.e8post_spec("mtx-s9.99", "8Gi")
