@@ -3,10 +3,10 @@
 order, seeds, optimizer and rate, continued past HEAD_SAMPLES and scored at every number of examples in MILESTONES, with
 the loss on the validation jets, which picks the length. The fit at HEAD_SAMPLES must give the stored efficiency.
 
-    python3 experiments/XBS/fit_xbx_longer.py --out /data/results/eval/xbx/fits_longer --shard 0 14
+    python3 experiments/XBS/fit_xbx_longer.py --out /data/results/eval/xbx/fits_length --shard 0 10
 
-Writes <out>/<signal>/<model>.json: per seed, at each milestone, the validation and training loss and the efficiency at
-the stored fit's QCD acceptance.
+Writes <out>/<signal>/<model>.json: per seed, at each milestone, the validation and training loss and
+xbx.endpoints' record (efficiency at the QCD acceptance, curve, rejections), as the stored fits have it.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ import torch
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ROOT = pathlib.Path("/data/results/eval/xbx")
 WINDOW = (150.0, 230.0)
-MILESTONES = tuple(int(m * 1e6) for m in (1, 2.5, 5, 7.5, 10, 15, 20, 25, 35, 50, 75, 100))
+MILESTONES = tuple(int(m * 1e6) for m in (1, 2.5, 5, 7.5, 10, 15, 20, 25, 35, 50))
 SEEDS = (1, 2, 3)
 
 
@@ -77,8 +77,7 @@ def main(argv=None) -> int:
         evx, qx = ev["x"][X.in_window(ev["msd"], *WINDOW)], qcd["x"][X.in_window(qcd["msd"], *WINDOW)]
 
         def score(head):
-            e = X.endpoints(X.head_scores(head, evx), X.head_scores(head, qx))
-            return {k: e[k] for k in ("eps_s_at_star", "eps_b_star", "n_b_pass_at_star", "auc")}
+            return X.endpoints(X.head_scores(head, evx), X.head_scores(head, qx))
 
         def losses(head):
             with torch.no_grad():
