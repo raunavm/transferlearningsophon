@@ -4243,3 +4243,9 @@ ssl-proof-rows-raunav,2026-12-22T22:47Z,complete,"rehearsal: fine-tuning rows of
 ssl-proof-control-raunav,2026-12-22T22:47Z,running,"rehearsal: controls repeated with the counts of jets that change class, 1 GPU, code ssl-eval fd9f8eab",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-control-raunav.yaml
 ssl-proof-rows-raunav,2026-12-22T22:46Z,complete,"rehearsal: fine-tuning rows of runs 2 and 3 and the rate scan, failed: none",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-rows-raunav.yaml
 jc2bal-attnsmall-raunav,2026-12-22T22:49Z,running,"parallelism 4 -> 2 to stay within 40 pods; 2 of 8 models done, the waiting pods had no GPU",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-raunav.yaml
+ssl-proof-control-raunav,2026-12-22T22:56Z,deleted,"no GPU free for 8 min; launched again after a CPU step",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-control-raunav.yaml
+ssl-proof-large-raunav,2026-12-22T22:56Z,running,"rehearsal: scores and rejection on the small sample of the large pairs, CPU, code ssl-eval fd9f8eab",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-large-raunav.yaml
+jc2bal-attnsmall-raunav,2026-12-22T23:04Z,running,"parallelism 2 -> 1 to stay within 40 pods; 2 of 8 models done, no GPU free",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-raunav.yaml
+mtx2-tests-evf1-fd9f8ea-raunav,2026-12-22T23:01Z,failed,"its node went down after 17 min, no test had failed in the 53% that ran; repeated as evg1",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf1-fd9f8ea-raunav.yaml
+mtx2-tests-evf2-fd9f8ea-raunav,2026-12-22T22:49Z,complete,"part 2 of 8; result: 540 passed, 18 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf2-fd9f8ea-raunav.yaml
+mtx2-tests-evf3-fd9f8ea-raunav,2026-12-22T22:57Z,complete,"part 3 of 8; result: 338 passed, 37 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf3-fd9f8ea-raunav.yaml
