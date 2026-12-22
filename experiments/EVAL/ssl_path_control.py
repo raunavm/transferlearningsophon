@@ -58,6 +58,19 @@ def beyond_step(a: np.ndarray, b: np.ndarray) -> float:
     return float((np.abs(a.astype(np.float64) - b.astype(np.float64)) - step).max())
 
 
+def other_class(z: np.ndarray, q: np.ndarray, y: np.ndarray) -> dict:
+    """The jets whose largest logit names another class in the new logits z than in the stored ones q: how many are right
+    in one alone, whether q (float16) holds its largest value twice there, and z's gap between its two largest."""
+    a, b, top = z.argmax(1), q.argmax(1), np.sort(z.astype(np.float64), 1)[:, -2:]
+    tied, d = (q == q.max(1, keepdims=True)).sum(1) > 1, a != b
+    gap2 = top[:, 1] - top[:, 0]
+    return {"jets": int(d.sum()), "right_in_new_only": int((d & (a == y)).sum()), "right_in_stored_only": int((d & (b == y)).sum()),
+            "right_new": int((a == y).sum()), "right_stored": int((b == y).sum()), "ties_in_stored": int(tied.sum()),
+            "jets_without_a_tie_in_stored": int((d & ~tied).sum()), "largest_gap_in_new": float(gap2[d].max()) if d.any() else 0.0,
+            "new_equal_to_stored": bool(np.array_equal(z, q)),
+            "rows_label_new_stored_gap": [[int(i), int(y[i]), int(a[i]), int(b[i]), float(gap2[i])] for i in np.flatnonzero(d)]}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
@@ -130,6 +143,8 @@ def main(argv=None) -> int:
         r.update(argmax_agreement=agree, accuracy=float((z.argmax(1) == y).mean()), stored_accuracy=float((q.argmax(1) == y).mean()))
         check(g["max"] < LOGIT_TOL, f"{run}: attentive logits, {g}, argmax agreement {agree}, "
               f"accuracy {r['accuracy']} (stored {r['stored_accuracy']})")
+        r["other_class"] = o = other_class(z, q, y)
+        print(f"      {run}: jets with another largest class, " + str({k: v for k, v in o.items() if not k.startswith("rows")}), flush=True)
         p = np.load(EVAL / "v2_pooled_bal" / run / "jc2bal/test/best70/pooled.npy")
         r["extract_against_tap"] = g = {**gap(p, mean), "beyond_one_step": beyond_step(p, mean)}
         check(g["beyond_one_step"] < FLOAT32_TOL, f"{run}: extract_v2's mean token against the probe's tokens averaged here, {g}")
