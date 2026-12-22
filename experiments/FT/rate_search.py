@@ -83,7 +83,7 @@ def evaluate(scan: dict, b=None, sizes: bool = False, ssl: bool = False) -> list
     rows = []
     plan = b.ssl_search_plan() if ssl else b.sizes_search_plan() if sizes else b.fixed_search_plan()
     for (task, n, kind), rates in plan.items():
-        sched = (b.sizes_steps(n), b.sizes_check(n)) if sizes or ssl else None
+        sched = (b.ssl_steps(n), b.ssl_check(n)) if ssl else (b.sizes_steps(n), b.sizes_check(n)) if sizes else None
         vals, errs = {}, []
         for lr, dirs in rates.items():
             states = []
