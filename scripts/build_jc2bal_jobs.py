@@ -69,6 +69,9 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import ssl_guards  # noqa: E402
+
 OUT_DIR = ROOT / "experiments" / "FT" / "k8s" / "jc2bal"
 BAL = "/data/finetune/jc2_bal"
 
@@ -1164,6 +1167,7 @@ def main(argv=None) -> int:
                       "points-fresh-cls": lambda: gpu_check_points_spec(a.tag, "fresh-cls"),
                       "attn": lambda: attn_spec(a.tag, a.parallelism, a.mem or "64Gi", a.models, a.smoke,
                                                 a.name if a.name != "jc2bal-x-raunav" else "")}[kind]()
+        ssl_guards.check(a.tag, text)
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(text)
         print(p)

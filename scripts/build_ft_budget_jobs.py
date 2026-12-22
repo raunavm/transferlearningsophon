@@ -55,6 +55,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import ssl_guards  # noqa: E402
 import storage_line  # noqa: E402
 
 OUT_DIR = ROOT / "experiments" / "FT" / "k8s" / "budget"
@@ -1774,7 +1775,9 @@ def main(argv=None) -> int:
         if kind == "readout-ssl":
             name = "budget-readout-ssl-raunav"
             p = OUT_DIR / f"job-{name}.yaml"
-            p.write_text(ssl_readout_spec(name, a.tag, storage_line.check(a.storage_line)))
+            text = ssl_readout_spec(name, a.tag, storage_line.check(a.storage_line))
+            ssl_guards.check(a.tag, text)
+            p.write_text(text)
             print(p)
             continue
         if kind.startswith("ssl-"):
@@ -1791,8 +1794,10 @@ def main(argv=None) -> int:
                 if a.name_suffix:
                     name = name.replace("-raunav", f"-{a.name_suffix}-raunav")
                 p = OUT_DIR / f"job-{name}.yaml"
-                p.write_text(spec(name, pc, a.tag, a.parallelism, a.mem or mem, a.cpu, a.storage_line, a.gpu_pool,
-                                  a.gpu_product, regions=tuple(a.regions.split(","))))
+                text = spec(name, pc, a.tag, a.parallelism, a.mem or mem, a.cpu, a.storage_line, a.gpu_pool,
+                            a.gpu_product, regions=tuple(a.regions.split(",")))
+                ssl_guards.check(a.tag, text)
+                p.write_text(text)
                 print(p, len(pc), "cells")
             continue
         if kind in ("readout-sizes-search", "readout-sizes"):

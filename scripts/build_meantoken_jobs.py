@@ -23,6 +23,8 @@ import sys
 
 ROOT_DIR = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR / "scripts"))
+import ssl_guards  # noqa: E402
+
 OUT_DIR = ROOT_DIR / "experiments" / "EVAL" / "k8s" / "v2" / "meantoken"
 ROOT = "/data/results/eval/v2_meantoken"
 PARTS = ("xbx", "jc1")
@@ -164,6 +166,7 @@ def main(argv=None) -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for kind in a.kinds:
         name, text = {"x": x_spec, "fit": fit_spec}[kind](a.tag, a.parallelism, a.mem, tuple(a.models), tuple(a.parts))
+        ssl_guards.check(a.tag, text)
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(text)
         print(p.relative_to(ROOT_DIR))

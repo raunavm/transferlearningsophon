@@ -33,6 +33,9 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import ssl_guards  # noqa: E402
+
 OUT_DIR = ROOT / "experiments" / "STATS" / "k8s"
 
 
@@ -839,6 +842,7 @@ def main(argv=None) -> int:
         if a.node not in nodes or text.count(old) != 1:
             raise SystemExit(f"FATAL: {a.node} is not one of the {CPU_MODEL} nodes")
         text = text.replace(old, f'values: ["{a.node}"]')
+    ssl_guards.check(a.tag, text)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     p = OUT_DIR / f"job-{name}.yaml"
     p.write_text(text)

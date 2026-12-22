@@ -144,6 +144,13 @@ def test_rate_search_reads_the_ssl_rows_alone(monkeypatch):
     assert {r["kind"] for r in RS.evaluate({"cells": cells}, B, sizes=True)} <= {"pre", "scratch"}
 
 
+@pytest.fixture(autouse=True)
+def _any_tag(monkeypatch):
+    """These tests build at tags that do not exist (the tag's own check: tests/test_ssl_guards.py)."""
+    import ssl_guards
+    monkeypatch.setattr(ssl_guards, "check", lambda *a: None)
+
+
 def _main(tmp_path, monkeypatch, *args):
     monkeypatch.setattr(B, "OUT_DIR", tmp_path)
     B.main(["--tag", "mtx-test", "--storage-line", "90", *args])

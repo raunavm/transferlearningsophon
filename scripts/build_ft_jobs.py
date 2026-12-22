@@ -68,6 +68,9 @@ import sys
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import ssl_guards  # noqa: E402
+
 OUT_DIR = ROOT / "experiments" / "FT" / "k8s"
 EXTRACT_SPEC = ROOT / "experiments" / "EVAL" / "k8s" / "job-extract-mtx-r16q1-s2-raunav.yaml"
 PIN = "mtx-s1.21"
@@ -3981,6 +3984,7 @@ def main() -> int:
         # their own folder: k8s/job-ft-v2-*.yaml are the --v2 generator's (tests/test_ft_v2_finetune_specs.py)
         (OUT_DIR / "ssl").mkdir(exist_ok=True)
         for name, text in ssl_full_specs(args.ssl_full).items():
+            ssl_guards.check(args.ssl_full, text)
             (OUT_DIR / "ssl" / f"job-{name}.yaml").write_text(text)
             print(OUT_DIR / "ssl" / f"job-{name}.yaml")
         return 0

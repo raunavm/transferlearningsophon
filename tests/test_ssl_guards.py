@@ -346,3 +346,58 @@ def test_each_readout_is_read_from_its_own_files(SS, tmp_path):
     # the class token of the self-supervised model is untrained: never a value in its columns
     assert set(got) == {"Pool", "Attn", "Ft"}
     assert got["Pool"] == pytest.approx([20, 21, 22]) and got["Attn"] == pytest.approx([40, 41, 42])
+
+
+# ------------------------------------------------------------------ the tag a job clones holds every check
+def _guards():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import ssl_guards
+    return ssl_guards
+
+
+def test_every_text_the_tag_is_searched_for_is_in_this_code():
+    G = _guards()
+    assert G.RUNS == ("mpmcfm-s1", "mpmcfm-s2", "mpmcfm-s3")
+    for p, texts in G.GUARDS.items():
+        assert all(t in (ROOT / p).read_text() for t in texts), p
+
+
+def test_a_tag_without_the_checks_is_refused(monkeypatch):
+    G = _guards()
+    monkeypatch.delenv("TLS_SSL_REHEARSAL", raising=False)
+    G.check("no-such-tag", "MODEL=mtx-l188-s1")                      # not a job of these runs
+    with pytest.raises(SystemExit, match="is not a tag here"):
+        G.check("no-such-tag", "MODEL=mtx-mpmcfm-s1")
+    here = {p: (ROOT / p).read_text() for p in G.GUARDS}
+    git = lambda cmd, **k: types.SimpleNamespace(returncode=0, stdout=here.get(cmd[-1].partition(":")[2], ""))     # noqa: E731
+    monkeypatch.setattr(G.subprocess, "run", git)
+    G.check("t", "MODEL=mtx-mpmcfm-s1")
+    for p, texts in G.GUARDS.items():
+        for t in texts:
+            with pytest.MonkeyPatch.context() as mp:
+                mp.setitem(here, p, here[p].replace(t, ""))
+                with pytest.raises(SystemExit, match=re.escape(p)):
+                    G.check("t", "MODEL=mtx-mpmcfm-s1")
+
+
+@pytest.mark.parametrize("path, argv", [
+    ("scripts/build_jc2bal_jobs.py", ["--tag", T, "pooled-ssl"]), ("scripts/build_jc2bal_jobs.py", ["--tag", T, "pooledfit-ssl"]),
+    ("scripts/build_jc2bal_jobs.py", ["--tag", T, "attn", "--models", "mtx-mpmcfm-s1"]),
+    ("scripts/build_meantoken_jobs.py", ["--tag", T, "--models", "mtx-mpmcfm-s1", "--parts", "jc1", "--", "fit"]),
+    ("scripts/build_gallery_data_job.py", ["--tag", T, "--mode", "pairs188-ssl", "--storage-line", "90"]),
+    ("scripts/build_gallery_data_job.py", ["--tag", T, "--mode", "pairs188-ssl-ft", "--storage-line", "90"]),
+    ("scripts/build_boot_tests_jobs.py", ["--tag", T, "--ssl", "pooled"]),
+    ("scripts/build_ft_budget_jobs.py", ["--tag", T, "--storage-line", "90", "ssl-search"])])
+def test_every_builder_refuses_a_tag_that_does_not_exist(path, argv, monkeypatch, tmp_path):
+    monkeypatch.delenv("TLS_SSL_REHEARSAL", raising=False)
+    _guards()
+    B = _load("b_" + pathlib.Path(path).stem + argv[-1].strip("-"), path)
+    monkeypatch.setattr(B, "OUT_DIR" if hasattr(B, "OUT_DIR") else "OUT", tmp_path if hasattr(B, "OUT_DIR") else tmp_path / "x.yaml")
+    with pytest.raises(SystemExit, match="is not a tag here"):
+        B.main(argv)
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_two_builders_with_a_tag_option_of_their_own_ask_too():
+    assert "ssl_guards.check(a.ssl_tag" in (ROOT / "scripts/build_xbx_jobs.py").read_text()
+    assert "ssl_guards.check(args.ssl_full, text)" in (ROOT / "scripts/build_ft_jobs.py").read_text()

@@ -32,6 +32,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import ssl_guards  # noqa: E402
 import storage_line  # noqa: E402
 IMAGE = "gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning:cu121"
 OUT = ROOT / "experiments" / "FT" / "k8s" / "curves" / "job-gallery-data-raunav.yaml"
@@ -543,6 +544,7 @@ def main(argv=None) -> int:
         assert text.count(old) == 1 and text.count('limits:   { memory: "32Gi", cpu: "8"') == 1
         text = text.replace('memory: "32Gi", cpu: "8"', f'memory: "{RERUN_MEM}", cpu: "4"').replace(
             "OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8", "OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4")
+    ssl_guards.check(a.tag, text)
     out.write_text(text)
     print(out)
     return 0

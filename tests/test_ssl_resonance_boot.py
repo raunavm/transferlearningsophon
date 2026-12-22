@@ -29,6 +29,13 @@ XB = _load("build_xbx_jobs_ssl_t", "scripts/build_xbx_jobs.py")
 BT = _load("build_boot_tests_jobs_ssl_t", "scripts/build_boot_tests_jobs.py")
 
 
+@pytest.fixture(autouse=True)
+def _any_tag(monkeypatch):
+    """These tests build at tags that do not exist (the tag's own check: tests/test_ssl_guards.py)."""
+    import ssl_guards
+    monkeypatch.setattr(ssl_guards, "check", lambda *a: None)
+
+
 def _script(text):
     return yaml.safe_load(text)["spec"]["template"]["spec"]["containers"][0]["args"][0]
 

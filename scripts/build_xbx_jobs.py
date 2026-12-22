@@ -73,6 +73,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import ssl_guards  # noqa: E402
 import storage_line  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -620,6 +621,7 @@ def main(argv=None) -> int:
     if a.ssl_tag:
         BX.verify_pin(a.ssl_tag, list(NEEDED_SSL), a.pin_not_yet_tagged, NEEDED_SSL)
         specs = build_ssl(a.ssl_tag, a.mx)
+        ssl_guards.check(a.ssl_tag, "".join(specs.values()))
         if not a.check_only:
             SSL_OUT_DIR.mkdir(parents=True, exist_ok=True)
             for name, text in specs.items():

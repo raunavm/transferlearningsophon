@@ -28,6 +28,9 @@ import sys
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import ssl_guards  # noqa: E402
+
 OUT_DIR = ROOT / "experiments" / "EVAL" / "k8s" / "ssl_rehearsal"
 SCHEDULE = "configs/arms/ssl_rehearsal.json"
 SCRATCH = "results/eval/ssl_proof_1222/root"
@@ -255,6 +258,8 @@ def main(argv=None) -> int:
     ap.add_argument("--tree", help="table: the full sha, pushed, whose pull script and tables are built")
     ap.add_argument("groups", nargs="+", choices=("stage", *GROUPS))
     a = ap.parse_args(argv)
+    if gone := ssl_guards.missing(a.commit):
+        raise SystemExit("FATAL: the commit lacks checks of the self-supervised evaluation:\n  " + "\n  ".join(gone))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for g in a.groups:
         if g == "stage":

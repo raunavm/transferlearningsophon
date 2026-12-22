@@ -305,10 +305,9 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     # the resonance table: a row only beside the label sets' of the same read-out (their mean-token fits)
     res, old = now["table_resonance.tex"], before["table_resonance.tex"]
     mean = r"\textit{Linear probe on the mean particle token}"
-    assert (mean in res) == (mean in old) == (L in res)
+    assert mean in old and L not in old
     assert [ln for ln in res.splitlines() if not ln.startswith(L + " & ")] == old.splitlines()
-    if L in res:
-        assert _row(res, L, mean) == [f"52.00{PM}1.00"] * 2
+    assert _row(res, L, mean) == [f"52.00{PM}1.00"] * 2 and res.count(f"{L} & ") == 1
     # the size table: one more column in both blocks
     heads = [ln for ln in now["table_size.tex"].splitlines() if ln.startswith("Training jets")]
     assert len(heads) == 2 and all(L in h.split(" & ") for h in heads)

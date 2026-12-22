@@ -26,6 +26,13 @@ G = _load("build_gallery_data_job_sslds", "scripts/build_gallery_data_job.py")
 RT = _load("readout_table_sslds", "experiments/EVAL/readout_table.py")
 
 
+@pytest.fixture(autouse=True)
+def _any_tag(monkeypatch):
+    """These tests build at tags that do not exist (the tag's own check: tests/test_ssl_guards.py)."""
+    import ssl_guards
+    monkeypatch.setattr(ssl_guards, "check", lambda *a: None)
+
+
 def _listed():
     return tuple(l.strip() for l in (ROOT / "configs/arms/v2_ssl_runs.txt").read_text().splitlines()
                  if l.strip() and not l.startswith("#"))
