@@ -4004,3 +4004,11 @@ mtx2-tests-sslfast2-1fe89a1-raunav,2026-12-22T00:21Z,completed,"65 passed 0 fail
 mtx2-mpmcfm-s1-fast-raunav,2026-12-22T00:21Z,launched,"run 1 on two GPUs: checks the step then waits for FAST_GO",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-fast-raunav.yaml
 mtx2-mpmcfm-s2-fast-raunav,2026-12-22T00:22Z,launched,"run 2 on two GPUs: checks the step then waits for FAST_GO",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s2-fast-raunav.yaml
 mtx2-mpmcfm-s3-fast-raunav,2026-12-22T00:23Z,launched,"run 3 on two GPUs: checks the step then waits for FAST_GO",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s3-fast-raunav.yaml
+small-pairs-1221-raunav,2026-12-22T00:29Z,completed,"17 of 17 models; copied to the paper data (small_pairs)",experiments/EVAL/k8s/v2/job-small-pairs-1221-raunav.yaml
+render-checkpoint-e319b08-raunav,2026-12-22T00:30Z,launched,"framing branch with the comparison at 1,000 jets",experiments/FIGS/k8s/job-render-checkpoint-e319b08-raunav.yaml
+mtx2-tests-small1-e319b08-raunav,2026-12-22T00:31Z,launched,"readouts, supplement, results tests (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small1-e319b08-raunav.yaml
+mtx2-tests-small2-e319b08-raunav,2026-12-22T00:32Z,launched,"manuscript, tables, rev38 tests (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small2-e319b08-raunav.yaml
+mtx2-tests-small1-e319b08-raunav,2026-12-22T00:33Z,completed,"145 passed 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small1-e319b08-raunav.yaml
+mtx2-tests-small2-e319b08-raunav,2026-12-22T00:33Z,completed,"174 passed 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small2-e319b08-raunav.yaml
+render-checkpoint-e319b08-raunav,2026-12-22T00:34Z,completed,"clean but text runs onto p. 16; shortened in 6f9ccbb",experiments/FIGS/k8s/job-render-checkpoint-e319b08-raunav.yaml
+render-checkpoint-6f9ccbb-raunav,2026-12-22T00:35Z,launched,"framing branch, shorter paragraph in 4.2",experiments/FIGS/k8s/job-render-checkpoint-6f9ccbb-raunav.yaml
