@@ -5,7 +5,7 @@ import re,sys
 for l in sys.argv[1:]:
     t=open(f'/data/results/tests/{l}/pytest.txt').read(); print('==',l,t.strip().splitlines()[-1])
     seen=set()
-    for m in re.finditer(r'^_{3,} (.+?) _{3,}\n(.*?)(?=^_{3,} |^={3,})',t,re.M|re.S):
+    for m in re.finditer(r'^_+ ([A-Za-z].*?) _+\n(.*?)(?=^_+ [A-Za-z].* _+$|^={3,})',t,re.M|re.S):
         e='\n'.join(x[:330] for x in m.group(2).splitlines() if x.startswith('E ')); k=e[:200]
         print('##',m.group(1),'(same as above)' if k in seen else '\n'+e[:1200]); seen.add(k)
 P
