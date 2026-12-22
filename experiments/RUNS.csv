@@ -4170,3 +4170,8 @@ mtx2-tests-ev5-1025d1b-raunav,2026-12-22T19:48Z,failed,"part 5 of 8; result: 745
 mtx2-tests-ev7-074b203-raunav,2026-12-22T19:48Z,failed,"part 7 of 8; result: 596 passed, 1 failed (test_fresh_cls counted 4 lines, the rate check makes 5; repaired in 06493c99)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev7-074b203-raunav.yaml
 mtx2-tests-ev8-074b203-raunav,2026-12-22T19:48Z,complete,"part 8 of 8; result: 406 passed, 4 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev8-074b203-raunav.yaml
 jc2bal-attnsmall-43-raunav,2026-12-22T19:48Z,running,"GPU check A: attentive probe on 1e3, 1e4, 1e5 jets, 43 classes, three runs, about 2.6 GPU-h of the 40 (tag mtx-gc.1)",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-43-raunav.yaml
+ssl-proof-search-raunav,2026-12-22T20:00Z,complete,"rehearsal: rate search and its extension, 1 V100 32 GB, 1.36 h; result: 29 of 29 steps passed",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-search-raunav.yaml
+ssl-proof-tokens-raunav,2026-12-22T20:00Z,running,"rehearsal: mean tokens, attentive probes, resonance tokens, both controls, 1 GPU, code ssl-eval 287bf151",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-tokens-raunav.yaml
+large-pairs-sizes-raunav,2026-12-22T20:04Z,complete,"networks fine-tuned on 1e4 and 1e5 jets scored on X->bb against X->cc, 18 networks",experiments/EVAL/k8s/v2/job-large-pairs-sizes-raunav.yaml
+large-pairs-sizes-rej-raunav,2026-12-22T20:04Z,complete,"ratio 188/17 of the X->cc rejection at 90% X->bb: 5.1 +- 0.7 (1e4), 4.7 +- 0.5 (1e5), 3.6 +- 0.3 (958,933)",experiments/EVAL/k8s/v2/job-large-pairs-sizes-rej-raunav.yaml
+ssl-proof-search-raunav,2026-12-22T20:04Z,complete,"rehearsal: rate search on small samples, one GPU",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-search-raunav.yaml
