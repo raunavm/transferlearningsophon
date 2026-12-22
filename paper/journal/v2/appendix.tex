@@ -114,7 +114,7 @@ training pool therefore contributes to the estimated sampling distributions,
 although its jets never enter a pretraining minibatch. The QCD sample
 contains some generated jets passed through the detector simulation more than once,
 and \VSplitTwinPct\% of the jets used to train the \Kfull-class probes and \VSplitTwinPairPct\% of those
-used to train the binary probes share a generated jet with a pretraining file. No test jet does. The test partition
+used to train the binary probes share a generated jet with a pretraining file. None of the test jets of the multiclass and binary samples does. The test partition
 contributes to neither the histograms nor checkpoint selection.
 
 We use the generator labels supplied with the jets. Each visible decay product
@@ -132,7 +132,7 @@ Each epoch comprises \DesignSamplesPerEpoch{} jets sampled with the Sophon weigh
 The learning rate is fixed at \DesignStartLr{} for the first \DesignLrFlatPercent{} of training
 and then decreases to \DesignLrEndPercent{} of its initial value.
 We select the checkpoint with the highest validation accuracy on the pretraining
-labels among the final ten epochs.
+labels among the final ten epochs, with each jet weighted by its sampling weight.
 We trained the models on \ComputeGpuTypes{} graphics processing units (GPUs).
 Pretraining the reported models required \ComputeTotalGpuHours{} GPU hours. Fine-tuning, including
 preliminary runs and learning-rate scans, required approximately \MlstFtGpuHours{} GPU hours, and the
@@ -140,7 +140,8 @@ evaluation of frozen features approximately \VFrozenGpuHours.
 Figure~\ref{fig:validation} shows the validation accuracy during pretraining, with each model evaluated on its own
 label set.
 
-\vfig{figB1_validation}{Validation accuracy against pretraining epoch, with each model evaluated on its own label set.
+\vfig{figB1_validation}{Validation accuracy against pretraining epoch, with each model evaluated on its own label set
+and each jet by its sampling weight.
 Each curve is the mean over the runs of one label set, set of groupings or mass-regression model in
 table~\ref{tab:sets}, with a band of one standard deviation. The shading marks the last ten epochs, from which the
 checkpoint is taken.}{fig:validation}
@@ -356,8 +357,8 @@ Figure~\ref{fig:otherpairs} gives the rejection curves of three further pairs.
 $X\to YY\to b\bar bqq$ against $c\bar cqq$ (a), $X\to bc$ against $X\to bq$ and $X\to cs$ (b), and QCD jets with
 at least two $b$ quarks and no $c$ or $s$ quark against QCD jets with at least two $c$ quarks and no $b$ or $s$
 quark (c). Each curve is the mean over the runs of one label set, with a band of
-one standard deviation. Lower panels give the ratio to the \Kfull-class model. Curves stop where fewer than
-\MlstMinBkgPass{} background jets pass.}{fig:otherpairs}
+one standard deviation. Lower panels give the ratio to the \Kfull-class model. All curves start at the lowest
+signal efficiency at which at least \MlstMinBkgPass{} background jets pass for every run of the \Kfull-class model.}{fig:otherpairs}
 
 \subsection{Projection of the features}\label{app:umap}
 Figure~\ref{fig:umap} projects the frozen features of the four nested label sets onto two dimensions for four kinds of
@@ -365,7 +366,7 @@ jets. With \Kfull, \Kres{} and \Kmid{} classes, $X\to b\bar b$, $X\to c\bar c$ a
 clusters. With \Kcoarse{} classes, where the three decays share a label, the clusters overlap.
 
 \vfig{fig4_umap}{UMAP~\cite{umap} projection of the frozen features of the \Kfull- (a), \Kres- (b), \Kmid- (c)
-and \Kcoarse-class (d) models for the same \MlstUmapJetsPerGroup{} test jets each of $X\to b\bar b$,
+and \Kcoarse-class (d) models, one run each, for the same \MlstUmapJetsPerGroup{} test jets each of $X\to b\bar b$,
 $X\to c\bar c$, $X\to q\bar q$ and QCD. QCD jets are shown in grey.}{fig:umap}
 
 \subsection{Choice of readout}\label{app:tokens}
@@ -401,14 +402,15 @@ Table~\ref{tab:size} lists the accuracies in figure~\ref{fig:finetune} for each 
 \input{tables/table_size}
 
 \section{Comparison with published taggers}\label{app:published}
-Table~\ref{tab:published} compares Sophon with ParticleNet~\cite{particlenet},
+Table~\ref{tab:published} compares our \Kfull-class model with ParticleNet~\cite{particlenet},
 ParT and OmniLearned~\cite{omnilearned}. For top tagging we also include
 the More-Interaction Particle Transformer (MIParT-L)~\cite{mipart} and the
 Lorentz-equivariant Geometric Algebra Transformer (L-GATr)~\cite{lgatr}. Our \Kfull-class model and ParT
 pretrained on JetClass~\cite{part} both achieve \VPubQgAccOurs\% accuracy
 on quark--gluon discrimination at the precision shown, while the latter
 achieves higher accuracy on top tagging. The models differ in the pretraining
-sample and in the preprocessing of the inputs. In particular, Sophon rescales
+sample and in the preprocessing of the inputs. ParT was pretrained separately for each benchmark
+with only the inputs that the benchmark provides~\cite{part}, whereas our models were pretrained with all inputs. Sophon also rescales
 constituent momenta to a common jet $p_{\mathrm T}$~\cite{sophon}. The
 within-architecture comparison in table~\ref{tab:probes} controls for these
 differences.

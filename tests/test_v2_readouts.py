@@ -172,3 +172,14 @@ def test_a_1000_jet_file_of_another_run_stops_the_build(tmp_path):
     (tmp_path / "small_pairs/mtx-l188-s1.json").write_text((DATA / "small_pairs/mtx-l188-s2.json").read_text())
     with pytest.raises(SystemExit, match="another run"):
         VR.small_values(tmp_path, mem)
+
+
+def test_the_lepton_pairs_of_the_discussion():
+    """Counted by hand from the label maps (audit 22 Dec): 39 pairs, of which the five random groupings separate 32, 27, 32, 26, 30."""
+    assert VR.lepton_pairs() == {"VLeptonPairs": "39", "VLeptonPairsRand": "29"}
+
+
+def test_the_untrained_control_and_the_flavor_boundaries_after_fine_tuning(built):
+    out = built[0]
+    assert (out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"]) == ("37.8", "93.7")
+    assert [out[f"VReadEffFtBb{w}"].split(r"\,")[0] for w in ("FlavZero", "FlavOneR", "FlavOne")] == ["94.96", "95.26", "95.95"]

@@ -191,6 +191,10 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(small_sample(small_values(data, mem)))
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
     out["VReadAttnAccInit"] = f"{np.mean(init):.1f}"
+    bb = lambda ms: np.mean([100 * json.loads((data / EFF_DIRS["Attn"] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
+                             for m in ms])                                               # noqa: E731
+    out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"] = f"{bb(R.INIT_BN_MODELS):.1f}", f"{bb(mem['R16_Q1']):.1f}"
+    out.update(lepton_pairs())
     return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}))
 
 
@@ -209,13 +213,35 @@ def attentive_settings(data: pathlib.Path, models: list) -> dict:
 
 
 def flavor(data: pathlib.Path, runs: dict) -> dict:
-    """The attentive probe's X->bb efficiency at 1% X->cc of the three flavor-boundary groupings, mean +- SD."""
+    """The X->bb efficiency at 1% X->cc of the three flavor-boundary groupings with the attentive probe and after
+    fine-tuning, mean +- SD."""
     out = {}
     for arm, w in (("FLAV_F0", "FlavZero"), ("FLAV_F1R", "FlavOneR"), ("FLAV_F1", "FlavOne")):
-        v = [100 * json.loads((data / EFF_DIRS["Attn"] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
-             for m in runs[arm]]
-        out[f"VReadEffAttnBb{w}"] = cell(v)
+        for r in ("Attn", "Ft"):
+            v = [100 * json.loads((data / EFF_DIRS[r] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
+                 for m in runs[arm]]
+            out[f"VReadEff{r}Bb{w}"] = cell(v)
     return out
+
+
+def lepton_pairs() -> dict:
+    """The pairs of classes that differ only by e <-> mu, and how many of them a random grouping labels differently, on
+    average; the 43- and 17-class sets separate none (else the build stops)."""
+    import csv
+    maps = pathlib.Path(__file__).resolve().parents[2] / "configs/labelmaps"
+    rows = {}
+    for f in ("rung_label_maps.v1.csv", "rand_label_map.v2.csv"):
+        for r in csv.DictReader((maps / f).open()):
+            rows.setdefault(r["class_name"], {}).update(r)
+    pairs = [(n.replace("m", "e"), n) for n in rows if "m" in n]                  # an m in a class name is a muon
+    if any(a not in rows for a, _ in pairs):
+        raise SystemExit("FATAL: v2_readouts: a class with a muon has no electron partner")
+    split = {c: sum(rows[a][c] != rows[b][c] for a, b in pairs)
+             for c in ("R42_Q1", "R16_Q1", *(f"RAND2_p{k}" for k in range(1, 6)))}
+    if split["R42_Q1"] or split["R16_Q1"]:
+        raise SystemExit(f"FATAL: v2_readouts: a nested set below 162 classes separates e from mu: {split}")
+    return {"VLeptonPairs": str(len(pairs)),
+            "VLeptonPairsRand": f"{np.mean([v for c, v in split.items() if c.startswith('RAND')]):.0f}"}
 
 
 def split_overlaps(data: pathlib.Path) -> dict:

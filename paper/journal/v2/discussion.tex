@@ -2,9 +2,11 @@
 
 The pretraining loss rewards the class token only for separating the
 pretraining classes. Distinctions within a class can remain in the particle
-tokens without being collected there. Electrons and muons show this most
+tokens without being collected there~\cite{superjepa}. This differs from a theoretical model of a
+two-layer network, in which coarse labels leave the features of the subclasses almost
+unlearned~\cite[section~5.2]{hong}. Electrons and muons show this most
 clearly. The particle inputs identify both, yet the linear probe confuses their
-decays when they shared a label in pretraining, and the attentive probe on the
+decays when no pretraining label separates them, and the attentive probe on the
 same network recovers most of the lost accuracy (table~\ref{tab:mlpgap}).
 Because the attentive probe and fine-tuning both learn from nearly one million
 labeled jets, they show what an analysis can recover with that many labels
@@ -18,11 +20,12 @@ about twice as much charm background as the \Kmid-class model at the same bottom
 efficiency.
 
 Class composition offers a possible explanation for the high accuracy of
-the random groupings. In the nested \Kcoarse-class set, a feature common to
+the random groupings. Of the \VLeptonPairs{} pairs of classes that differ only by exchanging
+electrons and muons, they separate \VLeptonPairsRand{} on average, whereas the nested \Kmid- and
+\Kcoarse-class sets separate none. In the nested \Kcoarse-class set, a feature common to
 two-body hadronic decays can identify the category regardless of quark flavor. A
 random grouping can put decays with similar kinematics into different
-categories, so recognizing the individual channel helps, consistent with results in image
-classification~\cite{yang}. Our random
+categories, so recognizing the individual channel helps~\cite{pirovano}. Our random
 groupings were selected to separate channels merged in the hierarchy and need
 not be typical of arbitrary partitions.
 
@@ -32,12 +35,11 @@ partitions, however, differ in their separation of heavy from light flavors as
 well as of bottom from charm (table~\ref{tab:flavmaps}). We did not test whether such labels still help
 when the two signals have separate labels.
 
-Our results apply to the Sophon architecture, and rejection factors from a
-fast simulation with idealized tracking~\cite{sophon} should not be carried
-over to collision data. We applied the attentive probe to JetClass-II only. The binary
+Our results apply to the Sophon architecture, and rejection factors from the
+Delphes simulation need not hold in collision data~\cite{sophon}. We applied the attentive probe to JetClass-II only. The binary
 benchmarks change both the inputs and the task, so we cannot attribute their
 weak dependence on label granularity after fine-tuning solely to missing track
 information. The bottom--charm comparison after fine-tuning covers only the
-largest sample, and alternative adaptation procedures may yield different
-results~\cite{kumar}. Finally, we estimate the training variability from only two
+largest sample, and fitting the new classification head before updating the
+network~\cite{kumar} may reduce the loss at small samples. Finally, we estimate the training variability from only two
 or three runs per label set and one per random grouping.

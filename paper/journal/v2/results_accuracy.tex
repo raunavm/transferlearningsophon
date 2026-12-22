@@ -14,10 +14,12 @@ Across the full hierarchy, the apparent loss depends strongly on the readout.
 The linear probe falls from \VLpJcTwoFull\% to \VLpJcTwoCoarse\% accuracy, or by
 \TpVReadGapLinFullCoarseRaw{} percentage points. The attentive probe on the same
 frozen networks loses only \TpVReadGapAttnFullCoarseRaw{} points, close to the
-\TpVReadGapFtFullCoarseRaw{} points that remain after fine-tuning. The attentive
-probe is itself trained on \VProbeNTrain{} labeled jets, but on an untrained
-network it reaches only \VReadAttnAccInit\% accuracy. Most of what it recovers
-was therefore learned in pretraining. Coarse labels hide most distinctions from
+\TpVReadGapFtFullCoarseRaw{} points that remain after fine-tuning. It raises the \Kcoarse-class model to
+\VReadAttnAccCoarse\% accuracy and lowers the \Kfull-class model slightly, to \VReadAttnAccFull\%. The attentive
+probe itself learns from \VProbeNTrain{} labeled jets, but on an untrained
+network it reaches only \VReadAttnAccInit\%. For bottom against charm decays, its efficiency
+at 1\% charm acceptance is \VReadEffAttnBbInit\% on an untrained network and
+\VReadEffAttnBbCoarse\% on the \Kcoarse-class model, so this separation was learned in pretraining. Coarse labels hide most distinctions from
 the class token rather than erase them from the network.
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}

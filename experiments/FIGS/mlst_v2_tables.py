@@ -1690,7 +1690,8 @@ CAPTIONS = {
                 r"for JetClass-II test jets matched to a generator-level jet. Standard deviations printed as zero are smaller than half a unit in the last decimal place.",
     "tab:published": r"Comparison with published results for top tagging (upper block) and quark--gluon "
                      r"discrimination (lower block). Results from this work are means $\pm$ one standard "
-                     r"deviation over three runs. Quark--gluon models using particle identification employ the "
+                     r"deviation over three pretraining runs, each fine-tuned once, or over three runs from scratch. The published "
+                     r"spreads cover repeated training or fine-tuning from a single pretrained model. Quark--gluon models using particle identification employ the "
                      r"five particle types in table~\ref{tab:inputs}. Spreads printed as zero are below half a unit in the last decimal place.",
 }
 

@@ -3,16 +3,20 @@
 Studies of image classification have found that networks trained on broad
 categories can retain the structure of their subclasses~\cite{huh,sohoni},
 even as the representations within each class become more concentrated during
-training~\cite{papyan}. The composition of a category matters. Yang et
+training~\cite{papyan,yang}. The detail can be lost at the final embedding while earlier
+layers still hold it~\cite{zhao}. The composition of a category matters. Yang et
 al.~\cite{yang} observed greater separation between subclasses grouped at random
-than between subclasses of a natural category. Conversely, explicit subclass
-labels can improve classification of the parent categories~\cite{chen,pirovano}
-by rewarding features that occur consistently within a subclass but rarely
-elsewhere~\cite{hong}. On fixed images, coarser pretraining labels lowered the
+than between subclasses of a natural category. Explicit subclass
+labels can also improve classification of the parent categories~\cite{chen},
+although the gain depends on the amount of data, the capacity of the model and the
+grouping~\cite{pirovano}. On fixed images, coarser pretraining labels lowered the
 robustness of the fine-tuned model~\cite{ramanujan}. The readout matters as well.
 Linear probes can understate models whose training shapes local rather than
 global representations, which has motivated probes that pool the local features
-by attention~\cite{attentiveprobing}.
+by attention~\cite{attentiveprobing}. In jet tagging, Rankin and Tsoi~\cite{superjepa} pretrained on
+four of the ten JetClass classes and found that attention pooling of the frozen particle tokens
+improves the discrimination of omitted classes that the class token summarizes poorly. There the omitted
+classes were absent from the pretraining jets, whereas here every process is present and only its label changes.
 
 Besides supervised classification, jet foundation models have been
 pretrained with self-supervised objectives such as contrastive
@@ -35,9 +39,9 @@ The composition of the pretraining sample affects how performance scales
 with the amount of data and the size of the model~\cite{datacomp}. Even on
 a fixed sample, changing the objective can improve transfer. For example,
 Elsharkawy et al.~\cite{objectives} found that adding masked particle
-prediction to supervised pretraining improved top tagging when few labeled
-jets were available for fine-tuning. Rankin and Tsoi~\cite{superjepa}
-observed gains with a joint embedding objective, and Chen et al.~\cite{reprlearn}
+prediction to supervised pretraining improved top tagging with $10^4$ labeled
+jets but not with the full sample. Rankin and Tsoi~\cite{superjepa}
+observed gains from adding a joint-embedding objective to supervised pretraining, and Chen et al.~\cite{reprlearn}
 found supervised objectives ahead of self-supervised ones for a common encoder. We study a complementary
 choice within supervised classification by varying which processes share a
 label.
