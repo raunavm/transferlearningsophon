@@ -25,9 +25,12 @@ def _load(name, rel):
 
 
 # ------------------------------------------------------------------ the attentive probe's training jets
+LABELS = np.array([90, 1, 187, 0, 17, 50, 16, 2, 150, 100])
+
+
 def _stream(torch, names, label, n=10, batch=4):
     """Batches (inputs, labels, observers) of n jets whose every input value is the jet's number."""
-    y = np.random.default_rng(5).permutation(188)[:n]
+    y = LABELS
     for i in range(0, n, batch):
         j = torch.arange(i, min(i + batch, n))
         yield {k: j[:, None, None].expand(-1, 2, 3).double() for k in names}, {label: torch.from_numpy(y[i:i + batch])}, {}
@@ -36,7 +39,7 @@ def _stream(torch, names, label, n=10, batch=4):
 def test_the_probe_trains_on_each_jets_own_inputs_and_label(monkeypatch, tmp_path):
     torch = pytest.importorskip("torch")
     AP = _load("attentive_guard", "experiments/EVAL/attentive_probe.py")
-    names, y = ["pf_points", "pf_features", "pf_vectors", "pf_mask"], np.random.default_rng(5).permutation(188)[:10]
+    names, y = ["pf_points", "pf_features", "pf_vectors", "pf_mask"], LABELS
     monkeypatch.setattr(AP, "loader", lambda *a: _stream(torch, names, "jet_label"))
     cache, got = AP.read_all(["f"], "c", names, "jet_label")
     assert np.array_equal(got, y) and list(cache) == names
