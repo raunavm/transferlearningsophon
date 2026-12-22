@@ -21,7 +21,7 @@ spec:
           retry clone || exit 1
           cd /workspace/tls
           export OMP_NUM_THREADS=2
-          python3 experiments/EVAL/large_pair_rejection.py --scores /data/results/eval/large_pairs --out /data/results/eval/large_pairs/rejection_bb_vs_cc.json --pair bb_vs_cc
+          python3 experiments/EVAL/large_pair_rejection.py --scores /data/results/eval/large_pairs --out /data/results/eval/large_pairs/rejection.json
           echo "PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unknown)"
         resources:
           requests: { memory: "6Gi", cpu: "2", ephemeral-storage: "20Gi" }

@@ -832,6 +832,9 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
             raise SystemExit(f"FATAL: {sig}: no classifier trained from scratch")
         out[f"V{w}Scratch"] = f"{100 * float(np.mean(v)):.1f}"
     out["VXbxEpsB"] = f"{100 * one_value(stars):g}"
+    # the most examples a classifier was fitted on; the validation jets choose the number (XBS/merge_length.py)
+    out["VXbxHeadSamplesMax"] = MT.fmt_sci(one_value({v["head_samples_max"] for sigs in xfits.values() for v in sigs.values()
+                                                      if v.get("head")}))
     # PI 2026-11-25 (LEDGER 32.3): the output-score discriminant of Fig. 5 (a) at the benchmark's background efficiency,
     # Sophon's direct X->bb readout, for the two label sets that keep X->bb as a class
     for a, arm in (("Full", "L188"), ("Res", "L162")):
