@@ -4030,3 +4030,6 @@ mtx2-tests-efft-4f9e495-raunav,2026-12-22T01:22Z,completed,"3 passed, 0 failed",
 eff-test-spread-raunav,2026-12-22T01:23Z,launched,"test-sample spread of the efficiencies at 1% background (tag efftest.1, CPU)",experiments/EVAL/k8s/v2/job-eff-test-spread-raunav.yaml
 meantoken-x-l188-s2-raunav,2026-12-22T01:15Z,completed,"parts side by side: 1.45 GPU-h, peak 44 GB; projection for all ~35 GPU-h of 60",
 meantoken-x-raunav,2026-12-22T01:20Z,launched,"17 models, parallelism 5, tag mtx-mt.2 (mean-token budget, outside the SSL cap)",
+audit-r2d-raunav,2026-12-22T01:28Z,launched,"second audit round, evaluation code (CPU, read-only /data)",experiments/AUDIT/k8s/job-audit-r2d-raunav.yaml
+audit-r2d2-raunav,2026-12-22T01:29Z,launched,"second audit round, evaluation code (CPU, read-only /data)",experiments/AUDIT/k8s/job-audit-r2d2-raunav.yaml
+audit-d-raunav,2026-12-22T01:30Z,completed,"first round done; audit-d, -d2, -d3, -d4 and -r2a deleted (CPU pods, nothing on /data)",
