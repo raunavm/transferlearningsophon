@@ -4153,3 +4153,7 @@ ft-budget-fixed-fresh-cls-a100-raunav,2026-12-22T19:21Z,running,"GPU check B: fi
 mtx2-tests-ev6-287bf15-raunav,2026-12-22T19:21Z,running,"full suite of ssl-eval, one of 8 parts, first pass",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev6-287bf15-raunav.yaml
 mtx2-tests-ev7-287bf15-raunav,2026-12-22T19:21Z,running,"full suite of ssl-eval, one of 8 parts, first pass",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev7-287bf15-raunav.yaml
 mtx2-mpmcfm-s1-fast-raunav,2026-12-22T19:26Z,failed,"check of the two-GPU step: float32 gradients do not match (relative difference 7e4), mixed precision passes; 303 against 343 ms per step; run 1 stays on one GPU",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-fast-raunav.yaml
+mtx2-tests-ev1-1025d1b-raunav,2026-12-22T19:28Z,failed,"part 1 of 8 of ssl-eval; result: 538 passed, 1 failed (large_pair_scores.py did not record the TF32 setting; repaired)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev1-1025d1b-raunav.yaml
+mtx2-tests-ev3-1025d1b-raunav,2026-12-22T19:28Z,failed,"part 3 of 8 of ssl-eval; result: 334 passed, 2 failed (large_pairs/sizes.json not there yet)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev3-1025d1b-raunav.yaml
+mtx2-tests-ev8-074b203-raunav,2026-12-22T19:28Z,running,"full suite of ssl-eval, one of 8 parts, first pass",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev8-074b203-raunav.yaml
+mtx2-tests-tf32-074b203-raunav,2026-12-22T19:28Z,running,TF32 record of the large pair scores,experiments/MTX/k8s/v2/tests/job-mtx2-tests-tf32-074b203-raunav.yaml
