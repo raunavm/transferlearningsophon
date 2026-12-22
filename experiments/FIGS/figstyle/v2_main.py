@@ -1799,15 +1799,15 @@ def rank_values() -> dict:
     attn, runs_of = SS.attn_accuracy(C.P.DATA), M._pooled(C.RUNS)
     acc["attn"] = {net: [PERCENT * attn[m] for m in runs_of[net]] for net in NETS}
     ssl = ssl_runs()
-    ft = SS.ssl_ft(M, C.P.DATA) if ssl else {}
+    ft = SS.ssl_ft(M, C.P.DATA)["jc2"] if ssl else {}
     out = {**eff_abs((BBCC, QCD_B))}
     for mode, key, w in (("Lp", "probe", "LpJcTwo"), ("Attn", "attn", "ReadAttnAcc"), ("Ft", "ft", "FtJcTwo")):
         out[(mode, None)] = dict(acc[key])
         if mode == "Ft":
             out[(mode, None)]["SCRATCH"] = acc["scratch"]
         if ssl and mode != "Lp":
-            out[(mode, None)][SS.SSL] = [PERCENT * attn[m] if mode == "Attn" else
-                                         PERCENT * M._ft(ft, "jc2", m, 1_000_000, "accuracy") for m in ssl]
+            out[(mode, None)][SS.SSL] = [PERCENT * (attn[m] if mode == "Attn" else
+                                                    ft[m.removeprefix("mtx-")][1_000_000][0]["accuracy"]) for m in ssl]
         for net, runs in out[(mode, None)].items():
             want = built.get(f"VSslAcc{mode}" if net == SS.SSL else f"V{w}{EFF_MACRO[net]}")
             if want is not None and f"{np.mean(runs):.1f}" != want:
