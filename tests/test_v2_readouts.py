@@ -188,3 +188,41 @@ def test_the_untrained_control_and_the_flavor_boundaries_after_fine_tuning(built
     out = built[0]
     assert (out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"]) == ("37.8", "93.7")
     assert [out[f"VReadEffFtBb{w}"].split(r"\,")[0] for w in ("FlavZero", "FlavOneR", "FlavOne")] == ["94.96", "95.26", "95.95"]
+
+
+def _big_rows(tex: str) -> dict:
+    body = tex[tex.index(r"\midrule"):]
+    return {ln.split(" & ")[0]: ln.removesuffix(r" \\").split(" & ")[1:] for ln in body.splitlines() if ln.endswith(r" \\")}
+
+
+SCRATCH_ROW, RATIO_ROW = "trained from scratch", r"\Kfull{} / \Kcoarse{} classes"
+
+
+def test_the_table_of_the_rejections_on_the_large_samples(built, tmp_path):
+    out, tex = built[0], VR.big_table(DATA)
+    rows = _big_rows(tex)
+    names = [r"\Kfull{} classes", r"\Kres{} classes", r"\Kmid{} classes", r"\Kcoarse{} classes", r"\Kcoarse{} classes (random)"]
+    assert [n for n in rows if n in (*names, SCRATCH_ROW, RATIO_ROW)] == [*names, SCRATCH_ROW, RATIO_ROW]
+    for a, name in zip(VR.BIG_SETS, names):
+        for x, key in zip(rows[name], (f"VBig{w}{p}{a}" for p in ("Bb", "Qb") for w in VR.BIG)):
+            shown = [float(v) for v in x.replace("{,}", "").split(r"\,$\pm$\,")]
+            assert shown == [round(v) for v in val(out, key)], key
+    assert [c == "--" for c in rows[SCRATCH_ROW]] == [True, True, False] * 2
+    assert all(c.startswith(r"\VBigRatio") and c[1:] in out for c in rows[RATIO_ROW])
+    cap = tex[tex.index(r"\caption{"):tex.index(r"\label{")]
+    assert ":" not in cap.replace("app:", "") and ";" not in cap and r"\label{tab:bigrejection}" in tex and "elf-superv" not in tex
+    # the untrained network and the flavor-boundary groupings: rows and macros as soon as they are scored
+    (tmp_path / "large_pairs").mkdir()
+    doc = json.loads((DATA / "large_pairs/rejection.json").read_text())
+    (tmp_path / "large_pairs/jets.json").write_text((DATA / "large_pairs/jets.json").read_text())
+    for pair in ("bb_vs_cc", "qcd_b_vs_light"):
+        for r in ("linear", "attentive", "fine-tuned"):
+            sets = doc[pair][r]["0.9"]["sets"]
+            sets.update({k: {**sets["17"], "mean": 1234.4, "sd": 5.6} for k in ("flavf0", "flavf1r", "flavf1", "untrained")
+                         if k != "untrained" or r != "fine-tuned"})
+    (tmp_path / "large_pairs/rejection.json").write_text(json.dumps(doc))
+    more, new = _big_rows(VR.big_table(tmp_path)), "1{,}234\\,$\\pm$\\,6"
+    assert list(more) == [*names, "no flavor boundary", "random flavor boundary", r"\mbox{$b$-quark} boundary", "untrained",
+                          SCRATCH_ROW, RATIO_ROW]
+    assert more["untrained"] == [new, new, "--"] * 2 and more["no flavor boundary"] == [new] * 6
+    assert {"VBigAttnBbInit", "VBigFtQbFlavOne", "VBigLinBbFlavOneR", "VBigFtBbFlavZero"} <= set(VR.big_pairs(tmp_path))

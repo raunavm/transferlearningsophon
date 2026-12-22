@@ -12,6 +12,10 @@ in configs/arms/v2_ssl_runs.txt, never in v2_paper_runs.txt, so the model is no 
                               experiments/XBS/fit_xbx.py (build_xbx_jobs.py --ssl-tag)
   bootstrap_ssl/<file>.json   the paired test-jet bootstraps (build_boot_tests_jobs.py --ssl); eff_test_spread.json, when
                               it is there, the X->bb efficiency's (EVAL/eff_test_spread.py's format, set SSL)
+  large_pairs/rejection_ssl.json  the rejections at 90% signal efficiency on the large pair samples: large_pair_rejection.py's
+                              format, readouts attentive and fine-tuned, set "ssl" (the runs in SSL_RUNS' order)
+  large_pairs/jets_ssl.json   jets.json's records of the jets scored, and "networks": {<frozen|ft>__<run>: checkpoint_sha256}
+                              from large_pair_scores.py's <network>.json
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ SHOW = False
 SSL, SSL_LABEL, SSL_RUNS = "MPM", "self-supervised", "configs/arms/v2_ssl_runs.txt"
 SSL_SPEC = "experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-raunav.yaml"
 SSL_FT, SSL_POOLED, ATTN = "budget/ssl_metrics.json", "linprobe/pooled", "attn"
+BIG, BIG_JETS = "large_pairs/rejection_ssl.json", "large_pairs/jets_ssl.json"
 XBX, SIGNALS, BOOT = "xbx_ssl_v5", ("xbb", "xbs"), "bootstrap_ssl"
 CURVES = ("curves_v2/pairs188_pooled", "curves_v2/pairs188_attn", "curves_v2/pairs188_ft_ssl")
 # {bootstrap: the supervised one on the same test jets} (scripts/build_boot_tests_jobs.py ssl_inputs)
@@ -74,7 +79,8 @@ def shown(root: pathlib.Path, data: pathlib.Path) -> list:
     runs = ssl_runs(root)
     if not SHOW or not all(any(p.exists() for p in products(data, m)) for m in runs):
         return []
-    need = [p for m in runs for p in products(data, m)] + [data / SSL_FT] + [data / BOOT / f for f in BOOTS]
+    need = [p for m in runs for p in products(data, m)] + [data / SSL_FT, data / BIG, data / BIG_JETS] + [
+        data / BOOT / f for f in BOOTS]
     lack = [str(p.relative_to(data)) for p in need if not p.exists()]
     if lack:
         raise SystemExit(f"FATAL: the self-supervised runs are pulled without {lack}")
@@ -111,6 +117,7 @@ def check(data: pathlib.Path, runs: list) -> None:
             if not abs(acc(f, m) - a) < SAME_ACC:
                 bad.append(f"{BOOT}/{f} {m}: accuracy {acc(f, m)}, the read-out's {a}")
         bad += identity(data, m, {k: c for k, c in ft.items() if k.split("/")[1] == m.removeprefix("mtx-")})
+    bad += large_pairs(data, runs)
     # fine-tuning: the number of test jets of each task (and, top and quark-gluon, their labels) as the label sets' cells
     jets = lambda c: (c.get("n_jets"), c.get("label188_sha256"))      # noqa: E731
     want = {t: jets(c) for k, c in fixed.items() for t in [k.split("/")[0]]}
@@ -126,6 +133,26 @@ def check(data: pathlib.Path, runs: list) -> None:
                            f"the label sets' {ref}")
     if bad:
         raise SystemExit("FATAL: self-supervised products:\n" + "\n".join(bad))
+
+
+def large_pairs(data: pathlib.Path, runs: list) -> list:
+    """What is wrong with the rejections on the large pair samples: other jets than the label sets', another network than
+    the runs' own, or a record that is not of all runs."""
+    read = lambda rel: json.loads((data / rel).read_text())      # noqa: E731
+    doc, ref, own, bad = read(BIG), read("large_pairs/jets.json"), read(BIG_JETS), []
+    nets = own.get("networks", {})
+    if set(nets) != {f"{f}__{m}" for f in ("frozen", "ft") for m in runs} or not all(nets.values()):
+        bad.append(f"{BIG_JETS}: networks {sorted(nets)}")
+    bad += [f"{BIG_JETS}: frozen {m} is not the attentive probe's checkpoint" for m in runs
+            if nets.get(f"frozen__{m}") != read(f"{ATTN}/{m}.json")["checkpoint_sha256"]]
+    for pair, jets in ref.items():
+        if own.get(pair) != jets:
+            bad.append(f"{BIG_JETS} {pair}: {own.get(pair)}, the label sets' {jets}")
+        for readout in ("attentive", "fine-tuned"):
+            x = doc[pair][readout]["0.9"]["sets"]["ssl"]
+            if x["runs"] != len(runs) or [round(r * n) for r, n in zip(x["rejection"], x["passing"])] != [jets["background"]] * len(runs):
+                bad.append(f"{BIG} {pair} {readout}: {x['runs']} runs, not {jets['background']} background jets each")
+    return bad
 
 
 def identity(data: pathlib.Path, run: str, ft: dict) -> list:
@@ -165,6 +192,11 @@ def resonance(data: pathlib.Path, runs: list, s: str) -> list:
     """Each run's signal efficiency in percent at the working point, linear probe on the mean particle token."""
     return [100 * json.loads((data / XBX / s / f"{m}.json").read_text())["signals"][s]["linear"]["eps_s_at_star"]
             for m in runs]
+
+
+def big_rejection(data: pathlib.Path, pair: str, readout: str) -> dict:
+    """The runs' rejection at 90% signal efficiency on the large pair samples (large_pair_rejection.py's record)."""
+    return json.loads((data / BIG).read_text())[pair][readout]["0.9"]["sets"]["ssl"]
 
 
 def bb_rej90(data: pathlib.Path, runs: list) -> list:

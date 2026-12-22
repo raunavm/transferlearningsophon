@@ -188,7 +188,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out["VXbsNearFull"] = closest_class(data, runs["L188"])
     out.update(split_overlaps(data))
     out.update(test_spread(data, effs))
-    out.update(big_pairs(data))
+    out.update(big_pairs(data, ssl))
     out["VFrozenGpuHours"] = frozen_gpu_hours(data)
     out.update(small_sample(small_values(data, mem)))
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
@@ -330,19 +330,67 @@ def small_sample(v: dict) -> dict:
 
 BIG = {"Lin": "linear", "Attn": "attentive", "Ft": "fine-tuned"}
 BIG_SETS = {"Full": "188", "Res": "162", "Mid": "43", "Coarse": "17", "Rand": "random"}
+# drawn on the same samples later; each is read only once rejection.json holds it
+BIG_MORE = {"FlavZero": "flavf0", "FlavOneR": "flavf1r", "FlavOne": "flavf1", "Init": "untrained"}
+BIG_PAIRS = (("Bb", "bb_vs_cc"), ("Qb", "qcd_b_vs_light"))
 
 
-def big_pairs(data: pathlib.Path) -> dict:
+def big_sets(data: pathlib.Path, pair: str, w: str, ssl: list = ()) -> dict:
+    """{macro suffix: its record (rejection per run, mean, sd)} of one pair and readout: the label sets, after fine-tuning
+    the networks trained from scratch, the flavor-boundary groupings and the untrained network where they are scored
+    (BIG_MORE), and the self-supervised model (ssl: its runs) with the readouts it has."""
+    names = {**BIG_SETS, **({"Scratch": "scratch"} if w == "Ft" else {})}
+    got = json.loads((data / "large_pairs/rejection.json").read_text())[pair][BIG[w]]["0.9"]["sets"]
+    out = {a: got[k] for a, k in names.items()} | {a: got[k] for a, k in BIG_MORE.items() if k in got}
+    if ssl and w != "Lin":
+        import v2_ssl
+        out["Ssl"] = v2_ssl.big_rejection(data, pair, BIG[w])
+    return out
+
+
+def big_cell(mean: float, sd: float) -> str:
+    """A rejection of the large samples as table C2 prints its rejections: whole numbers."""
+    return " ".join(f"{x:,.0f}".replace(",", "{,}") for x in (mean, sd)).replace(" ", r"\,$\pm$\,")
+
+
+def big_table(data: pathlib.Path, ssl: list = ()) -> str:
+    """The table of the rejections behind figure 2's middle and right columns, and the ratio of the 188- to the nested
+    17-class model; a row of BIG_MORE or of the self-supervised model only when it is scored."""
+    cols = [(p, pair, w) for p, pair in BIG_PAIRS for w in BIG]
+    sets = {(p, w): big_sets(data, pair, w, ssl) for p, pair, w in cols}
+    rows = [(rf"\K{a.lower()}{{}} classes", a) for a in BIG_SETS if a != "Rand"] + [(r"\Kcoarse{} classes (random)", "Rand")]
+    rows += [("no flavor boundary", "FlavZero"), ("random flavor boundary", "FlavOneR"), (r"\mbox{$b$-quark} boundary", "FlavOne"),
+             (r"\VSslName{}", "Ssl"), ("untrained", "Init"), ("trained from scratch", "Scratch")]
+    rows = [(name, a) for name, a in rows if any(a in s for s in sets.values())]
+    cell = lambda p, w, a: big_cell(sets[p, w][a]["mean"], sets[p, w][a]["sd"]) if a in sets[p, w] else "--"      # noqa: E731
+    body = [f"{name} & " + " & ".join(cell(p, w, a) for p, _, w in cols) + r" \\" for name, a in rows]
+    ratio = r"\Kfull{} / \Kcoarse{} classes & " + " & ".join(rf"\VBigRatio{w}{p}FullCoarse" for p, _, w in cols) + r" \\"
+    return "\n".join((
+        r"\begin{table}\centering",
+        r"\caption{Background rejection at 90\% signal efficiency with the \Kfull-class scores of a linear probe on the class "
+        r"token, an attentive probe on the particle tokens and a fine-tuned network, each with \VProbeNTrain{} labeled jets. "
+        r"The signal is listed first. The test samples are the larger ones described in appendix~\ref{app:uncertainties}. "
+        r"The last row gives the ratio of the mean rejections of the \Kfull- and nested \Kcoarse-class models, with an "
+        r"uncertainty that combines the spread of the runs and the test sample." +
+        (r" The class token of the self-supervised model is not trained." if ssl else "") + r"}\label{tab:bigrejection}",
+        r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{adjustbox}{max width=\textwidth}",
+        r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
+        r" & \multicolumn{3}{c}{$X\to b\bar b$ vs $X\to c\bar c$} & \multicolumn{3}{c}{QCD with $b$ vs light} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(l){5-7}",
+        " & " + " & ".join(["linear probe & attentive probe & fine-tuned"] * 2) + r" \\", r"\midrule", *body,
+        r"\midrule", ratio, r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""))
+
+
+def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
     """The rejection at 90% signal efficiency of the 188-class scores on the large pair samples (experiments/EVAL/
     large_pair_rejection.py), mean and spread of the runs; the ratios of the 188- to the nested 17-class model with the
     runs' and the test sample's uncertainty in quadrature. The build stops when an order the text states does not hold."""
     doc, out, bad = json.loads((data / "large_pairs/rejection.json").read_text()), {}, []
     for w, readout in BIG.items():
-        for p, pair in (("Bb", "bb_vs_cc"), ("Qb", "qcd_b_vs_light")):
+        for p, pair in BIG_PAIRS:
             d = doc[pair][readout]["0.9"]
             s = d["sets"]
-            for a, k in {**BIG_SETS, **({"Scratch": "scratch"} if w == "Ft" else {})}.items():
-                out[f"VBig{w}{p}{a}"] = raw(s[k]["mean"], s[k]["sd"])
+            out.update({f"VBig{w}{p}{a}": raw(x["mean"], x["sd"]) for a, x in big_sets(data, pair, w, ssl).items()})
             for a, k in (("FullCoarse", "188/17"), ("MidCoarse", "43/17"), ("RandCoarse", "random/17")):
                 r = d["ratios"][k]
                 err = float(np.hypot(r["sd_of_means"], r["test"]))
@@ -354,7 +402,7 @@ def big_pairs(data: pathlib.Path) -> dict:
                 bad.append((w, p, "largest step", step))
         out[f"VBigTest{w}"] = f"{100 * max(x['test'] / x['mean'] for x in doc['bb_vs_cc'][readout]['0.9']['sets'].values()):.0f}"
     jets = json.loads((data / "large_pairs/jets.json").read_text())
-    for p, pair in (("Bb", "bb_vs_cc"), ("Qb", "qcd_b_vs_light")):
+    for p, pair in BIG_PAIRS:
         x = doc[pair]["fine-tuned"]["0.9"]["sets"]["188"]
         if round(x["rejection"][0] * x["passing"][0]) != jets[pair]["background"]:
             bad.append((pair, "background jets", jets[pair]))

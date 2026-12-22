@@ -1775,9 +1775,13 @@ RANK_ROWS = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes
              "RAND": "17 classes (random)"}      # RW-E (b): the paper's names
 RANK_SSL_Y, RANK_SSL_DIVIDER = 5.8, 5.1       # the self-supervised model's row, when it is shown
 RANK_DOT, RANK_CAP = 5.0, 1.6
+BIG_LABEL = "Background rejection at 90% signal efficiency"
 RANK_COLS = ((None, "188-class accuracy", "Accuracy (%)"),          # RWGFIGS 2: (column key, title, x label)
-             (BBCC, r"$X\to b\bar b$ vs $X\to c\bar c$", "Signal efficiency at 1% background efficiency (%)"),
-             (QCD_B, r"QCD with $b$ vs light", "Signal efficiency at 1% background efficiency (%)"))
+             (BBCC, r"$X\to b\bar b$ vs $X\to c\bar c$", BIG_LABEL), (QCD_B, r"QCD with $b$ vs light", BIG_LABEL))
+# (macro word, name, filled): one row of panels per readout (user 21 Dec)
+EFF_MODES = (("Lp", "Linear probe", False), ("Attn", "Attentive probe", False), ("Ft", "Fine-tuned", True))
+EFF_MACRO = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "SCRATCH": "Scratch",
+             SS.SSL: "Ssl"}
 NUMBERS_BUILT = C.P.REPO / "paper/journal/v2/tables/numbers.tex"     # the build's macros, where it has just run
 
 
@@ -1789,18 +1793,41 @@ def built_macros() -> dict:
     return dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*?)\}", NUMBERS_BUILT.read_text()))
 
 
+def big_rejections() -> dict:
+    """{(mode, pair): {label set: each run's rejection}} on the large pair samples (v2_readouts.big_sets); FATAL unless
+    each mean +- SD is the build's macro and prints as the cell of the table tab:bigrejection."""
+    import v2_readouts as RO
+    ssl, out = ssl_runs(), {}
+    built, table = {**RO.big_pairs(C.P.DATA, ssl), **built_macros()}, RO.big_table(C.P.DATA, ssl)
+    word = {"Lp": "Lin"}
+    for mode, *_ in EFF_MODES:
+        w = word.get(mode, mode)
+        for p, pair in RO.BIG_PAIRS:
+            sets = RO.big_sets(C.P.DATA, pair, w, ssl)
+            for net, a in EFF_MACRO.items():
+                if a not in sets:
+                    continue
+                v = sets[a]["rejection"]
+                m, sd = mean_sd(v)
+                if RO.raw(m, sd) != built[f"VBig{w}{p}{a}"] or RO.big_cell(m, sd) not in table:
+                    raise SystemExit(f"FATAL: Fig. 2 {mode} {pair} {net}: {m:.4f} +- {sd:.4f}, the build's "
+                                     f"{built[f'VBig{w}{p}{a}']}")
+                out.setdefault((mode, pair), {})[net] = v
+    return out
+
+
 def rank_values() -> dict:
     """{(mode, column): {label set: runs (%)}} for Fig. 2's grid: the accuracy on the 188 JetClass-II classes at 10^6
     jets (accuracy_runs: Table 2, the attentive probe's own test accuracy; checked against the build's VLpJcTwo*,
-    VReadAttnAcc* and VFtJcTwo* where it has just run) and the signal
-    efficiency at 1% background efficiency of the 188-way scores for X->bb vs cc and QCD with b vs light (eff_abs:
-    Table C2's lower blocks); the fine-tuned mode with the networks trained from scratch (SCRATCH)."""
+    VReadAttnAcc* and VFtJcTwo* where it has just run) and the background rejection at 90% signal efficiency of the
+    188-way scores for X->bb vs cc and QCD with b vs light on the large samples (big_rejections: the table
+    tab:bigrejection); the fine-tuned mode with the networks trained from scratch (SCRATCH)."""
     acc, built = dict(accuracy_runs("JetClass-II")), built_macros()
     attn, runs_of = SS.attn_accuracy(C.P.DATA), M._pooled(C.RUNS)
     acc["attn"] = {net: [PERCENT * attn[m] for m in runs_of[net]] for net in NETS}
     ssl = ssl_runs()
     ft = SS.ssl_ft(M, C.P.DATA)["jc2"] if ssl else {}
-    out = {**eff_abs((BBCC, QCD_B))}
+    out = big_rejections()
     for mode, key, w in (("Lp", "probe", "LpJcTwo"), ("Attn", "attn", "ReadAttnAcc"), ("Ft", "ft", "FtJcTwo")):
         out[(mode, None)] = dict(acc[key])
         if mode == "Ft":
@@ -1826,7 +1853,7 @@ def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, g
     grid, ssl = [], bool(ssl_runs())
     nets, ys = (NETS + (SS.SSL,), RANK_Y + (RANK_SSL_Y,)) if ssl else (NETS, RANK_Y)
     marker = {**CURVE_MARKERS, SS.SSL: SSL_MARKER}
-    for r, (mode, _, name, filled) in enumerate(EFF_MODES):
+    for r, (mode, name, filled) in enumerate(EFF_MODES):
         row = []
         for c, (key, title, xlabel) in enumerate(cols):
             ax = S.axes_cm(fig, left + c * (w + gap_c), top + r * (h + gap_r), w, h,
@@ -1854,6 +1881,10 @@ def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, g
     for c, (key, *_) in enumerate(cols):        # x shared within a column: every mean +- SD and the scratch band
         ends = [m + k * sd for mode, *_ in EFF_MODES for v in vals[(mode, key)].values()
                 for m, sd in [mean_sd(v)] for k in (-1, 1)]
+        if key:                                  # a rejection: a log scale
+            pad = (max(ends) / min(ends)) ** 0.08
+            _log_ticks(grid[0][c], min(ends) / pad, max(ends) * pad, steps=(1, 3))
+            continue
         pad = 0.08 * (max(ends) - min(ends))
         grid[0][c].set_xlim(min(ends) - pad, max(ends) + pad)
         grid[0][c].xaxis.set_major_locator(ticker.MaxNLocator(4, steps=[1, 2, 5, 10]))
@@ -1874,10 +1905,10 @@ def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, g
 
 def draw_fig2_rankings(path: pathlib.Path) -> None:
     """User 21 Dec: three rows, one per read-out (_mode_grid), x three columns: (a, d, g) accuracy on the 188 JetClass-II
-    classes (Tables 2 and C3), (b, e, h) X->bb vs cc and (c, f, i) QCD with b vs light, signal efficiency at 1%
-    background efficiency of the 188-way scores (Table C2's lower blocks); the linear and the attentive probe (open),
-    fine-tuned on 10^6 jets (filled) with trained from scratch; linear scales; one x label per column under the bottom
-    row, (b) and (c)'s shared."""
+    classes (Tables 2 and C3), (b, e, h) X->bb vs cc and (c, f, i) QCD with b vs light, background rejection at 90%
+    signal efficiency of the 188-way scores on the large samples (tab:bigrejection), log scales; the linear and the
+    attentive probe (open), fine-tuned on 10^6 jets (filled) with trained from scratch; one x label per column under the
+    bottom row, (b) and (c)'s shared."""
     left, w, gap_c, gap_r, top, h = 3.75, 3.38, 0.4, 0.6, 1.15, 2.6      # top: the key's row above the titles
     if ssl_runs():                # the rows as far apart with one more
         h *= (RANK_SSL_Y + 1.2) / (RANK_Y[-1] + 1.2)
@@ -1932,54 +1963,7 @@ def draw_fig3_boundary(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# Fig. 4: what changes after fine-tuning? Fig. 9's panels; below, the heavy-flavor pairs at 1% background efficiency.
-GAP_PAIRS = (BBCC, "bbqq_vs_ccqq", QCD_BBCC)
-GAP_NAMES = {BBCC: r"$X\to b\bar b$ vs $c\bar c$", "bbqq_vs_ccqq": r"$X\to b\bar b qq$ vs $c\bar c qq$",
-             QCD_BBCC: r"QCD $b\bar b$ vs $c\bar c$"}
-GAP_KEY = "eps_s_at_eps_b_0.01"       # v2_rev38.EFF_KEY
-
-
-# RWFFIGS 1 (user RW-F, rule i): (c) two rows of three panels, the absolute signal efficiency at 1% background
-# efficiency of the 188-way output, top the linear probe on the frozen features (open), bottom fine-tuned on 10^6 jets
-# (filled), rows as Fig. 2; the values of Table C2's two lower blocks (v2_rev38.e2same; the build stops if they differ)
-EFF_MODES = (("Lp", "curves_v2/pairs188_probe_rwc", "Linear probe", False),
-             ("Attn", "curves_v2/pairs188_attn", "Attentive probe", False),      # user 21 Dec: one row per read-out
-             ("Ft", "curves_v2/pairs188_ft_rwc", "Fine-tuned", True))
-EFF_MACRO = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "SCRATCH": "Scratch",
-             SS.SSL: "Ssl"}
-
-
-def eff_abs(pairs: tuple = GAP_PAIRS) -> dict:
-    """{(mode, pair): {label set: runs' signal efficiency at 1% background efficiency (%)}} for pairs, the nested
-    sets and the random groupings (its five groupings), and in the fine-tuned mode the networks trained from scratch;
-    FATAL unless each mean +- SD prints as Table C2's macro (v2_rev38.e2same and e2more, the build's own)."""
-    import v2_rev38 as REV
-    runs = M._pooled(C.RUNS)
-    ssl = ssl_runs()
-    built = REV.e2same(M, C.P.DATA, runs)[0] | REV.e2more(M, C.P.REPO, C.P.DATA, runs, ssl)[0]
-    pw = dict(REV.PAIRS)
-    out = {}
-    for mode, rel, _, _ in EFF_MODES:
-        d = C.P.DATA / rel
-        if not (d / "DONE").exists():
-            raise SystemExit(f"FATAL: {rel}: no DONE")
-        mem = {net: list(runs[net]) for net in NETS}
-        if mode == "Ft":
-            mem["SCRATCH"] = list(REV.FT_SCRATCH)
-        if ssl and mode != "Lp":
-            mem[SS.SSL] = ssl
-        for pair in pairs:
-            for net, ms in mem.items():
-                src = C.P.DATA / SS.EFF_DIRS[mode][0] if net == SS.SSL else d
-                v = [PERCENT * json.loads((src / f"{m}.json").read_text())["curves"][pair][GAP_KEY] for m in ms]
-                m_, s_ = mean_sd(v)
-                want = built[f"VEffOne{mode}{pw[pair]}{EFF_MACRO[net]}"]
-                if rf"{m_:.1f}\,$\pm$\,{s_:.1f}" != want:
-                    raise SystemExit(f"FATAL: {mode} {pair} {net}: {m_:.1f} +- {s_:.1f}, Table C2 {want}")
-                out.setdefault((mode, pair), {})[net] = v
-    return out
-
-
+# Fig. 4: what changes after fine-tuning? Fig. 9's panels.
 def draw_fig4_finetune(path: pathlib.Path) -> None:
     """HANDOFF RWDFIGS 4, RWGFIGS 3: Fig. 9's fine-tuned accuracy on JetClass-II and JetClass against the number of
     training jets with the difference to 188 classes of the same seed below (_ft_size_panels: lines with SD bands, rule
