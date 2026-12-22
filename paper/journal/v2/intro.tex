@@ -81,7 +81,9 @@ are four levels of a class hierarchy, with \Kfull, \Kres, \Kmid{} and
 \Kcoarse{} classes. We compare them with random groupings into \Kcoarse{}
 classes and with three flavor-boundary groupings that keep $X\to b\bar b$ and
 $X\to c\bar c$ under one label but divide four-quark decays by flavor in
-different ways. Following CMS taggers that regress the jet mass together with
+different ways. \ifdefined\VSslName To compare labels with none, we also pretrain the same network on the same jets by
+self-supervised masked particle modeling~\cite{mpm,mpmtok}. \fi
+Following CMS taggers that regress the jet mass together with
 the classification~\cite{glopart,glopartdp,cmspart}, we also pretrain two of the
 models with an auxiliary jet-mass target. We read out each network in three
 ways. A linear probe measures what is linearly accessible in the frozen class
