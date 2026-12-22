@@ -1086,6 +1086,38 @@ MPM_INIT_LINES = (
      """  [ "${NMULT}" -eq "${WANT}" ] || { echo "FATAL: weaver raised the rate of ${NMULT} parameters, not ${WANT}"; exit ${HALT}; }\n"""))
 
 
+# The control of that fresh class attention (user 22 Dec; ledger 2026-12-22 ~08:44 UTC, B): 188-class run 1 and 17-class
+# run 1 with their class token, class-attention blocks and final norm dropped as the self-supervised model's are, so the
+# same 39 tensors start from the fine-tuning run's initialisation and train at the head rate; the cell is otherwise the
+# paper's JetClass-II cell of the run at 1e6 (paper_fixed_cells). The script lines are MPM_INIT_LINES' own, applied by a
+# cell's flag in place of its init's name. Own tree, read by no paper script (pull_mlst_data.ft_attempts leaves it out).
+FRESH_CLS_ROOT = "/data/results/ft_v2/fresh_cls"
+FRESH_CLS_INITS = ("l188-s1", "r16q1-s1")
+
+
+def _fresh_cls_lines() -> tuple:
+    out = list(MPM_INIT_LINES)
+    new = out[0][1]
+    for old, repl in ((f"""case "${{INIT}}" in {'|'.join(p + '*' for p in SSL_INIT_PREFIXES)})""", """case "${FRESHCLS:-0}" in 1)"""),
+                      ("mpm_init.py --src", "mpm_init.py --supervised --src"),
+                      ("smoke_checks.py fresh-check --src", "smoke_checks.py fresh-check --src-prefix '' --src")):
+        if new.count(old) != 1:
+            raise SystemExit(f"FATAL: MPM_INIT_LINES no longer hold {old!r}")
+        new = new.replace(old, repl)
+    return ((out[0][0], new), *out[1:])
+
+
+FRESH_CLS_LINES = _fresh_cls_lines()
+
+
+def fresh_cls_cells() -> list:
+    """The two control cells: the paper's cell of each run with only the flag and the folder changed."""
+    paper = {c["init"]: c for c in paper_fixed_cells() if (c["task"], c["n"]) == ("jc2b", 1_000_000)}
+    root = paper_root("jc2b", 1_000_000)
+    return [{**paper[i], "freshcls": 1, "out": paper[i]["out"].replace(root + "/", FRESH_CLS_ROOT + "/")}
+            for i in FRESH_CLS_INITS]
+
+
 def cs15_cells(smoke: bool = False) -> list:
     """The two checks' cells, in the order headkept, head1x; smoke: the head-kept cell alone, CS15_SMOKE_CHECKS checks
     long, in CS15_SMOKE_ROOT."""
@@ -1568,7 +1600,7 @@ def cell_cases(cells: list) -> str:
     return "".join(f"  {i}) TASK={c['task']}; INIT={c['init']}; RUN_DIR={c['run_dir']}; N={c['n']}; S={c['s']}; "
                    f"LR={c['lr']}; MULT={c['mult']}; EP={c['epochs']}; SPE={c['spe']}; PAT={c['patience']}; "
                    f"VAL={c['val']}; PATFROM={c.get('patience_from', 0)}; VALF={c.get('valf', '')}; VALMEM={c.get('valmem', 0)}; "
-                   f"{'KEEPHEAD=1; ' if c.get('keephead') else ''}{'LEAN=1; ' if c.get('lean') else ''}{'COPY=1; ' if c.get('copy') else ''}"
+                   f"{'KEEPHEAD=1; ' if c.get('keephead') else ''}{'FRESHCLS=1; ' if c.get('freshcls') else ''}{'LEAN=1; ' if c.get('lean') else ''}{'COPY=1; ' if c.get('copy') else ''}"
                    f"CELL={c['out']};;\n" for i, c in enumerate(cells))
 
 
@@ -1589,6 +1621,11 @@ def cell_script(cells: list, line: int = storage_line.GENERAL, line_cap: int = s
         for old, new in MPM_INIT_LINES:
             if script.count(old) != 1:
                 raise SystemExit(f"FATAL: the cell script no longer holds the line a self-supervised init changes: {old!r}")
+            script = script.replace(old, new)
+    if any(c.get("freshcls") for c in cells):
+        for old, new in FRESH_CLS_LINES:
+            if script.count(old) != 1:
+                raise SystemExit(f"FATAL: the cell script no longer holds the line a fresh class attention changes: {old!r}")
             script = script.replace(old, new)
     if any(c.get("copy") for c in cells):
         for old, new in COPY_LINES:
@@ -1716,7 +1753,7 @@ def main(argv=None) -> int:
     ap.add_argument("kinds", nargs="+", choices=("lrsweep", "bench", "jc1", "jc2b", "kin", "fillcheck", "long-jc2b", "long-jc1", "long-jc2b-ctrl", "long-jc2b-rest",
                                                  "long-scratch-full", "scratch-full", "pre-full", "pre-full-rerun",
                                                  "readout-pre-full", "fixed-1e5", "fixed-1e6", "fixed-rest", "fixed-bench", "fixed-sweep",
-                                                 "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
+                                                 "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-fresh-cls", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
                                                  "fixed-sweep-1e4", "fixed-sweep-edge3", "fixed-sweep-edge4", "fixed-sweep-edge5", "fixed-sweep-edge6", "fixed-sweep-edge7", "fixed-sweep-edge8", "fixed-sweep-edge9", "fixed-sweep-edge10", "fixed-sweep-edge11", "fixed-sweep-edge12", "fixed-sweep-edge13", "fixed-sweep-edge14", "fixed-sweep-edge15", "fixed-sweep-edge16", "fixed-sweep-edge17", "fixed-sweep-edge18", "fixed-sweep-edge19", "fixed-sweep-edge20", "fixed-smoke-diverge", "fixed-sweep-17", "fixed-smoke-1e3",
                                                  "fixed-1e4", "fixed-1e3", "fixed-sizes-smoke", "fixed-sizes-search", "fixed-sizes-ext", "fixed-sizes-rows",
                                                  "readout-sizes-search", "readout-sizes",
@@ -1788,7 +1825,7 @@ def main(argv=None) -> int:
                      "fixed-sweep-rows": fixed_sweep_rows_cells,
                      "fixed-head-jc2b": fixed_head_jc2b_cells,
                      "fixed-cs15": cs15_cells, "fixed-cs15-smoke": lambda: cs15_cells(smoke=True),
-                     "fixed-cs15-e": part_e_cells,
+                     "fixed-cs15-e": part_e_cells, "fixed-fresh-cls": fresh_cls_cells,
                      "fixed-sweep-all": fixed_sweep_all_cells,
                      "fixed-rate": fixed_rate_cells,
                      "fixed-sweep-edge": fixed_sweep_edge_cells,
@@ -1856,7 +1893,7 @@ def main(argv=None) -> int:
             name = name.replace("-raunav", f"-{a.name_suffix}-raunav")
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(spec(name, cells, a.tag, a.parallelism, mem, a.cpu, a.storage_line, a.gpu_pool, a.gpu_product,
-                          retries=PART_E_RETRIES if kind == "fixed-cs15-e" else 3, regions=tuple(a.regions.split(",")),
+                          retries=PART_E_RETRIES if kind in ("fixed-cs15-e", "fixed-fresh-cls") else 3, regions=tuple(a.regions.split(",")),
                           line_cap=storage_line.ROWS_MAX if kind == "fixed-sizes-rows" else storage_line.MAX))
         print(p, len(cells), "cells")
     return 0

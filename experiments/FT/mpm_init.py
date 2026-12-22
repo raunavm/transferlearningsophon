@@ -35,7 +35,13 @@ present; after weaver loads the file,
 `smoke_checks.py load-log --fresh-prefix ... --expect-fresh 39` requires that the
 ONLY missing keys are the 39 above plus the head, and that nothing is unexpected.
 
-Run:  python3 experiments/FT/mpm_init.py --src <net_epoch-79_state.pt> --out <file.pt>
+--supervised (ledger 2026-12-22 ~08:44 UTC, B): the control for that fresh class attention. It takes a SUPERVISED
+checkpoint (`mod.*` with its `mod.fc.*` head, no decoder) and drops the same 39 tensors, so they start from the
+fine-tuning run's own initialisation by the same rule and the same seed as above; the 194 kept tensors are copied
+unchanged, and the head is left out as every fine-tuning leaves it out. Without the option a supervised checkpoint is
+refused, and with it a masked-particle-modelling one is.
+
+Run:  python3 experiments/FT/mpm_init.py [--supervised] --src <net_epoch-79_state.pt> --out <file.pt>
 """
 from __future__ import annotations
 
@@ -48,15 +54,22 @@ import re
 SRC_PREFIX = "trunk."
 KEPT = ("mod.embed.", "mod.pair_embed.", "mod.blocks.")
 FRESH = ("mod.cls_token", "mod.cls_blocks.", "mod.norm.")
+HEAD = "mod.fc."
 N_TRUNK, N_FRESH, N_BLOCKS = 194, 39, 8
 
 
-def convert(state: dict) -> dict:
-    if not any(k.startswith("decoder.") for k in state):
+def convert(state: dict, supervised: bool = False) -> dict:
+    if supervised:
+        if any(k.startswith(("decoder.", SRC_PREFIX)) for k in state) or not any(k.startswith(HEAD) for k in state):
+            raise SystemExit("FATAL: --supervised takes a supervised checkpoint: mod.* keys with a mod.fc.* head, "
+                             "no trunk.* or decoder.* keys")
+        trunk = {k: v for k, v in state.items() if not k.startswith(HEAD)}
+    elif not any(k.startswith("decoder.") for k in state):
         raise SystemExit("FATAL: no decoder.* keys -- this is not a masked-particle-"
                          "modelling checkpoint. A supervised checkpoint put through "
                          "here would silently lose its trained class-attention blocks.")
-    trunk = {k[len(SRC_PREFIX):]: v for k, v in state.items() if k.startswith(SRC_PREFIX)}
+    else:
+        trunk = {k[len(SRC_PREFIX):]: v for k, v in state.items() if k.startswith(SRC_PREFIX)}
     stray = [k for k in trunk if not k.startswith(KEPT + FRESH)]
     if stray:
         raise SystemExit(f"FATAL: trunk keys that are neither kept nor known-untrained: "
@@ -78,16 +91,20 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--supervised", action="store_true",
+                    help="--src is a supervised checkpoint: drop its trained class token, class-attention blocks and "
+                         "final norm too (the control of ledger 2026-12-22)")
     a = ap.parse_args(argv)
     src = pathlib.Path(a.src)
-    out = convert(torch.load(src, map_location="cpu"))
+    out = convert(torch.load(src, map_location="cpu"), a.supervised)
     torch.save(out, a.out)
     # Read by smoke_checks.py manifest, so every cell records the source run.
     pathlib.Path(a.out + ".json").write_text(json.dumps({
         "source": str(src),
         "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
         "kept_tensors": len(out), "kept_prefixes": list(KEPT),
-        "fresh_prefixes": list(FRESH), "fresh_tensors": N_FRESH}, indent=2))
+        "fresh_prefixes": list(FRESH), "fresh_tensors": N_FRESH,
+        **({"supervised_source": True} if a.supervised else {})}, indent=2))
     print(f"wrote {a.out}: {len(out)} particle-attention trunk tensors from {src}; "
           f"{N_FRESH} class-attention tensors and the head start fresh")
     return 0
