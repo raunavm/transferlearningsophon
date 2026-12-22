@@ -4034,3 +4034,10 @@ audit-r2d-raunav,2026-12-22T01:26Z,launched,"second audit round, evaluation code
 audit-r2d2-raunav,2026-12-22T01:27Z,launched,"second audit round, evaluation code (CPU, read-only /data)",experiments/AUDIT/k8s/job-audit-r2d2-raunav.yaml
 audit-d-raunav,2026-12-22T01:27Z,completed,"first round done; audit-d, -d2, -d3, -d4 and -r2a deleted (CPU pods, nothing on /data)",
 meantoken-x-raunav,2026-12-22T01:30Z,relaunched,"never started at 64Gi; 48Gi (measured peak 41 GiB), 17 models, parallelism 5, tag mtx-mt.2",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-raunav.yaml
+eff-test-spread-raunav,2026-12-22T01:38Z,completed,"/data/results/eval/eff_test_spread.json, means equal figure 2",experiments/EVAL/k8s/v2/job-eff-test-spread-raunav.yaml
+mtx2-tests-nums1-5a1f2e1-raunav,2026-12-22T01:44Z,completed,"277 passed, 1 failed (the new test read the wrong value; fixed a7e02a8, 14 passed)",
+mtx2-tests-gpu1-8e5c421-raunav,2026-12-22T01:44Z,completed,"128 passed, 0 failed",
+render-checkpoint-5a1f2e1-raunav,2026-12-22T01:44Z,completed,"43 pp, text ran onto p. 16",
+render-checkpoint-51d642d-raunav,2026-12-22T01:49Z,completed,"42 pp, overfull 0, text ends on p. 15",
+mtx2-tests-text1-83c91f9-raunav,2026-12-22T01:57Z,completed,"412 passed, 0 failed",
+render-checkpoint-83c91f9-raunav,2026-12-22T01:56Z,completed,"42 pp, overfull 0, text ends on p. 15",
