@@ -9,7 +9,8 @@ scripts run unchanged and nothing they write can reach a real result. Every file
              1 (its epochs 9, 4 and 2, from 0); every other epoch of the window holds its epoch 0, so a job that loads
              the wrong epoch is seen in the sha256. Also mtx-l188-s1 as it is, and two networks with stored results in the
              self-supervised checkpoint's form (trunk.*, decoder.*): the 188-class run 1 (mtx-ctl188-s1) and the untrained
-             network (mtx-ctlinit-s1), for experiments/EVAL/ssl_path_control.py
+             network (mtx-ctluntr-s1), for experiments/EVAL/ssl_path_control.py. The untrained one lies beside run 2's
+             initial trunk: beside its own it is refused, as it must be (extract_v2.load_headless)
   samples    the first rows of every training, validation and test file, the pairs' index restricted to them, and the
              JetClass test files' first events
   supervised the label sets' stored outputs on the test rows kept (scores, labels), with the accuracies of those rows
@@ -40,7 +41,8 @@ RUN1 = "results/mtx_v2/mtx-mpmcfm-s1"
 REF = "results/mtx_v2/mtx-l188-s1"
 CHOSEN = {"mtx-mpmcfm-s1": (74, 9), "mtx-mpmcfm-s2": (71, 4), "mtx-mpmcfm-s3": (77, 2)}    # run: (its epoch, run 1's state)
 DECOY = 0
-CONTROLS = ("mtx-ctl188-s1", "mtx-ctlinit-s1")
+CONTROLS = ("mtx-ctl188-s1", "mtx-ctluntr-s1")
+RUN2 = "results/mtx_v2/mtx-mpmcfm-s2"
 N_EPOCHS, WINDOW = 80, range(70, 80)
 N_TRAIN, N_SMALL, N_VAL, N_TEST = 20_480, 4_096, 4_096, 40_960      # probe training set; fine-tuning sets; val_fixed; test
 N_BENCH_TRAIN, N_BENCH_TEST = 20_480, 8_192                         # top and quark/gluon full sets, test sets
@@ -138,14 +140,15 @@ def ssl_form(state: dict, decoder: dict) -> dict:
     return {**{f"trunk.{k}": v for k, v in names.items() if not k.startswith("mod.fc.")}, **decoder}
 
 
-def runs(s: Stage) -> None:
+def runs(s: Stage, only: str = "") -> None:
+    """The stand-in runs and the controls; only: that control alone, added to the record."""
     import torch
     pt = _load("pretrain_v2", "experiments/MTX/pretrain_v2.py")
     src = DATA / RUN1
     held = sorted((src / "metrics").glob("epoch-*.json"))
-    record = {"source": str(src), "states": {}}
+    record = json.loads((s.root / "stage_runs.json").read_text()) if only else {"source": str(src), "states": {}}
 
-    def stand_in(run: str, epoch: int, state: pathlib.Path, decoy: pathlib.Path) -> None:
+    def stand_in(run: str, epoch: int, state: pathlib.Path, decoy: pathlib.Path, start: str = RUN1) -> None:
         rel = f"results/mtx_v2/{run}"
         for e in range(N_EPOCHS):
             d = json.loads(held[e % len(held)].read_text())
@@ -160,11 +163,11 @@ def runs(s: Stage) -> None:
                 shutil.copyfile(state if e == epoch else decoy, p)
         s.write(f"{rel}/best_epoch.json", json.dumps({"epoch": epoch, "metric": "-val.loss", "value": -1.0}))
         s.copy(f"{RUN1}/recipe.json", f"{rel}/recipe.json")
-        s.copy(f"{RUN1}/init_trunk.pt", f"{rel}/init_trunk.pt")
+        s.copy(f"{start}/init_trunk.pt", f"{rel}/init_trunk.pt")
         s.write(f"{rel}/DONE", "stand-in for the rehearsal, not a finished run\n")
         record["states"][run] = {"epoch": epoch, "state": str(state), "sha256": sha256(state), "decoy_sha256": sha256(decoy)}
 
-    for run, (epoch, k) in CHOSEN.items():
+    for run, (epoch, k) in ({} if only else CHOSEN).items():
         stand_in(run, epoch, src / f"net_epoch-{k}_state.pt", src / f"net_epoch-{DECOY}_state.pt")
     ref = DATA / REF
     best = json.loads((ref / "best_window_epoch.json").read_text())["epoch"]
@@ -177,9 +180,11 @@ def runs(s: Stage) -> None:
     dec = {k: v for k, v in load(src / f"net_epoch-{DECOY}_state.pt").items() if k.startswith("decoder.")}
     for run, state, frm in ((CONTROLS[0], load(ref / f"net_epoch-{best}_state.pt"), f"net_epoch-{best}_state.pt"),
                             (CONTROLS[1], load(ref / "init_bn_state.pt")["trunk"], "init_bn_state.pt")):
+        if only not in ("", run):
+            continue
         p = s.dst(f"results/mtx_v2/_forms/{run}.pt")
         torch.save(ssl_form(state, dec), p)
-        stand_in(run, 75, p, src / f"net_epoch-{DECOY}_state.pt")
+        stand_in(run, 75, p, src / f"net_epoch-{DECOY}_state.pt", RUN2 if run == CONTROLS[1] else RUN1)
         record["states"][run]["from"] = str(ref / frm)
     s.write("stage_runs.json", json.dumps(record, indent=1) + "\n")
     print("RUNS STAGED", json.dumps(record["states"]))
@@ -342,14 +347,14 @@ def large(s: Stage) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", required=True, type=pathlib.Path)
-    ap.add_argument("parts", nargs="+", choices=("runs", "samples", "supervised", "large"))
+    ap.add_argument("parts", nargs="+", choices=("runs", "samples", "supervised", "large", "untrained"))
     a = ap.parse_args(argv)
     if "ssl_proof" not in str(a.root) or a.root.resolve() == DATA:
         raise SystemExit(f"FATAL: --root {a.root} is not a rehearsal folder")
     s = Stage(a.root)
     for p in a.parts:
         t = time.time()
-        {"runs": runs, "samples": samples, "supervised": supervised, "large": large}[p](s)
+        {"runs": runs, "samples": samples, "supervised": supervised, "large": large, "untrained": lambda s: runs(s, CONTROLS[1])}[p](s)
         print(f"STAGE {p} COMPLETE {time.time() - t:.0f} s", flush=True)
     return 0
 

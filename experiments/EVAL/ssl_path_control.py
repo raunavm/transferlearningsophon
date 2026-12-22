@@ -10,8 +10,11 @@ experiments/EVAL/stage_ssl_rehearsal.py; no output layer; load_headless), on the
   state      evaluation mode in every module, TF32 off, every real particle and no padded one read, the padded
              positions' contents without effect, labels in the stored order
 
-The stored arrays are float16, written on other GPUs: equality holds to float16 rounding (a relative 2^-11) plus the
-float32 arithmetic of another GPU; the two routes on one GPU must agree exactly. A failed check exits 1.
+The stored arrays are float16, written on other GPUs: a value may differ by one float16 step at its own size (0.0625
+from 64 to 128) plus the float32 arithmetic of another GPU (FLOAT32_TOL; the tokens' root mean square is 16). Two logits
+of a jet can be equal once stored as float16, so the largest logit's class is compared only through the logits. The two
+routes on one GPU must agree exactly once both networks are warm: weaver leaves the first five calls untrimmed, and
+torch runs the first calls of a scripted function unfused. The size of that effect is recorded. A failed check exits 1.
 
     python3 experiments/EVAL/ssl_path_control.py --out /data/control
 """
@@ -30,8 +33,8 @@ EVAL, MTX = pathlib.Path("/data/results/eval"), pathlib.Path("/data/results/mtx_
 TEST = pathlib.Path("/data/finetune/jc2_bal/test.parquet")
 CFG = "configs/data/JetClassII_massreg.yaml"
 # control: (the network's stored attentive probe, its other route: checkpoint tag, classes)
-CONTROLS = {"mtx-ctl188-s1": ("mtx-l188-s1", "best70", 188), "mtx-ctlinit-s1": ("initbn-s1", "init_bn", 0)}
-AGREE, LOGIT_TOL, TOKEN_TOL = 0.999, 0.05, 0.02     # same argmax; largest difference of a logit; of a token
+CONTROLS = {"mtx-ctl188-s1": ("mtx-l188-s1", "best70", 188), "mtx-ctluntr-s1": ("initbn-s1", "init_bn", 0)}
+AGREE, LOGIT_TOL, FLOAT32_TOL = 0.999, 0.05, 1e-3     # linear probe: same argmax; largest difference of a logit; of a token beyond one float16 step
 
 
 def _load(name: str, rel: str):
@@ -46,6 +49,13 @@ def gap(a: np.ndarray, b: np.ndarray) -> dict:
     same = a.astype(np.float16) == b.astype(np.float16)
     return {"max": float(d.max()), "mean": float(d.mean()), "p99.99": float(np.quantile(d, 0.9999)),
             "same_float16": float(same.mean()), "rms_of_reference": float(np.sqrt((b.astype(np.float64) ** 2).mean()))}
+
+
+def beyond_step(a: np.ndarray, b: np.ndarray) -> float:
+    """The largest |a - b| of two float16 arrays in excess of one float16 step at the value's size."""
+    a, b = a.astype(np.float16), b.astype(np.float16)
+    step = np.spacing(np.maximum(np.abs(a), np.abs(b))).astype(np.float64)
+    return float((np.abs(a.astype(np.float64) - b.astype(np.float64)) - step).max())
 
 
 def main(argv=None) -> int:
@@ -90,7 +100,13 @@ def main(argv=None) -> int:
         zs, ys, means, route, read, fill = [], [], [], 0.0, True, 0.0
         for X, y, _z in ap_.loader([TEST], CFG, 4096):
             x = [X[k].to(device) for k in names]
+            if not zs:        # the first calls of both networks, for the comparison left out
+                cold = ap_.trunk_tokens(net, tap, x, 512)[0]
+                ap_.trunk_tokens(twin, ttap, x, 512)
             tok, pad = ap_.trunk_tokens(net, tap, x, 512)
+            if not zs:
+                r["first_calls_against_later"] = float((tok - cold).abs().max())
+                r["same_call_twice"] = float((ap_.trunk_tokens(net, tap, x, 512)[0] - tok).abs().max())
             other, _pad = ap_.trunk_tokens(twin, ttap, x, 512)
             route = max(route, float((tok - other).abs().max()))
             real = x[names.index("pf_mask")][:, 0].bool()
@@ -112,15 +128,15 @@ def main(argv=None) -> int:
         r["attentive_logits"] = g = gap(z, q)
         agree = float((z.argmax(1) == q.argmax(1)).mean())
         r.update(argmax_agreement=agree, accuracy=float((z.argmax(1) == y).mean()), stored_accuracy=float((q.argmax(1) == y).mean()))
-        check(g["max"] < LOGIT_TOL and agree >= AGREE, f"{run}: attentive logits, {g}, argmax agreement {agree}, "
+        check(g["max"] < LOGIT_TOL, f"{run}: attentive logits, {g}, argmax agreement {agree}, "
               f"accuracy {r['accuracy']} (stored {r['stored_accuracy']})")
         p = np.load(EVAL / "v2_pooled_bal" / run / "jc2bal/test/best70/pooled.npy")
-        r["extract_against_tap"] = g = gap(p, mean)
-        check(g["max"] < TOKEN_TOL, f"{run}: extract_v2's mean token against the probe's tokens averaged here, {g}")
+        r["extract_against_tap"] = g = {**gap(p, mean), "beyond_one_step": beyond_step(p, mean)}
+        check(g["beyond_one_step"] < FLOAT32_TOL, f"{run}: extract_v2's mean token against the probe's tokens averaged here, {g}")
         if classes:
             s = np.load(EVAL / "v2_pooled_bal" / ref / "jc2bal/test/best70/pooled.npy")
-            r["mean_token"] = g = gap(p, s)
-            check(g["max"] < TOKEN_TOL, f"{run}: mean token against the stored one, {g}")
+            r["mean_token"] = g = {**gap(p, s), "beyond_one_step": beyond_step(p, s)}
+            check(g["beyond_one_step"] < FLOAT32_TOL, f"{run}: mean token against the stored one, {g}")
             f = np.load(EVAL / "v2_pooled_bal/fits_probs" / ref / "best70/jc2bal_N1000000.npz")
             score = lambda t: ((t.astype(np.float32) - f["scaler_mean"]) / f["scaler_scale"]) @ f["coef"].T + f["intercept"]      # noqa: E731
             u, v = score(p), score(s)
