@@ -5,7 +5,7 @@ metadata:
   name: xbx-longer-raunav
   namespace: cms-ml
 spec:
-  backoffLimit: 2
+  backoffLimitPerIndex: 1
   completionMode: Indexed
   completions: 10
   parallelism: 10
@@ -23,12 +23,13 @@ spec:
           clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch xbx-longer.1 https://github.com/raunavm/transferlearningsophon.git tls; }
           retry clone || exit 1
           cd /workspace/tls
+          sleep $((JOB_COMPLETION_INDEX * 15))
           export OMP_NUM_THREADS=2
           python3 experiments/XBS/fit_xbx_longer.py --out /data/results/eval/xbx/fits_longer --shard ${JOB_COMPLETION_INDEX} 10
           echo "PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unknown)"
         resources:
-          requests: { memory: "16Gi", cpu: "2", ephemeral-storage: "5Gi" }
-          limits:   { memory: "16Gi", cpu: "2", ephemeral-storage: "5Gi" }
+          requests: { memory: "6Gi", cpu: "2", ephemeral-storage: "5Gi" }
+          limits:   { memory: "6Gi", cpu: "2", ephemeral-storage: "5Gi" }
         volumeMounts:
         - { name: data, mountPath: /data }
       affinity:
