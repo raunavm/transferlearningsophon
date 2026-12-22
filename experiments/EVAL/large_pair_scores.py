@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The three readouts of figure 2 on the large pair samples (audit 22 Dec 2026, both referees): X->bb against X->cc and
-QCD jets with a b quark against light QCD jets, 200,000 test jets a side, in place of the 5,000 a class of the balanced
+QCD jets with a b quark against light QCD jets, up to 200,000 background test jets in place of the 5,000 a class of the balanced
 test set, so that the rejection at 90% signal efficiency can be given for every readout. Nothing is trained: the linear
 and attentive probes and the fine-tuned networks are the stored ones. CPU, float32, no autocast.
 
@@ -14,10 +14,10 @@ and attentive probes and the fine-tuned networks are the stored ones. CPU, float
 Before the large samples each network scores the first CHECK_JETS jets of the balanced test set and must reproduce the
 stored logits of that readout (the median and largest difference are recorded; more than CHECK_TOL in the median stops it).
 
-    python3 experiments/EVAL/large_pair_scores.py --out /data/results/eval/large_pairs --shard 0 13
+    python3 experiments/EVAL/large_pair_scores.py --out /data/results/eval/large_pairs --group labelsets --shard 0 13
 
-Writes <out>/<network>.npz: row (in its source file), side (1 signal, 0 background) and one float32 score array per
-readout and pair; <network>.json (last): checkpoints, check, sample sizes.
+Writes <out>/<network>__<pair>.npz: row (in its source file), side (1 signal, 0 background) and one float32 score array per
+readout; <network>.json (last): checkpoints, check, sample sizes. A restarted pod goes on with the next pair.
 """
 from __future__ import annotations
 
@@ -41,8 +41,11 @@ PAIRS = ("bb_vs_cc", "qcd_b_vs_light")
 NESTED = [f"mtx-{a}-s{k}" for a in ("l188", "l162", "r42q1", "r16q1") for k in (1, 2, 3)]
 RANDOM = ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"]
 FLAVOR = [f"mtx-{a}-s{k}" for a in ("flavf0", "flavf1r", "flavf1") for k in (1, 2)]
-NETWORKS = [("frozen", m) for m in NESTED + RANDOM + FLAVOR + [f"initbn-s{k}" for k in (1, 2, 3)]] + \
-           [("ft", m) for m in NESTED + RANDOM + FLAVOR + [f"scratch-s{k}" for k in (1, 2, 3)]]
+SCRATCH = [f"scratch-s{k}" for k in (1, 2, 3)]
+GROUPS = {"labelsets": [("frozen", m) for m in NESTED + RANDOM] + [("ft", m) for m in NESTED + RANDOM + SCRATCH],
+          "flavor": [(f, m) for f in ("frozen", "ft") for m in FLAVOR]}
+SIDES = {"bb_vs_cc": (20_000, 200_000), "qcd_b_vs_light": (20_000, 100_000)}      # signal, background jets, drawn with SEED
+SEED = 1222
 CHECK_JETS, CHECK_TOL = 2048, 1e-2
 BATCH, PIECE = 512, 20_000
 
@@ -176,8 +179,8 @@ def sample(pair: str, tmp: pathlib.Path, limit: int) -> tuple:
     st = _load("stage_bbcc_pairs", "experiments/EVAL/stage_bbcc_pairs.py")
     with np.load(BAL / "pairs_index.npz") as z:
         sig, bkg = (z[f"test/{pair}/{s}"].astype(np.int64) for s in ("signal", "background"))
-    if limit:
-        sig, bkg = np.sort(sig)[:limit], np.sort(bkg)[:limit]
+    rng = np.random.default_rng([SEED, PAIRS.index(pair)])
+    sig, bkg = (rng.choice(x, min(limit or n, x.size), replace=False) for x, n in zip((sig, bkg), SIDES[pair]))
     rows = np.sort(np.concatenate([sig, bkg]))
     if np.unique(rows).size != rows.size:
         raise SystemExit(f"FATAL: {pair}: a row on both sides")
@@ -189,13 +192,14 @@ def sample(pair: str, tmp: pathlib.Path, limit: int) -> tuple:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=pathlib.Path, required=True)
+    ap.add_argument("--group", choices=sorted(GROUPS), required=True)
     ap.add_argument("--shard", type=int, nargs=2, required=True, metavar=("K", "N"))
     ap.add_argument("--limit", type=int, default=0, help="jets per side (a smoke run)")
     a = ap.parse_args(argv)
     from weaver.utils.data.config import DataConfig
     EX.strict_fp32()
     a.out.mkdir(parents=True, exist_ok=True)
-    todo = [(f, m) for f, m in NETWORKS[a.shard[0]::a.shard[1]] if not (a.out / f"{f}__{m}.json").exists()]
+    todo = [(f, m) for f, m in GROUPS[a.group][a.shard[0]::a.shard[1]] if not (a.out / f"{f}__{m}.json").exists()]
     if not todo:
         print("LARGE PAIR SCORES COMPLETE (nothing to do)")
         return 0
@@ -203,34 +207,35 @@ def main(argv=None) -> int:
     nets = {f"{f}__{m}": (Frozen if f == "frozen" else FineTuned)(m, dc) for f, m in todo}
     tmp = pathlib.Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp")))
     chk = check(nets, dc, tmp)
-    sides, res, jets = pair_sides(), {k: {} for k in nets}, {}
+    sides, jets = pair_sides(), {}
     for pair in PAIRS:
         path, rows, side = sample(pair, tmp, a.limit)
+        jets[pair] = {"signal": int((side == 1).sum()), "background": int((side == 0).sum()),
+                      "rows_sha256": hashlib.sha256(rows.tobytes()).hexdigest()}
+        out = {k: a.out / f"{k}__{pair}.npz" for k in nets}
+        if all(f.exists() for f in out.values()):
+            continue
         got, lab, t0 = {k: {} for k in nets}, [], time.time()
         for i, (inputs, y) in enumerate(stream(path, dc, tmp)):
             lab.append(y)
             for k, net in nets.items():
                 for r, z in net(inputs).items():
                     got[k].setdefault(r, []).append(pair_score(z, sides[pair]))
-            if i % 100 == 0:
+            if i % 40 == 0:
                 n = sum(map(len, lab))
                 print(f"{pair} {n:,} jets, {n / (time.time() - t0):.0f} jets/s for {len(nets)} networks", flush=True)
         lab = np.concatenate(lab)
         if lab.size != rows.size or not np.array_equal(np.isin(lab, sides[pair][0]), side == 1) \
                 or not np.array_equal(np.isin(lab, sides[pair][1]), side == 0):
             raise SystemExit(f"FATAL: {pair}: the streamed jets are not the staged rows with their labels")
-        jets[pair] = {"signal": int((side == 1).sum()), "background": int((side == 0).sum()),
-                      "rows_sha256": hashlib.sha256(rows.tobytes()).hexdigest()}
-        for k in nets:
-            res[k].update({f"{pair}/row": rows, f"{pair}/side": side},
-                          **{f"{pair}/{r}": np.concatenate(v) for r, v in got[k].items()})
+        for k, f in out.items():
+            t = f.with_suffix(".tmp.npz")
+            np.savez(t, row=rows, side=side, **{r: np.concatenate(v) for r, v in got[k].items()})
+            os.replace(t, f)
         path.unlink()
     for k, net in nets.items():
-        f = a.out / f"{k}.npz"
-        t = f.with_suffix(".tmp.npz")
-        np.savez(t, **res[k])
-        os.replace(t, f)
-        doc = {"network": k, **net.meta, "check": chk[k], "jets": jets, "npz_sha256": sha256(f), "script_sha256": sha256(__file__)}
+        doc = {"network": k, **net.meta, "check": chk[k], "jets": jets, "script_sha256": sha256(__file__),
+               "npz_sha256": {pair: sha256(a.out / f"{k}__{pair}.npz") for pair in PAIRS}}
         t = a.out / f"{k}.json.tmp"
         t.write_text(json.dumps(doc, indent=1))
         os.replace(t, a.out / f"{k}.json")
