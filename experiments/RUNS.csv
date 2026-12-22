@@ -4025,3 +4025,8 @@ render-checkpoint-1e3f7e6-raunav,2026-12-22T01:01Z,completed,"42 pp, overfull 0,
 mtx2-tests-third3-1e3f7e6-raunav,2026-12-22T01:04Z,launched,"text and table tests (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-third3-1e3f7e6-raunav.yaml
 ssl-fastcheck-raunav,2026-12-22T00:57Z,failed,"40-min limit reached while Pending, never ran; the -fast pods run the same check",
 ssl-epprobe-e009-raunav,2026-12-22T01:01Z,completed,"epoch 10 of mtx-mpmcfm-s1: mean-token 188-class accuracy 0.2018 (untrained 0.0674, 188-class model 0.3699), Rej90 bb vs cc 6.70 (1.30, 116), |d0| gain 0.0903 nats; pass",experiments/EVAL/k8s/job-ssl-epprobe-e009-raunav.yaml
+mtx2-tests-third3-1e3f7e6-raunav,2026-12-22T01:12Z,completed,"168 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-third3-1e3f7e6-raunav.yaml
+mtx2-tests-efft-4f9e495-raunav,2026-12-22T01:22Z,completed,"3 passed, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-efft-4f9e495-raunav.yaml
+eff-test-spread-raunav,2026-12-22T01:23Z,launched,"test-sample spread of the efficiencies at 1% background (tag efftest.1, CPU)",experiments/EVAL/k8s/v2/job-eff-test-spread-raunav.yaml
+meantoken-x-l188-s2-raunav,2026-12-22T01:15Z,completed,"parts side by side: 1.45 GPU-h, peak 44 GB; projection for all ~35 GPU-h of 60",
+meantoken-x-raunav,2026-12-22T01:20Z,launched,"17 models, parallelism 5, tag mtx-mt.2 (mean-token budget, outside the SSL cap)",
