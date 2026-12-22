@@ -152,16 +152,16 @@ def test_every_self_supervised_job_names_its_runtime():
 
 def test_the_large_sample_steps_read_their_own_index():
     names = [n for n, _s, _e in R.steps("large", "REF")]
-    assert names == ["large-scores", "large-rejection", "large-jets"]
+    assert names == ["pairs-scores", "pairs-rejection", "pairs-jets"]
     d = yaml.safe_load(R.spec("large", SHA, "true", *R.GROUPS["large"][:4]))
     m = d["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]
-    assert m[1] == R.LARGE_INDEX and m[1]["subPath"].startswith("results/eval/ssl_proof_1222/root/large/")
+    assert m[1:4] == R.LARGE_MOUNTS and all(x["subPath"].startswith("results/eval/ssl_proof_1222/root/large_b/") for x in m[1:4])
     assert "stage_ssl_rehearsal.py --root /data/results/eval/ssl_proof_1222/root large\n" in R.stage_spec("REF", SHA, "large", "stage-large")
 
 
 def test_the_control_alone_and_its_tolerance():
     """One float16 step at the value's own size is the stored arrays' rounding; two steps are not."""
-    assert [n for n, _s, _e in R.steps("control", "REF")] == ["control-pooled-x.0", "control-pooled-x.1", "control"]
+    assert [n for n, _s, _e in R.steps("control", "REF")] == ["control-pooled-x.0", "control-pooled-x.1", "control-counts"]
     assert "stage_ssl_rehearsal.py --root /data/results/eval/ssl_proof_1222/root untrained\n" in R.stage_spec("REF", SHA, "untrained", "stage-untrained")
     c = _load("ssl_path_control", "experiments/EVAL/ssl_path_control.py")
     a = np.array([100.0, 1.0, 0.0], np.float16)
@@ -185,3 +185,12 @@ def test_the_control_counts_the_jets_that_change_class():
     assert (o["jets"], o["right_in_new_only"], o["right_in_stored_only"], o["ties_in_stored"]) == (3, 1, 1, 2)
     assert (o["jets_without_a_tie_in_stored"], o["largest_gap_in_new"], o["new_equal_to_stored"]) == (1, 0.5, False)
     assert o["rows_label_new_stored_gap"][1] == [1, 0, 1, 0, 0.5]
+
+
+def test_every_run_has_a_passing_jet_in_the_picked_pairs():
+    s = _load("stage_ssl_rehearsal", "experiments/EVAL/stage_ssl_rehearsal.py")
+    row, side = np.arange(100), np.repeat([1, 0], 50)
+    x = np.where(side == 1, 1.0, 0.0)
+    x[90] = 2.0        # the one background jet this run passes lies beyond the plain ones
+    got = s.pick(row, side, [x], 10, 5)
+    assert got.tolist() == [*range(10), *range(50, 55), 90]

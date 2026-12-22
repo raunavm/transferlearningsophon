@@ -82,7 +82,7 @@ CONTROL = "set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q
 SCAN = ("set -euo pipefail\ncd /workspace/cache\npython3 - rate_search < experiments/FIGS/pull_mlst_data.py > /data/steps/rate_scan_ssl.json\n"
         "python3 experiments/FT/rate_search.py /data/steps/rate_scan_ssl.json --ssl")
 BEFORE = {"scores": [("supervised-curves", SUPERVISED)]}
-AFTER = {"tokens": [("control", CONTROL)], "control": [("control", CONTROL)], "rows": [("rate-scan", SCAN)]}
+AFTER = {"tokens": [("control", CONTROL)], "control": [("control-counts", CONTROL + "/counts")], "rows": [("rate-scan", SCAN)]}
 # the pull, merge and table build in a checkout of the paper's branch, with the two files that know the rehearsal's schedule
 SHORT = "scripts/build_ft_budget_jobs.py experiments/FT/rate_search.py configs/arms/ssl_rehearsal.json"
 TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7\n"
@@ -147,10 +147,12 @@ def steps(group: str, ref: str) -> list:
 # step 13b: the rejection on the large pair samples. No builder writes this job yet; the lines are those of its supervised twin
 # (experiments/EVAL/k8s/v2/job-large-pairs-raunav.yaml) with the group of the self-supervised runs, in one shard
 BIG = "/data/results/eval/large_pairs"
-LARGE = [("large-scores", f"python3 experiments/EVAL/large_pair_scores.py --out {BIG} --group ssl --shard 0 1"),
-         ("large-rejection", f"python3 experiments/EVAL/large_pair_rejection.py --scores {BIG} --ssl --out {BIG}/rejection_ssl.json"),
-         ("large-jets", f"python3 experiments/EVAL/large_pair_jets.py --scores {BIG} --out {BIG}/jets_ssl.json")]
-LARGE_INDEX = {"name": "data", "mountPath": "/data/finetune/jc2_bal/pairs_index.npz", "subPath": f"{SCRATCH}/large/pairs_index.npz"}
+LARGE = [("pairs-scores", f"python3 experiments/EVAL/large_pair_scores.py --out {BIG} --group ssl --shard 0 1"),
+         ("pairs-rejection", f"python3 experiments/EVAL/large_pair_rejection.py --scores {BIG} --ssl --out {BIG}/rejection_ssl.json"),
+         ("pairs-jets", f"python3 experiments/EVAL/large_pair_jets.py --scores {BIG} --out {BIG}/jets_ssl.json")]
+LARGE_MOUNTS = [{"name": "data", "mountPath": f"/data/{at}", "subPath": f"{SCRATCH}/large_b/{of}"} for at, of in (
+    ("results/eval/large_pairs", "scores"), ("finetune/jc2_bal/pairs_index.npz", "pairs_index.npz"),
+    ("finetune/jc2_bal/pairs_test_part0.parquet", "pairs_test_part0.parquet"))]      # the table's pod reads the first alone
 
 
 def node_rules(group: str) -> list:
@@ -247,7 +249,7 @@ def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, de
                "containers": [{"name": "main", "image": IMAGE, "command": ["/bin/bash", "-c"], "args": [script],
                                "env": [field("NODE_NAME", "spec.nodeName"), field("POD_NAME", "metadata.name")],
                                "resources": {"requests": res, "limits": res},
-                               "volumeMounts": [mount, *([LARGE_INDEX] if group == "large" else []), {"name": "dshm", "mountPath": "/dev/shm"}]}],
+                               "volumeMounts": [mount, *{"large": LARGE_MOUNTS, "table": LARGE_MOUNTS[:1]}.get(group, []), {"name": "dshm", "mountPath": "/dev/shm"}]}],
                **({"tolerations": [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "PreferNoSchedule"}]} if gpu else {}),
                "affinity": {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {
                    "nodeSelectorTerms": [{"matchExpressions": where}]}}},
