@@ -14,9 +14,8 @@ scripts run unchanged and nothing they write can reach a real result. Every file
   samples    the first rows of every training, validation and test file, the pairs' index restricted to them, and the
              JetClass test files' first events
   supervised the label sets' stored outputs on the test rows kept (scores, labels), with the accuracies of those rows
-  large      for the rejection on the large pair samples: the first rows of the pairs' test file, and of the label sets'
-             stored scores (results/eval/large_pairs) the jets among them. The pairs' index restricted to those jets goes to
-             large/pairs_index.npz, which that group's pod mounts in place of the pairs' index of the other groups
+  large      for the rejection on the large pair samples, in the folder large_b, which that group's pod mounts in place of the pairs' files
+             and scores: some of the pairs' test jets (pick), and of the label sets' stored scores those jets
 
 The numbers made from these files are not results: they never enter the paper or a file its build reads.
 
@@ -52,7 +51,7 @@ POOLED = [f"mtx-{r}-s{k}" for r in ("l188", "l162", "r42q1", "r16q1") for k in (
          ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"]
 CLASS_TOKEN = [m for m in POOLED if m.startswith(("mtx-l188", "mtx-r16q1"))]
 ATTN = POOLED + ["initbn-s1", "initbn-s2", "initbn-s3"]
-N_LARGE = 86_657                                                    # rows of pairs_test read for the large-sample rejection
+N_LARGE, N_PLAIN = 86_657, 2_000                                    # large-sample rejection: signal jets below this row; plain background jets a pair
 SUBSETS = "finetune/ssl_rehearsal_subsets_sha256.json"              # ft_v2.py verify's table for the small files
 
 
@@ -319,29 +318,42 @@ def supervised(s: Stage) -> None:
     print("SUPERVISED OUTPUTS STAGED")
 
 
+def pick(row: np.ndarray, side: np.ndarray, runs: list, first: int, plain: int) -> np.ndarray:
+    """The rows taken of one pair: the signal jets below row `first`, the first `plain` background jets, and every background
+    jet that one of runs' scores passes at 80% signal efficiency. A plain sample this small leaves some runs without a
+    passing jet, which large_pair_rejection.py refuses."""
+    s, b = (side == 1) & (row < first), side == 0
+    take = b & (np.cumsum(b) <= plain)
+    for x in runs:
+        take |= b & (x >= np.sort(x[s])[::-1][int(np.ceil(0.8 * s.sum())) - 1])
+    return row[s | take]
+
+
 def large(s: Stage) -> None:
-    rj = _load("large_pair_rejection", "experiments/EVAL/large_pair_rejection.py")
-    bal, src = "finetune/jc2_bal", "results/eval/large_pairs"
-    s.head(f"{bal}/pairs_test_part0.parquet", N_LARGE)
-    for k in (1, 2):
-        s.head(f"{bal}/pairs_test_part{k}.parquet", 1)
-    index = {}
+    rj, st = _load("large_pair_rejection", "experiments/EVAL/large_pair_rejection.py"), _load("stage_bbcc_pairs", "experiments/EVAL/stage_bbcc_pairs.py")
+    bal, src, to = DATA / "finetune/jc2_bal", DATA / "results/eval/large_pairs", "large_b"
+    held, rows = {}, {}
     for pair in rj.PAIRS:
-        jets = None
         for kind, runs in (("frozen", [m for k, v in rj.SETS.items() if k != "scratch" for m in v]), ("ft", [m for v in rj.SETS.values() for m in v])):
             for m in runs:
-                with np.load(DATA / src / f"{kind}__{m}__{pair}.npz") as z:
-                    keep = z["row"] < N_LARGE
-                    a = {k: z[k][keep] for k in z.files}
-                if jets is None:
-                    jets = a
-                if not np.array_equal(a["row"], jets["row"]):
-                    raise SystemExit(f"FATAL: {kind} {m} {pair}: other jets")
-                s.npz(f"{src}/{kind}__{m}__{pair}.npz", a)
-        index |= {f"test/{pair}/{side}": jets["row"][jets["side"] == v] for side, v in (("signal", 1), ("background", 0))}
-        print(pair, {k: int(v.size) for k, v in index.items() if pair in k}, flush=True)
-    s.npz("large/pairs_index.npz", index)
-    print("LARGE SAMPLES STAGED")
+                with np.load(src / f"{kind}__{m}__{pair}.npz") as z:
+                    held[pair, f"{kind}__{m}"] = {k: z[k] for k in z.files}
+        got = [a for (p, _), a in held.items() if p == pair]
+        if any(not np.array_equal(a["row"], got[0]["row"]) for a in got):
+            raise SystemExit(f"FATAL: {pair}: two networks scored other jets")
+        rows[pair] = pick(got[0]["row"], got[0]["side"], [a[k].astype(np.float64) for a in got for k in ("linear", "attentive", "fine-tuned") if k in a],
+                          N_LARGE, N_PLAIN)
+    every = np.unique(np.concatenate(list(rows.values())))
+    st.subset([bal / p for p in st.TEST_PARTS], every, s.dst(f"{to}/{st.TEST_PARTS[0]}"))      # its row i is row every[i] of the pairs' files
+    index = {}
+    for (pair, name), a in held.items():
+        keep = np.isin(a["row"], rows[pair])
+        a = {k: v[keep] for k, v in a.items()}
+        a["row"] = np.searchsorted(every, a["row"])
+        s.npz(f"{to}/scores/{name}__{pair}.npz", a)
+        index |= {f"test/{pair}/{side}": a["row"][a["side"] == v] for side, v in (("signal", 1), ("background", 0))}
+    s.npz(f"{to}/pairs_index.npz", index)
+    print("LARGE SAMPLES STAGED", {k: int(v.size) for k, v in index.items()})
 
 
 def main(argv=None) -> int:
