@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -101,8 +102,16 @@ def _shared(d: pathlib.Path) -> None:
     _write(d / SS.BIG_JETS, {**jets, "networks": {f"{f}__mtx-mpmcfm-s{k}": f"ckpt{k}" for f in ("frozen", "ft") for k in k3}})
     big = lambda n: {"runs": 3, "passing": [n // (100 * k) for k in k3], "rejection": [n / (n // (100 * k)) for k in k3],    # noqa: E731
                      "mean": 200.0, "sd": 100.0, "test": 5.0}
-    _write(d / SS.BIG, {p: {r: {"0.9": {"sets": {"ssl": big(j["background"])}}} for r in ("attentive", "fine-tuned")}
-                        for p, j in jets.items()})
+    sup, doc = _read(DATA / "large_pairs/rejection.json"), {}
+    for p, j in jets.items():
+        doc[p] = {}
+        for r in ("attentive", "fine-tuned"):
+            sets = {**{k: sup[p][r]["0.9"]["sets"][k] for k in ("17", "188")}, "ssl": big(j["background"])}
+            ratios = {f"{a}/{b}": {"ratio": sets[a]["mean"] / sets[b]["mean"], "sd_of_means": 0.3, "test": 0.4,
+                                   "difference": sets[a]["mean"] - sets[b]["mean"], "test_difference": 20.0}
+                      for a, b in (("ssl", "17"), ("188", "ssl"))}
+            doc[p][r] = {"0.9": {"sets": sets, "ratios": ratios}}
+    _write(d / SS.BIG, doc)
     acc = {"pooled": lambda k: round(0.299 + 0.002 * k, 6), "attn": lambda k: 0.42 + 0.01 * k, "ft": lambda k: 0.35 + 0.01 * k}
     for f, ref in SS.BOOTS.items():
         rec = lambda k: {"r90": {"value": 80.0 + 10 * k}} if f == SS.BOOT_PAIRS else {      # noqa: E731
@@ -196,6 +205,10 @@ BAD = {
     "rejections without a fine-tuned run": (_edit(SS.BIG_JETS, lambda x: x["networks"].pop(f"ft__{RUNS[2]}")), "networks"),
     "rejections of two runs": (_edit(SS.BIG, lambda x: x["bb_vs_cc"]["attentive"]["0.9"]["sets"]["ssl"].update(runs=2)),
                                "2 runs"),
+    "rejections beside other 17-class runs": (_edit(SS.BIG, lambda x: x["bb_vs_cc"]["fine-tuned"]["0.9"]["sets"]["17"].update(
+        passing=[1, 2, 3])), "the 17-class runs pass"),
+    "a rejection difference of other sets": (_edit(SS.BIG, lambda x: x["qcd_b_vs_light"]["attentive"]["0.9"]["ratios"][
+        "188/ssl"].update(difference=1.0)), "188/ssl: difference"),
     "a class-token resonance fit": (_edit(f"{SS.XBX}/xbb/{RUNS[2]}.json", lambda x: x.pop("readout")), "read-out None"),
 }
 
@@ -360,6 +373,28 @@ def test_the_case_follows_from_the_two_differences():
         "below", "level", "level", "above", "full", "full"]
 
 
+def test_the_case_of_the_large_sample_rejection(tmp_path):
+    """Planted rejections of the self-supervised model: 17 classes at 100 +- 6, 188 at 1000 +- 60, test terms of 8, so the
+    difference is resolved from three times root(sd^2 + 6^2 + 8^2) below or above 17 classes."""
+    def put(attn, ft):
+        doc = {SS.BB: {}}
+        for readout, (mean, sd) in (("attentive", attn), ("fine-tuned", ft)):
+            sets = {"17": {"mean": 100.0, "sd": 6.0}, "188": {"mean": 1000.0, "sd": 60.0}, "ssl": {"mean": mean, "sd": sd}}
+            doc[SS.BB][readout] = {"0.9": {"sets": sets, "ratios": {
+                "ssl/17": {"ratio": mean / 100, "sd_of_means": 0.3, "test": 0.4, "test_difference": 8.0},
+                "188/ssl": {"ratio": 1000 / mean, "sd_of_means": 0.03, "test": 0.04, "test_difference": 8.0}}}}
+        _write(tmp_path / SS.BIG, doc)
+        got = SS.big_compare(tmp_path)
+        return got, [SS.case(got[w]["Coarse"][:2], got[w]["Full"][:2]) for w in ("Attn", "Ft")]
+
+    got, cases = put((131.0, 0.0), (129.0, 0.0))                       # 3 x 10 = 30 above 17 classes
+    assert cases == ["above", "level"]
+    assert got["Attn"]["Coarse"] == pytest.approx((31.0, 10.0, 1.31, 0.5)) and got["Attn"]["Full"][0] == -869.0
+    assert put((69.0, 0.0), (71.0, 0.0))[1] == ["below", "level"]
+    assert put((131.0, 5.0), (900.0, 0.0))[1] == ["level", "full"]      # the runs' own spread counts
+    assert put((800.0, 0.0), (1200.0, 0.0))[1] == ["above", "full"]
+
+
 @pytest.fixture(scope="module")
 def tests_data(tmp_path_factory):
     """A copy of the pulled data for ssl_test_numbers.write; the products it writes are written again by each case."""
@@ -382,9 +417,15 @@ def test_the_test_numbers_give_the_case_asked_for(arg, got, tests_data, monkeypa
     runs = got["R"]._pooled(got["summary"][4])
     out, lines = SS.case_macros(got["R"], tests_data, got["summary"][3], runs, RUNS)
     assert {(w, q): out[f"VSslCase{'' if w == 'Attn' else 'Ft'}{q}"] for w, q in want} == want, lines
+    assert (out["VSslCaseBigBb"], out["VSslCaseFtBigBb"]) == (want["Attn", "Bb"], want["Ft", "Bb"]), lines
+    big = {f"VSslBigRatio{w}Bb{n}" for w in ("Attn", "Ft") for n in ("Full", "Coarse")}
+    assert all(re.fullmatch(r"\d+\.\d\\,\$\\pm\$\\,\d+\.\d", out[k]) for k in big)
+    assert (float(out["VSslBigRatioAttnBbCoarse"].split("\\")[0]) < 1) == (want["Attn", "Bb"] == "below")
     same = {q: "yes" if want["Attn", q] == want["Ft", q] else "no" for q in ("Acc", "Bb")}
+    same["BigBb"] = same["Bb"]
     assert {q: out[f"VSslFtSame{q}"] for q in same} == same
-    assert set(out) == {f"VSslCase{f}{q}" for f in ("", "Ft") for q in ("Acc", "Bb")} | {"VSslFtSameAcc", "VSslFtSameBb"} | {
+    assert set(out) == big | {f"VSslCase{f}{q}" for f in ("", "Ft") for q in ("Acc", "Bb", "BigBb")} | {
+        "VSslFtSameAcc", "VSslFtSameBb", "VSslFtSameBigBb"} | {
         "VSslAccAttn", "VSslAccFt", "VSslEffAttnBb", "VSslEffFtBb"} | {
         f"VSslGap{w}{q}{n}Raw" for w in ("Attn", "Ft") for q in ("Acc", "Bb") for n in ("Full", "Coarse")}
     assert all(k.isalpha() for k in out)

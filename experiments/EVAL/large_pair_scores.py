@@ -42,11 +42,14 @@ NESTED = [f"mtx-{a}-s{k}" for a in ("l188", "l162", "r42q1", "r16q1") for k in (
 RANDOM = ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"]
 FLAVOR = [f"mtx-{a}-s{k}" for a in ("flavf0", "flavf1r", "flavf1") for k in (1, 2)]
 SCRATCH = [f"scratch-s{k}" for k in (1, 2, 3)]
+SSL = [f"mtx-mpmcfm-s{k}" for k in (1, 2, 3)]
 UNTRAINED = [f"initbn-s{k}" for k in (1, 2, 3)]
 GROUPS = {"labelsets": [("frozen", m) for m in NESTED + RANDOM] + [("ft", m) for m in NESTED + RANDOM + SCRATCH],
           "flavor": [(f, m) for f in ("frozen", "ft") for m in FLAVOR],
           # the flavor-boundary runs that exist on 22 Dec and the untrained networks (user 22 Dec); the third runs later
           "added": [(f, m) for f in ("frozen", "ft") for m in FLAVOR] + [("frozen", m) for m in ["mtx-flavf0-s3"] + UNTRAINED],
+          # the self-supervised runs, once the attentive probes and the fine-tuning rate (SSL_ROW_RATE) are in
+          "ssl": [(f, m) for f in ("frozen", "ft") for m in SSL],
           "flavor3": [("frozen", "mtx-flavf1r-s3"), ("frozen", "mtx-flavf1-s3")],
           # the nested sets fine-tuned on fewer jets (the networks kept: 1e4 and 1e5)
           "sizes": [("ft", f"{m}_N{n}") for n in (10_000, 100_000) for m in NESTED if "l162" not in m]}
@@ -83,7 +86,8 @@ def pair_score(z: np.ndarray, sides: tuple) -> np.ndarray:
 
 
 class Frozen:
-    """A pretrained (or untrained) network with its two stored probes."""
+    """A pretrained (or untrained) network with its two stored probes; a self-supervised one with the attentive probe
+    alone, since its class token is untrained."""
 
     def __init__(self, model: str, dc):
         meta = json.loads((ATTN / model / "metrics.json").read_text())
@@ -98,12 +102,15 @@ class Frozen:
         self.probe = AP.AttentiveProbe()
         self.probe.load_state_dict(torch.load(ATTN / model / "probe.pt", map_location="cpu", weights_only=True))
         self.probe.eval()
+        self.meta = {"checkpoint": str(path), "checkpoint_sha256": meta["checkpoint_sha256"]}
+        self.stored = {"attentive": lambda n: np.load(ATTN / model / "test_logits.npz")["logits"][:n]}
+        self.lin = None
+        if model in SSL:
+            return
         name, ck = (model.replace("initbn", "init"), "init_bn") if model.startswith("initbn") else (model, "best70")
         self.lin = np.load(PROBES / "fits_v5_probs" / name / ck / "jc2bal_N1000000.npz")
-        self.meta = {"checkpoint": str(path), "checkpoint_sha256": meta["checkpoint_sha256"]}
-        self.stored = {"attentive": lambda n: np.load(ATTN / model / "test_logits.npz")["logits"][:n],
-                       "linear": lambda n: self.linear(np.load(
-                           PROBES / name / "jc2bal/test" / ck / "features.npy", mmap_mode="r")[:n])}
+        self.stored["linear"] = lambda n: self.linear(np.load(
+            PROBES / name / "jc2bal/test" / ck / "features.npy", mmap_mode="r")[:n])
 
     def linear(self, x: np.ndarray) -> np.ndarray:
         z = np.full((len(x), AP.N_CLASSES), -np.inf)
@@ -114,14 +121,27 @@ class Frozen:
     def __call__(self, inputs) -> dict:
         tok, pad = AP.trunk_tokens(self.net, self.tok, inputs, len(inputs[0]))
         with torch.no_grad():
-            return {"attentive": self.probe(tok, pad).numpy(), "linear": self.linear(self.cls.buf.float().numpy())}
+            out = {"attentive": self.probe(tok, pad).numpy()}
+        return out if self.lin is None else {**out, "linear": self.linear(self.cls.buf.float().numpy())}
+
+
+def cell_dir(model: str) -> pathlib.Path:
+    """The fine-tuning cell of a network; a self-supervised run's is the one the paper's table reads
+    (build_ft_budget_jobs.ssl_readout_cells: run 1 from the rate search, runs 2 and 3 from their own root)."""
+    run, _, n = model.removeprefix("mtx-").partition("_N")
+    if model in SSL:
+        key = f"leg_jc2b/{run}/N1000000/s1"
+        cells = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py").ssl_readout_cells()
+        if key not in cells:
+            raise SystemExit(f"FATAL: {model}: the fine-tuning rate is not settled (SSL_ROW_RATE)")
+        return pathlib.Path(cells[key])
+    return pathlib.Path("/data/results/ft_v2/fixed_rate/leg_jc2b") / \
+        (f"scratch/N1000000/{run.split('-')[1]}" if run.startswith("scratch") else f"{run}/N{n or 1000000}/s1")
 
 
 class FineTuned:
     def __init__(self, model: str, dc):
-        run, _, n = model.removeprefix("mtx-").partition("_N")
-        cell = pathlib.Path("/data/results/ft_v2/fixed_rate/leg_jc2b") / \
-            (f"scratch/N1000000/{run.split('-')[1]}" if run.startswith("scratch") else f"{run}/N{n or 1000000}/s1")
+        cell = cell_dir(model)
         path = cell / "net_best_epoch_state.pt"
         self.net = EX.build_model(dc, AP.N_CLASSES)
         self.net.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))

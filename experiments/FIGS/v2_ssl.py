@@ -12,8 +12,8 @@ in configs/arms/v2_ssl_runs.txt, never in v2_paper_runs.txt, so the model is no 
                               experiments/XBS/fit_xbx.py (build_xbx_jobs.py --ssl-tag)
   bootstrap_ssl/<file>.json   the paired test-jet bootstraps (build_boot_tests_jobs.py --ssl); eff_test_spread.json, when
                               it is there, the X->bb efficiency's (EVAL/eff_test_spread.py's format, set SSL)
-  large_pairs/rejection_ssl.json  the rejections at 90% signal efficiency on the large pair samples: large_pair_rejection.py's
-                              format, readouts attentive and fine-tuned, set "ssl" (the runs in SSL_RUNS' order)
+  large_pairs/rejection_ssl.json  the rejections at 90% signal efficiency on the large pair samples: large_pair_rejection.py
+                              --ssl, sets "ssl" (the runs in SSL_RUNS' order), "17" and "188", ratios "ssl/17", "188/ssl"
   large_pairs/jets_ssl.json   jets.json's records of the jets scored, and "networks": {<frozen|ft>__<run>: checkpoint_sha256}
                               from large_pair_scores.py's <network>.json
 """
@@ -150,6 +150,13 @@ def large_pairs(data: pathlib.Path, runs: list) -> list:
             bad.append(f"{BIG_JETS} {pair}: {own.get(pair)}, the label sets' {jets}")
         for readout in ("attentive", "fine-tuned"):
             x = doc[pair][readout]["0.9"]["sets"]["ssl"]
+            sup = read("large_pairs/rejection.json")[pair][readout]["0.9"]["sets"]
+            for a, k in (("ssl/17", "17"), ("188/ssl", "188")):
+                own_k, r = doc[pair][readout]["0.9"]["sets"][k], doc[pair][readout]["0.9"]["ratios"][a]
+                if own_k["passing"] != sup[k]["passing"]:
+                    bad.append(f"{BIG} {pair} {readout}: the {k}-class runs pass {own_k['passing']}, not {sup[k]['passing']}")
+                if not math.isclose(abs(r["difference"]), abs(x["mean"] - own_k["mean"]), rel_tol=1e-6):
+                    bad.append(f"{BIG} {pair} {readout} {a}: difference {r['difference']}, not of these sets")
             if x["runs"] != len(runs) or [round(r * n) for r, n in zip(x["rejection"], x["passing"])] != [jets["background"]] * len(runs):
                 bad.append(f"{BIG} {pair} {readout}: {x['runs']} runs, not {jets['background']} background jets each")
     return bad
@@ -326,10 +333,28 @@ def compare(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> dict:
     return out
 
 
+def big_compare(data: pathlib.Path) -> dict:
+    """{read-out: {"Coarse" | "Full": (difference of the mean X->cc rejections at 90% X->bb efficiency, this model less the
+    nested 17- or the 188-class model; its uncertainty; the ratio of the means and its uncertainty)}} on the large pair
+    samples. The difference's uncertainty is that of compare: both run SDs and the test sample's, here from the replicas
+    the sets share. The ratio is ssl/17 and 188/ssl, its uncertainty as v2_readouts.big_pairs'."""
+    doc, out = json.loads((data / BIG).read_text())[BB], {}
+    for w, readout in (("Attn", "attentive"), ("Ft", "fine-tuned")):
+        s, q = doc[readout]["0.9"]["sets"], doc[readout]["0.9"]["ratios"]
+        out[w] = {name: (s["ssl"]["mean"] - s[ref]["mean"],
+                         math.sqrt(s["ssl"]["sd"] ** 2 + s[ref]["sd"] ** 2 + q[k]["test_difference"] ** 2),
+                         q[k]["ratio"], math.hypot(q[k]["sd_of_means"], q[k]["test"]))
+                  for name, ref, k in (("Coarse", "17", "ssl/17"), ("Full", "188", "188/ssl"))}
+    return out
+
+
 def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tuple[dict, list]:
     """(macros, report lines). VSslCase{Acc,Bb}: the attentive probe's case, VSslCaseFt{Acc,Bb} the fine-tuned network's,
     VSslFtSame{Acc,Bb} yes or no; the means VSslAcc{Attn,Ft}, VSslEff{Attn,Ft}Bb (%); the differences by run number,
-    this model less the label set, VSslGap{Attn,Ft}{Acc,Bb}{Full,Coarse}Raw (points)."""
+    this model less the label set, VSslGap{Attn,Ft}{Acc,Bb}{Full,Coarse}Raw (points).
+    The same cases for the X->cc rejection at 90% on the large samples, VSslCaseBigBb, VSslCaseFtBigBb and VSslFtSameBigBb
+    (user 22 Dec, added to the comparison above), with the ratios VSslBigRatio{Attn,Ft}BbCoarse, this model over the nested
+    17-class model, and ...Full, the 188-class model over this one."""
     got, out, lines, cases = compare(R, data, per, runs, ssl), {}, [], {}
     for (w, q), d in got.items():
         cases[w, q] = case(d["Coarse"][::2], d["Full"][::2])
@@ -339,7 +364,13 @@ def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tupl
             out[f"VSslGap{w}{q}{name}Raw"] = f"{m:.4f}" + r"\,$\pm$\," + f"{sd:.4f}"
             lines.append(f"SSL {w} {q} minus {name}: {m:+.3f} +- {sd:.3f} points, uncertainty {sigma:.3f}, ratio {m / sigma:+.2f}")
         lines.append(f"SSL {w} {q}: case {cases[w, q]}")
-    for q in ("Acc", "Bb"):
+    for w, d in big_compare(data).items():
+        cases[w, "BigBb"] = case(d["Coarse"][:2], d["Full"][:2])
+        for name, (delta, sigma, r, err) in d.items():
+            out[f"VSslBigRatio{w}Bb{name}"] = rf"{r:.1f}\,$\pm$\,{err:.1f}"
+            lines.append(f"SSL {w} rejection at 90% minus {name}: {delta:+.0f}, uncertainty {sigma:.0f}, ratio {delta / sigma:+.2f}")
+        lines.append(f"SSL {w} rejection at 90%: case {cases[w, 'BigBb']}")
+    for q in ("Acc", "Bb", "BigBb"):
         out.update({f"VSslCase{q}": cases["Attn", q], f"VSslCaseFt{q}": cases["Ft", q],
                     f"VSslFtSame{q}": "yes" if cases["Attn", q] == cases["Ft", q] else "no"})
     return out, lines
