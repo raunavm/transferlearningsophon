@@ -59,6 +59,7 @@ import gallery_roc as R  # noqa: E402
 import lines_v6 as L  # noqa: E402
 import style_v5 as S  # noqa: E402
 import v2_sizes as VS  # noqa: E402
+import v2_ssl as SS  # noqa: E402
 
 M = C.M
 OUT = C.P.REPO / "paper/journal/v2/figures"
@@ -89,7 +90,15 @@ RAND_MARKER = "D"     # user 2026-12-11: a diamond (a plus reads as an error bar
 V2_SERIES = {"L188": "#440154", "L162": "#31678E", "R42_Q1": "#1E9070", "R16_Q1": "#6A9E12", "RAND": "#D55E00"}
 # HANDOFF RWDFIGS (user RW-D, MLST): symbols as well as colour, each label set its own shape (CURVE_MARKERS')
 V2_MARKERS = {"L188": "o", "L162": "s", "R42_Q1": "^", "R16_Q1": "v", "RAND": RAND_MARKER}
+# the self-supervised model (v2_ssl.SHOW): dark red and a star, apart from every set of Figs. 2 and 4 in normal and
+# colour-deficient vision (CIEDE2000 at least 20) and in greyscale (L* 31 between 188's 15 and 162's 42)
+V2_SERIES_SSL, SSL_MARKER = "#99000D", "*"
 MAIN_PT = 9.0          # RW-D (MLST): every letter of every paper figure at least 9 pt at print size
+
+
+def ssl_runs() -> list:
+    """The self-supervised runs when the paper shows them (v2_ssl.shown), else []."""
+    return SS.shown(C.P.REPO, C.P.DATA)
 
 
 @contextlib.contextmanager
@@ -107,6 +116,7 @@ def names():
     S.SERIES.update({"L162_MASS": S.tint(V2_SERIES["L162"]), "R16_Q1_MASS": S.tint(V2_SERIES["R16_Q1"])})
     S.SERIES.update({n: colour for n, _, colour, _ in BOUND_SETS})
     S.MARKERS.update(V2_MARKERS)
+    S.LEGEND[SS.SSL], S.SERIES[SS.SSL], S.MARKERS[SS.SSL] = SS.SSL_LABEL, V2_SERIES_SSL, SSL_MARKER
     try:
         yield
     finally:
@@ -1211,6 +1221,13 @@ def ft_size_runs(task: str) -> tuple:
     for (tk, mode, n, net), v in size_runs().items():
         if tk == task and mode == "fine-tuned" and n in BF.SIZES_KEPT and net in (*SIZE_SETS, "SCRATCH", *E3_MASS):
             out.setdefault(net, {})[n] = dict(v)
+    if ssl := ssl_runs():
+        key = {"JetClass-II": "jc2", "JetClass": "jc1"}[task]
+        for init, by_n in SS.ssl_ft(M, C.P.DATA)[key].items():
+            for n, recs in by_n.items():
+                out.setdefault(SS.SSL, {}).setdefault(n, {})[f"mtx-{init}"] = PERCENT * recs[0]["accuracy"]
+        if any(set(v) != set(ssl) for v in out[SS.SSL].values()):
+            raise SystemExit(f"FATAL: {task}: a size without every self-supervised run")
     rows, missing = _readout(SIZES_METRICS)
     search, _ = _readout(SIZES_SEARCH_METRICS)
     have = {**search, **rows}
@@ -1235,6 +1252,11 @@ def ft_size_runs(task: str) -> tuple:
                 net, run = _cell_net({"init": init, "s": 1})
                 out.setdefault(net, {}).setdefault(n, {})[run] = PERCENT * best["accuracy"]
     return out, final
+
+
+def _size_nets() -> tuple:
+    """Fig. 4's pretrained curves: the nested sets and, when it is shown, the self-supervised model."""
+    return SIZE_SETS + ((SS.SSL,) if ssl_runs() else ())
 
 
 def _single_ok(runs) -> None:
@@ -1305,7 +1327,8 @@ def _ft_look(net: str, dashed: bool = False, open_: bool = False) -> dict:
     """A size curve's look: filled markers (fine-tuned), open with open_ (a linear probe; rule i)."""
     base = net.removesuffix("_MASS")
     return {"color": S.SERIES[base], "linestyle": "--" if dashed else "-", "linewidth": S.LW_CURVE,
-            "marker": S.MARKERS[base], "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[base],
+            "marker": S.MARKERS[base], "markersize": (G.MARKER + 0.5) * (S.STAR_SCALE if S.MARKERS[base] == "*" else 1.0),
+            "markeredgecolor": S.SERIES[base],
             "markeredgewidth": 0.9, "markerfacecolor": "white" if open_ else S.SERIES[base], "zorder": 2.6}
 
 
@@ -1328,7 +1351,7 @@ def draw_fig9_size(path: pathlib.Path) -> None:
 def _ft_size_panels(fig, top: float, w: float, h: float, lh: float, left: float = G.SIZE_LEFT) -> tuple:
     """Fig. 9's two panels (JetClass-II, JetClass) with their lower panels, top cm from the figure's top; returns
     (the upper axes, final)."""
-    axes, final = [], True
+    axes, final, nets = [], True, _size_nets()
     for k, (task, title) in enumerate(SIZE_TASKS):
         by_net, ok = ft_size_runs(task)
         final &= ok
@@ -1339,7 +1362,7 @@ def _ft_size_panels(fig, top: float, w: float, h: float, lh: float, left: float 
         _size_curve(ax, by_net["SCRATCH"], S.GREY_DARK, {"color": S.GREY_DARK, "linestyle": SCRATCH_LS,
                                                          "linewidth": S.LW_CURVE, "marker": "X",
                                                          "markersize": G.MARKER})
-        for net in reversed(SIZE_SETS):
+        for net in reversed(nets):
             _size_curve(ax, by_net[net], S.SERIES[net], _ft_look(net))
             if net != "L188":            # RWGFIGS 3 (rule i): a line in the set's style with its SD band, no dodge
                 _diff_band(rx, paired_diffs(by_net, net), net)
@@ -1349,8 +1372,9 @@ def _ft_size_panels(fig, top: float, w: float, h: float, lh: float, left: float 
 
 
 def _ft_size_keys() -> list:
-    handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n], markersize=G.MARKER + 0.5,
-                      label=S.LEGEND[n]) for n in SIZE_SETS]
+    handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n],
+                      markersize=(G.MARKER + 0.5) * (S.STAR_SCALE if S.MARKERS[n] == "*" else 1.0),
+                      label=S.LEGEND[n]) for n in _size_nets()]
     return handles + [Line2D([], [], color=S.GREY_DARK, linestyle=SCRATCH_LS, marker="X", markersize=G.MARKER,
                              linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
 
@@ -1749,6 +1773,7 @@ RANK_Y = (0.0, 1.0, 2.0, 3.0, 4.4)
 RANK_DIVIDER = 3.7
 RANK_ROWS = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes",
              "RAND": "17 classes (random)"}      # RW-E (b): the paper's names
+RANK_SSL_Y, RANK_SSL_DIVIDER = 5.8, 5.1       # the self-supervised model's row, when it is shown
 RANK_DOT, RANK_CAP = 5.0, 1.6
 RANK_COLS = ((None, "188-class accuracy", "Accuracy (%)"),          # RWGFIGS 2: (column key, title, x label)
              (BBCC, r"$X\to b\bar b$ vs $X\to c\bar c$", "Signal efficiency at 1% background efficiency (%)"),
@@ -1770,19 +1795,23 @@ def rank_values() -> dict:
     VReadAttnAcc* and VFtJcTwo* where it has just run) and the signal
     efficiency at 1% background efficiency of the 188-way scores for X->bb vs cc and QCD with b vs light (eff_abs:
     Table C2's lower blocks); the fine-tuned mode with the networks trained from scratch (SCRATCH)."""
-    import v2_ssl
     acc, built = dict(accuracy_runs("JetClass-II")), built_macros()
-    attn, runs_of = v2_ssl.attn_accuracy(C.P.DATA), M._pooled(C.RUNS)
+    attn, runs_of = SS.attn_accuracy(C.P.DATA), M._pooled(C.RUNS)
     acc["attn"] = {net: [PERCENT * attn[m] for m in runs_of[net]] for net in NETS}
+    ssl = ssl_runs()
+    ft = SS.ssl_ft(M, C.P.DATA) if ssl else {}
     out = {**eff_abs((BBCC, QCD_B))}
     for mode, key, w in (("Lp", "probe", "LpJcTwo"), ("Attn", "attn", "ReadAttnAcc"), ("Ft", "ft", "FtJcTwo")):
         out[(mode, None)] = dict(acc[key])
         if mode == "Ft":
             out[(mode, None)]["SCRATCH"] = acc["scratch"]
+        if ssl and mode != "Lp":
+            out[(mode, None)][SS.SSL] = [PERCENT * attn[m] if mode == "Attn" else
+                                         PERCENT * M._ft(ft, "jc2", m, 1_000_000, "accuracy") for m in ssl]
         for net, runs in out[(mode, None)].items():
-            want = built.get(f"V{w}{EFF_MACRO[net]}")
+            want = built.get(f"VSslAcc{mode}" if net == SS.SSL else f"V{w}{EFF_MACRO[net]}")
             if want is not None and f"{np.mean(runs):.1f}" != want:
-                raise SystemExit(f"FATAL: Fig. 2 {mode} {net}: {np.mean(runs):.1f}, the build's V{w}{EFF_MACRO[net]} {want}")
+                raise SystemExit(f"FATAL: Fig. 2 {mode} {net}: {np.mean(runs):.1f}, the build's {want}")
     return out
 
 
@@ -1792,18 +1821,23 @@ def _mode_grid(fig, left: float, top: float, w: float, h: float, gap_c: float, g
     column (RWFFIGS, rule i): the linear probe on the class token and the attentive probe on the particle tokens of the
     frozen networks (open), then fine-tuned on 10^6 jets (filled) with the networks trained from scratch as a dashed
     line and band; rows as NETS, names on the left column, each row of panels named on the far left; mean +- SD over
-    runs of vals[(mode, key)]. Returns the axes, top row first."""
-    grid = []
+    runs of vals[(mode, key)]. The self-supervised model, when it is shown, is one more row, without a marker under the
+    linear probe, whose class token it does not train. Returns the axes, top row first."""
+    grid, ssl = [], bool(ssl_runs())
+    nets, ys = (NETS + (SS.SSL,), RANK_Y + (RANK_SSL_Y,)) if ssl else (NETS, RANK_Y)
+    marker = {**CURVE_MARKERS, SS.SSL: SSL_MARKER}
     for r, (mode, _, name, filled) in enumerate(EFF_MODES):
         row = []
         for c, (key, title, xlabel) in enumerate(cols):
             ax = S.axes_cm(fig, left + c * (w + gap_c), top + r * (h + gap_r), w, h,
                            **({"sharex": grid[0][c]} if r else {}), **({"sharey": row[0]} if c else {}))
-            _rows(ax, [RANK_ROWS[n] for n in NETS], RANK_Y)
-            ax.axhline(RANK_DIVIDER, color="0.45", linewidth=0.7, linestyle=":", zorder=0.6)
-            for y, net in zip(RANK_Y, NETS):
-                _bar(ax, vals[(mode, key)][net], y, S.SERIES[net], filled=filled, marker=CURVE_MARKERS[net],
-                     caps=RANK_CAP, size=RANK_DOT * (0.9 if CURVE_MARKERS[net] == "D" else 1.0))
+            _rows(ax, [{**RANK_ROWS, SS.SSL: SS.SSL_LABEL}[n] for n in nets], ys)
+            for y in (RANK_DIVIDER, RANK_SSL_DIVIDER)[:1 + ssl]:
+                ax.axhline(y, color="0.45", linewidth=0.7, linestyle=":", zorder=0.6)
+            for y, net in zip(ys, nets):
+                if net != SS.SSL or mode != "Lp":
+                    _bar(ax, vals[(mode, key)][net], y, S.SERIES[net], filled=filled, marker=marker[net],
+                         caps=RANK_CAP, size=RANK_DOT * (0.9 if marker[net] == "D" else 1.0))
             if mode == "Ft":
                 _hband(ax, vals[(mode, key)]["SCRATCH"], S.GREY_DARK, vertical=True)
             if c:
@@ -1845,6 +1879,8 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
     fine-tuned on 10^6 jets (filled) with trained from scratch; linear scales; one x label per column under the bottom
     row, (b) and (c)'s shared."""
     left, w, gap_c, gap_r, top, h = 3.75, 3.38, 0.4, 0.6, 1.15, 2.6      # top: the key's row above the titles
+    if ssl_runs():                # the rows as far apart with one more
+        h *= (RANK_SSL_Y + 1.2) / (RANK_Y[-1] + 1.2)
     fig = S.figure_cm(S.PRINT_W, top + len(EFF_MODES) * (h + gap_r) - gap_r + 1.1)
     _mode_grid(fig, left, top, w, h, gap_c, gap_r, RANK_COLS, rank_values())
     S.fig_legend(fig, [Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE,
@@ -1909,7 +1945,8 @@ GAP_KEY = "eps_s_at_eps_b_0.01"       # v2_rev38.EFF_KEY
 EFF_MODES = (("Lp", "curves_v2/pairs188_probe_rwc", "Linear probe", False),
              ("Attn", "curves_v2/pairs188_attn", "Attentive probe", False),      # user 21 Dec: one row per read-out
              ("Ft", "curves_v2/pairs188_ft_rwc", "Fine-tuned", True))
-EFF_MACRO = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "SCRATCH": "Scratch"}
+EFF_MACRO = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "SCRATCH": "Scratch",
+             SS.SSL: "Ssl"}
 
 
 def eff_abs(pairs: tuple = GAP_PAIRS) -> dict:
@@ -1918,7 +1955,8 @@ def eff_abs(pairs: tuple = GAP_PAIRS) -> dict:
     FATAL unless each mean +- SD prints as Table C2's macro (v2_rev38.e2same and e2more, the build's own)."""
     import v2_rev38 as REV
     runs = M._pooled(C.RUNS)
-    built = REV.e2same(M, C.P.DATA, runs)[0] | REV.e2more(M, C.P.REPO, C.P.DATA, runs, [])[0]
+    ssl = ssl_runs()
+    built = REV.e2same(M, C.P.DATA, runs)[0] | REV.e2more(M, C.P.REPO, C.P.DATA, runs, ssl)[0]
     pw = dict(REV.PAIRS)
     out = {}
     for mode, rel, _, _ in EFF_MODES:
@@ -1928,9 +1966,12 @@ def eff_abs(pairs: tuple = GAP_PAIRS) -> dict:
         mem = {net: list(runs[net]) for net in NETS}
         if mode == "Ft":
             mem["SCRATCH"] = list(REV.FT_SCRATCH)
+        if ssl and mode != "Lp":
+            mem[SS.SSL] = ssl
         for pair in pairs:
             for net, ms in mem.items():
-                v = [PERCENT * json.loads((d / f"{m}.json").read_text())["curves"][pair][GAP_KEY] for m in ms]
+                src = C.P.DATA / SS.EFF_DIRS[mode][0] if net == SS.SSL else d
+                v = [PERCENT * json.loads((src / f"{m}.json").read_text())["curves"][pair][GAP_KEY] for m in ms]
                 m_, s_ = mean_sd(v)
                 want = built[f"VEffOne{mode}{pw[pair]}{EFF_MACRO[net]}"]
                 if rf"{m_:.1f}\,$\pm$\,{s_:.1f}" != want:
