@@ -605,7 +605,7 @@ def build_ssl(tag: str, mx: float = MX) -> dict[str, str]:
             gates=tuple(f"{CLOSURE_ROOT}/{s}/PASS" for s in IHEP_SIGNALS), pooled=True, guard=_run_done(run))
         specs[f"job-xbx-ihep-ssl-fit-{stem}-raunav.yaml"] = ssl_fit_spec(model, run, ckpt, tag, mx)
     specs = _ihep_line(specs)
-    return {n: _ihep_size(n, t, IHEP_REQ["x" if "-ssl-x-" in n else "fit"]) for n, t in specs.items()}
+    return {n: LAUNCH.pin_runtime(_ihep_size(n, t, IHEP_REQ["x" if "-ssl-x-" in n else "fit"])) for n, t in specs.items()}
 
 
 def main(argv=None) -> int:
