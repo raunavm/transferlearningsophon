@@ -52,7 +52,6 @@ def trunk(name: str, dc):
     """The model loaded as attentive_probe.main loads it, and its token tap."""
     xv = _load("extract_v2", "experiments/EVAL/extract_v2.py")
     ex = _load("extract_features", "experiments/EVAL/extract_features.py")
-    ex.strict_fp32()
     run, k, ck = MODELS[name]
     (tag, path), = xv.resolve_checkpoints(pathlib.Path(V2) / run, [ck])
     model = ex.build_model(dc, k or 1)
@@ -150,10 +149,10 @@ def save(path, doc):
     tmp.replace(path)
 
 
-def run_scale(a, dc, names, label) -> None:
+def run_scale(a, dc, names, label, tf32) -> None:
     cache, y = AP.read_all([f"{BAL}/val.parquet"], a.data_config, names, label)
     rows = np.sort(np.random.default_rng(22).choice(y.size, a.n, replace=False))
-    yv, doc = torch.from_numpy(y[rows]), {"file": f"{BAL}/val.parquet", "jets": int(a.n), "models": {}}
+    yv, doc = torch.from_numpy(y[rows]), {"file": f"{BAL}/val.parquet", "jets": int(a.n), "tf32": tf32, "models": {}}
     for name in MODELS:
         t0 = time.time()
         model, prov = trunk(name, dc)
@@ -176,29 +175,31 @@ def main(argv=None) -> int:
     ap.add_argument("--fit-n", type=int, default=60000, help="jets of the 10^5-jet training file the fits use (CPU time)")
     ap.add_argument("--part", choices=("all", "fit"), default="all")
     ap.add_argument("--data-config", default=str(REPO / "configs/data/JetClassII_massreg.yaml"))
+    ap.add_argument("--fit-models", nargs="+", choices=FIT, default=list(FIT))
     a = ap.parse_args(argv)
+    tf32 = _load("extract_features", "experiments/EVAL/extract_features.py").strict_fp32()
     from weaver.utils.data.config import DataConfig
     dc = DataConfig.load(a.data_config, load_observers=True)
     names, label = list(dc.input_names), dc.label_names[0]
     a.out.mkdir(parents=True, exist_ok=True)
     if a.part == "all":
-        run_scale(a, dc, names, label)
+        run_scale(a, dc, names, label, tf32)
     cache, y = AP.read_all([f"{BAL}/train_N100000_s1.parquet"], a.data_config, names, label)
     keep = np.sort(np.random.default_rng(23).choice(y.size, min(a.fit_n, y.size), replace=False))
     cache, y = {k: v[torch.from_numpy(keep)] for k, v in cache.items()}, y[keep]
     isval = np.random.default_rng([1, 1]).random(y.size) < 0.1
     tr, va, yt = np.flatnonzero(~isval), np.flatnonzero(isval), torch.from_numpy(y)
-    for name in FIT:
+    for name in a.fit_models:
         t0 = time.time()
         model, prov = trunk(name, dc)
         tok, pad = tokens(model, cache, names, np.arange(y.size))
         print(name, "tokens", round(time.time() - t0), "s", flush=True)
-        doc = {**prov, "n_train": int(tr.size), "n_val": int(va.size), "curves": {}}
+        doc = {**prov, "tf32": tf32, "n_train": int(tr.size), "n_val": int(va.size), "curves": {}}
         ntok = (~pad[tr]).sum().double()
         mu = sum(tok[tr[i:i + 4096]].double().sum((0, 1)) for i in range(0, tr.size, 4096)) / ntok
         var = sum(((tok[tr[i:i + 4096]].double() - mu) ** 2).masked_fill(pad[tr[i:i + 4096]].unsqueeze(-1), 0).sum((0, 1))
                   for i in range(0, tr.size, 4096)) / ntok
-        for v in ("as_is", "lr3e-3", "standardized"):         # standardized last: it rescales the tokens in place
+        for v in ("as_is", "lr3e-3", "standardized"):   # standardized last: it rescales the tokens in place
             std, lr = VARIANTS[v]
             if std:
                 tok.sub_(mu.float()).div_(var.sqrt().clamp(min=1e-8).float()).masked_fill_(pad.unsqueeze(-1), 0.0)
