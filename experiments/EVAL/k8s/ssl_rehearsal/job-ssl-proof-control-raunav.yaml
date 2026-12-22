@@ -80,9 +80,9 @@ spec:
           set -euo pipefail
           cd /workspace/cache
           pip install --no-cache-dir -q pyarrow==25.0.1
-          python3 experiments/EVAL/ssl_path_control.py --out /data/control
+          python3 experiments/EVAL/ssl_path_control.py --out /data/control/counts
           REHEARSAL_STEP_END
-          step control /tmp/steps/01.sh
+          step control-counts /tmp/steps/01.sh
           echo "REHEARSAL control COMPLETE; failed:${FAILED:- none}"
         env:
         - name: NODE_NAME
