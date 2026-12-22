@@ -2,9 +2,10 @@
 
 For supervised pretraining in jet tagging, the value of a fine-grained label
 depends on which distinctions the downstream analysis requires and on how the
-network is read out. In Sophon, most distinctions that coarse labels hide from the
-class token remain in the particle tokens. The choice of labels
-matters most for a linear classifier on the class token or when few labeled
+network is read out. In Sophon, most of the accuracy that coarse labels cost can be recovered from the particle tokens or
+by fine-tuning. The rejection of charm at high bottom efficiency cannot, and a severalfold loss remains after fine-tuning on
+nearly one million labeled jets. The choice of labels
+matters most for such a selection, for a linear classifier on the class token or when few labeled
 jets are available. \ifdefined\VSslName\sslcase{ConAcc}{\VSslCaseAcc} \sslcase{ConBb}{\VSslCaseBb} \fi
 The separation of bottom from charm decays depends on which
 quark flavors the labels still distinguish, and overall accuracy can favor a different model

@@ -188,6 +188,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out["VXbsNearFull"] = closest_class(data, runs["L188"])
     out.update(split_overlaps(data))
     out.update(test_spread(data, effs))
+    out.update(big_pairs(data))
     out["VFrozenGpuHours"] = frozen_gpu_hours(data)
     out.update(small_sample(small_values(data, mem)))
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
@@ -324,6 +325,42 @@ def small_sample(v: dict) -> dict:
     for q, w in (("accuracy", "Acc"), ("rejection", "Rej")):
         for a, aw in (("L188", "Full"), ("RAND", "Rand")):
             out[f"VSmall{w}{aw}Raw"] = raw(np.mean(v[q][a]), np.std(v[q][a], ddof=1))
+    return out
+
+
+BIG = {"Lin": "linear", "Attn": "attentive", "Ft": "fine-tuned"}
+BIG_SETS = {"Full": "188", "Res": "162", "Mid": "43", "Coarse": "17", "Rand": "random"}
+
+
+def big_pairs(data: pathlib.Path) -> dict:
+    """The rejection at 90% signal efficiency of the 188-class scores on the large pair samples (experiments/EVAL/
+    large_pair_rejection.py), mean and spread of the runs; the ratios of the 188- to the nested 17-class model with the
+    runs' and the test sample's uncertainty in quadrature. The build stops when an order the text states does not hold."""
+    doc, out, bad = json.loads((data / "large_pairs/rejection.json").read_text()), {}, []
+    for w, readout in BIG.items():
+        for p, pair in (("Bb", "bb_vs_cc"), ("Qb", "qcd_b_vs_light")):
+            d = doc[pair][readout]["0.9"]
+            s = d["sets"]
+            for a, k in {**BIG_SETS, **({"Scratch": "scratch"} if w == "Ft" else {})}.items():
+                out[f"VBig{w}{p}{a}"] = raw(s[k]["mean"], s[k]["sd"])
+            for a, k in (("FullCoarse", "188/17"), ("MidCoarse", "43/17"), ("RandCoarse", "random/17")):
+                r = d["ratios"][k]
+                err = float(np.hypot(r["sd_of_means"], r["test"]))
+                out[f"VBigRatio{w}{p}{a}"] = rf"{r['ratio']:.1f}\,$\pm$\,{err:.1f}"
+                if not r["ratio"] - 1 > 3 * err:
+                    bad.append((w, p, k, r["ratio"], err))
+            step = [s[x]["mean"] / s[y]["mean"] for x, y in (("188", "162"), ("162", "43"), ("43", "17"))]
+            if p == "Bb" and not (max(step) == step[2] and s["43"]["mean"] > s["random"]["mean"]):
+                bad.append((w, p, "largest step", step))
+        out[f"VBigTest{w}"] = f"{100 * max(x['test'] / x['mean'] for x in doc['bb_vs_cc'][readout]['0.9']['sets'].values()):.0f}"
+    jets = json.loads((data / "large_pairs/jets.json").read_text())
+    for p, pair in (("Bb", "bb_vs_cc"), ("Qb", "qcd_b_vs_light")):
+        x = doc[pair]["fine-tuned"]["0.9"]["sets"]["188"]
+        if round(x["rejection"][0] * x["passing"][0]) != jets[pair]["background"]:
+            bad.append((pair, "background jets", jets[pair]))
+        out |= {f"VBigN{s}{p}": f"{jets[pair][k]:,}".replace(",", "{,}") for s, k in (("Sig", "signal"), ("Bkg", "background"))}
+    if bad:
+        raise SystemExit(f"FATAL: v2_readouts: the text's statements on the large samples do not hold: {bad}")
     return out
 
 

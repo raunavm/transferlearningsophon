@@ -1,0 +1,12 @@
+{
+ "bb_vs_cc": {
+  "signal": 20000,
+  "background": 200000,
+  "rows_sha256": "58ae5d3f89ab41814a389c8e32e5ea09042267f2ff8e7ad2ee6af145a3a351ab"
+ },
+ "qcd_b_vs_light": {
+  "signal": 20000,
+  "background": 100000,
+  "rows_sha256": "383f8b22001c2608ee2a0ac14cc554045736a9027cbd1f931b5250e121966973"
+ }
+}
