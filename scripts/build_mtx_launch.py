@@ -550,6 +550,15 @@ V2_GRID = ROOT / "configs" / "arms" / "v2_grid.json"
 V2_IMAGE_DIGEST = "sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7"
 V2_PYARROW = "pyarrow==25.0.1"
 V2_IMAGE = "gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@" + V2_IMAGE_DIGEST
+
+
+def pin_runtime(text: str) -> str:
+    """A generated spec with the image by digest and pyarrow at V2_PYARROW, where its template names the image by its tag
+    or installs pyarrow without a version (the self-supervised runs' jobs; their supervised twins keep their text)."""
+    text = re.sub(r"(escheuller/transfer-learning):cu121\b", rf"\1@{V2_IMAGE_DIGEST}", text)
+    return re.sub(r"(pip install [^\n|]*?\bpyarrow)(?![\w=.])", rf"\1=={V2_PYARROW.partition('==')[2]}", text)
+
+
 V2_GPU = "NVIDIA-GeForce-RTX-3090"
 V2_RATE = "5e-4"                    # RATES: every arm of the ladder trains at 5e-4
 V2_EPOCHS = 80

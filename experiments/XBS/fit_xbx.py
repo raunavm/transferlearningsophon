@@ -98,6 +98,15 @@ def first_layer(man: dict) -> dict:
     return {k: sd[k] for k in (f"{X.FC0}.weight", f"{X.FC0}.bias")}
 
 
+def one_checkpoint(model_dir: pathlib.Path, signals, ckpt: str) -> str:
+    """The sha256 of the one checkpoint every split's features came from (the extractions' manifests)."""
+    dirs = [model_dir / s / part / ckpt for s in signals for part in ("train", "val", "eval")] + [model_dir / "qcd" / "eval" / ckpt]
+    ck = {json.loads((d / "manifest.json").read_text())["checkpoint_sha256"] for d in dirs}
+    if len(ck) != 1:
+        raise SystemExit(f"FATAL: {model_dir}: the splits come from {len(ck)} checkpoints: {sorted(ck)}")
+    return ck.pop()
+
+
 def fit_signal(model_dir: pathlib.Path, sig: str, ckpt: str, window, seeds, linear_only: bool = False,
                readout: str = "class") -> dict:
     tr, va, ev, qcd = (load(model_dir / s / part / ckpt, readout) for s, part in
@@ -197,7 +206,8 @@ def main(argv=None) -> int:
         raise SystemExit("FATAL: --readout pooled is the linear probe alone: add --linear-only")
     if a.grid == "v5":
         LP.C_GRID, LP.SELECT_TOL = LP.C_GRID_V5, LP.PLATEAU_TOL
-    res = {"model": a.model, "checkpoint": a.checkpoint, "window": list(a.window), "mx": a.mx, "seeds": a.seeds,
+    res = {"model": a.model, "checkpoint": a.checkpoint, "checkpoint_sha256": one_checkpoint(a.root / a.model, a.signals, a.checkpoint),
+           "window": list(a.window), "mx": a.mx, "seeds": a.seeds,
            "device": LP.device(), "grid": a.grid, "c_grid": list(LP.C_GRID), "selection_tol": LP.SELECT_TOL,
            "linear_only": a.linear_only, **({"readout": "pooled particle tokens (extract_v2 pooled.npy)"}
                                             if a.readout == "pooled" else {}),

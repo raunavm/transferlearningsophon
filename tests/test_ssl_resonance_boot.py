@@ -160,6 +160,18 @@ def test_the_pooled_readout_is_the_linear_probe_alone_and_recorded(tmp_path):
     doc = json.loads((tmp_path / "b" / f"{md.name}.json").read_text())
     assert doc["readout"].startswith("pooled") and doc["linear_only"] and doc["grid"] == "v5"
     assert doc["signals"]["xbb"]["linear"]["auc"] > 0.9
+    # the record names the checkpoint its features came from (v2_ssl.identity compares it with the run's)
+    assert doc["checkpoint_sha256"] == hashlib.sha256((tmp_path / "net_epoch-75_state.pt").read_bytes()).hexdigest()
+
+
+def test_a_fit_on_splits_of_two_checkpoints_is_refused(tmp_path):
+    md = _ssl_model(tmp_path)
+    f = md / "qcd" / "eval" / "best70" / "manifest.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), "checkpoint_sha256": "0" * 64}))
+    with pytest.raises(SystemExit, match="2 checkpoints"):
+        F.main(["model", "--root", str(md.parent), "--model", md.name, "--signals", "xbb", "--checkpoint", "best70", "--window",
+                "150", "230", "--mx", "200", "--readout", "pooled", "--linear-only", "--out", str(tmp_path / "out")])
+    assert not (tmp_path / "out").exists()
 
 
 # ------------------------------------------------------------------ C6: paired_bootstrap on the attentive logits
