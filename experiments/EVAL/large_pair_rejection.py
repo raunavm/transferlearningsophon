@@ -32,7 +32,8 @@ MORE = {"untrained": [f"initbn-s{k}" for k in (1, 2, 3)],
         **{f: [f"mtx-{f}-s{k}" for k in (1, 2, 3)] for f in ("flavf0", "flavf1r", "flavf1")}}
 ONLY = {"scratch": "ft", "untrained": "frozen"}      # the readouts these networks have
 RATIOS = (("188", "17"), ("188", "random"), ("43", "17"), ("random", "17"))
-MORE_RATIOS = (("flavf1", "flavf0"), ("flavf1r", "flavf0"), ("flavf1", "flavf1r"))
+MORE_RATIOS = (("flavf1", "flavf0"), ("flavf1r", "flavf0"), ("flavf1", "flavf1r"),
+               ("188", "162"), ("162", "43"), ("43", "random"), ("17", "scratch"), ("17", "untrained"))
 SIZES = (10_000, 100_000)          # --sizes: the fine-tuned networks at smaller training sizes
 
 
@@ -107,7 +108,7 @@ def main(argv=None) -> int:
                           f"passing {x['passing']}", flush=True)
             doc[pair][readout] = {}
             for e in EFFS:
-                r = {f"{p}/{q}": ratio(res[e][p], res[e][q]) for p, q in ratios}
+                r = {f"{p}/{q}": ratio(res[e][p], res[e][q]) for p, q in ratios if p in res[e] and q in res[e]}
                 for k, v in r.items():
                     print(f"{pair} {readout} eps_s {e} ratio {k}: {v['ratio']:.2f} +- {v['sd_of_means']:.2f} +- {v['test']:.2f}", flush=True)
                 doc[pair][readout][str(e)] = {"sets": {k: {q: w for q, w in v.items() if q != "_rep"} for k, v in res[e].items()},

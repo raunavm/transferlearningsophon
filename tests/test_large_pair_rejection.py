@@ -87,6 +87,8 @@ def test_the_untrained_and_flavor_sets(tmp_path, monkeypatch):
     for r in R.READOUTS:
         x = b[r]["0.9"]["sets"]
         assert {k: x[k] for k in a[r]["0.9"]["sets"]} == a[r]["0.9"]["sets"]      # the first sets are unchanged
+        q = b[r]["0.9"]["ratios"]
+        assert ("17/scratch" in q) == (r == "fine-tuned") and ("17/untrained" in q) == (r != "fine-tuned") and "43/random" in q
         assert x["flavf1"]["runs"] == 2 and ("untrained" in x) == (r != "fine-tuned") and ("scratch" in x) == (r == "fine-tuned")
 
 
