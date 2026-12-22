@@ -45,10 +45,11 @@ def test_the_schedule_is_the_ledgers():
     assert S.SIZES == (1_000, 10_000, 100_000)
 
 
-def test_the_fit_on_stored_tokens_is_attentive_probes_fit_on_the_same_batches():
-    """150 training jets in batches of 32: five a pass, the last of 22. Tolerance: 1e-5 on every probe parameter (which
-    move by about 1e-2) and on every validation cross-entropy."""
+def _both_fits():
+    """{parameter: largest difference} between attentive_probe.fit and fit_cached after 20 updates on 150 training jets in
+    batches of 32 (five a pass, the last of 22), the largest move of a parameter in training, and the two records."""
     cache, y = _data(200)
+    cache = {k: v.to(torch.get_default_dtype()) for k, v in cache.items()}
     tr, va, a = np.arange(150), np.arange(150, 200), _args(epochs=4)
     t = T._trunk()
     tap = S.AP.TokenTap(t)
@@ -63,15 +64,40 @@ def test_the_fit_on_stored_tokens_is_attentive_probes_fit_on_the_same_batches():
             rec = S.fit_cached(probe, tok, pad, y, tr, va, a, CPU, updates=20, checks=(5, 10, 15, 20), log=QUIET)
         else:
             rec = S.AP.fit(t, tap, probe, cache, ["x", "mask"], y, tr, va, a, CPU, log=QUIET)
-        out.append((probe.state_dict(), rec))
+        state = {k: v.clone() for k, v in probe.state_dict().items()}
+        bias = state.pop("attn.in_proj_bias")                         # query, key, value
+        state.update({f"bias_{n}": v for n, v in zip("qkv", bias.chunk(3))})
+        out.append((state, rec))
+    assert S.AP.state_hash(t) == before
     (p0, r0), (p1, r1) = out
-    assert max(float((p0[k] - start[k]).abs().max()) for k in p0) > 1e-2
-    assert max(float((p0[k] - p1[k]).abs().max()) for k in p0) < 1e-5
-    assert [c["val_ce"] for c in r1["val_curve"]] == pytest.approx([c["val_ce"] for c in r0["val_curve"]], abs=1e-5)
-    assert [c["val_accuracy"] for c in r1["val_curve"]] == [c["val_accuracy"] for c in r0["val_curve"]]
+    diff = {k: float((p0[k] - p1[k]).abs().max()) for k in p0}
+    moved = max(float((p0[k] - start[k]).abs().max()) for k in p0 if k in start)
     assert [c["epoch"] for c in r1["val_curve"]] == [1, 2, 3, 4] and r1["chosen_epoch"] == r0["chosen_epoch"]
     assert (r1["batches_per_pass"], r1["batch_size_used"], r1["last_batch_of_a_pass"]) == (5, 32, 22)
-    assert S.AP.state_hash(t) == before
+    assert [c["val_accuracy"] for c in r1["val_curve"]] == [c["val_accuracy"] for c in r0["val_curve"]]
+    ce = max(abs(x["val_ce"] - z["val_ce"]) for x, z in zip(r0["val_curve"], r1["val_curve"]))
+    return diff, moved, ce
+
+
+def test_the_fit_on_stored_tokens_is_attentive_probes_fit_on_the_same_batches(monkeypatch):
+    """In float64, 1e-9 on every parameter (they move by more than 1e-2) and every validation cross-entropy: the same
+    batches, order and steps, nothing but rounding between the two."""
+    monkeypatch.setattr(S.AP.TokenTap, "_hook", lambda self, _m, args, kw: setattr(
+        self, "buf", S.AP.batch_first(args[0], kw["padding_mask"], kw["x_cls"])))        # as it is, without .float()
+    torch.set_default_dtype(torch.float64)
+    try:
+        diff, moved, ce = _both_fits()
+    finally:
+        torch.set_default_dtype(torch.float32)
+    assert moved > 1e-2 and max(diff.values()) < 1e-9 and ce < 1e-9, (diff, moved, ce)
+
+
+def test_the_fit_on_stored_tokens_in_the_jobs_float32():
+    """In float32, 1e-5 but for the attention's key bias: it shifts all scores of a query alike, the softmax ignores it, so
+    its gradient is rounding noise, which Adam scales up; it changes no output."""
+    diff, _moved, ce = _both_fits()
+    key = diff.pop("bias_k")
+    assert max(diff.values()) < 1e-5 and ce < 1e-5 and key < 1e-3, (diff, key, ce)
 
 
 def test_fewer_jets_than_a_batch_train_on_all_of_them_and_the_best_check_is_kept():
