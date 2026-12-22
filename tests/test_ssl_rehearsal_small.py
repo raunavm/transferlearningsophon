@@ -169,3 +169,13 @@ def test_the_fine_tuning_runs_on_the_builders_gpus():
         e, = R.pins(group)
         assert e["key"] == "nvidia.com/gpu.product" and "Tesla-V100-SXM2-32GB" in e["values"] and not any("2080" in v for v in e["values"])
     assert R.pins("tokens") == []
+
+
+def test_the_control_counts_the_jets_that_change_class():
+    c = _load("ssl_path_control", "experiments/EVAL/ssl_path_control.py")
+    q = np.array([[1, 1, 0], [2, 1, 0], [0, 3, 3], [5, 0, 0]], np.float16)      # two ties; the first of the tied is taken
+    z = np.array([[1, 1.25, 0], [2, 2.5, 0], [0, 3, 3.5], [5, 0, 0]], np.float32)
+    o = c.other_class(z, q, np.array([1, 0, 0, 0]))
+    assert (o["jets"], o["right_in_new_only"], o["right_in_stored_only"], o["ties_in_stored"]) == (3, 1, 1, 2)
+    assert (o["jets_without_a_tie_in_stored"], o["largest_gap_in_new"], o["new_equal_to_stored"]) == (1, 0.5, False)
+    assert o["rows_label_new_stored_gap"][1] == [1, 0, 1, 0, 0.5]
