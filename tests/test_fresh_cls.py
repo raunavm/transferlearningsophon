@@ -129,7 +129,8 @@ def test_the_scripts_lines_are_the_self_supervised_ones_with_three_words_changed
     assert f1 == f0.replace("fresh-check --src", "fresh-check --src-prefix '' --src")
     # against the stored cell's script, only MPM_INIT_LINES' lines move
     gone = [x for x in plain.splitlines() if x not in control.splitlines()]
-    assert len(gone) == 4 and "FRESHCLS" not in plain
+    assert len(gone) == 5 and "FRESHCLS" not in plain
+    assert "Parameters with lr multiplied by" in gone[-1] and "WANT=43" in control      # the raised parameters are counted
 
 
 def test_the_spec(tmp_path, monkeypatch):
