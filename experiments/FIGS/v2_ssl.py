@@ -177,7 +177,8 @@ def identity(data: pathlib.Path, run: str, ft: dict) -> list:
         d = read(f"{rel}/{run}.json")
         want(rel, (d["model"], d["family"]), (run, family))
     for s in SIGNALS:
-        want(f"{XBX}/{s} checkpoint", read(f"{XBX}/{s}/{run}.json")["checkpoint"], "best70")
+        x = read(f"{XBX}/{s}/{run}.json")
+        want(f"{XBX}/{s} checkpoint", (x["checkpoint"], x.get("checkpoint_sha256", sha)), ("best70", sha))
     for k, c in ft.items():
         ic = c.get("init_checkpoint") or {}
         want(f"fine-tuning {k} start", (pathlib.Path(ic.get("run_dir", "")).name, ic.get("metric"), ic.get("sha256")),
