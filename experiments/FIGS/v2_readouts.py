@@ -189,6 +189,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(split_overlaps(data))
     out.update(test_spread(data, effs))
     out.update(big_pairs(data, ssl))
+    out.update(big_random(data, [a for a in R.RAND], R.merge_status(pathlib.Path(__file__).resolve().parents[2])))
     out["VFrozenGpuHours"] = frozen_gpu_hours(data)
     out.update(small_sample(small_values(data, mem)))
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
@@ -196,8 +197,8 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     bb = lambda ms: np.mean([100 * json.loads((data / EFF_DIRS["Attn"] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
                              for m in ms])                                               # noqa: E731
     out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"] = f"{bb(R.INIT_BN_MODELS):.1f}", f"{bb(mem['R16_Q1']):.1f}"
-    out["VReadEffAttnBbFull"], out["VReadEffFtBbCoarse"] = (f"{np.mean(eff[w, 'bb_vs_cc'][a]):.1f}" for w, a in
-                                                            (("Attn", "L188"), ("Ft", "R16_Q1")))
+    out["VReadEffAttnBbFull"], out["VReadEffFtBbCoarse"], out["VReadEffFtBbFull"] = (f"{np.mean(eff[w, 'bb_vs_cc'][a]):.1f}" for w, a in
+                                                            (("Attn", "L188"), ("Ft", "R16_Q1"), ("Ft", "L188")))
     scratch = [json.loads((data / EFF_DIRS["Ft"] / f"scratch-s{k}.json").read_text()) for k in (1, 2, 3)]
     out["VReadEffFtBbScratch"] = f"{np.mean([100 * d['curves']['bb_vs_cc'][EFF_KEY] for d in scratch]):.1f}"
     out.update(lepton_pairs())
@@ -391,7 +392,7 @@ def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
             d = doc[pair][readout]["0.9"]
             s = d["sets"]
             out.update({f"VBig{w}{p}{a}": raw(x["mean"], x["sd"]) for a, x in big_sets(data, pair, w, ssl).items()})
-            for a, k in (("FullCoarse", "188/17"), ("MidCoarse", "43/17"), ("RandCoarse", "random/17")):
+            for a, k in (("FullCoarse", "188/17"), ("MidCoarse", "43/17"), ("RandCoarse", "random/17"), ("FullRand", "188/random")):
                 r = d["ratios"][k]
                 err = float(np.hypot(r["sd_of_means"], r["test"]))
                 out[f"VBigRatio{w}{p}{a}"] = rf"{r['ratio']:.1f}\,$\pm$\,{err:.1f}"
@@ -409,6 +410,24 @@ def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
         out |= {f"VBigN{s}{p}": f"{jets[pair][k]:,}".replace(",", "{,}") for s, k in (("Sig", "signal"), ("Bkg", "background"))}
     if bad:
         raise SystemExit(f"FATAL: v2_readouts: the text's statements on the large samples do not hold: {bad}")
+    return out
+
+
+def big_random(data: pathlib.Path, arms: list, status: dict) -> dict:
+    """Section 4.2: the charm rejection of the random groupings that merge X->bb with X->cc and of those that do not. The
+    build stops when the linear probe's two means differ by more than their spreads, or when the merged ones are not above
+    the nested 17-class model."""
+    doc, out = json.loads((data / "large_pairs/rejection.json").read_text())["bb_vs_cc"], {}
+    for w, readout in BIG.items():
+        s = doc[readout]["0.9"]["sets"]
+        v = {k: [x for a, x in zip(arms, s["random"]["rejection"], strict=True) if status[a]["bb_vs_cc"] == k]
+             for k in ("merged", "apart")}
+        m = {k: (float(np.mean(x)), float(np.std(x, ddof=1))) for k, x in v.items()}
+        out |= {f"VBig{w}BbMerged": raw(*m["merged"]), f"VBig{w}BbApart": raw(*m["apart"])}
+        spread = np.hypot(m["merged"][1], m["apart"][1])
+        if w == "Lin" and not (abs(m["merged"][0] - m["apart"][0]) < spread and
+                               m["merged"][0] - s["17"]["mean"] > 3 * np.hypot(m["merged"][1], s["17"]["sd"])):
+            raise SystemExit(f"FATAL: v2_readouts: random groupings, linear probe: {v}, 17 classes {s['17']['mean']}")
     return out
 
 

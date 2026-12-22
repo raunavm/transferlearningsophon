@@ -4,9 +4,9 @@ The first merger removes all flavor information from the QCD labels
 while preserving every resonance label. It leaves the overall accuracy
 almost unchanged in every readout (figure~\ref{fig:rankings}(a,d,g)). The cost
 appears in a selection on the QCD jets themselves. At 90\% efficiency for
-QCD jets containing a $b$ quark, a binary linear probe rejects light QCD jets
-by a factor of \TrVRejNinetyTabQcdBFull{} before this merger and
-\TrVRejNinetyTabQcdBRes{} afterwards (table~\ref{tab:rejninety}). At 1\% light-jet
+QCD jets containing a $b$ quark, the rejection of light QCD jets falls from
+\TrVBigLinQbFull{} to \TrVBigLinQbRes{} with the linear probe and from \TrVBigFtQbFull{} to
+\TrVBigFtQbRes{} after fine-tuning (figure~\ref{fig:rankings}(c,i)). At 1\% light-jet
 acceptance, the efficiency of the \Kfull-class scores falls by less than one point in every
 readout.
 
@@ -39,16 +39,11 @@ The final step removes quark flavor from every label. In every readout, it cause
 largest drop in charm rejection (figure~\ref{fig:rankings}(b,e,h)). At 90\% bottom efficiency, the
 \Kfull-class model rejects more charm than the \Kcoarse-class model by a factor of \VBigRatioLinBbFullCoarse{} with the linear
 probe, \VBigRatioAttnBbFullCoarse{} with the attentive probe and \VBigRatioFtBbFullCoarse{} after fine-tuning, where the
-rejections are \TrVBigFtBbFull{} and \TrVBigFtBbCoarse. A better readout and nearly one million labeled jets thus recover most
-of the accuracy but leave a severalfold loss at this working point. The bottom efficiency at 1\% charm
-acceptance shows the same order with smaller numbers. It falls by \TpVReadEffLinBbFullCoarseRaw,
-\TpVReadEffAttnBbFullCoarseRaw{} and \TpVReadEffFtBbFullCoarseRaw{} percentage points (table~\ref{tab:rejninety}).
-Pretraining with \Kcoarse{} classes remains better than none, since training from scratch gives a charm rejection
+rejections are \TrVBigFtBbFull{} and \TrVBigFtBbCoarse. At 1\% charm acceptance, the same fine-tuned models keep
+\VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of the bottom jets (table~\ref{tab:rejninety}). The remaining loss is
+thus small in bottom efficiency and large in the charm background of a selection that keeps most bottom jets. A better
+readout and nearly one million labeled jets recover most of the accuracy but not this rejection.
+
+Pretraining with \Kcoarse{} classes remains better than none. Training from scratch gives a charm rejection
 of only \TrVBigFtBbScratch. For QCD jets containing a $b$ quark, however, the fine-tuned \Kcoarse-class model rejects no more
-light jets than training from scratch, with \TrVBigFtQbCoarse{} and \TrVBigFtQbScratch. For the class token,
-the loss persists when we train a binary probe specifically to distinguish the
-two decays. At 90\% bottom efficiency, its charm rejection changes from
-\TrVRejNinetyBbFull{} for the \Kfull-class model to \VRejNinetyBbMid{} for
-the \Kmid-class model, then falls to \TrVRejNinetyBbCoarse{} for the
-\Kcoarse-class model (figure~\ref{fig:boundary}(a) and
-table~\ref{tab:rejninety}).
+light jets than training from scratch, with \TrVBigFtQbCoarse{} and \TrVBigFtQbScratch{} (table~\ref{tab:bigrejection}).

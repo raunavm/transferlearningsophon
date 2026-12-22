@@ -96,9 +96,10 @@ We find that the cost of coarse labels depends on the question asked. For identi
 original class, a better readout recovers most of the loss. Between \Kfull{} and \Kcoarse{} classes, the
 attentive probe closes \VReadClosedAccPct\% of the accuracy gap of the linear
 probe without updating the network, or \VReadClosedLepAccPct\% with electrons and muons counted together.
-For rejecting charm at 90\% bottom efficiency, the \Kfull-class model remains better by a factor of
-\mean{\VBigRatioAttnBbFullCoarse} with the attentive probe and \mean{\VBigRatioFtBbFullCoarse} after fine-tuning on
-nearly one million labeled jets.
+For rejecting charm, a severalfold loss remains. After fine-tuning on nearly one million labeled jets, the \Kfull- and
+\Kcoarse-class models keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of the bottom jets at 1\% charm
+acceptance, but at 90\% bottom efficiency the \Kfull-class model rejects \mean{\VBigRatioFtBbFullCoarse} times more charm. The
+\Kcoarse-class model in turn rejects more than training from scratch.
 The separation of bottom from charm drops most when quark flavor disappears from
 every label. \ifdefined\VSslName\sslcase{IntAcc}{\VSslCaseAcc} \sslcase{IntBb}{\VSslCaseBb} \fi
 Sharing a label does not by itself remove it, because flavor labels on

@@ -30,9 +30,7 @@ optimization schedules and model selection criteria.
 We quantify the separation of two samples by the fractions of signal and
 background jets, $\epsS$ and $\epsB$, that pass a threshold on a classifier
 score. For bottom--charm discrimination we take $X\to b\bar b$ as signal
-and $X\to c\bar c$ as background. We use two complementary measurements.
-
-To compare the three readouts on the same task, we construct a
+and $X\to c\bar c$ as background. To compare the three readouts on the same task, we construct a
 discriminant from their \Kfull{} output probabilities $p_i$. For sets of signal
 and background classes $S$ and $B$, we define
 \begin{equation}
@@ -40,13 +38,9 @@ and background classes $S$ and $B$, we define
  P_S = \sum_{i\in S} p_i, \qquad P_B = \sum_{i\in B} p_i .
  \label{eq:discriminant}
 \end{equation}
-We measure the signal efficiency at a background acceptance of 1\% on the
-same test jets for every readout. For two of the pairs we also measure the background rejection at 90\% signal
-efficiency, on larger test samples (appendix~\ref{app:uncertainties}).
-
-To measure how well a classifier trained specifically for a given selection can
-use the frozen class token, we fit a separate binary linear probe for each pair
-of samples. We report the background rejection
-$\mathrm{Rej}_{x\%}=1/\epsB$ at a fixed signal efficiency
-$\epsS=x\%$~\cite{part}, requiring at least \MlstMinBkgPass{} background
-jets to pass. For the flavor comparisons we use 90\% signal efficiency.
+We report two measures. The background rejection $\mathrm{Rej}_{x\%}=1/\epsB$ at a fixed signal efficiency
+$\epsS=x\%$~\cite{part} describes a selection that keeps most of the signal. For the flavor comparisons we use 90\%.
+The signal efficiency at a background acceptance of 1\% describes a looser selection.
+Few background jets pass at 90\% signal efficiency, so we measure this rejection on larger test samples
+(appendix~\ref{app:uncertainties}). Appendix~\ref{app:pairs} compares the discriminant with binary linear probes
+fitted separately for each pair of samples.

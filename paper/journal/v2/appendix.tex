@@ -34,8 +34,8 @@ the groupings.
 The pairs grouped together three times are $bb$ and $cc$, $ee$ and $\mu\mu$, and $bc$ and $bq$.
 Those grouped together twice are $YY\to bbqq$ and $YY\to ccqq$, $YY\to bbqq$ and $YY\to cq\tau_h\nu$,
 $bb$ and $YY\to bbbb$, and $bc$ and $cs$.
-At 90\% $X\to b\bar b$ efficiency, the mean charm rejection is \VRejNinetyRandBbMergedPm{} for the
-\VRejNinetyRandBbMergedWord{} groupings that combine $bb$ and $cc$ and \VRejNinetyRandBbApartPm{} for the
+At 90\% $X\to b\bar b$ efficiency, the mean charm rejection of the linear probe is \TrVBigLinBbMerged{} for the
+\VRejNinetyRandBbMergedWord{} groupings that combine $bb$ and $cc$ and \TrVBigLinBbApart{} for the
 \VRejNinetyRandBbApartWord{} that separate them.
 
 \subsection{Flavor-boundary groupings}\label{app:flavor}
@@ -351,20 +351,38 @@ The membership of these categories depends on the pretraining label set.
 
 \input{tab_eone}
 
-\subsection{Pairwise discrimination}
-Table~\ref{tab:rejninety} compares the two measures of pairwise discrimination defined in
-section~\ref{sec:metrics}.
-The binary probe is fitted separately for each signal and background pair.
-For each of the multiclass readouts, a single set of \Kfull{} output probabilities per jet suffices to
-construct all the discriminants.
-
-\input{tab_rejninety}
+\subsection{Pairwise discrimination}\label{app:pairs}
+Table~\ref{tab:bigrejection} lists the rejections of figure~\ref{fig:rankings} together with those of the
+flavor-boundary groupings and of an untrained network. Table~\ref{tab:rejninety} gives the signal efficiencies at 1\%
+background acceptance for seven pairs of samples. At 1\% charm acceptance the bottom efficiencies of the groupings without a
+flavor boundary, with the random one and with the $b$-quark boundary are \VReadEffAttnBbFlavZero\%,
+\VReadEffAttnBbFlavOneR\% and \VReadEffAttnBbFlavOne\% with the attentive probe, and \VReadEffFtBbFlavZero\%,
+\VReadEffFtBbFlavOneR\% and \VReadEffFtBbFlavOne\% after fine-tuning.
 
 \input{tables/table_bigrejection}
 
+\input{tab_rejninety}
+
+The upper block of table~\ref{tab:rejninety} and table~\ref{tab:flavrej} give the rejection of binary linear probes.
+Both this probe and the linear probe with \Kfull-class scores read the frozen class token. The binary probe is fitted to one pair of samples, with up to
+\JcBalPairTrainPerSide{} jets per side, whereas the \Kfull-class scores come from one probe fitted to all classes with at
+most \VProbePerClassMax{} jets per class. The binary probe gives the higher mean rejection for every label set. For $X\to b\bar b$
+against $X\to c\bar c$ it reaches \VRejNinetyTabBbFull{} with \Kfull{} and \VRejNinetyTabBbCoarse{} with \Kcoarse{}
+classes, compared with \TrVBigLinBbFull{} and \TrVBigLinBbCoarse{} for the \Kfull-class scores. For QCD jets containing a
+$b$ quark against light QCD jets it reaches \VRejNinetyTabQcdBFull{} and \VRejNinetyTabQcdBCoarse, compared with
+\TrVBigLinQbFull{} and \TrVBigLinQbCoarse. Figure~\ref{fig:binaryboundary} shows its rejection curves for bottom against charm.
+
+When both probes are trained on \VSmallN{} jets, the random groupings reach \TaVSmallAccRandRaw\% accuracy on the original
+classes against \TaVSmallAccFullRaw\% for the \Kfull-class model, but a charm rejection of the binary probe of only
+\TrVSmallRejRandRaw{} against \TrVSmallRejFullRaw.
+
+\vfig{figC_boundary_binary}{Rejection of $X\to c\bar c$ versus $X\to b\bar b$ efficiency for binary linear probes on the class token,
+for the nested label sets and random groupings (a) and for the flavor-boundary groupings (b).
+Lines, bands and lower panels are as in figure~\ref{fig:boundary}.}{fig:binaryboundary}
+
 Figure~\ref{fig:otherpairs} gives the rejection curves of three further pairs.
 
-\vfig{figC1_pairs}{Background rejection of linear probes on the frozen features against signal efficiency, for
+\vfig{figC1_pairs}{Background rejection of binary linear probes on the frozen class token against signal efficiency, for
 $X\to YY\to b\bar bqq$ against $c\bar cqq$ (a), $X\to bc$ against $X\to bq$ and $X\to cs$ (b), and QCD jets with
 at least two $b$ quarks and no $c$ or $s$ quark against QCD jets with at least two $c$ quarks and no $b$ or $s$
 quark (c). Each curve is the mean over the runs of one label set, with a band of
