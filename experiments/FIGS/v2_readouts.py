@@ -418,7 +418,8 @@ def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | 
         r"networks. The upper block scores all \Kfull{} classes. The " + ("second" if jc else "lower") + r" block sums the scores of classes that differ "
         r"only by exchanging electrons and muons. " + (r"The JetClass block gives the accuracy on its ten classes. " if jc else "") +
         r"Differences are in percentage points, paired by seed for the nested "
-        r"label sets and unpaired for the \VRandWord{} random groupings (appendix~\ref{app:uncertainties}).}"
+        r"label sets and unpaired for the \VRandWord{} random groupings (appendix~\ref{app:uncertainties})." +
+        (r" The class token of the self-supervised model is not trained." if ssl else "") + "}"
         r"\label{tab:mlpgap}",
         r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{adjustbox}{max width=\textwidth}",
         r"\begin{tabular}{@{}lccccc@{}}", r"\toprule",

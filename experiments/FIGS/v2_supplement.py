@@ -217,12 +217,12 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
         mean = RO.meantoken_eff(data, {a: mem[a] for a in (*nested, "RAND")}, sig)
         for a, v in mean.items():
             add(q, READOUT["mean_token"], "", a, v)
-        if ssl or mean:
+        if mean:
             for a in (*nested, "RAND"):
                 add(q, CLASS, "", a, [100 * _read(data / f"xbx_v5/{sig}/{m}.json")["signals"][sig]["linear"]["eps_s_at_star"]
                                       for m in mem[a]])
-        if ssl:
-            add(q, READOUT["mean_token"], "", SS.SSL, SS.resonance(data, ssl, sig))
+            if ssl:
+                add(q, READOUT["mean_token"], "", SS.SSL, SS.resonance(data, ssl, sig))
         add(q, "transfer classifier and network", "", "SCRATCH",
             [100 * _read(data / f"xbx_scratch/{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)])
     # table E2: the response r of the mass estimators, quantiles over the test jets

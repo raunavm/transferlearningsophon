@@ -85,9 +85,11 @@ def defined() -> set:
 
 
 def inline(tex: str, macros: set) -> str:
-    """Every \\input replaced by its file; the parts that stand behind an undefined macro are left out."""
-    tex = re.sub(r"\\ifdefined\\(\w+)\\input\{([^}]+)\}\\fi",
-                 lambda m: rf"\input{{{m[2]}}}" if m[1] in macros else "", tex)
+    """Every \\input replaced by its file, every \\ifdefined\\X ... \\else ... \\fi by the branch that is printed. TeX skips
+    the space or line end after each of the three words; a line end that belongs to an empty line stays."""
+    gap = r"(?![A-Za-z])(?:[ \t]*\n(?!\n)|[ \t]*)"
+    tex = re.sub(rf"\\ifdefined\\(\w+){gap}(.*?)(?:\\else{gap}(.*?))?\\fi{gap}",
+                 lambda m: m[2] if m[1] in macros else m[3] or "", tex, flags=re.S)
 
     def put(m):
         key = m[1]

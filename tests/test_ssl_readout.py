@@ -101,30 +101,15 @@ def shown(monkeypatch):
     monkeypatch.setattr(SS, "resonance", lambda data, runs, s: [50.0, 51.0, 52.0])
 
 
-def test_with_synthetic_data_each_row_is_mean_and_sd_over_three_runs(got, monkeypatch, shown):
-    runs = got["R"]._pooled(got["summary"][4])
-    models = [m for a in V.NESTED + (V.RAND,) for m in runs[a]] + list(got["R"].INIT_BN_MODELS)
-    attn = {m: 0.40 for m in models} | dict(zip(SSL_RUNS, (0.43, 0.44, 0.45)))
-    monkeypatch.setattr(SS, "attn_accuracy", lambda data: attn)
-    monkeypatch.setattr(SS, "pooled_accuracy", lambda data: dict(zip(SSL_RUNS, (0.3010, 0.3030, 0.3050))))
+def test_with_synthetic_data_table_2_has_one_fine_tuned_row_more(got, monkeypatch, shown):
     per = _ssl_per({"jc2": (0.36, 0.37, 0.38), "jc1": (0.81, 0.82, 0.83), "top": (0.92, 0.93, 0.94),
                     "qg": (0.82, 0.83, 0.84)})
     monkeypatch.setattr(SS, "ssl_ft", lambda R, data: per)
     t2 = V.tables23(got, MAPS)[0]
-    assert SS.SSL_LABEL not in t2.split(r"\textit{Attentive probe}")[0]      # no class token to probe; table C3 has the mean token
-    assert _pm(_cell(t2, "Attentive probe", SS.SSL_LABEL)[0]) == (44.0, 1.0)
-    assert _cell(t2, "Attentive probe", "188 classes")[1:] == ["--"] * 5
-    assert r"$\pm$" not in _cell(t2, "Attentive probe", "188 classes")[0]       # equal runs print the value alone
     ft = [_pm(x) for x in _cell(t2, "Fine-tuned", SS.SSL_LABEL)]
     assert ft == [(37.0, 1.0), (82.0, 1.0), (93.0, 1.0), (102.0, 1.0), (83.0, 1.0), (102.0, 1.0)]
-    assert "The attentive probe is one learned query" in t2
-    # the attentive block names every label set, the untrained network and the self-supervised model, after a rule
-    block = t2.split(r"\textit{Attentive probe}")[1].split(r"\textit{Fine-tuned}")[0]
-    assert _rows(block) == ["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
-                            SS.SSL_LABEL, "untrained network"]
-    # a model whose attentive probe is missing leaves its row out
-    monkeypatch.setattr(SS, "attn_accuracy", lambda data: {m: v for m, v in attn.items() if m != "mtx-mpmcfm-s3"})
-    assert SS.SSL_LABEL not in V.tables23(got, MAPS)[0].split(r"\textit{Attentive probe}")[1].split(r"\textit{Fine")[0]
+    # its class token is not trained: no row under the linear probe; the attentive probe is table C3's
+    assert _rows(t2) == ROWS_BEFORE[:-1] + [SS.SSL_LABEL, ROWS_BEFORE[-1]] and CAPTION_BEFORE in t2
 
 
 def test_the_size_table_takes_the_self_supervised_model_at_every_size(got, monkeypatch, shown):
