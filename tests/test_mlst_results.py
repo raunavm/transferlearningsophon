@@ -4356,3 +4356,20 @@ def test_the_build_stops_on_a_paper_table_set_in_landscape(tmp_path):
     M.upright_check({"tables/mlst_x.tex": "\\begin{table}", "tables/mlst_y.tex": "\\begin{landscape}"}, tmp_path)
     with pytest.raises(SystemExit, match="LS-1"):
         M.upright_check({"tables/mlst_x.tex": "\\begin{landscape}"}, tmp_path)
+
+
+def test_the_gpu_list_names_only_the_reported_runs(monkeypatch):
+    """Appendix B: a run the paper does not report adds no GPU type (audit 22 Dec: the kinematic-only run's card)."""
+    got = {}
+
+    class Em:
+        def macro(self, name, body, *a, **k):
+            got[name] = body
+    comp = {"mtx-l188-s1": {"epochs": [{"device": "Tesla V100-SXM2-32GB"}]},
+            M.KIN_MODEL: {"epochs": [{"device": "NVIDIA GeForce RTX 4090"}]}}
+    monkeypatch.setattr(M, "_pretrained", lambda runs: ["mtx-l188-s1"])
+    monkeypatch.setattr(M, "_stage_models", lambda *a: [])
+    monkeypatch.setattr(M, "_pretraining_hours", lambda *a: {})
+    monkeypatch.setattr(M, "_printed_hours", lambda *a: ({}, 0))
+    M.compute_macros(Em(), comp, {}, {}, None, str)
+    assert got["MlstComputeGpuTypes"] == "V100"
