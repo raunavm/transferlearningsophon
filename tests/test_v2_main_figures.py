@@ -32,7 +32,7 @@ INTERNAL = re.compile(r"partition|random network|checkpoint|direct discriminant|
                       r"\bL1\d\d\b|R16|R42|\+ mass$|\bSD\b|\$R_\{30\}\$")
 # coordinator 2026-12-11: the five main figures (DECISIONS RW-3) in reading order, then the appendix's
 STEMS = ["fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer",   # HANDOFF RWDFIGS
-         "figB1_validation", "figE4_probe_scaling", "figC1_pairs", "fig4_umap",      # RWGFIGS: what the paper needs;
+         "figB1_validation", "figE4_probe_scaling", "figC_boundary_binary", "figC1_pairs", "fig4_umap",      # RWGFIGS: what the paper needs;
          "figE1_mass", "figE3_mass_size", "figE5_umap_mass"]     # user 18 Dec: probe scaling, pairs, mass resolution back
 RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to the data release, still drawn
            "figC8_benchmarks_size",                     # -ca 15 Dec (user RW-C 2c)
@@ -40,7 +40,7 @@ RELEASE = ["figC3_confusion", "figE2_massdiff",          # HANDOFF RWFIGS: to th
            "figC2_flavor",                                                                      # RWEFIGS (now Fig. 3b)
            "fig3_merges", "fig5_bbcc"]     # RWGFIGS 5 (C1 pairs, E4, E1 back in the paper, user 18 Dec)
 LABELS = ["fig:design", "fig:rankings", "fig:boundary", "fig:finetune", "fig:transfer",
-          "fig:validation", "fig:probescaling", "fig:otherpairs", "fig:umap", "fig:mass", "fig:masssize",
+          "fig:validation", "fig:probescaling", "fig:binaryboundary", "fig:otherpairs", "fig:umap", "fig:mass", "fig:masssize",
           "fig:umapmass"]
 N_MAIN = 5
 
@@ -346,7 +346,7 @@ def test_the_curves_are_told_apart_by_line_style(figures):
     assert len(set(map(str, dash.values()))) == len(dash)
     paper = _paper_series()
     of = {paper[n].lower(): n for n in V.CURVE_LS}                                # the v2 palette (V.names)
-    for stem in ("fig3_boundary", "fig5_bbcc", "fig7_resonance", "figC1_pairs", "figC2_flavor"):
+    for stem in ("fig3_boundary", "figC_boundary_binary", "fig5_bbcc", "fig7_resonance", "figC1_pairs", "figC2_flavor"):
         fig, seen = figures[stem], 0
         for ax in fig.axes:
             for ln in ax.lines:
@@ -884,16 +884,45 @@ def test_fig2_stops_when_the_build_prints_other_rejections(monkeypatch):
         V.big_rejections()
 
 
-def test_fig3_boundary_curves(figures):
+def test_fig3_takes_only_the_curves_of_the_rejection_table(tmp_path, monkeypatch):
+    """The curves of large_linear are the 188-class scores of figure 2 on the same samples: a folder without DONE, or curves
+    whose rejection at 90% is another one (here the small test set's), stop the drawing."""
+    monkeypatch.setattr(V.C.P, "DATA", tmp_path)
+    d = tmp_path / "curves_v2/large_linear"
+    d.mkdir(parents=True)
+    with pytest.raises(SystemExit, match="no DONE"):
+        V.big_curves("linear")
+    src = ROOT / "experiments/FIGS/data/v2"
+    for f in (src / "curves_v2/pairs188_probe_rwc").glob("mtx-*.json"):
+        (d / f.name).write_text(f.read_text())
+    (d / "DONE").touch()
+    (tmp_path / "large_pairs").mkdir()
+    doc = json.loads((src / "large_pairs/rejection.json").read_text())
+    names = dict(zip(V.NETS + V.BOUND_NETS, ("188", "162", "43", "17", "random", "flavf0", "flavf1r", "flavf1")))
+    docs = V.M._load(d)
+    for net, name in names.items():
+        rej = [float(np.interp(0.9, *V.M.V4.roc_series(docs[m], V.BBCC))) for m in V.R._models(docs, net, V.BBCC)]
+        doc[V.BBCC]["linear"]["0.9"]["sets"][name] = {"runs": len(rej), "rejection": rej}
+    rejection = tmp_path / "large_pairs/rejection.json"
+    rejection.write_text(json.dumps(doc))
+    assert V.big_curves("linear").keys() == docs.keys()
+    doc[V.BBCC]["linear"]["0.9"]["sets"]["flavf1"]["rejection"][0] *= 1.1
+    rejection.write_text(json.dumps(doc))
+    with pytest.raises(SystemExit, match="FLAV_F1"):
+        V.big_curves("linear")
+
+
+@pytest.mark.parametrize("stem", ["fig3_boundary", "figC_boundary_binary"])
+def test_fig3_boundary_curves(figures, stem):
     """RWEFIGS 1 (user RW-E): rejection of X->cc against X->bb efficiency, as Fig. 5(a, b): (a) the nested label sets and
     the random groupings, (b) the three flavor-boundary groupings, each the mean of its runs (pair_curves) with an SD
     band in the curve and the ratio panel, and 188 and 17 classes thin, their means only; one y range; each panel's own legend; no
     run marks."""
-    fig = figures["fig3_boundary"]
+    fig = figures[stem]
     a, b = _panels(fig)
     ra, rb = [[r for r in fig.axes if r is not ax and r.get_shared_x_axes().joined(r, ax)][0] for ax in (a, b)]
     assert a.get_ylim() == b.get_ylim() and ra.get_ylim() == rb.get_ylim()
-    docs = V.R._family("pairs")
+    docs = V.big_curves("linear") if stem == "fig3_boundary" else V.R._family("pairs")
     paper = _paper_series()
     for ax, rx, nets in ((a, ra, V.NETS), (b, rb, V.BOUND_NETS + V.BOUND_REFS)):
         for net in nets:

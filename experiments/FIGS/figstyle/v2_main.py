@@ -7,13 +7,14 @@ drawn with the rewrite's names (RW-5):
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
   fig1_design         Fig. 1: the label sets as a tree over eight real jets, thin grey links (RW-G)
-  fig2_rankings       Fig. 2 (RW-G): 188-class accuracy, eps_s at 1% for X->bb vs cc and QCD with b vs light; linear
-                      probe (a-c) and fine-tuned (d-f)
+  fig2_rankings       Fig. 2: 188-class accuracy, rejection at 90% for X->bb vs cc and QCD with b vs light; linear
+                      probe (a-c), attentive probe (d-f) and fine-tuned (g-i)
   fig3_boundary       Fig. 3 (RW-E): X->bb against X->cc, (a) nested label sets and random groupings, (b) flavor-boundary
   fig4_finetune       Fig. 4 (RW-G): fine-tuned accuracy against size, the differences to 188 classes as bands below
   fig5_transfer       Fig. 5 (RW-D, RW-F): X->bb and X->bs curves; JetClass recall per class, 17 minus 188 classes,
                       linear probe (c) and fine-tuned (d)
   figB1_validation    Fig. B1: validation accuracy of the pretraining runs against epoch
+  figC_boundary_binary  appendix: Fig. 3 for the binary linear probes
   fig4_umap           appendix: UMAP of the frozen features of X->bb, X->cc, X->qq and QCD jets, the four nested sets
   figE3_mass_size     appendix: JetClass-II and JetClass against training size, with and without the mass regression
   figE5_umap_mass     appendix: the UMAP for 162 and 17 classes without and with the mass regression
@@ -1931,13 +1932,45 @@ BOUND_REFS = ("L188", "R16_Q1")       # (b)'s references, thin, their means only
 REF_LW = 0.6                          # pt: a reference line
 
 
-def draw_fig3_boundary(path: pathlib.Path) -> None:
-    """HANDOFF RWEFIGS 1 (user RW-E): rejection of X->cc against X->bb efficiency, binary linear probes on frozen
-    features, each curve the mean over runs with an SD band, over its ratio to 188 classes (_pair_curves: only where
-    every run lets at least MIN_BKG background jets through); (a) the nested label sets and the random groupings,
+# user 22 Dec: the curves of the 188-class scores on the large pair samples, one folder a readout (EVAL/large_pair_curves.py)
+BIG_CURVES = {"linear": "large_linear", "attentive": "large_attentive", "fine-tuned": "large_ft"}
+
+
+def big_curves(readout: str) -> dict:
+    """{run: its curves} of the 188-class scores of one readout on the large pair samples; FATAL until the folder is
+    complete, or when a run's rejection at 90% efficiency is not the one of figure 2 and the table tab:bigrejection."""
+    d = C.P.DATA / "curves_v2" / BIG_CURVES[readout]
+    if not (d / "DONE").exists():
+        raise SystemExit(f"FATAL: {d.name}: no DONE")
+    docs, have = M._load(d), json.loads((C.P.DATA / "large_pairs/rejection.json").read_text())
+    for net, name in zip(NETS + BOUND_NETS, ("188", "162", "43", "17", "random", "flavf0", "flavf1r", "flavf1")):
+        x = have[BBCC][readout]["0.9"]["sets"].get(name)
+        if x is None:
+            raise SystemExit(f"FATAL: large_pairs/rejection.json: no {name}")
+        got = [c[1][int(np.argmin(np.abs(c[0] - 0.9)))] for m in R._models(docs, net, BBCC)
+               for c in [M.V4.roc_series(docs[m], BBCC)]]
+        if len(got) != x["runs"] or not np.allclose(got, x["rejection"], rtol=0.02):      # one jet at the threshold: under 1%
+            raise SystemExit(f"FATAL: {d.name} {net}: rejections {got} at 90% efficiency, the table's {x['rejection']}")
+    return docs
+
+
+def draw_fig3_boundary(path: pathlib.Path, readout: str = "linear") -> None:
+    """Fig. 3 (user 22 Dec): the 188-class scores of a readout, the linear probe on the class token, on the large pair
+    samples, as in Fig. 2 and the table tab:bigrejection (_boundary)."""
+    _boundary(path, big_curves(readout))
+
+
+def draw_figC_boundary_binary(path: pathlib.Path) -> None:
+    """Appendix (user 22 Dec): Fig. 3 for the binary linear probes on the frozen features, its curves until then."""
+    _boundary(path, R._family("pairs"))
+
+
+def _boundary(path: pathlib.Path, docs: dict) -> None:
+    """HANDOFF RWEFIGS 1 (user RW-E): rejection of X->cc against X->bb efficiency, each curve the mean over runs with an
+    SD band, over its ratio to 188 classes (_pair_curves: only where every run lets at least MIN_BKG background jets
+    through); (a) the nested label sets and the random groupings,
     (b) the three flavor-boundary groupings with the 188- and 17-class means as thin reference lines; one y range for
     both; one legend above (RWGFIGS 4)."""
-    docs = R._family("pairs")
     w, h, rh, gap, left, top = 6.1, 4.4, 1.9, 1.25, 1.2, 1.9        # top: the 9-pt legend's two rows
     fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
     ax, rx, va = _pair_curves(fig, left, top, w, h, rh, docs, BBCC)
@@ -2033,6 +2066,7 @@ FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_ra
            ("fig5_transfer", draw_fig5_transfer, 15.0, 5.2),
            ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
            ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.0),     # user 18 Dec: back in the appendix
+           ("figC_boundary_binary", draw_figC_boundary_binary, 15.0, 6.1),       # user 22 Dec: the binary probe's curves
            ("figC1_pairs", draw_figC1_pairs, 15.0, 3.8), ("fig4_umap", draw_fig4_umap, 15.0, 3.4),
            ("figE1_mass", draw_figE1_mass, 15.0, 4.0),
            ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1), ("figE5_umap_mass", draw_figE5_umap_mass, 15.0, 6.1))
@@ -2050,11 +2084,12 @@ RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdif
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "fig3_boundary": "fig:boundary",
                 "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer", "figB1_validation": "fig:validation",
-                "figE4_probe_scaling": "fig:probescaling", "figC1_pairs": "fig:otherpairs", "fig4_umap": "fig:umap",
+                "figE4_probe_scaling": "fig:probescaling", "figC_boundary_binary": "fig:binaryboundary",
+                "figC1_pairs": "fig:otherpairs", "fig4_umap": "fig:umap",
                 "figE1_mass": "fig:mass", "figE3_mass_size": "fig:masssize", "figE5_umap_mass": "fig:umapmass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
-             "fig3_boundary": (0.5, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.7),      # RW-D: dot plots of rows, wide "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
+             "fig3_boundary": (0.5, 1.3), "figC_boundary_binary": (0.5, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.7),      # RW-D: dot plots of rows, wide "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}
 
 
