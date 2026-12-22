@@ -4065,4 +4065,5 @@ large-pairs-raunav,2026-12-22T08:00Z,launched,"rejection at 90% for the three re
 mtx2-tests-audtext2-60ea13d-raunav,2026-12-22T08:00Z,completed,"191 passed, 1 skipped; rate search effect, small text corrections",experiments/MTX/k8s/v2/tests/job-mtx2-tests-audtext2-60ea13d-raunav.yaml
 render-checkpoint-60ea13d-raunav,2026-12-22T08:00Z,completed,"43 pages, abstract 198 words, no overfull line; rate search effect, small text corrections",experiments/FIGS/k8s/job-render-checkpoint-60ea13d-raunav.yaml
 xbx-length-raunav,2026-12-22T08:12Z,launched,"resonance classifiers of 27 models fitted up to 5e7 examples with their curves, length by validation loss (framing, tag xbx-longer.2), 10 CPU pods",experiments/XBS/k8s/job-xbx-length-raunav.yaml
-meantoken-fit-l188-s1-raunav,2026-12-22T08:16Z,launched,"mean-token fits, one model to size the other 16 (tag mtx-mt.2), CPU",experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-l188-s1-raunav.yaml
+meantoken-fit-l188-s1-raunav,2026-12-22T08:16Z,completed,"14 min, peak 8 GB; mean-token fits, one model to size the other 16 (tag mtx-mt.2), CPU",experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-l188-s1-raunav.yaml
+meantoken-fit-raunav,2026-12-22T08:30Z,launched,"mean-token fits of the other 16 models (tag mtx-mt.2), 5 CPU pods",experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-raunav.yaml
