@@ -101,3 +101,13 @@ def test_the_bootstraps_keep_their_cpu_model():
         keys = [e["key"] for e in R.cpu_pin(group)]
         assert keys.count("kubernetes.io/hostname") == 1 and "feature.node.kubernetes.io/cpu-model.id" in keys, (group, keys)
     assert R.cpu_pin("fits") == [] and R.cpu_pin("table") == []
+
+
+def test_without_a_gpu_only_the_gpu_test_changes(tmp_path, monkeypatch):
+    texts = [s for _n, s, _e in R.steps("tokens", "REF") if "gpu_ok ()" in s]
+    assert texts and all(s.count(R.GPU_TEST) == 1 for s in texts)
+    monkeypatch.setattr(R, "OUT_DIR", tmp_path)
+    R.main(["--commit", SHA, "--no-gpu", "tokens"])
+    d = yaml.safe_load((tmp_path / "job-ssl-proof-tokens-raunav.yaml").read_text())
+    c, = d["spec"]["template"]["spec"]["containers"]
+    assert "nvidia.com/gpu" not in c["resources"]["requests"] and R.GPU_TEST not in c["args"][0]
