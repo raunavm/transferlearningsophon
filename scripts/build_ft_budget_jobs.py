@@ -48,6 +48,8 @@ test outputs the read-outs take: features/logits.npy (top, quark/gluon, plus Her
 """
 import argparse
 import importlib.util
+import json
+import os
 import pathlib
 import sys
 
@@ -856,10 +858,29 @@ SSL_SEARCH_START = _ssl_start()
 # (task, n): rate once settled.
 SSL_SEARCH_EXT = {}
 SSL_ROW_RATE = {}
+# The rehearsal of the self-supervised path on small samples (scripts/ssl_rehearsal.py, configs/arms/ssl_rehearsal.json):
+# SSL_REHEARSAL_ENV names a file with fewer steps, checks and validation jets for the self-supervised cells alone, and
+# its own later rates and row rates. Unset, as everywhere else, nothing here changes.
+SSL_REHEARSAL_ENV = "TLS_SSL_REHEARSAL"
+SSL_REHEARSAL = json.loads(pathlib.Path(os.environ[SSL_REHEARSAL_ENV]).read_text()) if os.environ.get(SSL_REHEARSAL_ENV) else {}
+if SSL_REHEARSAL:
+    _row = lambda k: (k.split(":")[0], int(k.split(":")[1]))      # noqa: E731
+    SSL_SEARCH_EXT = {_row(k): tuple(v) for k, v in SSL_REHEARSAL["search_ext"].items()}
+    SSL_ROW_RATE = {_row(k): v for k, v in SSL_REHEARSAL["row_rate"].items()}
+
+
+def ssl_steps(n: int) -> int:
+    return SSL_REHEARSAL.get("steps") or sizes_steps(n)
+
+
+def ssl_check(n: int) -> int:
+    return SSL_REHEARSAL.get("check") or sizes_check(n)
 
 
 def ssl_cell(task: str, init: str, n: int, lr: str, root: str = SSL_ROOT) -> dict:
     c = sizes_cell(task, init, n, 1, lr, root)
+    if SSL_REHEARSAL:
+        c.update(epochs=ssl_steps(n) // ssl_check(n), spe=ssl_check(n) * BATCH, val=SSL_REHEARSAL["val"])
     return c if (task, n) in SSL_KEEP_LOGITS else {**c, "lean": 1}
 
 

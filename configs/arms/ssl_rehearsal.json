@@ -1,0 +1,27 @@
+{
+ "what": "the self-supervised fine-tuning cells' rehearsal schedule and rates (scripts/ssl_rehearsal.py): never a result's",
+ "steps": 200,
+ "check": 100,
+ "val": 4096,
+ "search_ext": {
+  "jc2b:1000": [
+   "1e-2"
+  ]
+ },
+ "row_rate": {
+  "jc2b:1000": "1e-3",
+  "jc2b:3000": "1e-3",
+  "jc2b:10000": "1e-3",
+  "jc2b:30000": "1e-4",
+  "jc2b:100000": "1e-4",
+  "jc2b:300000": "3e-5",
+  "jc2b:1000000": "3e-5",
+  "jc1:1000": "1e-3",
+  "jc1:3000": "1e-3",
+  "jc1:10000": "1e-3",
+  "jc1:30000": "1e-4",
+  "jc1:100000": "1e-4",
+  "jc1:300000": "3e-5",
+  "jc1:1000000": "3e-5"
+ }
+}
