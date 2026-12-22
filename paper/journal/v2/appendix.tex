@@ -302,18 +302,19 @@ For the linear probes on the nested and mass-regression models, the median boots
 \EvTestSdLpJcTwoPts{} percentage points.
 For the difference in mean accuracy between the \Kfull- and \Kcoarse-class models,
 the bootstrap standard deviation is \EvTestBootDiffLpJcTwoPts{} points.
-The signal efficiencies at 1\% background acceptance are less precise. For $X\to b\bar b$ versus
-$X\to c\bar c$ the multiclass test sample contains \VEffTestNSide{} jets per side, so \VEffTestNPass{} charm jets
-define the threshold. The bootstrap standard deviation of the difference between the \Kfull- and
-\Kcoarse-class models is \VEffTestDiffLin, \VEffTestDiffAttn{} and \VEffTestDiffFt{} points for the linear
-probe, the attentive probe and fine-tuning. For each flavor-boundary grouping with the attentive probe
-it is \VEffTestFlav{} points.
 For comparison, the binomial standard deviations of a single fine-tuned
 \Kfull-class model's accuracy are approximately \VTestSdTopPts{} points for top
 tagging and \VTestSdQgPts{} points for quark--gluon discrimination.
 These estimates exceed the corresponding run standard deviations in
 table~\ref{tab:probes}. A difference between models evaluated on the same
 jets can have a smaller test-sample uncertainty because their errors are correlated.
+
+The signal efficiencies at 1\% background acceptance have larger test-sample uncertainties. For
+$X\to b\bar b$ versus $X\to c\bar c$ the multiclass test sample contains \VEffTestNSide{} jets per side, so
+\VEffTestNPass{} charm jets define the threshold. The bootstrap standard deviation of the difference between
+the \Kfull- and \Kcoarse-class models is \VEffTestDiffLin, \VEffTestDiffAttn{} and \VEffTestDiffFt{} points
+for the linear probe, the attentive probe and fine-tuning. The efficiency of a single flavor-boundary
+grouping with the attentive probe has a bootstrap standard deviation of \VEffTestFlav{} points.
 
 For the gains over training from scratch in section~\ref{sec:transfer}
 and the differences in table~\ref{tab:auxmass}, we report the combined spread
