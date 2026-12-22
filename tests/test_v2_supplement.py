@@ -94,3 +94,17 @@ def test_inline_keeps_a_conditional_part_only_with_its_macro(tmp_path, monkeypat
     assert IOP.inline(src, {"VSslName"}).split() == ["a", "text", "b"]
     src = "p. \\ifdefined\\VSslName one \\else\ntwo \\fi\nq.\\ifdefined\\VSslName\nrow\n\\fi\n\nend"
     assert IOP.inline(src, set()) == "p. two q.\n\nend" and IOP.inline(src, {"VSslName"}) == "p. one q.row\n\n\nend"
+
+
+def test_the_iop_source_prints_the_sentence_of_the_case(tmp_path, monkeypatch):
+    (tmp_path / "tables").mkdir()
+    (tmp_path / "ssl_cases.tex").write_text((IOP.V2 / "ssl_cases.tex").read_text())
+    used = [m for f in sorted(IOP.V2.glob("*.tex")) for m in re.findall(r"\\sslcase\{\w+\}\{\\\w+\}", f.read_text())]
+    monkeypatch.setattr(IOP, "V2", tmp_path)
+    assert len(used) >= 8
+    for case in ("below", "level", "above", "full"):
+        (tmp_path / "tables/numbers.tex").write_text(
+            "".join(f"\\newcommand{{\\{m}}}{{{case}}}\n" for m in ("VSslCaseAcc", "VSslCaseBb")))
+        for one in used:
+            text = IOP.inline(one, set())
+            assert text and "sslcase" not in text and "newcommand" not in text and text.count("{") == text.count("}")

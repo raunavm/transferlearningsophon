@@ -84,12 +84,22 @@ def defined() -> set:
     return {m for f in MACROS for m in re.findall(r"\\newcommand\{\\(\w+)\}", (V2 / f"tables/{f}.tex").read_text())}
 
 
+def case_text(tex: str) -> str:
+    """Every \\sslcase{<key>}{\\<case macro>} (ssl_cases.tex) replaced by the sentence of the build's case."""
+    def sentence(m):
+        case = re.search(rf"\\newcommand\{{\\{m[2]}\}}\{{(\w+)\}}", (V2 / "tables/numbers.tex").read_text())[1]
+        return re.search(rf"(?ms)^\\newcommand\{{\\Ssl{m[1]}{case}\}}\{{(.*?)\}}$(?=\n\\newcommand|\n%|\s*\Z)",
+                         (V2 / "ssl_cases.tex").read_text())[1]
+    return re.sub(r"\\sslcase\{(\w+)\}\{\\(\w+)\}", sentence, tex)
+
+
 def inline(tex: str, macros: set) -> str:
     """Every \\input replaced by its file, every \\ifdefined\\X ... \\else ... \\fi by the branch that is printed. TeX skips
     the space or line end after each of the three words; a line end that belongs to an empty line stays."""
     gap = r"(?![A-Za-z])(?:[ \t]*\n(?!\n)|[ \t]*)"
     tex = re.sub(rf"\\ifdefined\\(\w+){gap}(.*?)(?:\\else{gap}(.*?))?\\fi{gap}",
                  lambda m: m[2] if m[1] in macros else m[3] or "", tex, flags=re.S)
+    tex = case_text(tex)
 
     def put(m):
         key = m[1]
