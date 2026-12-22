@@ -100,9 +100,9 @@ def test_the_table_pod_builds_the_named_commit_not_its_own_clone():
 def test_the_bootstraps_keep_their_cpu_model():
     """Their script stops on another CPU, so the pod takes the node expressions the builder writes."""
     for group in ("scores", "finetuned"):
-        keys = [e["key"] for e in R.cpu_pin(group)]
+        keys = [e["key"] for e in R.pins(group)]
         assert keys.count("kubernetes.io/hostname") == 1 and "feature.node.kubernetes.io/cpu-model.id" in keys, (group, keys)
-    assert R.cpu_pin("fits") == [] and R.cpu_pin("table") == []
+    assert R.pins("fits") == [] and R.pins("table") == []
 
 
 def test_the_gpu_pod_keeps_off_every_node_a_builder_keeps_off(tmp_path, monkeypatch):
@@ -167,3 +167,11 @@ def test_the_control_alone_and_its_tolerance():
     a = np.array([100.0, 1.0, 0.0], np.float16)
     assert c.beyond_step(a, a + np.array([0.0625, 0, 0], np.float16)) <= 0 < 0.06 < c.beyond_step(a, a + np.array([0.125, 0, 0], np.float16))
     assert set(c.CONTROLS) == set(R.CONTROLS)
+
+
+def test_the_fine_tuning_runs_on_the_builders_gpus():
+    """22 Dec: the rows' pod took an 11 GB card, which the real jobs do not use, and ran out of memory."""
+    for group in ("search", "rows", "full"):
+        e, = R.pins(group)
+        assert e["key"] == "nvidia.com/gpu.product" and "Tesla-V100-SXM2-32GB" in e["values"] and not any("2080" in v for v in e["values"])
+    assert R.pins("tokens") == []

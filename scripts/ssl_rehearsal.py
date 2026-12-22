@@ -160,11 +160,12 @@ def node_rules(group: str) -> list:
             for e in t["matchExpressions"]]
 
 
-def cpu_pin(group: str) -> list:
-    """The node expressions by which the group's builders pin a job to one CPU model (the bootstraps), for the pod."""
+def pins(group: str) -> list:
+    """The node expressions by which the group's builders pin a job to one CPU model (the bootstraps) or to a list of GPUs
+    (fine-tuning: an 11 GB card runs out of memory), for the pod."""
     out = []
     for e in node_rules(group):
-        if (e["key"].startswith("feature.node") or (e["key"], e["operator"]) == ("kubernetes.io/hostname", "In")) and e not in out:
+        if (e["key"].startswith("feature.node") or e["operator"] == "In" and e["key"] in ("kubernetes.io/hostname", "nvidia.com/gpu.product")) and e not in out:
             out.append(e)
     return out
 
@@ -303,7 +304,7 @@ def main(argv=None) -> int:
             if a.no_gpu:
                 todo = [(n, s.replace(GPU_TEST, "gpu_ok () { true; }").replace(GPU_PROBE, "true")
                          .replace("NUM_THREADS=4", "NUM_THREADS=16"), e) for n, s, e in todo]
-            text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=[] if gpu else cpu_pin(g),
+            text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=pins(g),
                         off=bad_nodes("tokens") if gpu else ())
             print(f"{g}: {len(todo)} steps")
         p = OUT_DIR / f"job-ssl-proof-{g}-raunav.yaml"
