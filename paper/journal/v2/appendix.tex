@@ -113,8 +113,8 @@ histograms from the training and validation partitions combined. The downstream
 training pool therefore contributes to the estimated sampling distributions,
 although its jets never enter a pretraining minibatch. The QCD sample
 contains some generated jets passed through the detector simulation more than once,
-and \VSplitTwinPct\% of the jets used to train the JetClass-II probe share a generated jet
-with a pretraining file. No test jet does. The test partition
+and \VSplitTwinPct\% of the jets used to train the \Kfull-class probes and \VSplitTwinPairPct\% of those
+used to train the binary probes share a generated jet with a pretraining file. No test jet does. The test partition
 contributes to neither the histograms nor checkpoint selection.
 
 We use the generator labels supplied with the jets. Each visible decay product
@@ -134,8 +134,9 @@ and then decreases to \DesignLrEndPercent{} of its initial value.
 We select the checkpoint with the highest validation accuracy on the pretraining
 labels among the final ten epochs.
 We trained the models on \ComputeGpuTypes{} graphics processing units (GPUs).
-Pretraining required \ComputeTotalGpuHours{} GPU hours, while fine-tuning and evaluation
-of frozen features required approximately \MlstFtGpuHours{} and 340 GPU hours, respectively.
+Pretraining the reported models required \ComputeTotalGpuHours{} GPU hours. Fine-tuning, including
+preliminary runs and learning-rate scans, required approximately \MlstFtGpuHours{} GPU hours, and the
+evaluation of frozen features approximately \VFrozenGpuHours.
 Figure~\ref{fig:validation} shows the validation accuracy during pretraining, with each model evaluated on its own
 label set.
 
@@ -155,7 +156,7 @@ For the binary probes, we draw up to \JcBalPairTrainPerSide{} jets per side for 
 validation and up to \JcBalPairTestPerSide{} per side for testing. We reserve a random tenth of the
 first sample for validation.
 At \VSmallN{} training jets, half per side, we average the rejection over \VSmallDrawsWord{}
-disjoint training samples.
+disjoint training samples, whereas the \Kfull-class accuracy comes from a single sample per model.
 For $X\to gg$ versus $X\to q\bar q$, we use the jets of these two classes in the multiclass
 samples, again reserving a tenth of the training jets for validation.
 We train the JetClass probe on \LpNTrainMaxJci{} jets and the top-tagging and quark--gluon probes on
@@ -172,8 +173,8 @@ For the flavor comparisons we linearly interpolate the empirical receiver
 operating characteristic curve at the specified signal or background efficiency.
 To check the minimum background count for rejection, we use the highest score
 threshold that retains at least the requested fraction of signal jets.
-Several thresholds can give the same signal efficiency, so this count can
-differ slightly from the interpolated background efficiency times the sample size.
+Several thresholds can give the same signal efficiency. The interpolation then uses the lowest of
+them, so this count can differ slightly from the interpolated background efficiency times the sample size.
 
 The untrained networks have random weights and batch-normalization statistics computed from
 \DesignBnJets{} pretraining jets.
@@ -264,7 +265,7 @@ classification head has a fixed learning rate of \FtHeadCap.
 For training from scratch, we hold the initial rate constant for \DesignLrFlatPercent{} of the steps
 and then decrease it to \DesignLrEndPercent{} of its initial value.
 
-We scan learning rates spaced by factors of approximately three.
+We scan learning rates spaced by factors of approximately three to ten.
 For each task and training sample size, we choose the rate that maximizes the mean validation accuracy
 of one pretraining run of the \Kfull-class model and one of the \Kcoarse-class model, and use it for all models pretrained on labels.
 We select the rate for training from scratch separately. We exclude rates at which a run reached a
@@ -274,7 +275,8 @@ Table~\ref{tab:rates} lists the learning rates and numbers of optimizer steps.
 For top tagging and quark--gluon discrimination, we follow Ref.~\cite{part} and fine-tune for
 \LitPartFtEpochs{} epochs.
 The learning rate is \MlstFtLr{} for the pretrained layers and \MlstFtHeadMult{} times this value for
-the new classification head.
+the new classification head. Training from scratch starts from a rate of \MlstFtRefLr{} for all layers, with the
+schedule described above.
 In the published top-tagging files, \VSplitTopPct\% of the test jets also occur in the training sample.
 
 \input{tables/table_rates_compact}
@@ -296,10 +298,16 @@ both the mean and the standard deviation of each curve by the mean of the
 We estimate the contribution of the finite test sample to JetClass-II accuracy
 using \EvTestBootReplicas{} bootstrap samples drawn with replacement within each
 class. We resample the same jets for all models.
-For linear probes the median bootstrap standard deviation across models is
+For the linear probes on the nested and mass-regression models, the median bootstrap standard deviation is
 \EvTestSdLpJcTwoPts{} percentage points.
 For the difference in mean accuracy between the \Kfull- and \Kcoarse-class models,
 the bootstrap standard deviation is \EvTestBootDiffLpJcTwoPts{} points.
+The signal efficiencies at 1\% background acceptance are less precise. For $X\to b\bar b$ versus
+$X\to c\bar c$ the multiclass test sample contains \VEffTestNSide{} jets per side, so \VEffTestNPass{} charm jets
+define the threshold. The bootstrap standard deviation of the difference between the \Kfull- and
+\Kcoarse-class models is \VEffTestDiffLin, \VEffTestDiffAttn{} and \VEffTestDiffFt{} points for the linear
+probe, the attentive probe and fine-tuning. For each flavor-boundary grouping with the attentive probe
+it is \VEffTestFlav{} points.
 For comparison, the binomial standard deviations of a single fine-tuned
 \Kfull-class model's accuracy are approximately \VTestSdTopPts{} points for top
 tagging and \VTestSdQgPts{} points for quark--gluon discrimination.

@@ -115,8 +115,6 @@ ALLOWED = {
     "10000": "TeX's infinite penalty for widows and clubs in the preamble (checkpoint.tex), a layout setting",
     "5.5": "the version of the AI tool named in the AI disclosure statement of the Acknowledgments (IOP policy; RW-C 3), "
            "not a result",
-    "340": "the frozen-feature GPU-hours of Appendix B, from a read-only audit of the job records "
-           "(docs/ops/probe_gpuh_1214.txt, 14 Dec 2026), not a build quantity (user 14 Dec plan, step 2)",
 }
 
 # Contexts whose digits are never claims about data.

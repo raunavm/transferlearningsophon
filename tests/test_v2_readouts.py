@@ -104,7 +104,7 @@ def test_the_mean_token_fits_are_shown_only_complete_and_of_their_run(tmp_path):
 
 def test_jets_shared_between_samples(tmp_path):
     """The two shares of appendix A and B, and a downstream jet in a pretraining file or a lost control stops the build."""
-    assert VR.split_overlaps(DATA) == {"VSplitTwinPct": "0.3", "VSplitTopPct": "1.2"}
+    assert VR.split_overlaps(DATA) == {"VSplitTwinPct": "0.3", "VSplitTwinPairPct": "1.5", "VSplitTopPct": "1.2"}
     good = json.loads((DATA / "checks/split_jets.json").read_text())
     (tmp_path / "checks").mkdir()
     for name, key, n in (("qg/test", "D", 1), ("jc2_bal/val_fixed", "B", 1), ("jc2_bal/test", "G", 1),
@@ -114,6 +114,30 @@ def test_jets_shared_between_samples(tmp_path):
         (tmp_path / "checks/split_jets.json").write_text(json.dumps(bad))
         with pytest.raises(SystemExit):
             VR.split_overlaps(tmp_path)
+
+
+def test_the_test_sample_spread_of_the_efficiencies(built, tmp_path):
+    """Appendix B.5: figure 2's means, the printed spreads by hand, and a difference within the spread stops the build."""
+    out, effs, _ = built
+    doc = json.loads((DATA / "checks/eff_test_spread.json").read_text())
+    for w in VR.EFF_DIRS:
+        d = doc[w]["bb_vs_cc"]["differences"]["L188-R16_Q1"]
+        assert val(out, f"VReadEff{w}BbFullCoarseRaw")[0] == pytest.approx(d["mean"], abs=0.006)
+        assert out[f"VEffTestDiff{w}"] == f"{d['sd_test']:.1f}"
+    assert int(out["VEffTestNSide"].replace("{,}", "")) == doc["Lin"]["bb_vs_cc"]["n_signal"]
+    (tmp_path / "checks").mkdir()
+    for key, x in (("sd_test", 5.0), ("mean", 0.0)):
+        bad = copy.deepcopy(doc)
+        bad["Attn"]["bb_vs_cc"]["differences"]["L188-R16_Q1"][key] = x
+        (tmp_path / "checks/eff_test_spread.json").write_text(json.dumps(bad))
+        with pytest.raises(SystemExit):
+            VR.test_spread(tmp_path, effs)
+
+
+def test_frozen_feature_gpu_hours():
+    """The 340 hours of the job records and the attentive probes' own clocks (62.9 h)."""
+    s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in (DATA / "attn").glob("*.json"))
+    assert s / 3600 == pytest.approx(62.9, abs=0.1) and VR.frozen_gpu_hours(DATA) == "400"
 
 
 def test_the_comparison_at_1000_jets(built):

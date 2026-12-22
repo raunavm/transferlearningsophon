@@ -186,6 +186,8 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(flavor(data, runs))
     out["VXbsNearFull"] = closest_class(data, runs["L188"])
     out.update(split_overlaps(data))
+    out.update(test_spread(data, effs))
+    out["VFrozenGpuHours"] = frozen_gpu_hours(data)
     out.update(small_sample(small_values(data, mem)))
     init = [100 * json.loads((data / f"attn/{m}.json").read_text())["test_accuracy"] for m in R.INIT_BN_MODELS]
     out["VReadAttnAccInit"] = f"{np.mean(init):.1f}"
@@ -231,7 +233,9 @@ def split_overlaps(data: pathlib.Path) -> dict:
         if hit:
             raise SystemExit(f"FATAL: v2_readouts: {name} shares jets with pretraining: {hit}")
     twin, top = d["sets"]["jc2_bal/train_N1000000_s1"], d["top_test_jets_in_training"]
+    pair = d["sets"]["jc2_bal/pairs_train"]
     return {"VSplitTwinPct": f"{100 * twin['in_pretraining']['G'] / twin['jets']:.1f}",
+            "VSplitTwinPairPct": f"{100 * pair['in_pretraining']['G'] / pair['jets']:.1f}",
             "VSplitTopPct": f"{100 * np.mean(list(top.values())) / d['sets']['top/test']['jets']:.1f}"}
 
 
@@ -264,6 +268,44 @@ def small_sample(v: dict) -> dict:
         for a, aw in (("L188", "Full"), ("RAND", "Rand")):
             out[f"VSmall{w}{aw}Raw"] = raw(np.mean(v[q][a]), np.std(v[q][a], ddof=1))
     return out
+
+
+def test_spread(data: pathlib.Path, effs: dict) -> dict:
+    """Appendix B.5: the test sample's share of the X->bb efficiency at 1% X->cc (experiments/EVAL/eff_test_spread.py,
+    bootstrap). The build stops when its means are not figure 2's, or when a difference the text states between nested
+    sets is not above three times the runs' and the test sample's spread in quadrature."""
+    doc = json.loads((data / "checks/eff_test_spread.json").read_text())
+    out, bad = {}, []
+    for w in EFF_DIRS:
+        d = doc[w]["bb_vs_cc"]
+        for a, b, step in STEPS:
+            if f"{a}-{b}" in d["differences"] and "RAND" not in (a, b):
+                m, sd = effs[w, "Bb", step]
+                t = d["differences"][f"{a}-{b}"]
+                if abs(m - t["mean"]) > 1e-3:
+                    raise SystemExit(f"FATAL: v2_readouts: {w} {a}-{b}: {m} in figure 2, {t['mean']} resampled")
+                if step in ("FullCoarse", "MidCoarse") and not m > 3 * np.hypot(sd, t["sd_test"]):
+                    bad.append((w, step, m, sd, t["sd_test"]))
+        out[f"VEffTestDiff{w}"] = f"{d['differences']['L188-R16_Q1']['sd_test']:.1f}"
+    if bad:
+        raise SystemExit(f"FATAL: v2_readouts: bottom efficiency differences within the test sample's spread: {bad}")
+    d = doc["Attn"]["bb_vs_cc"]
+    flav = {f"{d['sets'][a]['sd_test']:.1f}" for a in ("FLAV_F0", "FLAV_F1R", "FLAV_F1")}
+    out["VEffTestFlav"] = " to ".join(sorted(flav)[::max(len(flav) - 1, 1)])
+    if d["n_signal"] != d["n_background"]:
+        raise SystemExit("FATAL: v2_readouts: X->bb vs X->cc test sides differ")
+    out["VEffTestNSide"] = f"{d['n_signal']:,}".replace(",", "{,}")
+    out["VEffTestNPass"] = f"{d['n_background'] / 100:.0f}"
+    return out
+
+
+FROZEN_GPU_HOURS = 340      # extraction and resonance fits, docs/ops/probe_gpuh_1214.txt; before the attentive probes
+
+
+def frozen_gpu_hours(data: pathlib.Path) -> str:
+    """The frozen-feature evaluations' GPU hours: FROZEN_GPU_HOURS and the attentive probes' own, to ten hours."""
+    s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in sorted((data / "attn").glob("*.json")))
+    return f"{round(FROZEN_GPU_HOURS + s / 3600, -1):.0f}"
 
 
 def closest_class(data: pathlib.Path, runs: list) -> str:

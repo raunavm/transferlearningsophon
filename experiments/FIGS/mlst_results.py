@@ -6789,7 +6789,7 @@ def compute_macros(em, comp, runs, hours, index, fmt_int, extra=()) -> None:
              "highest share of a label set's GPU-hours on that type")
     paper_runs = set(_pretrained(runs))
     em.macro("ComputeRunsDone", str(len(paper_runs & set(comp))), index, "paper runs with a compute record (count)")
-    types = sorted({gpu_name(e["device"]) for m, c in comp.items() if m in paper_runs or m == KIN_MODEL for e in c["epochs"]})
+    types = sorted({gpu_name(e["device"]) for m, c in comp.items() if m in paper_runs for e in c["epochs"]})
     t = ", ".join(types[:-1]) + " and " + types[-1] if len(types) > 1 else (types[0] if types else r"\pending{compute}")
     em.macro("ComputeGpuTypes", t, index, "GPU types any finished paper run trained on")
     em.macro("MlstComputeGpuTypes", t, index, "GPU types of the pretraining runs the paper reports")
