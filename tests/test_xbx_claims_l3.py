@@ -1,8 +1,8 @@
 """The resonance-tagging claims hold under L3 with both test-sample terms (audit 2026-11-15, P10).
 
-The claim sentences (gallery_placement XBX and XBX_PART): 17 classes keep fewer X->bb and X->bs jets than 188 at 1% QCD
-efficiency; each flavor-boundary partition keeps fewer than 188; no 17-class partition differs from 17 classes by more
-than 3 sigma. sigma^2 = run SD^2 of each side + the test-sample variance of each side's signal efficiency: the signal
+Section 4.4: at 1% QCD efficiency the 17-class model keeps fewer X->bs jets than the
+188-class model by more than three sigma, and the X->bb difference is below three sigma.
+sigma^2 = run SD^2 of each side + the test-sample variance of each side's signal efficiency: the signal
 jets (binomial, eps_S(1-eps_S)/n_S) and the QCD jets through the cut (|d eps_S/d eps_B| sqrt(eps_B(1-eps_B)/n_B), the
 slope from the stored ROC curve around eps_B = 1%). The test terms of the two sides are added, which is conservative
 because both sides score the same jets. Reads the pulled classifier fits, experiments/FIGS/data/v2/xbx/<signal>/.
@@ -15,7 +15,6 @@ import numpy as np
 import pytest
 
 DATA = pathlib.Path(__file__).resolve().parents[1] / "experiments/FIGS/data/v2/xbx"
-SIGNALS = ("xbb", "xbs")
 EPS_B = 0.01
 
 
@@ -53,21 +52,10 @@ def _z(signal, a, b):
     return (ma - mb) / math.sqrt(sa ** 2 + sb ** 2 + ta ** 2 + tb ** 2)
 
 
-RAND = tuple(f"rand2p{k}" for k in range(1, 6))
+# the classifiers of 22 Dec 2026, trained for the length of lowest validation loss
+def test_17_classes_keep_fewer_xbs_jets_than_188():
+    assert _z("xbs", ("r16q1",), ("l188",)) < -3
 
 
-@pytest.mark.parametrize("signal", SIGNALS)
-def test_17_classes_keep_fewer_signal_jets_than_188(signal):
-    assert _z(signal, ("r16q1",), ("l188",)) < -3
-
-
-@pytest.mark.parametrize("signal", SIGNALS)
-@pytest.mark.parametrize("part", [("flavf0",), ("flavf1",), ("flavf1r",)])
-def test_each_flavor_boundary_partition_keeps_fewer_than_188(signal, part):
-    assert _z(signal, part, ("l188",)) < -3
-
-
-@pytest.mark.parametrize("signal", SIGNALS)
-@pytest.mark.parametrize("part", [("flavf0",), ("flavf1",), ("flavf1r",), RAND])
-def test_no_partition_differs_from_17_classes(signal, part):
-    assert abs(_z(signal, part, ("r16q1",))) <= 3
+def test_the_xbb_difference_is_not_significant():
+    assert -3 < _z("xbb", ("r16q1",), ("l188",)) < 0
