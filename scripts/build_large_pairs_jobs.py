@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ssl_guards  # noqa: E402
 
-OUT_DIR = ROOT / "experiments/EVAL/k8s/v2"
+RAN = OUT_DIR = ROOT / "experiments/EVAL/k8s/v2"
 D = "/data/results/eval/large_pairs"
 SCORES = "python3 experiments/EVAL/large_pair_scores.py --out {} --group {} --shard ${{JOB_COMPLETION_INDEX}} {}"
 REJ = f"python3 experiments/EVAL/large_pair_rejection.py --scores {D} --more --flavor-runs 3"
@@ -36,7 +36,7 @@ MODES = {     # networks scored (0: a rejection job), its commands, what the spe
 def spec(mode: str, tag: str) -> str:
     n, commands, what = MODES[mode]
     base = "added" if n else "rej2"
-    text = (OUT_DIR / f"job-large-pairs-{base}-raunav.yaml").read_text()
+    text = (RAN / f"job-large-pairs-{base}-raunav.yaml").read_text()
     out, done = [], False
     for ln in text.splitlines():
         s = ln.strip()

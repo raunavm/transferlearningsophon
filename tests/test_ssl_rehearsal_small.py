@@ -107,6 +107,10 @@ def test_without_a_gpu_only_the_gpu_test_changes(tmp_path, monkeypatch):
     texts = [s for _n, s, _e in R.steps("tokens", "REF") if "gpu_ok ()" in s]
     assert texts and all(s.count(R.GPU_TEST) == 1 for s in texts)
     monkeypatch.setattr(R, "OUT_DIR", tmp_path)
+    with pytest.raises(SystemExit, match="lacks checks"):              # a commit without the guards is not rehearsed
+        R.main(["--commit", SHA, "--no-gpu", "tokens"])
+    assert not list(tmp_path.iterdir())
+    monkeypatch.setattr(R.ssl_guards, "missing", lambda commit: [])
     R.main(["--commit", SHA, "--no-gpu", "tokens"])
     d = yaml.safe_load((tmp_path / "job-ssl-proof-tokens-raunav.yaml").read_text())
     c, = d["spec"]["template"]["spec"]["containers"]
