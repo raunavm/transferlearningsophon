@@ -110,6 +110,7 @@ def test_the_gpu_pod_keeps_off_every_node_a_builder_keeps_off(tmp_path, monkeypa
     off = R.bad_nodes("tokens")
     assert "k8s-haosu-12.sdsc.optiputer.net" in off
     monkeypatch.setattr(R, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(R.ssl_guards, "missing", lambda commit: [])     # SHA is an older commit; the guards have their own test
     R.main(["--commit", SHA, "tokens"])
     d = yaml.safe_load((tmp_path / "job-ssl-proof-tokens-raunav.yaml").read_text())
     t, = d["spec"]["template"]["spec"]["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
