@@ -4198,3 +4198,15 @@ mtx2-tests-story8-13cb5bf-raunav,2026-12-22T20:57Z,running,full suite of the PI 
 large-pairs-added-raunav,2026-12-22T20:57Z,complete,"flavor-boundary runs and untrained networks scored on the large samples, 16 networks",experiments/EVAL/k8s/v2/job-large-pairs-added-raunav.yaml
 large-pairs-rej2-raunav,2026-12-22T20:57Z,complete,rejections and curves of all networks on the large samples; the numbers of the first ones are unchanged,experiments/EVAL/k8s/v2/job-large-pairs-rej2-raunav.yaml
 render-checkpoint-13cb5bf-raunav,2026-12-22T20:57Z,running,"PI draft, first render with all numbers",experiments/FIGS/k8s/job-render-checkpoint-13cb5bf-raunav.yaml
+mtx2-tests-evmerge-ea6e260-raunav,2026-12-22T20:57Z,running,tests of the merged files,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evmerge-ea6e260-raunav.yaml
+ssl-proof-stage-untrained-raunav,2026-12-22T20:58Z,complete,"rehearsal: stand-in of the untrained network for the control; result: staged beside run 2's start, 23 s",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-stage-untrained-raunav.yaml
+ssl-proof-rows-raunav,2026-12-22T20:58Z,failed,"rehearsal: fine-tuning rows, 1 GPU, 0.10 h; result: out of memory on an 11 GB RTX 2080 Ti, which the real jobs do not use; the pod gets their list of GPUs",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-rows-raunav.yaml
+ssl-proof-control-raunav,2026-12-22T20:58Z,running,"rehearsal: both controls, 1 GPU, code ssl-eval ea6e260c",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-control-raunav.yaml
+ssl-proof-scores-raunav,2026-12-22T20:58Z,running,"rehearsal: class-pair curves and bootstraps, repeated with their inputs, CPU, code ssl-eval ea6e260c",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-scores-raunav.yaml
+ssl-proof-scores-raunav,2026-12-22T21:03Z,complete,"rehearsal: class-pair curves and bootstraps, repeated; result: all 4 steps passed",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-scores-raunav.yaml
+mtx2-tests-sslproof9-a265f02-raunav,2026-12-22T21:03Z,running,"rehearsal takes the builders' list of GPUs (ssl-proof)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslproof9-a265f02-raunav.yaml
+mtx2-tests-evmerge2-c850a5c-raunav,2026-12-22T21:04Z,running,repaired rehearsal test,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evmerge2-c850a5c-raunav.yaml
+mtx2-tests-sslproof9-a265f02-raunav,2026-12-22T21:05Z,complete,"rehearsal takes the builders' list of GPUs (ssl-proof); result: 14 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslproof9-a265f02-raunav.yaml
+render-checkpoint-13cb5bf-raunav,2026-12-22T21:07Z,complete,"45 pages; read in full; four statements on uncertainties and one row name corrected in cee4d0b, 516ecf3",experiments/FIGS/k8s/job-render-checkpoint-13cb5bf-raunav.yaml
+render-checkpoint-516ecf3-raunav,2026-12-22T21:07Z,running,PI draft after the reading,experiments/FIGS/k8s/job-render-checkpoint-516ecf3-raunav.yaml
+mtx2-tests-ev4-1025d1b-raunav,2026-12-22T21:07Z,failed,the node went down at 8%; repeated with the final suite of ssl-eval,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev4-1025d1b-raunav.yaml
