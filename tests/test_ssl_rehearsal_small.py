@@ -110,4 +110,4 @@ def test_without_a_gpu_only_the_gpu_test_changes(tmp_path, monkeypatch):
     R.main(["--commit", SHA, "--no-gpu", "tokens"])
     d = yaml.safe_load((tmp_path / "job-ssl-proof-tokens-raunav.yaml").read_text())
     c, = d["spec"]["template"]["spec"]["containers"]
-    assert "nvidia.com/gpu" not in c["resources"]["requests"] and R.GPU_TEST not in c["args"][0]
+    assert "nvidia.com/gpu" not in c["resources"]["requests"] and not any(x in c["args"][0] for x in (R.GPU_TEST, "gpu_probe"))

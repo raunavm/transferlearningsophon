@@ -83,6 +83,7 @@ TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q 
          f"for F in {SHORT}; do cp $F /workspace/tree/$F; done\n"
          "python3 experiments/EVAL/ssl_table_rehearsal.py @WHAT@ --tree /workspace/tree --out /data/pull/@TREE@")
 GPU_TEST = """gpu_ok () { timeout 300 python3 -c 'import torch; torch.ones(8, device="cuda").add_(1).sum().item()' >/dev/null 2>&1; }"""
+GPU_PROBE = "python3 experiments/FT/gpu_probe.py || { sleep 120; exit 43; }"
 CONTROLS = ("mtx-ctl188-s1", "mtx-ctlinit-s1")      # stage_ssl_rehearsal.py: stored networks in the self-supervised form
 
 
@@ -250,7 +251,7 @@ def main(argv=None) -> int:
     ap.add_argument("--commit", required=True, help="the full sha, pushed, the pods run")
     ap.add_argument("--ref", default="ssl-proof", help="the branch name the pods make at that commit")
     ap.add_argument("--no-gpu", action="store_true", help="tokens: on 16 CPUs (the networks fall back to the CPU); the steps' "
-                    "test for a working GPU is answered yes, 16 threads for 4")
+                    "tests for a working GPU are answered yes, 16 threads for 4")
     ap.add_argument("--tree", help="table: the full sha, pushed, whose pull script and tables are built")
     ap.add_argument("groups", nargs="+", choices=("stage", *GROUPS))
     a = ap.parse_args(argv)
@@ -268,7 +269,8 @@ def main(argv=None) -> int:
                 ap.error("table needs --tree SHA")
             todo = table_steps(a.tree) if g == "table" else steps(g, a.ref)
             if a.no_gpu:
-                todo = [(n, s.replace(GPU_TEST, "gpu_ok () { true; }").replace("NUM_THREADS=4", "NUM_THREADS=16"), e) for n, s, e in todo]
+                todo = [(n, s.replace(GPU_TEST, "gpu_ok () { true; }").replace(GPU_PROBE, "true")
+                         .replace("NUM_THREADS=4", "NUM_THREADS=16"), e) for n, s, e in todo]
             text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=[] if gpu else cpu_pin(g))
             print(f"{g}: {len(todo)} steps")
         p = OUT_DIR / f"job-ssl-proof-{g}-raunav.yaml"
