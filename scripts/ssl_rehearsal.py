@@ -79,7 +79,7 @@ CONTROL = "set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q
 SCAN = ("set -euo pipefail\ncd /workspace/cache\npython3 - rate_search < experiments/FIGS/pull_mlst_data.py > /data/steps/rate_scan_ssl.json\n"
         "python3 experiments/FT/rate_search.py /data/steps/rate_scan_ssl.json --ssl")
 BEFORE = {"scores": [("supervised-curves", SUPERVISED)]}
-AFTER = {"tokens": [("control", CONTROL)], "control": [("control", CONTROL)], "rows": [("rate-scan", SCAN)]}
+AFTER = {"tokens": [("control", CONTROL)], "control": [("control-counts", CONTROL + "/counts")], "rows": [("rate-scan", SCAN)]}
 # the pull, merge and table build in a checkout of the paper's branch, with the two files that know the rehearsal's schedule
 SHORT = "scripts/build_ft_budget_jobs.py experiments/FT/rate_search.py configs/arms/ssl_rehearsal.json"
 TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7\n"

@@ -155,7 +155,7 @@ def test_the_large_sample_steps_read_their_own_index():
 
 def test_the_control_alone_and_its_tolerance():
     """One float16 step at the value's own size is the stored arrays' rounding; two steps are not."""
-    assert [n for n, _s, _e in R.steps("control", "REF")] == ["control-pooled-x.0", "control-pooled-x.1", "control"]
+    assert [n for n, _s, _e in R.steps("control", "REF")] == ["control-pooled-x.0", "control-pooled-x.1", "control-counts"]
     assert "stage_ssl_rehearsal.py --root /data/results/eval/ssl_proof_1222/root untrained\n" in R.stage_spec("REF", SHA, "untrained", "stage-untrained")
     c = _load("ssl_path_control", "experiments/EVAL/ssl_path_control.py")
     a = np.array([100.0, 1.0, 0.0], np.float16)
