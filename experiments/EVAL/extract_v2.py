@@ -325,10 +325,10 @@ def load_headless(model, path: pathlib.Path) -> dict:
     if any(k.startswith("mod.fc.") for k in state):
         raise SystemExit(f"FATAL: {path} carries an output layer")
     # an epoch's file must hold a trained network, not the trunk the run started from
-    init = path.parent / INIT_FILE
-    if kind == "init_trunk" and path.name.startswith("net_epoch-"):
+    init, epoch = path.parent / INIT_FILE, path.name.startswith("net_epoch-")
+    if epoch and kind == "init_trunk":
         raise SystemExit(f"FATAL: {path} holds an initial trunk, not a trained epoch")
-    if kind == "mpm" and init.exists():
+    if epoch and kind == "mpm" and init.exists():
         start = {f"mod.{k}": v for k, v in torch.load(str(init), map_location="cpu", weights_only=True)["trunk"].items()
                  if k.startswith("blocks.")}
         if start and all(k in state and torch.equal(state[k], v) for k, v in start.items()):
