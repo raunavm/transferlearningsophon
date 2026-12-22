@@ -49,11 +49,11 @@ XBX = [XB, "--ssl-tag", TAG, "--pin-not-yet-tagged"]
 BUDGET = [BU, "--tag", TAG, "--storage-line", "90"]
 # group: (GPU, cpu, memory, deadline in seconds, [(builder's command, the specs taken by a part of their name)])
 GROUPS = {
-    "tokens": (True, 4, "48Gi", 3600, [([JB, "--tag", TAG, "pooled-ssl", "--models", *SSL], ""),
+    "tokens": (True, 4, "24Gi", 3600, [([JB, "--tag", TAG, "pooled-ssl", "--models", *SSL], ""),
                                        ([JB, "--tag", TAG, "attn", "--models", *SSL], ""), (XBX, "-ssl-x-")]),
-    "search": (True, 4, "48Gi", 5400, [([*BUDGET, "ssl-search"], ""), ([*BUDGET, "ssl-ext"], "")]),
-    "rows": (True, 4, "48Gi", 5400, [([*BUDGET, "ssl-rows"], "")]),
-    "full": (True, 4, "48Gi", 5400, [([FT, "--ssl-full", TAG], "")]),
+    "search": (True, 4, "24Gi", 5400, [([*BUDGET, "ssl-search"], ""), ([*BUDGET, "ssl-ext"], "")]),
+    "rows": (True, 4, "24Gi", 5400, [([*BUDGET, "ssl-rows"], "")]),
+    "full": (True, 4, "24Gi", 5400, [([FT, "--ssl-full", TAG], "")]),
     "fits": (False, 8, "24Gi", 7200, [([JB, "--tag", TAG, "pooledfit-ssl", "--models", *SSL], ""), (XBX, "-ssl-fit-")]),
     "scores": (False, 8, "24Gi", 7200, [([GA, "--tag", TAG, "--mode", "pairs188-ssl", "--storage-line", "90"], ""),
                                         ([BO, "--tag", TAG, "--ssl", "pooled"], ""), ([BO, "--tag", TAG, "--ssl", "attn"], "")]),
@@ -178,8 +178,7 @@ def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, de
     res = {"memory": mem, "cpu": str(cpu), "ephemeral-storage": "20Gi", **({"nvidia.com/gpu": "1"} if gpu else {})}
     where = [{"key": "topology.kubernetes.io/region", "operator": "In", "values": ["us-west"]}]
     if gpu:
-        where += [{"key": "nvidia.com/gpu.product", "operator": "In", "values": list(launch.V2_FT_GPU)},
-                  {"key": "kubernetes.io/hostname", "operator": "NotIn", "values": list(launch.V2_BAD_NODES + launch.V2_LATER_BAD_NODES)}]
+        where += [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": list(launch.V2_BAD_NODES + launch.V2_LATER_BAD_NODES)}]
     field = lambda n, p: {"name": n, "valueFrom": {"fieldRef": {"fieldPath": p}}}      # noqa: E731
     mount = {"name": "data", "mountPath": "/data", **({} if whole else {"subPath": SCRATCH})}
     name = f"ssl-proof-{group}-raunav"
