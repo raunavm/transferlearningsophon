@@ -3982,14 +3982,25 @@ audit-d3-raunav,2026-12-21T22:58Z,launched,"planted-bug audit: more cores",exper
 audit-d4-raunav,2026-12-21T22:59Z,launched,"planted-bug audit: more cores",experiments/AUDIT/k8s/job-audit-d4-raunav.yaml
 mtx2-tests-tf32-6e76ee5-raunav,2026-12-21T22:57Z,done,"tf32 test after the ip check fix (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-tf32-6e76ee5-raunav.yaml
 render-checkpoint-6e76ee5-raunav,2026-12-21T22:59Z,done,"journal version layout",experiments/FIGS/k8s/job-render-checkpoint-6e76ee5-raunav.yaml
-mtx2-tests-suite1-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 1 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite1-6e76ee5-raunav.yaml
-mtx2-tests-suite2-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 2 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite2-6e76ee5-raunav.yaml
-mtx2-tests-suite3-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 3 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite3-6e76ee5-raunav.yaml
-mtx2-tests-suite4-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 4 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite4-6e76ee5-raunav.yaml
-mtx2-tests-suite5-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 5 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite5-6e76ee5-raunav.yaml
-mtx2-tests-suite6-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 6 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite6-6e76ee5-raunav.yaml
-mtx2-tests-suite7-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 7 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite7-6e76ee5-raunav.yaml
-mtx2-tests-suite8-6e76ee5-raunav,2026-12-21T22:58Z,launched,"full suite part 8 of 8 (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite8-6e76ee5-raunav.yaml
+mtx2-tests-suite1-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 1: 529 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite1-6e76ee5-raunav.yaml
+mtx2-tests-suite2-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 2: 527 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite2-6e76ee5-raunav.yaml
+mtx2-tests-suite3-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 3: 296 passed 1 failed (fixed 15c0da1f)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite3-6e76ee5-raunav.yaml
+mtx2-tests-suite4-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 4: 1069 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite4-6e76ee5-raunav.yaml
+mtx2-tests-suite5-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 5: 728 passed 7 failed (fixed fccdba0f)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite5-6e76ee5-raunav.yaml
+mtx2-tests-suite6-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 6: 348 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite6-6e76ee5-raunav.yaml
+mtx2-tests-suite7-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 7: 593 passed 1 failed (fixed fccdba0f)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite7-6e76ee5-raunav.yaml
+mtx2-tests-suite8-6e76ee5-raunav,2026-12-21T22:58Z,completed,"full suite part 8: 386 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-suite8-6e76ee5-raunav.yaml
 ssl-bench-raunav,2026-12-21T23:57Z,done,"1 card 1,399 jets/s as it runs, 1,655 faster optimizer + attention; 2 cards 2,851; 4 cards 3,368 (~0.5 GPU-h)",experiments/MTX/k8s/v2/job-ssl-bench-raunav.yaml
 mtx2-tests-macros-15c0da1-raunav,2026-12-21T23:58Z,done,"macro test after its fix (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-macros-15c0da1-raunav.yaml
-ssl-bench2-raunav,2026-12-22T00:08Z,launched,"speed test: fused encoder and decoder blocks",experiments/MTX/k8s/v2/job-ssl-bench2-raunav.yaml
+ssl-bench2-raunav,2026-12-22T00:08Z,deleted,"never started (no four free GPUs); not needed after ssl_fast.py",experiments/MTX/k8s/v2/job-ssl-bench2-raunav.yaml
+mtx2-tests-flavdbg-15c0da1-raunav,2026-12-22T00:10Z,failed,"bad pip flag in the spec, relaunched as flavdbg2",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flavdbg-15c0da1-raunav.yaml
+mtx2-tests-flavdbg2-15c0da1-raunav,2026-12-22T00:12Z,completed,"12 passed 3 failed: new QCD macro and fixtures, fixed fccdba0f",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flavdbg2-15c0da1-raunav.yaml
+ssl-fastcheck-raunav,2026-12-22T00:17Z,launched,"faster training step against the current one, 1 GPU",experiments/MTX/k8s/v2/job-ssl-fastcheck-raunav.yaml
+mtx2-tests-audfix-fccdba0-raunav,2026-12-22T00:17Z,completed,"337 passed 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-audfix-fccdba0-raunav.yaml
+mtx2-tests-audnew-fccdba0-raunav,2026-12-22T00:18Z,completed,"51 passed 0 failed: end-to-end tests of the evaluation scripts",experiments/MTX/k8s/v2/tests/job-mtx2-tests-audnew-fccdba0-raunav.yaml
+mtx2-tests-sslfast-5423f87-raunav,2026-12-22T00:19Z,completed,"28 passed 1 failed (test did not seed the trimmer), fixed 1fe89a15",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslfast-5423f87-raunav.yaml
+mtx2-tests-sslpv-5423f87-raunav,2026-12-22T00:20Z,launched,"pretraining driver tests after the new option",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslpv-5423f87-raunav.yaml
+mtx2-tests-sslfast2-1fe89a1-raunav,2026-12-22T00:21Z,completed,"65 passed 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslfast2-1fe89a1-raunav.yaml
+mtx2-mpmcfm-s1-fast-raunav,2026-12-22T00:21Z,launched,"run 1 on two GPUs: checks the step then waits for FAST_GO",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-fast-raunav.yaml
+mtx2-mpmcfm-s2-fast-raunav,2026-12-22T00:22Z,launched,"run 2 on two GPUs: checks the step then waits for FAST_GO",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s2-fast-raunav.yaml
+mtx2-mpmcfm-s3-fast-raunav,2026-12-22T00:23Z,launched,"run 3 on two GPUs: checks the step then waits for FAST_GO",experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s3-fast-raunav.yaml
