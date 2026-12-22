@@ -10,10 +10,10 @@ JetClass-II,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcTwo,fine-tuned,16
 JetClass-II,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcTwo,fine-tuned,17 classes,41.005935,40.482586,-0.52334899,0.14264629,1,-1.27628,0.347867,True
 JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, linear probe",RejNinety,frozen,162 classes,1428.6683,1128.7254,-299.94285,156.82863,1,-20.9946,10.9773,False
 JetClass-II,"$X\to b\bar b$ vs $X\to c\bar c$, Rej$_{90\%}$, linear probe",RejNinety,frozen,17 classes,107.56719,101.22994,-6.337257,17.12353,1,-5.89144,15.9189,False
-Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,162 classes,71.68558,71.071608,-0.61397134,0.88127204,1,-0.856478,1.22936,False
-Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,17 classes,65.917603,66.781262,0.86365923,1.2270657,1,1.31021,1.86151,False
-Resonance benchmark,"$X\to bs$, signal efficiency (\%)",Xbs,frozen,162 classes,68.901388,68.032677,-0.86871122,0.65357228,1,-1.2608,0.948562,False
-Resonance benchmark,"$X\to bs$, signal efficiency (\%)",Xbs,frozen,17 classes,59.367885,59.887505,0.51961966,2.066511,1,0.875254,3.48086,False
+Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,162 classes,72.38247,72.274862,-0.10760803,0.88582286,1,-0.148666,1.22381,False
+Resonance benchmark,"$X\to b\bar b$, signal efficiency (\%)",Xbb,frozen,17 classes,70.923473,71.323159,0.39968696,1.500287,1,0.563547,2.11536,False
+Resonance benchmark,"$X\to bs$, signal efficiency (\%)",Xbs,frozen,162 classes,70.437927,69.825901,-0.61202625,0.64810013,1,-0.868887,0.920101,False
+Resonance benchmark,"$X\to bs$, signal efficiency (\%)",Xbs,frozen,17 classes,63.012366,62.73336,-0.2790054,1.8398213,1,-0.442779,2.91978,False
 JetClass,"linear probe, accuracy (\%)",LpJcOne,frozen,162 classes,77.087133,77.387625,0.30049167,0.30017715,1,0.389808,0.3894,False
 JetClass,"linear probe, accuracy (\%)",LpJcOne,frozen,17 classes,76.05505,76.183325,0.128275,0.28000246,1,0.168661,0.368158,False
 JetClass,"fine-tuned accuracy, \FtSizeESix{} jets (\%)",FtJcOne,fine-tuned,162 classes,84.994833,84.8835,-0.11133333,0.07547616,1,-0.130988,0.0888009,False
