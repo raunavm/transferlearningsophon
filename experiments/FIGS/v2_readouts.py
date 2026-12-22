@@ -105,6 +105,10 @@ def guard(diffs: dict, effs: dict) -> None:
     # 4.2: the random groupings above 43 classes in accuracy (frozen read-outs), below them in bottom-charm (each)
     bad += [(w, "RandMid") for w in ("Lin", "Attn") if not diffs[w, "", "RandMid"][0] > 0]
     bad += [(w, "Bb", "RandMid") for w in ("Lin", "Attn", "Ft") if not effs[w, "Bb", "RandMid"][0] < 0]
+    # 4.1: the QCD labels cost less than one point of efficiency; abstract: a third of the class token's loss is e <-> mu
+    bad += [(w, "QcdB", "FullRes") for w in ("Lin", "Attn", "Ft") if not effs[w, "QcdB", "FullRes"][0] < 1]
+    share = 1 - diffs["Lin", "Lep", "FullCoarse"][0] / diffs["Lin", "", "FullCoarse"][0]
+    bad += [] if 0.30 < share < 0.367 else [("Lin", "e-mu share", share)]
     if bad:
         raise SystemExit(f"FATAL: v2_readouts: the text's statements on the read-outs do not hold: {bad}")
 
@@ -175,6 +179,8 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
         lines.append(f"READOUT eff {w} {p} {d}: {v[0]:+.3f} +- {v[1]:.3f} pts")
     share = lambda x, k: 100 * (1 - x[("Attn",) + k][0] / x[("Lin",) + k][0])        # noqa: E731
     out["VReadClosedAccPct"] = f"{share(diffs, ('', 'FullCoarse')):.0f}"
+    out["VReadClosedLepAccPct"] = f"{share(diffs, ('Lep', 'FullCoarse')):.0f}"
+    out["VReadLeptonShareWord"] = "a third"                 # guard()
     out["VReadClosedBbPct"] = f"{share(effs, ('Bb', 'FullCoarse')):.0f}"
     out.update(attentive_settings(data, [m for ms in mem.values() for m in ms] + list(R.INIT_BN_MODELS)))
     out.update(flavor(data, runs))

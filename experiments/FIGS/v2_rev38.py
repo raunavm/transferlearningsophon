@@ -220,6 +220,10 @@ def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, lis
                     f"{1 / ratios[(pair, arm)]:.1f}"
         mg = [v for a, v in rand.items() if st(a) == "merged"]
         ap = [v for a, v in rand.items() if st(a) == "apart"]
+        if pw == "Bb":      # 4.2: the groupings that merge bb with cc stay above the nested set that merges them too
+            d, sigma = significance(mg, vals["R16_Q1"])
+            if not d > 3 * sigma or not abs(np.mean(ap) - np.mean(mg)) < math.hypot(np.std(ap, ddof=1), np.std(mg, ddof=1)):
+                raise SystemExit(f"FATAL: E2 bb vs cc: random groupings merged {mg}, apart {ap}, 17 classes {vals['R16_Q1']}")
         rng = lambda v: (f"{MT.fmt_one(min(v))}--{MT.fmt_one(max(v))}" if len(v) > 1  # noqa: E731
                          else MT.fmt_one(v[0]) if v else "--")
         out[f"VRejNinetyRand{pw}MergedRange"], out[f"VRejNinetyRand{pw}ApartRange"] = rng(mg), rng(ap)

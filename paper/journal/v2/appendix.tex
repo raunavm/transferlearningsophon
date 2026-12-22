@@ -39,8 +39,9 @@ At 90\% $X\to b\bar b$ efficiency, the mean charm rejection is \VRejNinetyRandBb
 \VRejNinetyRandBbApartWord{} that separate them.
 
 \subsection{Flavor-boundary groupings}\label{app:flavor}
-The three groupings differ from one another only in how they divide four-quark decays, so comparing
-them isolates the effect of a flavor boundary.
+The two groupings with a flavor boundary differ from each other only in how they divide four-quark
+decays. Relative to the grouping without one, both also exchange \VFlavOneBackN{} other classes. The group
+that contains $X\to b\bar b$ and $X\to c\bar c$ is the same in all three.
 We start from the grouping without a flavor boundary. Decays that differ only by an exchange of $b$,
 $c$ and light quarks form one unit, and each unit is assigned as a whole to one of \Kcoarse{} classes with the
 same nominal sampling weights as in the nested set.
@@ -230,8 +231,8 @@ For each pretrained model, we average the signal efficiency at \VXbxEpsB\% QCD
 acceptance over \MlstXbxHeadSeedsWord{} fits of the downstream classifier.
 We also train the full network from scratch on the same samples in \MlstXbxScratchSeedsWord{} runs, with the
 training schedule of Ref.~\cite{sophon}.
-The smaller signal training sample and the use of JetClass-II QCD jets as
-background distinguish this evaluation from the discovery significance
+The use of a single resonance mass for training, the smaller signal sample and the use of
+JetClass-II QCD jets as background distinguish this evaluation from the discovery significance
 study in Ref.~\cite{sophon}. We compare the label sets on the same test jets.
 The mass window contains \VXbxNQcdWindow{} QCD jets, \VXbbNSigWindow{} $X\to b\bar b$ jets and
 \VXbsNSigWindow{} $X\to bs$ jets in the test sample.

@@ -12,7 +12,8 @@ At \VXbxEpsB\% QCD acceptance, the $X\to b\bar b$ classifier accepts
 \VXbbCoarse\% with the nested \Kcoarse-class representation
 (figure~\ref{fig:transfer}(a)). The difference is larger for $X\to bs$,
 where the corresponding efficiencies are \VXbsFull\% and \VXbsCoarse\%
-(figure~\ref{fig:transfer}(b)). Training the full network from scratch on the
+(figure~\ref{fig:transfer}(b)). The benefit of detailed labels thus extends to a
+decay without a pretraining class of its own. Training the full network from scratch on the
 same $X\to bs$ and QCD samples gives only \VXbsScratch\% (table~\ref{tab:resonance}).
 
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
@@ -23,8 +24,7 @@ in the denominator as in equation~\eqref{eq:discriminant}.
 At the same QCD acceptance this gives \VXbbDirectFullOne\% signal efficiency
 for the \Kfull-class model, compared with \VXbbFull\% after fitting a new
 classifier to the frozen features. For $X\to bs$, the output for $X\to bq$ gives
-\VXbsNearFull\%, compared with \VXbsFull\% for the new classifier. The benefit of
-detailed labels thus extends to a decay outside the pretraining classes.
+\VXbsNearFull\%, compared with \VXbsFull\% for the new classifier.
 
 On the separate JetClass sample, the effect of the pretraining labels is
 concentrated in a few decay channels. The difference in overall accuracy
@@ -32,7 +32,7 @@ between linear probes on the \Kfull- and \Kcoarse-class models is only
 \absv{\TpVPdLpJcOneAccCoarseFull} percentage points, but the coarser labels
 lead to appreciably lower recall for $H\to c\bar c$ and $H\to b\bar b$
 (figure~\ref{fig:transfer}(c)). The random groupings, which are close to the
-\Kfull-class model on JetClass-II, give the lowest accuracy here
+\Kfull-class model on JetClass-II, are the least accurate pretrained models here
 (\VLpJcOneRand\%, table~\ref{tab:probes}). With \FtSizeESix{} labeled jets for
 fine-tuning, the accuracy difference falls to
 \absv{\TpVPdFtJcOneAccCoarseFull} points and the recall differences narrow

@@ -6,7 +6,9 @@ almost unchanged in every readout (figure~\ref{fig:rankings}(a,d,g)). The cost
 appears in a selection on the QCD jets themselves. At 90\% efficiency for
 QCD jets containing a $b$ quark, a binary linear probe rejects light QCD jets
 by a factor of \TrVRejNinetyTabQcdBFull{} before this merger and
-\TrVRejNinetyTabQcdBRes{} afterwards (table~\ref{tab:rejninety}).
+\TrVRejNinetyTabQcdBRes{} afterwards (table~\ref{tab:rejninety}). At 1\% light-jet
+acceptance the \Kfull-class scores of each readout lose less than one point of
+efficiency.
 
 Across the full hierarchy, the apparent loss depends strongly on the readout.
 The linear probe falls from \VLpJcTwoFull\% to \VLpJcTwoCoarse\% accuracy, or by
@@ -24,16 +26,15 @@ Much of the loss of the linear probe concerns electrons and muons. The step from
 \Kres{} to \Kmid{} classes, which combines them and retains only broad categories
 of quark flavor, accounts for \TpVReadGapLinResMidRaw{} points. For the
 \VEOneMidLeptonN{} classes that share a label with decays of different lepton
-flavor but not of different quark flavor, mean recall falls by \absv{\TpVEOneMidLeptonMeanRaw} points
-(table~\ref{tab:eone}), although the particle inputs explicitly identify both.
+flavor but not of different quark flavor, mean recall is \absv{\TpVEOneMidLeptonMeanRaw} points
+below that of the \Kfull-class model (table~\ref{tab:eone}), although the particle inputs explicitly identify both.
 When we add the scores of classes that differ only by exchanging electrons and
 muons, this step costs \mean{\TpVReadGapLinLepResMidRaw} points and the final step,
 at \TpVReadGapLinLepMidCoarseRaw{} points, becomes the largest
 (table~\ref{tab:mlpgap}).
 
-The final step is also where heavy flavor is lost. In every readout, the largest
-drop in bottom efficiency at 1\% charm acceptance occurs when $X\to b\bar b$ and
-$X\to c\bar c$ first share a label (figure~\ref{fig:rankings}(b,e,h)). Over the
+The final step removes quark flavor from every label. In every readout, it causes the
+largest drop in bottom efficiency at 1\% charm acceptance (figure~\ref{fig:rankings}(b,e,h)). Over the
 full hierarchy the efficiency falls by \TpVReadEffLinBbFullCoarseRaw{} percentage
 points with the linear probe, \TpVReadEffAttnBbFullCoarseRaw{} with the attentive
 probe and \TpVReadEffFtBbFullCoarseRaw{} after fine-tuning. For the class token,

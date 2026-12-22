@@ -96,17 +96,18 @@ We find that coarse labels hide most distinctions from the class token rather
 than erase them from the network. Between \Kfull{} and \Kcoarse{} classes, the
 attentive probe closes \VReadClosedAccPct\% of the accuracy gap of the linear
 probe and \VReadClosedBbPct\% of its gap in bottom efficiency against charm
-without updating the network. A smaller loss remains in every
-readout, including after fine-tuning on nearly one million labeled jets, and
-the classes that share a label decide where it falls. The separation of bottom
-from charm drops most where the two decays first share a label.
-Random groupings into \Kcoarse{} classes reach higher accuracy with both
-probes than a \Kmid-class set that keeps broad flavor categories, yet they
-separate bottom from charm less well. Flavor labels on four-quark decays
-improve the separation of two-quark decays that share a label.
+without updating the network. With electrons and muons counted together, the first
+share is \VReadClosedLepAccPct\%. A smaller loss remains in every
+readout, including after fine-tuning on nearly one million labeled jets.
+The separation of bottom from charm drops most when quark flavor disappears from
+every label. Sharing a label does not by itself remove it, because flavor labels on
+other decays, such as four-quark decays, preserve part of the separation.
+Random groupings into \Kcoarse{} classes reach higher linear-probe accuracy
+than a \Kmid-class set that keeps broad flavor categories, mostly because they
+separate electrons from muons, yet they separate bottom from charm less well.
 
-The advantage of the finest labels extends to $X\to bs$, a decay outside the
-pretraining classes. On JetClass, a separate simulation that provides every
+The advantage of the finest labels extends to $X\to bs$, a decay without a
+pretraining class of its own. On JetClass, a separate simulation that provides every
 input of the network, the differences between linear probes concentrate in
 Higgs boson decays to bottom and charm quarks. On top tagging and quark--gluon
 discrimination, whose public datasets lack some of the inputs, the label sets

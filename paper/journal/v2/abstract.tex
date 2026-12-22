@@ -1,19 +1,17 @@
 The labels used to pretrain a foundation model determine which distinctions
 the model is rewarded for learning. We study how this choice affects transfer
-in jet tagging at the Large Hadron Collider (LHC). We pretrain the
+in jet tagging at the Large Hadron Collider. We pretrain the
 Signature-Oriented Pre-training for Heavy-resonance \mbox{ObservatioN}~(Sophon)
 model on the same simulated jets with nested label sets of \Kfull{} to
 \Kcoarse{} classes and with other \Kcoarse-class groupings. The apparent
 cost of coarse labels depends on how the network is read out. Between \Kfull{} and
 \Kcoarse{} classes, a linear probe on the frozen class token loses
 \absmean{\TpVReadGapLinFullCoarseRaw} percentage points of accuracy on the
-original classes, an attentive probe on the frozen particle tokens
-\absmean{\TpVReadGapAttnFullCoarseRaw} points, and fine-tuning
-\absmean{\TpVReadGapFtFullCoarseRaw} points. Coarse labels thus
-hide most distinctions from the class token rather than erase them from the
-network. A smaller loss remains in every readout, and the classes that share a
-label decide where it falls. Merging bottom and charm decays
-weakens their separation in every readout. Merging only
+original classes, \VReadLeptonShareWord{} of them between electrons and muons. An attentive
+probe on the frozen particle tokens loses \absmean{\TpVReadGapAttnFullCoarseRaw} points and
+fine-tuning \absmean{\TpVReadGapFtFullCoarseRaw} points. Coarse labels thus
+hide most distinctions from the class token rather than erase them. Removing quark flavor from every label weakens the separation of bottom from
+charm decays in every readout, but flavor labels on other decays preserve part of it. Merging only
 the flavor labels of background jets leaves the accuracy almost unchanged but costs a linear
-probe \VRejDropQcdBFullResPct\% of its rejection of light jets. Overall accuracy can therefore
-obscure the value of pretraining labels for a particular physics measurement.
+probe \VRejDropQcdBFullResPct\% of its light-jet rejection. Overall accuracy can therefore
+obscure the value of pretraining labels for a particular measurement.
