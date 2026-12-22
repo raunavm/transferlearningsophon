@@ -13,6 +13,9 @@ scripts run unchanged and nothing they write can reach a real result. Every file
   samples    the first rows of every training, validation and test file, the pairs' index restricted to them, and the
              JetClass test files' first events
   supervised the label sets' stored outputs on the test rows kept (scores, labels), with the accuracies of those rows
+  large      for the rejection on the large pair samples: the first rows of the pairs' test file, and of the label sets'
+             stored scores (results/eval/large_pairs) the jets among them. The pairs' index restricted to those jets goes to
+             large/pairs_index.npz, which that group's pod mounts in place of the pairs' index of the other groups
 
 The numbers made from these files are not results: they never enter the paper or a file its build reads.
 
@@ -47,6 +50,7 @@ POOLED = [f"mtx-{r}-s{k}" for r in ("l188", "l162", "r42q1", "r16q1") for k in (
          ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"]
 CLASS_TOKEN = [m for m in POOLED if m.startswith(("mtx-l188", "mtx-r16q1"))]
 ATTN = POOLED + ["initbn-s1", "initbn-s2", "initbn-s3"]
+N_LARGE = 86_657                                                    # rows of pairs_test read for the large-sample rejection
 SUBSETS = "finetune/ssl_rehearsal_subsets_sha256.json"              # ft_v2.py verify's table for the small files
 
 
@@ -310,17 +314,42 @@ def supervised(s: Stage) -> None:
     print("SUPERVISED OUTPUTS STAGED")
 
 
+def large(s: Stage) -> None:
+    rj = _load("large_pair_rejection", "experiments/EVAL/large_pair_rejection.py")
+    bal, src = "finetune/jc2_bal", "results/eval/large_pairs"
+    s.head(f"{bal}/pairs_test_part0.parquet", N_LARGE)
+    for k in (1, 2):
+        s.head(f"{bal}/pairs_test_part{k}.parquet", 1)
+    index = {}
+    for pair in rj.PAIRS:
+        jets = None
+        for kind, runs in (("frozen", [m for k, v in rj.SETS.items() if k != "scratch" for m in v]), ("ft", [m for v in rj.SETS.values() for m in v])):
+            for m in runs:
+                with np.load(DATA / src / f"{kind}__{m}__{pair}.npz") as z:
+                    keep = z["row"] < N_LARGE
+                    a = {k: z[k][keep] for k in z.files}
+                if jets is None:
+                    jets = a
+                if not np.array_equal(a["row"], jets["row"]):
+                    raise SystemExit(f"FATAL: {kind} {m} {pair}: other jets")
+                s.npz(f"{src}/{kind}__{m}__{pair}.npz", a)
+        index |= {f"test/{pair}/{side}": jets["row"][jets["side"] == v] for side, v in (("signal", 1), ("background", 0))}
+        print(pair, {k: int(v.size) for k, v in index.items() if pair in k}, flush=True)
+    s.npz("large/pairs_index.npz", index)
+    print("LARGE SAMPLES STAGED")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", required=True, type=pathlib.Path)
-    ap.add_argument("parts", nargs="+", choices=("runs", "samples", "supervised"))
+    ap.add_argument("parts", nargs="+", choices=("runs", "samples", "supervised", "large"))
     a = ap.parse_args(argv)
     if "ssl_proof" not in str(a.root) or a.root.resolve() == DATA:
         raise SystemExit(f"FATAL: --root {a.root} is not a rehearsal folder")
     s = Stage(a.root)
     for p in a.parts:
         t = time.time()
-        {"runs": runs, "samples": samples, "supervised": supervised}[p](s)
+        {"runs": runs, "samples": samples, "supervised": supervised, "large": large}[p](s)
         print(f"STAGE {p} COMPLETE {time.time() - t:.0f} s", flush=True)
     return 0
 

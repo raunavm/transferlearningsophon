@@ -64,6 +64,8 @@ GROUPS = {
     "finetuned": (False, 4, "24Gi", 7200, [([*BUDGET, "readout-ssl"], ""),
                                            ([GA, "--tag", TAG, "--mode", "pairs188-ssl-ft", "--storage-line", "90"], ""),
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
+    "stage-large": (False, 4, "16Gi", 7200, []),
+    "large": (False, 8, "16Gi", 7200, []),
     "table": (False, 4, "24Gi", 7200, []),
 }
 PROBE_SETS = "mtx-l188-s1 mtx-l188-s2 mtx-l188-s3 mtx-r16q1-s1 mtx-r16q1-s2 mtx-r16q1-s3"
@@ -83,7 +85,7 @@ AFTER = {"tokens": [("control", CONTROL)], "rows": [("rate-scan", SCAN)]}
 SHORT = "scripts/build_ft_budget_jobs.py experiments/FT/rate_search.py configs/arms/ssl_rehearsal.json"
 TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7\n"
          "rm -rf /workspace/tree\n@CHECKOUT@\n"
-         f"for F in {SHORT}; do cp $F /workspace/tree/$F; done\n"
+         f"[ -f /workspace/tree/{SCHEDULE} ] || for F in {SHORT}; do cp $F /workspace/tree/$F; done\n"      # a tree that knows the switch keeps its own
          "python3 experiments/EVAL/ssl_table_rehearsal.py @WHAT@ --tree /workspace/tree --out /data/pull/@TREE@")
 GPU_TEST = """gpu_ok () { timeout 300 python3 -c 'import torch; torch.ones(8, device="cuda").add_(1).sum().item()' >/dev/null 2>&1; }"""
 GPU_PROBE = "python3 experiments/FT/gpu_probe.py || { sleep 120; exit 43; }"
@@ -120,6 +122,9 @@ def script_of(doc: dict) -> tuple:
 
 def steps(group: str, ref: str) -> list:
     """[(name, script, environment)] of a group."""
+    if group == "large":
+        return [(n, f"set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow==25.0.1\nexport OMP_NUM_THREADS=8\n{c}", {})
+                for n, c in LARGE]
     out = [(n, s, {}) for n, s in BEFORE.get(group, ())]
     for argv, part in GROUPS[group][4]:
         for name, doc in built(argv, part).items():
@@ -135,6 +140,15 @@ def steps(group: str, ref: str) -> list:
     if group == "tokens":
         out += control_tokens(ref)
     return out + [(n, s, {}) for n, s in AFTER.get(group, ())]
+
+
+# step 13b: the rejection on the large pair samples. No builder writes this job yet; the lines are those of its supervised twin
+# (experiments/EVAL/k8s/v2/job-large-pairs-raunav.yaml) with the group of the self-supervised runs, in one shard
+BIG = "/data/results/eval/large_pairs"
+LARGE = [("large-scores", f"python3 experiments/EVAL/large_pair_scores.py --out {BIG} --group ssl --shard 0 1"),
+         ("large-rejection", f"python3 experiments/EVAL/large_pair_rejection.py --scores {BIG} --ssl --out {BIG}/rejection_ssl.json"),
+         ("large-jets", f"python3 experiments/EVAL/large_pair_jets.py --scores {BIG} --out {BIG}/jets_ssl.json")]
+LARGE_INDEX = {"name": "data", "mountPath": "/data/finetune/jc2_bal/pairs_index.npz", "subPath": f"{SCRATCH}/large/pairs_index.npz"}
 
 
 def cpu_pin(group: str) -> list:
@@ -221,7 +235,7 @@ def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, de
                "containers": [{"name": "main", "image": IMAGE, "command": ["/bin/bash", "-c"], "args": [script],
                                "env": [field("NODE_NAME", "spec.nodeName"), field("POD_NAME", "metadata.name")],
                                "resources": {"requests": res, "limits": res},
-                               "volumeMounts": [mount, {"name": "dshm", "mountPath": "/dev/shm"}]}],
+                               "volumeMounts": [mount, *([LARGE_INDEX] if group == "large" else []), {"name": "dshm", "mountPath": "/dev/shm"}]}],
                **({"tolerations": [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "PreferNoSchedule"}]} if gpu else {}),
                "affinity": {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {
                    "nodeSelectorTerms": [{"matchExpressions": where}]}}},
@@ -236,7 +250,7 @@ def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, de
             + yaml.dump(doc, Dumper=Dumper, sort_keys=False, width=10 ** 6))
 
 
-def stage_spec(ref: str, commit: str) -> str:
+def stage_spec(ref: str, commit: str, parts: str = "runs samples supervised", group: str = "stage") -> str:
     script = f"""set -euo pipefail
 {at_commit("/workspace/repo", ref, commit)}
 cd /workspace/repo
@@ -244,9 +258,9 @@ USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
 [ "$USED" -le 90 ] || {{ echo "FATAL: /data is $USED% full"; exit 42; }}
 pip install --no-cache-dir -q pyarrow==25.0.1 scikit-learn
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONUNBUFFERED=1
-python3 experiments/EVAL/stage_ssl_rehearsal.py --root /data/{SCRATCH} runs samples supervised
+python3 experiments/EVAL/stage_ssl_rehearsal.py --root /data/{SCRATCH} {parts}
 """
-    return spec("stage", commit, script, False, 4, "24Gi", 7200, whole=True)
+    return spec(group, commit, script, False, 4, "24Gi", 7200, whole=True)
 
 
 def main(argv=None) -> int:
@@ -264,6 +278,8 @@ def main(argv=None) -> int:
     for g in a.groups:
         if g == "stage":
             text = stage_spec(a.ref, a.commit)
+        elif g == "stage-large":
+            text = stage_spec(a.ref, a.commit, "large", g)
         else:
             gpu, cpu, mem, deadline, _ = GROUPS[g]
             if a.no_gpu:

@@ -129,3 +129,12 @@ def test_every_self_supervised_job_names_its_runtime():
                 seen += 1
     assert seen == 28
     assert L.pin_runtime("pip install -q pyarrow==25.0.1 scikit-learn\nimport pyarrow") == "pip install -q pyarrow==25.0.1 scikit-learn\nimport pyarrow"
+
+
+def test_the_large_sample_steps_read_their_own_index():
+    names = [n for n, _s, _e in R.steps("large", "REF")]
+    assert names == ["large-scores", "large-rejection", "large-jets"]
+    d = yaml.safe_load(R.spec("large", SHA, "true", *R.GROUPS["large"][:4]))
+    m = d["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]
+    assert m[1] == R.LARGE_INDEX and m[1]["subPath"].startswith("results/eval/ssl_proof_1222/root/large/")
+    assert "stage_ssl_rehearsal.py --root /data/results/eval/ssl_proof_1222/root large\n" in R.stage_spec("REF", SHA, "large", "stage-large")

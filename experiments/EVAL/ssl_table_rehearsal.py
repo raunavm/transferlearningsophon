@@ -28,6 +28,9 @@ LABELS = "/data/results/eval/{}/jc2{}/test/best70/label188.npy"
 OURS = re.compile(r"(budget/(ssl_metrics|ft_attempts_ssl)|(linprobe/pooled|attn|curves_v2/pairs188_(pooled|attn|ft_ssl)|xbx_ssl_v5/xb[bs]"
                   r"|compute)/mtx-mpmcfm-s\d|bootstrap_ssl/\w+)\.json")
 DATA = "experiments/FIGS/data/v2"
+LARGE = pathlib.Path("/data/results/eval/large_pairs")
+PER_RUN = ("linprobe/pooled", "attn", "curves_v2/pairs188_pooled", "curves_v2/pairs188_attn", "curves_v2/pairs188_ft_ssl", "xbx_ssl_v5/xbb",
+           "xbx_ssl_v5/xbs")
 
 
 def pull(tree: pathlib.Path, out: pathlib.Path) -> None:
@@ -58,6 +61,10 @@ def merge(tree: pathlib.Path, out: pathlib.Path) -> None:
             (d / n).parent.mkdir(parents=True, exist_ok=True)
             (d / n).write_bytes(b)
             index[n] = new[n]
+    for n in ("rejection_ssl.json", "jets_ssl.json"):        # copied by hand, as the wiring note says: no pull takes them
+        b = (LARGE / n).read_bytes()
+        (d / "large_pairs" / n).write_bytes(b)
+        index[f"large_pairs/{n}"] = hashlib.sha256(b).hexdigest()
     (d / "index.json").write_text(json.dumps(dict(sorted(index.items())), indent=1) + "\n")
 
 
@@ -120,6 +127,21 @@ def same_identity(tree: pathlib.Path, runs: list) -> None:
     doc = read(S.SSL_FT)
     put(S.SSL_FT, doc, [(c, f, want[k.split("/")[0]].get(f)) for k, c in doc["cells"].items() for f in ("n_jets", "label188_sha256")
                         if f in c or f in want[k.split("/")[0]]])
+    # the large samples: the label sets' own records and jets, this model's rejections at their number of background jets
+    ref, sup, doc, own = (read(f) for f in ("large_pairs/jets.json", "large_pairs/rejection.json", S.BIG, S.BIG_JETS))
+    put(S.BIG_JETS, own, [(own, p, j) for p, j in ref.items()])
+    changes = []
+    for p, j in ref.items():
+        for r in ("attentive", "fine-tuned"):
+            cell, mean = doc[p][r]["0.9"], lambda v: sum(v) / len(v)      # noqa: E731
+            ssl = cell["sets"]["ssl"]
+            rej = [j["background"] / n for n in ssl["passing"]]
+            changes += [(ssl, "rejection", rej), (ssl, "mean", mean(rej))]
+            changes += [(cell["sets"], k, sup[p][r]["0.9"]["sets"][k]) for k in ("17", "188")]
+            m = {"ssl": mean(rej), **{k: sup[p][r]["0.9"]["sets"][k]["mean"] for k in ("17", "188")}}
+            changes += [(cell["ratios"][q], "difference", m[q.split("/")[0]] - m[q.split("/")[1]]) for q in ("ssl/17", "188/ssl")]
+            changes += [(cell["ratios"][q], "ratio", m[q.split("/")[0]] / m[q.split("/")[1]]) for q in ("ssl/17", "188/ssl")]
+    put(S.BIG, doc, changes)
     (d / "index.json").write_text(json.dumps(dict(sorted(index.items())), indent=1) + "\n")
 
 
@@ -152,6 +174,9 @@ def build(tree: pathlib.Path, out: pathlib.Path) -> None:
     if text.count("\nSHOW = False\n") != 1:
         raise SystemExit("FATAL: v2_ssl.py has no single SHOW = False")
     f.write_text(text.replace("\nSHOW = False\n", "\nSHOW = True\n"))
+    lack = sorted(f"{p}/{m}.json" for m in runs for p in PER_RUN if not (tree / DATA / p / f"{m}.json").exists())
+    if lack:
+        raise SystemExit(f"FATAL: the pull holds no {lack}: run the earlier groups first")
     why = refusal(tree)
     print("REFUSED on the small samples' jets:" if why else "FATAL: products on other jets were accepted", why[-6000:], sep="\n")
     if not why:
