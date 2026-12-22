@@ -405,7 +405,7 @@ def test_the_test_numbers_stay_in_the_render_pod(tmp_path, monkeypatch):
 
 
 def test_the_patched_clone_says_test_numbers_on_every_page(tmp_path, monkeypatch):
-    for f in ("experiments/FIGS/v2_ssl.py", "scripts/build_ft_budget_jobs.py", SS.CHECKPOINT):
+    for f in ("experiments/FIGS/v2_ssl.py", "scripts/build_ft_budget_jobs.py", "configs/arms/v2_ssl_runs.txt", SS.CHECKPOINT):
         (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / f, tmp_path / f)
     TN.patch(tmp_path)
