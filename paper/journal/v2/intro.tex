@@ -92,13 +92,13 @@ Besides JetClass-II, we evaluate transfer to resonance decays to $b\bar b$ and
 to $bs$~\cite{sophon}, to JetClass~\cite{part}, to top tagging~\cite{toptag} and
 to quark--gluon discrimination~\cite{efn,qgpythia}.
 
-We find that coarse labels hide most distinctions from the class token rather
-than erase them from the network. Between \Kfull{} and \Kcoarse{} classes, the
+We find that the cost of coarse labels depends on the question asked. For identifying the
+original class, a better readout recovers most of the loss. Between \Kfull{} and \Kcoarse{} classes, the
 attentive probe closes \VReadClosedAccPct\% of the accuracy gap of the linear
-probe and \VReadClosedBbPct\% of its gap in bottom efficiency against charm
-without updating the network. With electrons and muons counted together, the first
-share is \VReadClosedLepAccPct\%. A smaller loss remains in every
-readout, including after fine-tuning on nearly one million labeled jets.
+probe without updating the network, or \VReadClosedLepAccPct\% with electrons and muons counted together.
+For rejecting charm at 90\% bottom efficiency, the \Kfull-class model remains better by a factor of
+\mean{\VBigRatioAttnBbFullCoarse} with the attentive probe and \mean{\VBigRatioFtBbFullCoarse} after fine-tuning on
+nearly one million labeled jets.
 The separation of bottom from charm drops most when quark flavor disappears from
 every label. \ifdefined\VSslName\sslcase{IntAcc}{\VSslCaseAcc} \sslcase{IntBb}{\VSslCaseBb} \fi
 Sharing a label does not by itself remove it, because flavor labels on
@@ -114,5 +114,5 @@ Higgs boson decays to bottom and charm quarks, and those on the random groupings
 hadronic $Z$ and $W$ decays. On top tagging and quark--gluon
 discrimination, whose public datasets lack some of the inputs, the label sets
 agree to within \VBinaryFtAgree{} percentage points after fine-tuning.
-Pretraining labels should therefore be judged by the discriminants and the
+Pretraining labels should therefore be judged by the selection and the
 readout that an analysis will use.

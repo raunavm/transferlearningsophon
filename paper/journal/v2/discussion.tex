@@ -8,6 +8,9 @@ unlearned~\cite[section~5.2]{hong}. Electrons and muons show this most
 clearly. The particle inputs identify both, yet the linear probe confuses their
 decays when no pretraining label separates them, and the attentive probe on the
 same network recovers most of the lost accuracy (table~\ref{tab:mlpgap}).
+The recovery is less complete at a working point of high purity. There the background consists of the few charm jets
+that look most like bottom jets, so a small loss of separation admits several times more of them while the
+accuracy, an average over all classes, hardly changes.
 Because the attentive probe and fine-tuning both learn from nearly one million
 labeled jets, they show what an analysis can recover with that many labels
 rather than what the class token already provides.
@@ -40,7 +43,7 @@ Delphes simulation need not hold in collision data~\cite{sophon}. We applied the
 benchmarks change both the inputs and the task, so we cannot attribute their
 weak dependence on label granularity after fine-tuning solely to missing track
 information. The bottom--charm comparison after fine-tuning covers only the
-largest sample, and fitting the new classification head before updating the
+largest sample and a network trained on all \Kfull{} classes rather than on this selection alone. Fitting the new classification head before updating the
 network~\cite{kumar} may reduce the loss at small samples. \ifdefined\VSslName We tested one self-supervised method with one set of hyperparameters. It sees the same jets for the same
 number of epochs as the supervised models but takes more GPU time, and its training jets are still sampled with weights
 computed from the original classes. \fi Finally, we estimate the training variability from only two

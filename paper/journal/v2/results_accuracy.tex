@@ -19,8 +19,8 @@ frozen networks loses only \TpVReadGapAttnFullCoarseRaw{} points, close to the
 probe itself learns from \VProbeNTrain{} labeled jets, but on an untrained
 network it reaches only \VReadAttnAccInit\%. For bottom against charm decays, its efficiency
 at 1\% charm acceptance is \VReadEffAttnBbInit\% on an untrained network and
-\VReadEffAttnBbCoarse\% on the \Kcoarse-class model, so this separation was learned in pretraining. Coarse labels hide most distinctions from
-the class token rather than erase them from the network.
+\VReadEffAttnBbCoarse\% on the \Kcoarse-class model, so this separation was learned in pretraining. Most of the lost accuracy is thus hidden from the class token
+rather than erased from the network.
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}
 
@@ -36,10 +36,16 @@ at \TpVReadGapLinLepMidCoarseRaw{} points, becomes the largest
 (table~\ref{tab:mlpgap}).
 
 The final step removes quark flavor from every label. In every readout, it causes the
-largest drop in bottom efficiency at 1\% charm acceptance (figure~\ref{fig:rankings}(b,e,h)). Over the
-full hierarchy the efficiency falls by \TpVReadEffLinBbFullCoarseRaw{} percentage
-points with the linear probe, \TpVReadEffAttnBbFullCoarseRaw{} with the attentive
-probe and \TpVReadEffFtBbFullCoarseRaw{} after fine-tuning. For the class token,
+largest drop in charm rejection (figure~\ref{fig:rankings}(b,e,h)). At 90\% bottom efficiency, the
+\Kfull-class model rejects more charm than the \Kcoarse-class model by a factor of \VBigRatioLinBbFullCoarse{} with the linear
+probe, \VBigRatioAttnBbFullCoarse{} with the attentive probe and \VBigRatioFtBbFullCoarse{} after fine-tuning, where the
+rejections are \TrVBigFtBbFull{} and \TrVBigFtBbCoarse. A better readout and nearly one million labeled jets thus recover most
+of the accuracy but leave a severalfold loss at this working point. The bottom efficiency at 1\% charm
+acceptance shows the same order with smaller numbers. It falls by \TpVReadEffLinBbFullCoarseRaw,
+\TpVReadEffAttnBbFullCoarseRaw{} and \TpVReadEffFtBbFullCoarseRaw{} percentage points (table~\ref{tab:rejninety}).
+Pretraining with \Kcoarse{} classes remains better than none, since training from scratch gives a charm rejection
+of only \TrVBigFtBbScratch. For QCD jets containing a $b$ quark, however, the fine-tuned \Kcoarse-class model rejects no more
+light jets than training from scratch, with \TrVBigFtQbCoarse{} and \TrVBigFtQbScratch. For the class token,
 the loss persists when we train a binary probe specifically to distinguish the
 two decays. At 90\% bottom efficiency, its charm rejection changes from
 \TrVRejNinetyBbFull{} for the \Kfull-class model to \VRejNinetyBbMid{} for
