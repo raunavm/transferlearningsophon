@@ -21,7 +21,7 @@ import importlib.util
 import json
 import pathlib
 import re
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pyarrow as pa
@@ -192,7 +192,7 @@ def jc2_overlap(folder: pathlib.Path, sets: dict, workers: int) -> dict:
     """{role of the JetClass-II file: files, jets, and per set how many of its different jets are in them}."""
     files, out, hits = sorted(map(str, folder.glob("*.parquet"))), {}, {}
     small = {n: {x: np.unique(v) for x, v in k.items()} for n, k in sets.items()}
-    with ProcessPoolExecutor(workers) as ex:
+    with ThreadPoolExecutor(workers) as ex:
         for role, n, h in ex.map(_scan, ((f, small) for f in files)):
             r = out.setdefault(role, {"files": 0, "jets": 0})
             r["files"] += 1
