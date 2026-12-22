@@ -148,16 +148,25 @@ LARGE = [("large-scores", f"python3 experiments/EVAL/large_pair_scores.py --out 
 LARGE_INDEX = {"name": "data", "mountPath": "/data/finetune/jc2_bal/pairs_index.npz", "subPath": f"{SCRATCH}/large/pairs_index.npz"}
 
 
+def node_rules(group: str) -> list:
+    """Every node expression of the specs the group's builders write."""
+    return [e for argv, part in GROUPS[group][4] for d in built(argv, part).values()
+            for t in d["spec"]["template"]["spec"]["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
+            for e in t["matchExpressions"]]
+
+
 def cpu_pin(group: str) -> list:
     """The node expressions by which the group's builders pin a job to one CPU model (the bootstraps), for the pod."""
     out = []
-    for argv, part in GROUPS[group][4]:
-        for d in built(argv, part).values():
-            terms = d["spec"]["template"]["spec"]["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
-            for e in (e for t in terms for e in t["matchExpressions"]):
-                if (e["key"].startswith("feature.node") or (e["key"], e["operator"]) == ("kubernetes.io/hostname", "In")) and e not in out:
-                    out.append(e)
+    for e in node_rules(group):
+        if (e["key"].startswith("feature.node") or (e["key"], e["operator"]) == ("kubernetes.io/hostname", "In")) and e not in out:
+            out.append(e)
     return out
+
+
+def bad_nodes(group: str) -> list:
+    """The nodes any of the group's builders keeps off: one pod runs all their jobs."""
+    return list(dict.fromkeys(v for e in node_rules(group) if (e["key"], e["operator"]) == ("kubernetes.io/hostname", "NotIn") for v in e["values"]))
 
 
 def table_steps(tree: str) -> list:
@@ -216,13 +225,13 @@ step () {{
 
 
 def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, deadline: int, whole: bool = False,
-         pin: list = ()) -> str:
+         pin: list = (), off: list = ()) -> str:
     sys.path.insert(0, str(ROOT / "scripts"))
     import build_mtx_launch as launch
     res = {"memory": mem, "cpu": str(cpu), "ephemeral-storage": "20Gi", **({"nvidia.com/gpu": "1"} if gpu else {})}
     where = [{"key": "topology.kubernetes.io/region", "operator": "In", "values": ["us-west"]}, *pin]
     if gpu:
-        where += [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": list(launch.V2_BAD_NODES + launch.V2_LATER_BAD_NODES)}]
+        where += [{"key": "kubernetes.io/hostname", "operator": "NotIn", "values": list(dict.fromkeys((*launch.V2_BAD_NODES, *launch.V2_LATER_BAD_NODES, *off)))}]
     field = lambda n, p: {"name": n, "valueFrom": {"fieldRef": {"fieldPath": p}}}      # noqa: E731
     mount = {"name": "data", "mountPath": "/data", **({} if whole else {"subPath": SCRATCH})}
     name = f"ssl-proof-{group}-raunav"
@@ -287,7 +296,8 @@ def main(argv=None) -> int:
             if a.no_gpu:
                 todo = [(n, s.replace(GPU_TEST, "gpu_ok () { true; }").replace(GPU_PROBE, "true")
                          .replace("NUM_THREADS=4", "NUM_THREADS=16"), e) for n, s, e in todo]
-            text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=[] if gpu else cpu_pin(g))
+            text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=[] if gpu else cpu_pin(g),
+                        off=bad_nodes(g) if gpu else ())
             print(f"{g}: {len(todo)} steps")
         p = OUT_DIR / f"job-ssl-proof-{g}-raunav.yaml"
         p.write_text(text)

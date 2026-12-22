@@ -103,6 +103,18 @@ def test_the_bootstraps_keep_their_cpu_model():
     assert R.cpu_pin("fits") == [] and R.cpu_pin("table") == []
 
 
+def test_the_gpu_pod_keeps_off_every_node_a_builder_keeps_off(tmp_path, monkeypatch):
+    """22 Dec: the resonance jobs name k8s-haosu-12, the rehearsal's pod did not, and its GPU stopped answering there."""
+    off = R.bad_nodes("tokens")
+    assert "k8s-haosu-12.sdsc.optiputer.net" in off
+    monkeypatch.setattr(R, "OUT_DIR", tmp_path)
+    R.main(["--commit", SHA, "tokens"])
+    d = yaml.safe_load((tmp_path / "job-ssl-proof-tokens-raunav.yaml").read_text())
+    t, = d["spec"]["template"]["spec"]["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
+    named, = [e["values"] for e in t["matchExpressions"] if e["operator"] == "NotIn"]
+    assert set(off) <= set(named) and len(named) == len(set(named))
+
+
 def test_without_a_gpu_only_the_gpu_test_changes(tmp_path, monkeypatch):
     texts = [s for _n, s, _e in R.steps("tokens", "REF") if "gpu_ok ()" in s]
     assert texts and all(s.count(R.GPU_TEST) == 1 for s in texts)
