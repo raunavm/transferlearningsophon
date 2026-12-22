@@ -381,7 +381,7 @@ def main() -> int:
                 b = f.read_bytes()
                 json.loads(b)
                 add(f"{name}/{f.relative_to(d)}", b)
-        for f in sorted((EVAL / "xbx" / "fits_ihep").glob("*/*.json")):
+        for f in sorted((EVAL / "xbx" / "fits_ihep_length").glob("*/*.json")):
             add(f"xbx/{f.parent.name}/{f.name}", f.read_bytes())
         # the statistics agent's MLP refit (bs3, 2026-11-23; LEDGER DL-9, CS-5b): each run's summary, not its scores
         for f in sorted((EVAL / "bs3_mlp").glob("*/*.json")):

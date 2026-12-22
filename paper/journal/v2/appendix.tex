@@ -167,7 +167,7 @@ Figure~\ref{fig:probescaling} shows how the accuracy of these probes depends on 
 
 \vfig{figE4_probe_scaling}{Accuracy of linear probes on the frozen features of the nested label sets against the number
 of training jets, on (a) JetClass-II, (b) JetClass, (c) top tagging and (d) quark--gluon discrimination, the last two up
-to their full training samples. Each curve is the mean over the runs of one label set, with a band of one standard
+to their full training samples. Open symbols mark frozen networks. Each curve is the mean over the runs of one label set, with a band of one standard
 deviation. Lower panels give the difference to the \Kfull-class model, paired by run.}{fig:probescaling}
 
 For the flavor comparisons we linearly interpolate the empirical receiver
@@ -226,9 +226,9 @@ we obtain \XbbNTrainPerClass{} training jets per class for $X\to b\bar b$
 and \XbsNTrainPerClass{} for $X\to bs$.
 
 As in Ref.~\cite{sophon}, the classifier has \DesignHeadHidden{} hidden units with a ReLU activation
-and two outputs. We apply dropout with probability \XbxHeadDropout. We repeatedly sample the training jets for a total of
-\XbxHeadSamples{} examples per fit, using batches of \XbxHeadBatch{} examples
-and a constant learning rate of \XbxHeadLr.
+and two outputs. We apply dropout with probability \XbxHeadDropout. We sample the training jets repeatedly in batches of \XbxHeadBatch{} examples with
+a constant learning rate of \XbxHeadLr. For each fit we choose the number of examples, up to
+\VXbxHeadSamplesMax, that gives the lowest cross-entropy on the validation jets.
 For each pretrained model, we average the signal efficiency at \VXbxEpsB\% QCD
 acceptance over \MlstXbxHeadSeedsWord{} fits of the downstream classifier.
 We also train the full network from scratch on the same samples in \MlstXbxScratchSeedsWord{} runs, with the
@@ -396,6 +396,7 @@ We form this discriminant for the \Kfull- and \Kres-class models, both
 of which have a dedicated $X\to b\bar b$ class, and use the class $X\to bq$ for $X\to bs$. With \Kfull{} labels the
 background term sums \LitJetClassTwoNQcdClasses{} QCD probabilities, whereas
 with \Kres{} labels it is the probability of the single QCD class.
+The lower blocks give linear probes on the class token and on the mean particle token.
 
 \input{tables/table_resonance}
 
