@@ -172,7 +172,7 @@ def test_table4_rej90_row_prints_as_table_c3():
     """User 2026-12-13 (item 2): the 162-class Rej90 as Table C3 prints it, 1,430 +- 90 (fmt_pm)."""
     vals = {"L162": {1: 1342.28, 2: 1515.15, 3: 1428.57}, "L162_MASS": {1: 1052.63, 2: 1204.82},
             "R16_Q1": {1: 102.25, 2: 107.01, 3: 113.44}, "R16_Q1_MASS": {1: 89.85, 2: 112.61}}
-    tex = V.aux_table([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", vals, "src")], _zero_diffs([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", vals, "src")]))
+    tex = V.aux_table([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, binary probe", vals, "src")], _zero_diffs([("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, linear probe", vals, "src")]))
     assert r"1{,}430\,$\pm$\,90" in tex
 
 
