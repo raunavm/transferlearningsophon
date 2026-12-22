@@ -43,7 +43,8 @@ Our results apply to the Sophon architecture, and rejection factors from the
 Delphes simulation need not hold in collision data~\cite{sophon}. We applied the attentive probe to JetClass-II only. The binary
 benchmarks change both the inputs and the task, so we cannot attribute their
 weak dependence on label granularity after fine-tuning solely to missing track
-information. For bottom against charm we fine-tuned the network on all \Kfull{} classes rather than on this selection alone. Fitting the new classification head before updating the
+information. For bottom against charm we fine-tuned the network on all \Kfull{} classes rather than on this selection alone. The \Kfull-class model's advantage in charm rejection was
+smallest on our largest fine-tuning sample, so still more labeled jets may reduce it further. Fitting the new classification head before updating the
 network~\cite{kumar} may reduce the loss at small samples. \ifdefined\VSslName We tested one self-supervised method with one set of hyperparameters. It sees the same jets for the same
 number of epochs as the supervised models but takes more GPU time, and its training jets are still sampled with weights
 computed from the original classes. \fi Finally, we estimate the training variability from only two
