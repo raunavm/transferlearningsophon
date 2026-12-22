@@ -521,6 +521,8 @@ def test_figures_2_and_4_draw_the_model_where_it_has_a_read_out(got, tests_data,
     curves = lambda fig: [len([ln for ln in ax.lines if ln.get_color() == F.V2_SERIES_SSL]) for ax in fig.axes]     # noqa: E731
     two, four = draw()
     assert not [m for ax in two.axes for m in marks(ax)] and curves(four) == [0] * 4
+    lower = lambda fig: [ax.get_ylabel().split("\n")[0] for ax in fig.axes if "188 classes" in ax.get_ylabel()]     # noqa: E731
+    assert lower(four) == ["Label set minus"]
     height = two.get_figheight()
     monkeypatch.setattr(F, "ssl_runs", lambda: RUNS)
     monkeypatch.setattr(got["R"], "_rate_builder", lambda: B)
@@ -532,5 +534,6 @@ def test_figures_2_and_4_draw_the_model_where_it_has_a_read_out(got, tests_data,
     assert all(ax.get_yticklabels()[-1].get_text() == SS.SSL_LABEL for ax in panels[::3])
     assert [m.get_markerfacecolor() == "white" for ax in panels[3:] for m in marks(ax)] == [True] * 3 + [False] * 3
     assert two.get_figheight() > height
+    assert lower(four) == ["Model minus"]
     assert curves(four) == [1] * 4 and SS.SSL_LABEL in [t.get_text() for t in four.legends[0].get_texts()]
     assert F.SSL_MARKER not in {F.CURVE_MARKERS[n] for n in F.NETS} | {"X"} and F.V2_SERIES_SSL not in F.V2_SERIES.values()

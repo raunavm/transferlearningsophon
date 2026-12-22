@@ -2010,6 +2010,9 @@ def draw_fig4_finetune(path: pathlib.Path) -> None:
     axes, final = _ft_size_panels(fig, top, w, h, lh, left)
     for ax in axes:
         S.clear_edge_labels(ax, low=True)          # the lowest label clear of the lower panel
+    for rx in fig.axes:
+        if ssl_runs() and rx.get_ylabel() == SIZE_LOWER_Y:      # the self-supervised model has no label set
+            rx.yaxis.label.set_text(SIZE_LOWER_Y.replace("Label set", "Model"))
     S.letter_panels(axes)
     S.fig_legend(fig, _ft_size_keys(), top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
     if not final:
