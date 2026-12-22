@@ -80,7 +80,7 @@ AFTER = {"tokens": [("control", CONTROL)], "rows": [("rate-scan", SCAN)]}
 SHORT = "scripts/build_ft_budget_jobs.py experiments/FT/rate_search.py configs/arms/ssl_rehearsal.json"
 TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7\n"
          "rm -rf /workspace/tree\n@CHECKOUT@\n"
-         f"for F in {SHORT}; do cp $F /workspace/tree/$F; done\n"
+         f"[ -f /workspace/tree/{SCHEDULE} ] || for F in {SHORT}; do cp $F /workspace/tree/$F; done\n"      # a tree that knows the switch keeps its own
          "python3 experiments/EVAL/ssl_table_rehearsal.py @WHAT@ --tree /workspace/tree --out /data/pull/@TREE@")
 GPU_TEST = """gpu_ok () { timeout 300 python3 -c 'import torch; torch.ones(8, device="cuda").add_(1).sum().item()' >/dev/null 2>&1; }"""
 GPU_PROBE = "python3 experiments/FT/gpu_probe.py || { sleep 120; exit 43; }"

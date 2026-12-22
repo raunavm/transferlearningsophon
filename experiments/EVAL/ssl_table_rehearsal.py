@@ -28,6 +28,8 @@ LABELS = "/data/results/eval/{}/jc2{}/test/best70/label188.npy"
 OURS = re.compile(r"(budget/(ssl_metrics|ft_attempts_ssl)|(linprobe/pooled|attn|curves_v2/pairs188_(pooled|attn|ft_ssl)|xbx_ssl_v5/xb[bs]"
                   r"|compute)/mtx-mpmcfm-s\d|bootstrap_ssl/\w+)\.json")
 DATA = "experiments/FIGS/data/v2"
+PER_RUN = ("linprobe/pooled", "attn", "curves_v2/pairs188_pooled", "curves_v2/pairs188_attn", "curves_v2/pairs188_ft_ssl", "xbx_ssl_v5/xbb",
+           "xbx_ssl_v5/xbs")
 
 
 def pull(tree: pathlib.Path, out: pathlib.Path) -> None:
@@ -152,6 +154,9 @@ def build(tree: pathlib.Path, out: pathlib.Path) -> None:
     if text.count("\nSHOW = False\n") != 1:
         raise SystemExit("FATAL: v2_ssl.py has no single SHOW = False")
     f.write_text(text.replace("\nSHOW = False\n", "\nSHOW = True\n"))
+    lack = sorted(f"{p}/{m}.json" for m in runs for p in PER_RUN if not (tree / DATA / p / f"{m}.json").exists())
+    if lack:
+        raise SystemExit(f"FATAL: the pull holds no {lack}: run the earlier groups first")
     why = refusal(tree)
     print("REFUSED on the small samples' jets:" if why else "FATAL: products on other jets were accepted", why[-6000:], sep="\n")
     if not why:
