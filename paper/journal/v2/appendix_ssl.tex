@@ -1,19 +1,21 @@
 \subsection{Self-supervised pretraining}\label{app:ssl}
 The encoder is the particle part of the Sophon network with its \FillNFeatures{} inputs and no register tokens, whereas
-MPMv2~\cite{mpmtok} adds register tokens to its encoder. The loss is the sum of the flow-matching loss and the
+MPMv2~\cite{mpmtok} adds register tokens to a wider encoder without pairwise features. The loss is the sum of the flow-matching loss and the
 identity cross-entropy with weight \VSslIdWeight{} and label smoothing \VSslSmoothing. The flow-matching network has
 \VSslHidden{} hidden units per layer.
 
 The continuous targets are the transverse momentum relative to the jet, the two angular distances from the jet axis, the
 two impact parameters and their uncertainties. Each is mapped to a standard normal distribution through its quantiles
-on charged particles of the training sample. The impact parameters carry the lifetime sign, computed from the
+in the training sample, taken over all particles for the momentum and the angles and over charged particles for the impact
+parameters and their uncertainties. The targets of the impact parameters carry the lifetime sign, which MPMv2 also uses in
+its inputs, whereas the inputs of our encoder keep the sign given in JetClass-II. We compute the lifetime sign from the
 absolute track and jet momenta because JetClass-II reverses the pseudorapidity difference for jets with negative
 pseudorapidity. For neutral particles they are replaced by noise. As in the inputs of the network, the impact parameters
 enter through a hyperbolic tangent, which saturates for a few percent of the charged tracks. These tracks take the center of
 the corresponding quantile range.
 
 The optimizer, schedule and number of epochs are those of the supervised runs, with an initial learning rate of
-\VSslLr. We did not tune this rate for the flow-matching loss.
+\VSslLr, whereas MPMv2 uses AdamW~\cite{adamw} with a warm-up. We did not tune this rate for the flow-matching loss.
 We keep the epoch with the lowest validation loss among the last ten.
 Pretraining does not update the class token, the class-attention blocks or the final normalization, so the linear
 probe of the self-supervised model uses the mean particle token. In fine-tuning these layers start from random

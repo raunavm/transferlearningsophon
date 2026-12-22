@@ -4,5 +4,6 @@
 \FloatBarrier
 \input{results_channels}
 \input{results_finetune}
+\ifdefined\VSslName\input{results_ssl}\fi
 \input{results_transfer}
-\input{results_mass_short}
+\ifdefined\VSslName\input{results_mass_line}\else\input{results_mass_short}\fi

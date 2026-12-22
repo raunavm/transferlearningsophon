@@ -100,7 +100,8 @@ without updating the network. With electrons and muons counted together, the fir
 share is \VReadClosedLepAccPct\%. A smaller loss remains in every
 readout, including after fine-tuning on nearly one million labeled jets.
 The separation of bottom from charm drops most when quark flavor disappears from
-every label. Sharing a label does not by itself remove it, because flavor labels on
+every label. \ifdefined\VSslName\sslcase{IntAcc}{\VSslCaseAcc} \sslcase{IntBb}{\VSslCaseBb} \fi
+Sharing a label does not by itself remove it, because flavor labels on
 other decays, such as four-quark decays, preserve part of the separation.
 Random groupings into \Kcoarse{} classes reach higher linear-probe accuracy
 than a \Kmid-class set that keeps broad flavor categories, mostly because they

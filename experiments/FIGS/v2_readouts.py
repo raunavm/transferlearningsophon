@@ -195,6 +195,10 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     bb = lambda ms: np.mean([100 * json.loads((data / EFF_DIRS["Attn"] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
                              for m in ms])                                               # noqa: E731
     out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"] = f"{bb(R.INIT_BN_MODELS):.1f}", f"{bb(mem['R16_Q1']):.1f}"
+    out["VReadEffAttnBbFull"], out["VReadEffFtBbCoarse"] = (f"{np.mean(eff[w, 'bb_vs_cc'][a]):.1f}" for w, a in
+                                                            (("Attn", "L188"), ("Ft", "R16_Q1")))
+    scratch = [json.loads((data / EFF_DIRS["Ft"] / f"scratch-s{k}.json").read_text()) for k in (1, 2, 3)]
+    out["VReadEffFtBbScratch"] = f"{np.mean([100 * d['curves']['bb_vs_cc'][EFF_KEY] for d in scratch]):.1f}"
     out.update(lepton_pairs())
     out.update(rate_shift(data))
     return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}))
