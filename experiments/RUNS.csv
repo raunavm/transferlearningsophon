@@ -4015,3 +4015,8 @@ render-checkpoint-6f9ccbb-raunav,2026-12-22T00:35Z,launched,"framing branch, sho
 render-checkpoint-6f9ccbb-raunav,2026-12-22T00:37Z,completed,"42 pp, overfull 0, text ends on p. 15",experiments/FIGS/k8s/job-render-checkpoint-6f9ccbb-raunav.yaml
 mtx2-tests-small3-6f9ccbb-raunav,2026-12-22T00:38Z,launched,"manuscript, tables, readouts tests (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small3-6f9ccbb-raunav.yaml
 audit-r2a-raunav,2026-12-22T00:39Z,launched,"CPU pod for the second audit round, item a (read-only)",experiments/AUDIT/k8s/job-audit-r2a-raunav.yaml
+mtx2-tests-small3-6f9ccbb-raunav,2026-12-22T00:39Z,completed,"171 passed 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-small3-6f9ccbb-raunav.yaml
+render-checkpoint-ddef008-raunav,2026-12-22T00:50Z,completed,"43 pp, overfull 0, text spills onto p. 16",experiments/FIGS/k8s/job-render-checkpoint-ddef008-raunav.yaml
+mtx2-tests-third1-ddef008-raunav,2026-12-22T00:50Z,completed,"164 passed 0 failed (manuscript, readouts, tables, supplement; framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-third1-ddef008-raunav.yaml
+mtx2-tests-third2-ddef008-raunav,2026-12-22T00:51Z,launched,"flavor, uncertainty, bibliography, generation, results tests (framing)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-third2-ddef008-raunav.yaml
+render-checkpoint-1e3f7e6-raunav,2026-12-22T00:54Z,launched,"text back to 15 pages (framing)",experiments/FIGS/k8s/job-render-checkpoint-1e3f7e6-raunav.yaml
