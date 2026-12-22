@@ -141,7 +141,7 @@ def run_fresh_check(a) -> None:
     rec, ok = fresh_check(build_network(a.network, a.data_config, a.num_classes),
                           torch.load(a.trunk, map_location="cpu", weights_only=True),
                           torch.load(a.src, map_location="cpu", weights_only=True),
-                          tuple(a.fresh_prefix), a.expect_fresh)
+                          tuple(a.fresh_prefix), a.expect_fresh, src_prefix=a.src_prefix)
     pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(a.out).write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec))
@@ -269,6 +269,8 @@ def main(argv=None) -> int:
     f.add_argument("--num-classes", type=int, required=True)
     f.add_argument("--fresh-prefix", nargs="+", required=True)
     f.add_argument("--expect-fresh", type=int, required=True)
+    f.add_argument("--src-prefix", default="trunk.",
+                   help="the source checkpoint's prefix before mod.*; '' for mpm_init.py --supervised")
     f.add_argument("--out", required=True)
     args = ap.parse_args(argv)
 

@@ -285,7 +285,9 @@ def ft_attempts() -> dict:
     cell stopped without DONE, or still running)."""
     import os
     cells = set()
-    for dp, _dn, fn in os.walk(FT):
+    for dp, dn, fn in os.walk(FT):
+        if pathlib.Path(dp) == FT and "fresh_cls" in dn:     # the control of 22 Dec (build_ft_budget_jobs.FRESH_CLS_ROOT)
+            dn.remove("fresh_cls")
         if "ATTEMPTS" in fn or "ft_manifest.json" in fn:
             d = pathlib.Path(dp)
             cells.add(d.parent / d.name.split(".partial.")[0])

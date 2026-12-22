@@ -55,6 +55,11 @@
            (configs/arms/v2_ssl_runs.txt; ssl_models: rung none, no output layer, best70), a job of their own
            (jc2bal-pooled-x-ssl-raunav, or named after the runs given); the 17 models' jobs do not change.
            attn --models of SSL runs alone: a job named after them (jc2bal-attn-mpmcfm-s1-raunav)
+  attn-small-first, attn-small, attn-small-43: GPU (24 GB+), one model per index: experiments/EVAL/attentive_small.py, the
+           attentive probe on 1e3, 1e4 and 1e5 labeled jets (ledger 2026-12-22): 17-class run 1 alone, the other 188- and
+           17-class runs and the untrained networks, the 43-class runs -> /data/results/eval/v2_attn_small/N<N>/<model>/
+  points-attn-small, points-fresh-cls: CPU, experiments/EVAL/gpu_check_points.py, their numbers and those of the fine-tuning
+           with fresh class-attention layers (build_ft_budget_jobs.py fixed-fresh-cls)
 
     python3 scripts/build_jc2bal_jobs.py --tag mtx-s2.24 stage
 """
@@ -364,8 +369,9 @@ HIDDEN = ("mtx-l188-",)
 
 
 def _indexed(name: str, script_body: str, n: int, parallelism: int, gpu: bool, mem: str, cpu: str, what: str,
-             exclude=None) -> str:
-    """exclude: keep off V2_BAD_NODES + V2_LATER_BAD_NODES (default: GPU jobs only, as launched)."""
+             exclude=None, products=()) -> str:
+    """exclude: keep off V2_BAD_NODES + V2_LATER_BAD_NODES (default: GPU jobs only, as launched). products: the
+    nvidia.com/gpu.product labels allowed (default: any)."""
     launch = _launch()
     body = "\n".join(("          " + ln) if ln else "" for ln in script_body.splitlines())
     nodes = ", ".join(f'"{x}"' for x in launch.V2_BAD_NODES + launch.V2_LATER_BAD_NODES)
@@ -374,6 +380,11 @@ def _indexed(name: str, script_body: str, n: int, parallelism: int, gpu: bool, m
               - key: kubernetes.io/hostname
                 operator: NotIn
                 values: [{nodes}]""" if (gpu if exclude is None else exclude) else "")
+    if products:
+        gpu_aff += f"""
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [{", ".join(f'"{g}"' for g in products)}]"""
     tol = ("""      tolerations:
       - { key: "nvidia.com/gpu", operator: "Exists", effect: "PreferNoSchedule" }
 """ if gpu else "")
@@ -1050,6 +1061,53 @@ echo "ATTN ${{MODEL}} COMPLETE"
     return name, text   # any us-west GPU outside the bad nodes, as the other GPU kinds (no RTX 3090 free, 18 Dec)
 
 
+# the attentive probe on 1e3, 1e4 and 1e5 labeled jets (ledger 2026-12-22 ~08:44 UTC, A; experiments/EVAL/attentive_small.py)
+ATTN_SMALL_ROOT = "/data/results/eval/v2_attn_small"
+ATTN_SMALL_FIRST = ("mtx-r16q1-s1",)                                  # measured first; its result counts
+ATTN_SMALL_MODELS = tuple(f"{m}{k}" for m in ("mtx-l188-s", "mtx-r16q1-s", "initbn-s") for k in (1, 2, 3))
+ATTN_SMALL_43 = tuple(f"mtx-r42q1-s{k}" for k in (1, 2, 3))
+
+
+def attn_small_spec(tag: str, parallelism: int, mem: str, names, name: str) -> tuple:
+    """GPU (24 GB or more, build_mtx_launch.V2_FT_GPU), one model per index, its three sizes in one pod."""
+    launch = _launch()
+    ms = attn_models(names)
+    cases = "".join(f"  {i}) MODEL={m}; RUN_DIR={launch.V2_ROOT}/{run}; K={k}; REG={reg}; CKPT={c};;\n"
+                    for i, (m, run, k, reg, c) in enumerate(ms))
+    script = f"""set -euo pipefail
+{_start(tag)}
+IDX=${{JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}}
+case ${{IDX}} in
+{cases}  *) echo "FATAL: no model for index ${{IDX}}"; exit 42;;
+esac
+[ -f {BAL}/DONE ] && [ -f {ATTN_LABELS} ] || {{ echo "FATAL: {BAL} or the probes' test labels missing"; exit 42; }}
+[ -f ${{RUN_DIR}}/DONE ] || {{ echo "FATAL: ${{RUN_DIR}} has not finished"; exit 42; }}
+USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+[ "${{USED}}" -le 90 ] || {{ echo "FATAL: /data at ${{USED}}%"; exit 42; }}
+{GPU_CHECK}
+python3 experiments/EVAL/attentive_small.py --model ${{MODEL}} --run-dir ${{RUN_DIR}} --num-classes ${{K}} \\
+  --num-reg ${{REG}} --checkpoint ${{CKPT}} --data-config {CFG} --train {BAL}/train_N{{n}}_s1.parquet \\
+  --test {BAL}/test.parquet --check-labels {ATTN_LABELS} --out-root {ATTN_SMALL_ROOT} || exit 1
+echo "pod memory peak: $(cat /sys/fs/cgroup/memory.peak 2>/dev/null) bytes"
+echo "ATTN SMALL ${{MODEL}} COMPLETE"
+"""
+    return name, _one_retry(_indexed(name, script, len(ms), parallelism, True, mem, "4",
+                                     "attentive probe at 1e3, 1e4, 1e5 labeled jets (ledger 2026-12-22). GPU",
+                                     products=launch.V2_FT_GPU))
+
+
+def gpu_check_points_spec(tag: str, what: str) -> tuple:
+    """CPU: experiments/EVAL/gpu_check_points.py, the numbers of the attn-small or the fresh-cls check."""
+    out = {"attn-small": f"{ATTN_SMALL_ROOT}/points.json", "fresh-cls": "/data/results/ft_v2/fresh_cls/points.json"}[what]
+    script = f"""set -euo pipefail
+{_start(tag)}
+retry pip install --no-cache-dir -q scikit-learn || exit 1
+python3 experiments/EVAL/gpu_check_points.py {what} --out {out}
+"""
+    name = f"gpu-check-points-{what}-raunav"
+    return name, _one_retry(_indexed(name, script, 1, 1, False, "16Gi", "2", f"numbers of the {what} check. CPU"))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
@@ -1060,7 +1118,8 @@ def main(argv=None) -> int:
                                                  "masscurves", "kin", "xfill", "fitfill", "sib", "sibstage", "sibx",
                                                  "coarse", "qcdhf", "ckptid", "sophon", "val200k", "valfixed",
                                                  "bbccstage", "pooled", "pooledfit", "attn", "pooled-ssl",
-                                                 "pooledfit-ssl"))
+                                                 "pooledfit-ssl", "attn-small-first", "attn-small", "attn-small-43",
+                                                 "points-attn-small", "points-fresh-cls"))
     ap.add_argument("--mem", default=None, help="pooled, pooledfit, pooled-ssl, pooledfit-ssl (default 48Gi), attn (default 64Gi): the pods' memory")
     ap.add_argument("--models", nargs="*", default=[],
                     help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpmcfm-s<k>, the flavor-boundary "
@@ -1094,6 +1153,15 @@ def main(argv=None) -> int:
                       "pooledfit": lambda: pooledfit_spec(a.tag, a.parallelism, mem),
                       "pooled-ssl": lambda: pooled_ssl_spec(a.tag, a.parallelism, mem, a.models),
                       "pooledfit-ssl": lambda: pooledfit_ssl_spec(a.tag, a.parallelism, mem, a.models),
+                      "attn-small-first": lambda: attn_small_spec(a.tag, 1, mem, ATTN_SMALL_FIRST,
+                                                                  "jc2bal-attnsmall-first-raunav"),
+                      "attn-small": lambda: attn_small_spec(
+                          a.tag, a.parallelism, mem, [m for m in ATTN_SMALL_MODELS if m not in ATTN_SMALL_FIRST],
+                          "jc2bal-attnsmall-raunav"),
+                      "attn-small-43": lambda: attn_small_spec(a.tag, a.parallelism, mem, ATTN_SMALL_43,
+                                                               "jc2bal-attnsmall-43-raunav"),
+                      "points-attn-small": lambda: gpu_check_points_spec(a.tag, "attn-small"),
+                      "points-fresh-cls": lambda: gpu_check_points_spec(a.tag, "fresh-cls"),
                       "attn": lambda: attn_spec(a.tag, a.parallelism, a.mem or "64Gi", a.models, a.smoke,
                                                 a.name if a.name != "jc2bal-x-raunav" else "")}[kind]()
         p = OUT_DIR / f"job-{name}.yaml"
