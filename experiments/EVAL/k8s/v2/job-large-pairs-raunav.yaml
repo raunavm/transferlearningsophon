@@ -24,7 +24,7 @@ spec:
           retry clone || exit 1
           cd /workspace/tls
           retry pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1
-          sleep $((JOB_COMPLETION_INDEX * 15))
+          sleep $((JOB_COMPLETION_INDEX * 60))
           export OMP_NUM_THREADS=8
           python3 experiments/EVAL/large_pair_scores.py --out /data/results/eval/large_pairs --group labelsets --shard ${JOB_COMPLETION_INDEX} 13
           echo "PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unknown)"
