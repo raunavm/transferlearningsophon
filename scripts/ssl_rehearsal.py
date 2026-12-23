@@ -69,7 +69,7 @@ GROUPS = {
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
     "attn": (True, 2, "16Gi", 3600, [([JB, "--tag", TAG, "attn", "--models", *SSL], "")]),
     "meantoken": (False, 8, "24Gi", 7200, [([JB, "--tag", TAG, "pooledfit-ssl", "--models", *SSL], "")]),
-    "jc1-x": (True, 4, "24Gi", 3600, [([MT, "--tag", TAG, "x", "--models", SSL[0], "--parts", "jc1"], "")]),
+    "jc1-x": (True, 2, "16Gi", 3600, [([MT, "--tag", TAG, "x", "--models", SSL[0], "--parts", "jc1"], "")]),
     "jc1-fit": (False, 8, "24Gi", 7200, [([MT, "--tag", TAG, "fit", "--models", SSL[0], "--parts", "jc1"], "")]),
     "stage-jc1": (False, 4, "16Gi", 3600, []),
     "stage-large": (False, 4, "16Gi", 7200, []),
