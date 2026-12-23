@@ -21,3 +21,11 @@ Pretraining does not update the class token, the class-attention blocks or the f
 probe of the self-supervised model uses the mean particle token. In fine-tuning these layers start from random
 values and train at the learning rate of the classification head. The learning rate of the other layers comes from a
 search of its own on one pretraining run.
+
+The supervised models start fine-tuning from pretrained values in these layers. To estimate the effect of this difference, we
+repeated the fine-tuning of one \Kfull-class and one nested \Kcoarse-class model on the largest JetClass-II sample with the same
+layers starting from random values. The accuracy changed from \VFreshAccFullStored\% to \VFreshAccFullFresh\% for the \Kfull-class model
+and from \VFreshAccCoarseStored\% to \VFreshAccCoarseFresh\% for the \Kcoarse-class model, so the gap between them changed from
+\VFreshGapStored{} to \VFreshGapFresh{} percentage points. The bottom efficiency at 1\% charm acceptance changed from
+\VFreshEffFullStored\% to \VFreshEffFullFresh\% and from \VFreshEffCoarseStored\% to \VFreshEffCoarseFresh\%, respectively. These
+values come from a single run of each model, so the variation between runs is not known.

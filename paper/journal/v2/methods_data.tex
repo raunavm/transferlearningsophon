@@ -15,17 +15,10 @@ momentum requirement of $p_{\mathrm T}>10$~GeV~\cite{sophon}.
 For each flavor the label distinguishes zero, one and at least two
 quarks, giving \LitJetClassTwoNQcdClasses{} possible combinations.
 
-The simulation uses MadGraph for the resonance production processes and
-Pythia for parton showering, hadronization and the generation of QCD
-events~\cite{madgraph,pythia,sophon}. The Delphes fast detector
-simulation~\cite{delphes} uses a configuration based on the CMS detector~\cite{cmsdet}, with the charged-particle impact parameter resolution
-adjusted to that of the CMS tracker~\cite{sophon}.
-Each event contains an average of \LitJetClassTwoPileupMean{} additional
-proton--proton collisions (pileup). The Pileup Per Particle Identification
-(PUPPI) algorithm downweights particles likely to originate from these
-collisions before jet clustering~\cite{puppi,cmspu}. The anti-$k_{\mathrm T}$ algorithm~\cite{antikt,fastjet}
-clusters these weighted particles into jets of radius $R=\LitJetClassTwoJetRadius$.
-We select jets with $\DesignPtMin < p_{\mathrm T} < \DesignPtMax$~GeV and
+The events are generated with MadGraph~\cite{madgraph} and Pythia~\cite{pythia} and passed through the fast detector simulation
+Delphes~\cite{delphes} in a CMS-like configuration, with an average of \LitJetClassTwoPileupMean{} additional
+proton--proton collisions (pileup) per event (appendix~\ref{app:training}).
+We select anti-$k_{\mathrm T}$ jets~\cite{antikt} of radius $R=\LitJetClassTwoJetRadius$ with $\DesignPtMin < p_{\mathrm T} < \DesignPtMax$~GeV and
 $\DesignMsdMin < \msd < \DesignMsdMax$~GeV, where $\msd$ is the jet mass
 after soft drop removes soft, wide-angle radiation~\cite{softdrop}.
 These cuts leave \DesignNTrainSelected{} jets in the pretraining sample.

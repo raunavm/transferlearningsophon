@@ -2,118 +2,74 @@
 % numbers (v2_ssl.case_macros): \VSslCase{Acc,Bb,BigBb} for the attentive probe and \VSslCaseFt{Acc,Bb,BigBb} after
 % fine-tuning, for the 188-class accuracy, the X->bb efficiency at 1% X->cc and the rejection at 90%. Each is one of
 %   below   significantly below the nested 17-class model
-%   level   the difference from it is not resolved
+%   level   not significantly different from it
 %   above   significantly above it and significantly below the 188-class model
-%   full    significantly above it, the difference from the 188-class model is not resolved
+%   full    significantly above it, not significantly different from the 188-class model
 % \VSslFtSame{Acc,Bb,BigBb} is yes when the two readouts fall in the same case, else no.
 \newcommand{\sslcase}[2]{\csname Ssl#1#2\endcsname}
 %
-% --- results, after "is X%, "
+% --- after "its accuracy" or "its charm rejection"
+\newcommand{\SslIsbelow}{is below that of the nested \Kcoarse-class model}
+\newcommand{\SslIslevel}{does not differ significantly from that of the nested \Kcoarse-class model}
+\newcommand{\SslIsabove}{lies between those of the nested \Kcoarse-class model and the \Kfull-class model}
+\newcommand{\SslIsfull}{is above that of the nested \Kcoarse-class model and does not differ significantly from that of the
+\Kfull-class model}
+%
+% --- results, after "its accuracy is X%, "
 \newcommand{\SslResAttnAccbelow}{\absv{\TpVSslGapAttnAccCoarseRaw} percentage points below the nested \Kcoarse-class model}
-\newcommand{\SslResAttnAcclevel}{and its difference of \TpVSslGapAttnAccCoarseRaw{} percentage points from the nested
-\Kcoarse-class model is not resolved}
+\newcommand{\SslResAttnAcclevel}{not significantly different from the nested \Kcoarse-class model}
 \newcommand{\SslResAttnAccabove}{\absv{\TpVSslGapAttnAccCoarseRaw} percentage points above the nested \Kcoarse-class model and
 \absv{\TpVSslGapAttnAccFullRaw} points below the \Kfull-class model}
-\newcommand{\SslResAttnAccfull}{\absv{\TpVSslGapAttnAccCoarseRaw} percentage points above the nested \Kcoarse-class model, and
-its difference of \TpVSslGapAttnAccFullRaw{} points from the \Kfull-class model is not resolved}
+\newcommand{\SslResAttnAccfull}{\absv{\TpVSslGapAttnAccCoarseRaw} percentage points above the nested \Kcoarse-class model and
+not significantly different from the \Kfull-class model}
 \newcommand{\SslResFtAccbelow}{\absv{\TpVSslGapFtAccCoarseRaw} percentage points below the nested \Kcoarse-class model}
-\newcommand{\SslResFtAcclevel}{and its difference of \TpVSslGapFtAccCoarseRaw{} percentage points from the nested
-\Kcoarse-class model is not resolved}
+\newcommand{\SslResFtAcclevel}{not significantly different from the nested \Kcoarse-class model}
 \newcommand{\SslResFtAccabove}{\absv{\TpVSslGapFtAccCoarseRaw} percentage points above the nested \Kcoarse-class model and
 \absv{\TpVSslGapFtAccFullRaw} points below the \Kfull-class model}
-\newcommand{\SslResFtAccfull}{\absv{\TpVSslGapFtAccCoarseRaw} percentage points above the nested \Kcoarse-class model, and
-its difference of \TpVSslGapFtAccFullRaw{} points from the \Kfull-class model is not resolved}
-\newcommand{\SslResAttnBbbelow}{\absv{\TpVSslGapAttnBbCoarseRaw} percentage points below the nested \Kcoarse-class model}
-\newcommand{\SslResAttnBblevel}{and its difference of \TpVSslGapAttnBbCoarseRaw{} percentage points from the nested
-\Kcoarse-class model is not resolved}
-\newcommand{\SslResAttnBbabove}{\absv{\TpVSslGapAttnBbCoarseRaw} percentage points above the nested \Kcoarse-class model and
-\absv{\TpVSslGapAttnBbFullRaw} points below the \Kfull-class model}
-\newcommand{\SslResAttnBbfull}{\absv{\TpVSslGapAttnBbCoarseRaw} percentage points above the nested \Kcoarse-class model, and
-its difference of \TpVSslGapAttnBbFullRaw{} points from the \Kfull-class model is not resolved}
-\newcommand{\SslResFtBbbelow}{\absv{\TpVSslGapFtBbCoarseRaw} percentage points below the nested \Kcoarse-class model}
-\newcommand{\SslResFtBblevel}{and its difference of \TpVSslGapFtBbCoarseRaw{} percentage points from the nested
-\Kcoarse-class model is not resolved}
-\newcommand{\SslResFtBbabove}{\absv{\TpVSslGapFtBbCoarseRaw} percentage points above the nested \Kcoarse-class model and
-\absv{\TpVSslGapFtBbFullRaw} points below the \Kfull-class model}
-\newcommand{\SslResFtBbfull}{\absv{\TpVSslGapFtBbCoarseRaw} percentage points above the nested \Kcoarse-class model, and
-its difference of \TpVSslGapFtBbFullRaw{} points from the \Kfull-class model is not resolved}
+\newcommand{\SslResFtAccfull}{\absv{\TpVSslGapFtAccCoarseRaw} percentage points above the nested \Kcoarse-class model and
+not significantly different from the \Kfull-class model}
 %
-% --- results, the rejection at 90%, after the ratio to the nested 17-class model
-\newcommand{\SslResBigbelow}{so it rejects less charm}
-\newcommand{\SslResBiglevel}{a difference that is not resolved}
-\newcommand{\SslResBigabove}{so it rejects more charm than that model but less than the \Kfull-class model}
-\newcommand{\SslResBigfull}{so it rejects more charm than that model, while its difference from the \Kfull-class model is not
-resolved}
+% --- results, the rejection at 90%, after the two ratios to the nested 17-class model
+\newcommand{\SslResBigyes}{\sslcase{ResBigBoth}{\VSslCaseBigBb}}
+\newcommand{\SslResBigno}{With the attentive probe its rejection \sslcase{Is}{\VSslCaseBigBb}. After fine-tuning it
+\sslcase{Is}{\VSslCaseFtBigBb}.}
+\newcommand{\SslResBigBothbelow}{Both rejections are significantly lower than those of the \Kcoarse-class model.}
+\newcommand{\SslResBigBothlevel}{Neither rejection differs significantly from that of the \Kcoarse-class model.}
+\newcommand{\SslResBigBothabove}{Both rejections are significantly higher than those of the \Kcoarse-class model and lower than those of
+the \Kfull-class model.}
+\newcommand{\SslResBigBothfull}{Both rejections are significantly higher than those of the \Kcoarse-class model, and neither differs
+significantly from that of the \Kfull-class model.}
 %
-% --- results, what the attentive probe says about the labels
-\newcommand{\SslMeanAccbelow}{With the attentive probe, even the coarsest labels thus teach the network more about the original
-classes than this self-supervised objective.}
-\newcommand{\SslMeanAcclevel}{The attentive probe thus does not separate the coarsest labels from this self-supervised
-objective in accuracy.}
-\newcommand{\SslMeanAccabove}{With the attentive probe, the coarsest labels thus teach the network less about the original
-classes than this self-supervised objective.}
-\newcommand{\SslMeanAccfull}{With the attentive probe, the coarsest labels thus teach the network less about the original
-classes than this self-supervised objective.}
-%
-% --- abstract, after "With an attentive probe, a self-supervised model pretrained on the same jets without labels"
+% --- abstract, after "The fine-tuned self-supervised model"
 \newcommand{\SslAbsAccbelow}{is less accurate than the \Kcoarse-class model}
-\newcommand{\SslAbsAcclevel}{differs from the \Kcoarse-class model by \TpVSslGapAttnAccCoarseRaw{} points in accuracy}
-\newcommand{\SslAbsAccabove}{lies between the \Kcoarse- and \Kfull-class models in accuracy}
+\newcommand{\SslAbsAcclevel}{does not differ significantly from the \Kcoarse-class model in accuracy}
+\newcommand{\SslAbsAccabove}{lies between these two models in accuracy}
 \newcommand{\SslAbsAccfull}{is more accurate than the \Kcoarse-class model}
-\newcommand{\SslAbsBigbelow}{rejects less charm than the \Kcoarse-class model}
-\newcommand{\SslAbsBiglevel}{rejects \VSslBigRatioAttnBbCoarse{} times as much charm as that model, which is not resolved}
-\newcommand{\SslAbsBigabove}{rejects more charm than the \Kcoarse-class model}
-\newcommand{\SslAbsBigfull}{rejects more charm than the \Kcoarse-class model}
-\newcommand{\SslAbsFtAccyes}{}
-\newcommand{\SslAbsFtAccno}{ After fine-tuning, its accuracy \sslcase{AbsFt}{\VSslCaseFtAcc}.}
-\newcommand{\SslAbsFtBigyes}{}
-\newcommand{\SslAbsFtBigno}{ Its fine-tuned charm rejection \sslcase{AbsFt}{\VSslCaseFtBigBb}.}
-\newcommand{\SslAbsFtbelow}{falls below that model}
-\newcommand{\SslAbsFtlevel}{is not resolved from that model}
-\newcommand{\SslAbsFtabove}{exceeds that model}
-\newcommand{\SslAbsFtfull}{exceeds that model}
-%
-% --- the fine-tuned readout in the abstract, introduction and conclusion, after "it" or "the self-supervised model"
-\newcommand{\SslFtBbbelow}{falls below the \Kcoarse-class model}
-\newcommand{\SslFtBblevel}{is not resolved from the \Kcoarse-class model}
-\newcommand{\SslFtBbabove}{lies between the \Kcoarse- and \Kfull-class models}
-\newcommand{\SslFtBbfull}{exceeds the \Kcoarse-class model and is not resolved from the \Kfull-class model}
-\newcommand{\SslFtAccbelow}{falls below the \Kcoarse-class model}
-\newcommand{\SslFtAcclevel}{is not resolved from the \Kcoarse-class model}
-\newcommand{\SslFtAccabove}{lies between the \Kcoarse- and \Kfull-class models}
-\newcommand{\SslFtAccfull}{exceeds the \Kcoarse-class model and is not resolved from the \Kfull-class model}
+\newcommand{\SslAbsBigbelow}{rejects only \mean{\VSslBigRatioFtBbCoarse} times as much charm as the \Kcoarse-class model}
+\newcommand{\SslAbsBiglevel}{shows no significant difference from the \Kcoarse-class model in charm rejection}
+\newcommand{\SslAbsBigabove}{rejects \mean{\VSslBigRatioFtBbCoarse} times as much charm as the \Kcoarse-class model}
+\newcommand{\SslAbsBigfull}{rejects \mean{\VSslBigRatioFtBbCoarse} times as much charm as the \Kcoarse-class model}
+\newcommand{\SslAbsProbeyes}{}
+\newcommand{\SslAbsProbeno}{ With an attentive probe it \sslcase{AbsProbeAcc}{\VSslCaseAcc}.}
+\newcommand{\SslAbsProbeAccbelow}{is less accurate than that model}
+\newcommand{\SslAbsProbeAcclevel}{does not differ significantly from that model in accuracy}
+\newcommand{\SslAbsProbeAccabove}{is more accurate than that model}
+\newcommand{\SslAbsProbeAccfull}{is more accurate than that model}
 %
 % --- end of the introduction
-\newcommand{\SslIntAccbelow}{Without any labels, the network read by the attentive probe is less accurate on the original
-classes than with the \Kcoarse{} nested classes.}
-\newcommand{\SslIntAcclevel}{Without any labels, the network read by the attentive probe differs in accuracy from the nested
-\Kcoarse-class model by \TpVSslGapAttnAccCoarseRaw{} points, which is not resolved.}
-\newcommand{\SslIntAccabove}{Without any labels, the network read by the attentive probe is more accurate on the original classes
-than with the \Kcoarse{} nested classes and less accurate than with all \Kfull.}
-\newcommand{\SslIntAccfull}{Without any labels, the network read by the attentive probe is more accurate on the original classes
-than with the \Kcoarse{} nested classes, and its difference of \TpVSslGapAttnAccFullRaw{} points from the \Kfull-class model
-is not resolved.}
-\newcommand{\SslIntFtAccyes}{The same holds after fine-tuning.}
-\newcommand{\SslIntFtAccno}{After fine-tuning, its accuracy \sslcase{FtAcc}{\VSslCaseFtAcc}.}
-\newcommand{\SslIntBigbelow}{With this probe it also rejects less charm at 90\% bottom efficiency than the nested \Kcoarse-class
-model.}
-\newcommand{\SslIntBiglevel}{With this probe it rejects \VSslBigRatioAttnBbCoarse{} times as much charm at 90\% bottom efficiency as
-the nested \Kcoarse-class model, a difference that is not resolved.}
-\newcommand{\SslIntBigabove}{With this probe it rejects more charm at 90\% bottom efficiency than the nested \Kcoarse-class model
-and less than the \Kfull-class model.}
-\newcommand{\SslIntBigfull}{With this probe it rejects more charm at 90\% bottom efficiency than the nested \Kcoarse-class model,
-and its difference from the \Kfull-class model is not resolved.}
-\newcommand{\SslIntFtBigyes}{The order in charm rejection is the same after fine-tuning.}
-\newcommand{\SslIntFtBigno}{After fine-tuning, its charm rejection \sslcase{FtBb}{\VSslCaseFtBigBb}.}
+\newcommand{\SslIntAccyes}{With the attentive probe and after fine-tuning, the accuracy of the one self-supervised method that
+we test \sslcase{Is}{\VSslCaseAcc}.}
+\newcommand{\SslIntAccno}{With the attentive probe, the accuracy of the one self-supervised method that we test
+\sslcase{Is}{\VSslCaseAcc}. After fine-tuning, it \sslcase{Is}{\VSslCaseFtAcc}.}
+\newcommand{\SslIntBigyes}{With both readouts, its charm rejection at 90\% bottom efficiency \sslcase{Is}{\VSslCaseBigBb}.}
+\newcommand{\SslIntBigno}{Its charm rejection at 90\% bottom efficiency \sslcase{Is}{\VSslCaseBigBb} with the attentive probe.
+After fine-tuning, it \sslcase{Is}{\VSslCaseFtBigBb}.}
 %
-% --- conclusion
-\newcommand{\SslConAccbelow}{With the attentive probe, even \Kcoarse{} nested classes teach the network more about the original
-classes than one self-supervised objective on the same jets.}
-\newcommand{\SslConAcclevel}{With the attentive probe, the accuracies after pretraining with \Kcoarse{} nested classes and with one
-self-supervised objective on the same jets differ by \absv{\TpVSslGapAttnAccCoarseRaw} points, which is not resolved.}
-\newcommand{\SslConAccabove}{With the attentive probe, one self-supervised objective on the same jets gives a higher accuracy than
-\Kcoarse{} nested classes, and all \Kfull{} labels a higher one than both.}
-\newcommand{\SslConAccfull}{With the attentive probe, one self-supervised objective on the same jets gives a higher accuracy than
-\Kcoarse{} nested classes, and its difference from all \Kfull{} labels is not resolved.}
-\newcommand{\SslConFtAccyes}{The accuracy after fine-tuning gives the same picture.}
-\newcommand{\SslConFtAccno}{After fine-tuning, the accuracy of the self-supervised model \sslcase{FtAcc}{\VSslCaseFtAcc}.}
+% --- conclusion, after "at 90% bottom efficiency it rejects"
+\newcommand{\SslConBigbelow}{only \VSslBigRatioFtBbCoarse{} times as much charm as that model}
+\newcommand{\SslConBiglevel}{\VSslBigRatioFtBbCoarse{} times as much charm as the \Kcoarse-class model, a difference that is not
+significant}
+\newcommand{\SslConBigabove}{\VSslBigRatioFtBbCoarse{} times as much charm as the \Kcoarse-class model and significantly less than
+the \Kfull-class model}
+\newcommand{\SslConBigfull}{\VSslBigRatioFtBbCoarse{} times as much charm as the \Kcoarse-class model, with no significant
+difference from the \Kfull-class model}

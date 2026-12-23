@@ -12,7 +12,7 @@ linear classifier. It has \VAttnParams{} parameters of its own and learns which
 particles to combine, so it can use information that the class token omits.
 As a control, we fit both probes to untrained networks. We also apply the linear probe to
 the released Sophon checkpoint~\cite{sophon}, and fit a multilayer perceptron
-(MLP) to the class token and a linear classifier to the mean particle token.
+(MLP) to the class token and a linear classifier to the mean particle token~\cite{mlpf_fm}.
 
 The third readout is fine-tuning. We replace the classification head, both its hidden layer and
 its output layer, with randomly initialized layers and update all network

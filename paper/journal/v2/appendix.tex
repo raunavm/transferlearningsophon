@@ -97,7 +97,16 @@ separated, \mbox{$b$-quark} boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \
 
 \section{Training and evaluation}\label{app:training}
 
-\subsection{Pretraining}
+\subsection{Simulation and pretraining}
+JetClass-II uses MadGraph for the resonance production processes and
+Pythia for parton showering, hadronization and the generation of QCD
+events~\cite{madgraph,pythia,sophon}. The Delphes simulation has a configuration based on the CMS
+detector~\cite{delphes,cmsdet}, with the charged-particle impact parameter resolution
+adjusted to that of the CMS tracker~\cite{sophon}.
+The Pileup Per Particle Identification (PUPPI) algorithm downweights particles likely to originate from
+pileup collisions~\cite{puppi,cmspu}, and the anti-$k_{\mathrm T}$ algorithm~\cite{antikt,fastjet}
+clusters the weighted particles into jets.
+
 We use the JetClass-II file partition distributed with the
 dataset~\cite{jetclasstwo}. It divides the files into training, validation and test
 partitions in proportions of four to one to one. All pretraining updates use the
@@ -416,6 +425,15 @@ For the random groupings the corresponding accuracies are \EvPoolAccRandPct\% wi
 particle token and \VLpJcTwoRand\% with the class token.
 
 \input{tables/table_readouts}
+
+Table~\ref{tab:attnsmall} gives the accuracy of the attentive and linear probes trained on smaller samples. We train the
+attentive probe for the same number of updates at every size. From
+\VBigNEFour{} jets on, the gap between the \Kfull- and \Kcoarse-class models is smaller with the attentive probe than with the
+linear probe. With \VSmallN{} jets the attentive probe is poorly trained. It then reaches \TaVSmallAttnFullEThreeRaw\% on
+the \Kfull-class model, below the \TaVSmallLinFullEThreeRaw\% of the linear probe on the same networks, so this sample is too small
+to show what the particle tokens retain.
+
+\input{tables/table_attnsmall}
 
 \subsection{Resonance benchmark}
 In addition to the classifiers in figure~\ref{fig:transfer}(a,b), table~\ref{tab:resonance} includes

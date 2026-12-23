@@ -69,7 +69,11 @@
   \vfigtail}
 \NewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
 
+\ifdefined\VSslName
+\title{Pretraining objectives for\\jet representation learning}
+\else
 \title{Label granularity in supervised pretraining\\for jet tagging}
+\fi
 \author{} % Author names and affiliations to be supplied.
 \date{}
 
@@ -78,8 +82,9 @@
 \begin{abstract}
 \noindent\input{abstract}
 
-\medskip\noindent\textit{Keywords}: supervised pretraining, label granularity, jet tagging, transfer learning, foundation
-models, particle physics
+\medskip\noindent\textit{Keywords}: \ifdefined\VSslName pretraining objectives, representation learning, self-supervised learning,
+label granularity, jet tagging, foundation models, particle physics\else supervised pretraining, label granularity, jet tagging,
+transfer learning, foundation models, particle physics\fi
 \end{abstract}
 
 \input{intro}
