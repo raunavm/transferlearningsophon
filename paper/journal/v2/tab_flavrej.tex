@@ -1,21 +1,26 @@
 \begin{table}\centering
-\caption{Discrimination by the three flavor-boundary models, with signal listed first in each column.
-The first seven columns give background rejection at 90\% signal efficiency for binary linear probes trained on the
-frozen class token. The last two give the bottom efficiency (\%) at 1\% charm acceptance with the \Kfull-class scores of an
-attentive probe on the particle tokens and of a fine-tuned network.
+\caption{Discrimination by the three flavor-boundary models, with the signal named first in each row. The upper block gives
+background rejection at 90\% signal efficiency for binary linear probes trained on the frozen class token. The lower block
+gives signal efficiency (\%) at 1\% background efficiency with the \Kfull-class scores.
 The sample of QCD jets with a $c$ quark excludes jets containing a $b$ quark.
 All three models assign the same pretraining label to $X\to b\bar b$ and $X\to c\bar c$.}\label{tab:flavrej}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lccccccccc@{}}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
 \toprule
- & $X\to b\bar b$ & $X\to b\bar bqq$ & $X\to bc$ vs & $X\to gg$ & QCD $b\bar b$ & QCD with $b$ & QCD with $c$ & \multicolumn{2}{c}{$X\to b\bar b$ vs $c\bar c$} \\
- & vs $c\bar c$ & vs $c\bar cqq$ & $bq$, $cs$ & vs $q\bar q$ & vs $c\bar c$ & vs light & vs light & attentive & fine-tuned \\
+ & no flavor boundary & random flavor boundary & \mbox{$b$-quark} boundary \\
 \midrule
-no flavor boundary & \VRejNinetyTabBbFlavZero & \VRejNinetyTabBbqqFlavZero & \VRejNinetyTabBcFlavZero & \VRejNinetyTabGgFlavZero & \VRejNinetyTabQcdBbFlavZero & \VRejNinetyTabQcdBFlavZero & \VRejNinetyTabQcdCFlavZero & \VReadEffAttnBbFlavZero & \VReadEffFtBbFlavZero \\
-random flavor boundary & \VRejNinetyTabBbFlavOneR & \VRejNinetyTabBbqqFlavOneR & \VRejNinetyTabBcFlavOneR & \VRejNinetyTabGgFlavOneR & \VRejNinetyTabQcdBbFlavOneR & \VRejNinetyTabQcdBFlavOneR & \VRejNinetyTabQcdCFlavOneR & \VReadEffAttnBbFlavOneR & \VReadEffFtBbFlavOneR \\
-\mbox{$b$-quark} boundary & \VRejNinetyTabBbFlavOne & \VRejNinetyTabBbqqFlavOne & \VRejNinetyTabBcFlavOne & \VRejNinetyTabGgFlavOne & \VRejNinetyTabQcdBbFlavOne & \VRejNinetyTabQcdBFlavOne & \VRejNinetyTabQcdCFlavOne & \VReadEffAttnBbFlavOne & \VReadEffFtBbFlavOne \\
+\multicolumn{4}{@{}l}{\textit{Rejection at 90\% signal efficiency, binary linear probe}} \\
+$X\to b\bar b$ vs $c\bar c$ & \VRejNinetyTabBbFlavZero & \VRejNinetyTabBbFlavOneR & \VRejNinetyTabBbFlavOne \\
+$X\to b\bar bqq$ vs $c\bar cqq$ & \VRejNinetyTabBbqqFlavZero & \VRejNinetyTabBbqqFlavOneR & \VRejNinetyTabBbqqFlavOne \\
+$X\to bc$ vs $bq$, $cs$ & \VRejNinetyTabBcFlavZero & \VRejNinetyTabBcFlavOneR & \VRejNinetyTabBcFlavOne \\
+$X\to gg$ vs $q\bar q$ & \VRejNinetyTabGgFlavZero & \VRejNinetyTabGgFlavOneR & \VRejNinetyTabGgFlavOne \\
+QCD $b\bar b$ vs $c\bar c$ & \VRejNinetyTabQcdBbFlavZero & \VRejNinetyTabQcdBbFlavOneR & \VRejNinetyTabQcdBbFlavOne \\
+QCD with $b$ vs light & \VRejNinetyTabQcdBFlavZero & \VRejNinetyTabQcdBFlavOneR & \VRejNinetyTabQcdBFlavOne \\
+QCD with $c$ vs light & \VRejNinetyTabQcdCFlavZero & \VRejNinetyTabQcdCFlavOneR & \VRejNinetyTabQcdCFlavOne \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, \Kfull-class output}} \\
+$X\to b\bar b$ vs $c\bar c$, attentive probe & \VReadEffAttnBbFlavZero & \VReadEffAttnBbFlavOneR & \VReadEffAttnBbFlavOne \\
+$X\to b\bar b$ vs $c\bar c$, fine-tuned & \VReadEffFtBbFlavZero & \VReadEffFtBbFlavOneR & \VReadEffFtBbFlavOne \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
 \end{table}

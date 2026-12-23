@@ -1,5 +1,7 @@
 \subsection{Recovery of discrimination through fine-tuning}\label{sec:finetune}
 
+\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
+
 Fine-tuning allows the network to learn from the original \Kfull{} labels,
 including distinctions absent during pretraining.
 Figure~\ref{fig:finetune}(a) shows how the benefit of this additional
@@ -15,5 +17,3 @@ On the frozen networks, the accuracy gap seen by the attentive probe also shrink
 (table~\ref{tab:attnsmall}). At the largest size, the \Kfull-class model gains no accuracy from fine-tuning. Even the coarsest nested model outperforms
 training from scratch at every sample size on both JetClass-II and JetClass
 (table~\ref{tab:size}).
-
-\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
