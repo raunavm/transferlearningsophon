@@ -4342,3 +4342,4 @@ mtx2-tests-mgtxt-c00139b-raunav,2026-12-23T03:39Z,interrupted,"evaluation branch
 mtx2-tests-sslproof5b-b754236-raunav,2026-12-23T03:42Z,running,"step 5b, mean-token probe on JetClass (ssl-proof-5b b754236d), 5 test files",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslproof5b-b754236-raunav.yaml
 mtx2-tests-mgevb-c00139b-raunav,2026-12-23T03:43Z,running,repeat after a node failure,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mgevb-c00139b-raunav.yaml
 mtx2-tests-mgtxtb-c00139b-raunav,2026-12-23T03:43Z,running,repeat after a node failure,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mgtxtb-c00139b-raunav.yaml
+mtx2-tests-fixa-042ee36-raunav,2026-12-23T03:49Z,running,the reviewer's findings fixed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-fixa-042ee36-raunav.yaml
