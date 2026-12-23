@@ -59,6 +59,8 @@ ap.add_argument("--split", type=int)
 ap.add_argument("--parts", default="")
 ap.add_argument("--list", action="store_true", help="print the parts, start nothing")
 a = ap.parse_args()
+if bool(a.files) == bool(a.split):
+    raise SystemExit("FATAL: name test files, or pass --split N for the whole suite")
 tree = a.tree.resolve()
 commit = sh("git", "rev-parse", "HEAD", cwd=tree)
 if not sh("git", "branch", "-r", "--contains", commit, cwd=tree):
@@ -72,6 +74,10 @@ else:
 if a.list:
     print(*(f"{k}: {len(p)} {' '.join(p)[:300]}" for k, p in jobs.items()), sep="\n")
     raise SystemExit
+pods = [ln for ln in sh("kubectl", "--request-timeout=40s", "get", "pods", "-n", "cms-ml", cwd=tree).splitlines()
+        if "raunav" in ln and re.search(r"Running|Pending|Terminating|ContainerCreating", ln)]
+if len(pods) + len(jobs) > 40:
+    raise SystemExit(f"FATAL: {len(pods)} pods and {len(jobs)} jobs: over 40")
 for label, files in jobs.items():
     sh("python3", "scripts/build_test_job.py", "--commit", commit, "--label", label, "--storage-line", "90", *files, cwd=tree)
     spec, = (tree / "experiments/MTX/k8s/v2/tests").glob(f"job-mtx2-tests-{label}-{commit[:7]}-raunav.yaml")
