@@ -4266,3 +4266,16 @@ mtx2-tests-evf4-7f5ca8e-raunav,2026-12-23T00:15Z,running,full suite of the 28 De
 ssl-proof-control-raunav,2026-12-23T00:15Z,complete,"rehearsal: controls with counts, 1 GPU (RTX 2080 Ti); result: passed; 65 and 142 jets change class, all exact ties of the stored float16 logits, right in the new alone 16 and 13, right in the stored alone 16 and 13",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-control-raunav.yaml
 ssl-proof-full-raunav,2026-12-23T00:16Z,running,"rehearsal: top and quark-gluon full sets, 1 GPU, code ssl-eval b97a1291",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-full-raunav.yaml
 mtx2-tests-finalb-738fb5c-raunav,2026-12-23T00:16Z,complete,"result: 917 passed, 1393 skipped, 0 failed; with the parts of 3596946 the suite of the PI draft has no open failure",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finalb-738fb5c-raunav.yaml
+mtx2-tests-evf2-7f5ca8e-raunav,2026-12-23T00:19Z,running,full suite of the 28 Dec evaluation branch at its final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf2-7f5ca8e-raunav.yaml
+mtx2-tests-evf3-7f5ca8e-raunav,2026-12-23T00:25Z,running,full suite of the 28 Dec evaluation branch at its final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf3-7f5ca8e-raunav.yaml
+mtx2-tests-evf1-7f5ca8e-raunav,2026-12-23T00:26Z,running,full suite of the 28 Dec evaluation branch at its final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf1-7f5ca8e-raunav.yaml
+render-checkpoint-ce36b85-raunav,2026-12-23T00:30Z,running,"render of the paper with the text fixes of 22 Dec evening",experiments/FIGS/k8s/job-render-checkpoint-ce36b85-raunav.yaml
+mtx2-tests-txt-ce36b85-raunav,2026-12-23T00:34Z,running,"text fixes of 22 Dec evening: tests of the v2 text, tables and figures",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-ce36b85-raunav.yaml
+mtx2-tests-evf5-7f5ca8e-raunav,2026-12-23T00:36Z,running,full suite of the 28 Dec evaluation branch at its final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf5-7f5ca8e-raunav.yaml
+mtx2-tests-evf6-7f5ca8e-raunav,2026-12-23T00:38Z,running,full suite of the 28 Dec evaluation branch at its final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf6-7f5ca8e-raunav.yaml
+mtx2-tests-evf7-7f5ca8e-raunav,2026-12-23T00:40Z,running,full suite of the 28 Dec evaluation branch at its final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf7-7f5ca8e-raunav.yaml
+mtx2-flavf1r-s3-raunav,2026-12-23T00:37Z,complete,"third run, random flavor boundary: DONE, 80 epochs, validation accuracy .7123",experiments/MTX/k8s/v2/flav_third/job-mtx2-flavf1r-s3-raunav.yaml
+ft-budget-fixed-fresh-cls-a100-raunav,2026-12-23T00:30Z,complete,"GPU check B: both cells DONE, 2 A100 x 5.1 h = 10.3 GPU-h",experiments/FT/k8s/budget/job-ft-budget-fixed-fresh-cls-a100-raunav.yaml
+mtx2-tests-evf1-7f5ca8e-raunav,2026-12-23T00:34Z,evicted,node ry-gpu-08 not ready; no test had failed; runs again as evfr1,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf1-7f5ca8e-raunav.yaml
+mtx2-tests-txt-ce36b85-raunav,2026-12-23T00:40Z,complete,"331 passed, 31 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-ce36b85-raunav.yaml
+render-checkpoint-ce36b85-raunav,2026-12-23T00:37Z,complete,main text ran 6 lines onto page 16; shortened in 4228f63,experiments/FIGS/k8s/job-render-checkpoint-ce36b85-raunav.yaml
