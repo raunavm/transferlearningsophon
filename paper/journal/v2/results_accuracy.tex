@@ -4,10 +4,11 @@ The first merger removes all flavor information from the QCD labels
 while preserving every resonance label. It leaves the overall accuracy
 almost unchanged in every readout (figure~\ref{fig:rankings}(a,d,g)). The cost
 appears in a selection on the QCD jets themselves. At 90\% efficiency for
-QCD jets containing a $b$ quark, the rejection of light QCD jets falls from
+QCD jets containing a $b$ quark, the rejection of light QCD jets, which contain no $b$, $c$ or $s$ quark
+above the labeling threshold, falls from
 \TrVBigFtQbFull{} to \TrVBigFtQbRes{} after fine-tuning, and the linear probe shows a similar loss (figure~\ref{fig:rankings}(c,i)).
 
-Across the full hierarchy, the apparent loss depends strongly on the readout.
+Across the full hierarchy the accuracy does fall, but the apparent loss depends strongly on the readout.
 With the linear probe, the accuracy falls by \TpVReadGapLinFullCoarseRaw{} percentage points from \Kfull{} to \Kcoarse{} classes.
 The attentive probe on the same
 frozen networks loses only \TpVReadGapAttnFullCoarseRaw{} points, close to the
@@ -32,11 +33,11 @@ largest drop in charm rejection (figure~\ref{fig:rankings}(b,e,h)). At 90\% bott
 \Kfull-class model rejects more charm than the \Kcoarse-class model by a factor of \VBigRatioLinBbFullCoarse{} with the linear
 probe, \VBigRatioAttnBbFullCoarse{} with the attentive probe and \VBigRatioFtBbFullCoarse{} after fine-tuning. A better
 readout and nearly one million labeled jets thus recover most of the accuracy but only part of this rejection.
-At 1\% charm acceptance, the same fine-tuned models keep
+At 1\% charm acceptance, by contrast, the same fine-tuned models keep
 \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of the bottom jets (table~\ref{tab:rejninety}). The remaining loss is
-small in bottom efficiency and large in the charm background of a selection that keeps most bottom jets.
+therefore small in bottom efficiency and large in the charm background of a selection that keeps most bottom jets.
 
-Pretraining with \Kcoarse{} classes remains better than none. After the same fine-tuning its charm rejection is
-\TrVBigFtBbCoarse, compared with \TrVBigFtBbScratch{} for training from scratch. For QCD jets containing a $b$ quark, however,
+Even so, pretraining with \Kcoarse{} classes remains better than training from scratch. After the same fine-tuning, its charm rejection is
+\TrVBigFtBbCoarse, compared with \TrVBigFtBbScratch{} from scratch. For QCD jets containing a $b$ quark, however,
 the fine-tuned \Kcoarse-class model rejects no more
 light jets than training from scratch (figure~\ref{fig:rankings}(i)).

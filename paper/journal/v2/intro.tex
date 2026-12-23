@@ -6,8 +6,9 @@ pretraining, the choice of labels determines which distinctions the training
 objective rewards~\cite{mahajan}. Grouping several subclasses under a common
 label can leave considerable variation within each class. How much of that
 variation the model retains matters when a downstream task requires
-separating the subclasses~\cite{huh,sohoni}. \ifdefined\VSslName Here we vary the pretraining objective for jet tagging and keep
-the jets and the network fixed. We change the class labels, add the jet mass as a second target, or use no labels at all.\fi
+separating the subclasses~\cite{huh,sohoni}. \ifdefined\VSslName Self-supervised pretraining avoids the choice of labels, but it
+does not directly reward any distinction between classes either. To compare these options for jet tagging, we vary the pretraining
+objective and keep the jets and the network fixed. We change the class labels, add the jet mass as a second target, or use no labels at all.\fi
 
 Jet tagging at the Large Hadron Collider (LHC)~\cite{lhc} provides a setting
 in which the same physical process can call for different levels of detail.
@@ -71,7 +72,7 @@ are four levels of this taxonomy, with \Kfull, \Kres, \Kmid{} and
 \Kcoarse{} classes. We compare them with random groupings into \Kcoarse{}
 classes and with three flavor-boundary groupings that keep $X\to b\bar b$ and
 $X\to c\bar c$ under one label but divide four-quark decays by flavor in
-different ways. \ifdefined\VSslName Without labels, we pretrain the same network by
+different ways. \ifdefined\VSslName For comparison without labels, we pretrain the same network by
 masked particle modeling~\cite{mpm,mpmtok}, a self-supervised method. \fi
 Following CMS taggers that regress the jet mass together with
 the classification~\cite{glopart,glopartdp,cmspart}, we also pretrain two of the
@@ -79,7 +80,7 @@ models with an auxiliary jet-mass target. We read out each network in three
 ways. A linear probe measures what is linearly accessible in the frozen class
 token, the vector passed to the classification head. An attentive probe
 learns its own summary of the frozen particle tokens from which the class
-token is built. Fine-tuning updates the entire network~\cite{kornblithtransfer}.
+token is built. Finally, fine-tuning updates the entire network~\cite{kornblithtransfer}.
 Besides JetClass-II, we evaluate transfer to resonance decays to $b\bar b$ and
 to $bs$~\cite{sophon}, to JetClass~\cite{part}, to top tagging~\cite{toptag} and
 to quark--gluon discrimination~\cite{efn,qgpythia}.
@@ -88,7 +89,7 @@ We find that the cost of coarse labels depends on the question asked. For identi
 recovers most of the loss. For rejecting charm at high bottom efficiency, a severalfold loss remains even after fine-tuning
 on nearly one million labeled jets, although the coarsest labels still do better than training from scratch. Which classes
 share a label matters as well as their number. Flavor labels on other decays can preserve part of the separation between two
-decays that share a label. \ifdefined\VSslName\sslcase{IntAcc}{\VSslFtSameAcc} \sslcase{IntBig}{\VSslFtSameBigBb} \fi
-The advantage of detailed labels extends to $X\to bs$, a decay without a pretraining class of its own, whereas on top tagging
+decays that share a label. The advantage of detailed labels extends to $X\to bs$, a decay without a pretraining class of its own, whereas on top tagging
 and quark--gluon discrimination the label sets agree to within \VBinaryFtAgree{} percentage points after fine-tuning.
+\ifdefined\VSslName\sslcase{IntAcc}{\VSslFtSameAcc} \sslcase{IntBig}{\VSslFtSameBigBb} \fi
 Pretraining \ifdefined\VSslName objectives\else labels\fi{} should therefore be judged by the selection and the readout that an analysis uses.
