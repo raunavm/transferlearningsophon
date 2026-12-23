@@ -4321,8 +4321,8 @@ render-checkpoint-01aee3c-raunav,2026-12-23T03:06Z,complete,"47 pages, all refer
 mtx2-tests-txt-01aee3c-raunav,2026-12-23T03:06Z,complete,"421 passed, 32 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-01aee3c-raunav.yaml
 mtx2-tests-evf8-7f5ca8e-raunav,2026-12-23T01:36Z,complete,"406 passed, 4 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf8-7f5ca8e-raunav.yaml
 mtx2-tests-evfr1-7f5ca8e-raunav,2026-12-23T02:28Z,complete,"539 passed, 14 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evfr1-7f5ca8e-raunav.yaml
-render-checkpoint-131be5e-raunav,2026-12-23T03:05Z,running,render of the paper with the added references,experiments/FIGS/k8s/job-render-checkpoint-131be5e-raunav.yaml
-mtx2-tests-txt-131be5e-raunav,2026-12-23T03:06Z,running,tests of the paper with the added references,experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-131be5e-raunav.yaml
+render-checkpoint-131be5e-raunav,2026-12-23T03:05Z,complete,"47 pages, main text ends on p. 15, no overfull boxes",experiments/FIGS/k8s/job-render-checkpoint-131be5e-raunav.yaml
+mtx2-tests-txt-131be5e-raunav,2026-12-23T03:06Z,complete,"421 passed, 32 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-131be5e-raunav.yaml
 refit5-fit-flavf1r-s3-raunav,2026-12-23T03:08Z,running,"flavf1r-s3 step 3: linear probes (CPU, tag mtx-s4.09)",experiments/EVAL/k8s/v2/refit_v5/job-refit5-fit-flavf1r-s3-raunav.yaml
 boot-e38gg-flavf1r-s3-raunav,2026-12-23T03:09Z,running,"flavf1r-s3 step 4: gluon pair fit and rejection (CPU, tag mtx-s4.09)",experiments/STATS/k8s/job-boot-e38gg-flavf1r-s3-raunav.yaml
 ssl-proof-full-raunav,2026-12-23T03:09Z,complete,"result: STEP ft-v2-bench-best70ssl-mpmcfm-s1-qg rc=0 seconds=185 STEP ft-v2-bench-best70ssl-mpmcfm-s1-top rc=0 seconds=149 STEP ft-v2-bench-best70ssl-mpmcfm-s2-qg rc=0 seconds=170 STEP ft-v2-bench-best70ssl-mpmcfm-s2-top rc=0 seconds=156 STEP ft-v2-bench-best70ssl-mpmcfm-s3-qg rc=0 seconds=169 STEP ft-v2-bench-best70ssl-mpmcfm-s3-top rc=0 seconds=149 REHEARSAL full COMPLETE; failed: none ",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-full-raunav.yaml
