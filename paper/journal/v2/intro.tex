@@ -62,11 +62,12 @@ $H\to WW$ tagging, adding further decay classes with their jets had a minor
 effect~\cite[section~11.4.1]{glopart}.}
 
 Simulated jets allow a controlled test, because the generator records the decay that produced every jet, so the same
-jets can be labeled at any granularity.
+jets can be labeled at any granularity. The decay also defines a physical taxonomy, by the number and type of the prongs
+and the flavor of the quarks, which can be compared with random groupings of the same classes.
 We pretrain Sophon on the jets of JetClass-II and change only the \ifdefined\VSslName objective\else label set\fi.
 Models pretrained with the same seed see the same jets in the same order and
 start from the same initial weights. The nested label sets
-are four levels of a hierarchy that follows the prongs of the decay and the flavor of its quarks, with \Kfull, \Kres, \Kmid{} and
+are four levels of this taxonomy, with \Kfull, \Kres, \Kmid{} and
 \Kcoarse{} classes. We compare them with random groupings into \Kcoarse{}
 classes and with three flavor-boundary groupings that keep $X\to b\bar b$ and
 $X\to c\bar c$ under one label but divide four-quark decays by flavor in
@@ -74,9 +75,11 @@ different ways. \ifdefined\VSslName Without labels, we pretrain the same network
 masked particle modeling~\cite{mpm,mpmtok}, a self-supervised method. \fi
 Following CMS taggers that regress the jet mass together with
 the classification~\cite{glopart,glopartdp,cmspart}, we also pretrain two of the
-models with an auxiliary jet-mass target. We read out each network with a linear probe on the frozen class
-token, the vector passed to the classification head, with an attentive probe on the frozen particle tokens from which the
-class token is built, and by fine-tuning the entire network~\cite{kornblithtransfer}.
+models with an auxiliary jet-mass target. We read out each network in three
+ways. A linear probe measures what is linearly accessible in the frozen class
+token, the vector passed to the classification head. An attentive probe
+learns its own summary of the frozen particle tokens from which the class
+token is built. Fine-tuning updates the entire network~\cite{kornblithtransfer}.
 Besides JetClass-II, we evaluate transfer to resonance decays to $b\bar b$ and
 to $bs$~\cite{sophon}, to JetClass~\cite{part}, to top tagging~\cite{toptag} and
 to quark--gluon discrimination~\cite{efn,qgpythia}.
