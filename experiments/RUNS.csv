@@ -4412,10 +4412,11 @@ mtx2-tests-finalb-c149e2c-raunav,2026-12-23T17:24Z,complete,"143 passed, 34 skip
 gpu-check-points-attn-small-raunav,2026-12-23T17:24Z,complete,"188, 17 classes and untrained with three runs, 43 classes with one below full size; /data/results/eval/v2_attn_small/points.json",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-raunav.yaml
 render-checkpoint-302014d-raunav,2026-12-23T18:51Z,complete,"the paper with the shorter text (user 23 Dec), self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-302014d-raunav.yaml
 render-checkpoint-test-level-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUMBERS, case level: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-level-302014d-raunav.yaml
-render-checkpoint-test-below-302014d-raunav,2026-12-23T18:51Z,launched,"TEST NUMBERS, case below: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-below-302014d-raunav.yaml
-render-checkpoint-test-above-302014d-raunav,2026-12-23T18:51Z,launched,"TEST NUMBERS, case above: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-above-302014d-raunav.yaml
+render-checkpoint-test-below-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUMBERS, case below: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-below-302014d-raunav.yaml
+render-checkpoint-test-above-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUMBERS, case above: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-above-302014d-raunav.yaml
 mtx2-tests-papera-302014d-raunav,2026-12-23T18:51Z,complete,"353 passed, 1 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-papera-302014d-raunav.yaml
-render-checkpoint-b734a0a-raunav,2026-12-23T19:00Z,launched,"the paper with fewer numbers in the text, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-b734a0a-raunav.yaml
+render-checkpoint-b734a0a-raunav,2026-12-23T19:00Z,complete,"the paper with fewer numbers in the text, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-b734a0a-raunav.yaml
 render-checkpoint-test-level-b734a0a-raunav,2026-12-23T19:00Z,launched,"TEST NUMBERS, case level",experiments/FIGS/k8s/job-render-checkpoint-test-level-b734a0a-raunav.yaml
 render-checkpoint-test-below-b734a0a-raunav,2026-12-23T19:01Z,launched,"TEST NUMBERS, case below",experiments/FIGS/k8s/job-render-checkpoint-test-below-b734a0a-raunav.yaml
 render-checkpoint-test-above-b734a0a-raunav,2026-12-23T19:01Z,launched,"TEST NUMBERS, case above",experiments/FIGS/k8s/job-render-checkpoint-test-above-b734a0a-raunav.yaml
+render-checkpoint-88d5faf-raunav,2026-12-23T19:06Z,launched,"the paper, self-supervised parts off: table A3 on its side, figure 4 earlier",experiments/FIGS/k8s/job-render-checkpoint-88d5faf-raunav.yaml
