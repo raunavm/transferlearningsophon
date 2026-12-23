@@ -194,3 +194,14 @@ def test_every_run_has_a_passing_jet_in_the_picked_pairs():
     x[90] = 2.0        # the one background jet this run passes lies beyond the plain ones
     got = s.pick(row, side, [x], 10, 5)
     assert got.tolist() == [*range(10), *range(50, 55), 90]
+
+
+def test_a_second_run_writes_beside_the_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "OUT_DIR", tmp_path)
+    for extra in ([], ["--again"]):
+        R.main(["--commit", SHA, *extra, "attn"])
+        d = yaml.safe_load((tmp_path / "job-ssl-proof-attn-raunav.yaml").read_text())
+        m = [x for x in d["spec"]["template"]["spec"]["containers"][0]["volumeMounts"] if x["name"] == "data"]
+        assert m[1:] == (R.AGAIN if extra else []) and all(x["subPath"].startswith(R.SCRATCH) for x in m)
+    fresh = [x["mountPath"] for x in R.AGAIN if "/again/" in x["subPath"]]
+    assert "/data/results/ft_v2/best70_ssl" in fresh and "/data/results/eval/v2_attn/mtx-mpmcfm-s3" in fresh and "/data/steps" in fresh

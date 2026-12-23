@@ -64,6 +64,7 @@ GROUPS = {
     "finetuned": (False, 4, "24Gi", 7200, [([*BUDGET, "readout-ssl"], ""),
                                            ([GA, "--tag", TAG, "--mode", "pairs188-ssl-ft", "--storage-line", "90"], ""),
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
+    "attn": (True, 2, "16Gi", 3600, [([JB, "--tag", TAG, "attn", "--models", *SSL], "")]),
     "stage-large": (False, 4, "16Gi", 7200, []),
     "stage-untrained": (False, 4, "16Gi", 3600, []),
     "control": (True, 2, "16Gi", 3600, []),
@@ -162,6 +163,13 @@ def node_rules(group: str) -> list:
             for e in t["matchExpressions"]]
 
 
+# --again: the groups whose writers changed run a second time, their outputs in fresh folders over the first ones, which stay
+FT_SSL = "results/ft_v2/ssl"
+AGAIN = [{"name": "data", "mountPath": f"/data/{p}", "subPath": f"{SCRATCH}/again/{p}"} for p in (
+    "steps", "results/ft_v2/best70_ssl", "results/bootstrap_ssl", *(f"results/eval/v2_attn/{m}" for m in SSL), FT_SSL)] + \
+    [{"name": "data", "mountPath": f"/data/{FT_SSL}/{leg}", "subPath": f"{SCRATCH}/{FT_SSL}/{leg}"} for leg in ("leg_jc2b", "leg2")]
+
+
 def pins(group: str) -> list:
     """The node expressions by which the group's builders pin a job to one CPU model (the bootstraps) or to a list of GPUs
     (fine-tuning: an 11 GB card runs out of memory), for the pod."""
@@ -233,7 +241,7 @@ step () {{
 
 
 def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, deadline: int, whole: bool = False,
-         pin: list = (), off: list = ()) -> str:
+         pin: list = (), off: list = (), more: list = ()) -> str:
     sys.path.insert(0, str(ROOT / "scripts"))
     import build_mtx_launch as launch
     res = {"memory": mem, "cpu": str(cpu), "ephemeral-storage": "20Gi", **({"nvidia.com/gpu": "1"} if gpu else {})}
@@ -249,7 +257,7 @@ def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, de
                "containers": [{"name": "main", "image": IMAGE, "command": ["/bin/bash", "-c"], "args": [script],
                                "env": [field("NODE_NAME", "spec.nodeName"), field("POD_NAME", "metadata.name")],
                                "resources": {"requests": res, "limits": res},
-                               "volumeMounts": [mount, *{"large": LARGE_MOUNTS, "table": LARGE_MOUNTS[:1]}.get(group, []), {"name": "dshm", "mountPath": "/dev/shm"}]}],
+                               "volumeMounts": [mount, *{"large": LARGE_MOUNTS, "table": LARGE_MOUNTS[:1]}.get(group, []), *more, {"name": "dshm", "mountPath": "/dev/shm"}]}],
                **({"tolerations": [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "PreferNoSchedule"}]} if gpu else {}),
                "affinity": {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {
                    "nodeSelectorTerms": [{"matchExpressions": where}]}}},
@@ -283,6 +291,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ref", default="ssl-proof", help="the branch name the pods make at that commit")
     ap.add_argument("--no-gpu", action="store_true", help="tokens: on 16 CPUs (the networks fall back to the CPU); the steps' "
                     "tests for a working GPU are answered yes, 16 threads for 4")
+    ap.add_argument("--again", action="store_true", help="a second time, into fresh folders (AGAIN)")
     ap.add_argument("--tree", help="table: the full sha, pushed, whose pull script and tables are built")
     ap.add_argument("groups", nargs="+", choices=("stage", *GROUPS))
     a = ap.parse_args(argv)
@@ -307,7 +316,7 @@ def main(argv=None) -> int:
                 todo = [(n, s.replace(GPU_TEST, "gpu_ok () { true; }").replace(GPU_PROBE, "true")
                          .replace("NUM_THREADS=4", "NUM_THREADS=16"), e) for n, s, e in todo]
             text = spec(g, a.commit, pod_script(g, a.ref, a.commit, todo), gpu, cpu, mem, deadline, pin=pins(g),
-                        off=bad_nodes("tokens") if gpu else ())
+                        off=bad_nodes("tokens") if gpu else (), more=AGAIN if a.again else ())
             print(f"{g}: {len(todo)} steps")
         p = OUT_DIR / f"job-ssl-proof-{g}-raunav.yaml"
         p.write_text(text)
