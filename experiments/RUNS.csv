@@ -4368,8 +4368,12 @@ ssl-proof-jc1-x-raunav,2026-12-23T04:46Z,complete,"result: STEP meantoken-x-ctl1
 mtx2-tests-full5-fd458e5-raunav,2026-12-23T04:54Z,running,full suite of the 28 Dec evaluation with step 5b,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full5-fd458e5-raunav.yaml
 ssl-proof-jc1-fit-raunav,2026-12-23T05:04Z,running,"rehearsal of step 5b (decb09df): the fits, the fit of all stored tokens and the control, CPU",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-jc1-fit-raunav.yaml
 mtx2-tests-full2-fd458e5-raunav,2026-12-23T05:04Z,complete,full suite of the 28 Dec evaluation with step 5b; 540 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full2-fd458e5-raunav.yaml
-mtx2-tests-full3-fd458e5-raunav,2026-12-23T05:08Z,running,full suite of the 28 Dec evaluation with step 5b,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full3-fd458e5-raunav.yaml
+mtx2-tests-full3-fd458e5-raunav,2026-12-23T05:08Z,complete,"full suite of the 28 Dec evaluation with step 5b; 341 passed, 37 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full3-fd458e5-raunav.yaml
 mtx2-tests-full6-fd458e5-raunav,2026-12-23T05:10Z,complete,full suite of the 28 Dec evaluation with step 5b; 395 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full6-fd458e5-raunav.yaml
 mtx2-tests-full7-fd458e5-raunav,2026-12-23T05:12Z,running,full suite of the 28 Dec evaluation with step 5b,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full7-fd458e5-raunav.yaml
-mtx2-tests-full8-fd458e5-raunav,2026-12-23T05:14Z,running,full suite of the 28 Dec evaluation with step 5b,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full8-fd458e5-raunav.yaml
+mtx2-tests-full8-fd458e5-raunav,2026-12-23T05:14Z,complete,"full suite of the 28 Dec evaluation with step 5b; 406 passed, 4 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full8-fd458e5-raunav.yaml
 mtx2-tests-resume-61cd590-raunav,2026-12-23T05:14Z,complete,the repaired check of the code a run may resume from; 2 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-resume-61cd590-raunav.yaml
+ssl-proof-jc1-fit-raunav,2026-12-23T05:19Z,complete,"result: STEP meantoken-fit-ctl188-s1 rc=0 seconds=50 STEP meantoken-fit-mpmcfm-s1.0 rc=0 seconds=64 STEP jc1-known rc=0 seconds=788 REHEARSAL jc1-fit COMPLETE; failed: none ",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-jc1-fit-raunav.yaml
+ssl-proof-table-raunav,2026-12-23T05:19Z,running,"rehearsal of step 5b (decb09df): the pull and the tables at the merged commit, CPU",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-table-raunav.yaml
+ssl-proof-table-raunav,2026-12-23T05:24Z,failed,"result: STEP pull-decb09df rc=0 seconds=98 STEP build-decb09df rc=1 seconds=135 REHEARSAL table COMPLETE; failed: build-decb09df ",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-table-raunav.yaml
+ssl-proof-table-raunav,2026-12-23T05:25Z,running,"rehearsal of step 5b (10c39d6d): the pull and the tables at 10c39d6d on the second pass, CPU",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-table-raunav.yaml
