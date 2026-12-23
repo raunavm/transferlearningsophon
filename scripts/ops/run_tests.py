@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Run test files as cluster jobs, one job per part, each with its row in experiments/RUNS.csv.
+
+    python3 scripts/ops/run_tests.py WORKTREE LABEL REASON [--parts 1,2] [--split 8 | FILE ...]
+
+WORKTREE's HEAD must be pushed. --split N: the whole suite (tests/, src/stats/tests/) in N parts, kept the same from
+commit to commit by scripts/ops/test_parts.json; a file not listed there goes to the shortest part. Job names:
+mtx2-tests-<LABEL><part>-<commit7>-raunav. Results: scripts/ops/test_results.sh."""
+import argparse
+import csv
+import datetime
+import json
+import pathlib
+import re
+import subprocess
+
+HERE = pathlib.Path(__file__).resolve().parents[2]
+PARTS, LEDGER = HERE / "scripts/ops/test_parts.json", HERE / "experiments/RUNS.csv"
+
+
+def sh(*a, cwd):
+    return subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def split(tree, n):
+    parts = json.loads(PARTS.read_text()) if PARTS.exists() else [[] for _ in range(n)]
+    files = [str(p.relative_to(tree)) for d in ("tests", "src/stats/tests") for p in sorted((tree / d).glob("test_*.py"))]
+    parts = [[f for f in p if f in files] for p in parts]
+    for f in files:
+        if not any(f in p for p in parts):
+            min(parts, key=len).append(f)
+    assert sorted(sum(parts, [])) == sorted(files)
+    return parts
+
+
+ap = argparse.ArgumentParser()
+ap.add_argument("tree", type=pathlib.Path)
+ap.add_argument("label")
+ap.add_argument("reason")
+ap.add_argument("files", nargs="*")
+ap.add_argument("--split", type=int)
+ap.add_argument("--parts", default="")
+a = ap.parse_args()
+tree = a.tree.resolve()
+commit = sh("git", "rev-parse", "HEAD", cwd=tree)
+if not sh("git", "branch", "-r", "--contains", commit, cwd=tree):
+    raise SystemExit("FATAL: HEAD is not pushed")
+jobs = {a.label: a.files} if a.files else {f"{a.label}{i}": p for i, p in enumerate(split(tree, a.split), 1)
+                                           if not a.parts or str(i) in a.parts.split(",")}
+for label, files in jobs.items():
+    sh("python3", "scripts/build_test_job.py", "--commit", commit, "--label", label, "--storage-line", "90", *files, cwd=tree)
+    spec, = (tree / "experiments/MTX/k8s/v2/tests").glob(f"job-mtx2-tests-{label}-{commit[:7]}-raunav.yaml")
+    t = spec.read_text().replace("32Gi", "16Gi").replace('cpu: "8"', 'cpu: "4"')
+    spec.write_text(t)
+    print(sh("kubectl", "apply", "-f", str(spec), cwd=tree))
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    with LEDGER.open("a") as f:
+        csv.writer(f, lineterminator="\n").writerow([re.search(r"name: (mtx2-tests\S+)", t)[1], now, "running", a.reason,
+                                                     str(spec.relative_to(tree))])
