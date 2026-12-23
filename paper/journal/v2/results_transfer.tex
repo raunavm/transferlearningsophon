@@ -11,10 +11,10 @@ At \VXbxEpsB\% QCD acceptance, the $X\to b\bar b$ classifier accepts
 \VXbbFull\% of the signal with the frozen \Kfull-class representation and
 \VXbbCoarse\% with the nested \Kcoarse-class representation
 (figure~\ref{fig:transfer}(a)), a difference that is not significant. For $X\to bs$ the
-corresponding efficiencies are \VXbsFull\% and \VXbsCoarse\%, and the difference is significant
+corresponding efficiencies are \VXbsFull\% and \VXbsCoarse\%, a significant difference
 (figure~\ref{fig:transfer}(b)). The benefit of detailed labels thus extends to a
-decay without a pretraining class of its own. Training the full network from scratch on the
-same $X\to bs$ and QCD samples gives only \VXbsScratch\% (table~\ref{tab:resonance}).
+decay without a pretraining class of its own. Training the network from scratch on the
+same samples gives only \VXbsScratch\% (table~\ref{tab:resonance}).
 
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
@@ -24,7 +24,7 @@ in the denominator as in equation~\eqref{eq:discriminant}.
 At the same QCD acceptance this gives \VXbbDirectFullOne\% signal efficiency
 for the \Kfull-class model, compared with \VXbbFull\% after fitting a new
 classifier to the frozen features. For $X\to bs$, the output for $X\to bq$ gives
-\VXbsNearFull\%, compared with \VXbsFull\% for the new classifier.
+\VXbsNearFull\%, compared with \VXbsFull\%.
 
 On the separate JetClass sample, the effect of the pretraining labels is
 concentrated in a few decay channels. The difference in overall accuracy
