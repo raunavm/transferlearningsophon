@@ -6598,11 +6598,11 @@ FT_PROM_EDGE_S = 900          # a pod first running within 15 min of a snapshot'
 FT_SEARCH_TREES = ("lrsweep", "fixed_sweep")      # the rate searches: lrsweep, lrsweep_v2, fixed_sweep, fixed_sweep_1e4
 
 
-def ft_hours(data: pathlib.Path) -> dict | None:
+def ft_hours(data: pathlib.Path, attempts: str = "ft_attempts.json") -> dict | None:
     """{"pre"/"scratch": Counter(GPU name: hours), "search": hours of the rate searches, "bound": hours that are upper
     bounds, "n_bound": their attempts, "n_unknown": attempts counted without hours, "n_attempts", "n_cells"} of every
-    fine-tuning attempt, or None before budget/ft_attempts.json is pulled."""
-    f = data / "budget" / "ft_attempts.json"
+    fine-tuning attempt, or None before budget/<attempts> is pulled."""
+    f = data / "budget" / attempts
     if not f.exists():
         return None
     stamp = lambda t: calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))     # noqa: E731

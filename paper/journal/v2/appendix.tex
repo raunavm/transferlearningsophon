@@ -134,9 +134,11 @@ and then decreases to \DesignLrEndPercent{} of its initial value.
 We select the checkpoint with the highest validation accuracy on the pretraining
 labels among the final ten epochs, with each jet weighted by its sampling weight.
 We trained the models on \ComputeGpuTypes{} graphics processing units (GPUs).
-Pretraining the reported models required \ComputeTotalGpuHours{} GPU hours. Fine-tuning, including
+Pretraining the reported \ifdefined\VSslName supervised \fi models required \ComputeTotalGpuHours{} GPU hours. Fine-tuning, including
 preliminary runs and learning-rate scans, required approximately \MlstFtGpuHours{} GPU hours, and the
 evaluation of frozen features approximately \VFrozenGpuHours.
+\ifdefined\VSslName The self-supervised models required another \VSslPreGpuHours{} GPU hours of pretraining and approximately
+\VSslFtGpuHours{} of fine-tuning.\fi
 Figure~\ref{fig:validation} shows the validation accuracy during pretraining, with each model evaluated on its own
 label set.
 

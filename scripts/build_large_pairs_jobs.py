@@ -5,9 +5,11 @@ on 22 Dec (job-large-pairs-{added,rej2}-raunav.yaml) with other networks; nothin
 
     python3 scripts/build_large_pairs_jobs.py --tag TAG {ssl-smoke | ssl | ssl-rej | flavor3 | flavor3-rej}
 
-  ssl-smoke  one self-supervised run, 500 jets a side, into large_pairs_smoke_ssl: does its check pass, memory, speed
-  ssl        its six networks (the tag needs SSL_ROW_RATE); ssl-rej -> rejection_ssl.json and jets_ssl.json beside it
-  flavor3    mtx-flavf1r-s3 and mtx-flavf1-s3; flavor3-rej -> rejection_flavor3.json and curves_flavor3/
+  ssl-smoke  one self-supervised run, frozen and fine-tuned, 500 jets a side, into large_pairs_smoke_ssl: does its check pass, memory, speed
+  ssl        its six networks (the tag needs SSL_ROW_RATE); ssl-rej -> rejection_ssl.json (with the
+             label sets, which it needs alone) and jets_ssl.json beside it
+  flavor3    mtx-flavf1r-s3 and mtx-flavf1-s3; flavor3-rej -> rejection_flavor3.json (three runs a
+             grouping on frozen features, the two fine-tuned ones) and curves_flavor3/
 """
 import argparse
 import pathlib
@@ -20,14 +22,14 @@ import ssl_guards  # noqa: E402
 RAN = OUT_DIR = ROOT / "experiments/EVAL/k8s/v2"
 D = "/data/results/eval/large_pairs"
 SCORES = "python3 experiments/EVAL/large_pair_scores.py --out {} --group {} --shard ${{JOB_COMPLETION_INDEX}} {}"
-REJ = f"python3 experiments/EVAL/large_pair_rejection.py --scores {D} --more --flavor-runs 3"
+REJ = f"python3 experiments/EVAL/large_pair_rejection.py --scores {D}"
 MODES = {     # networks scored (0: a rejection job), its commands, what the spec's comment says
-    "ssl-smoke": (1, [SCORES.format(D + "_smoke_ssl", "ssl", 6) + " --limit 500"], "the first self-supervised run, 500 jets a side"),
+    "ssl-smoke": (1, [SCORES.format(D + "_smoke_ssl", "ssl", 3) + " --limit 500"], "the first self-supervised run, frozen and fine-tuned, 500 jets a side"),
     "ssl": (6, [SCORES.format(D, "ssl", 6)], "the self-supervised runs, frozen and fine-tuned"),
     "flavor3": (2, [SCORES.format(D, "flavor3", 2)], "the third runs of two flavor-boundary groupings"),
     "ssl-rej": (0, [f"{REJ} --ssl --out {D}/rejection_ssl.json",
                     f"python3 experiments/EVAL/large_pair_jets.py --scores {D} --out {D}/jets_ssl.json"], "the self-supervised runs beside the label sets"),
-    "flavor3-rej": (0, [f"{REJ} --out {D}/rejection_flavor3.json",
+    "flavor3-rej": (0, [f"{REJ} --more --flavor-runs 3 --out {D}/rejection_flavor3.json",
                         f"python3 experiments/EVAL/large_pair_curves.py --scores {D} --out {D}/curves_flavor3"],
                     "three runs of every flavor-boundary grouping"),
 }
