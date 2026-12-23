@@ -2,8 +2,9 @@
 """Watches the paper's running jobs (read-only) and exits, printing them, as soon as there are new events:
 a job of JOBS that finished or failed, a job of WAITING whose pod started, a training pod restarted or with a silent
 log, an epoch of EPOCHS finished, /data at 88% or more, or kubectl failing for 10 minutes. Seen events are kept in
-watch_jobs_state.txt (not committed), so a restart repeats nothing. Checks every 2 minutes."""
+watch_jobs_state.txt or $WATCH_STATE (not committed), so a restart repeats nothing. Checks every 2 minutes."""
 import json
+import os
 import pathlib
 import re
 import sys
@@ -17,7 +18,7 @@ WAITING = [f"mtx2-mpmcfm-s{k}-fast-raunav" for k in (1, 2, 3)]
 FLAV = ["mtx2-flavf1r-s3-raunav", "mtx2-flavf1-s3-raunav"]
 JOBS = SSL + WAITING + FLAV + ["meantoken-x-rand2p4-s2-rand2p5-s2-raunav", "pull-host-raunav"] + sys.argv[1:]
 EPOCHS = {(j, e) for j in (SSL[0], WAITING[0]) for e in (18, 38)}
-STATE = pathlib.Path(__file__).with_name("watch_jobs_state.txt")
+STATE = pathlib.Path(__file__).with_name(os.environ.get("WATCH_STATE", "watch_jobs_state.txt"))      # one file per watcher
 
 
 def kubectl(*a):
