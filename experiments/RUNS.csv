@@ -4399,3 +4399,5 @@ mtx2-tests-pb-ca2ef8e-raunav,2026-12-23T07:17Z,complete,"paper tests of the draf
 boot-e38-flavf1r-s3-raunav,2026-12-23T09:20Z,complete,"flavf1r-s3 step 5: bootstrap of the rejections (CPU, tag mtx-s4.09); complete, 32 s",experiments/STATS/k8s/job-boot-e38-flavf1r-s3-raunav.yaml
 gallery-data-probe-v5-flavf1r-s3-raunav,2026-12-23T09:21Z,complete,"flavf1r-s3 step 6: probe curves (CPU, tag mtx-s4.09); complete",experiments/FT/k8s/curves/job-gallery-data-probe-v5-flavf1r-s3-raunav.yaml
 readout-pairs188-flavf1r-s3-raunav,2026-12-23T09:22Z,complete,"flavf1r-s3 step 7: rejections from the 188 scores (CPU, tag mtx-s4.09); complete",experiments/FT/k8s/curves/job-readout-pairs188-flavf1r-s3-raunav.yaml
+gpu-check-points-attn-small-raunav,2026-12-23T17:13Z,running,"numbers of GPU check A, 188, 17 classes complete; 43 classes with 1 of 3 runs (tag mtx-gc.1)",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-raunav.yaml
+jc2bal-attnsmall-raunav,2026-12-23T17:15Z,complete,"GPU check A, all 8 models of this job done; 5.1 GPU-h in the pods still listed",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-raunav.yaml
