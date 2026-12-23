@@ -4401,3 +4401,12 @@ gallery-data-probe-v5-flavf1r-s3-raunav,2026-12-23T09:21Z,complete,"flavf1r-s3 s
 readout-pairs188-flavf1r-s3-raunav,2026-12-23T09:22Z,complete,"flavf1r-s3 step 7: rejections from the 188 scores (CPU, tag mtx-s4.09); complete",experiments/FT/k8s/curves/job-readout-pairs188-flavf1r-s3-raunav.yaml
 gpu-check-points-attn-small-raunav,2026-12-23T17:13Z,running,"numbers of GPU check A, 188, 17 classes complete; 43 classes with 1 of 3 runs (tag mtx-gc.1)",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-raunav.yaml
 jc2bal-attnsmall-raunav,2026-12-23T17:15Z,complete,"GPU check A, all 8 models of this job done; 5.1 GPU-h in the pods still listed",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-raunav.yaml
+mtx2-tests-final-c149e2c-raunav,2026-12-23T17:15Z,running,"last tests before the tag mtx-s5.01: job specs against the ledger, guards, rehearsal",experiments/MTX/k8s/v2/tests/job-mtx2-tests-final-c149e2c-raunav.yaml
+mtx2-tests-final-c149e2c-raunav,2026-12-23T17:15Z,killed,"deleted after two minutes: held the slow training tests, which passed in parts at 6874e6e and 61cd590; run again without them as finala, finalb",experiments/MTX/k8s/v2/tests/job-mtx2-tests-final-c149e2c-raunav.yaml
+mtx2-tests-finala-c149e2c-raunav,2026-12-23T17:15Z,running,"last tests before the tag mtx-s5.01: job specs against the ledger, guards, checks",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finala-c149e2c-raunav.yaml
+mtx2-tests-finalb-c149e2c-raunav,2026-12-23T17:16Z,running,"last tests before the tag mtx-s5.01: rehearsal, tables, watchers",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finalb-c149e2c-raunav.yaml
+pull-host-raunav,2026-12-23T17:17Z,evicted,"its node went down at 17:16 UTC (NodeNotReady), nothing lost",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+pull-host-raunav,2026-12-23T17:17Z,relaunched,"read-only copy pod, 8 h",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-finala-c149e2c-raunav,2026-12-23T17:24Z,complete,"880 passed, 1427 skipped (already launched specs), 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finala-c149e2c-raunav.yaml
+mtx2-tests-finalb-c149e2c-raunav,2026-12-23T17:24Z,complete,"143 passed, 34 skipped, 0 failed; tag mtx-s5.01 set at c149e2c",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finalb-c149e2c-raunav.yaml
+gpu-check-points-attn-small-raunav,2026-12-23T17:24Z,complete,"188, 17 classes and untrained with three runs, 43 classes with one below full size; /data/results/eval/v2_attn_small/points.json",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-raunav.yaml
