@@ -14,6 +14,7 @@ in configs/arms/v2_ssl_runs.txt, never in v2_paper_runs.txt, so the model is no 
                               it is there, the X->bb efficiency's (EVAL/eff_test_spread.py's format, set SSL)
   large_pairs/rejection_ssl.json  the rejections at 90% signal efficiency on the large pair samples: large_pair_rejection.py
                               --ssl, sets "ssl" (the runs in SSL_RUNS' order), "17" and "188", ratios "ssl/17", "188/ssl"
+  compute/<run>.json, budget/ft_attempts_ssl.json  the GPU hours of their pretraining and of every fine-tuning attempt
   large_pairs/jets_ssl.json   jets.json's records of the jets scored, and "networks": {<frozen|ft>__<run>: checkpoint_sha256}
                               from large_pair_scores.py's <network>.json
 """
@@ -34,6 +35,7 @@ SHOW = False
 SSL, SSL_LABEL, SSL_RUNS = "MPM", "self-supervised", "configs/arms/v2_ssl_runs.txt"
 SSL_SPEC = "experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-raunav.yaml"
 SSL_FT, SSL_POOLED, ATTN = "budget/ssl_metrics.json", "linprobe/pooled", "attn"
+ATTEMPTS = "ft_attempts_ssl.json"
 BIG, BIG_JETS = "large_pairs/rejection_ssl.json", "large_pairs/jets_ssl.json"
 XBX, SIGNALS, BOOT = "xbx_ssl_v5", ("xbb", "xbs"), "bootstrap_ssl"
 CURVES = ("curves_v2/pairs188_pooled", "curves_v2/pairs188_attn", "curves_v2/pairs188_ft_ssl")
@@ -78,13 +80,13 @@ def products(data: pathlib.Path, run: str) -> list:
 
 
 def shown(root: pathlib.Path, data: pathlib.Path) -> list:
-    """The self-supervised runs when SHOW is on and each has products, else []. With every run in, a missing product or
-    one on other jets than the label sets' (check) stops the build."""
+    """The self-supervised runs when SHOW is on and any has a product, else []. A missing product of any run or one on
+    other jets than the label sets' (check) stops the build."""
     runs = ssl_runs(root)
-    if not SHOW or not all(any(p.exists() for p in products(data, m)) for m in runs):
+    if not SHOW or not any(any(p.exists() for p in products(data, m)) for m in runs):
         return []
     need = [p for m in runs for p in products(data, m)] + [data / SSL_FT, data / BIG, data / BIG_JETS] + [
-        data / BOOT / f for f in BOOTS]
+        data / BOOT / f for f in BOOTS] + [data / f"compute/{m}.json" for m in runs] + [data / "budget" / ATTEMPTS]
     lack = [str(p.relative_to(data)) for p in need if not p.exists()]
     if lack:
         raise SystemExit(f"FATAL: the self-supervised runs are pulled without {lack}")
@@ -278,11 +280,15 @@ EFF_BOOT = f"{BOOT}/eff_test_spread.json"
 
 def case(coarse: tuple, full: tuple) -> str:
     """The case of (difference, uncertainty) to the nested 17-class and to the 188-class model: below or level with the
-    17-class model, above it, or above it and not significantly below the 188-class model (full)."""
+    17-class model, above it, or above it and not resolved from the 188-class model (full). No sentence of ssl_cases.tex
+    says that this model is above the 188-class one: that stops the build."""
     if abs(coarse[0]) <= SIGMA * coarse[1]:
         return "level"
     if coarse[0] < 0:
         return "below"
+    if full[0] > SIGMA * full[1]:
+        raise SystemExit(f"FATAL: v2_ssl: {full[0]:+.3g} above the 188-class model, uncertainty {full[1]:.3g}: ssl_cases.tex has no "
+                         "sentence for it")
     return "above" if full[0] < -SIGMA * full[1] else "full"
 
 
@@ -357,6 +363,17 @@ def big_compare(data: pathlib.Path) -> dict:
     return out
 
 
+def gpu_hours(R, data: pathlib.Path, ssl: list) -> dict:
+    """{macro: GPU hours}: the runs' pretraining, training and validation passes, and every fine-tuning attempt, the rate
+    search included, counted as the supervised ones (mlst_results.table_compute, ft_hours)."""
+    pre = sum(e["train_seconds"] + e["val_seconds"] for m in ssl for e in json.loads((data / f"compute/{m}.json").read_text())["epochs"])
+    ft = R.ft_hours(data, ATTEMPTS)
+    if ft["n_unknown"] or not ft["n_attempts"]:
+        raise SystemExit(f"FATAL: {ATTEMPTS}: {ft['n_attempts']} attempts, {ft['n_unknown']} without a start")
+    return {"VSslPreGpuHours": f"{pre / 3600:,.0f}".replace(",", "{,}"),
+            "VSslFtGpuHours": f"{sum(ft['pre'].values()) + sum(ft['scratch'].values()):,.0f}".replace(",", "{,}")}
+
+
 def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tuple[dict, list]:
     """(macros, report lines). VSslCase{Acc,Bb}: the attentive probe's case, VSslCaseFt{Acc,Bb} the fine-tuned network's,
     VSslFtSame{Acc,Bb} yes or no; the means VSslAcc{Attn,Ft}, VSslEff{Attn,Ft}Bb (%); the differences by run number,
@@ -364,7 +381,7 @@ def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tupl
     The same cases for the X->cc rejection at 90% on the large samples, VSslCaseBigBb, VSslCaseFtBigBb and VSslFtSameBigBb
     (user 22 Dec, added to the comparison above), with the ratios VSslBigRatio{Attn,Ft}BbCoarse, this model over the nested
     17-class model, and ...Full, the 188-class model over this one."""
-    got, out, lines, cases = compare(R, data, per, runs, ssl), {}, [], {}
+    got, out, lines, cases = compare(R, data, per, runs, ssl), gpu_hours(R, data, ssl), [], {}
     for (w, q), d in got.items():
         cases[w, q] = case(d["Coarse"][::2], d["Full"][::2])
         out[f"VSslAcc{w}" if q == "Acc" else f"VSslEff{w}Bb"] = f"{np.mean(d['runs']):.1f}"

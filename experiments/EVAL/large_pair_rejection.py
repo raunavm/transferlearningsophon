@@ -27,7 +27,8 @@ SETS = {"188": [f"mtx-l188-s{k}" for k in (1, 2, 3)], "162": [f"mtx-l162-s{k}" f
         "43": [f"mtx-r42q1-s{k}" for k in (1, 2, 3)], "17": [f"mtx-r16q1-s{k}" for k in (1, 2, 3)],
         "random": ["mtx-rand2p1-s1", "mtx-rand2p2-s2", "mtx-rand2p3-s1", "mtx-rand2p4-s2", "mtx-rand2p5-s2"],
         "scratch": [f"scratch-s{k}" for k in (1, 2, 3)]}
-# --more (user 22 Dec): the untrained networks and the flavor-boundary groupings, --flavor-runs runs each
+# --more (user 22 Dec): the untrained networks and the flavor-boundary groupings, --flavor-runs runs each on frozen
+# features and --flavor-ft-runs fine-tuned (the third runs were pretrained later and have no fine-tuned network)
 MORE = {"untrained": [f"initbn-s{k}" for k in (1, 2, 3)],
         **{f: [f"mtx-{f}-s{k}" for k in (1, 2, 3)] for f in ("flavf0", "flavf1r", "flavf1")}}
 # --ssl: the self-supervised runs (configs/arms/v2_ssl_runs.txt); their class token is untrained, so no linear probe
@@ -81,6 +82,7 @@ def main(argv=None) -> int:
     ap.add_argument("--more", action="store_true", help="also the untrained networks and the flavor-boundary groupings")
     ap.add_argument("--ssl", action="store_true", help="also the self-supervised runs (--group ssl), usually with --more")
     ap.add_argument("--flavor-runs", type=int, choices=(2, 3), default=2)
+    ap.add_argument("--flavor-ft-runs", type=int, choices=(2, 3), default=2)
     a = ap.parse_args(argv)
     more = {k: v if k == "untrained" else v[:a.flavor_runs] for k, v in MORE.items()} if a.more else {}
     more |= SSL if a.ssl else {}
@@ -97,6 +99,8 @@ def main(argv=None) -> int:
                 if readout not in ONLY.get(name, READOUTS):
                     continue
                 got = {}
+                if name.startswith("flav") and kind == "ft":
+                    runs = runs[:a.flavor_ft_runs]
                 for m in runs:
                     with np.load(a.scores / f"{kind}__{m}__{pair}.npz") as z:
                         row, side, s = z["row"], z["side"], z[key].astype(np.float64)

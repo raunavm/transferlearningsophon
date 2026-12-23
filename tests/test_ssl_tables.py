@@ -129,8 +129,17 @@ def _refs(d: pathlib.Path) -> pathlib.Path:
     return d
 
 
+def _attempts(start="2026-12-28T00:00:00Z") -> dict:
+    return {"root": "/data/x", "cells": {f"ssl/leg_jc2b/mpmcfm-s{k}/N1000000/s1": [
+        {"start": start, "end": "2026-12-28T03:00:00Z", "end_kind": "done", "gpu": "NVIDIA GeForce RTX 3090", "init": f"mpmcfm-s{k}",
+         "pod": f"p{k}"}] for k in (1, 2, 3)}}
+
+
 def _all(d: pathlib.Path) -> pathlib.Path:
     _refs(d)
+    for m in RUNS:      # 400 hours a run
+        _write(d / f"compute/{m}.json", {"run": m, "epochs": [{"train_seconds": 17000.0, "val_seconds": 1000.0}] * 80})
+    _write(d / "budget" / SS.ATTEMPTS, _attempts())
     for m in RUNS:
         _run_products(d, m)
     _shared(d)
@@ -151,7 +160,25 @@ def test_the_gate_takes_all_three_runs_and_the_switch(tmp_path, monkeypatch):
     assert SS.shown(ROOT, d) == RUNS and SS.status(ROOT, d) is None
     for p in SS.products(d, RUNS[2]):
         p.unlink()
-    assert SS.shown(ROOT, d) == [] and RUNS[2] in SS.status(ROOT, d)    # two of three runs
+    with pytest.raises(SystemExit, match=f"pulled without.*{RUNS[2]}"):         # two of three runs
+        SS.shown(ROOT, d)
+    for p in (p for m in RUNS[:2] for p in SS.products(d, m)):
+        p.unlink()
+    assert SS.shown(ROOT, d) == [] and all(m in SS.status(ROOT, d) for m in RUNS)      # none yet
+
+
+def test_the_gpu_hours_of_the_model(got, tmp_path, monkeypatch):
+    """Three runs of 80 epochs of 5 hours and three attempts of 3 hours; the supervised totals do not read them."""
+    d = _all(tmp_path)
+    assert SS.gpu_hours(got["R"], d, RUNS) == {"VSslPreGpuHours": "1{,}200", "VSslFtGpuHours": "9"}
+    for doc in (_attempts(start=None), {"root": "", "cells": {}}):
+        _write(d / "budget" / SS.ATTEMPTS, doc)
+        with pytest.raises(SystemExit, match="attempts"):
+            SS.gpu_hours(got["R"], d, RUNS)
+    monkeypatch.setattr(SS, "SHOW", True)
+    (d / f"compute/{RUNS[1]}.json").unlink()
+    with pytest.raises(SystemExit, match=f"pulled without.*compute/{RUNS[1]}"):
+        SS.shown(ROOT, d)
 
 
 def _edit(rel, f):
@@ -406,8 +433,10 @@ def test_the_pretraining_hours_stay_the_supervised_runs(tmp_path, monkeypatch):
 # ------------------------------------------------------------------ the case and its macros
 def test_the_case_follows_from_the_two_differences():
     c = lambda a, b: SS.case((a, 1.0), (b, 1.0))      # noqa: E731
-    assert [c(-3.1, -9), c(-3, -9), c(3, -5), c(3.1, -3.1), c(3.1, -3.0), c(9, 9)] == [
+    assert [c(-3.1, -9), c(-3, -9), c(3, -5), c(3.1, -3.1), c(3.1, -3.0), c(9, 3)] == [
         "below", "level", "level", "above", "full", "full"]
+    with pytest.raises(SystemExit, match="above the 188-class model"):      # no sentence says so
+        c(9, 3.1)
 
 
 def test_the_case_of_the_large_sample_rejection(tmp_path):
@@ -463,7 +492,7 @@ def test_the_test_numbers_give_the_case_asked_for(arg, got, tests_data, monkeypa
     assert {q: out[f"VSslFtSame{q}"] for q in same} == same
     assert set(out) == big | {f"VSslCase{f}{q}" for f in ("", "Ft") for q in ("Acc", "Bb", "BigBb")} | {
         "VSslFtSameAcc", "VSslFtSameBb", "VSslFtSameBigBb"} | {
-        "VSslAccAttn", "VSslAccFt", "VSslEffAttnBb", "VSslEffFtBb"} | {
+        "VSslAccAttn", "VSslAccFt", "VSslEffAttnBb", "VSslEffFtBb", "VSslPreGpuHours", "VSslFtGpuHours"} | {
         f"VSslGap{w}{q}{n}Raw" for w in ("Attn", "Ft") for q in ("Acc", "Bb") for n in ("Full", "Coarse")}
     assert all(k.isalpha() for k in out)
     # the differences are this model less the label set, paired by run number; without the efficiency's bootstrap the

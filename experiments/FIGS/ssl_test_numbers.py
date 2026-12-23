@@ -188,6 +188,13 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
     put(SS.BIG, big)
     put(SS.BIG_JETS, {**jets, "networks": {f"{f}__{m}": f"test-{k + 1}" for f in ("frozen", "ft") for k, m in enumerate(ssl)}})
 
+    # GPU hours: a 17-class run's epochs, and one attempt of three hours
+    for k, m in enumerate(ssl):
+        put(f"compute/{m}.json", read(f"compute/{ms['17'][k]}.json"))
+    put(f"budget/{SS.ATTEMPTS}", {"root": "test", "cells": {f"ssl/leg_jc2b/{ssl[0].removeprefix('mtx-')}/N1000000/s1": [
+        {"start": "2026-12-28T00:00:00Z", "end": "2026-12-28T03:00:00Z", "end_kind": "done", "gpu": "NVIDIA GeForce RTX 3090",
+         "init": ssl[0].removeprefix("mtx-"), "pod": "test", "lr": "1e-4", "n_train": "1000000", "node": "test", "task": None}]}})
+
     # table C4 shows the model's row only beside the label sets' mean-token rows; until those are pulled, the class
     # token's numbers stand in for them
     for s in SS.SIGNALS:

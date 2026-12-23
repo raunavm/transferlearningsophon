@@ -196,3 +196,29 @@ def test_curves_agree_with_the_rejection(tmp_path):
         assert c["curves"]["bb_vs_cc"]["rejection"][i] == pytest.approx(40000 / n, rel=0.03)
         assert (tmp_path / "o" / fam / "DONE").exists()
         assert (tmp_path / "o" / fam / "mtx-mpmcfm-s1.json").exists() == (r == "attentive")
+
+
+@pytest.mark.parametrize("mode", ("ssl-rej", "flavor3-rej"))
+def test_the_commands_of_the_later_jobs_read_only_networks_that_are_scored(mode, tmp_path, monkeypatch):
+    """The third flavor runs have no fine-tuned network, and ssl-rej needs neither them nor the untrained networks."""
+    spec = importlib.util.spec_from_file_location("build_large_pairs_jobs", ROOT / "scripts/build_large_pairs_jobs.py")
+    J = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(J)
+    monkeypatch.setattr(R, "REPS", 3)
+    write(tmp_path)
+    rng, side = np.random.default_rng(2), np.r_[np.ones(2000), np.zeros(20000)].astype(np.int8)
+    flavor = [(k, m) for g in ("flavf0", "flavf1r", "flavf1") for n in (1, 2, 3) for k in ("frozen", "ft")
+              if (k, n) != ("ft", 3) for m in [f"mtx-{g}-s{n}"]] + [("frozen", m) for m in R.MORE["untrained"]]
+    ssl = [(k, m) for m in R.SSL["ssl"] for k in ("frozen", "ft")]
+    for kind, m in ssl if mode == "ssl-rej" else flavor:
+        keys = ("fine-tuned",) if kind == "ft" else ("attentive",) if "mpmcfm" in m else ("linear", "attentive")
+        np.savez(tmp_path / f"{kind}__{m}__bb_vs_cc.npz", row=np.arange(side.size), side=side,
+                 **{k: (rng.normal(size=side.size) + 2 * side).astype(np.float32) for k in keys})
+    argv = J.MODES[mode][1][0].replace(J.D, str(tmp_path)).split()[2:]
+    assert R.main([*argv, "--pair", "bb_vs_cc"]) == 0
+    sets = {r: json.loads((tmp_path / argv[-1]).read_text())["bb_vs_cc"][r]["0.9"]["sets"] for r in R.READOUTS}
+    if mode == "ssl-rej":
+        assert [("ssl" in sets[r], sets[r]["17"]["runs"], "flavf0" in sets[r]) for r in R.READOUTS] == [
+            (False, 3, False), (True, 3, False), (True, 3, False)]
+    else:
+        assert [sets[r]["flavf1"]["runs"] for r in R.READOUTS] == [3, 3, 2]
