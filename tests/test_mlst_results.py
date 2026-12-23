@@ -202,7 +202,8 @@ def test_the_index_covers_every_kind_of_pulled_file():
         "merged_accuracy",      # 2026-12-21: accuracy with the electron and muon decays as one class
         "small_pairs",          # 2026-12-21: both kinds of linear probe trained on 1,000 jets
         "meantoken",          # 2026-12-22: the linear probe on the mean particle token
-        "large_pairs"}          # 2026-12-22: rejections on the large bottom-charm and QCD samples
+        "large_pairs",          # 2026-12-22: rejections on the large bottom-charm and QCD samples
+        "attn_small", "fresh_cls"}      # 2026-12-23: both probes on smaller samples, fine-tuning with fresh class attention
 
 
 def _ft_tree(d, inits, n_seeds_scratch=3, bound=False, budget=True):
