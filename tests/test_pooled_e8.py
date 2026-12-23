@@ -1,6 +1,7 @@
 """Ledger 38 E8: the bb/cc staging, the pooled-token jobs and the pooled probe's pair rows."""
 import importlib.util
 import pathlib
+import types
 
 import numpy as np
 import pytest
@@ -89,6 +90,21 @@ def test_the_fit_records_the_one_checkpoint_of_its_tokens(tmp_path):
     (tmp_path / "jc2bal/val" / P.CKPT / "manifest.json").write_text('{"checkpoint_sha256": "b"}')
     with pytest.raises(SystemExit, match="2 checkpoints"):
         P.checkpoint(tmp_path)
+
+
+def test_the_fit_records_the_accuracy_of_the_probabilities_it_keeps(tmp_path):
+    """Two classes equal in float16 and not in float64: the bootstrap reads the float16 ones."""
+    pp = _load("pooled_probe", "experiments/EVAL/pooled_probe.py")
+    p = np.full((4, 3), 0.1)
+    p[:, 1], p[:, 2] = 0.45, 0.45 + 1e-6                                  # largest: class 2; in float16 classes 1 and 2 tie
+    p[3] = 0.1, 0.2, 0.7
+    y = np.array([1, 2, 2, 2])
+    lp = types.SimpleNamespace(fit=lambda *a: (types.SimpleNamespace(transform=lambda x: x), None, {}), full_proba=lambda *a: p,
+                               native_metrics=lambda q, t, c: {"accuracy": float((q.argmax(1) == t).mean())})
+    kept = {}
+    pp.load_pooled = lambda *a: (np.zeros((4, 2)), y)
+    cell = pp.jc2bal(types.SimpleNamespace(lp=lp, N_NATIVE=3), tmp_path, "m", lambda *a, p: kept.update(p=np.asarray(p, dtype=np.float16)))
+    assert cell["accuracy"] == 0.75 and cell["accuracy_stored"] == 0.5 == (kept["p"].astype(np.float64).argmax(1) == y).mean()
 
 
 def test_the_e8_post_job_bootstraps_the_gaps_and_checks_the_rows_against_the_class_token():

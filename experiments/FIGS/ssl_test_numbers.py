@@ -111,7 +111,7 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
     for k, m in enumerate(ssl):
         sha, twin = f"test-{k + 1}", ms["17"][k]
         put(f"{SS.SSL_POOLED}/{m}.json", {"model": m, "checkpoint_sha256": sha,
-                                          "cells": {"best70": {"jc2bal": {"1000000": {"accuracy": pool[k]}}}}})
+                                          "cells": {"best70": {"jc2bal": {"1000000": {"accuracy": pool[k], "accuracy_stored": pool[k]}}}}})
         put(f"{SS.ATTN}/{m}.json", {**read(f"{SS.ATTN}/{twin}.json"), "model": m, "run_dir": f"test/{m}",
                                     "checkpoint_sha256": sha, "test_accuracy": probe[k], "test_accuracy_stored": probe[k]})
         for d, (w, src) in curves.items():

@@ -56,7 +56,9 @@ def jc2bal(pb, root: pathlib.Path, model: str, save) -> dict:
     p = pb.lp.full_proba(clf, sc.transform(xte), pb.N_NATIVE)
     if save:
         save("jc2bal_N1000000", sc, clf, rec, np.arange(yte.size), yte, p=p)
-    return {**pb.lp.native_metrics(p, yte, np.unique(ytr)), **rec, "n_train": int(ytr.size), "n_val": int(yva.size),
+    return {**pb.lp.native_metrics(p, yte, np.unique(ytr)), **rec,
+            "accuracy_stored": float((p.astype(np.float16).argmax(1) == yte).mean()),      # of the probabilities kept: what the bootstrap reads
+            "n_train": int(ytr.size), "n_val": int(yva.size),
             "seconds": round(time.time() - t0, 1)}
 
 

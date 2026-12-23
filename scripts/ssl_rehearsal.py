@@ -65,6 +65,7 @@ GROUPS = {
                                            ([GA, "--tag", TAG, "--mode", "pairs188-ssl-ft", "--storage-line", "90"], ""),
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
     "attn": (True, 2, "16Gi", 3600, [([JB, "--tag", TAG, "attn", "--models", *SSL], "")]),
+    "meantoken": (False, 8, "24Gi", 7200, [([JB, "--tag", TAG, "pooledfit-ssl", "--models", *SSL], "")]),
     "stage-large": (False, 4, "16Gi", 7200, []),
     "stage-untrained": (False, 4, "16Gi", 3600, []),
     "control": (True, 2, "16Gi", 3600, []),
@@ -166,7 +167,8 @@ def node_rules(group: str) -> list:
 # --again: the groups whose writers changed run a second time, their outputs in fresh folders over the first ones, which stay
 FT_SSL = "results/ft_v2/ssl"
 AGAIN = [{"name": "data", "mountPath": f"/data/{p}", "subPath": f"{SCRATCH}/again/{p}"} for p in (
-    "steps", "results/ft_v2/best70_ssl", "results/bootstrap_ssl", *(f"results/eval/v2_attn/{m}" for m in SSL), FT_SSL)] + \
+    "steps", "results/ft_v2/best70_ssl", "results/ft_v2/curves_v2", "results/bootstrap_ssl", "results/eval/readout_table_ssl",
+    "results/eval/v2_pooled_bal/fits", *(f"results/eval/{d}/{m}" for d in ("v2_attn", "v2_pooled_bal/fits_probs") for m in SSL), FT_SSL)] + \
     [{"name": "data", "mountPath": f"/data/{FT_SSL}/{leg}", "subPath": f"{SCRATCH}/{FT_SSL}/{leg}"} for leg in ("leg_jc2b", "leg2")]
 
 

@@ -67,7 +67,8 @@ def _run_products(d: pathlib.Path, run: str) -> None:
     """Run k: mean-token accuracy 0.299 + 0.002 k, attentive 0.42 + 0.01 k, curves 0.6 + 0.1 k, resonance 0.50 + 0.01 k."""
     k = int(run[-1])
     _write(d / SS.SSL_POOLED / f"{run}.json",
-           {"model": run, "checkpoint_sha256": f"ckpt{k}", "cells": {"best70": {"jc2bal": {"1000000": {"accuracy": round(0.299 + 0.002 * k, 6)}}}}})
+           {"model": run, "checkpoint_sha256": f"ckpt{k}", "cells": {"best70": {"jc2bal": {"1000000": dict.fromkeys(
+               ("accuracy", "accuracy_stored"), round(0.299 + 0.002 * k, 6))}}}})
     _write(d / SS.ATTN / f"{run}.json", _attn(0.42 + 0.01 * k, run))
     for c in SS.CURVES:
         _write(d / c / f"{run}.json", {**_curves(0.6 + 0.1 * k), "model": run, "family": SS.FAMILIES[c]})
@@ -161,6 +162,10 @@ def _edit(rel, f):
     return go
 
 
+def _mean(doc):
+    return doc["cells"]["best70"]["jc2bal"]["1000000"]
+
+
 FT1 = "leg_jc2b/mpmcfm-s1/N1000000/s1"
 BAD = {
     "a run's curves missing": (lambda d: (d / SS.CURVES[2] / f"{RUNS[1]}.json").unlink(), "pulled without"),
@@ -195,6 +200,8 @@ BAD = {
     "a stored attentive accuracy not its bootstrap's": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(
         test_accuracy=0.4302, test_accuracy_stored=0.4302)), "accuracy"),
     "an attentive probe without its stored accuracy": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.pop("test_accuracy_stored")), "accuracy"),
+    "a mean-token fit without its stored accuracy": (_edit(f"{SS.SSL_POOLED}/{RUNS[0]}.json", lambda x: _mean(x).pop("accuracy_stored")),
+                                                     "accuracy"),
     "a resonance fit of another epoch": (_edit(f"{SS.XBX}/xbs/{RUNS[1]}.json", lambda x: x.update(checkpoint_sha256="0")), "checkpoint"),
     "an untrained resonance fit": (_edit(f"{SS.XBX}/xbb/{RUNS[0]}.json", lambda x: x.update(checkpoint="init")), "checkpoint"),
     "fine-tuning from another run": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["init_checkpoint"].update(
@@ -226,6 +233,33 @@ def test_a_missing_product_or_other_test_jets_stops(case, tmp_path, monkeypatch)
     spoil(d)
     with pytest.raises(SystemExit, match=says):
         SS.shown(ROOT, d)
+
+
+# each probe's file, where it holds its own accuracy, and the bootstrap that reads its float16 scores
+PROBES = {"attentive": (SS.ATTN, lambda x: x, "test_accuracy"), "mean token": (SS.SSL_POOLED, _mean, "accuracy")}
+
+
+@pytest.mark.parametrize("probe", PROBES)
+@pytest.mark.parametrize("sign", (1, -1))
+def test_a_probe_may_differ_from_its_float16_scores_by_ties_alone(probe, sign, tmp_path, monkeypatch):
+    folder, cell, key = PROBES[probe]
+    monkeypatch.setattr(SS, "SHOW", True)
+    d = _all(tmp_path)
+    assert SS.TIES == pytest.approx(2e-4)
+    was = cell(_read(d / folder / f"{RUNS[0]}.json"))[key]
+    _edit(f"{folder}/{RUNS[0]}.json", lambda x: cell(x).update({key: was + sign * 1e-4}))(d)
+    assert SS.shown(ROOT, d) == RUNS
+    _edit(f"{folder}/{RUNS[0]}.json", lambda x: cell(x).update({key: was + sign * 3e-4}))(d)
+    with pytest.raises(SystemExit, match="its stored scores'"):
+        SS.shown(ROOT, d)
+
+
+def test_only_the_self_supervised_runs_need_the_stored_accuracy():
+    """The label sets' files were written without it, and the tables and read-outs of the paper take them as they are."""
+    for p in (DATA / SS.ATTN).glob("mtx-l188-s*.json"):
+        assert "test_accuracy_stored" not in _read(p)
+    for f in (ROOT / "experiments/FIGS").glob("*.py"):
+        assert f.name in ("v2_ssl.py", "ssl_test_numbers.py") or "accuracy_stored" not in f.read_text(), f
 
 
 # ------------------------------------------------------------------ the tables

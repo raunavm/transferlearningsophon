@@ -9,9 +9,9 @@ RUNS = tuple(ln.strip().removeprefix("mtx-") for ln in (ROOT / "configs/arms/v2_
              if ln.strip() and not ln.startswith("#"))
 GUARDS = {      # path: what its copy at the tag must contain
     "experiments/EVAL/extract_v2.py": ("holds an initial trunk, not a trained epoch", "the run never trained them"),
-    "experiments/EVAL/pooled_probe.py": ('"checkpoint_sha256"', '"--check-labels"'),
+    "experiments/EVAL/pooled_probe.py": ('"checkpoint_sha256"', '"--check-labels"', '"accuracy_stored"'),
     "experiments/EVAL/pooled_jc1.py": ('"--labels-of"',),
-    "experiments/EVAL/attentive_probe.py": ('"--check-labels"',),
+    "experiments/EVAL/attentive_probe.py": ('"--check-labels"', '"test_accuracy_stored"'),
     "experiments/XBS/fit_xbx.py": ("the splits come from {len(ck)} checkpoints",),
     "experiments/FT/smoke_checks.py": ("fresh-check: {network} freezes",),
     "scripts/build_ft_budget_jobs.py": ("weaver raised the rate of ${NMULT} parameters",),
