@@ -133,6 +133,9 @@ def test_without_a_gpu_only_the_gpu_test_changes(tmp_path, monkeypatch):
     d = yaml.safe_load((tmp_path / "job-ssl-proof-tokens-raunav.yaml").read_text())
     c, = d["spec"]["template"]["spec"]["containers"]
     assert "nvidia.com/gpu" not in c["resources"]["requests"] and not any(x in c["args"][0] for x in (R.GPU_TEST, "gpu_probe"))
+    R.main(["--commit", SHA, "--no-gpu", "jc1-x"])
+    c, = yaml.safe_load((tmp_path / "job-ssl-proof-jc1-x-raunav.yaml").read_text())["spec"]["template"]["spec"]["containers"]
+    assert "nvidia.com/gpu" not in c["resources"]["requests"] and "gpu_probe" not in c["args"][0]
 
 
 def test_every_self_supervised_job_names_its_runtime():

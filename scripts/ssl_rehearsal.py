@@ -69,7 +69,7 @@ GROUPS = {
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
     "attn": (True, 2, "16Gi", 3600, [([JB, "--tag", TAG, "attn", "--models", *SSL], "")]),
     "meantoken": (False, 8, "24Gi", 7200, [([JB, "--tag", TAG, "pooledfit-ssl", "--models", *SSL], "")]),
-    "jc1-x": (True, 4, "24Gi", 3600, [([MT, "--tag", TAG, "x", "--models", SSL[0], "--parts", "jc1"], "")]),
+    "jc1-x": (True, 2, "16Gi", 3600, [([MT, "--tag", TAG, "x", "--models", SSL[0], "--parts", "jc1"], "")]),
     "jc1-fit": (False, 8, "24Gi", 7200, [([MT, "--tag", TAG, "fit", "--models", SSL[0], "--parts", "jc1"], "")]),
     "stage-jc1": (False, 4, "16Gi", 3600, []),
     "stage-large": (False, 4, "16Gi", 7200, []),
@@ -308,7 +308,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--commit", required=True, help="the full sha, pushed, the pods run")
     ap.add_argument("--ref", default="ssl-proof", help="the branch name the pods make at that commit")
-    ap.add_argument("--no-gpu", action="store_true", help="tokens: on 16 CPUs (the networks fall back to the CPU); the steps' "
+    ap.add_argument("--no-gpu", action="store_true", help="tokens, jc1-x: on 16 CPUs (the networks fall back to the CPU); the steps' "
                     "tests for a working GPU are answered yes, 16 threads for 4")
     ap.add_argument("--again", action="store_true", help="a second time, into fresh folders (AGAIN)")
     ap.add_argument("--tree", help="table: the full sha, pushed, whose pull script and tables are built")
@@ -325,8 +325,8 @@ def main(argv=None) -> int:
         else:
             gpu, cpu, mem, deadline, _ = GROUPS[g]
             if a.no_gpu:
-                if g != "tokens":
-                    ap.error("--no-gpu is for tokens; the fine-tuning needs a GPU")
+                if g not in ("tokens", "jc1-x"):
+                    ap.error("--no-gpu is for tokens and jc1-x; the fine-tuning needs a GPU")
                 gpu, cpu, mem, deadline = False, 16, "32Gi", 14400
             if g == "table" and len(a.tree or "") != 40:
                 ap.error("table needs --tree SHA")
