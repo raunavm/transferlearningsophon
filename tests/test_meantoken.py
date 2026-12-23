@@ -88,7 +88,7 @@ def test_the_jetclass_fit_reads_the_mean_token_not_the_class_token(tmp_path):
     c = d["cells"]["best70"]["jc1"]["2000"]
     assert c["accuracy"] > 0.95                          # the class token is noise: about 0.1
     assert d["readout"].startswith("pooled") and d["grid"] == "v5" and len(c["search"]) == len(d["c_grid"])
-    assert d["class_token_check"]["test"]["max_abs_diff"] == 0.0
+    assert d["class_token_check"]["test"]["max_abs_diff"] == 0.0 and d["checkpoint_sha256"] == "a"
 
 
 def test_the_class_token_check_refuses_other_jets_checkpoints_and_values(tmp_path):

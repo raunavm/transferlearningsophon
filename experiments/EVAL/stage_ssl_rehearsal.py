@@ -14,6 +14,7 @@ scripts run unchanged and nothing they write can reach a real result. Every file
   samples    the first rows of every training, validation and test file, the pairs' index restricted to them, and the
              JetClass test files' first events
   supervised the label sets' stored outputs on the test rows kept (scores, labels), with the accuracies of those rows
+  jc1        for the mean-token probe on JetClass: the validation file, the stored labels of the validation and test jets kept
   large      for the rejection on the large pair samples, in the folder large_b, which that group's pod mounts in place of the pairs' files
              and scores: some of the pairs' test jets (pick), and of the label sets' stored scores those jets
 
@@ -256,6 +257,17 @@ def jetclass(s: Stage) -> None:
     print("JETCLASS TEST FILES STAGED", flush=True)
 
 
+def jc1(s: Stage) -> None:
+    """For the mean-token probe on JetClass: the validation file's first rows, and the 188-class run's stored labels of the
+    validation and test jets kept (jetclass: the first N_ROOT events of each test file)."""
+    rows = _load("ssl_jc1_control", "experiments/EVAL/ssl_jc1_control.py").test_rows
+    s.head("finetune/jc1/val.parquet", N_SMALL)
+    for split in ("val", "test"):
+        rel = f"results/eval/v2_linprobe/mtx-l188-s1/jc1/{split}/best70/label188.npy"
+        y = np.load(DATA / rel)
+        s.npy(rel, y[:N_SMALL] if split == "val" else y[rows(y.size, 20 * N_ROOT)])
+
+
 def supervised(s: Stage) -> None:
     ev = "results/eval"
     rp = _load("roc_points", "experiments/FT/roc_points.py")
@@ -359,14 +371,14 @@ def large(s: Stage) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", required=True, type=pathlib.Path)
-    ap.add_argument("parts", nargs="+", choices=("runs", "samples", "supervised", "large", "untrained"))
+    ap.add_argument("parts", nargs="+", choices=("runs", "samples", "supervised", "large", "untrained", "jc1"))
     a = ap.parse_args(argv)
     if "ssl_proof" not in str(a.root) or a.root.resolve() == DATA:
         raise SystemExit(f"FATAL: --root {a.root} is not a rehearsal folder")
     s = Stage(a.root)
     for p in a.parts:
         t = time.time()
-        {"runs": runs, "samples": samples, "supervised": supervised, "large": large, "untrained": lambda s: runs(s, CONTROLS[1])}[p](s)
+        {"runs": runs, "samples": samples, "supervised": supervised, "large": large, "jc1": jc1, "untrained": lambda s: runs(s, CONTROLS[1])}[p](s)
         print(f"STAGE {p} COMPLETE {time.time() - t:.0f} s", flush=True)
     return 0
 

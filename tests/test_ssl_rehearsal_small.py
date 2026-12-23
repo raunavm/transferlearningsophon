@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -58,6 +59,8 @@ def test_every_step_is_the_builders_script(monkeypatch):
                 for old, new in R.FULL_LINES:
                     assert text.count(old) == 1
                     text = text.replace(old, new)
+            if "MEANTOKEN" in text:
+                text = re.sub(*R.JC1_LINE, text)
             assert any(s == text.replace(R.TAG, "REF") for _n, s, _e in got), group
         assert len({n for n, *_ in got}) == len(got)
 
@@ -135,7 +138,6 @@ def test_without_a_gpu_only_the_gpu_test_changes(tmp_path, monkeypatch):
 def test_every_self_supervised_job_names_its_runtime():
     """The image by digest and pyarrow at one version, as the supervised refits: a moved tag or a new release stops nothing
     otherwise."""
-    import re
     L = _load("build_mtx_launch", "scripts/build_mtx_launch.py")
     seen = set()        # the groups of the second run repeat jobs
     for *_x, jobs in R.GROUPS.values():
@@ -146,7 +148,7 @@ def test_every_self_supervised_job_names_its_runtime():
                 for line in re.findall(r"pip install[^\n]*", c["args"][0]):
                     assert "pyarrow" not in line or L.V2_PYARROW in line, (name, line)
                 seen.add(name)
-    assert len(seen) == 28
+    assert len(seen) == 30
     assert L.pin_runtime("pip install -q pyarrow==25.0.1 scikit-learn\nimport pyarrow") == "pip install -q pyarrow==25.0.1 scikit-learn\nimport pyarrow"
 
 
@@ -206,3 +208,19 @@ def test_a_second_run_writes_beside_the_first(tmp_path, monkeypatch):
         assert m[1:] == (R.AGAIN if extra else []) and all(x["subPath"].startswith(R.SCRATCH) for x in m)
     fresh = [x["mountPath"] for x in R.AGAIN if "/again/" in x["subPath"]]
     assert "/data/results/ft_v2/best70_ssl" in fresh and "/data/results/eval/v2_attn/mtx-mpmcfm-s3" in fresh and "/data/steps" in fresh
+
+
+def test_the_jetclass_mean_token_step_and_its_control():
+    """Step 5b: the builder's two jobs and the same for the 188-class run in the self-supervised form, on the small split."""
+    x, f = R.steps("jc1-x", "REF"), R.steps("jc1-fit", "REF")
+    assert [n for n, *_ in x] == ["meantoken-x-ctl188-s1", "meantoken-x-mpmcfm-s1.0"]
+    assert [n for n, *_ in f] == ["meantoken-fit-ctl188-s1", "meantoken-fit-mpmcfm-s1.0", "jc1-known"]
+    for (_n, c, _e), (_m, s, _g) in zip(x, x[1:]):
+        assert c == s.replace("mtx-mpmcfm-s1", "mtx-ctl188-s1") and "RUN_DIR=/data/results/mtx_v2/mtx-ctl188-s1" in c
+        assert "jc1 train_N4096 /data/finetune/jc1/train_N1000000_s1.parquet" in s
+    assert "--no-class-check --labels-of mtx-l188-s1" in f[0][1] and "train_N1000000" not in f[1][1]
+    d = yaml.safe_load(R.spec("jc1-fit", SHA, "true", *R.GROUPS["jc1-fit"][:4]))
+    m = d["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]
+    assert m[1:3] == R.STORED and all(v["readOnly"] for v in R.STORED)
+    c = _load("ssl_jc1_control", "experiments/EVAL/ssl_jc1_control.py")
+    assert c.test_rows(200, 40).tolist() == [10 * k + i for k in range(20) for i in range(2)]

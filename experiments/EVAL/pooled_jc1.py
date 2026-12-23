@@ -81,12 +81,15 @@ def main(argv=None) -> int:
         got, want = (np.load(d / "jc1" / s / CKPT / "label188.npy") for d in (a.root / a.model, a.class_root / a.labels_of))
         if not np.array_equal(got, want):
             raise SystemExit(f"FATAL: {a.model} jc1/{s}: the labels differ from {a.labels_of}'s: not the same jets in order")
+    ck = {json.loads(p.read_text())["checkpoint_sha256"] for p in (a.root / a.model / "jc1").glob(f"*/{CKPT}/manifest.json")}
+    if len(ck) != 1:        # a run without a stored class token is compared with nothing else
+        raise SystemExit(f"FATAL: {a.root / a.model}: the splits come from {len(ck)} checkpoints: {sorted(ck)}")
     pb.lp.load_split = pooled_split(pb.lp.load_split)
     save = pb.lp.saver(a.probs_out, a.model, CKPT)
     save.out = a.probs_out              # old_cells reads the saved probabilities back (ovo_auc)
     cells = pb.old_cells(a.model, CKPT, (pb.lp_eval_arm(), None, None, None), save,
                          ("jc1",), a.root)
-    doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", **pb.grid_record("v5"),
+    doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", "checkpoint_sha256": ck.pop(), **pb.grid_record("v5"),
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
            "class_token_check": check, **({"labels_checked_against": a.labels_of} if a.labels_of else {}), "cells": {CKPT: cells}}
     a.out.mkdir(parents=True, exist_ok=True)
