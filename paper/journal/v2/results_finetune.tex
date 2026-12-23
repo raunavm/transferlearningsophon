@@ -1,7 +1,5 @@
 \subsection{Recovery of discrimination through fine-tuning}\label{sec:finetune}
 
-\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
-
 Fine-tuning allows the network to learn from the original \Kfull{} labels,
 including distinctions absent during pretraining.
 Figure~\ref{fig:finetune}(a) shows how the benefit of this additional
@@ -12,6 +10,8 @@ the nested \Kcoarse-class model. By \VProbeNTrain{} jets the difference has
 fallen to \absv{\TpVPdFtJcTwoAccCoarseFull} points.
 The charm rejection recovers less. At 90\% bottom efficiency, the \Kfull-class model rejects \VBigRatioEFour{} times more charm
 after fine-tuning on \VBigNEFour{} jets and still \VBigRatioFtBbFullCoarse{} times more on the largest sample.
+
+\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
 
 On the frozen networks, the accuracy gap seen by the attentive probe also shrinks as the number of labeled jets grows
 (table~\ref{tab:attnsmall}). At the largest size, the \Kfull-class model gains no accuracy from fine-tuning. Even the coarsest nested model outperforms
