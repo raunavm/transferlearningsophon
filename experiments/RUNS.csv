@@ -4416,7 +4416,12 @@ render-checkpoint-test-below-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUM
 render-checkpoint-test-above-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUMBERS, case above: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-above-302014d-raunav.yaml
 mtx2-tests-papera-302014d-raunav,2026-12-23T18:51Z,complete,"353 passed, 1 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-papera-302014d-raunav.yaml
 render-checkpoint-b734a0a-raunav,2026-12-23T19:00Z,complete,"the paper with fewer numbers in the text, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-b734a0a-raunav.yaml
-render-checkpoint-test-level-b734a0a-raunav,2026-12-23T19:00Z,launched,"TEST NUMBERS, case level",experiments/FIGS/k8s/job-render-checkpoint-test-level-b734a0a-raunav.yaml
-render-checkpoint-test-below-b734a0a-raunav,2026-12-23T19:01Z,launched,"TEST NUMBERS, case below",experiments/FIGS/k8s/job-render-checkpoint-test-below-b734a0a-raunav.yaml
-render-checkpoint-test-above-b734a0a-raunav,2026-12-23T19:01Z,launched,"TEST NUMBERS, case above",experiments/FIGS/k8s/job-render-checkpoint-test-above-b734a0a-raunav.yaml
+render-checkpoint-test-level-b734a0a-raunav,2026-12-23T19:00Z,complete,"TEST NUMBERS, case level",experiments/FIGS/k8s/job-render-checkpoint-test-level-b734a0a-raunav.yaml
+render-checkpoint-test-below-b734a0a-raunav,2026-12-23T19:01Z,complete,"TEST NUMBERS, case below",experiments/FIGS/k8s/job-render-checkpoint-test-below-b734a0a-raunav.yaml
+render-checkpoint-test-above-b734a0a-raunav,2026-12-23T19:01Z,complete,"TEST NUMBERS, case above",experiments/FIGS/k8s/job-render-checkpoint-test-above-b734a0a-raunav.yaml
 render-checkpoint-88d5faf-raunav,2026-12-23T19:06Z,launched,"the paper, self-supervised parts off: table A3 on its side, figure 4 earlier",experiments/FIGS/k8s/job-render-checkpoint-88d5faf-raunav.yaml
+mtx2-tests-evm-4955612-raunav,2026-12-23T19:05Z,complete,"merged text; fresh-layer control cells for runs 2 and 3: 139 passed, 1 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evm-4955612-raunav.yaml
+mtx2-tests-full1-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full1-a2720f8-raunav.yaml
+mtx2-tests-full2-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full2-a2720f8-raunav.yaml
+mtx2-tests-full3-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full3-a2720f8-raunav.yaml
+mtx2-tests-full4-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full4-a2720f8-raunav.yaml
