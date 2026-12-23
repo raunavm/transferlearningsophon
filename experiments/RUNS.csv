@@ -4438,5 +4438,5 @@ mtx2-tests-evn-7012891-raunav,2026-12-23T20:14Z,complete,"final paper text merge
 mtx2-tests-idx-7d7d51e-raunav,2026-12-23T20:14Z,complete,"index test repaired; 128 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-idx-7d7d51e-raunav.yaml
 mtx2-tests-idxe-4f023e9-raunav,2026-12-23T20:14Z,complete,"index test repaired; 128 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-idxe-4f023e9-raunav.yaml
 gpu-check-points-attn-small-all-raunav,2026-12-23T21:15Z,complete,"the small-sample probes with all three 43-class runs, second file points_all.json",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-all-raunav.yaml
-render-checkpoint-7a865df-raunav,2026-12-23T21:21Z,launched,"43-class row in the small-sample table",experiments/FIGS/k8s/job-render-checkpoint-7a865df-raunav.yaml
-mtx2-tests-paperc-7a865df-raunav,2026-12-23T21:21Z,running,43-class row in the small-sample table,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperc-7a865df-raunav.yaml
+render-checkpoint-7a865df-raunav,2026-12-23T21:21Z,complete,"43-class row in the small-sample table",experiments/FIGS/k8s/job-render-checkpoint-7a865df-raunav.yaml
+mtx2-tests-paperc-7a865df-raunav,2026-12-23T21:21Z,complete,"43-class row in the small-sample table; 482 passed, 19 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperc-7a865df-raunav.yaml
