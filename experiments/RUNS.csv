@@ -4440,3 +4440,14 @@ mtx2-tests-idxe-4f023e9-raunav,2026-12-23T20:14Z,complete,"index test repaired; 
 gpu-check-points-attn-small-all-raunav,2026-12-23T21:15Z,complete,"the small-sample probes with all three 43-class runs, second file points_all.json",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-all-raunav.yaml
 render-checkpoint-7a865df-raunav,2026-12-23T21:21Z,complete,"43-class row in the small-sample table",experiments/FIGS/k8s/job-render-checkpoint-7a865df-raunav.yaml
 mtx2-tests-paperc-7a865df-raunav,2026-12-23T21:21Z,complete,"43-class row in the small-sample table; 482 passed, 19 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperc-7a865df-raunav.yaml
+render-checkpoint-ccf8faa-raunav,2026-12-23T21:59Z,launched,"text flow, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-ccf8faa-raunav.yaml
+render-checkpoint-test-above-ccf8faa-raunav,2026-12-23T21:59Z,launched,"text flow, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-ccf8faa-raunav.yaml
+render-checkpoint-test-below-ccf8faa-raunav,2026-12-23T21:59Z,launched,"text flow, below",experiments/FIGS/k8s/job-render-checkpoint-test-below-ccf8faa-raunav.yaml
+render-checkpoint-test-level-ccf8faa-raunav,2026-12-23T22:00Z,launched,"text flow, level",experiments/FIGS/k8s/job-render-checkpoint-test-level-ccf8faa-raunav.yaml
+mtx2-tests-paperd-ccf8faa-raunav,2026-12-23T22:00Z,running,text flow,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperd-ccf8faa-raunav.yaml
+mtx2-tests-papere-ccf8faa-raunav,2026-12-23T22:08Z,running,text flow,experiments/MTX/k8s/v2/tests/job-mtx2-tests-papere-ccf8faa-raunav.yaml
+render-checkpoint-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-058199a-raunav.yaml
+render-checkpoint-test-above-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-058199a-raunav.yaml
+render-checkpoint-test-below-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, below",experiments/FIGS/k8s/job-render-checkpoint-test-below-058199a-raunav.yaml
+render-checkpoint-test-level-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, level",experiments/FIGS/k8s/job-render-checkpoint-test-level-058199a-raunav.yaml
+mtx2-tests-paperf-058199a-raunav,2026-12-23T22:09Z,running,text flow,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperf-058199a-raunav.yaml
