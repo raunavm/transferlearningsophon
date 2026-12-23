@@ -1093,7 +1093,9 @@ MPM_INIT_LINES = (
 # paper's JetClass-II cell of the run at 1e6 (paper_fixed_cells). The script lines are MPM_INIT_LINES' own, applied by a
 # cell's flag in place of its init's name. Own tree, read by no paper script (pull_mlst_data.ft_attempts leaves it out).
 FRESH_CLS_ROOT = "/data/results/ft_v2/fresh_cls"
-FRESH_CLS_INITS = ("l188-s1", "r16q1-s1")
+# runs 2 and 3 (--indices 2,3,4,5) only when the self-supervised model's fine-tuned accuracy ends within 1 point of a label set
+# (user 23 Dec, up to 22 GPU-h; docs/ops/ssl_tables_wiring_1221.txt step 13c)
+FRESH_CLS_INITS = ("l188-s1", "r16q1-s1", "l188-s2", "l188-s3", "r16q1-s2", "r16q1-s3")
 
 
 def _fresh_cls_lines() -> tuple:
@@ -1112,7 +1114,7 @@ FRESH_CLS_LINES = _fresh_cls_lines()
 
 
 def fresh_cls_cells() -> list:
-    """The two control cells: the paper's cell of each run with only the flag and the folder changed."""
+    """The control cells: the paper's cell of each run with only the flag and the folder changed."""
     paper = {c["init"]: c for c in paper_fixed_cells() if (c["task"], c["n"]) == ("jc2b", 1_000_000)}
     root = paper_root("jc2b", 1_000_000)
     return [{**paper[i], "freshcls": 1, "out": paper[i]["out"].replace(root + "/", FRESH_CLS_ROOT + "/")}

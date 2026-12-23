@@ -106,7 +106,7 @@ def test_the_converter_and_the_pre_training_check_from_the_command_line(ckpt, tm
 def test_the_cells_are_the_papers_with_only_the_flag_and_the_folder_changed():
     paper = B.paper_cells("jc2b", 1_000_000)
     cells = B.fresh_cls_cells()
-    assert [c["init"] for c in cells] == ["l188-s1", "r16q1-s1"]
+    assert [c["init"] for c in cells] == ["l188-s1", "r16q1-s1", "l188-s2", "l188-s3", "r16q1-s2", "r16q1-s3"]
     by = {c["init"]: c for c in B.paper_fixed_cells() if (c["task"], c["n"]) == ("jc2b", 1_000_000)}
     for c in cells:
         ref = by[c["init"]]
@@ -135,10 +135,10 @@ def test_the_scripts_lines_are_the_self_supervised_ones_with_three_words_changed
 
 def test_the_spec(tmp_path, monkeypatch):
     monkeypatch.setattr(B, "OUT_DIR", tmp_path)
-    B.main(["--tag", "mtx-s9.99", "--storage-line", "90", "--parallelism", "2", "--mem", "48Gi", "fixed-fresh-cls"])
-    d = yaml.safe_load((tmp_path / "job-ft-budget-fixed-fresh-cls-raunav.yaml").read_text())
+    B.main(["--tag", "mtx-s9.99", "--storage-line", "90", "--parallelism", "2", "--mem", "48Gi", "--indices", "2,3,4,5", "--part", "more", "fixed-fresh-cls"])
+    d = yaml.safe_load((tmp_path / "job-ft-budget-fixed-fresh-cls-more-raunav.yaml").read_text())
     s, res = d["spec"], d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"]
-    assert (s["completions"], s["parallelism"], s["backoffLimitPerIndex"]) == (2, 2, 1)
+    assert (s["completions"], s["parallelism"], s["backoffLimitPerIndex"]) == (4, 2, 1)
     assert res["memory"] == "48Gi" and res["nvidia.com/gpu"] == "1"
 
 

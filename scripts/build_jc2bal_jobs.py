@@ -1101,7 +1101,8 @@ echo "ATTN SMALL ${{MODEL}} COMPLETE"
 
 def gpu_check_points_spec(tag: str, what: str) -> tuple:
     """CPU: experiments/EVAL/gpu_check_points.py, the numbers of the attn-small or the fresh-cls check."""
-    out = {"attn-small": f"{ATTN_SMALL_ROOT}/points.json", "fresh-cls": "/data/results/ft_v2/fresh_cls/points.json"}[what]
+    # points.json of 23 Dec holds the first runs only (no 43 classes, one run each of the control) and stays
+    out = {"attn-small": f"{ATTN_SMALL_ROOT}/points_all.json", "fresh-cls": "/data/results/ft_v2/fresh_cls/points_all.json"}[what]
     script = f"""set -euo pipefail
 {_start(tag)}
 retry pip install --no-cache-dir -q scikit-learn || exit 1
