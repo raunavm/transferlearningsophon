@@ -335,9 +335,9 @@ def test_a_closed_gate_changes_no_table_and_no_macro(got, before, pulled, monkey
     monkeypatch.setattr(SS, "SHOW", False)
     assert _tables(got) == before                      # every product pulled, switch off
     monkeypatch.setattr(SS, "SHOW", True)
-    for p in SS.products(pulled, RUNS[1]):
+    for p in (p for m in RUNS for p in SS.products(pulled, m)):
         p.unlink()
-    assert _tables(got) == before                      # switch on, two of three runs
+    assert _tables(got) == before                      # switch on, no run in yet
 
 
 def _row(tex: str, label: str, after: str = "") -> list:
@@ -458,7 +458,9 @@ def test_the_case_of_the_large_sample_rejection(tmp_path):
     assert got["Attn"]["Coarse"] == pytest.approx((31.0, 10.0, 1.31, 0.5)) and got["Attn"]["Full"][0] == -869.0
     assert put((69.0, 0.0), (71.0, 0.0))[1] == ["below", "level"]
     assert put((131.0, 5.0), (900.0, 0.0))[1] == ["level", "full"]      # the runs' own spread counts
-    assert put((800.0, 0.0), (1200.0, 0.0))[1] == ["above", "full"]
+    assert put((800.0, 0.0), (1150.0, 0.0))[1] == ["above", "full"]    # 150 above 188 classes, 3 x 60.5 = 182
+    with pytest.raises(SystemExit, match="above the 188-class model"):
+        put((800.0, 0.0), (1200.0, 0.0))
 
 
 @pytest.fixture(scope="module")
