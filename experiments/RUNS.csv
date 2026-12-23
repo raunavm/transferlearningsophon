@@ -4287,3 +4287,18 @@ ssl-proof-full-raunav,2026-12-23T00:58Z,complete,"rehearsal: top and quark-gluon
 ssl-proof-finetuned-raunav,2026-12-23T00:58Z,running,"rehearsal: read-out of the fine-tuned cells, class-pair curves, bootstrap, CPU, code ssl-eval b97a1291",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-finetuned-raunav.yaml
 render-checkpoint-c255a56-raunav,2026-12-23T00:55Z,complete,"46 pages, main text ends on p. 15, no overfull boxes; changed pages read",experiments/FIGS/k8s/job-render-checkpoint-c255a56-raunav.yaml
 gpu-check-points-fresh-cls-raunav,2026-12-23T00:57Z,complete,/data/results/ft_v2/fresh_cls/points.json,experiments/FT/k8s/jc2bal/job-gpu-check-points-fresh-cls-raunav.yaml
+jc2bal-attn-flavf1r-s3-raunav,2026-12-23T01:00Z,running,"flavf1r-s3 step 2: attentive probe (GPU ~2.2 h, tag mtx-s4.09)",experiments/FT/k8s/jc2bal/job-jc2bal-attn-flavf1r-s3-raunav.yaml
+ssl-proof-finetuned-raunav,2026-12-23T01:01Z,complete,"rehearsal: read-out of 48 fine-tuned cells, class-pair curves, bootstrap; result: 3 of 3 steps passed (36, 16, 25 s)",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-finetuned-raunav.yaml
+ssl-proof-table-raunav,2026-12-23T01:05Z,running,"rehearsal: pull, merge and tables with the self-supervised rows, CPU, code and tree ssl-eval b97a1291",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-table-raunav.yaml
+ssl-proof-table-raunav,2026-12-23T01:10Z,failed,"rehearsal: pull passed (101 s), tables stopped: v2_ssl.check refuses three things the real writers do (tie rounding of the attentive accuracy, the name of the fine-tuned curves, the start of the top and quark-gluon cells)",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-table-raunav.yaml
+mtx2-tests-evf8-7f5ca8e-raunav,2026-12-23T01:18Z,running,full suite of the 28 Dec evaluation branch at its final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf8-7f5ca8e-raunav.yaml
+mtx2-tests-sslprooftab2-6f63ac8-raunav,2026-12-23T01:18Z,running,"checks of the self-supervised path after the table fixes (ssl-proof-tables 6f63ac82), 17 test files",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslprooftab2-6f63ac8-raunav.yaml
+mtx2-tests-evfr1-7f5ca8e-raunav,2026-12-23T01:19Z,running,"part 1 again, its node was lost",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evfr1-7f5ca8e-raunav.yaml
+mtx2-tests-sslprooftab2-6f63ac8-raunav,2026-12-23T01:28Z,failed,"result: 270 passed, 1 skipped, 2 failed, both in test_ssl_rehearsal_small.py",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslprooftab2-6f63ac8-raunav.yaml
+mtx2-tests-sslprooftab3-2d4cf1e-raunav,2026-12-23T01:29Z,running,"the two repaired tests of the rehearsal (ssl-proof-tables 2d4cf1ea)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslprooftab3-2d4cf1e-raunav.yaml
+mtx2-tests-txt-c255a56-raunav,2026-12-23T01:06Z,complete,"421 passed, 32 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-c255a56-raunav.yaml
+mtx2-tests-evf2-7f5ca8e-raunav,2026-12-23T00:24Z,complete,"540 passed, 18 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf2-7f5ca8e-raunav.yaml
+mtx2-tests-evf3-7f5ca8e-raunav,2026-12-23T00:39Z,complete,"338 passed, 37 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf3-7f5ca8e-raunav.yaml
+mtx2-tests-evf5-7f5ca8e-raunav,2026-12-23T01:20Z,complete,"756 passed, 307 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf5-7f5ca8e-raunav.yaml
+mtx2-tests-evf6-7f5ca8e-raunav,2026-12-23T00:46Z,complete,386 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf6-7f5ca8e-raunav.yaml
+mtx2-tests-evf7-7f5ca8e-raunav,2026-12-23T01:19Z,complete,"597 passed, 165 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf7-7f5ca8e-raunav.yaml
