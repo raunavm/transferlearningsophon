@@ -4419,21 +4419,21 @@ render-checkpoint-b734a0a-raunav,2026-12-23T19:00Z,complete,"the paper with fewe
 render-checkpoint-test-level-b734a0a-raunav,2026-12-23T19:00Z,complete,"TEST NUMBERS, case level",experiments/FIGS/k8s/job-render-checkpoint-test-level-b734a0a-raunav.yaml
 render-checkpoint-test-below-b734a0a-raunav,2026-12-23T19:01Z,complete,"TEST NUMBERS, case below",experiments/FIGS/k8s/job-render-checkpoint-test-below-b734a0a-raunav.yaml
 render-checkpoint-test-above-b734a0a-raunav,2026-12-23T19:01Z,complete,"TEST NUMBERS, case above",experiments/FIGS/k8s/job-render-checkpoint-test-above-b734a0a-raunav.yaml
-render-checkpoint-88d5faf-raunav,2026-12-23T19:06Z,launched,"the paper, self-supervised parts off: table A3 on its side, figure 4 earlier",experiments/FIGS/k8s/job-render-checkpoint-88d5faf-raunav.yaml
+render-checkpoint-88d5faf-raunav,2026-12-23T19:06Z,complete,"the paper, self-supervised parts off: table A3 on its side, figure 4 earlier",experiments/FIGS/k8s/job-render-checkpoint-88d5faf-raunav.yaml
 mtx2-tests-evm-4955612-raunav,2026-12-23T19:05Z,complete,"merged text; fresh-layer control cells for runs 2 and 3: 139 passed, 1 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evm-4955612-raunav.yaml
-mtx2-tests-full1-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full1-a2720f8-raunav.yaml
-mtx2-tests-full2-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full2-a2720f8-raunav.yaml
-mtx2-tests-full3-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full3-a2720f8-raunav.yaml
-mtx2-tests-full4-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full4-a2720f8-raunav.yaml
-render-checkpoint-5fb33b9-raunav,2026-12-23T19:17Z,launched,"final render, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-5fb33b9-raunav.yaml
-render-checkpoint-test-level-5fb33b9-raunav,2026-12-23T19:18Z,launched,"final render, test-level",experiments/FIGS/k8s/job-render-checkpoint-test-level-5fb33b9-raunav.yaml
-render-checkpoint-test-below-5fb33b9-raunav,2026-12-23T19:19Z,launched,"final render, test-below",experiments/FIGS/k8s/job-render-checkpoint-test-below-5fb33b9-raunav.yaml
-render-checkpoint-test-above-5fb33b9-raunav,2026-12-23T19:24Z,launched,"final render, test-above",experiments/FIGS/k8s/job-render-checkpoint-test-above-5fb33b9-raunav.yaml
-mtx2-tests-full5-5fb33b9-raunav,2026-12-23T19:26Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full5-5fb33b9-raunav.yaml
-mtx2-tests-full6-5fb33b9-raunav,2026-12-23T19:28Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full6-5fb33b9-raunav.yaml
-mtx2-tests-full7-5fb33b9-raunav,2026-12-23T19:29Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full7-5fb33b9-raunav.yaml
-mtx2-tests-full8-5fb33b9-raunav,2026-12-23T19:35Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full8-5fb33b9-raunav.yaml
-mtx2-tests-paperb-5fb33b9-raunav,2026-12-23T20:13Z,running,the paper's tests at the final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperb-5fb33b9-raunav.yaml
-mtx2-tests-evn-7012891-raunav,2026-12-23T20:14Z,running,final paper text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evn-7012891-raunav.yaml
-mtx2-tests-idx-7d7d51e-raunav,2026-12-23T20:14Z,running,index test repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-idx-7d7d51e-raunav.yaml
-mtx2-tests-idxe-4f023e9-raunav,2026-12-23T20:14Z,running,index test repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-idxe-4f023e9-raunav.yaml
+mtx2-tests-full1-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 535 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full1-a2720f8-raunav.yaml
+mtx2-tests-full2-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 531 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full2-a2720f8-raunav.yaml
+mtx2-tests-full3-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 306 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full3-a2720f8-raunav.yaml
+mtx2-tests-full4-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 1023 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full4-a2720f8-raunav.yaml
+render-checkpoint-5fb33b9-raunav,2026-12-23T19:17Z,complete,"final render, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-5fb33b9-raunav.yaml
+render-checkpoint-test-level-5fb33b9-raunav,2026-12-23T19:18Z,complete,"final render, test-level",experiments/FIGS/k8s/job-render-checkpoint-test-level-5fb33b9-raunav.yaml
+render-checkpoint-test-below-5fb33b9-raunav,2026-12-23T19:19Z,complete,"final render, test-below",experiments/FIGS/k8s/job-render-checkpoint-test-below-5fb33b9-raunav.yaml
+render-checkpoint-test-above-5fb33b9-raunav,2026-12-23T19:24Z,complete,"final render, test-above",experiments/FIGS/k8s/job-render-checkpoint-test-above-5fb33b9-raunav.yaml
+mtx2-tests-full5-5fb33b9-raunav,2026-12-23T19:26Z,complete,"whole suite on the text with fewer numbers; 751 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full5-5fb33b9-raunav.yaml
+mtx2-tests-full6-5fb33b9-raunav,2026-12-23T19:28Z,complete,"whole suite on the text with fewer numbers; 377 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full6-5fb33b9-raunav.yaml
+mtx2-tests-full7-5fb33b9-raunav,2026-12-23T19:29Z,complete,"whole suite on the text with fewer numbers; 594 passed, 1 failed (index test, repaired in 7d7d51e8)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full7-5fb33b9-raunav.yaml
+mtx2-tests-full8-5fb33b9-raunav,2026-12-23T19:35Z,complete,"whole suite on the text with fewer numbers; 403 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full8-5fb33b9-raunav.yaml
+mtx2-tests-paperb-5fb33b9-raunav,2026-12-23T20:13Z,complete,"the paper's tests at the final commit; 354 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperb-5fb33b9-raunav.yaml
+mtx2-tests-evn-7012891-raunav,2026-12-23T20:14Z,complete,"final paper text merged; 139 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evn-7012891-raunav.yaml
+mtx2-tests-idx-7d7d51e-raunav,2026-12-23T20:14Z,complete,"index test repaired; 128 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-idx-7d7d51e-raunav.yaml
+mtx2-tests-idxe-4f023e9-raunav,2026-12-23T20:14Z,complete,"index test repaired; 128 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-idxe-4f023e9-raunav.yaml
