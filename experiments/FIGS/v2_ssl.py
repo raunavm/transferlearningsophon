@@ -324,7 +324,7 @@ def compare(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> dict:
             if len(got) != 1:
                 raise SystemExit(f"FATAL: {f}: {len(got)} differences of {ssl} and {ms}")
             mean, sd = 100 * got[0]["delta"], 100 * got[0]["boot_sd"]
-        if abs(mean - delta) > 0.01:
+        if abs(mean - delta) > (ACC_TOL if (w, q) == ("Attn", "Acc") else 0.01):      # points; float16 scores there, as TIES
             raise SystemExit(f"FATAL: {f} {w} {arm}: difference {mean:.4f}, the read-outs' {delta:.4f}")
         return sd ** 2
 

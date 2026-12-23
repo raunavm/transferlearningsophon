@@ -477,13 +477,21 @@ def test_the_test_numbers_give_the_case_asked_for(arg, got, tests_data, monkeypa
     acc = SS.attn_accuracy(tests_data)
     d = [100 * (acc[a] - acc[b]) for a, b in zip(RUNS, runs["R16_Q1"])]
     assert boot["Attn", "Acc"]["Coarse"][0] == pytest.approx(sum(d) / 3)
-    # a bootstrap of other runs or values stops
-    f = tests_data / SS.BOOT / "attn_jc2bal_N1000000.json"
-    doc = _read(f)
-    doc["diffs"]["ssl-17"]["accuracy"]["delta"] += 0.001
-    _write(f, doc)
-    with pytest.raises(SystemExit, match="the read-outs'"):
-        SS.compare(got["R"], tests_data, got["summary"][3], runs, RUNS)
+    # a bootstrap of other runs or values stops; the attentive probe's reads float16 scores and may be off by ACC_TOL points
+    compare = lambda: SS.compare(got["R"], tests_data, got["summary"][3], runs, RUNS)      # noqa: E731
+    for w, off, stops in (("attn", 0.015, False), ("attn", 0.025, True), ("ft", 0.015, True)):
+        for sign in (1, -1):
+            f = tests_data / SS.BOOT / f"{w}_jc2bal_N1000000.json"
+            text = f.read_text()
+            doc = json.loads(text)
+            doc["diffs"]["ssl-17"]["accuracy"]["delta"] += sign * off / 100
+            _write(f, doc)
+            if stops:
+                with pytest.raises(SystemExit, match="the read-outs'"):
+                    compare()
+            else:
+                compare()
+            f.write_text(text)
 
 
 def test_the_test_numbers_stay_in_the_render_pod(tmp_path, monkeypatch):
