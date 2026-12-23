@@ -14,13 +14,15 @@ import subprocess
 import sys
 import time
 
+import bounded
+
 HERE = pathlib.Path(__file__).resolve().parents[2]
 CAP, GAP = 40, 75
 
 
 def kubectl(*a):
-    r = subprocess.run(["kubectl", "--request-timeout=40s", *a], capture_output=True, text=True, cwd=HERE)
-    return r.stdout if r.returncode == 0 else None
+    rc, out, _ = bounded.run(["kubectl", "--request-timeout=40s", *a], cwd=HERE)
+    return out if rc == 0 else None
 
 
 def say(*a):
