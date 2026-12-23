@@ -1298,7 +1298,8 @@ def test_a_commit_allowed_to_resume_has_this_training_code():
         mpm_only = {"experiments/MTX/mpm.py", "experiments/MTX/mpm_cfm.py", "experiments/MTX/ParT_sophon_arch_mpm_cfm.py"}
         assert [f for f in out if f.endswith((".py", ".yaml", ".yml"))
                 and f not in eval_only and f not in new_arms and f not in mpm_only] == []
-        diff = subprocess.run(["git", "-C", str(root), "diff", "-U0", commit, "--",
+        # -w: the training step of a run without --fast (22 Dec) is the same code one level deeper, under `else:`
+        diff = subprocess.run(["git", "-C", str(root), "diff", "-w", "-U0", commit, "--",
                                "experiments/MTX/pretrain_v2.py"], capture_output=True, text=True, check=True).stdout
         removed = [ln for ln in diff.splitlines() if ln.startswith("-") and not ln.startswith("---")]
         # the validation summary's scalar conversion (identical for classification's scalar sums) and the
