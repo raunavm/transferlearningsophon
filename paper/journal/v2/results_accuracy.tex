@@ -5,45 +5,38 @@ while preserving every resonance label. It leaves the overall accuracy
 almost unchanged in every readout (figure~\ref{fig:rankings}(a,d,g)). The cost
 appears in a selection on the QCD jets themselves. At 90\% efficiency for
 QCD jets containing a $b$ quark, the rejection of light QCD jets falls from
-\TrVBigLinQbFull{} to \TrVBigLinQbRes{} with the linear probe and from \TrVBigFtQbFull{} to
-\TrVBigFtQbRes{} after fine-tuning (figure~\ref{fig:rankings}(c,i)). At 1\% light-jet
-acceptance, the efficiency of the \Kfull-class scores falls by less than one point in every
-readout.
+\TrVBigFtQbFull{} to \TrVBigFtQbRes{} after fine-tuning, and the linear probe shows a similar loss (figure~\ref{fig:rankings}(c,i)).
 
 Across the full hierarchy, the apparent loss depends strongly on the readout.
-The linear probe falls from \VLpJcTwoFull\% to \VLpJcTwoCoarse\% accuracy, or by
-\TpVReadGapLinFullCoarseRaw{} percentage points. The attentive probe on the same
+With the linear probe, the accuracy falls by \TpVReadGapLinFullCoarseRaw{} percentage points from \Kfull{} to \Kcoarse{} classes.
+The attentive probe on the same
 frozen networks loses only \TpVReadGapAttnFullCoarseRaw{} points, close to the
-\TpVReadGapFtFullCoarseRaw{} points that remain after fine-tuning. It raises the \Kcoarse-class model to
-\VReadAttnAccCoarse\% accuracy and lowers the \Kfull-class model slightly, to \VReadAttnAccFull\%. The attentive
+\TpVReadGapFtFullCoarseRaw{} points that remain after fine-tuning. It closes most of the gap by raising the accuracy of the
+\Kcoarse-class model, while that of the \Kfull-class model changes little. The attentive
 probe itself learns from \VProbeNTrain{} labeled jets, but on an untrained
-network it reaches only \VReadAttnAccInit\%. Most of the lost accuracy is thus hidden from the class token
-rather than erased from the network. For bottom against charm decays, its efficiency
-at 1\% charm acceptance is \VReadEffAttnBbInit\% on an untrained network and
-\VReadEffAttnBbCoarse\% on the \Kcoarse-class model, so this separation was also learned in pretraining.
+network it reaches only \VReadAttnAccInit\% accuracy, compared with \VReadAttnAccCoarse\% on the \Kcoarse-class model.
+Most of the lost accuracy is thus hidden from the class token
+rather than erased from the network. On the untrained network the same probe also separates bottom from charm decays far less
+well (table~\ref{tab:bigrejection}), so this separation was learned in pretraining too.
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}
 
-About a third of the loss of the linear probe concerns electrons and muons. The step from
-\Kres{} to \Kmid{} classes, which combines them and retains only broad categories
-of quark flavor, accounts for \TpVReadGapLinResMidRaw{} points. For the
-\VEOneMidLeptonN{} classes that share a label with decays of different lepton
-flavor but not of different quark flavor, mean recall is \absv{\TpVEOneMidLeptonMeanRaw} points
-below that of the \Kfull-class model (table~\ref{tab:eone}), although the particle inputs explicitly identify both.
-When we add the scores of classes that differ only by exchanging electrons and
-muons, this step costs \mean{\TpVReadGapLinLepResMidRaw} points and the final step,
-at \TpVReadGapLinLepMidCoarseRaw{} points, becomes the largest
+About a third of the loss of the linear probe concerns electrons and muons. The particle inputs explicitly identify both, but
+the \Kmid-class labels treat them alike, and the class token then separates their decays less well (table~\ref{tab:eone}). For
+this reason the step from \Kres{} to \Kmid{} classes costs the linear probe the most accuracy. When we add the scores of classes
+that differ only by exchanging electrons and muons, the final step from \Kmid{} to \Kcoarse{} classes becomes the largest
 (table~\ref{tab:mlpgap}).
 
 The final step removes quark flavor from every label. In every readout, it causes the
 largest drop in charm rejection (figure~\ref{fig:rankings}(b,e,h)). At 90\% bottom efficiency, the
 \Kfull-class model rejects more charm than the \Kcoarse-class model by a factor of \VBigRatioLinBbFullCoarse{} with the linear
-probe, \VBigRatioAttnBbFullCoarse{} with the attentive probe and \VBigRatioFtBbFullCoarse{} after fine-tuning, where the
-rejections are \TrVBigFtBbFull{} and \TrVBigFtBbCoarse. At 1\% charm acceptance, the same fine-tuned models keep
+probe, \VBigRatioAttnBbFullCoarse{} with the attentive probe and \VBigRatioFtBbFullCoarse{} after fine-tuning. A better
+readout and nearly one million labeled jets thus recover most of the accuracy but only part of this rejection.
+At 1\% charm acceptance, the same fine-tuned models keep
 \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of the bottom jets (table~\ref{tab:rejninety}). The remaining loss is
-thus small in bottom efficiency and large in the charm background of a selection that keeps most bottom jets. A better
-readout and nearly one million labeled jets recover most of the accuracy but only part of this rejection.
+small in bottom efficiency and large in the charm background of a selection that keeps most bottom jets.
 
-Pretraining with \Kcoarse{} classes remains better than none. Training from scratch gives a charm rejection
-of only \TrVBigFtBbScratch. For QCD jets containing a $b$ quark, however, the fine-tuned \Kcoarse-class model rejects no more
-light jets than training from scratch, with \TrVBigFtQbCoarse{} and \TrVBigFtQbScratch{} (table~\ref{tab:bigrejection}).
+Pretraining with \Kcoarse{} classes remains better than none. After the same fine-tuning its charm rejection is
+\TrVBigFtBbCoarse, compared with \TrVBigFtBbScratch{} for training from scratch. For QCD jets containing a $b$ quark, however,
+the fine-tuned \Kcoarse-class model rejects no more
+light jets than training from scratch (figure~\ref{fig:rankings}(i)).

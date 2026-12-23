@@ -1,0 +1,47 @@
+{
+ "script": "experiments/EVAL/gpu_check_points.py",
+ "models": {
+  "mtx-l188-s1": {
+   "stored": {
+    "accuracy": 0.43248089990065514,
+    "bb_eff_at_1pct_cc": 0.9736,
+    "cc_rejection_at_90pct_bb": 1666.6666666666667,
+    "cc_passing_at_90pct_bb": 3,
+    "n_cc": 5000
+   },
+   "fresh": {
+    "accuracy": 0.42789753983197665,
+    "bb_eff_at_1pct_cc": 0.9686,
+    "cc_rejection_at_90pct_bb": 1666.6666666666667,
+    "cc_passing_at_90pct_bb": 3,
+    "n_cc": 5000
+   },
+   "fresh_minus_stored": {
+    "accuracy": -0.004583360068678488,
+    "bb_eff_at_1pct_cc": -0.0050000000000000044,
+    "cc_rejection_at_90pct_bb": 0.0
+   }
+  },
+  "mtx-r16q1-s1": {
+   "stored": {
+    "accuracy": 0.411335270078613,
+    "bb_eff_at_1pct_cc": 0.9526,
+    "cc_rejection_at_90pct_bb": 384.61538461538464,
+    "cc_passing_at_90pct_bb": 13,
+    "n_cc": 5000
+   },
+   "fresh": {
+    "accuracy": 0.41246700489644017,
+    "bb_eff_at_1pct_cc": 0.9508,
+    "cc_rejection_at_90pct_bb": 357.14285714285717,
+    "cc_passing_at_90pct_bb": 14,
+    "n_cc": 5000
+   },
+   "fresh_minus_stored": {
+    "accuracy": 0.0011317348178271902,
+    "bb_eff_at_1pct_cc": -0.0018000000000000238,
+    "cc_rejection_at_90pct_bb": -27.472527472527474
+   }
+  }
+ }
+}

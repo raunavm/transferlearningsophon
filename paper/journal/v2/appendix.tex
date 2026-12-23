@@ -73,7 +73,7 @@ of final states.
 We count a pair if the remaining quarks in each final state belong to a single flavor category and
 the two categories differ.
 Here the light category comprises $s$ and $q$.
-Table~\ref{tab:flavrej} reports the background rejection for the benchmark selections.
+Table~\ref{tab:flavrej} compares the three groupings on pairs of samples.
 
 \begin{table}\centering
 \caption{Number of pairs of four-quark classes that differ by the indicated flavor substitution.
@@ -97,7 +97,16 @@ separated, \mbox{$b$-quark} boundary & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \
 
 \section{Training and evaluation}\label{app:training}
 
-\subsection{Pretraining}
+\subsection{Simulation and pretraining}
+JetClass-II uses MadGraph for the resonance production processes and
+Pythia for parton showering, hadronization and the generation of QCD
+events~\cite{madgraph,pythia,sophon}. The Delphes simulation has a configuration based on the CMS
+detector~\cite{delphes,cmsdet}, with the charged-particle impact parameter resolution
+adjusted to that of the CMS tracker~\cite{sophon}.
+The Pileup Per Particle Identification (PUPPI) algorithm downweights particles likely to originate from
+pileup collisions~\cite{puppi,cmspu}, and the anti-$k_{\mathrm T}$ algorithm~\cite{antikt,fastjet}
+clusters the weighted particles into jets.
+
 We use the JetClass-II file partition distributed with the
 dataset~\cite{jetclasstwo}. It divides the files into training, validation and test
 partitions in proportions of four to one to one. All pretraining updates use the
@@ -358,10 +367,8 @@ The membership of these categories depends on the pretraining label set.
 \subsection{Pairwise discrimination}\label{app:pairs}
 Table~\ref{tab:bigrejection} lists the rejections of figure~\ref{fig:rankings} together with those of the
 flavor-boundary groupings and of an untrained network. Table~\ref{tab:rejninety} gives the signal efficiencies at 1\%
-background acceptance for seven pairs of samples. At 1\% charm acceptance the bottom efficiencies of the groupings without a
-flavor boundary, with the random one and with the $b$-quark boundary are \VReadEffAttnBbFlavZero\%,
-\VReadEffAttnBbFlavOneR\% and \VReadEffAttnBbFlavOne\% with the attentive probe, and \VReadEffFtBbFlavZero\%,
-\VReadEffFtBbFlavOneR\% and \VReadEffFtBbFlavOne\% after fine-tuning.
+background acceptance for seven pairs of samples. Table~\ref{tab:flavrej} includes
+the bottom efficiency of the flavor-boundary groupings at 1\% charm acceptance.
 
 \input{tables/table_bigrejection}
 
@@ -370,11 +377,8 @@ flavor boundary, with the random one and with the $b$-quark boundary are \VReadE
 The upper block of table~\ref{tab:rejninety} and table~\ref{tab:flavrej} give the rejection of binary linear probes.
 Both this probe and the linear probe with \Kfull-class scores read the frozen class token. The binary probe is fitted to one pair of samples, with up to
 \JcBalPairTrainPerSide{} jets per side, whereas the \Kfull-class scores come from one probe fitted to all classes with at
-most \VProbePerClassMax{} jets per class. The binary probe gives the higher mean rejection for every label set. For $X\to b\bar b$
-against $X\to c\bar c$ it reaches \VRejNinetyTabBbFull{} with \Kfull{} and \VRejNinetyTabBbCoarse{} with \Kcoarse{}
-classes, compared with \TrVBigLinBbFull{} and \TrVBigLinBbCoarse{} for the \Kfull-class scores. For QCD jets containing a
-$b$ quark against light QCD jets it reaches \VRejNinetyTabQcdBFull{} and \VRejNinetyTabQcdBCoarse, compared with
-\TrVBigLinQbFull{} and \TrVBigLinQbCoarse. Figure~\ref{fig:binaryboundary} shows its rejection curves for bottom against charm.
+most \VProbePerClassMax{} jets per class. The binary probe gives the higher mean rejection for every label set
+(tables~\ref{tab:bigrejection} and~\ref{tab:rejninety}). Figure~\ref{fig:binaryboundary} shows its rejection curves for bottom against charm.
 
 {\emergencystretch=2em
 When both probes are trained on \VSmallN{} jets, the random groupings reach \TaVSmallAccRandRaw\% accuracy on the original
@@ -410,14 +414,18 @@ The second block sums the output probabilities of classes that differ only by ex
 fitting the probes again.
 With this sum, the gap between the \Kfull- and \Kcoarse-class models becomes smaller for the linear probes and changes little
 for the attentive probe and after fine-tuning.
-The linear probe on the mean particle token achieves \EvPoolAccFullPct\% accuracy for the \Kfull-class model
-and \EvPoolAccCoarsePct\% for the \Kcoarse-class model (table~\ref{tab:mlpgap}).
-Using the class token instead increases the former accuracy to \TaVLpJcTwoFull\% and reduces
-the latter to \TaVLpJcTwoCoarse\%.
-For the random groupings the corresponding accuracies are \EvPoolAccRandPct\% with the mean
-particle token and \VLpJcTwoRand\% with the class token.
+With \Kfull{} classes, the linear probe is more accurate on the class token than on the mean particle token. With the nested
+\Kcoarse{} classes the order is reversed, because the class token leaves out distinctions that the particle tokens still carry.
 
 \input{tables/table_readouts}
+
+Table~\ref{tab:attnsmall} gives the accuracy of the attentive and linear probes trained on smaller samples. We train the
+attentive probe for the same number of updates at every size. From
+\VBigNEFour{} jets on, the gap between the \Kfull- and \Kcoarse-class models is smaller with the attentive probe than with the
+linear probe. With \VSmallN{} jets the attentive probe is poorly trained. Even on the \Kfull-class model it is then far less accurate than the
+linear probe, so this sample is too small to show what the particle tokens retain.
+
+\input{tables/table_attnsmall}
 
 \subsection{Resonance benchmark}
 In addition to the classifiers in figure~\ref{fig:transfer}(a,b), table~\ref{tab:resonance} includes

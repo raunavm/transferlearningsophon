@@ -29,6 +29,7 @@ import make_tables as MT  # noqa: E402
 import rev35_stats as RV  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
 import v2_ssl as SS  # noqa: E402
+import v2_checks as CK  # noqa: E402
 import v2_readouts as RO  # noqa: E402
 
 OUT = "paper/journal/v2/tables"
@@ -1645,6 +1646,16 @@ def main() -> int:
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)
         print("\n".join(case_lines))
         out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in {**SS.settings(REPO), **case}.items())
+    # the probes on smaller samples (appendix C.5) and fine-tuning from random class-attention layers (appendix_ssl.tex)
+    small = CK.small(data, {**{a: runs[a] for a in NESTED}, "INIT": R.INIT_BN_MODELS})
+    ft = lambda m: R._ft(got["summary"][3], "jc2", m, 1_000_000, "accuracy")      # noqa: E731
+    out["table_attnsmall.tex"] = CK.small_table(small)
+    fresh = CK.fresh_macros(data, {m: ft(m) for a in ("L188", "R16_Q1") for m in runs[a]})
+    out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in {**CK.small_macros(small), **fresh}.items())
+    if ssl:
+        print(CK.control_line(data, RO.ssl_values(R, data, ssl)["Ft"],
+                              {a: [100 * ft(m) for m in ms] for a, ms in RO.members(R, runs).items()},
+                              SS.TEST_MARK in (data / SS.SSL_FT).read_text()))
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()

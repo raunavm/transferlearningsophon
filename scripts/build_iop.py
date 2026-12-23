@@ -20,7 +20,6 @@ import zipfile
 REPO = pathlib.Path(__file__).resolve().parents[1]
 V2, IOP = REPO / "paper/journal/v2", REPO / "paper/journal/iop"
 MACROS = ("results_generated", "numbers")       # tables/<name>.tex, the macros of the build
-TITLE = "Label granularity in supervised pretraining for jet tagging"
 CLASS = r"""\documentclass[11pt]{iopjournal}
 % Single-column preprint. Suppress the publisher's example volume, dates and byline.
 \usepackage[a4paper,textwidth=153mm,top=26mm,bottom=26mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
@@ -36,7 +35,7 @@ CLASS = r"""\documentclass[11pt]{iopjournal}
 \renewcommand{\articletype}[1]{\noindent{\small\sffamily\MakeUppercase{#1}}\par\medskip}
 \hypersetup{hidelinks,pdftitle={@TITLE@}}
 \usepackage{flafter}
-""".replace("@TITLE@", TITLE)
+"""
 CAPTION = r"""% Table bodies declare the appropriate size locally.
 \let\tabular\oldtabular
 \makeatletter
@@ -64,7 +63,7 @@ BODY = r"""\input{tables/results_generated}
 \input{abstract}
 \end{abstract}
 
-""".replace("@TITLE@", TITLE)
+"""
 AUTHORS = r"% Insert the approved \author, \affil and \email commands here."
 
 
@@ -95,13 +94,22 @@ def case_text(tex: str) -> str:
     return tex
 
 
-def inline(tex: str, macros: set) -> str:
-    """Every \\input replaced by its file, every \\ifdefined\\X ... \\else ... \\fi by the branch that is printed. TeX skips
-    the space or line end after each of the three words; a line end that belongs to an empty line stays."""
+def branches(tex: str, macros: set) -> str:
+    """Every \\ifdefined\\X ... \\else ... \\fi replaced by the branch that is printed. TeX skips the space or line end after
+    each of the three words; a line end that belongs to an empty line stays."""
     gap = r"(?![A-Za-z])(?:[ \t]*\n(?!\n)|[ \t]*)"
-    tex = re.sub(rf"\\ifdefined\\(\w+){gap}(.*?)(?:\\else{gap}(.*?))?\\fi{gap}",
-                 lambda m: m[2] if m[1] in macros else m[3] or "", tex, flags=re.S)
-    tex = case_text(tex)
+    return re.sub(rf"\\ifdefined\\(\w+){gap}(.*?)(?:\\else{gap}(.*?))?\\fi{gap}",
+                  lambda m: m[2] if m[1] in macros else m[3] or "", tex, flags=re.S)
+
+
+def title(macros: set) -> str:
+    """The title checkpoint.tex prints, on one line."""
+    return re.search(r"\\title\{(.*?)\}\n", branches((V2 / "checkpoint.tex").read_text(), macros))[1].replace(r"\\", " ")
+
+
+def inline(tex: str, macros: set) -> str:
+    """Every \\input replaced by its file, every conditional part by its printed branch (branches)."""
+    tex = case_text(branches(tex, macros))
 
     def put(m):
         key = m[1]
@@ -126,6 +134,7 @@ def manuscript(macros: set) -> str:
     head, tail = s[:s.index("% A result whose input")], s[s.index(r"\input{intro}"):]
     s = head + "\n" + BODY.replace("@KEYWORDS@", " ".join(words.split())) + once(tail, "../refs", "refs")
     s = clean(inline(once(s, "\\clearpage\n\\appendix", "\\appendix"), macros)).replace("@AUTHORS@", AUTHORS)
+    s = s.replace("@TITLE@", title(macros))
     # IOP's page: the floats of the results drift across subsections (the barriers suit the draft's page only)
     i, j = s.index(r"\section{Results}"), s.index(r"\section{Discussion}")
     return s[:i] + re.sub(r"(?m)^\\FloatBarrier\n", "", s[i:j]) + s[j:]

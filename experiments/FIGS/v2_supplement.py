@@ -90,6 +90,7 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
     """Every model's values as (quantity, read-out, training jets, label set, run, value); accuracies, efficiencies,
     recalls and resolutions in percent. runs: mlst_results' {label set: models}, the random groupings pooled."""
     import flav_third as FT_
+    import v2_checks as CK
     import v2_readouts as RO
     import v2_rev38 as V38
     import v2_ssl as SS
@@ -187,6 +188,12 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
             if ssl:
                 add(f"{label}, signal efficiency at 1% background (%)", ro, 1_000_000, SS.SSL,
                     [100 * _read(data / f"curves_v2/{d}/{m}.json")["curves"][pair][EFF_KEY] for m in ssl])
+    # table attnsmall: the attentive probe below the largest sample, and the untrained networks' linear probe
+    for probe, sets in CK.small(data, {**{a: mem[a] for a in nested}, "INIT": init}).items():
+        for a, v in sets.items():
+            for n in CK.SIZES[:-1]:
+                if probe == "attentive" or a == "INIT":
+                    add("JetClass-II accuracy (%)", READOUT["attentive"] if probe == "attentive" else CLASS, n, a, v[n])
     # section 4.2: both kinds of probe on the class token trained on 1,000 jets
     small = RO.small_values(data, {a: mem[a] for a in (*nested, "RAND")})
     add("JetClass-II accuracy (%)", CLASS, RO.SMALL_N, "RAND", small["accuracy"]["RAND"])       # nested: figure B2
@@ -297,6 +304,9 @@ def package(aux: pathlib.Path, text: pathlib.Path, numbers: pathlib.Path, out: p
     import v2_sizes
     macro["N1e5"] = f"{v2_sizes.jc2_set_jets()[100_000]:,}"
     readme = (OUT / "README.txt").read_text()
+    sys.path.insert(0, str(REPO / "scripts"))
+    import build_iop
+    macro["title"] = build_iop.title(set(macro)).upper()
     lack = [k for k in re.findall(r"@([^@\s]+)@", readme) if k not in ref and k not in macro]
     if lack:
         raise SystemExit(f"FATAL: supplement README: no number for {lack}")

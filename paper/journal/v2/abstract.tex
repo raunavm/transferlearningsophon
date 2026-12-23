@@ -1,16 +1,15 @@
 \ifdefined\VSslName Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model
-only for the distinctions its labels make. We compare the two in jet tagging at the Large Hadron Collider and vary the
-label granularity. We pretrain the Sophon model on the same simulated jets without labels, with nested label sets of
-\Kfull{} to \Kcoarse{} classes and with other \Kcoarse-class groupings. What coarse
+only for the distinctions its labels make. We compare pretraining objectives for jet tagging at the Large Hadron Collider. We
+pretrain the Sophon model on the same simulated jets with nested label sets of \Kfull{} to \Kcoarse{} classes, with other
+\Kcoarse-class groupings and, without labels, by masked particle modeling. What coarse
 labels cost depends on the question asked. The accuracy gap between \Kfull{} and
 \Kcoarse{} classes falls from \absmean{\TpVReadGapLinFullCoarseRaw} percentage points with a linear probe on the
 class token to \absmean{\TpVReadGapAttnFullCoarseRaw} with an attentive probe on the particle tokens and
-\absmean{\TpVReadGapFtFullCoarseRaw} after fine-tuning on nearly one million labeled jets. The fine-tuned models
-keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of bottom decays at 1\% charm acceptance, yet at 90\% bottom
-efficiency the \Kfull-class model rejects \mean{\VBigRatioFtBbFullCoarse} times more charm. With an attentive probe,
-the self-supervised model \sslcase{AbsAcc}{\VSslCaseAcc} and
-\sslcase{AbsBb}{\VSslCaseBb}.\sslcase{AbsFtAcc}{\VSslFtSameAcc}\sslcase{AbsFtBb}{\VSslFtSameBb}
-Pretraining should be judged by the selection an analysis uses.
+\absmean{\TpVReadGapFtFullCoarseRaw} after fine-tuning on nearly one million labeled jets. After fine-tuning, the \Kfull- and
+\Kcoarse-class models keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of bottom decays at 1\% charm acceptance, yet at 90\% bottom
+efficiency the \Kfull-class model rejects \mean{\VBigRatioFtBbFullCoarse} times more charm. The fine-tuned self-supervised model
+\sslcase{AbsAcc}{\VSslCaseFtAcc} and \sslcase{AbsBig}{\VSslCaseFtBigBb}.\sslcase{AbsProbe}{\VSslFtSameAcc}
+Pretraining objectives should be judged by the selection that an analysis uses.
 \else In supervised pretraining, the labels determine which distinctions a model is
 rewarded for learning. We study how this choice affects transfer
 in jet tagging at the Large Hadron Collider. We pretrain the

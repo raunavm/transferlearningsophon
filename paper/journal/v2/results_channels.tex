@@ -2,21 +2,18 @@
 
 If the number of labels alone determined the accuracy,
 other groupings into \Kcoarse{} classes would give similar results.
-Instead, the linear probe recovers \VLpJcTwoRand\% on average across
-the \VRandWord{} random groupings, close to the \VLpJcTwoFull\% with
-the original labels and well above the \VLpJcTwoCoarse\% with the
-nested \Kcoarse-class set. The order is the same, with smaller differences, for the
+Instead, the \VRandWord{} random groupings nearly reach the accuracy of the original labels, with \VLpJcTwoRand\% on average for
+the linear probe, while the nested \Kcoarse-class set stays far below both. The order is the same, with smaller differences, for the
 attentive probe and after fine-tuning (figure~\ref{fig:rankings}(a,d,g)).
 
 The recovery is less complete for bottom--charm discrimination.
 At 90\% bottom efficiency, the random groupings raise the charm rejection over the nested
 \Kcoarse-class set by a factor of \VBigRatioLinBbRandCoarse{} with the linear probe. The \Kfull-class model still rejects
-\VBigRatioLinBbFullRand{} times more than they do. The order is the same with the other two readouts
-(table~\ref{tab:bigrejection}). Higher accuracy does not
-imply better rejection. With the linear probe, the random groupings exceed the accuracy of the
-\Kmid-class model by \TpVReadGapLinRandMidRaw{} percentage points, mostly from decays that differ by exchanging electrons
-and muons (table~\ref{tab:mlpgap}). Yet the \Kmid-class model rejects more charm in every readout, with \TrVBigLinBbMid{} against
-\TrVBigLinBbRand{} for the linear probe (figure~\ref{fig:rankings}(b,e,h)).
+\VBigRatioLinBbFullRand{} times more than they do. Higher accuracy does not
+imply better rejection. With the linear probe, the random groupings are more accurate than the
+\Kmid-class model, mostly because they separate more electrons from muons (table~\ref{tab:mlpgap}).
+Yet the \Kmid-class model rejects more charm in every readout, about twice as much with the linear probe
+(figure~\ref{fig:rankings}(b,e,h)).
 
 \vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}
 

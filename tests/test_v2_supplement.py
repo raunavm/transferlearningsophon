@@ -73,9 +73,9 @@ def test_rounded_whole_numbers_are_matched():
 
 def test_readme_tokens_are_labels_of_the_paper():
     tex = "".join(p.read_text() for p in (REPO / "paper/journal/v2").glob("*.tex"))
-    code = "".join((REPO / f"experiments/FIGS/{f}.py").read_text() for f in ("mlst_v2_tables", "v2_rev38", "v2_readouts"))
+    code = "".join((REPO / f"experiments/FIGS/{f}.py").read_text() for f in ("mlst_v2_tables", "v2_rev38", "v2_readouts", "v2_checks"))
     for k in re.findall(r"@([^@\s]+)@", (REPO / "paper/journal/supplement/README.txt").read_text()):
-        assert k in ("N1e5", "VProbeNTrain", "VSzJcTwoShortJets") or f"{{{k}}}" in tex + code or f'"{k}"' in code, k
+        assert k in ("title", "N1e5", "VProbeNTrain", "VSzJcTwoShortJets") or f"{{{k}}}" in tex + code or f'"{k}"' in code, k
 
 
 def test_the_iop_source_has_every_input_in_place():
@@ -108,4 +108,4 @@ def test_the_iop_source_prints_the_sentence_of_the_case(tmp_path, monkeypatch):
             "".join(f"\\newcommand{{\\{m}}}{{{same if 'Same' in m else case}}}\n" for m in sorted(case_macros)))
         for one in used:
             text = IOP.inline(one, set())
-            assert (text or (same == "yes" and "AbsFt" in one)) and "sslcase" not in text and "newcommand" not in text and text.count("{") == text.count("}")
+            assert (text or (same == "yes" and "AbsProbe" in one)) and "sslcase" not in text and "newcommand" not in text and text.count("{") == text.count("}")

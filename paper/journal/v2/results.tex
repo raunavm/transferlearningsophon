@@ -1,9 +1,8 @@
 \section{Results}\label{sec:results}
 
 \input{results_accuracy}
-\FloatBarrier
 \input{results_channels}
-\input{results_finetune}
 \ifdefined\VSslName\input{results_ssl}\fi
+\input{results_finetune}
 \input{results_transfer}
-\input{results_mass_line}
+\ifdefined\VSslName\else\input{results_mass_line}\fi

@@ -2,8 +2,8 @@
 
 The pretraining loss rewards the class token only for separating the
 pretraining classes. Distinctions within a class can remain in the particle
-tokens without being collected there~\cite{superjepa}. This differs from a theoretical model of a
-two-layer network, in which coarse labels leave the features of the subclasses almost
+tokens without being collected there~\cite{superjepa}, unlike in a theoretical model of a
+two-layer network, where coarse labels leave the features of the subclasses almost
 unlearned~\cite[section~5.2]{hong}. Electrons and muons show this most
 clearly. The particle inputs identify both, yet the linear probe confuses their
 decays when no pretraining label separates them, and the attentive probe on the
@@ -16,36 +16,30 @@ Because the attentive probe and fine-tuning both learn from nearly one million
 labeled jets, they show what an analysis can recover with that many labels
 rather than what the class token already provides.
 
-Decays that differ in lepton flavor
-dominate the accuracy lost by the linear probe on the \Kmid-class model, but
-none of them enters a measurement of $X\to b\bar b$ against $X\to c\bar c$.
-There the random groupings, with their higher linear-probe accuracy, admit
-about twice as much charm background with the same probe as the \Kmid-class model at 90\%
-bottom efficiency.
-
-Class composition offers a possible explanation for the high accuracy of
-the random groupings. Of the \VLeptonPairs{} pairs of classes that differ only by exchanging
-electrons and muons, they separate \VLeptonPairsRand{} on average, whereas the nested \Kmid- and
-\Kcoarse-class sets separate none. In the nested \Kcoarse-class set, a feature common to
-two-body hadronic decays can identify the category regardless of quark flavor. A
-random grouping can put decays with similar kinematics into different
-categories, so recognizing the individual channel helps~\cite{pirovano}. Our random
-groupings were selected to separate channels merged in the hierarchy and need
-not be typical of arbitrary partitions.
+Lepton flavor may also explain part of the high accuracy of the random groupings. Of the \VLeptonPairs{} pairs of classes
+that differ only by exchanging electrons and muons, they separate \VLeptonPairsRand{} on average, whereas the nested \Kmid-
+and \Kcoarse-class sets separate none. None of these pairs enters a measurement of $X\to b\bar b$ against $X\to c\bar c$,
+where the random groupings admit about twice as much charm with the linear probe as the \Kmid-class model at
+90\% bottom efficiency. The composition of the classes may matter as well. In the nested \Kcoarse-class set, a feature common to
+two-body hadronic decays can identify the category regardless of quark flavor. A random grouping can put decays with similar
+kinematics into different categories, so recognizing the individual channel helps~\cite{pirovano}. Our random groupings were selected to separate channels merged in
+the hierarchy and need not be typical of arbitrary partitions.
 
 The four-quark experiment provides evidence that flavor information learned
 in one decay topology can aid discrimination in another. The two four-quark
 partitions, however, differ in their separation of heavy from light flavors as
-well as of bottom from charm (table~\ref{tab:flavmaps}). We did not test whether such labels still help
+well as of bottom from charm (table~\ref{tab:flavmaps}), and we did not test whether such labels still help
 when the two signals have separate labels.
 
 Our results apply to the Sophon architecture, and rejection factors from the
 Delphes simulation need not hold in collision data~\cite{sophon}. We applied the attentive probe to JetClass-II only. The binary
-benchmarks change both the inputs and the task, so we cannot attribute their
-weak dependence on label granularity after fine-tuning solely to missing track
-information. For bottom against charm we fine-tuned the network on all \Kfull{} classes rather than on this selection alone. The \Kfull-class model's advantage in charm rejection was
-smallest on our largest fine-tuning sample, so still more labeled jets may reduce it further. Fitting the new classification head before updating the
-network~\cite{kumar} may reduce the loss at small samples. \ifdefined\VSslName We tested one self-supervised method with one set of hyperparameters. It sees the same jets for the same
-number of epochs as the supervised models but takes more GPU time, and its training jets are still sampled with weights
-computed from the original classes. \fi Finally, we estimate the training variability from only two
+benchmarks change both the inputs and the task, so missing track information need not be the only reason for their
+weak dependence on label granularity after fine-tuning. For bottom against charm we fine-tuned on all \Kfull{} classes rather than
+on this selection. The \Kfull-class model's advantage in charm rejection was
+smallest on our largest fine-tuning sample, so more labeled jets may reduce it further, and fitting the new classification head
+before updating the network~\cite{kumar} may reduce the loss at small samples. \ifdefined\VSslName One self-supervised method
+with one set of hyperparameters does not represent self-supervised pretraining in general. Ours sees the same jets for the same
+number of epochs as the supervised models but takes more GPU time. Its training jets are sampled with weights
+computed from the original classes, and its class-attention layers start fine-tuning from random values
+(appendix~\ref{app:ssl}). \fi Finally, we estimate the training variability from only two
 or three runs per label set and one per random grouping.

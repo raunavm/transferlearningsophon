@@ -1,4 +1,4 @@
-LABEL GRANULARITY IN SUPERVISED PRETRAINING FOR JET TAGGING
+@title@
 Numerical supplement
 
 The label sets, the sampling of the pretraining jets and the result of every trained model behind the tables and the
@@ -30,7 +30,7 @@ measurements.csv   One value per trained model.
     value            the value of that run.
 
     quantity                                           in the paper
-    JetClass-II and JetClass accuracy                  tables @tab:probes@, @tab:mlpgap@ and @tab:size@, figures @fig:rankings@, @fig:finetune@ and @fig:probescaling@
+    JetClass-II and JetClass accuracy                  tables @tab:probes@, @tab:mlpgap@, @tab:attnsmall@ and @tab:size@, figures @fig:rankings@, @fig:finetune@ and @fig:probescaling@
     top tagging, quark-gluon                           tables @tab:probes@ and @tab:published@, figure @fig:probescaling@
     pretraining validation accuracy                    table @tab:auxmass@, the checkpoint used
     background rejection at 90% signal efficiency      tables @tab:rejninety@ and @tab:flavrej@, figure @fig:boundary@

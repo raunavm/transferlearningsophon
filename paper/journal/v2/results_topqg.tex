@@ -1,14 +1,9 @@
 \label{sec:top}%
 The two binary benchmarks provide a further test of whether performance
-on the original classes predicts transfer. For top tagging, the linear
-probe on the nested \Kcoarse-class model
-gives the highest mean accuracy of all label sets. It outperforms the random
-groupings in both accuracy and background rejection,
-reversing their order on JetClass-II (table~\ref{tab:probes}).
+on the original classes predicts transfer. With the linear probe on top tagging, the nested \Kcoarse-class model outperforms the random
+groupings in both accuracy and background rejection, reversing their order on JetClass-II (table~\ref{tab:probes}).
 
 After fine-tuning on the full binary training sets, the choice of pretraining
-labels has little effect on mean accuracy. The \Kfull-class model exceeds the
-nested \Kcoarse-class model by \absv{\TpVPdFtTopAccCoarseFull} percentage
-points for top tagging and \absv{\TpVPdFtQgAccCoarseFull} points for
-quark--gluon discrimination. Its gains over training from scratch are larger, at
-\TpVDFtTopAccGainPm{} and \TpVDFtQgAccGainPm{} percentage points (appendices~\ref{app:uncertainties} and~\ref{app:published}).
+labels has little effect. The mean accuracies of the label sets agree to within \VBinaryFtAgree{} percentage points on both
+benchmarks, whereas the \Kfull-class model gains \TpVDFtTopAccGainPm{} points over training from scratch for top tagging and
+\TpVDFtQgAccGainPm{} points for quark--gluon discrimination (appendices~\ref{app:uncertainties} and~\ref{app:published}).
