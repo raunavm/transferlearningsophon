@@ -1,15 +1,15 @@
 \ifdefined\VSslName Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model
-only for the distinctions its labels make. We compare pretraining objectives for jet tagging at the Large Hadron Collider (LHC). We
-pretrain the Signature-Oriented Pre-training for Heavy-resonance \mbox{ObservatioN}~(Sophon) model on the same simulated jets with nested label sets of \Kfull{} to \Kcoarse{} classes, with other
-\Kcoarse-class groupings and, without labels, by masked particle modeling. What coarse
-labels cost depends on the question asked. The accuracy gap between \Kfull{} and
+only for the distinctions its labels make. To compare such objectives for jet tagging at the Large Hadron Collider (LHC), we
+pretrain the Signature-Oriented Pre-training for Heavy-resonance \mbox{ObservatioN}~(Sophon) model on the same simulated jets
+with nested label sets of \Kfull{} to \Kcoarse{} classes, with other
+\Kcoarse-class groupings and, without labels, by masked particle modeling. What coarse labels cost depends on the question asked. The accuracy gap between \Kfull{} and
 \Kcoarse{} classes falls from \absmean{\TpVReadGapLinFullCoarseRaw} percentage points with a linear probe on the
 class token to \absmean{\TpVReadGapAttnFullCoarseRaw} with an attentive probe on the particle tokens and
-\absmean{\TpVReadGapFtFullCoarseRaw} after fine-tuning on nearly one million labeled jets. After fine-tuning, the \Kfull- and
-\Kcoarse-class models keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of bottom decays at 1\% charm acceptance, yet at 90\% bottom
+\absmean{\TpVReadGapFtFullCoarseRaw} after fine-tuning on nearly one million labeled jets. The same
+fine-tuned models keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of bottom decays at 1\% charm acceptance, yet at 90\% bottom
 efficiency the \Kfull-class model rejects \mean{\VBigRatioFtBbFullCoarse} times more charm. The fine-tuned self-supervised model
 \sslcase{AbsAcc}{\VSslCaseFtAcc} and \sslcase{AbsBig}{\VSslCaseFtBigBb}.\sslcase{AbsProbe}{\VSslFtSameAcc}
-Pretraining objectives should be judged by the selection that an analysis uses.
+Pretraining objectives should therefore be judged by the selection that an analysis uses.
 \else In supervised pretraining, the labels determine which distinctions a model is
 rewarded for learning. We study how this choice affects transfer
 in jet tagging at the Large Hadron Collider (LHC). We pretrain the
@@ -19,8 +19,8 @@ model on the same simulated jets with nested label sets of \Kfull{} to
 labels cost depends on the question asked. The accuracy gap between \Kfull{} and
 \Kcoarse{} classes falls from \absmean{\TpVReadGapLinFullCoarseRaw} percentage points with a linear probe on the frozen
 class token to \absmean{\TpVReadGapAttnFullCoarseRaw} points with an attentive probe on the frozen particle tokens and
-\absmean{\TpVReadGapFtFullCoarseRaw} points after fine-tuning on nearly one million labeled jets. After fine-tuning, the \Kfull- and
-\Kcoarse-class models keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of bottom decays at 1\% charm acceptance, yet at 90\% bottom
+\absmean{\TpVReadGapFtFullCoarseRaw} points after fine-tuning on nearly one million labeled jets. The same
+fine-tuned models keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of bottom decays at 1\% charm acceptance, yet at 90\% bottom
 efficiency the \Kfull-class model rejects \mean{\VBigRatioFtBbFullCoarse} times more charm. The \Kcoarse-class model still rejects more than training from scratch. Flavor labels on other decays can preserve
 part of the separation when bottom and charm decays share a label. Pretraining labels should
 therefore be judged by the selection that an analysis will use.\fi

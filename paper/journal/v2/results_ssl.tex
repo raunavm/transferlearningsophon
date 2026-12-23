@@ -1,13 +1,13 @@
 \subsection{Pretraining beyond class labels}\label{sec:sslresults}
 \input{results_mass_line}
 
-The self-supervised model extends the comparison to no labels at all. Its class token is not trained, so we compare it with the
+The self-supervised model uses no labels at all. Because its class token is not trained, we compare it with the
 label sets through the attentive probe and after fine-tuning. On the original classes its accuracy is \VSslAccAttn\% with the
 attentive probe, \sslcase{ResAttnAcc}{\VSslCaseAcc}. After fine-tuning on \VProbeNTrain{} labeled jets it
 is \VSslAccFt\%, \sslcase{ResFtAcc}{\VSslCaseFtAcc} (figure~\ref{fig:rankings}(d,g) and table~\ref{tab:mlpgap}).
-Training from scratch gives \VFtJcTwoScratch\%.
+For comparison, training from scratch gives \VFtJcTwoScratch\%.
 
-At 90\% bottom efficiency, the self-supervised model rejects \VSslBigRatioAttnBbCoarse{} times as much charm as the nested
+Charm rejection provides the second comparison. At 90\% bottom efficiency, the self-supervised model rejects \VSslBigRatioAttnBbCoarse{} times as much charm as the nested
 \Kcoarse-class model with the attentive probe and \VSslBigRatioFtBbCoarse{} times as much after fine-tuning
 (figure~\ref{fig:rankings}(e,h) and table~\ref{tab:bigrejection}). \sslcase{ResBig}{\VSslFtSameBigBb}
 Table~\ref{tab:rejninety} gives its bottom efficiency at 1\% charm acceptance.

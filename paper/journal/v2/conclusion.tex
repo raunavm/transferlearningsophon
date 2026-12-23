@@ -7,11 +7,12 @@ by fine-tuning. The rejection of charm at high bottom efficiency recovers only i
 jets, the \Kfull-class model still rejects \mean{\VBigRatioFtBbFullCoarse} times more charm than the \Kcoarse-class model at 90\% bottom
 efficiency, while at 1\% charm acceptance the two keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of the bottom jets. The choice of labels
 matters most for such a selection, for a linear classifier on the class token or when few labeled
-jets are available. \ifdefined\VSslName After the same fine-tuning, the accuracy of the self-supervised model
-\sslcase{Is}{\VSslCaseFtAcc}, and at 90\% bottom efficiency it rejects \sslcase{ConBig}{\VSslCaseFtBigBb}. This single method does
-not settle how self-supervised pretraining compares with labels in general. \fi
-The separation of bottom from charm decays depends on which
+jets are available. The separation of bottom from charm decays depends on which
 quark flavors the labels still distinguish, and overall accuracy can favor a different model
-from the one that best rejects the relevant background. Pretrained models
-should be compared at the signal efficiency and with the readout intended for
+from the one that best rejects the relevant background.
+\ifdefined\VSslName The self-supervised model provides a comparison without labels, although a single method cannot settle
+how self-supervised pretraining compares with labels in general. After the same fine-tuning, its accuracy
+\sslcase{Is}{\VSslCaseFtAcc}, and at 90\% bottom efficiency it rejects \sslcase{ConBig}{\VSslCaseFtBigBb}. \fi
+Pretrained models
+should therefore be compared at the signal efficiency and with the readout intended for
 the measurement.

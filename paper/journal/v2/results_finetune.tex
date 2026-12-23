@@ -1,9 +1,8 @@
 \subsection{Recovery of discrimination through fine-tuning}\label{sec:finetune}
 
-Fine-tuning allows the network to learn from the original \Kfull{} labels,
-including distinctions absent during pretraining.
-Figure~\ref{fig:finetune}(a) shows how the benefit of this additional
-supervision depends on the number of labeled jets.
+The fine-tuned networks discussed above learned from our largest sample of labeled jets. With fewer jets, more of the loss remains.
+Figure~\ref{fig:finetune}(a) shows how the recovery of the lost accuracy
+depends on the number of labeled jets.
 With \VSzSmallestN{} jets, the \Kfull-class model retains an accuracy
 advantage of \absv{\TpVSzJcTwoCoarseFullSmallest} percentage points over
 the nested \Kcoarse-class model. By \VProbeNTrain{} jets the difference has
@@ -14,6 +13,7 @@ after fine-tuning on \VBigNEFour{} jets and still \VBigRatioFtBbFullCoarse{} tim
 \vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
 
 On the frozen networks, the accuracy gap seen by the attentive probe also shrinks as the number of labeled jets grows
-(table~\ref{tab:attnsmall}). At the largest size, the \Kfull-class model gains no accuracy from fine-tuning. Even the coarsest nested model outperforms
-training from scratch at every sample size on both JetClass-II and JetClass
+(table~\ref{tab:attnsmall}). At the largest size, the \Kfull-class model gains no accuracy from fine-tuning.
+Pretraining itself helps at every size, since even the coarsest nested model outperforms
+training from scratch throughout on both JetClass-II and JetClass
 (table~\ref{tab:size}).
