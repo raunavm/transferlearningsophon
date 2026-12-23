@@ -6,9 +6,10 @@ watch_jobs_state.txt (not committed), so a restart repeats nothing. Checks every
 import json
 import pathlib
 import re
-import subprocess
 import sys
 import time
+
+import bounded
 
 NS = "cms-ml"
 SSL = [f"mtx2-mpmcfm-s{k}-raunav" for k in (1, 2, 3)]
@@ -20,10 +21,10 @@ STATE = pathlib.Path(__file__).with_name("watch_jobs_state.txt")
 
 
 def kubectl(*a):
-    r = subprocess.run(["kubectl", "-n", NS, "--request-timeout=40s", *a], capture_output=True, text=True, timeout=60)
-    if r.returncode:
-        raise RuntimeError(r.stderr[-200:])
-    return r.stdout
+    rc, out, err = bounded.run(["kubectl", "-n", NS, "--request-timeout=40s", *a])
+    if rc:
+        raise RuntimeError(err[-200:])
+    return out
 
 
 def events():
