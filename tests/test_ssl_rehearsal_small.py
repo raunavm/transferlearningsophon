@@ -137,7 +137,7 @@ def test_every_self_supervised_job_names_its_runtime():
     otherwise."""
     import re
     L = _load("build_mtx_launch", "scripts/build_mtx_launch.py")
-    seen = 0
+    seen = set()        # the groups of the second run repeat jobs
     for *_x, jobs in R.GROUPS.values():
         for argv, part in jobs:
             for name, d in R.built(argv, part).items():
@@ -145,8 +145,8 @@ def test_every_self_supervised_job_names_its_runtime():
                 assert c["image"] == L.V2_IMAGE, name
                 for line in re.findall(r"pip install[^\n]*", c["args"][0]):
                     assert "pyarrow" not in line or L.V2_PYARROW in line, (name, line)
-                seen += 1
-    assert seen == 28
+                seen.add(name)
+    assert len(seen) == 28
     assert L.pin_runtime("pip install -q pyarrow==25.0.1 scikit-learn\nimport pyarrow") == "pip install -q pyarrow==25.0.1 scikit-learn\nimport pyarrow"
 
 
@@ -198,6 +198,7 @@ def test_every_run_has_a_passing_jet_in_the_picked_pairs():
 
 def test_a_second_run_writes_beside_the_first(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(R.ssl_guards, "missing", lambda sha: [])      # SHA is no commit
     for extra in ([], ["--again"]):
         R.main(["--commit", SHA, *extra, "attn"])
         d = yaml.safe_load((tmp_path / "job-ssl-proof-attn-raunav.yaml").read_text())
