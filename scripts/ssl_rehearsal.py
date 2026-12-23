@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -38,6 +39,7 @@ TAG = "mtx-s99.99"
 REPO = "https://github.com/raunavm/transferlearningsophon.git"
 IMAGE = ("gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:"
          "db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7")
+JC1_LINE = r"train_N1000000(?!_s1)", "train_N4096"      # the mean-token probe on JetClass: the split's folder names its size
 RUNS = ("mpmcfm-s1", "mpmcfm-s2", "mpmcfm-s3")
 FULL_LINES = (
     ("samples_for () { case $1 in 1000) echo 10000;; *) echo $1;; esac; }", "samples_for () { echo 10240; }"),
@@ -47,6 +49,7 @@ FULL_LINES = (
     ("--table experiments/FT/data/ft_v2_subsets_sha256.json", "--table /data/finetune/ssl_rehearsal_subsets_sha256.json"))
 
 JB, XB, FT, BU = "scripts/build_jc2bal_jobs.py", "scripts/build_xbx_jobs.py", "scripts/build_ft_jobs.py", "scripts/build_ft_budget_jobs.py"
+MT = "scripts/build_meantoken_jobs.py"
 GA, BO = "scripts/build_gallery_data_job.py", "scripts/build_boot_tests_jobs.py"
 SSL = [f"mtx-{r}" for r in RUNS]
 XBX = [XB, "--ssl-tag", TAG, "--pin-not-yet-tagged"]
@@ -66,6 +69,9 @@ GROUPS = {
                                            ([BO, "--tag", TAG, "--ssl", "ft"], "")]),
     "attn": (True, 2, "16Gi", 3600, [([JB, "--tag", TAG, "attn", "--models", *SSL], "")]),
     "meantoken": (False, 8, "24Gi", 7200, [([JB, "--tag", TAG, "pooledfit-ssl", "--models", *SSL], "")]),
+    "jc1-x": (True, 4, "24Gi", 3600, [([MT, "--tag", TAG, "x", "--models", SSL[0], "--parts", "jc1"], "")]),
+    "jc1-fit": (False, 8, "24Gi", 7200, [([MT, "--tag", TAG, "fit", "--models", SSL[0], "--parts", "jc1"], "")]),
+    "stage-jc1": (False, 4, "16Gi", 3600, []),
     "stage-large": (False, 4, "16Gi", 7200, []),
     "stage-untrained": (False, 4, "16Gi", 3600, []),
     "control": (True, 2, "16Gi", 3600, []),
@@ -83,8 +89,14 @@ SUPERVISED = "\n".join(
 CONTROL = "set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow==25.0.1\npython3 experiments/EVAL/ssl_path_control.py --out /data/control"
 SCAN = ("set -euo pipefail\ncd /workspace/cache\npython3 - rate_search < experiments/FIGS/pull_mlst_data.py > /data/steps/rate_scan_ssl.json\n"
         "python3 experiments/FT/rate_search.py /data/steps/rate_scan_ssl.json --ssl")
+# jc1-fit reads the stored results of the 188-class run 1 (STORED, read only): all jets, and the control's own
+STORED = [{"name": "data", "mountPath": f"/stored/{d}", "subPath": f"results/eval/{d}", "readOnly": True} for d in ("v2_meantoken", "v2_linprobe")]
+JC1 = ("set -euo pipefail\ncd /workspace/cache\nexport OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8\n"
+       "python3 experiments/EVAL/pooled_jc1.py --model mtx-l188-s1 --root /stored/v2_meantoken/jc1 --class-root /stored/v2_linprobe "
+       "--out /data/control/jc1_full --probs-out /data/control/jc1_full_probs\n"
+       "python3 experiments/EVAL/ssl_jc1_control.py --stored /stored --full /data/control/jc1_full --out /data/control/jc1.json")
 BEFORE = {"scores": [("supervised-curves", SUPERVISED)]}
-AFTER = {"tokens": [("control", CONTROL)], "control": [("control-counts", CONTROL + "/counts")], "rows": [("rate-scan", SCAN)]}
+AFTER = {"tokens": [("control", CONTROL)], "control": [("control-counts", CONTROL + "/counts")], "rows": [("rate-scan", SCAN)], "jc1-fit": [("jc1-known", JC1)]}
 # the pull, merge and table build in a checkout of the paper's branch, with the two files that know the rehearsal's schedule
 SHORT = "scripts/build_ft_budget_jobs.py experiments/FT/rate_search.py configs/arms/ssl_rehearsal.json"
 TABLE = ("set -euo pipefail\ncd /workspace/cache\npip install --no-cache-dir -q pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7\n"
@@ -99,7 +111,7 @@ CONTROLS = ("mtx-ctl188-s1", "mtx-ctluntr-s1")      # stage_ssl_rehearsal.py: st
 def built(argv: list, part: str) -> dict:
     """{spec name: document} of what a builder writes, in its own order of files; the builder's folder is put back as it
     was, so no generated spec of a real launch changes."""
-    dirs = [ROOT / "experiments" / d for d in ("FT/k8s", "XBS/k8s", "STATS/k8s")]
+    dirs = [ROOT / "experiments" / d for d in ("FT/k8s", "XBS/k8s", "STATS/k8s", "EVAL/k8s/v2/meantoken")]
     files = lambda: {p: (p.stat().st_mtime_ns, p.read_bytes()) for d in dirs for p in d.rglob("*.yaml")}      # noqa: E731
     before = files()
     r = subprocess.run([sys.executable, *argv], cwd=ROOT, env={**os.environ, "TLS_SSL_REHEARSAL": str(ROOT / SCHEDULE)},
@@ -140,6 +152,11 @@ def steps(group: str, ref: str) -> list:
                     text = text.replace(old, new)
             text, env = text.replace(TAG, ref), {k: v.replace(TAG, ref) for k, v in env.items()}
             short = name.removesuffix("-raunav")
+            if argv[0] == MT:
+                text, hits = re.subn(*JC1_LINE, text)
+                if not hits:
+                    raise SystemExit(f"FATAL: {name} no longer names the training split")
+                out.append((short.replace(RUNS[0], "ctl188-s1"), text.replace(SSL[0], CONTROLS[0]), {**env, "JOB_COMPLETION_INDEX": "0"}))
             out += [(f"{short}.{i}", text, {**env, "JOB_COMPLETION_INDEX": str(i)}) for i in range(n)] if n else [(short, text, env)]
     if group in ("tokens", "control"):
         out += control_tokens(ref)
@@ -259,7 +276,7 @@ def spec(group: str, commit: str, script: str, gpu: bool, cpu: int, mem: str, de
                "containers": [{"name": "main", "image": IMAGE, "command": ["/bin/bash", "-c"], "args": [script],
                                "env": [field("NODE_NAME", "spec.nodeName"), field("POD_NAME", "metadata.name")],
                                "resources": {"requests": res, "limits": res},
-                               "volumeMounts": [mount, *{"large": LARGE_MOUNTS, "table": LARGE_MOUNTS[:1]}.get(group, []), *more, {"name": "dshm", "mountPath": "/dev/shm"}]}],
+                               "volumeMounts": [mount, *{"large": LARGE_MOUNTS, "table": LARGE_MOUNTS[:1], "jc1-fit": STORED}.get(group, []), *more, {"name": "dshm", "mountPath": "/dev/shm"}]}],
                **({"tolerations": [{"key": "nvidia.com/gpu", "operator": "Exists", "effect": "PreferNoSchedule"}]} if gpu else {}),
                "affinity": {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {
                    "nodeSelectorTerms": [{"matchExpressions": where}]}}},

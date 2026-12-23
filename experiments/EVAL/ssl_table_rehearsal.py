@@ -25,7 +25,7 @@ import sys
 import tarfile
 
 LABELS = "/data/results/eval/{}/jc2{}/test/best70/label188.npy"
-OURS = re.compile(r"(budget/(ssl_metrics|ft_attempts_ssl)|(linprobe/pooled|attn|curves_v2/pairs188_(pooled|attn|ft_ssl)|xbx_ssl_v5/xb[bs]"
+OURS = re.compile(r"(budget/(ssl_metrics|ft_attempts_ssl)|(linprobe/pooled|meantoken/jc1|attn|curves_v2/pairs188_(pooled|attn|ft_ssl)|xbx_ssl_v5/xb[bs]"
                   r"|compute)/mtx-mpmcfm-s\d|bootstrap_ssl/\w+)\.json")
 DATA = "experiments/FIGS/data/v2"
 LARGE = pathlib.Path("/data/results/eval/large_pairs")

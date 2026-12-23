@@ -285,6 +285,20 @@ def test_the_attentive_and_self_supervised_paths_agree_across_scripts():
     assert [m for m, _ in V38.MORE_DIRS] == ["Lp", "Attn", "Ft"]
 
 
+def test_the_pull_takes_both_mean_token_probes_of_the_self_supervised_runs(tmp_path, monkeypatch):
+    """23 Dec: the JetClass probe on the mean particle token was not pulled. It goes beside the supervised runs' fits."""
+    pull, mean = _load("pull_mlst_data", "experiments/FIGS/pull_mlst_data.py"), _load("build_meantoken_jobs", "scripts/build_meantoken_jobs.py")
+    assert str(pull.MEAN_JC1) == f"{mean.ROOT}/fits_jc1"
+    for const in ("POOLED_FITS", "MEAN_JC1"):
+        (tmp_path / const).mkdir()
+        monkeypatch.setattr(pull, const, tmp_path / const)
+        for f in ("mtx-mpmcfm-s1.json", "mtx-mpmcfm-s1.tmp.json", "mtx-l188-s1.json"):
+            (tmp_path / const / f).write_text("{}")
+    assert pull.ssl_mean_token() == [("linprobe/pooled/mtx-mpmcfm-s1.json", tmp_path / "POOLED_FITS" / "mtx-mpmcfm-s1.json"),
+                                     ("meantoken/jc1/mtx-mpmcfm-s1.json", tmp_path / "MEAN_JC1" / "mtx-mpmcfm-s1.json")]
+    assert (ROOT / "experiments/FIGS/data/v2/meantoken/jc1/mtx-l188-s1.json").exists()
+
+
 # ------------------------------------------------------------------ roc_points.py pairs188 --mode pooled
 def _pooled_inputs(tmp_path, monkeypatch, model: str = "mtx-l188-s1", acc_shift: float = 0.0):
     """A fitted linear probe on the mean particle token as pooled_probe.py saves it (the class token's format)."""

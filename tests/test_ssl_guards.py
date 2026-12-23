@@ -197,6 +197,13 @@ def test_a_self_supervised_jetclass_probe_on_other_jets_is_refused(tmp_path):
     with pytest.raises(SystemExit, match="jc1/test: the labels differ"):
         P.main(["--model", "m", "--root", str(tmp_path / "new"), "--class-root", str(tmp_path / "ref"), "--no-class-check",
                 "--labels-of", "mtx-l188-s1", "--out", str(tmp_path / "f"), "--probs-out", str(tmp_path / "p")])
+    # the same jets, one split from another epoch: --no-class-check compares it with nothing else
+    np.save(tmp_path / "new" / "m" / "jc1" / "test" / "best70" / "label188.npy", np.arange(9))
+    for s, sha in (("val", "b"), ("test", "a")):
+        (tmp_path / "new" / "m" / "jc1" / s / "best70" / "manifest.json").write_text(f'{{"checkpoint_sha256": "{sha}"}}')
+    with pytest.raises(SystemExit, match="2 checkpoints"):
+        P.main(["--model", "m", "--root", str(tmp_path / "new"), "--class-root", str(tmp_path / "ref"), "--no-class-check",
+                "--labels-of", "mtx-l188-s1", "--out", str(tmp_path / "f"), "--probs-out", str(tmp_path / "p")])
     f = B.fit_spec(T, 1, "48Gi", SSL, ("jc1",))[1]
     assert f.count("--no-class-check --labels-of mtx-l188-s1") == 3 and "--labels-of" not in B.fit_spec(T, 1, "48Gi")[1]
 
