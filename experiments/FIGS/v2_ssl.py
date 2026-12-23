@@ -393,7 +393,8 @@ def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tupl
     for w, d in big_compare(data).items():
         cases[w, "BigBb"] = case(d["Coarse"][:2], d["Full"][:2])
         for name, (delta, sigma, r, err) in d.items():
-            out[f"VSslBigRatio{w}Bb{name}"] = rf"{r:.1f}\,$\pm$\,{err:.1f}"
+            n = 1 if r >= 0.95 else 2      # a ratio below one: two decimals, or its uncertainty prints as 0.0
+            out[f"VSslBigRatio{w}Bb{name}"] = rf"{r:.{n}f}\,$\pm$\,{err:.{n}f}"
             lines.append(f"SSL {w} rejection at 90% minus {name}: {delta:+.0f}, uncertainty {sigma:.0f}, ratio {delta / sigma:+.2f}")
         lines.append(f"SSL {w} rejection at 90%: case {cases[w, 'BigBb']}")
     for q in ("Acc", "Bb", "BigBb"):

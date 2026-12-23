@@ -487,7 +487,7 @@ def test_the_test_numbers_give_the_case_asked_for(arg, got, tests_data, monkeypa
     assert {(w, q): out[f"VSslCase{'' if w == 'Attn' else 'Ft'}{q}"] for w, q in want} == want, lines
     assert (out["VSslCaseBigBb"], out["VSslCaseFtBigBb"]) == (want["Attn", "Bb"], want["Ft", "Bb"]), lines
     big = {f"VSslBigRatio{w}Bb{n}" for w in ("Attn", "Ft") for n in ("Full", "Coarse")}
-    assert all(re.fullmatch(r"\d+\.\d\\,\$\\pm\$\\,\d+\.\d", out[k]) for k in big)
+    assert all(re.fullmatch(r"(0\.\d\d|\d+\.\d)\\,\$\\pm\$\\,(0\.\d\d|\d+\.\d)", out[k]) and not re.search(r"0\.0+$", out[k]) for k in big)
     assert (float(out["VSslBigRatioAttnBbCoarse"].split("\\")[0]) < 1) == (want["Attn", "Bb"] == "below")
     same = {q: "yes" if want["Attn", q] == want["Ft", q] else "no" for q in ("Acc", "Bb")}
     same["BigBb"] = same["Bb"]
