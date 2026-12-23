@@ -29,7 +29,7 @@
  "attn/mtx-rand2p3-s1.json": "81e513bfa1882a6f65bd63b42fc4646de8feccd9c4a28d221867cd5ce67b9533",
  "attn/mtx-rand2p4-s2.json": "e787b8f55f5ea49b2ef565e542ca4b1bb73e95cc219938b65c0abdac3af7e8c3",
  "attn/mtx-rand2p5-s2.json": "03bbeeea494fe959d679c6c581e35c0bb853f84e4cc05f49d53f564dd2473f43",
- "attn_small/points.json": "581f9d253f2a0d290b6633599248656a33c6218331798dd4aca69a2f18efdd95",
+ "attn_small/points.json": "6fad758478eac13a4371ea653171ec57ab2185f13c2f5792bd410347cd944785",
  "bootstrap/jc2bal_ft/jc2bal_N1000000.json": "8170d77267a77432ba7ce6415c0fd062d0f98128936864bea958ce70dab6654c",
  "bootstrap/l3/ft_jc1_N1000000.json": "da543895a1d2655713ad4430955e932097aa55a0c23f487d91fd2ab91a70fa82",
  "bootstrap/l3/ft_jc2bal_N1000000.json": "626324dd43592b33ef881a7ce6e58d5e757f089f57db9bdba44adc28ee4c61be",
