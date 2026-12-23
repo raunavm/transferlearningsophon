@@ -299,6 +299,8 @@ def test_the_full_sets_take_the_supervised_recipe_with_the_self_supervised_init(
         assert f"resolve --run-dir {run} --rule best70 --link /workspace/ckpt/{init}.src.pt" in script
         assert f"mpm_init.py --src /workspace/ckpt/{init}.src.pt --out /workspace/ckpt/{init}.pt" in script
         assert "--expect-fresh 39" in script and '[ "${NMULT}" -eq 43 ]' in script
+        # the cell keeps the resolved start (run, metric, sha256), which v2_ssl.identity reads, not the conversion's record
+        assert "cp /workspace/ckpt/${name}.src.pt.json ${OUT}/init_checkpoint.json; cp /workspace/ckpt/${name}.pt.json ${OUT}/mpm_init.json\n" in script
         assert f"ROOT_OUT={B.SSL_FULL_ROOT}\n" in script and B.ssl_full_dir(d, "mpmcfm-s1", n).startswith(B.SSL_FULL_ROOT)
         # the full-set cell's own folder is the read-out's (budget_metrics.py --expect-ssl keys it by the run)
         assert B.ssl_full_dir(d, init, n) == f"{B.SSL_FULL_ROOT}/leg_{d}/{init}/N{n}/s1"
