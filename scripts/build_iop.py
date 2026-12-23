@@ -109,7 +109,7 @@ def inline(tex: str, macros: set) -> str:
             return rf"\input{{{key.split('/')[1]}}}"
         t = (V2 / f"{key}.tex").read_text()
         if key == "endmatter":
-            t = once(t, "\\section*{Data availability}\n", "\\data{\n")
+            t = once(t, "\\section*{Data availability statement}\n", "\\data{\n")
             t = once(t, "\\section*{Acknowledgments}\n", "}\n\n\\ack{\n").rstrip() + "\n}\n"
         t = inline(clean(t), macros).strip()
         return t if key == "abstract" else "\n" + t + "\n"

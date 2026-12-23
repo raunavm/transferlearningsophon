@@ -1,7 +1,7 @@
 \subsection{Self-supervised pretraining}\label{app:ssl}
 The encoder is the particle part of the Sophon network with its \FillNFeatures{} inputs and no register tokens, whereas
 MPMv2~\cite{mpmtok} adds register tokens to a wider encoder without pairwise features. The loss is the sum of the flow-matching loss and the
-identity cross-entropy with weight \VSslIdWeight{} and label smoothing \VSslSmoothing. The flow-matching network has
+identity cross-entropy with weight \VSslIdWeight{} and label smoothing~\cite{inception} \VSslSmoothing. The flow-matching network has
 \VSslHidden{} hidden units per layer.
 
 The continuous targets are the transverse momentum relative to the jet, the two angular distances from the jet axis, the

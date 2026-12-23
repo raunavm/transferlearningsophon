@@ -18,7 +18,7 @@ quarks, giving \LitJetClassTwoNQcdClasses{} possible combinations.
 The simulation uses MadGraph for the resonance production processes and
 Pythia for parton showering, hadronization and the generation of QCD
 events~\cite{madgraph,pythia,sophon}. The Delphes fast detector
-simulation~\cite{delphes} uses a configuration based on the CMS detector, with the charged-particle impact parameter resolution
+simulation~\cite{delphes} uses a configuration based on the CMS detector~\cite{cmsdet}, with the charged-particle impact parameter resolution
 adjusted to that of the CMS tracker~\cite{sophon}.
 Each event contains an average of \LitJetClassTwoPileupMean{} additional
 proton--proton collisions (pileup). The Pileup Per Particle Identification
@@ -37,7 +37,7 @@ group even when the network learns to separate them. All QCD classes form
 a single group. We keep these groups and their sampling weights fixed
 throughout the study. We also rescale each constituent four-momentum by
 $\DesignRescalePt~\mathrm{GeV}/p_{\mathrm T}$, where $p_{\mathrm T}$ is
-the transverse momentum of the jet before rescaling.
+that of the original jet.
 
 Sophon represents a jet as an unordered set of particles. The
 \FillNFeatures{} inputs per particle describe its kinematics relative to the jet,

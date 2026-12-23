@@ -23,8 +23,8 @@ quarks as signal and gluons as background. For these two benchmarks we use the
 full training sets, impute missing features for the probes and set missing
 inputs to zero for fine-tuning (appendix~\ref{app:training}).
 
-We report classification accuracy and the recall for each class, defined as
-the fraction of jets of that class correctly identified. For the binary
+We report classification accuracy and the recall for each class,
+the fraction of its jets correctly identified. For the binary
 benchmarks we also report background rejection and the area under the
 receiver operating characteristic curve (AUC).
 
@@ -43,5 +43,7 @@ background acceptance the relative counting uncertainty at a fixed threshold
 is approximately $1/\sqrt{n_B}$, where $n_B$ is the number of background jets
 that pass. For the fine-tuned \Kfull-class model at 90\% $X\to b\bar b$ efficiency,
 this estimate is \VBigCountFt\% for charm rejection, compared with
-\VBigRunSdFt\% variation across runs. Appendix~\ref{app:uncertainties}
-describes the treatment of test-sample variation in comparisons between models.
+\VBigRunSdFt\% variation across runs. We call a difference between
+two models significant when it exceeds three times the quadrature sum of their standard deviations
+over runs, taken without pairing, and the test-sample uncertainty of the difference
+(equation~\eqref{eq:combined}, appendix~\ref{app:uncertainties}).

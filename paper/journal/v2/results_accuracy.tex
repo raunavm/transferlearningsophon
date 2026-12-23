@@ -17,14 +17,14 @@ frozen networks loses only \TpVReadGapAttnFullCoarseRaw{} points, close to the
 \TpVReadGapFtFullCoarseRaw{} points that remain after fine-tuning. It raises the \Kcoarse-class model to
 \VReadAttnAccCoarse\% accuracy and lowers the \Kfull-class model slightly, to \VReadAttnAccFull\%. The attentive
 probe itself learns from \VProbeNTrain{} labeled jets, but on an untrained
-network it reaches only \VReadAttnAccInit\%. For bottom against charm decays, its efficiency
+network it reaches only \VReadAttnAccInit\%. Most of the lost accuracy is thus hidden from the class token
+rather than erased from the network. For bottom against charm decays, its efficiency
 at 1\% charm acceptance is \VReadEffAttnBbInit\% on an untrained network and
-\VReadEffAttnBbCoarse\% on the \Kcoarse-class model, so this separation was learned in pretraining. Most of the lost accuracy is thus hidden from the class token
-rather than erased from the network.
+\VReadEffAttnBbCoarse\% on the \Kcoarse-class model, so this separation was also learned in pretraining.
 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}
 
-Much of the loss of the linear probe concerns electrons and muons. The step from
+About a third of the loss of the linear probe concerns electrons and muons. The step from
 \Kres{} to \Kmid{} classes, which combines them and retains only broad categories
 of quark flavor, accounts for \TpVReadGapLinResMidRaw{} points. For the
 \VEOneMidLeptonN{} classes that share a label with decays of different lepton

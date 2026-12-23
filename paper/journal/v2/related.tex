@@ -4,26 +4,32 @@ Studies of image classification have found that networks trained on broad
 categories can retain the structure of their subclasses~\cite{huh,sohoni},
 even as the representations within each class become more concentrated during
 training~\cite{papyan,yang}. The detail can be lost at the final embedding while earlier
-layers still hold it~\cite{zhao}. The composition of a category matters. Yang et
+layers still hold it~\cite{zhao}. Adding an objective that separates
+individual images helps a network trained with coarse labels to recognize finer classes~\cite{grafit,xucoarse,bukchin}. The composition of a category matters. Yang et
 al.~\cite{yang} observed greater separation between subclasses grouped at random
 than between subclasses of a natural category. Explicit subclass
 labels can also improve classification of the parent categories~\cite{chen},
 although the gain depends on the amount of data, the capacity of the model and the
 grouping~\cite{pirovano}. On fixed images, coarser pretraining labels lowered the
 robustness of the fine-tuned model~\cite{ramanujan}. The readout matters as well.
+Networks trained with different loss functions differ in how well their frozen features transfer but hardly after
+fine-tuning~\cite{kornblith}.
 Linear probes can understate models whose training shapes local rather than
 global representations, which has motivated probes that pool the local features
 by attention~\cite{attentiveprobing}. In jet tagging, Rankin and Tsoi~\cite{superjepa} pretrained on
 four of the ten JetClass classes and found that attention pooling of the frozen particle tokens
-improves the discrimination of omitted classes that the class token summarizes poorly. There the omitted
-classes were absent from the pretraining jets, whereas here every process is present and only its label changes.
+improves the discrimination of omitted classes that the class token summarizes poorly. There those
+classes were absent from the pretraining jets, whereas here only the labels change.
 
 Besides supervised classification, jet foundation models have been
 pretrained with self-supervised objectives such as contrastive
-learning~\cite{jetclr,rs3l}, masked particle modeling~\cite{mpm},
-autoregressive generation of tokenized particles~\cite{omnijet} and
-joint-embedding prediction~\cite{hepjepa}, or with supervised classification
-combined with generative modeling~\cite{omnilearn,omnilearned}.
+learning~\cite{jetclr,rs3l}, masked particle modeling~\cite{mpm,mpmtok},
+autoregressive generation of tokenized particles~\cite{omnijet},
+joint-embedding prediction~\cite{hepjepa,jpjepa} and self-distillation~\cite{jbot,rino}, or with supervised classification
+combined with generative modeling~\cite{omnilearn,omnilearned}. \ifdefined\VSslName On JetClass, the accuracy of probes on
+frozen self-supervised models depends strongly on the objective~\cite{lejepajets}. In image classification, the best
+self-supervised models transfer better than supervised ones to most tasks~\cite{ericsson}, and the accuracy of a linear
+probe says little about that after fine-tuning for masked modeling~\cite[section~4.3]{mae}. \fi
 
 In jet tagging, Dreyer et al.~\cite{dreyertransfer} found that a graph network
 trained to identify $W$ bosons could be adapted to top tagging with relatively
