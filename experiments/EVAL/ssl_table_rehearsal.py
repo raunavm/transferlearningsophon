@@ -127,6 +127,15 @@ def same_identity(tree: pathlib.Path, runs: list) -> None:
     doc = read(S.SSL_FT)
     put(S.SSL_FT, doc, [(c, f, want[k.split("/")[0]].get(f)) for k, c in doc["cells"].items() for f in ("n_jets", "label188_sha256")
                         if f in c or f in want[k.split("/")[0]]])
+    # the bootstraps' differences: the label sets' side is scored on the small sample there, the tables' on the full one
+    attn = S.attn_accuracy(d)
+    ft = {f"mtx-{k.split('/')[1]}": c["accuracy"] for rel in ("budget/fixed_metrics.json", S.SSL_FT) for k, c in read(rel)["cells"].items()
+          if k.startswith("leg_jc2b/") and k.endswith("/N1000000/s1")}
+    for w, acc in (("attn", attn), ("ft", ft)):
+        rel = f"{S.BOOT}/{w}_jc2bal_N1000000.json"
+        doc, side = read(rel), lambda ms: sum(acc[m] for m in ms) / len(ms)      # noqa: E731
+        put(rel, doc, [(e["accuracy"], "delta", side(e["a"]) - side(e["b"])) for e in doc["diffs"].values()
+                       if "accuracy" in e and {*e["a"], *e["b"]} <= set(acc)])
     # the large samples: the label sets' own records and jets, this model's rejections at their number of background jets
     ref, sup, doc, own = (read(f) for f in ("large_pairs/jets.json", "large_pairs/rejection.json", S.BIG, S.BIG_JETS))
     put(S.BIG_JETS, own, [(own, p, j) for p, j in ref.items()])
