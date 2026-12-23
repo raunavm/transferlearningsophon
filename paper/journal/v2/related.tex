@@ -1,6 +1,11 @@
 \section{Related work}\label{sec:related}
 
-Studies of image classification have found that networks trained on broad
+In image classification, the effect of the labels depends on how the classes
+are grouped and on whether the pretrained features are used frozen or
+fine-tuned~\cite{huh,hong,mahajan}. Labels that follow a taxonomy improve a
+fine-tuned network up to a point, while labels assigned at random to individual images do not~\cite{hong}, and
+frozen features are more sensitive to the number
+of pretraining classes than fine-tuned networks~\cite[tables~7 and~8]{hong}. Networks trained on broad
 categories can retain the structure of their subclasses~\cite{huh,sohoni},
 even as the representations within each class become more concentrated during
 training~\cite{papyan,yang}. The detail can be lost at the final embedding while earlier
@@ -31,15 +36,11 @@ frozen self-supervised models depends strongly on the objective~\cite{lejepajets
 self-supervised models transfer better than supervised ones to most tasks~\cite{ericsson}, and the accuracy of a linear
 probe says little about that after fine-tuning for masked modeling~\cite[section~4.3]{mae}. \fi
 
-In jet tagging, Dreyer et al.~\cite{dreyertransfer} found that a graph network
-trained to identify $W$ bosons could be adapted to top tagging with relatively
-few labeled jets. Qu et al.~\cite{part} obtained gains in top tagging and
-quark--gluon discrimination by fine-tuning ParT after supervised pretraining
-on JetClass. With masked particle modeling, Golling et al.~\cite{mpm}
-demonstrated transfer both to classes omitted from pretraining and to a
-different simulated dataset. Mokhtar et al.~\cite{mlpf_fm} improved flavor tagging with
-representations learned in particle reconstruction and probed the mean particle
-representation with a linear classifier.
+In jet tagging, a graph network trained to identify $W$ bosons could be adapted to top tagging with relatively few labeled
+jets~\cite{dreyertransfer}, and supervised pretraining on JetClass improved top tagging and quark--gluon discrimination
+after fine-tuning~\cite{part}. Masked particle modeling transferred both to classes omitted from pretraining and to a
+different simulated dataset~\cite{mpm}. Representations learned in particle reconstruction improved flavor tagging, and
+their mean over the particles was probed with a linear classifier~\cite{mlpf_fm}.
 
 The composition of the pretraining sample affects how performance scales
 with the amount of data and the size of the model~\cite{datacomp}. Even on

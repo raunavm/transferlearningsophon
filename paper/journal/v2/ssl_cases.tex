@@ -60,14 +60,14 @@ classes than this self-supervised objective.}
 \newcommand{\SslAbsAcclevel}{differs from the \Kcoarse-class model by \TpVSslGapAttnAccCoarseRaw{} points in accuracy}
 \newcommand{\SslAbsAccabove}{lies between the \Kcoarse- and \Kfull-class models in accuracy}
 \newcommand{\SslAbsAccfull}{is more accurate than the \Kcoarse-class model}
-\newcommand{\SslAbsBbbelow}{keeps fewer bottom decays than the \Kcoarse-class model}
-\newcommand{\SslAbsBblevel}{differs from it by \TpVSslGapAttnBbCoarseRaw{} points in bottom efficiency, which is not resolved}
-\newcommand{\SslAbsBbabove}{keeps more bottom decays than the \Kcoarse-class model}
-\newcommand{\SslAbsBbfull}{keeps more bottom decays than the \Kcoarse-class model}
+\newcommand{\SslAbsBigbelow}{rejects less charm than the \Kcoarse-class model}
+\newcommand{\SslAbsBiglevel}{rejects \VSslBigRatioAttnBbCoarse{} times as much charm as that model, which is not resolved}
+\newcommand{\SslAbsBigabove}{rejects more charm than the \Kcoarse-class model}
+\newcommand{\SslAbsBigfull}{rejects more charm than the \Kcoarse-class model}
 \newcommand{\SslAbsFtAccyes}{}
 \newcommand{\SslAbsFtAccno}{ After fine-tuning, its accuracy \sslcase{AbsFt}{\VSslCaseFtAcc}.}
-\newcommand{\SslAbsFtBbyes}{}
-\newcommand{\SslAbsFtBbno}{ Its fine-tuned bottom efficiency \sslcase{AbsFt}{\VSslCaseFtBb}.}
+\newcommand{\SslAbsFtBigyes}{}
+\newcommand{\SslAbsFtBigno}{ Its fine-tuned charm rejection \sslcase{AbsFt}{\VSslCaseFtBigBb}.}
 \newcommand{\SslAbsFtbelow}{falls below that model}
 \newcommand{\SslAbsFtlevel}{is not resolved from that model}
 \newcommand{\SslAbsFtabove}{exceeds that model}
@@ -95,16 +95,16 @@ than with the \Kcoarse{} nested classes, and its difference of \TpVSslGapAttnAcc
 is not resolved.}
 \newcommand{\SslIntFtAccyes}{The same holds after fine-tuning.}
 \newcommand{\SslIntFtAccno}{After fine-tuning, its accuracy \sslcase{FtAcc}{\VSslCaseFtAcc}.}
-\newcommand{\SslIntBbbelow}{With this probe it also keeps fewer bottom decays at 1\% charm acceptance than the nested
-\Kcoarse-class model.}
-\newcommand{\SslIntBblevel}{With this probe its bottom efficiency at 1\% charm acceptance differs from the nested \Kcoarse-class
-model by \TpVSslGapAttnBbCoarseRaw{} points, which is not resolved.}
-\newcommand{\SslIntBbabove}{With this probe it keeps more bottom decays at 1\% charm acceptance than the nested \Kcoarse-class
-model and fewer than the \Kfull-class model.}
-\newcommand{\SslIntBbfull}{With this probe it keeps more bottom decays at 1\% charm acceptance than the nested \Kcoarse-class
-model, and its difference of \TpVSslGapAttnBbFullRaw{} points from the \Kfull-class model is not resolved.}
-\newcommand{\SslIntFtBbyes}{The order in bottom efficiency is the same after fine-tuning.}
-\newcommand{\SslIntFtBbno}{After fine-tuning, its bottom efficiency \sslcase{FtBb}{\VSslCaseFtBb}.}
+\newcommand{\SslIntBigbelow}{With this probe it also rejects less charm at 90\% bottom efficiency than the nested \Kcoarse-class
+model.}
+\newcommand{\SslIntBiglevel}{With this probe it rejects \VSslBigRatioAttnBbCoarse{} times as much charm at 90\% bottom efficiency as
+the nested \Kcoarse-class model, a difference that is not resolved.}
+\newcommand{\SslIntBigabove}{With this probe it rejects more charm at 90\% bottom efficiency than the nested \Kcoarse-class model
+and less than the \Kfull-class model.}
+\newcommand{\SslIntBigfull}{With this probe it rejects more charm at 90\% bottom efficiency than the nested \Kcoarse-class model,
+and its difference from the \Kfull-class model is not resolved.}
+\newcommand{\SslIntFtBigyes}{The order in charm rejection is the same after fine-tuning.}
+\newcommand{\SslIntFtBigno}{After fine-tuning, its charm rejection \sslcase{FtBb}{\VSslCaseFtBigBb}.}
 %
 % --- conclusion
 \newcommand{\SslConAccbelow}{With the attentive probe, even \Kcoarse{} nested classes teach the network more about the original

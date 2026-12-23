@@ -1,14 +1,15 @@
-\subsection{Pretraining without labels}\label{sec:sslresults}
+\subsection{Pretraining beyond class labels}\label{sec:sslresults}
+\input{results_mass_line}
 
 The self-supervised model extends the comparison to no labels at all. We compare it with the label sets through the
 attentive probe and after fine-tuning, since its class token is not trained. With the attentive probe its accuracy on the
 original classes is \VSslAccAttn\%, \sslcase{ResAttnAcc}{\VSslCaseAcc}. After fine-tuning on \VProbeNTrain{} labeled jets it
-is \VSslAccFt\%, \sslcase{ResFtAcc}{\VSslCaseFtAcc} (figure~\ref{fig:rankings}(d,g) and table~\ref{tab:mlpgap}). An untrained
-network reaches \VReadAttnAccInit\% with the attentive probe, and training from scratch \VFtJcTwoScratch\%.
+is \VSslAccFt\%, \sslcase{ResFtAcc}{\VSslCaseFtAcc} (figure~\ref{fig:rankings}(d,g) and table~\ref{tab:mlpgap}).
+Training from scratch gives \VFtJcTwoScratch\%.
 \sslcase{MeanAcc}{\VSslCaseAcc}
 
-For $X\to b\bar b$ at 1\% charm acceptance, its efficiency with the attentive probe is \VSslEffAttnBb\%,
-\sslcase{ResAttnBb}{\VSslCaseBb}. After fine-tuning it is \VSslEffFtBb\%, \sslcase{ResFtBb}{\VSslCaseFtBb}.
 At 90\% bottom efficiency, the ratio of its charm rejection to that of the nested \Kcoarse-class model is
 \VSslBigRatioAttnBbCoarse{} with the attentive probe, \sslcase{ResBig}{\VSslCaseBigBb}, and \VSslBigRatioFtBbCoarse{} after
 fine-tuning, \sslcase{ResBig}{\VSslCaseFtBigBb} (figure~\ref{fig:rankings}(e,h) and table~\ref{tab:bigrejection}).
+At 1\% charm acceptance it keeps \VSslEffAttnBb\% of the bottom jets with the attentive probe, \sslcase{ResAttnBb}{\VSslCaseBb},
+and \VSslEffFtBb\% after fine-tuning, \sslcase{ResFtBb}{\VSslCaseFtBb} (table~\ref{tab:rejninety}).
