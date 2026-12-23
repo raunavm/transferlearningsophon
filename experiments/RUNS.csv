@@ -4315,3 +4315,9 @@ ssl-proof-scores-raunav,2026-12-23T02:31Z,running,"rehearsal, second run into fr
 ssl-proof-scores-raunav,2026-12-23T02:33Z,complete,"result: STEP supervised-curves rc=0 seconds=34 STEP readout-pairs188-ssl rc=0 seconds=9 STEP boot-ssl-pooled.0 done before STEP boot-ssl-attn.0 done before REHEARSAL scores COMPLETE; failed: none ",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-scores-raunav.yaml
 ssl-proof-full-raunav,2026-12-23T02:33Z,running,"rehearsal, second run into fresh folders (6f63ac82): top and quark-gluon full sets, 1 GPU",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-full-raunav.yaml
 jc2bal-attnsmall-raunav,2026-12-23T02:54Z,relaunched,"GPU check A resumed, one pod at a time (2 of 9 models done)",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-raunav.yaml
+render-checkpoint-01aee3c-raunav,2026-12-23T02:56Z,running,render of the paper with the added references,experiments/FIGS/k8s/job-render-checkpoint-01aee3c-raunav.yaml
+mtx2-tests-txt-01aee3c-raunav,2026-12-23T02:58Z,running,tests of the paper with the added references,experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-01aee3c-raunav.yaml
+render-checkpoint-01aee3c-raunav,2026-12-23T03:06Z,complete,"47 pages, all references resolved, main text 2 lines onto p. 16; tightened in 131be5e",experiments/FIGS/k8s/job-render-checkpoint-01aee3c-raunav.yaml
+mtx2-tests-txt-01aee3c-raunav,2026-12-23T03:06Z,complete,"421 passed, 32 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-01aee3c-raunav.yaml
+mtx2-tests-evf8-7f5ca8e-raunav,2026-12-23T01:36Z,complete,"406 passed, 4 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evf8-7f5ca8e-raunav.yaml
+mtx2-tests-evfr1-7f5ca8e-raunav,2026-12-23T02:28Z,complete,"539 passed, 14 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evfr1-7f5ca8e-raunav.yaml
