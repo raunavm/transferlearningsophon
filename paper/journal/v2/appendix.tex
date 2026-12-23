@@ -126,7 +126,7 @@ is applied to the distributed files with no additional requirement on
 jet pseudorapidity. The soft-drop parameters are
 $z_{\mathrm{cut}}=\LitCmsSdZcut$ and $\beta=\LitCmsSdBeta$~\cite{softdrop,mmdt,cmsmlid}.
 
-We train for \DesignEpochs{} epochs with the Ranger optimizer~\cite{radam,lookahead}.
+All networks are implemented in PyTorch~\cite{pytorch}. We train for \DesignEpochs{} epochs with the Ranger optimizer~\cite{radam,lookahead}.
 Each epoch comprises \DesignSamplesPerEpoch{} jets sampled with the Sophon weights in batches of
 \DesignBatchSize.
 The learning rate is fixed at \DesignStartLr{} for the first \DesignLrFlatPercent{} of training
@@ -180,7 +180,7 @@ them, so this count can differ slightly from the interpolated background efficie
 The untrained networks have random weights and batch-normalization statistics computed from
 \DesignBnJets{} pretraining jets.
 
-For the linear probes we scan the inverse regularization strength $C$ in powers of ten
+We fit the linear probes with the L-BFGS algorithm~\cite{lbfgs} and scan their inverse regularization strength $C$ in powers of ten
 from \LpVfiveCMin{} to \LpVfiveCMax.
 We choose the smallest $C$ for which the mean validation cross-entropy is within
 \LpPlateauTol{} nats of the minimum.
@@ -300,7 +300,7 @@ both the mean and the standard deviation of each curve by the mean of the
 \Kfull-class reference at the same operating point.
 
 We estimate the contribution of the finite test sample to JetClass-II accuracy
-using \EvTestBootReplicas{} bootstrap samples drawn with replacement within each
+using \EvTestBootReplicas{} bootstrap samples~\cite{efron} drawn with replacement within each
 class. We resample the same jets for all models.
 For the linear probes on the nested and mass-regression models, the median bootstrap standard deviation is
 \EvTestSdLpJcTwoPts{} percentage points.
