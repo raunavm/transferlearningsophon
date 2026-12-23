@@ -324,6 +324,7 @@ def main(argv=None) -> int:
            "trunk_state_sha256": before, "trunk_unchanged": True,
            "n_read": int(y_all.size), "n_train": int(tr.size), "n_val": int(va.size), "n_test": int(n_test),
            "test_accuracy": correct / n_test,
+           "test_accuracy_stored": float((logits.astype(np.float16).argmax(1) == y_test).mean()),      # what the bootstrap reads
            "test_label188_sha256": hashlib.sha256(y_test.astype(np.int16).tobytes()).hexdigest(),
            "labels_checked_against": None if a.check_labels is None else str(a.check_labels),
            **rec,

@@ -326,3 +326,11 @@ def test_mean_token_probe_that_is_not_its_fit_is_refused(tmp_path, monkeypatch):
     _pooled_inputs(tmp_path, monkeypatch, acc_shift=0.01)
     with pytest.raises(SystemExit):
         RP.probe_logits188("mtx-l188-s1", "best70", pooled=True)
+
+
+def test_the_curves_readers_expect_the_family_the_writer_gives():
+    """roc_points.py pairs188 names the family by its mode, not by the folder: the table build refused every fine-tuned curve
+    of the rehearsal (23 Dec)."""
+    text = (ROOT / "experiments/FT/roc_points.py").read_text()
+    assert text.count('a.family = f"pairs188_{a.mode}"') == 1
+    assert [SS.FAMILIES[c] for c in SS.CURVES] == [f"pairs188_{m}" for m in ("pooled", "attn", "ft")]

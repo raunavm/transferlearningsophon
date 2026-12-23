@@ -235,7 +235,7 @@ def test_the_pair_curves_refuse_other_test_jets_and_another_models_cell(tmp_path
         paper_cells=lambda *a: {"mtx-l188-s1": own[f"leg_jc2b/{SSL[1][4:]}/N1000000/s1"]}, ssl_readout_cells=lambda: own))
     monkeypatch.setattr(R.importlib.util, "spec_from_file_location",
                         lambda *a: types.SimpleNamespace(loader=types.SimpleNamespace(exec_module=lambda m: None)))
-    a = types.SimpleNamespace(mode="ft", models=list(SSL), family="pairs188_ft_ssl")
+    a = types.SimpleNamespace(mode="ft", models=list(SSL), family="pairs188_ft")
     (tmp_path / "ft").mkdir()
     R.run_pairs188(a, tmp_path / "ft")
     assert (tmp_path / "ft" / f"{SSL[2]}.json").exists()

@@ -40,10 +40,11 @@ BOOT_PAIRS = "pooled_jc2bal_pairs_bb_vs_cc.json"
 BOOTS = {**{f: "bootstrap/l3_v5/probe_jc2bal_N1000000.json" for f in
             ("pooled_jc2bal_N1000000.json", "attn_jc2bal_N1000000.json", "ft_jc2bal_N1000000.json")},
          BOOT_PAIRS: "bootstrap/l3_v5/probe_jc2bal_pairs_bb_vs_cc.json"}
-FAMILIES = {CURVES[0]: "pairs188_pooled", CURVES[1]: "pairs188_attn", CURVES[2]: "pairs188_ft_ssl"}
+FAMILIES = {CURVES[0]: "pairs188_pooled", CURVES[1]: "pairs188_attn", CURVES[2]: "pairs188_ft"}     # as roc_points.py pairs188 writes them
 HEAD_LR = 5e-3      # the head's learning rate in every fine-tuning cell of a pretrained network (table B2)
 # files of ssl_test_numbers.py carry this key; such numbers are built only into a paper with the words on every page
 TEST_MARK, CHECKPOINT = "TEST NUMBERS", "paper/journal/v2/checkpoint.tex"
+TIES = 5e-4         # attentive: the accuracy of the float16 logits kept for the bootstrap, where two can tie, against the probe's own (7.3e-5 at most, 22 Dec)
 SAME_ACC = 5e-5     # half the last printed digit; the supervised fits and their bootstraps agree to 2.7e-5
 
 
@@ -109,7 +110,9 @@ def check(data: pathlib.Path, runs: list) -> None:
             bad.append(f"{BOOT}/{f}: not the test jets of {ref}")
         bad += [f"{BOOT}/{f}: no {m}" for m in runs if m not in boots[f]["models"]]
     ft, fixed, pooled = read(SSL_FT)["cells"], read("budget/fixed_metrics.json")["cells"], pooled_accuracy(data)
-    attn = attn_accuracy(data)
+    attn = {m: read(f"{ATTN}/{m}.json").get("test_accuracy_stored", float("nan")) for m in runs}
+    own = attn_accuracy(data)
+    bad += [f"{ATTN}/{m}: accuracy {own[m]}, its stored logits' {attn[m]}" for m in runs if not abs(own[m] - attn[m]) < TIES]
     acc = lambda f, m: boots[f]["models"].get(m, {}).get("accuracy", {}).get("value", float("nan"))     # noqa: E731
     for m in runs:
         for f, a in (("pooled_jc2bal_N1000000.json", pooled[m]), ("attn_jc2bal_N1000000.json", attn[m]),

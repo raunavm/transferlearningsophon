@@ -55,6 +55,7 @@ def test_the_stored_logits_are_each_jets_own(setup):
     h.remove()
     err = np.abs(z["logits"] - want).max(1) / want.std(0).mean()
     assert np.median(err) < .1 and (err < 1).all(), np.sort(err)[-5:]
+    assert doc["test_accuracy_stored"] == (z["logits"].argmax(1) == lab).mean()
     assert doc["test_accuracy"] == pytest.approx((want.argmax(1) == lab).mean(), abs=2.1 / N)
 
 

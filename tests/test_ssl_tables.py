@@ -79,7 +79,7 @@ def _run_products(d: pathlib.Path, run: str) -> None:
 
 
 def _attn(acc: float, run: str) -> dict:
-    return {**_read(DATA / SS.ATTN / "mtx-l188-s1.json"), "test_accuracy": acc, "model": run, "run_dir": f"/data/x/{run}",
+    return {**_read(DATA / SS.ATTN / "mtx-l188-s1.json"), "test_accuracy": acc, "test_accuracy_stored": acc, "model": run, "run_dir": f"/data/x/{run}",
             "checkpoint_sha256": f"ckpt{run[-1]}"}
 
 
@@ -192,6 +192,9 @@ BAD = {
     "an attentive probe on fewer jets": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(n_read=100000)), "training"),
     "an attentive accuracy not its bootstrap's": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(test_accuracy=0.5)),
                                                   "accuracy"),
+    "a stored attentive accuracy not its bootstrap's": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.update(
+        test_accuracy=0.4302, test_accuracy_stored=0.4302)), "accuracy"),
+    "an attentive probe without its stored accuracy": (_edit(f"{SS.ATTN}/{RUNS[0]}.json", lambda x: x.pop("test_accuracy_stored")), "accuracy"),
     "a resonance fit of another epoch": (_edit(f"{SS.XBX}/xbs/{RUNS[1]}.json", lambda x: x.update(checkpoint_sha256="0")), "checkpoint"),
     "an untrained resonance fit": (_edit(f"{SS.XBX}/xbb/{RUNS[0]}.json", lambda x: x.update(checkpoint="init")), "checkpoint"),
     "fine-tuning from another run": (_edit(SS.SSL_FT, lambda x: x["cells"][FT1]["init_checkpoint"].update(
