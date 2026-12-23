@@ -4280,7 +4280,7 @@ mtx2-tests-evf1-7f5ca8e-raunav,2026-12-23T00:34Z,evicted,node ry-gpu-08 not read
 mtx2-tests-txt-ce36b85-raunav,2026-12-23T00:40Z,complete,"331 passed, 31 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-ce36b85-raunav.yaml
 render-checkpoint-ce36b85-raunav,2026-12-23T00:37Z,complete,main text ran 6 lines onto page 16; shortened in 4228f63,experiments/FIGS/k8s/job-render-checkpoint-ce36b85-raunav.yaml
 render-checkpoint-c255a56-raunav,2026-12-23T00:46Z,running,render of the paper after the cuts to page 15 and the DOIs,experiments/FIGS/k8s/job-render-checkpoint-c255a56-raunav.yaml
-jc2bal-x-flavf1r-s3-raunav,2026-12-23T00:50Z,running,"flavf1r-s3 step 1: features of the balanced sets (GPU ~3 h, tag mtx-s4.09)",experiments/FT/k8s/jc2bal/job-jc2bal-x-flavf1r-s3-raunav.yaml
+jc2bal-x-flavf1r-s3-raunav,2026-12-23T00:50Z,complete,"flavf1r-s3 step 1: features of the balanced sets (GPU ~3 h, tag mtx-s4.09)",experiments/FT/k8s/jc2bal/job-jc2bal-x-flavf1r-s3-raunav.yaml
 gpu-check-points-fresh-cls-raunav,2026-12-23T00:56Z,running,"numbers of GPU check B, CPU (tag mtx-gc.1)",experiments/FT/k8s/jc2bal/job-gpu-check-points-fresh-cls-raunav.yaml
 mtx2-tests-txt-c255a56-raunav,2026-12-23T00:58Z,running,tests of the paper after the cuts to page 15 and the DOIs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-c255a56-raunav.yaml
 ssl-proof-full-raunav,2026-12-23T00:58Z,complete,"rehearsal: top and quark-gluon full sets, 1 V100 32 GB, 0.40 GPU-h; result: 6 of 6 steps passed",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-full-raunav.yaml
@@ -4324,7 +4324,7 @@ mtx2-tests-evfr1-7f5ca8e-raunav,2026-12-23T02:28Z,complete,"539 passed, 14 skipp
 render-checkpoint-131be5e-raunav,2026-12-23T03:05Z,complete,"47 pages, main text ends on p. 15, no overfull boxes",experiments/FIGS/k8s/job-render-checkpoint-131be5e-raunav.yaml
 mtx2-tests-txt-131be5e-raunav,2026-12-23T03:06Z,complete,"421 passed, 32 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-txt-131be5e-raunav.yaml
 refit5-fit-flavf1r-s3-raunav,2026-12-23T03:08Z,running,"flavf1r-s3 step 3: linear probes (CPU, tag mtx-s4.09)",experiments/EVAL/k8s/v2/refit_v5/job-refit5-fit-flavf1r-s3-raunav.yaml
-boot-e38gg-flavf1r-s3-raunav,2026-12-23T03:09Z,running,"flavf1r-s3 step 4: gluon pair fit and rejection (CPU, tag mtx-s4.09)",experiments/STATS/k8s/job-boot-e38gg-flavf1r-s3-raunav.yaml
+boot-e38gg-flavf1r-s3-raunav,2026-12-23T03:09Z,complete,"flavf1r-s3 step 4: gluon pair fit and rejection (CPU, tag mtx-s4.09)",experiments/STATS/k8s/job-boot-e38gg-flavf1r-s3-raunav.yaml
 ssl-proof-full-raunav,2026-12-23T03:09Z,complete,"result: STEP ft-v2-bench-best70ssl-mpmcfm-s1-qg rc=0 seconds=185 STEP ft-v2-bench-best70ssl-mpmcfm-s1-top rc=0 seconds=149 STEP ft-v2-bench-best70ssl-mpmcfm-s2-qg rc=0 seconds=170 STEP ft-v2-bench-best70ssl-mpmcfm-s2-top rc=0 seconds=156 STEP ft-v2-bench-best70ssl-mpmcfm-s3-qg rc=0 seconds=169 STEP ft-v2-bench-best70ssl-mpmcfm-s3-top rc=0 seconds=149 REHEARSAL full COMPLETE; failed: none ",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-full-raunav.yaml
 ssl-proof-finetuned-raunav,2026-12-23T03:09Z,running,"rehearsal, second run into fresh folders (6f63ac82): read-out, curves and bootstrap of the fine-tuned cells, CPU",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-finetuned-raunav.yaml
 ssl-proof-finetuned-raunav,2026-12-23T03:11Z,complete,"result: STEP budget-readout-ssl rc=0 seconds=32 STEP readout-pairs188-ssl-ft rc=0 seconds=16 STEP boot-ssl-ft.0 rc=0 seconds=25 REHEARSAL finetuned COMPLETE; failed: none ",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-finetuned-raunav.yaml
@@ -4337,3 +4337,5 @@ mtx2-tests-sslprooftab4-9832635-raunav,2026-12-23T03:26Z,running,"checks after t
 mtx2-tests-sslprooftab4-9832635-raunav,2026-12-23T03:32Z,complete,"result: pytest rc=0 148 passed, 2 warnings in 304.90s (0:05:04) ",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sslprooftab4-9832635-raunav.yaml
 ssl-proof-table-raunav,2026-12-23T03:32Z,running,"rehearsal, second run into fresh folders (9832635e): pull, merge and tables with the self-supervised rows, CPU",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-table-raunav.yaml
 ssl-proof-table-raunav,2026-12-23T03:37Z,complete,"result: STEP pull-9832635e rc=0 seconds=37 STEP build-9832635e rc=0 seconds=261 REHEARSAL table COMPLETE; failed: none ",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-table-raunav.yaml
+mtx2-tests-mgev-c00139b-raunav,2026-12-23T03:39Z,running,evaluation branch with the table fixes and the paper text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mgev-c00139b-raunav.yaml
+mtx2-tests-mgtxt-c00139b-raunav,2026-12-23T03:39Z,running,evaluation branch with the table fixes and the paper text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mgtxt-c00139b-raunav.yaml
