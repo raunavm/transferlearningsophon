@@ -62,6 +62,8 @@ Runs in one of our pods (it reads /data) and writes a gzipped tar to stdout:
                                    logits stay on /data, read by roc_points.py pairs188 --mode attn -> curves_v2/pairs188_attn)
   linprobe/pooled/mtx-mpmcfm-s<k>.json  the self-supervised runs' linear probes on the mean particle token
                                    (experiments/EVAL/pooled_probe.py)
+  meantoken/jc1/mtx-mpmcfm-s<k>.json  the same probe on JetClass (experiments/EVAL/pooled_jc1.py), beside the supervised
+                                   runs' fits, which were copied by hand (22 Dec); no table reads the self-supervised ones
   xbx_ssl_v5/{xbb,xbs}/<run>.json  their linear probes on the resonance benchmark (scripts/build_xbx_jobs.py --ssl-tag)
   bootstrap_ssl/<file>.json        their paired bootstraps (scripts/build_boot_tests_jobs.py --ssl)
   budget/fixed_sweep.json          the one rule's rate sweep at 1e4 jets (fixed_sweep below, from each cell's files)
@@ -154,6 +156,7 @@ ATTN = EVAL / "v2_attn"
 # The runs of configs/arms/v2_ssl_runs.txt (the flow-matching runs, 19 Dec): this script runs from stdin in a pod with no
 # repository, so the pattern is written here (tests/test_ssl_readout.py holds it to the list)
 POOLED_FITS, SSL_POOLED = EVAL / "v2_pooled_bal" / "fits", re.compile(r"mtx-mpmcfm-s\d+\.json")
+MEAN_JC1 = EVAL / "v2_meantoken" / "fits_jc1"     # the same probe on JetClass (build_meantoken_jobs.py --parts jc1)
 XBX_SSL, BOOT_SSL = EVAL / "xbx" / "fits_ihep_ssl_v5", pathlib.Path("/data/results/bootstrap_ssl")
 # their fine-tuning cells (ft_v2 folders of build_ft_budget_jobs.py), kept out of the compute table's GPU-hours
 SSL_CELL = re.compile(r"(ssl|ssl_search|best70_ssl)/")
@@ -332,6 +335,12 @@ def compute(run: pathlib.Path) -> dict:
     return {"run": run.name, "epochs": epochs}
 
 
+def ssl_mean_token() -> list:
+    """(name in the archive, file) of the self-supervised runs' linear probes on the mean particle token."""
+    return [(f"{name}/{f.name}", f) for d, name in ((POOLED_FITS, "linprobe/pooled"), (MEAN_JC1, "meantoken/jc1"))
+            for f in sorted(d.glob("mtx-mpmcfm-*.json")) if SSL_POOLED.fullmatch(f.name)]
+
+
 def main() -> int:
     buf = io.BytesIO()
     index = {}
@@ -492,10 +501,10 @@ def main() -> int:
             b = f.read_bytes()
             json.loads(b)
             add(f"attn/{f.parent.name}.json", b)
-        for f in sorted(p for p in POOLED_FITS.glob("mtx-mpmcfm-*.json") if SSL_POOLED.fullmatch(p.name)):
+        for name, f in ssl_mean_token():
             b = f.read_bytes()
             json.loads(b)
-            add(f"linprobe/pooled/{f.name}", b)
+            add(name, b)
         # and their resonance fits (build_xbx_jobs.py --ssl-tag) and bootstraps (build_boot_tests_jobs.py --ssl), under
         # names of their own: xbx_v5/ and bootstrap/ hold the supervised models' only
         for d, name, pattern in ((XBX_SSL, "xbx_ssl_v5", "xb[bs]/*.json"), (BOOT_SSL, "bootstrap_ssl", "*.json")):

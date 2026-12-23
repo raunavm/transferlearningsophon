@@ -93,7 +93,7 @@ def test_the_table_pod_builds_the_named_commit_not_its_own_clone():
     assert (a, b) == ("pull-11111111", "build-11111111")
     assert R.REPO.removesuffix(".git") + " " + "1" * 40 in pull and R.REPO not in pull      # the pod reads R.REPO from its clone
     T = _load("ssl_table_rehearsal", "experiments/EVAL/ssl_table_rehearsal.py")
-    ours = ("budget/ssl_metrics.json", "linprobe/pooled/mtx-mpmcfm-s1.json", "attn/mtx-mpmcfm-s3.json", "xbx_ssl_v5/xbs/mtx-mpmcfm-s2.json",
+    ours = ("budget/ssl_metrics.json", "linprobe/pooled/mtx-mpmcfm-s1.json", "meantoken/jc1/mtx-mpmcfm-s1.json", "attn/mtx-mpmcfm-s3.json", "xbx_ssl_v5/xbs/mtx-mpmcfm-s2.json",
             "curves_v2/pairs188_ft_ssl/mtx-mpmcfm-s1.json", "bootstrap_ssl/ft_jc2bal_N1000000.json", "budget/ft_attempts_ssl.json")
     others = ("budget/fixed_metrics.json", "attn/mtx-l188-s1.json", "curves_v2/pairs188_pooled/mtx-l188-s1.json", "index.json",
               "bootstrap/l3_v5/probe_jc2bal_N1000000.json", "linprobe/fits_v5/mtx-l188-s1.json")
