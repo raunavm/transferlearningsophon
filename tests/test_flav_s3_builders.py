@@ -77,6 +77,8 @@ def paper_texts() -> dict:
 
 
 def test_every_paper_run_spec_is_byte_identical(tmp_path, monkeypatch, capsys):
+    import ssl_guards
+    monkeypatch.setattr(ssl_guards, "check", lambda *a: None)      # T is no tag (the check: tests/test_ssl_guards.py)
     monkeypatch.setattr(JB, "OUT_DIR", tmp_path)
     got = {k: _sha(v) for k, v in paper_texts().items()}
     assert got == PINS
