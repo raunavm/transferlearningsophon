@@ -4425,3 +4425,15 @@ mtx2-tests-full1-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the tex
 mtx2-tests-full2-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full2-a2720f8-raunav.yaml
 mtx2-tests-full3-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full3-a2720f8-raunav.yaml
 mtx2-tests-full4-a2720f8-raunav,2026-12-23T19:11Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full4-a2720f8-raunav.yaml
+render-checkpoint-5fb33b9-raunav,2026-12-23T19:17Z,launched,"final render, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-5fb33b9-raunav.yaml
+render-checkpoint-test-level-5fb33b9-raunav,2026-12-23T19:18Z,launched,"final render, test-level",experiments/FIGS/k8s/job-render-checkpoint-test-level-5fb33b9-raunav.yaml
+render-checkpoint-test-below-5fb33b9-raunav,2026-12-23T19:19Z,launched,"final render, test-below",experiments/FIGS/k8s/job-render-checkpoint-test-below-5fb33b9-raunav.yaml
+render-checkpoint-test-above-5fb33b9-raunav,2026-12-23T19:24Z,launched,"final render, test-above",experiments/FIGS/k8s/job-render-checkpoint-test-above-5fb33b9-raunav.yaml
+mtx2-tests-full5-5fb33b9-raunav,2026-12-23T19:26Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full5-5fb33b9-raunav.yaml
+mtx2-tests-full6-5fb33b9-raunav,2026-12-23T19:28Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full6-5fb33b9-raunav.yaml
+mtx2-tests-full7-5fb33b9-raunav,2026-12-23T19:29Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full7-5fb33b9-raunav.yaml
+mtx2-tests-full8-5fb33b9-raunav,2026-12-23T19:35Z,running,whole suite on the text with fewer numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-full8-5fb33b9-raunav.yaml
+mtx2-tests-paperb-5fb33b9-raunav,2026-12-23T20:13Z,running,the paper's tests at the final commit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperb-5fb33b9-raunav.yaml
+mtx2-tests-evn-7012891-raunav,2026-12-23T20:14Z,running,final paper text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evn-7012891-raunav.yaml
+mtx2-tests-idx-7d7d51e-raunav,2026-12-23T20:14Z,running,index test repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-idx-7d7d51e-raunav.yaml
+mtx2-tests-idxe-4f023e9-raunav,2026-12-23T20:14Z,running,index test repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-idxe-4f023e9-raunav.yaml
