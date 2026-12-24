@@ -3,7 +3,7 @@ The jet mass is a property that no label records directly. We pretrain the \Kres
 again with the mass as a second target, as in GloParT~\cite{glopart,glopartdp}. An additional output predicts the
 correction from the reconstructed soft-drop mass to the mass of the matched generator-level jet, and its loss is added to
 equation~\eqref{eq:classification}. The labels, the training jets and the initial weights of the shared layers stay the
-same. To measure what the frozen features retain about the mass, we train an MLP on the class token to predict the same
+same. To measure what the frozen features retain about the mass, we train a small neural network on the class token to predict the same
 correction. Appendix~\ref{app:mass} gives the loss and the definition of the mass resolution.
 
 \paragraph{Self-supervised pretraining.}
