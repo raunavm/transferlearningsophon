@@ -72,11 +72,10 @@ are four levels of this taxonomy, with \Kfull, \Kres, \Kmid{} and
 \Kcoarse{} classes. We compare them with random groupings into \Kcoarse{}
 classes and with three flavor-boundary groupings that keep $X\to b\bar b$ and
 $X\to c\bar c$ under one label but divide four-quark decays by flavor in
-different ways. \ifdefined\VSslName For comparison without labels, we pretrain the same network by
-masked particle modeling~\cite{mpm,mpmtok}, a self-supervised method. \fi
-Following CMS taggers that regress the jet mass together with
+different ways. Following CMS taggers that regress the jet mass together with
 the classification~\cite{glopart,glopartdp,cmspart}, we also pretrain two of the
-models with an auxiliary jet-mass target. We read out each network in three
+models with an auxiliary jet-mass target. \ifdefined\VSslName For comparison without labels, we pretrain the same network by
+masked particle modeling~\cite{mpm,mpmtok}, a self-supervised method. \fi We read out each network in three
 ways. A linear probe measures what is linearly accessible in the frozen class
 token, the vector passed to the classification head. An attentive probe
 learns its own summary of the frozen particle tokens from which the class
@@ -91,5 +90,6 @@ on nearly one million labeled jets, although the coarsest labels still do better
 share a label matters as well as their number. Flavor labels on other decays can preserve part of the separation between two
 decays that share a label. The advantage of detailed labels extends to $X\to bs$, a decay without a pretraining class of its own, whereas on top tagging
 and quark--gluon discrimination the label sets agree to within \VBinaryFtAgree{} percentage points after fine-tuning.
-\ifdefined\VSslName\sslcase{IntAcc}{\VSslFtSameAcc} \sslcase{IntBig}{\VSslFtSameBigBb} \fi
+\ifdefined\VSslName Adding the mass target improves the mass resolution of the frozen features but not the classification accuracy.
+\sslcase{IntAcc}{\VSslFtSameAcc} \sslcase{IntBig}{\VSslFtSameBigBb} \fi
 Pretraining \ifdefined\VSslName objectives\else labels\fi{} should therefore be judged by the selection and the readout that an analysis uses.

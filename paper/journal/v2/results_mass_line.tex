@@ -3,4 +3,5 @@
 target to the labels and then by removing the labels.
 Pretraining\else Besides the choice of labels, we also changed the objective itself. Pretraining\fi{} with the auxiliary jet-mass target improved the relative mass resolution of an estimator fitted to the frozen
 features from \VResMlpRes\% to \VResMlpResMass\% with \Kres{} classes and by a similar amount with \Kcoarse{} classes. However, it lowered the fine-tuned JetClass-II accuracy of the \Kcoarse-class model by
-\absv{\TpVEtwoFtJcTwoCoarse} percentage points (appendix~\ref{app:mass}).
+\absv{\TpVEtwoFtJcTwoCoarse} percentage points\ifdefined\VSslName. The changes in charm rejection with a linear probe, in the resonance searches and on the two binary
+benchmarks are not significant (table~\ref{tab:auxmass}).\else{} (appendix~\ref{app:mass}).\fi
