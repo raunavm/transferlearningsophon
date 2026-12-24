@@ -4466,3 +4466,7 @@ render-checkpoint-test-level-6bfd1b0-raunav,2026-12-24T01:37Z,launched,"abstract
 mtx2-tests-paperh1-6bfd1b0-raunav,2026-12-24T01:37Z,running,abstract order,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperh1-6bfd1b0-raunav.yaml
 mtx2-tests-paperh2-6bfd1b0-raunav,2026-12-24T01:37Z,running,abstract order,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperh2-6bfd1b0-raunav.yaml
 mtx2-tests-evp-3b0ecd3-raunav,2026-12-24T01:49Z,running,text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evp-3b0ecd3-raunav.yaml
+mtx2-mpmcfm-s1-raunav,2026-12-24T06:57Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-mpmcfm-s1-raunav.yaml
+mtx2-mpmcfm-s2-raunav,2026-12-24T06:58Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-mpmcfm-s2-raunav.yaml
+mtx2-mpmcfm-s3-raunav,2026-12-24T06:59Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-mpmcfm-s3-raunav.yaml
+mtx2-flavf1-s3-raunav,2026-12-24T07:00Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-flavf1-s3-raunav.yaml
