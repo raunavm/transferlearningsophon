@@ -3,8 +3,8 @@
 We construct a hierarchy of pretraining tasks by successively merging JetClass-II
 classes. Each merger reduces the number of classes and changes which processes
 share a label. To separate these effects, we also construct label sets of the
-same size with different assignments of decay channels.\ifdefined\VSslName{} Finally, we remove the labels and pretrain the
-same network with a self-supervised objective.\fi
+same size with different assignments of decay channels.\ifdefined\VSslName{} We then change the objective itself, either by
+adding the jet mass as a second target or by replacing the labels with a self-supervised objective.\fi
 
 \input{methods_data}
 \input{methods_labels}
