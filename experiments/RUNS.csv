@@ -4454,3 +4454,8 @@ mtx2-tests-paperf-058199a-raunav,2026-12-23T22:09Z,running,text flow,experiments
 mtx2-tests-evo-9190345-raunav,2026-12-23T22:19Z,running,text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evo-9190345-raunav.yaml
 pull-host-raunav,2026-12-24T00:55Z,deleted,own copy pod about to expire,experiments/FIGS/k8s/job-pull-host-raunav.yaml
 pull-host-raunav,2026-12-24T00:55Z,launched,copy pod renewed,experiments/FIGS/k8s/job-pull-host-raunav.yaml
+render-checkpoint-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-8419ec5-raunav.yaml
+render-checkpoint-test-above-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-8419ec5-raunav.yaml
+render-checkpoint-test-below-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, below",experiments/FIGS/k8s/job-render-checkpoint-test-below-8419ec5-raunav.yaml
+render-checkpoint-test-level-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, level",experiments/FIGS/k8s/job-render-checkpoint-test-level-8419ec5-raunav.yaml
+mtx2-tests-paperg-8419ec5-raunav,2026-12-24T01:11Z,running,mass target as an objective,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperg-8419ec5-raunav.yaml
