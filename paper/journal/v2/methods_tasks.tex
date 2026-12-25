@@ -33,8 +33,8 @@ receiver operating characteristic curve (AUC).
 Unless otherwise specified, we report the mean and sample standard deviation
 across runs on a common test set. Each nested label set has \VRunsWord{}
 pretraining runs\ifdefined\VSslName, as does the self-supervised model\fi. We pair runs by pretraining seed when computing differences
-between nested sets. Each flavor-boundary grouping and each model with
-auxiliary mass regression has two runs. For the \VRandWord{} random groupings
+between nested sets. Each flavor-boundary grouping has \VFlavRunsWord{} runs and each model with
+auxiliary mass regression has \VMassRunsWord. For the \VRandWord{} random groupings
 we train one model per grouping, so the spread includes variation from both
 training and class assignment.
 

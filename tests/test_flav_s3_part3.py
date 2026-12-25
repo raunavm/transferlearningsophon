@@ -81,7 +81,10 @@ def _data(tmp_path: pathlib.Path) -> pathlib.Path:
     for rel in ("stats/ledger33_exports.json", "pairs_rej90", "e38"):
         src, dst = DATA / rel, d / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        (shutil.copytree if src.is_dir() else shutil.copy)(src, dst)
+        if src.is_dir():
+            shutil.copytree(src, dst, ignore=shutil.ignore_patterns("rej90_flav_*-s3.json"))   # the tests write their own
+        else:
+            shutil.copy(src, dst)
     return d
 
 
@@ -297,3 +300,23 @@ def test_the_efficiencies_take_the_third_runs(tmp_path):
     _products(d, THIRD.values())
     curves(THIRD.values())
     assert VR.flavor(d, RUNS)["VReadEffAttnBbFlavOne"] == VR.cell([91.0, 92.0, 93.0])
+
+
+def test_the_pretraining_hours_and_gpu_types_count_the_third_runs(tmp_path):
+    """The text's pretraining GPU-hours and GPU types take the third runs once the gate is on, and only then."""
+    d = _data(tmp_path)
+    assert R.flavor_third_runs(ROOT, d) == []
+    _products(d, THIRD.values())
+    third = R.flavor_third_runs(ROOT, d)
+    assert sorted(third) == sorted(THIRD.values())
+    ep = lambda dev: {"epochs": [{"device": dev, "train_seconds": 3000, "val_seconds": 600}] * 10}   # noqa: E731
+    comp = {"mtx-l188-s1": ep("Tesla V100-SXM2-32GB"), **{m: ep("NVIDIA TITAN RTX") for m in third}}
+    got = {}
+
+    class Em:
+        def macro(self, name, body, *a, **k):
+            got[name] = body
+    hours = {"L188": R._pretraining_hours(comp, ["mtx-l188-s1"])}
+    for extra, total, types in (((), "10", "V100"), (third, "40", "TITAN RTX and V100")):
+        R.compute_macros(Em(), comp, {"L188": ["mtx-l188-s1"]}, hours, None, str, third=extra)
+        assert (got["ComputeTotalGpuHours"], got["ComputeGpuTypes"]) == (total, types)

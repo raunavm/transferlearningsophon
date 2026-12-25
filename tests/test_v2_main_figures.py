@@ -690,7 +690,8 @@ def _complete_sizes(tmp_path, monkeypatch, drop: int = 0):
     B = V.M._rate_builder()
     for t_ in ("jc2b", "jc1"):
         for n in B.SIZES_NEW[t_]:
-            B.SIZES_ROW_RATE[(t_, n)], B.SIZES_ROW_RATE_SCRATCH[(t_, n)] = "1e-3", "1e-3"
+            monkeypatch.setitem(B.SIZES_ROW_RATE, (t_, n), "1e-3")        # the builder is cached: restored for the next test
+            monkeypatch.setitem(B.SIZES_ROW_RATE_SCRATCH, (t_, n), "1e-3")
     monkeypatch.setattr(V.M, "_rate_builder", lambda: B)
     cells = B.sizes_row_cells(with_search=True)
     docs = {}
