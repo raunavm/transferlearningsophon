@@ -379,6 +379,15 @@ def paper_cells(task: str, n: int) -> dict:
             if c["task"] == task and c["n"] == n}
 
 
+def flav_third_cells() -> dict:
+    """{model: cell directory} of the third flavor-boundary runs (configs/arms/v2_flav_runs.txt) fine-tuned on JetClass-II at
+    1e6 with the paper cells' recipe (job-ft-budget-flav3-jc2b1e6-raunav.yaml, 25 Dec 2026)."""
+    runs = [l.strip()[len("mtx-"):] for l in (ROOT / "configs/arms/v2_flav_runs.txt").read_text().splitlines()
+            if l.strip() and not l.startswith("#")]
+    n = 1_000_000
+    return {f"mtx-{r}": fixed_cell("jc2b", r, n, 1, row_rate("jc2b", n, "pre"), paper_root("jc2b", n))["out"] for r in runs}
+
+
 def paper_root(task: str, n: int, kind: str = "pre") -> str:
     """The tree of a row's cells: FIXED_RATE_ROOT where its recorded rate moved from the original, else FIXED_ROOT."""
     lr = row_rate(task, n, kind)

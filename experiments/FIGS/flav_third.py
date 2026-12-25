@@ -16,6 +16,8 @@ ARM = {"flavf0": "FLAV_F0", "flavf1": "FLAV_F1", "flavf1r": "FLAV_F1R"}
 # the pairs of e38/rej90_flav_<pair>.json (Table A3, v2_rev38.PAIRS), X->gg vs X->qq included
 E38_PAIRS = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "gg_vs_qq", "qcd_bb_vs_cc", "qcd_b_vs_light", "qcd_c_vs_light")
 
+CURVES = ("pairs_v5", "pairs188_attn", "pairs188_ft_rwc", "large_linear", "large_attentive", "large_ft")
+
 
 def arm(model: str) -> str:
     m = re.fullmatch(r"mtx-(flavf0|flavf1|flavf1r)-s\d+", model)
@@ -43,9 +45,10 @@ def fits_file(data: pathlib.Path, model: str) -> pathlib.Path:
 
 def products(data: pathlib.Path, model: str) -> list[pathlib.Path]:
     """What the paper reads of a third run: its v5 linear probe (Table 1's count, the VLpJcTwoFlav* macros, S(L)), its
-    Rej90 of every pair (Table A3, section 4.2), its pair curves (Fig. 3(b)) and its pretraining record (Fig. B1)."""
+    Rej90 of every pair (Table A3, section 4.2), its curves (the binary probes', the 188-class scores' of the attentive
+    probe and after fine-tuning, those on the large samples: Fig. 3, Tables A3 and C2) and its pretraining record (Fig. B1)."""
     return [fits_file(data, model), *(e38_file(data, p, model) for p in E38_PAIRS),
-            data / "curves_v2/pairs_v5" / f"{model}.json", data / "compute" / f"{model}.json"]
+            *(data / "curves_v2" / d / f"{model}.json" for d in CURVES), data / "compute" / f"{model}.json"]
 
 
 def missing(root: pathlib.Path, data: pathlib.Path) -> list[str]:

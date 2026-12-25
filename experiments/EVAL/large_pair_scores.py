@@ -51,6 +51,7 @@ GROUPS = {"labelsets": [("frozen", m) for m in NESTED + RANDOM] + [("ft", m) for
           # the self-supervised runs, once the attentive probes and the fine-tuning rate (SSL_ROW_RATE) are in
           "ssl": [(f, m) for f in ("frozen", "ft") for m in SSL],
           "flavor3": [("frozen", "mtx-flavf1r-s3"), ("frozen", "mtx-flavf1-s3")],
+          "flavor3-ft": [("ft", f"mtx-{a}-s3") for a in ("flavf0", "flavf1r", "flavf1")],
           # the nested sets fine-tuned on fewer jets (the networks kept: 1e4 and 1e5)
           "sizes": [("ft", f"{m}_N{n}") for n in (10_000, 100_000) for m in NESTED if "l162" not in m]}
 SIDES = {"bb_vs_cc": (20_000, 200_000), "qcd_b_vs_light": (20_000, 100_000)}      # signal, background jets, drawn with SEED
