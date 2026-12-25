@@ -4490,3 +4490,7 @@ ft-budget-flav3-jc2b1e6-raunav,2026-12-25T18:09Z,running,"fine-tuning of the thr
 mtx2-tests-flav3a-c05b9c0-raunav,2026-12-25T18:13Z,running,three runs of the flavor groupings in every readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3a-c05b9c0-raunav.yaml
 mtx2-tests-flav3e-3ca735c-raunav,2026-12-25T18:13Z,running,jobs and readouts for three flavor runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3e-3ca735c-raunav.yaml
 mtx2-tests-flav3b-ea1cb24-raunav,2026-12-25T18:15Z,running,run counts and pretraining hours with three flavor runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3b-ea1cb24-raunav.yaml
+mtx2-tests-flav3c-e1d39fc-raunav,2026-12-25T18:29Z,running,"three runs of the flavor groupings, repeated without the missing file",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3c-e1d39fc-raunav.yaml
+mtx2-tests-flav3p-e1d39fc-raunav,2026-12-25T18:29Z,running,job specs and storage line,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3p-e1d39fc-raunav.yaml
+mtx2-tests-flav3f-b04722e-raunav,2026-12-25T18:29Z,running,three failures of flav3e repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3f-b04722e-raunav.yaml
+mtx2-tests-flav3g-b04722e-raunav,2026-12-25T18:29Z,running,job specs after the ledger rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3g-b04722e-raunav.yaml
