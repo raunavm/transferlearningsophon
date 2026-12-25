@@ -3952,3 +3952,5 @@ xbx-longer-smoke-raunav,2026-12-23T00:12Z,complete,"same run as the row of 07:26
 large-pairs-smoke-raunav,2026-12-23T00:12Z,interrupted,"same run as the row of 07:32 UTC: ran, then deleted and superseded by a smaller sample",experiments/EVAL/k8s/v2/job-large-pairs-smoke-raunav.yaml
 xbx-longer-raunav,2026-12-23T00:12Z,interrupted,"same run as the row of 07:49 UTC: 4 of 54 fits, then deleted and replaced by xbx-length-raunav",experiments/XBS/k8s/job-xbx-longer-raunav.yaml
 large-pairs-smoke2-raunav,2026-12-23T00:12Z,complete,"same run as the row of 07:50 UTC, status word of the ledger",experiments/EVAL/k8s/v2/job-large-pairs-smoke2-raunav.yaml
+eff-test-spread-raunav,2026-12-22T01:23Z,launched,"test-sample spread of the efficiencies at 1% background (tag efftest.1, CPU)",experiments/EVAL/k8s/v2/job-eff-test-spread-raunav.yaml
+eff-test-spread-raunav,2026-12-22T01:38Z,completed,"/data/results/eval/eff_test_spread.json, means equal figure 2",experiments/EVAL/k8s/v2/job-eff-test-spread-raunav.yaml
