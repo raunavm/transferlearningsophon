@@ -4168,7 +4168,7 @@ mtx2-tests-ssltab-a0ea5b0-raunav,2026-12-22T19:48Z,failed,"table tests; result: 
 mtx2-tests-ev5-1025d1b-raunav,2026-12-22T19:48Z,failed,"part 5 of 8; result: 745 passed, 307 skipped, 6 errors (all: sizes.json not there yet)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev5-1025d1b-raunav.yaml
 mtx2-tests-ev7-074b203-raunav,2026-12-22T19:48Z,failed,"part 7 of 8; result: 596 passed, 1 failed (test_fresh_cls counted 4 lines, the rate check makes 5; repaired in 06493c99)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev7-074b203-raunav.yaml
 mtx2-tests-ev8-074b203-raunav,2026-12-22T19:48Z,complete,"part 8 of 8; result: 406 passed, 4 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ev8-074b203-raunav.yaml
-jc2bal-attnsmall-43-raunav,2026-12-22T19:48Z,running,"GPU check A: attentive probe on 1e3, 1e4, 1e5 jets, 43 classes, three runs, about 2.6 GPU-h of the 40 (tag mtx-gc.1)",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-43-raunav.yaml
+jc2bal-attnsmall-43-raunav,2026-12-22T19:48Z,complete,"GPU check A: attentive probe on 1e3, 1e4, 1e5 jets, 43 classes, three runs, about 2.6 GPU-h of the 40 (tag mtx-gc.1)",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-43-raunav.yaml
 ssl-proof-search-raunav,2026-12-22T20:00Z,complete,"rehearsal: rate search and its extension, 1 V100 32 GB, 1.36 h; result: 29 of 29 steps passed",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-search-raunav.yaml
 ssl-proof-tokens-raunav,2026-12-22T20:00Z,running,"rehearsal: mean tokens, attentive probes, resonance tokens, both controls, 1 GPU, code ssl-eval 287bf151",experiments/EVAL/k8s/ssl_rehearsal/job-ssl-proof-tokens-raunav.yaml
 large-pairs-sizes-raunav,2026-12-22T20:04Z,complete,"networks fine-tuned on 1e4 and 1e5 jets scored on X->bb against X->cc, 18 networks",experiments/EVAL/k8s/v2/job-large-pairs-sizes-raunav.yaml
@@ -4401,3 +4401,92 @@ gallery-data-probe-v5-flavf1r-s3-raunav,2026-12-23T09:21Z,complete,"flavf1r-s3 s
 readout-pairs188-flavf1r-s3-raunav,2026-12-23T09:22Z,complete,"flavf1r-s3 step 7: rejections from the 188 scores (CPU, tag mtx-s4.09); complete",experiments/FT/k8s/curves/job-readout-pairs188-flavf1r-s3-raunav.yaml
 gpu-check-points-attn-small-raunav,2026-12-23T17:13Z,running,"numbers of GPU check A, 188, 17 classes complete; 43 classes with 1 of 3 runs (tag mtx-gc.1)",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-raunav.yaml
 jc2bal-attnsmall-raunav,2026-12-23T17:15Z,complete,"GPU check A, all 8 models of this job done; 5.1 GPU-h in the pods still listed",experiments/FT/k8s/jc2bal/job-jc2bal-attnsmall-raunav.yaml
+mtx2-tests-final-c149e2c-raunav,2026-12-23T17:15Z,running,"last tests before the tag mtx-s5.01: job specs against the ledger, guards, rehearsal",experiments/MTX/k8s/v2/tests/job-mtx2-tests-final-c149e2c-raunav.yaml
+mtx2-tests-final-c149e2c-raunav,2026-12-23T17:15Z,killed,"deleted after two minutes: held the slow training tests, which passed in parts at 6874e6e and 61cd590; run again without them as finala, finalb",experiments/MTX/k8s/v2/tests/job-mtx2-tests-final-c149e2c-raunav.yaml
+mtx2-tests-finala-c149e2c-raunav,2026-12-23T17:15Z,running,"last tests before the tag mtx-s5.01: job specs against the ledger, guards, checks",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finala-c149e2c-raunav.yaml
+mtx2-tests-finalb-c149e2c-raunav,2026-12-23T17:16Z,running,"last tests before the tag mtx-s5.01: rehearsal, tables, watchers",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finalb-c149e2c-raunav.yaml
+pull-host-raunav,2026-12-23T17:17Z,evicted,"its node went down at 17:16 UTC (NodeNotReady), nothing lost",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+pull-host-raunav,2026-12-23T17:17Z,relaunched,"read-only copy pod, 8 h",experiments/FIGS/k8s/job-pull-host-raunav.yaml
+mtx2-tests-finala-c149e2c-raunav,2026-12-23T17:24Z,complete,"880 passed, 1427 skipped (already launched specs), 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finala-c149e2c-raunav.yaml
+mtx2-tests-finalb-c149e2c-raunav,2026-12-23T17:24Z,complete,"143 passed, 34 skipped, 0 failed; tag mtx-s5.01 set at c149e2c",experiments/MTX/k8s/v2/tests/job-mtx2-tests-finalb-c149e2c-raunav.yaml
+gpu-check-points-attn-small-raunav,2026-12-23T17:24Z,complete,"188, 17 classes and untrained with three runs, 43 classes with one below full size; /data/results/eval/v2_attn_small/points.json",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-raunav.yaml
+render-checkpoint-302014d-raunav,2026-12-23T18:51Z,complete,"the paper with the shorter text (user 23 Dec), self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-302014d-raunav.yaml
+render-checkpoint-test-level-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUMBERS, case level: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-level-302014d-raunav.yaml
+render-checkpoint-test-below-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUMBERS, case below: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-below-302014d-raunav.yaml
+render-checkpoint-test-above-302014d-raunav,2026-12-23T18:51Z,complete,"TEST NUMBERS, case above: self-supervised parts on, new title",experiments/FIGS/k8s/job-render-checkpoint-test-above-302014d-raunav.yaml
+mtx2-tests-papera-302014d-raunav,2026-12-23T18:51Z,complete,"353 passed, 1 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-papera-302014d-raunav.yaml
+render-checkpoint-b734a0a-raunav,2026-12-23T19:00Z,complete,"the paper with fewer numbers in the text, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-b734a0a-raunav.yaml
+render-checkpoint-test-level-b734a0a-raunav,2026-12-23T19:00Z,complete,"TEST NUMBERS, case level",experiments/FIGS/k8s/job-render-checkpoint-test-level-b734a0a-raunav.yaml
+render-checkpoint-test-below-b734a0a-raunav,2026-12-23T19:01Z,complete,"TEST NUMBERS, case below",experiments/FIGS/k8s/job-render-checkpoint-test-below-b734a0a-raunav.yaml
+render-checkpoint-test-above-b734a0a-raunav,2026-12-23T19:01Z,complete,"TEST NUMBERS, case above",experiments/FIGS/k8s/job-render-checkpoint-test-above-b734a0a-raunav.yaml
+render-checkpoint-88d5faf-raunav,2026-12-23T19:06Z,complete,"the paper, self-supervised parts off: table A3 on its side, figure 4 earlier",experiments/FIGS/k8s/job-render-checkpoint-88d5faf-raunav.yaml
+mtx2-tests-evm-4955612-raunav,2026-12-23T19:05Z,complete,"merged text; fresh-layer control cells for runs 2 and 3: 139 passed, 1 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evm-4955612-raunav.yaml
+mtx2-tests-full1-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 535 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full1-a2720f8-raunav.yaml
+mtx2-tests-full2-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 531 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full2-a2720f8-raunav.yaml
+mtx2-tests-full3-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 306 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full3-a2720f8-raunav.yaml
+mtx2-tests-full4-a2720f8-raunav,2026-12-23T19:11Z,complete,"whole suite on the text with fewer numbers; 1023 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full4-a2720f8-raunav.yaml
+render-checkpoint-5fb33b9-raunav,2026-12-23T19:17Z,complete,"final render, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-5fb33b9-raunav.yaml
+render-checkpoint-test-level-5fb33b9-raunav,2026-12-23T19:18Z,complete,"final render, test-level",experiments/FIGS/k8s/job-render-checkpoint-test-level-5fb33b9-raunav.yaml
+render-checkpoint-test-below-5fb33b9-raunav,2026-12-23T19:19Z,complete,"final render, test-below",experiments/FIGS/k8s/job-render-checkpoint-test-below-5fb33b9-raunav.yaml
+render-checkpoint-test-above-5fb33b9-raunav,2026-12-23T19:24Z,complete,"final render, test-above",experiments/FIGS/k8s/job-render-checkpoint-test-above-5fb33b9-raunav.yaml
+mtx2-tests-full5-5fb33b9-raunav,2026-12-23T19:26Z,complete,"whole suite on the text with fewer numbers; 751 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full5-5fb33b9-raunav.yaml
+mtx2-tests-full6-5fb33b9-raunav,2026-12-23T19:28Z,complete,"whole suite on the text with fewer numbers; 377 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full6-5fb33b9-raunav.yaml
+mtx2-tests-full7-5fb33b9-raunav,2026-12-23T19:29Z,complete,"whole suite on the text with fewer numbers; 594 passed, 1 failed (index test, repaired in 7d7d51e8)",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full7-5fb33b9-raunav.yaml
+mtx2-tests-full8-5fb33b9-raunav,2026-12-23T19:35Z,complete,"whole suite on the text with fewer numbers; 403 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-full8-5fb33b9-raunav.yaml
+mtx2-tests-paperb-5fb33b9-raunav,2026-12-23T20:13Z,complete,"the paper's tests at the final commit; 354 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperb-5fb33b9-raunav.yaml
+mtx2-tests-evn-7012891-raunav,2026-12-23T20:14Z,complete,"final paper text merged; 139 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-evn-7012891-raunav.yaml
+mtx2-tests-idx-7d7d51e-raunav,2026-12-23T20:14Z,complete,"index test repaired; 128 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-idx-7d7d51e-raunav.yaml
+mtx2-tests-idxe-4f023e9-raunav,2026-12-23T20:14Z,complete,"index test repaired; 128 passed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-idxe-4f023e9-raunav.yaml
+gpu-check-points-attn-small-all-raunav,2026-12-23T21:15Z,complete,"the small-sample probes with all three 43-class runs, second file points_all.json",experiments/FT/k8s/jc2bal/job-gpu-check-points-attn-small-all-raunav.yaml
+render-checkpoint-7a865df-raunav,2026-12-23T21:21Z,complete,"43-class row in the small-sample table",experiments/FIGS/k8s/job-render-checkpoint-7a865df-raunav.yaml
+mtx2-tests-paperc-7a865df-raunav,2026-12-23T21:21Z,complete,"43-class row in the small-sample table; 482 passed, 19 skipped, 0 failed",experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperc-7a865df-raunav.yaml
+render-checkpoint-ccf8faa-raunav,2026-12-23T21:59Z,launched,"text flow, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-ccf8faa-raunav.yaml
+render-checkpoint-test-above-ccf8faa-raunav,2026-12-23T21:59Z,launched,"text flow, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-ccf8faa-raunav.yaml
+render-checkpoint-test-below-ccf8faa-raunav,2026-12-23T21:59Z,launched,"text flow, below",experiments/FIGS/k8s/job-render-checkpoint-test-below-ccf8faa-raunav.yaml
+render-checkpoint-test-level-ccf8faa-raunav,2026-12-23T22:00Z,launched,"text flow, level",experiments/FIGS/k8s/job-render-checkpoint-test-level-ccf8faa-raunav.yaml
+mtx2-tests-paperd-ccf8faa-raunav,2026-12-23T22:00Z,running,text flow,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperd-ccf8faa-raunav.yaml
+mtx2-tests-papere-ccf8faa-raunav,2026-12-23T22:08Z,running,text flow,experiments/MTX/k8s/v2/tests/job-mtx2-tests-papere-ccf8faa-raunav.yaml
+render-checkpoint-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-058199a-raunav.yaml
+render-checkpoint-test-above-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-058199a-raunav.yaml
+render-checkpoint-test-below-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, below",experiments/FIGS/k8s/job-render-checkpoint-test-below-058199a-raunav.yaml
+render-checkpoint-test-level-058199a-raunav,2026-12-23T22:09Z,launched,"text flow, level",experiments/FIGS/k8s/job-render-checkpoint-test-level-058199a-raunav.yaml
+mtx2-tests-paperf-058199a-raunav,2026-12-23T22:09Z,running,text flow,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperf-058199a-raunav.yaml
+mtx2-tests-evo-9190345-raunav,2026-12-23T22:19Z,running,text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evo-9190345-raunav.yaml
+pull-host-raunav,2026-12-24T00:55Z,deleted,own copy pod about to expire,experiments/FIGS/k8s/job-pull-host-raunav.yaml
+pull-host-raunav,2026-12-24T00:55Z,launched,copy pod renewed,experiments/FIGS/k8s/job-pull-host-raunav.yaml
+render-checkpoint-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-8419ec5-raunav.yaml
+render-checkpoint-test-above-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-8419ec5-raunav.yaml
+render-checkpoint-test-below-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, below",experiments/FIGS/k8s/job-render-checkpoint-test-below-8419ec5-raunav.yaml
+render-checkpoint-test-level-8419ec5-raunav,2026-12-24T01:11Z,launched,"mass target as an objective, level",experiments/FIGS/k8s/job-render-checkpoint-test-level-8419ec5-raunav.yaml
+mtx2-tests-paperg-8419ec5-raunav,2026-12-24T01:11Z,running,mass target as an objective,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperg-8419ec5-raunav.yaml
+render-checkpoint-6bfd1b0-raunav,2026-12-24T01:37Z,launched,"abstract order, self-supervised parts off",experiments/FIGS/k8s/job-render-checkpoint-6bfd1b0-raunav.yaml
+render-checkpoint-test-above-6bfd1b0-raunav,2026-12-24T01:37Z,launched,"abstract order, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-6bfd1b0-raunav.yaml
+render-checkpoint-test-below-6bfd1b0-raunav,2026-12-24T01:37Z,launched,"abstract order, below",experiments/FIGS/k8s/job-render-checkpoint-test-below-6bfd1b0-raunav.yaml
+render-checkpoint-test-level-6bfd1b0-raunav,2026-12-24T01:37Z,launched,"abstract order, level",experiments/FIGS/k8s/job-render-checkpoint-test-level-6bfd1b0-raunav.yaml
+mtx2-tests-paperh1-6bfd1b0-raunav,2026-12-24T01:37Z,running,abstract order,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperh1-6bfd1b0-raunav.yaml
+mtx2-tests-paperh2-6bfd1b0-raunav,2026-12-24T01:37Z,running,abstract order,experiments/MTX/k8s/v2/tests/job-mtx2-tests-paperh2-6bfd1b0-raunav.yaml
+mtx2-tests-evp-3b0ecd3-raunav,2026-12-24T01:49Z,running,text merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-evp-3b0ecd3-raunav.yaml
+mtx2-mpmcfm-s1-raunav,2026-12-24T06:57Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-mpmcfm-s1-raunav.yaml
+mtx2-mpmcfm-s2-raunav,2026-12-24T06:58Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-mpmcfm-s2-raunav.yaml
+mtx2-mpmcfm-s3-raunav,2026-12-24T06:59Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-mpmcfm-s3-raunav.yaml
+mtx2-flavf1-s3-raunav,2026-12-24T07:00Z,relaunched,"V100 nodes at Humboldt closed, pods evicted; then ry-gpu-08 lost a GPU; same spec with ry-gpu-08 excluded, resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-flavf1-s3-raunav.yaml
+mtx2-mpmcfm-s2-raunav,2026-12-24T17:12Z,failed,"attempt of 15:02 on a TITAN RTX (24 GB): epoch 31 trained (loss 1.70140), then out of GPU memory in the gradient diagnostic at the end of the epoch, epoch not saved; 2.2 GPU-h lost; first failed attempt after epoch 30",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-mpmcfm-s2-raunav.yaml
+mtx2-mpmcfm-s1-raunav,2026-12-24T17:14Z,relaunched,"24 GB cards (RTX 3090, TITAN RTX) taken off the GPU list: the diagnostic needs more memory; nothing else changed; resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224b/job-mtx2-mpmcfm-s1-raunav.yaml
+mtx2-mpmcfm-s2-raunav,2026-12-24T17:15Z,relaunched,"24 GB cards (RTX 3090, TITAN RTX) taken off the GPU list: the diagnostic needs more memory; nothing else changed; resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224b/job-mtx2-mpmcfm-s2-raunav.yaml
+mtx2-mpmcfm-s3-raunav,2026-12-24T17:16Z,relaunched,"24 GB cards (RTX 3090, TITAN RTX) taken off the GPU list: the diagnostic needs more memory; nothing else changed; resumes from its last complete epoch",experiments/MTX/k8s/v2/relaunch_1224b/job-mtx2-mpmcfm-s3-raunav.yaml
+mtx2-mpmcfm-s1-raunav,2026-12-24T17:17Z,relaunched,moved to the A100 queue (1 of our 8) so that the three runs wait in two queues; nothing else changed; resumes after epoch 31,experiments/MTX/k8s/v2/relaunch_1224c/job-mtx2-mpmcfm-s1-raunav.yaml
+mtx2-mpmcfm-s1-raunav,2026-12-24T17:46Z,running,"A100 80GB PCIe, nautilus-it-gpu08; resumed after epoch 31",experiments/MTX/k8s/v2/relaunch_1224c/job-mtx2-mpmcfm-s1-raunav.yaml
+mtx2-mpmcfm-s2-raunav,2026-12-24T17:48Z,relaunched,"moved to the A100 queue (2 of our 8), run 1 got one after 29 min; nothing else changed; resumes after epoch 30",experiments/MTX/k8s/v2/relaunch_1224c/job-mtx2-mpmcfm-s2-raunav.yaml
+mtx2-mpmcfm-s3-raunav,2026-12-24T19:34Z,relaunched,CPU request 8 -> 3 (limit 3.6; measured use 1.8 to 2.5) so that it fits beside a free L40; nothing else changed; resumes after epoch 30,experiments/MTX/k8s/v2/relaunch_1224d/job-mtx2-mpmcfm-s3-raunav.yaml
+mtx2-mpmcfm-s2-raunav,2026-12-24T19:40Z,relaunched,"A100 queue, CPU request 8 -> 3 (limit 3.6); 2 min before with 4 CPU in the L40 queue; nothing else changed; resumes after epoch 30",experiments/MTX/k8s/v2/relaunch_1224d/job-mtx2-mpmcfm-s2-raunav.yaml
+mtx2-mpmcfm-s3-raunav,2026-12-25T00:33Z,relaunched,"moved from the L40 to the A100 queue (3 of our 8), CPU 4 (limit 4.8) because 3.6 throttles run 2; nothing else changed; resumes after epoch 30",experiments/MTX/k8s/v2/relaunch_1225/job-mtx2-mpmcfm-s3-raunav.yaml
+ssl-epprobe-e039-raunav,2026-12-25T04:07Z,running,"epoch-40 probe of self-supervised run 1 (state 39), CPU; recorded only, no stop rule",experiments/EVAL/k8s/job-ssl-epprobe-e039-raunav.yaml
+ssl-epprobe-e039-raunav,2026-12-25T05:02Z,complete,"epoch 40 of mtx-mpmcfm-s1: mean-token 188-class accuracy 0.2143 (epoch 20 0.2095, epoch 10 0.2018; untrained 0.0674, 188-class model 0.3699), Rej90 bb vs cc 8.12 +- 0.31 (6.87 +- 0.24, 6.70 +- 0.23), |d0| gain 0.0937 nats; pass, recorded only",experiments/EVAL/k8s/job-ssl-epprobe-e039-raunav.yaml
+mtx2-mpmcfm-s3-raunav,2026-12-25T06:03Z,running,"started on an A100 80GB (nautilus-it-gpu08), resumed after epoch 30",experiments/MTX/k8s/v2/relaunch_1225/job-mtx2-mpmcfm-s3-raunav.yaml
+mtx2-flavf1-s3-raunav,2026-12-25T18:01Z,complete,"third run, b-quark boundary: DONE, 80 epochs, validation accuracy .7428 (epoch 76)",experiments/MTX/k8s/v2/relaunch_1224/job-mtx2-flavf1-s3-raunav.yaml
+jc2bal-x-flavf1-s3-raunav,2026-12-25T18:04Z,running,"flavf1-s3 step 1: features of the balanced sets (GPU ~3 h, tag mtx-s4.09)",experiments/FT/k8s/jc2bal/job-jc2bal-x-flavf1-s3-raunav.yaml
+jc2bal-attn-flavf1-s3-raunav,2026-12-25T18:05Z,running,"flavf1-s3 step 2: attentive probe (GPU ~2.2 h, tag mtx-s4.09)",experiments/FT/k8s/jc2bal/job-jc2bal-attn-flavf1-s3-raunav.yaml
+ft-budget-flav3-jc2b1e6-raunav,2026-12-25T18:09Z,running,"fine-tuning of the three third flavor runs on JetClass-II 1e6, recipe and tag of the other six (mtx-s3.36); ~25 GPU-h, flavor total ~292 of 300; no retry",experiments/FT/k8s/budget/job-ft-budget-flav3-jc2b1e6-raunav.yaml
+mtx2-tests-flav3a-c05b9c0-raunav,2026-12-25T18:13Z,running,three runs of the flavor groupings in every readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3a-c05b9c0-raunav.yaml
+mtx2-tests-flav3e-3ca735c-raunav,2026-12-25T18:13Z,running,jobs and readouts for three flavor runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3e-3ca735c-raunav.yaml
+mtx2-tests-flav3b-ea1cb24-raunav,2026-12-25T18:15Z,running,run counts and pretraining hours with three flavor runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3b-ea1cb24-raunav.yaml

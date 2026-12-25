@@ -239,7 +239,8 @@ def test_the_pair_curves_refuse_other_test_jets_and_another_models_cell(tmp_path
     rec = {k: {"dir": c, "accuracy": 1.0} for k, c in own.items()}
     monkeypatch.setattr(R, "SSL_FT_METRICS", lambda: {"cells": rec})
     monkeypatch.setattr(R.importlib.util, "module_from_spec", lambda s: types.SimpleNamespace(
-        paper_cells=lambda *a: {"mtx-l188-s1": own[f"leg_jc2b/{SSL[1][4:]}/N1000000/s1"]}, ssl_readout_cells=lambda: own))
+        paper_cells=lambda *a: {"mtx-l188-s1": own[f"leg_jc2b/{SSL[1][4:]}/N1000000/s1"]}, ssl_readout_cells=lambda: own,
+        flav_third_cells=dict))
     monkeypatch.setattr(R.importlib.util, "spec_from_file_location",
                         lambda *a: types.SimpleNamespace(loader=types.SimpleNamespace(exec_module=lambda m: None)))
     a = types.SimpleNamespace(mode="ft", models=list(SSL), family="pairs188_ft")
