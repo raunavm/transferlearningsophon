@@ -334,7 +334,8 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
         spec = importlib.util.spec_from_file_location("build_ft_budget_jobs", REPO / "scripts/build_ft_budget_jobs.py")
         bfb = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(bfb)
-        cells = {m: pathlib.Path(c) for m, c in bfb.paper_cells("jc2b", 1_000_000).items()}
+        third = bfb.flav_third_cells()
+        cells = {m: pathlib.Path(c) for m, c in {**bfb.paper_cells("jc2b", 1_000_000), **third}.items()}
         if any(m in SSL_RUNS for m in a.models):
             cells.update({f"mtx-{k.split('/')[1]}": pathlib.Path(c) for k, c in bfb.ssl_readout_cells().items()
                           if k.startswith("leg_jc2b/") and k.endswith("/N1000000/s1")})
@@ -369,6 +370,8 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
                 if rec["dir"] != str(cell):
                     raise SystemExit(f"FATAL: {model}: the read-out scored {rec['dir']}, not {cell}")
                 want = rec["accuracy"]
+            elif model in third:       # not in fixed_metrics; the attempt that trained the cell scored its own logits
+                want = float(np.mean(z.argmax(1) == y))
             else:
                 rel = re.search(r"(leg_[^/]+/.+)$", str(cell)).group(1)
                 want = FT_METRICS()["cells"][rel]["accuracy"]

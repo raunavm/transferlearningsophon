@@ -224,11 +224,13 @@ def attentive_settings(data: pathlib.Path, models: list) -> dict:
 def flavor(data: pathlib.Path, runs: dict) -> dict:
     """The X->bb efficiency at 1% X->cc of the three flavor-boundary groupings with the attentive probe and after
     fine-tuning, mean +- SD."""
+    import flav_third
+    third = flav_third.third(pathlib.Path(__file__).resolve().parents[2], data)
     out = {}
     for arm, w in (("FLAV_F0", "FlavZero"), ("FLAV_F1R", "FlavOneR"), ("FLAV_F1", "FlavOne")):
         for r in ("Attn", "Ft"):
             v = [100 * json.loads((data / EFF_DIRS[r] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
-                 for m in runs[arm]]
+                 for m in [*runs[arm], *third.get(arm, [])]]
             out[f"VReadEff{r}Bb{w}"] = cell(v)
     return out
 

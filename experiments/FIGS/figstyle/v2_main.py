@@ -601,10 +601,19 @@ def _start_at_188(fig, step: float | None = None) -> None:
             lambda t, _, d=1 if st >= 0.1 else 2: f"{t:.{d}f}" if t <= 1 + 1e-9 else ""))
 
 
+def flavor_third(net: str) -> list:
+    """The third run of a flavor-boundary grouping once all three are in the paper's data (flav_third), else none."""
+    import flav_third
+    return flav_third.third(C.P.REPO, C.P.DATA).get(net, [])
+
+
 def pair_curves(docs: dict, net: str, key: str):
     """(eps_S, the runs' rejection, runs x points) of a label set's pair curve where every run lets at least 20
     background jets through (the curve files' cut, mlst_v4.roc_series); None with fewer than two runs."""
-    series = [s for m in R._models(docs, net, key) if m in docs and (s := M.V4.roc_series(docs[m], key)) is not None]
+    third = flavor_third(net)
+    if any(m not in docs or key not in docs[m]["curves"] for m in third):
+        raise SystemExit(f"FATAL: {net} {key}: no curve of {third}")
+    series = [s for m in [*R._models(docs, net, key), *third] if m in docs and (s := M.V4.roc_series(docs[m], key)) is not None]
     if len(series) < 2:
         return None
     eps = np.asarray(series[0][0], float)
@@ -1685,8 +1694,13 @@ def chosen_epochs() -> dict:
     """{run: the 0-based epoch of its checkpoint}, from the build's record of the checkpoint each run is evaluated at,
     each the epoch of the highest validation accuracy among the last LAST (the build stops otherwise)."""
     runs = json.loads(CKPT.read_text())["runs"]
+    third = [m for net in BOUND_NETS for m in flavor_third(net)]
+    if third:
+        runs |= json.loads(CKPT.with_name("identity_flavor3.json").read_text())["runs"]
     docs = M._load(C.P.DATA / "compute")
     out = {}
+    if any(m not in runs for m in third):
+        raise SystemExit(f"FATAL: no checkpoint record of {third}")
     for m, r in runs.items():
         e = int(re.search(r"epoch-(\d+)", r["best70"]).group(1))
         if m in docs:
@@ -1704,6 +1718,7 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
     above, the y range the data's (coordinator 2026-12-11; ledger 37, 1.7 and part 3: no per-run ticks)."""
     chosen_epochs()                     # the build's checkpoints are the best of the last ten epochs
     docs, runs = M._load(C.P.DATA / "compute"), M._pooled(C.RUNS)
+    runs = {**runs, **{net: [*runs[net], *flavor_third(net)] for net in BOUND_NETS}}
     w, left, top = 11.0, 2.4, 2.2             # top: the legend's four rows (RWGFIGS 6: no empty band)
     h = 0.7 * w
     fig = S.figure_cm(S.PRINT_W, top + h + 1.25)
@@ -1947,7 +1962,7 @@ def big_curves(readout: str) -> dict:
         x = have[BBCC][readout]["0.9"]["sets"].get(name)
         if x is None:
             raise SystemExit(f"FATAL: large_pairs/rejection.json: no {name}")
-        got = [c[1][int(np.argmin(np.abs(c[0] - 0.9)))] for m in R._models(docs, net, BBCC)
+        got = [c[1][int(np.argmin(np.abs(c[0] - 0.9)))] for m in [*R._models(docs, net, BBCC), *flavor_third(net)]
                for c in [M.V4.roc_series(docs[m], BBCC)]]
         if len(got) != x["runs"] or not np.allclose(got, x["rejection"], rtol=0.02):      # one jet at the threshold: under 1%
             raise SystemExit(f"FATAL: {d.name} {net}: rejections {got} at 90% efficiency, the table's {x['rejection']}")

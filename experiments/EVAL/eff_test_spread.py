@@ -22,8 +22,8 @@ PAIRS = ("bb_vs_cc", "qcd_b_vs_light")
 SETS = {"L188": ("l188-s1", "l188-s2", "l188-s3"), "L162": ("l162-s1", "l162-s2", "l162-s3"),
         "R42_Q1": ("r42q1-s1", "r42q1-s2", "r42q1-s3"), "R16_Q1": ("r16q1-s1", "r16q1-s2", "r16q1-s3"),
         "RAND": ("rand2p1-s1", "rand2p2-s2", "rand2p3-s1", "rand2p4-s2", "rand2p5-s2"),
-        "FLAV_F0": ("flavf0-s1", "flavf0-s2"), "FLAV_F1R": ("flavf1r-s1", "flavf1r-s2"),
-        "FLAV_F1": ("flavf1-s1", "flavf1-s2")}
+        "FLAV_F0": ("flavf0-s1", "flavf0-s2", "flavf0-s3"), "FLAV_F1R": ("flavf1r-s1", "flavf1r-s2", "flavf1r-s3"),
+        "FLAV_F1": ("flavf1-s1", "flavf1-s2", "flavf1-s3")}
 DIFFS = (("L188", "L162"), ("L162", "R42_Q1"), ("R42_Q1", "R16_Q1"), ("L188", "R16_Q1"), ("R42_Q1", "RAND"),
          ("FLAV_F1", "FLAV_F1R"), ("FLAV_F1R", "FLAV_F0"), ("FLAV_F1", "FLAV_F0"))
 EPS_B = 0.01
@@ -71,7 +71,7 @@ def main(argv=None) -> int:
     spec = importlib.util.spec_from_file_location("build_ft_budget_jobs", REPO / "scripts/build_ft_budget_jobs.py")
     bfb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bfb)
-    cells = bfb.paper_cells("jc2b", 1_000_000)
+    cells = {**bfb.paper_cells("jc2b", 1_000_000), **bfb.flav_third_cells()}
     sides = rp.pair_sides188()
     y_ref, jets, res = None, {}, {w: {p: {} for p in PAIRS} for w in READOUTS}
     for w, mode in READOUTS.items():

@@ -56,7 +56,7 @@ def test_the_third_runs_and_their_file_names_are_the_builders():
 
 def _products(data: pathlib.Path, models) -> None:
     """Every product of the given third runs: v5 fits with an accuracy, the Rej90 files (S3_REJ or 50), placeholders
-    for the pair curves and the pretraining record (the gate reads only that they exist)."""
+    for the curves and the pretraining record (the gate reads only that they exist)."""
     for m in models:
         a = FT.arm(m)
         f = FT.fits_file(data, m)
@@ -70,7 +70,7 @@ def _products(data: pathlib.Path, models) -> None:
             g = FT.e38_file(data, p, m)
             g.parent.mkdir(parents=True, exist_ok=True)
             g.write_text(json.dumps({"models": {m: rec}, "pair": p}))
-        for p in FT.products(data, m)[-2:]:
+        for p in FT.products(data, m)[1 + len(FT.E38_PAIRS):]:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text("{}")
 
@@ -270,3 +270,30 @@ def test_readout_gap_of_a_third_run_is_against_the_188_run_of_seed_three():
     st = RT.stats(vals, {1: 42.0, 2: 42.0, 3: 42.0})
     assert st["mean"] == pytest.approx(np.mean([40, 41, 43])) and st["sd"] == pytest.approx(np.std([40, 41, 43], ddof=1))
     assert st["gap"] == pytest.approx(np.mean([-2, -1, 1])) and st["gap_sd"] == pytest.approx(np.std([-2, -1, 1], ddof=1))
+
+
+def test_the_third_runs_cells_are_the_other_runs_recipe():
+    """fixed_rate/leg_jc2b/<run>/N1000000/s1, as the six cells of runs 1 and 2, and the launched job writes these."""
+    B = _load("build_ft_budget_jobs_fp3", "scripts/build_ft_budget_jobs.py")
+    third, paper = B.flav_third_cells(), B.paper_cells("jc2b", 1_000_000)
+    assert third == {m: paper[m.replace("-s3", "-s1")].replace("-s1/", "-s3/") for m in THIRD.values()}
+    assert not set(third) & set(paper)
+
+
+def test_the_efficiencies_take_the_third_runs(tmp_path):
+    """Table A3's lower block: mean and SD of three runs once every product is there, of two before."""
+    import v2_readouts as VR
+    d = tmp_path / "v2"
+    eff = {m: 0.90 + 0.01 * int(m[-1]) for a in THIRD for m in [*RUNS[a], THIRD[a]]}
+    def curves(models):
+        for m in models:
+            for rel in VR.EFF_DIRS.values():
+                f = d / rel / f"{m}.json"
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(json.dumps({"curves": {"bb_vs_cc": {VR.EFF_KEY: eff[m]}}}))
+    curves(m for a in THIRD for m in RUNS[a])
+    assert VR.flavor(d, RUNS)["VReadEffFtBbFlavZero"] == VR.cell([91.0, 92.0])
+    shutil.copytree(DATA / "e38", d / "e38")
+    _products(d, THIRD.values())
+    curves(THIRD.values())
+    assert VR.flavor(d, RUNS)["VReadEffAttnBbFlavOne"] == VR.cell([91.0, 92.0, 93.0])
