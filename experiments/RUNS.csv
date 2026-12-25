@@ -4487,3 +4487,6 @@ mtx2-flavf1-s3-raunav,2026-12-25T18:01Z,complete,"third run, b-quark boundary: D
 jc2bal-x-flavf1-s3-raunav,2026-12-25T18:04Z,running,"flavf1-s3 step 1: features of the balanced sets (GPU ~3 h, tag mtx-s4.09)",experiments/FT/k8s/jc2bal/job-jc2bal-x-flavf1-s3-raunav.yaml
 jc2bal-attn-flavf1-s3-raunav,2026-12-25T18:05Z,running,"flavf1-s3 step 2: attentive probe (GPU ~2.2 h, tag mtx-s4.09)",experiments/FT/k8s/jc2bal/job-jc2bal-attn-flavf1-s3-raunav.yaml
 ft-budget-flav3-jc2b1e6-raunav,2026-12-25T18:09Z,running,"fine-tuning of the three third flavor runs on JetClass-II 1e6, recipe and tag of the other six (mtx-s3.36); ~25 GPU-h, flavor total ~292 of 300; no retry",experiments/FT/k8s/budget/job-ft-budget-flav3-jc2b1e6-raunav.yaml
+mtx2-tests-flav3a-c05b9c0-raunav,2026-12-25T18:13Z,running,three runs of the flavor groupings in every readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3a-c05b9c0-raunav.yaml
+mtx2-tests-flav3e-3ca735c-raunav,2026-12-25T18:13Z,running,jobs and readouts for three flavor runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3e-3ca735c-raunav.yaml
+mtx2-tests-flav3b-ea1cb24-raunav,2026-12-25T18:15Z,running,run counts and pretraining hours with three flavor runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3b-ea1cb24-raunav.yaml
