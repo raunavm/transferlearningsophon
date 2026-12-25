@@ -6768,13 +6768,21 @@ def table_compute_stages(comp, runs, fmt_int, extra=(), ft_h=None) -> str:
     return "\n".join(lines + [r"\bottomrule", r"\end{tabular}", ""])
 
 
-def compute_macros(em, comp, runs, hours, index, fmt_int, extra=()) -> None:
+def flavor_third_runs(root, data) -> list[str]:
+    """The flavor-boundary groupings' third runs once the paper uses them (flav_third.third), else none."""
+    spec = importlib.util.spec_from_file_location("flav_third", pathlib.Path(__file__).resolve().parent / "flav_third.py")
+    spec.loader.exec_module(ft := importlib.util.module_from_spec(spec))
+    return [m for ms in ft.third(root, data).values() for m in ms]
+
+
+def compute_macros(em, comp, runs, hours, index, fmt_int, extra=(), third=()) -> None:
+    """third: the flavor-boundary groupings' third runs, counted in the text's pretraining hours and GPU types."""
     total = collections.Counter()
     for arm in MAIN:
         total.update(hours.get(arm, {}))
     top = max(total, key=total.get) if total else None
     shares = [hours[a][top] / sum(hours[a].values()) for a in MAIN if a in hours] if top else []
-    paper = round(sum(h for arm in hours.values() for h in arm.values()))
+    paper = round(sum(h for arm in hours.values() for h in arm.values()) + sum(_pretraining_hours(comp, third).values()))
     em.macro("ComputeTotalGpuHours", fmt_int(paper), index, "GPU-hours of every reported pretraining run, training and "
              "validation passes")
     # tab:compute's pretraining row as printed, the kinematic-only model included (extra; _printed_hours)
@@ -6789,7 +6797,7 @@ def compute_macros(em, comp, runs, hours, index, fmt_int, extra=()) -> None:
              "highest share of a label set's GPU-hours on that type")
     paper_runs = set(_pretrained(runs))
     em.macro("ComputeRunsDone", str(len(paper_runs & set(comp))), index, "paper runs with a compute record (count)")
-    types = sorted({gpu_name(e["device"]) for m, c in comp.items() if m in paper_runs for e in c["epochs"]})
+    types = sorted({gpu_name(e["device"]) for m, c in comp.items() if m in paper_runs | set(third) for e in c["epochs"]})
     t = ", ".join(types[:-1]) + " and " + types[-1] if len(types) > 1 else (types[0] if types else r"\pending{compute}")
     em.macro("ComputeGpuTypes", t, index, "GPU types any finished paper run trained on")
     em.macro("MlstComputeGpuTypes", t, index, "GPU types of the pretraining runs the paper reports")
@@ -9269,7 +9277,8 @@ def build(em, root: pathlib.Path, missing: list, fmt_pm, fmt_int, words) -> dict
         out["tables/compute_full.tex"] = body.replace("__CAPTION__", printed_caption("compute_full"))
         out["tables/compute.tex"] = _float("compute", table_compute_stages(comp, runs, fmt_int,
                                                                            extra=((LABEL["KIN"], KIN_MODEL),), ft_h=fth))
-        compute_macros(em, comp, runs, hours, index, fmt_int, extra=((LABEL["KIN"], KIN_MODEL),))
+        compute_macros(em, comp, runs, hours, index, fmt_int, extra=((LABEL["KIN"], KIN_MODEL),),
+                       third=flavor_third_runs(root, data))
         ft_hours_macros(em, fth, index, fmt_int)
         if len(set(pre_runs) & set(comp)) < len(pre_runs):
             missing.append(f"compute records: {len(set(pre_runs) & set(comp))} of {len(pre_runs)} paper runs")
