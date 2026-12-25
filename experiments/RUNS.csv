@@ -4496,3 +4496,5 @@ mtx2-tests-flav3f-b04722e-raunav,2026-12-25T18:29Z,running,three failures of fla
 mtx2-tests-flav3g-b04722e-raunav,2026-12-25T18:29Z,running,job specs after the ledger rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3g-b04722e-raunav.yaml
 mtx2-tests-flav3q-798699f-raunav,2026-12-25T18:38Z,running,job specs after the ledger row,experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3q-798699f-raunav.yaml
 ckpt-identity-flavor3-raunav,2026-12-25T18:38Z,running,"checkpoint epochs of the third flavor runs (tag mtx-s5.03, CPU), for figure B1",experiments/EVAL/k8s/v2/job-ckpt-identity-flavor3-raunav.yaml
+ckpt-identity-flavor3-raunav,2026-12-25T18:41Z,complete,"3 of 3 runs: bestval is best70's file; identity_flavor3.json written",experiments/EVAL/k8s/v2/job-ckpt-identity-flavor3-raunav.yaml
+mtx2-tests-flav3q-798699f-raunav,2026-12-25T18:41Z,complete,"645 passed, 1393 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-flav3q-798699f-raunav.yaml
