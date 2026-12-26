@@ -167,7 +167,7 @@ def _third_rej90(FT, data: pathlib.Path, pair: str, flav: dict, third: dict) -> 
 
 def e2(R, root: pathlib.Path, data: pathlib.Path, runs: dict) -> tuple[dict, list, str]:
     """Rej90 for the seven pairs and every label set: the nested sets and the random groupings from pairs_rej90/, the
-    flavor-boundary groupings from e38/rej90_flav_<pair>.json (two runs each), X->gg vs X->qq included (boot-e38gg,
+    flavor-boundary groupings from e38/rej90_flav_<pair>.json (runs 1 and 2), X->gg vs X->qq included (boot-e38gg,
     user 2026-12-12), and each grouping's third run from its own e38/rej90_flav_<pair>_<run>.json once flav_third finds
     every third run pulled (LEDGER 2026-12-21). Status from the label maps (mlst_results.merge_status; X->gg vs X->qq
     from the ledger 33 export, which has none for the flavor-boundary groupings: blank)."""

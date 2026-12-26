@@ -829,8 +829,7 @@ C2_NETS = ("L188", "FLAV_F1", "FLAV_F1R", "FLAV_F0", "R16_Q1")     # 188 and 17 
 
 
 def draw_figC2_flavor(path: pathlib.Path) -> None:
-    """Fig. C2 (coordinator 2026-12-11): X->bb against X->cc for the three flavor-boundary groupings (two runs each, so
-    wide bands, drawn as they are) with the 188- and 17-class models, the layout of one column of Fig. 6."""
+    """Fig. C2 (coordinator 2026-12-11): X->bb against X->cc for the three flavor-boundary groupings with the 188- and 17-class models, the layout of one column of Fig. 6."""
     docs = R._family("pairs")
     w, h, rh, left, top = 7.6, 4.4, 1.9, (S.PRINT_W - 7.6) / 2 + 0.4, 1.55
     fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
@@ -1937,7 +1936,7 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
 
 
 # Fig. 3 (user RW-E): X->bb against X->cc for every pretraining label set, as Fig. 5(a, b): (a) the nested label sets
-# and the random groupings, (b) the flavor-boundary groupings (two runs each) with 188 and 17 classes as thin references
+# and the random groupings, (b) the flavor-boundary groupings with 188 and 17 classes as thin references
 # (label set, its name, colour, marker): not the random groupings' orange diamond of Fig. 2
 BOUND_SETS = (("FLAV_F0", "no flavor boundary", "#444444", "o"),
               ("FLAV_F1R", "random flavor boundary", "#882E72", "^"),

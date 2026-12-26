@@ -1,0 +1,17 @@
+{
+ "eps_s": 0.9,
+ "models": {
+  "mtx-flavf1r-s3": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf1r-s3/best70/jc2bal_pairs_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 1266,
+   "n_sig": 200000,
+   "rej90": 157.97788309636653,
+   "rows_sha256": "edea1bee531422c306744dc50add2c09a14c2d3810fd63d45bda3d625a8ae33d"
+  }
+ },
+ "pair": "bb_vs_cc",
+ "script": "experiments/EVAL/pairs_rej90.py",
+ "script_sha256": "ccf86920e1e58435005f21ea93d8d0ca2d14da97d31513bb3274dd84c17dd5c3",
+ "signal": "y == 1"
+}

@@ -1327,6 +1327,18 @@ def test_curves_of_one_key_scored_on_different_jets_another_cut_or_another_grid_
         M.V4.load_roc(tmp_path / "g")
 
 
+def test_a_grid_with_more_points_is_cut_to_the_shared_ones():
+    """The third flavor-boundary runs' curves have six points more: the same values at the shared points, nothing else
+    changed; grids that do not hold each other stay as they are (load_roc stops)."""
+    a = {"eps_grid": [0.1, 0.9], "curves": {"bb": {"rejection": [9.0, 3.0], "n_bkg_pass": [1, 3], "auc": 0.8}}}
+    b = {"eps_grid": [0.1, 0.5, 0.9], "curves": {"bb": {"rejection": [8.0, 5.0, 2.0], "n_bkg_pass": [1, 2, 4], "auc": 0.7}}}
+    got = M.V4._shared_grid({"a": a, "b": b})
+    assert got["a"] is a and got["b"] == {"eps_grid": [0.1, 0.9], "curves": {
+        "bb": {"rejection": [8.0, 2.0], "n_bkg_pass": [1, 4], "auc": 0.7}}}
+    c = {**b, "eps_grid": [0.1, 0.5, 0.8]}
+    assert M.V4._shared_grid({"a": a, "c": c}) == {"a": a, "c": c} and M.V4._shared_grid({}) == {}
+
+
 def test_the_ee_mumu_probe_joins_the_v4_pairs_and_gives_its_macros(tmp_path):
     cell = lambda auc, ntr=9575: {"auc": auc, "n_train": ntr, "n_val": 1064, "n_test_signal": 5000,
                                   "n_test_background": 5000, "C": 1.0, "converged": True}

@@ -189,6 +189,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(split_overlaps(data))
     out.update(test_spread(data, effs))
     out.update(big_pairs(data, ssl))
+    lines += big_flavor(data)
     out.update(big_sizes(data))
     out.update(big_random(data, [a for a in R.RAND], R.merge_status(pathlib.Path(__file__).resolve().parents[2])))
     out["VFrozenGpuHours"] = frozen_gpu_hours(data)
@@ -419,6 +420,30 @@ def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
     return out
 
 
+FLAVOR_ABOVE = {(w, "flavf1", b) for w in ("Lin", "Attn") for b in ("flavf1r", "flavf0")}      # section 4.2, significant
+
+
+def big_flavor(data: pathlib.Path) -> list:
+    """Section 4.2 on the flavor-boundary groupings, charm rejection at 90% bottom efficiency: with the frozen readouts the
+    b-quark boundary is significantly above the other two, and no other difference is significant (section 3.6: three times
+    the runs' SDs and the test sample's uncertainty of the difference in quadrature). The build stops when that no longer
+    holds. Returns the log lines; none while a grouping has two runs."""
+    doc, lines, bad = json.loads((data / "large_pairs/rejection.json").read_text())["bb_vs_cc"], [], []
+    for w, readout in BIG.items():
+        d = doc[readout]["0.9"]
+        for a, b in (("flavf1", "flavf1r"), ("flavf1", "flavf0"), ("flavf1r", "flavf0")):
+            if any(d["sets"].get(x, {"runs": 0})["runs"] < 3 for x in (a, b)):
+                return []
+            r = d["ratios"][f"{a}/{b}"]
+            err = float(np.sqrt(d["sets"][a]["sd"] ** 2 + d["sets"][b]["sd"] ** 2 + r["test_difference"] ** 2))
+            lines.append(f"FLAVOR {w} {a} - {b}: {r['difference']:.0f} +- {err:.0f}")
+            if (r["difference"] > 3 * err) != ((w, a, b) in FLAVOR_ABOVE):
+                bad.append(lines[-1])
+    if bad:
+        raise SystemExit(f"FATAL: v2_readouts: section 4.2 on the flavor-boundary groupings does not hold: {bad}")
+    return lines
+
+
 def big_random(data: pathlib.Path, arms: list, status: dict) -> dict:
     """Section 4.2: the charm rejection of the random groupings that merge X->bb with X->cc and of those that do not. The
     build stops when the linear probe's two means differ by more than their spreads, or when the merged ones are not above
@@ -484,12 +509,17 @@ def test_spread(data: pathlib.Path, effs: dict) -> dict:
 
 FROZEN_GPU_HOURS = 340      # extraction and resonance fits, docs/ops/probe_gpuh_1214.txt; before the attentive probes
 MEAN_TOKEN_GPU_HOURS = 28   # the mean particle token's extraction, from the pods' times (21-22 Dec 2026)
+FLAVOR_THIRD_GPU_HOURS = 6.5    # the third flavor-boundary runs' extraction, from the pods' times (21-25 Dec 2026)
 
 
 def frozen_gpu_hours(data: pathlib.Path) -> str:
-    """The frozen-feature evaluations' GPU hours to ten hours: the two above and the attentive probes' own."""
+    """The frozen-feature evaluations' GPU hours to ten hours: those above and the attentive probes' own."""
+    import flav_third
     s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in sorted((data / "attn").glob("*.json")))
-    return f"{round(FROZEN_GPU_HOURS + MEAN_TOKEN_GPU_HOURS + s / 3600, -1):.0f}"
+    h = FROZEN_GPU_HOURS + MEAN_TOKEN_GPU_HOURS + s / 3600
+    if flav_third.third(pathlib.Path(__file__).resolve().parents[2], data):
+        h += FLAVOR_THIRD_GPU_HOURS
+    return f"{round(h, -1):.0f}"
 
 
 def closest_class(data: pathlib.Path, runs: list) -> str:

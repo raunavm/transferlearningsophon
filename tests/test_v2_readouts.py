@@ -142,9 +142,10 @@ def test_the_test_sample_spread_of_the_efficiencies(built, tmp_path):
 
 
 def test_frozen_feature_gpu_hours():
-    """The hours of the job records (340, and 28 for the mean token) and the attentive probes' own clocks (62.9 h)."""
+    """The hours of the job records (340, 28 for the mean token, 6.5 for the third flavor runs) and the attentive probes'
+    own clocks (71.0 h)."""
     s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in (DATA / "attn").glob("*.json"))
-    assert s / 3600 == pytest.approx(62.9, abs=0.1) and VR.frozen_gpu_hours(DATA) == "430"
+    assert s / 3600 == pytest.approx(71.0, abs=0.1) and VR.frozen_gpu_hours(DATA) == "450"
 
 
 def test_the_comparison_at_1000_jets(built):
@@ -187,7 +188,28 @@ def test_the_lepton_pairs_of_the_discussion():
 def test_the_untrained_control_and_the_flavor_boundaries_after_fine_tuning(built):
     out = built[0]
     assert (out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"]) == ("37.8", "93.7")
-    assert [out[f"VReadEffFtBb{w}"].split(r"\,")[0] for w in ("FlavZero", "FlavOneR", "FlavOne")] == ["94.96", "95.26", "95.95"]
+    assert [out[f"VReadEffFtBb{w}"].split(r"\,")[0] for w in ("FlavZero", "FlavOneR", "FlavOne")] == ["94.88", "95.19", "95.99"]
+
+
+def test_the_ranking_of_the_flavor_boundaries(tmp_path):
+    """Section 4.2: the frozen readouts put the b-quark boundary significantly above the other two and nothing else is
+    significant; a wider spread or a new significant difference stops the build, two runs a grouping are not ranked."""
+    lines = VR.big_flavor(DATA)
+    assert len(lines) == 9 and lines[0].startswith("FLAVOR Lin flavf1 - flavf1r: ")
+    doc = json.loads((DATA / "large_pairs/rejection.json").read_text())
+    (tmp_path / "large_pairs").mkdir()
+    for readout, name, key, x in (("linear", "flavf1", "sd", 100.0), ("fine-tuned", "flavf1", "sd", 1.0), (None,) * 4):
+        bad = copy.deepcopy(doc)
+        if readout:
+            bad["bb_vs_cc"][readout]["0.9"]["sets"][name][key] = x
+        else:
+            bad["bb_vs_cc"]["linear"]["0.9"]["sets"]["flavf0"]["runs"] = 2
+        (tmp_path / "large_pairs/rejection.json").write_text(json.dumps(bad))
+        if readout:
+            with pytest.raises(SystemExit, match="section 4.2"):
+                VR.big_flavor(tmp_path)
+        else:
+            assert VR.big_flavor(tmp_path) == []
 
 
 def _big_rows(tex: str) -> dict:

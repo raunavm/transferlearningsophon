@@ -1,0 +1,21 @@
+{
+ "n_runs": 3,
+ "n_same_file": 3,
+ "runs": {
+  "mtx-flavf0-s3": {
+   "best70": "net_epoch-79_state.pt",
+   "bestval": "net_epoch-79_state.pt",
+   "same_file": true
+  },
+  "mtx-flavf1-s3": {
+   "best70": "net_epoch-76_state.pt",
+   "bestval": "net_epoch-76_state.pt",
+   "same_file": true
+  },
+  "mtx-flavf1r-s3": {
+   "best70": "net_epoch-79_state.pt",
+   "bestval": "net_epoch-79_state.pt",
+   "same_file": true
+  }
+ }
+}
