@@ -2891,6 +2891,12 @@ def gpu_name(device: str) -> str:
     return A100_NAMES.get(name, name)
 
 
+def gpu_families(names) -> str:
+    """GPU types for a sentence, in alphabetical order, without memory size, connector or "Generation"."""
+    t = sorted({re.sub(r"^(A100) .*|^(RTX 5000 Ada) Generation$", lambda m: m[1] or m[2], n) for n in names})
+    return ", ".join(t[:-1]) + " and " + t[-1] if len(t) > 1 else "".join(t)
+
+
 A100_NAMES = {"A100-PCIE-40GB": "A100 40GB PCIe", "A100-SXM4-80GB": "A100 80GB SXM4", "A100-SXM4-40GB": "A100 40GB SXM4"}
 
 
@@ -6818,6 +6824,9 @@ def ft_hours_macros(em, fth, index, fmt_int) -> None:
                           ("MlstFtAttempts", fth and fth["n_attempts"], "fine-tuning attempts in all (count)"),
                           ("MlstFtCells", fth and fth["n_cells"], "fine-tuning cells in all (count)")):
         em.macro(name, pend if v is None else fmt_int(v), index, what)
+    # an attempt without a recorded card (its hours are counted) ran on a node whose other attempts name one of these types
+    types = {g for k, _ in FT_HOURS_ROWS for g in fth[k]} - {"GPU not recorded"} if fth else ()
+    em.macro("MlstFtGpuTypes", gpu_families(types) or pend, index, "GPU types of every fine-tuning attempt")
     em.macro("MlstFtPromFrom", (fth or {}).get("prom_from") or pend, index,
              "the first day the monitoring snapshots hold every fine-tuning attempt's running time")
 

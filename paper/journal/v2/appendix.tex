@@ -142,10 +142,10 @@ The learning rate is fixed at \DesignStartLr{} for the first \DesignLrFlatPercen
 and then decreases to \DesignLrEndPercent{} of its initial value.
 We select the checkpoint with the highest validation accuracy on the pretraining
 labels among the final ten epochs, with each jet weighted by its sampling weight.
-We trained the models on \ComputeGpuTypes{} graphics processing units (GPUs).
+We pretrained the models on \ComputeGpuTypes{} graphics processing units (GPUs).
 Pretraining the reported models required \ComputeTotalGpuHours{} GPU hours. Fine-tuning, including
-preliminary runs and learning-rate scans, required approximately \MlstFtGpuHours{} GPU hours, and the
-evaluation of frozen features approximately \VFrozenGpuHours.
+preliminary runs and learning-rate scans, required approximately \MlstFtGpuHours{} GPU hours on \MlstFtGpuTypes{} GPUs, and the
+evaluation of frozen features approximately \VFrozenGpuHours{} GPU hours.
 Figure~\ref{fig:validation} shows the validation accuracy during pretraining, with each model evaluated on its own
 label set.
 
