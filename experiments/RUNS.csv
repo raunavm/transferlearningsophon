@@ -4514,3 +4514,4 @@ render-checkpoint-test-above-67cc3c9-raunav,2026-12-26T00:35Z,complete,"GPU type
 boot-e38-flavf1-s3-raunav,2026-12-26T06:59Z,running,"flavf1-s3 step 5: bootstrap of the rejections (CPU, tag mtx-s4.09)",experiments/STATS/k8s/job-boot-e38-flavf1-s3-raunav.yaml
 gallery-data-probe-v5-flavf1-s3-raunav,2026-12-26T07:00Z,running,"flavf1-s3 step 6: probe curves (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-gallery-data-probe-v5-flavf1-s3-raunav.yaml
 readout-pairs188-flavf1-s3-raunav,2026-12-26T07:02Z,running,"flavf1-s3 step 7: rejections from the 188 scores (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-readout-pairs188-flavf1-s3-raunav.yaml
+large-pairs-flavor3-raunav,2026-12-26T07:03Z,running,"third flavor runs, frozen features, on the large pair samples (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-large-pairs-flavor3-raunav.yaml
