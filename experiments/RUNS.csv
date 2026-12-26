@@ -4522,3 +4522,8 @@ pull-host-raunav,2026-12-26T13:15Z,launched,copy pod for the third flavor runs,e
 eff-test-spread-flavor3-raunav,2026-12-26T13:16Z,running,"test-sample spread of the efficiencies at 1% background, three flavor runs (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-eff-test-spread-flavor3-raunav.yaml
 pull-host-raunav,2026-12-26T13:26Z,deleted,image download timed out on suncave-8,experiments/FIGS/k8s/job-pull-host-raunav.yaml
 pull-host-raunav,2026-12-26T13:26Z,launched,copy pod again on another node,experiments/FIGS/k8s/job-pull-host-raunav.yaml
+large-pairs-flavor3-rej-raunav,2026-12-26T15:47Z,running,"rejections and curves with three flavor runs (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-large-pairs-flavor3-rej-raunav.yaml
+large-pairs-flavor3-raunav,2026-12-26T08:09Z,complete,"2 of 2 parts, every frozen readout of the third flavor runs",experiments/EVAL/k8s/v2/job-large-pairs-flavor3-raunav.yaml
+pairs188-ft-flavor3-raunav,2026-12-26T13:20Z,complete,"pair rejections of the three fine-tuned third runs written",experiments/EVAL/k8s/v2/job-pairs188-ft-flavor3-raunav.yaml
+eff-test-spread-flavor3-raunav,2026-12-26T13:52Z,complete,"eff_test_spread_flavor3.json written",experiments/EVAL/k8s/v2/job-eff-test-spread-flavor3-raunav.yaml
+large-pairs-flavor3-ft-raunav,2026-12-26T15:46Z,complete,"3 of 3 fine-tuned third runs scored",experiments/EVAL/k8s/v2/job-large-pairs-flavor3-ft-raunav.yaml
