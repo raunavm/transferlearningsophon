@@ -572,6 +572,21 @@ def _scratch_v2(d: dict) -> dict:
     return {f"scratch-v2-{m.removeprefix('scratch-')}" if m.startswith("scratch-") else m: x for m, x in d.items()}
 
 
+def _shared_grid(docs: dict) -> dict:
+    """The docs on their shortest eps_grid when every other grid holds all of its points: roc_points.py has six more
+    points above 0.995 since the first runs' pairs_v5, and the third flavor-boundary runs have them. Unchanged when a grid
+    lacks a point of the shortest one; load_roc then stops."""
+    grid = min((d["eps_grid"] for d in docs.values()), key=len, default=[])
+    if any(not set(grid) <= set(d["eps_grid"]) for d in docs.values()):
+        return docs
+    out = {}
+    for m, d in docs.items():
+        at = [d["eps_grid"].index(e) for e in grid]
+        out[m] = d if d["eps_grid"] == grid else {**d, "eps_grid": grid, "curves": {
+            k: {**c, **{q: [c[q][i] for i in at] for q in ("rejection", "n_bkg_pass") if q in c}} for k, c in d["curves"].items()}}
+    return out
+
+
 def rerun_family(data: pathlib.Path, fam: str) -> dict | None:
     """{model: doc} of fam's rerun (ROC_RERUN) once its group is pulled, None while none of the group is; FATAL when
     only part of the group is pulled or the rerun lacks a model it must hold."""
@@ -584,7 +599,7 @@ def rerun_family(data: pathlib.Path, fam: str) -> dict | None:
     if not all(have.values()):
         raise SystemExit(f"FATAL: the reruns {sorted({ROC_RERUN[f] for f in group if have[f]})} are pulled without "
                          f"{sorted({ROC_RERUN[f] for f in group if not have[f]})}: pull the group together")
-    docs = _load(data / ROC_DIR / ROC_RERUN[fam])
+    docs = _shared_grid(_load(data / ROC_DIR / ROC_RERUN[fam]))
     if fam in ROC_FIXED:
         scratch = [f"scratch-{s}" for s in JC1_LONG_SCRATCH]
         if fam in JC1_LONG:
