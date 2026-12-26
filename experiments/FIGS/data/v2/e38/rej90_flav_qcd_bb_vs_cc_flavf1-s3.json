@@ -1,0 +1,17 @@
+{
+ "eps_s": 0.9,
+ "models": {
+  "mtx-flavf1-s3": {
+   "input": "/data/results/eval/v2_linprobe_bal/fits_v5_probs/mtx-flavf1-s3/best70/jc2bal_pairs_qcd_bb_vs_cc.npz",
+   "n_bkg": 200000,
+   "n_bkg_pass": 6218,
+   "n_sig": 106731,
+   "rej90": 32.1646831778707,
+   "rows_sha256": "02c7ae8988e6c3370dd121fec1bdf3f7ef661352cc9527b93694d3912f28efb0"
+  }
+ },
+ "pair": "qcd_bb_vs_cc",
+ "script": "experiments/EVAL/pairs_rej90.py",
+ "script_sha256": "ccf86920e1e58435005f21ea93d8d0ca2d14da97d31513bb3274dd84c17dd5c3",
+ "signal": "y == 1"
+}

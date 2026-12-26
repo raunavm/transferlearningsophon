@@ -1,0 +1,645 @@
+{
+ "run": "mtx-flavf1-s3",
+ "epochs": [
+  {
+   "epoch": 0,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5631.6,
+   "val_seconds": 383.2,
+   "jets_per_s": 1818.3,
+   "val_acc": 0.6912862498605374
+  },
+  {
+   "epoch": 1,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5653.4,
+   "val_seconds": 383.9,
+   "jets_per_s": 1811.3,
+   "val_acc": 0.7033191336820543
+  },
+  {
+   "epoch": 2,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5614.2,
+   "val_seconds": 383.5,
+   "jets_per_s": 1823.9,
+   "val_acc": 0.7073289185593082
+  },
+  {
+   "epoch": 3,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5637.9,
+   "val_seconds": 383.0,
+   "jets_per_s": 1816.3,
+   "val_acc": 0.7160479401641874
+  },
+  {
+   "epoch": 4,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5733.3,
+   "val_seconds": 383.9,
+   "jets_per_s": 1786.1,
+   "val_acc": 0.7174423178478438
+  },
+  {
+   "epoch": 5,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5647.0,
+   "val_seconds": 384.9,
+   "jets_per_s": 1813.3,
+   "val_acc": 0.7198935974373092
+  },
+  {
+   "epoch": 6,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5639.0,
+   "val_seconds": 383.8,
+   "jets_per_s": 1815.9,
+   "val_acc": 0.7225876115942643
+  },
+  {
+   "epoch": 7,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5641.9,
+   "val_seconds": 385.8,
+   "jets_per_s": 1815.0,
+   "val_acc": 0.7245752915041022
+  },
+  {
+   "epoch": 8,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5672.3,
+   "val_seconds": 384.9,
+   "jets_per_s": 1805.3,
+   "val_acc": 0.7250232069046646
+  },
+  {
+   "epoch": 9,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5650.5,
+   "val_seconds": 384.5,
+   "jets_per_s": 1812.2,
+   "val_acc": 0.7255886645462325
+  },
+  {
+   "epoch": 10,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5624.6,
+   "val_seconds": 383.6,
+   "jets_per_s": 1820.6,
+   "val_acc": 0.7255474430021934
+  },
+  {
+   "epoch": 11,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5660.6,
+   "val_seconds": 385.6,
+   "jets_per_s": 1809.0,
+   "val_acc": 0.7276337577211063
+  },
+  {
+   "epoch": 12,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5644.8,
+   "val_seconds": 385.5,
+   "jets_per_s": 1814.1,
+   "val_acc": 0.7287857934980791
+  },
+  {
+   "epoch": 13,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5798.9,
+   "val_seconds": 384.3,
+   "jets_per_s": 1765.9,
+   "val_acc": 0.7282280729389201
+  },
+  {
+   "epoch": 14,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5684.5,
+   "val_seconds": 383.8,
+   "jets_per_s": 1801.4,
+   "val_acc": 0.7297070126500347
+  },
+  {
+   "epoch": 15,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5674.4,
+   "val_seconds": 385.8,
+   "jets_per_s": 1804.6,
+   "val_acc": 0.7284840115547806
+  },
+  {
+   "epoch": 16,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5597.0,
+   "val_seconds": 385.1,
+   "jets_per_s": 1829.5,
+   "val_acc": 0.7302926803178176
+  },
+  {
+   "epoch": 17,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5636.8,
+   "val_seconds": 388.0,
+   "jets_per_s": 1816.6,
+   "val_acc": 0.730411432107418
+  },
+  {
+   "epoch": 18,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5670.5,
+   "val_seconds": 384.0,
+   "jets_per_s": 1805.8,
+   "val_acc": 0.7325417055670274
+  },
+  {
+   "epoch": 19,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5684.9,
+   "val_seconds": 389.8,
+   "jets_per_s": 1801.3,
+   "val_acc": 0.7313550032988436
+  },
+  {
+   "epoch": 20,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5664.7,
+   "val_seconds": 388.9,
+   "jets_per_s": 1807.7,
+   "val_acc": 0.7313013951150119
+  },
+  {
+   "epoch": 21,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5667.2,
+   "val_seconds": 386.9,
+   "jets_per_s": 1806.9,
+   "val_acc": 0.7308301777209821
+  },
+  {
+   "epoch": 22,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5695.8,
+   "val_seconds": 384.9,
+   "jets_per_s": 1797.8,
+   "val_acc": 0.7316477830905281
+  },
+  {
+   "epoch": 23,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5659.2,
+   "val_seconds": 390.7,
+   "jets_per_s": 1809.4,
+   "val_acc": 0.7330903000548121
+  },
+  {
+   "epoch": 24,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5666.7,
+   "val_seconds": 386.9,
+   "jets_per_s": 1807.1,
+   "val_acc": 0.7331762759080456
+  },
+  {
+   "epoch": 25,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5658.4,
+   "val_seconds": 388.8,
+   "jets_per_s": 1809.7,
+   "val_acc": 0.7316068395421703
+  },
+  {
+   "epoch": 26,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5683.0,
+   "val_seconds": 386.8,
+   "jets_per_s": 1801.9,
+   "val_acc": 0.7317831626559652
+  },
+  {
+   "epoch": 27,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5665.2,
+   "val_seconds": 387.9,
+   "jets_per_s": 1807.5,
+   "val_acc": 0.7342807468846634
+  },
+  {
+   "epoch": 28,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5703.2,
+   "val_seconds": 387.7,
+   "jets_per_s": 1795.5,
+   "val_acc": 0.7337868818074346
+  },
+  {
+   "epoch": 29,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5679.9,
+   "val_seconds": 381.9,
+   "jets_per_s": 1802.8,
+   "val_acc": 0.7337955674515154
+  },
+  {
+   "epoch": 30,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5759.8,
+   "val_seconds": 381.8,
+   "jets_per_s": 1777.8,
+   "val_acc": 0.7354634188684099
+  },
+  {
+   "epoch": 31,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5856.2,
+   "val_seconds": 384.1,
+   "jets_per_s": 1748.6,
+   "val_acc": 0.733906958982674
+  },
+  {
+   "epoch": 32,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5966.4,
+   "val_seconds": 429.6,
+   "jets_per_s": 1716.3,
+   "val_acc": 0.7341372743793609
+  },
+  {
+   "epoch": 33,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5688.6,
+   "val_seconds": 386.4,
+   "jets_per_s": 1800.1,
+   "val_acc": 0.7351955830525775
+  },
+  {
+   "epoch": 34,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5661.4,
+   "val_seconds": 384.5,
+   "jets_per_s": 1808.7,
+   "val_acc": 0.7355376688188389
+  },
+  {
+   "epoch": 35,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5726.5,
+   "val_seconds": 383.1,
+   "jets_per_s": 1788.2,
+   "val_acc": 0.735211908313033
+  },
+  {
+   "epoch": 36,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5709.2,
+   "val_seconds": 384.0,
+   "jets_per_s": 1793.6,
+   "val_acc": 0.7346491354428636
+  },
+  {
+   "epoch": 37,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5646.2,
+   "val_seconds": 384.0,
+   "jets_per_s": 1813.6,
+   "val_acc": 0.7359586248473575
+  },
+  {
+   "epoch": 38,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5690.9,
+   "val_seconds": 384.1,
+   "jets_per_s": 1799.3,
+   "val_acc": 0.7349679269880955
+  },
+  {
+   "epoch": 39,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5688.2,
+   "val_seconds": 388.5,
+   "jets_per_s": 1800.2,
+   "val_acc": 0.7355601224370039
+  },
+  {
+   "epoch": 40,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5809.3,
+   "val_seconds": 389.2,
+   "jets_per_s": 1762.7,
+   "val_acc": 0.7364644518950063
+  },
+  {
+   "epoch": 41,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5743.3,
+   "val_seconds": 390.4,
+   "jets_per_s": 1782.9,
+   "val_acc": 0.7359093891474602
+  },
+  {
+   "epoch": 42,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5754.2,
+   "val_seconds": 389.1,
+   "jets_per_s": 1779.6,
+   "val_acc": 0.7350444470209984
+  },
+  {
+   "epoch": 43,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5633.6,
+   "val_seconds": 383.4,
+   "jets_per_s": 1817.7,
+   "val_acc": 0.7363943607481889
+  },
+  {
+   "epoch": 44,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5649.9,
+   "val_seconds": 387.2,
+   "jets_per_s": 1812.4,
+   "val_acc": 0.73554222266657
+  },
+  {
+   "epoch": 45,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5709.5,
+   "val_seconds": 386.9,
+   "jets_per_s": 1793.5,
+   "val_acc": 0.7358563383291171
+  },
+  {
+   "epoch": 46,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5878.9,
+   "val_seconds": 384.7,
+   "jets_per_s": 1741.8,
+   "val_acc": 0.735994960674645
+  },
+  {
+   "epoch": 47,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5707.8,
+   "val_seconds": 382.3,
+   "jets_per_s": 1794.0,
+   "val_acc": 0.7362688508218266
+  },
+  {
+   "epoch": 48,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 6153.8,
+   "val_seconds": 384.3,
+   "jets_per_s": 1664.0,
+   "val_acc": 0.7366023249454958
+  },
+  {
+   "epoch": 49,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5626.3,
+   "val_seconds": 382.3,
+   "jets_per_s": 1820.0,
+   "val_acc": 0.7376110946498132
+  },
+  {
+   "epoch": 50,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5605.1,
+   "val_seconds": 383.1,
+   "jets_per_s": 1826.9,
+   "val_acc": 0.7367490294872234
+  },
+  {
+   "epoch": 51,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5742.1,
+   "val_seconds": 386.0,
+   "jets_per_s": 1783.3,
+   "val_acc": 0.7366115681297374
+  },
+  {
+   "epoch": 52,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5705.4,
+   "val_seconds": 384.5,
+   "jets_per_s": 1794.8,
+   "val_acc": 0.7364443143330356
+  },
+  {
+   "epoch": 53,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5681.7,
+   "val_seconds": 386.3,
+   "jets_per_s": 1802.3,
+   "val_acc": 0.7361971788922332
+  },
+  {
+   "epoch": 54,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5688.8,
+   "val_seconds": 385.2,
+   "jets_per_s": 1800.0,
+   "val_acc": 0.7363668157753985
+  },
+  {
+   "epoch": 55,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5707.8,
+   "val_seconds": 385.7,
+   "jets_per_s": 1794.0,
+   "val_acc": 0.7362243942476933
+  },
+  {
+   "epoch": 56,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5705.5,
+   "val_seconds": 384.5,
+   "jets_per_s": 1794.8,
+   "val_acc": 0.7376671751001231
+  },
+  {
+   "epoch": 57,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5629.3,
+   "val_seconds": 385.9,
+   "jets_per_s": 1819.1,
+   "val_acc": 0.7382999352991549
+  },
+  {
+   "epoch": 58,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5728.2,
+   "val_seconds": 382.5,
+   "jets_per_s": 1787.6,
+   "val_acc": 0.7405424209066407
+  },
+  {
+   "epoch": 59,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5637.6,
+   "val_seconds": 384.5,
+   "jets_per_s": 1816.4,
+   "val_acc": 0.7393624906225955
+  },
+  {
+   "epoch": 60,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5648.3,
+   "val_seconds": 386.1,
+   "jets_per_s": 1812.9,
+   "val_acc": 0.7401317061912313
+  },
+  {
+   "epoch": 61,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5697.7,
+   "val_seconds": 385.0,
+   "jets_per_s": 1797.2,
+   "val_acc": 0.7409347757263828
+  },
+  {
+   "epoch": 62,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5700.2,
+   "val_seconds": 388.5,
+   "jets_per_s": 1796.4,
+   "val_acc": 0.7417091506039326
+  },
+  {
+   "epoch": 63,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 5742.6,
+   "val_seconds": 386.6,
+   "jets_per_s": 1783.2,
+   "val_acc": 0.7414860697146964
+  },
+  {
+   "epoch": 64,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6003.7,
+   "val_seconds": 464.0,
+   "jets_per_s": 1705.6,
+   "val_acc": 0.7417992392747302
+  },
+  {
+   "epoch": 65,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 5998.7,
+   "val_seconds": 464.2,
+   "jets_per_s": 1707.0,
+   "val_acc": 0.7412469326863648
+  },
+  {
+   "epoch": 66,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6004.6,
+   "val_seconds": 464.1,
+   "jets_per_s": 1705.4,
+   "val_acc": 0.7421593052060981
+  },
+  {
+   "epoch": 67,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6057.5,
+   "val_seconds": 464.4,
+   "jets_per_s": 1690.5,
+   "val_acc": 0.741976522662828
+  },
+  {
+   "epoch": 68,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6012.5,
+   "val_seconds": 463.7,
+   "jets_per_s": 1703.1,
+   "val_acc": 0.7423581064929787
+  },
+  {
+   "epoch": 69,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6003.5,
+   "val_seconds": 464.1,
+   "jets_per_s": 1705.7,
+   "val_acc": 0.7421447449922012
+  },
+  {
+   "epoch": 70,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 5983.2,
+   "val_seconds": 465.1,
+   "jets_per_s": 1711.5,
+   "val_acc": 0.7426055062188726
+  },
+  {
+   "epoch": 71,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6049.1,
+   "val_seconds": 464.7,
+   "jets_per_s": 1692.8,
+   "val_acc": 0.7423930398380201
+  },
+  {
+   "epoch": 72,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6017.3,
+   "val_seconds": 463.9,
+   "jets_per_s": 1701.7,
+   "val_acc": 0.7420643598890442
+  },
+  {
+   "epoch": 73,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 5993.8,
+   "val_seconds": 464.7,
+   "jets_per_s": 1708.4,
+   "val_acc": 0.7422675593490262
+  },
+  {
+   "epoch": 74,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6004.0,
+   "val_seconds": 464.1,
+   "jets_per_s": 1705.5,
+   "val_acc": 0.7424894051910869
+  },
+  {
+   "epoch": 75,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6029.6,
+   "val_seconds": 464.2,
+   "jets_per_s": 1698.3,
+   "val_acc": 0.7421887302335235
+  },
+  {
+   "epoch": 76,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6062.6,
+   "val_seconds": 464.7,
+   "jets_per_s": 1689.1,
+   "val_acc": 0.7428093143061667
+  },
+  {
+   "epoch": 77,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6039.6,
+   "val_seconds": 465.7,
+   "jets_per_s": 1695.5,
+   "val_acc": 0.7424437331894007
+  },
+  {
+   "epoch": 78,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6010.3,
+   "val_seconds": 467.7,
+   "jets_per_s": 1703.7,
+   "val_acc": 0.7423298486418468
+  },
+  {
+   "epoch": 79,
+   "device": "NVIDIA TITAN RTX",
+   "train_seconds": 6024.8,
+   "val_seconds": 465.6,
+   "jets_per_s": 1699.6,
+   "val_acc": 0.7425716299797084
+  }
+ ]
+}
