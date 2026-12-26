@@ -138,7 +138,7 @@ def _attempts(start="2026-12-28T00:00:00Z") -> dict:
 def _all(d: pathlib.Path) -> pathlib.Path:
     _refs(d)
     for m in RUNS:      # 400 hours a run
-        _write(d / f"compute/{m}.json", {"run": m, "epochs": [{"train_seconds": 17000.0, "val_seconds": 1000.0}] * 80})
+        _write(d / f"compute/{m}.json", {"run": m, "epochs": [{"device": "Tesla V100-SXM2-32GB", "train_seconds": 17000.0, "val_seconds": 1000.0}] * 80})
     _write(d / "budget" / SS.ATTEMPTS, _attempts())
     for m in RUNS:
         _run_products(d, m)
@@ -170,7 +170,8 @@ def test_the_gate_takes_all_three_runs_and_the_switch(tmp_path, monkeypatch):
 def test_the_gpu_hours_of_the_model(got, tmp_path, monkeypatch):
     """Three runs of 80 epochs of 5 hours and three attempts of 3 hours; the supervised totals do not read them."""
     d = _all(tmp_path)
-    assert SS.gpu_hours(got["R"], d, RUNS) == {"VSslPreGpuHours": "1{,}200", "VSslFtGpuHours": "9"}
+    assert SS.gpu_hours(got["R"], d, RUNS) == {"VSslPreGpuHours": "1{,}200", "VSslFtGpuHours": "9",
+                                                    "VSslGpuTypes": "V100", "VSslFtGpuTypes": "RTX 3090"}
     for doc in (_attempts(start=None), {"root": "", "cells": {}}):
         _write(d / "budget" / SS.ATTEMPTS, doc)
         with pytest.raises(SystemExit, match="attempts"):
@@ -494,7 +495,8 @@ def test_the_test_numbers_give_the_case_asked_for(arg, got, tests_data, monkeypa
     assert {q: out[f"VSslFtSame{q}"] for q in same} == same
     assert set(out) == big | {f"VSslCase{f}{q}" for f in ("", "Ft") for q in ("Acc", "Bb", "BigBb")} | {
         "VSslFtSameAcc", "VSslFtSameBb", "VSslFtSameBigBb"} | {
-        "VSslAccAttn", "VSslAccFt", "VSslEffAttnBb", "VSslEffFtBb", "VSslPreGpuHours", "VSslFtGpuHours"} | {
+        "VSslAccAttn", "VSslAccFt", "VSslEffAttnBb", "VSslEffFtBb", "VSslPreGpuHours", "VSslFtGpuHours",
+        "VSslGpuTypes", "VSslFtGpuTypes"} | {
         f"VSslGap{w}{q}{n}Raw" for w in ("Attn", "Ft") for q in ("Acc", "Bb") for n in ("Full", "Coarse")}
     assert all(k.isalpha() for k in out)
     # the differences are this model less the label set, paired by run number; without the efficiency's bootstrap the

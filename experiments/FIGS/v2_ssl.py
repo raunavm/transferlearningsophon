@@ -364,14 +364,18 @@ def big_compare(data: pathlib.Path) -> dict:
 
 
 def gpu_hours(R, data: pathlib.Path, ssl: list) -> dict:
-    """{macro: GPU hours}: the runs' pretraining, training and validation passes, and every fine-tuning attempt, the rate
+    """{macro: GPU hours or GPU types}: the runs' pretraining, training and validation passes, and every fine-tuning attempt, the rate
     search included, counted as the supervised ones (mlst_results.table_compute, ft_hours)."""
-    pre = sum(e["train_seconds"] + e["val_seconds"] for m in ssl for e in json.loads((data / f"compute/{m}.json").read_text())["epochs"])
+    epochs = [e for m in ssl for e in json.loads((data / f"compute/{m}.json").read_text())["epochs"]]
+    pre = sum(e["train_seconds"] + e["val_seconds"] for e in epochs)
     ft = R.ft_hours(data, ATTEMPTS)
     if ft["n_unknown"] or not ft["n_attempts"]:
         raise SystemExit(f"FATAL: {ATTEMPTS}: {ft['n_attempts']} attempts, {ft['n_unknown']} without a start")
+    if "GPU not recorded" in (types := {*ft["pre"], *ft["scratch"]}):
+        raise SystemExit(f"FATAL: {ATTEMPTS}: an attempt without its GPU")
     return {"VSslPreGpuHours": f"{pre / 3600:,.0f}".replace(",", "{,}"),
-            "VSslFtGpuHours": f"{sum(ft['pre'].values()) + sum(ft['scratch'].values()):,.0f}".replace(",", "{,}")}
+            "VSslFtGpuHours": f"{sum(ft['pre'].values()) + sum(ft['scratch'].values()):,.0f}".replace(",", "{,}"),
+            "VSslGpuTypes": R.gpu_families({R.gpu_name(e["device"]) for e in epochs}), "VSslFtGpuTypes": R.gpu_families(types)}
 
 
 def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tuple[dict, list]:
