@@ -4515,3 +4515,7 @@ boot-e38-flavf1-s3-raunav,2026-12-26T06:59Z,running,"flavf1-s3 step 5: bootstrap
 gallery-data-probe-v5-flavf1-s3-raunav,2026-12-26T07:00Z,running,"flavf1-s3 step 6: probe curves (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-gallery-data-probe-v5-flavf1-s3-raunav.yaml
 readout-pairs188-flavf1-s3-raunav,2026-12-26T07:02Z,running,"flavf1-s3 step 7: rejections from the 188 scores (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-readout-pairs188-flavf1-s3-raunav.yaml
 large-pairs-flavor3-raunav,2026-12-26T07:03Z,running,"third flavor runs, frozen features, on the large pair samples (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-large-pairs-flavor3-raunav.yaml
+large-pairs-flavor3-ft-raunav,2026-12-26T13:14Z,running,"third flavor runs, fine-tuned, on the large pair samples (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-large-pairs-flavor3-ft-raunav.yaml
+pairs188-ft-flavor3-raunav,2026-12-26T13:15Z,running,"pair rejections of the fine-tuned third flavor runs (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-pairs188-ft-flavor3-raunav.yaml
+pull-host-raunav,2026-12-26T13:15Z,deleted,own finished copy pod before a new one,experiments/FIGS/k8s/job-pull-host-raunav.yaml
+pull-host-raunav,2026-12-26T13:15Z,launched,copy pod for the third flavor runs,experiments/FIGS/k8s/job-pull-host-raunav.yaml
