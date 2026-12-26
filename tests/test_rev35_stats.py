@@ -33,7 +33,7 @@ def test_every_label_set_has_a_map_column_and_probe_runs():
     g = R.groups()
     assert len(g) == 12 and all(v.shape == (188,) for v in g.values()) and len(set(g["L188"])) == 188
     assert len(set(g["R16_Q1"])) == len(set(g["RAND2_p1"])) == len(set(g["FLAV_F0"])) == 17
-    assert [len(R.accuracy(a)) for a in ("L188", "RAND2_p1", "FLAV_F0")] == [3, 1, 2]
+    assert [len(R.accuracy(a)) for a in ("L188", "RAND2_p1", "FLAV_F0")] == [3, 1, 3]
 
 
 def test_the_differences_table_reads_every_row():
