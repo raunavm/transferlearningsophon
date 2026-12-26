@@ -484,12 +484,17 @@ def test_spread(data: pathlib.Path, effs: dict) -> dict:
 
 FROZEN_GPU_HOURS = 340      # extraction and resonance fits, docs/ops/probe_gpuh_1214.txt; before the attentive probes
 MEAN_TOKEN_GPU_HOURS = 28   # the mean particle token's extraction, from the pods' times (21-22 Dec 2026)
+FLAVOR_THIRD_GPU_HOURS = 6.5    # the third flavor-boundary runs' extraction, from the pods' times (21-25 Dec 2026)
 
 
 def frozen_gpu_hours(data: pathlib.Path) -> str:
-    """The frozen-feature evaluations' GPU hours to ten hours: the two above and the attentive probes' own."""
+    """The frozen-feature evaluations' GPU hours to ten hours: those above and the attentive probes' own."""
+    import flav_third
     s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in sorted((data / "attn").glob("*.json")))
-    return f"{round(FROZEN_GPU_HOURS + MEAN_TOKEN_GPU_HOURS + s / 3600, -1):.0f}"
+    h = FROZEN_GPU_HOURS + MEAN_TOKEN_GPU_HOURS + s / 3600
+    if flav_third.third(pathlib.Path(__file__).resolve().parents[2], data):
+        h += FLAVOR_THIRD_GPU_HOURS
+    return f"{round(h, -1):.0f}"
 
 
 def closest_class(data: pathlib.Path, runs: list) -> str:
