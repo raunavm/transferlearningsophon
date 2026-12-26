@@ -578,7 +578,7 @@ def test_a_stages_gpu_hours_are_the_sum_of_its_printed_hours():
     fth = {"pre": collections.Counter({"V100": 2074.6, "L4": 770.4}), "scratch": hh, "search": 700.6, "bound": 0.0,
            "n_bound": 0, "n_unknown": 0, "n_attempts": 9, "n_cells": 3, "prom_from": "1 November 2026"}
     M.ft_hours_macros(em, fth, None, MT.fmt_int)
-    assert em.m["MlstFtGpuTypes"] == "L4, TITAN RTX and V100"
+    assert em.m["MlstFtAllGpuTypes"] == "L4, TITAN RTX and V100"
     assert M.gpu_families({"A100 80GB SXM4", "A100 40GB PCIe", "RTX 5000 Ada Generation"}) == "A100 and RTX 5000 Ada"
     rows = M.table_compute_stages({}, {"L188": []}, MT.fmt_int, ft_h=fth).splitlines()
     printed = [int(ln.split(" & ")[-1].removesuffix(r" \\").replace("{,}", "")) for ln in rows if "fine-tuning" in ln]

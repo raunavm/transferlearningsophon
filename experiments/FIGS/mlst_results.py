@@ -6826,7 +6826,7 @@ def ft_hours_macros(em, fth, index, fmt_int) -> None:
         em.macro(name, pend if v is None else fmt_int(v), index, what)
     # an attempt without a recorded card (its hours are counted) ran on a node whose other attempts name one of these types
     types = {g for k, _ in FT_HOURS_ROWS for g in fth[k]} - {"GPU not recorded"} if fth else ()
-    em.macro("MlstFtGpuTypes", gpu_families(types) or pend, index, "GPU types of every fine-tuning attempt")
+    em.macro("MlstFtAllGpuTypes", gpu_families(types) or pend, index, "GPU types of every fine-tuning attempt")
     em.macro("MlstFtPromFrom", (fth or {}).get("prom_from") or pend, index,
              "the first day the monitoring snapshots hold every fine-tuning attempt's running time")
 
