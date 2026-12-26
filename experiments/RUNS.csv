@@ -4512,3 +4512,5 @@ mtx2-tests-gt4-67cc3c9-raunav,2026-12-26T00:30Z,complete,own name for the fine-t
 render-checkpoint-ba05191-raunav,2026-12-26T00:35Z,complete,GPU types in appendix B,experiments/FIGS/k8s/job-render-checkpoint-ba05191-raunav.yaml
 render-checkpoint-test-above-67cc3c9-raunav,2026-12-26T00:35Z,complete,"GPU types in appendix B, above",experiments/FIGS/k8s/job-render-checkpoint-test-above-67cc3c9-raunav.yaml
 boot-e38-flavf1-s3-raunav,2026-12-26T06:59Z,running,"flavf1-s3 step 5: bootstrap of the rejections (CPU, tag mtx-s4.09)",experiments/STATS/k8s/job-boot-e38-flavf1-s3-raunav.yaml
+gallery-data-probe-v5-flavf1-s3-raunav,2026-12-26T07:00Z,running,"flavf1-s3 step 6: probe curves (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-gallery-data-probe-v5-flavf1-s3-raunav.yaml
+readout-pairs188-flavf1-s3-raunav,2026-12-26T07:02Z,running,"flavf1-s3 step 7: rejections from the 188 scores (CPU, tag mtx-s4.09)",experiments/FT/k8s/curves/job-readout-pairs188-flavf1-s3-raunav.yaml
