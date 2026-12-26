@@ -144,7 +144,7 @@ We select the checkpoint with the highest validation accuracy on the pretraining
 labels among the final ten epochs, with each jet weighted by its sampling weight.
 We pretrained the \ifdefined\VSslName supervised \fi models on \ComputeGpuTypes{} graphics processing units (GPUs).
 Pretraining the reported \ifdefined\VSslName supervised \fi models required \ComputeTotalGpuHours{} GPU hours. Fine-tuning, including
-preliminary runs and learning-rate scans, required approximately \MlstFtGpuHours{} GPU hours on \MlstFtGpuTypes{} GPUs, and the
+preliminary runs and learning-rate scans, required approximately \MlstFtGpuHours{} GPU hours on \MlstFtAllGpuTypes{} GPUs, and the
 evaluation of frozen features approximately \VFrozenGpuHours{} GPU hours.
 \ifdefined\VSslName We pretrained the self-supervised models on \VSslGpuTypes{} GPUs, which required another \VSslPreGpuHours{} GPU
 hours, and fine-tuning them required approximately \VSslFtGpuHours{} GPU hours on \VSslFtGpuTypes{} GPUs.\fi
