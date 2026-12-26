@@ -4519,3 +4519,4 @@ large-pairs-flavor3-ft-raunav,2026-12-26T13:14Z,running,"third flavor runs, fine
 pairs188-ft-flavor3-raunav,2026-12-26T13:15Z,running,"pair rejections of the fine-tuned third flavor runs (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-pairs188-ft-flavor3-raunav.yaml
 pull-host-raunav,2026-12-26T13:15Z,deleted,own finished copy pod before a new one,experiments/FIGS/k8s/job-pull-host-raunav.yaml
 pull-host-raunav,2026-12-26T13:15Z,launched,copy pod for the third flavor runs,experiments/FIGS/k8s/job-pull-host-raunav.yaml
+eff-test-spread-flavor3-raunav,2026-12-26T13:16Z,running,"test-sample spread of the efficiencies at 1% background, three flavor runs (CPU, tag mtx-s5.03)",experiments/EVAL/k8s/v2/job-eff-test-spread-flavor3-raunav.yaml
