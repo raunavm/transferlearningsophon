@@ -4558,7 +4558,7 @@ mtx2-mpmcfm-s1-raunav,2026-12-27T07:43Z,complete,"80 epochs, best validation los
 pull-host-raunav,2026-12-27T07:46Z,running,copy pod for the checks of self-supervised run 1,experiments/FIGS/k8s/job-pull-host-raunav.yaml
 jc2bal-pooled-x-mpmcfm-s1-raunav,2026-12-27T07:46Z,complete,"self-supervised run 1, step 1: mean-token features on JetClass-II (GPU, tag mtx-s5.01)",experiments/FT/k8s/jc2bal/job-jc2bal-pooled-x-mpmcfm-s1-raunav.yaml
 meantoken-x-mpmcfm-s1-raunav,2026-12-27T07:47Z,deleted,"self-supervised run 1, step 5b: mean-token features on JetClass (GPU, tag mtx-s5.01)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-mpmcfm-s1-raunav.yaml
-jc2bal-attn-mpmcfm-s1-raunav,2026-12-27T07:48Z,running,"self-supervised run 1, step 2: attentive probe (GPU, tag mtx-s5.01)",experiments/FT/k8s/jc2bal/job-jc2bal-attn-mpmcfm-s1-raunav.yaml
+jc2bal-attn-mpmcfm-s1-raunav,2026-12-27T07:48Z,complete,"self-supervised run 1, step 2: attentive probe (GPU, tag mtx-s5.01)",experiments/FT/k8s/jc2bal/job-jc2bal-attn-mpmcfm-s1-raunav.yaml
 xbx-ihep-ssl-x-mpmcfm-s1-raunav,2026-12-27T07:49Z,complete,"self-supervised run 1, step 3: resonance features (GPU, tag mtx-s5.01, 1 retry)",experiments/XBS/k8s/ssl/job-xbx-ihep-ssl-x-mpmcfm-s1-raunav.yaml
 ft-v2-bench-best70ssl-mpmcfm-s1-top-raunav,2026-12-27T07:51Z,running,"self-supervised run 1, step 4: fine-tuning on the full top set (GPU, tag mtx-s5.01, no retry)",experiments/FT/k8s/ssl/job-ft-v2-bench-best70ssl-mpmcfm-s1-top-raunav.yaml
 ft-v2-bench-best70ssl-mpmcfm-s1-qg-raunav,2026-12-27T07:52Z,running,"self-supervised run 1, step 4: fine-tuning on the full quark-gluon set (GPU, tag mtx-s5.01, no retry)",experiments/FT/k8s/ssl/job-ft-v2-bench-best70ssl-mpmcfm-s1-qg-raunav.yaml
