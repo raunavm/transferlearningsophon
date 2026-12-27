@@ -1,0 +1,78 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: xbx-ihep-ssl-fit-mpmcfm-s3-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  podFailurePolicy:
+    rules:
+    - action: FailJob
+      onExitCodes: { containerName: main, operator: In, values: [42] }
+    - action: Ignore
+      onPodConditions:
+      - type: DisruptionTarget
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          # a signal (OOM, lost node) is retried; any other failure is deterministic
+          halt () { rc=$?; [ $rc -ge 128 ] && exit $rc; echo "HALT: exit $rc, not retried"; exit 42; }
+          git clone --depth 1 --branch "mtx-s5.01" \
+            https://github.com/raunavm/transferlearningsophon.git \
+            /workspace/transferlearningsophon
+          cd /workspace/transferlearningsophon
+          git rev-parse HEAD
+          pip install --no-cache-dir -q pyarrow==25.0.1
+          export PYTHONUNBUFFERED=1
+          # BLAS threads = the CPUs requested: nproc reports the node's cores
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+          USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+          echo "PVC used: ${USED}%"
+          [ "${USED}" -le 90 ] || { echo "FATAL: /data is ${USED}% full"; exit 42; }
+          [ -f /data/results/mtx_v2/mtx-mpmcfm-s3/DONE ] || { echo "FATAL: /data/results/mtx_v2/mtx-mpmcfm-s3 has not finished"; exit 42; }
+          [ -f /data/results/eval/xbx/mtx-mpmcfm-s3/xbb/train/best70/manifest.json ] || { echo "FATAL: mtx-mpmcfm-s3 xbb/train not extracted"; exit 42; }
+          [ -f /data/results/eval/xbx/mtx-mpmcfm-s3/xbb/val/best70/manifest.json ] || { echo "FATAL: mtx-mpmcfm-s3 xbb/val not extracted"; exit 42; }
+          [ -f /data/results/eval/xbx/mtx-mpmcfm-s3/xbb/eval/best70/manifest.json ] || { echo "FATAL: mtx-mpmcfm-s3 xbb/eval not extracted"; exit 42; }
+          [ -f /data/results/eval/xbx/mtx-mpmcfm-s3/xbs/train/best70/manifest.json ] || { echo "FATAL: mtx-mpmcfm-s3 xbs/train not extracted"; exit 42; }
+          [ -f /data/results/eval/xbx/mtx-mpmcfm-s3/xbs/val/best70/manifest.json ] || { echo "FATAL: mtx-mpmcfm-s3 xbs/val not extracted"; exit 42; }
+          [ -f /data/results/eval/xbx/mtx-mpmcfm-s3/xbs/eval/best70/manifest.json ] || { echo "FATAL: mtx-mpmcfm-s3 xbs/eval not extracted"; exit 42; }
+          [ -f /data/results/eval/xbx/mtx-mpmcfm-s3/qcd/eval/best70/manifest.json ] || { echo "FATAL: mtx-mpmcfm-s3 qcd/eval not extracted"; exit 42; }
+          [ -f /data/results/eval/xbx/fits_ihep_ssl_v5/xbb/mtx-mpmcfm-s3.json ] || python3 experiments/XBS/fit_xbx.py model --root /data/results/eval/xbx --model mtx-mpmcfm-s3 \
+            --signals xbb --checkpoint best70 --window 150 230 --mx 200 --linear-only --grid v5 --readout pooled --out /data/results/eval/xbx/fits_ihep_ssl_v5/xbb || halt
+          [ -f /data/results/eval/xbx/fits_ihep_ssl_v5/xbs/mtx-mpmcfm-s3.json ] || python3 experiments/XBS/fit_xbx.py model --root /data/results/eval/xbx --model mtx-mpmcfm-s3 \
+            --signals xbs --checkpoint best70 --window 150 230 --mx 200 --linear-only --grid v5 --readout pooled --out /data/results/eval/xbx/fits_ihep_ssl_v5/xbs || halt
+        volumeMounts:
+        - { name: jc2,  mountPath: /jc2, readOnly: true }
+        - { name: data, mountPath: /data }
+        - { name: dshm, mountPath: /dev/shm }
+        resources:
+          requests: { memory: "24Gi", cpu: "2", ephemeral-storage: "20Gi" }
+          limits:   { memory: "24Gi", cpu: "2", ephemeral-storage: "20Gi" }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["patternlab.calit2.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "k8s-haosu-12.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-06.sdsc.optiputer.net"]
+      volumes:
+      - name: jc2
+        persistentVolumeClaim:
+          claimName: tn-pvc-base-jetclass2
+          readOnly: true
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol
+      - name: dshm
+        emptyDir: { medium: Memory, sizeLimit: "8Gi" }
