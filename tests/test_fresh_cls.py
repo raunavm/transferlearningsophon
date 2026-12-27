@@ -115,6 +115,18 @@ def test_the_cells_are_the_papers_with_only_the_flag_and_the_folder_changed():
         assert c["out"] not in paper.values()
 
 
+def test_the_small_control_changes_only_the_flag_the_folder_and_the_outputs_kept():
+    """User 27 Dec: run 1 of 188 and 17 classes at 1,000 and 10,000 jets, at each row's recorded rate."""
+    cells = B.fresh_cls_small_cells()
+    assert [(c["init"], c["n"], c["lr"]) for c in cells] == [
+        ("l188-s1", 1_000, "1e-2"), ("r16q1-s1", 1_000, "1e-2"), ("l188-s1", 10_000, "1e-3"), ("r16q1-s1", 10_000, "1e-3")]
+    paper = [c for c in B.paper_fixed_cells() + B.sizes_row_cells(with_search=True) if c["task"] == "jc2b" and c["init"]]
+    for c in cells:
+        ref, = [p for p in paper if (p["init"], p["n"]) == (c["init"], c["n"])]
+        assert {k for k in c if c.get(k) != ref.get(k)} <= {"freshcls", "out", "lean"} and c["freshcls"] == 1
+        assert c["out"] == f"/data/results/ft_v2/fresh_cls/leg_jc2b/{c['init']}/N{c['n']}/s1" and c["out"] not in {p["out"] for p in paper}
+
+
 def test_the_scripts_lines_are_the_self_supervised_ones_with_three_words_changed():
     ref = {**B.fresh_cls_cells()[0], "freshcls": 0}
     plain = B.cell_script([ref], 90)

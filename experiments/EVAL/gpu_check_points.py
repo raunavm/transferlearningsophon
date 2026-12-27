@@ -6,6 +6,7 @@ X->cc rejection at 90% X->bb, on the class-balanced JetClass-II test jets.
   attn-small  every finished N<N>/<model> of attentive_small.py; per label set mean +- SD (ddof 1) over its runs, with the
               stored full-size point (curves_v2/pairs188_attn, v2_attn) and the linear probe's accuracy at the same size
               (fits_v5; its pair scores are stored at full size only)
+  fresh-cls-small  the same control at 1,000 and 10,000 jets (fresh_cls_small_cells): test accuracies alone
   fresh-cls   the two cells of build_ft_budget_jobs.fresh_cls_cells against the stored cell of the same run
               (curves_v2/pairs188_ft_rwc, fixed_metrics.json)
 
@@ -134,14 +135,39 @@ def fresh_cls() -> dict:
     return {"models": out}
 
 
+def fresh_cls_small() -> dict:
+    """{N<n>: {run: test accuracy of the paper's cell, of the control, their difference}}: build_ft_budget_jobs.
+    fresh_cls_small_cells against the paper's cells of the same runs, on the same test jets in the same order."""
+    b, bm = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py"), _load("budget_metrics", "experiments/FT/budget_metrics.py")
+    y_ref, out = np.load(RP.PROBE_BAL / "mtx-l188-s1/jc2bal/test/best70/label188.npy"), {}
+
+    def accuracy(cell: pathlib.Path) -> float:
+        if not (cell / "DONE").exists():
+            raise SystemExit(f"FATAL: {cell} not finished")
+        if (cell / "pred_lean.npz").exists():
+            pred, y = bm.LEAN.load(cell / "pred_lean.npz")
+        else:
+            pred, y = np.load(cell / "features/logits.npy").argmax(1), np.load(cell / "features/label188.npy")
+        if not np.array_equal(y, y_ref):
+            raise SystemExit(f"FATAL: {cell}: not the balanced test jets of the probes")
+        return float(np.mean(pred == y))
+
+    paper = {(c["init"], c["n"]): c["out"] for c in b.paper_fixed_cells() + b.sizes_row_cells(with_search=True) if c["task"] == "jc2b"}
+    for c in b.fresh_cls_small_cells():
+        v = {"stored": accuracy(pathlib.Path(paper[c["init"], c["n"]])), "fresh": accuracy(pathlib.Path(c["out"]))}
+        out.setdefault(f"N{c['n']}", {})[f"mtx-{c['init']}"] = {**v, "fresh_minus_stored": v["fresh"] - v["stored"]}
+    return {"sizes": out, "n_test_jets": int(y_ref.size)}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("attn-small", "fresh-cls"))
+    ap.add_argument("what", choices=("attn-small", "fresh-cls", "fresh-cls-small"))
     ap.add_argument("--out", required=True, type=pathlib.Path)
     a = ap.parse_args(argv)
     if a.out.exists():
         raise SystemExit(f"FATAL: {a.out} exists")
-    doc = {"script": "experiments/EVAL/gpu_check_points.py", **(attn_small() if a.what == "attn-small" else fresh_cls())}
+    doc = {"script": "experiments/EVAL/gpu_check_points.py", 
+           **{"attn-small": attn_small, "fresh-cls": fresh_cls, "fresh-cls-small": fresh_cls_small}[a.what]()}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(doc, indent=1) + "\n")
     print(json.dumps(doc, indent=1))

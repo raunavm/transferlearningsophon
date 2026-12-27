@@ -1102,7 +1102,8 @@ echo "ATTN SMALL ${{MODEL}} COMPLETE"
 def gpu_check_points_spec(tag: str, what: str) -> tuple:
     """CPU: experiments/EVAL/gpu_check_points.py, the numbers of the attn-small or the fresh-cls check."""
     # points.json of 23 Dec holds the first runs only (no 43 classes, one run each of the control) and stays
-    out = {"attn-small": f"{ATTN_SMALL_ROOT}/points_all.json", "fresh-cls": "/data/results/ft_v2/fresh_cls/points_all.json"}[what]
+    out = {"attn-small": f"{ATTN_SMALL_ROOT}/points_all.json", "fresh-cls": "/data/results/ft_v2/fresh_cls/points_all.json",
+           "fresh-cls-small": "/data/results/ft_v2/fresh_cls/points_small.json"}[what]
     script = f"""set -euo pipefail
 {_start(tag)}
 retry pip install --no-cache-dir -q scikit-learn || exit 1
@@ -1123,7 +1124,7 @@ def main(argv=None) -> int:
                                                  "coarse", "qcdhf", "ckptid", "sophon", "val200k", "valfixed",
                                                  "bbccstage", "pooled", "pooledfit", "attn", "pooled-ssl",
                                                  "pooledfit-ssl", "attn-small-first", "attn-small", "attn-small-43",
-                                                 "points-attn-small", "points-fresh-cls"))
+                                                 "points-attn-small", "points-fresh-cls", "points-fresh-cls-small"))
     ap.add_argument("--mem", default=None, help="pooled, pooledfit, pooled-ssl, pooledfit-ssl (default 48Gi), attn (default 64Gi): the pods' memory")
     ap.add_argument("--models", nargs="*", default=[],
                     help="attn: model ids (paper runs, init-s<k>, initbn-s<k>, mtx-mpmcfm-s<k>, the flavor-boundary "
@@ -1166,6 +1167,7 @@ def main(argv=None) -> int:
                                                                "jc2bal-attnsmall-43-raunav"),
                       "points-attn-small": lambda: gpu_check_points_spec(a.tag, "attn-small"),
                       "points-fresh-cls": lambda: gpu_check_points_spec(a.tag, "fresh-cls"),
+                      "points-fresh-cls-small": lambda: gpu_check_points_spec(a.tag, "fresh-cls-small"),
                       "attn": lambda: attn_spec(a.tag, a.parallelism, a.mem or "64Gi", a.models, a.smoke,
                                                 a.name if a.name != "jc2bal-x-raunav" else "")}[kind]()
         ssl_guards.check(a.tag, text)

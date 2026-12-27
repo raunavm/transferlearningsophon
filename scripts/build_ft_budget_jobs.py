@@ -1130,6 +1130,14 @@ def fresh_cls_cells() -> list:
             for i in FRESH_CLS_INITS]
 
 
+def fresh_cls_small_cells() -> list:
+    """The same control at 1,000 and 10,000 jets (user 27 Dec, up to 15 GPU-h): run 1 of 188 and of 17 classes, the
+    paper's cell with only the flag, the folder and the outputs kept (accuracy alone, lean) changed."""
+    paper = {(c["init"], c["n"]): c for c in paper_fixed_cells() + sizes_row_cells(with_search=True) if c["task"] == "jc2b"}
+    return [{**c, "freshcls": 1, "lean": 1, "out": f"{FRESH_CLS_ROOT}/leg_jc2b/{i}/N{n}/s1"}
+            for n in (1_000, 10_000) for i in ("l188-s1", "r16q1-s1") for c in [paper[i, n]]]
+
+
 def cs15_cells(smoke: bool = False) -> list:
     """The two checks' cells, in the order headkept, head1x; smoke: the head-kept cell alone, CS15_SMOKE_CHECKS checks
     long, in CS15_SMOKE_ROOT."""
@@ -1765,7 +1773,7 @@ def main(argv=None) -> int:
     ap.add_argument("kinds", nargs="+", choices=("lrsweep", "bench", "jc1", "jc2b", "kin", "fillcheck", "long-jc2b", "long-jc1", "long-jc2b-ctrl", "long-jc2b-rest",
                                                  "long-scratch-full", "scratch-full", "pre-full", "pre-full-rerun",
                                                  "readout-pre-full", "fixed-1e5", "fixed-1e6", "fixed-rest", "fixed-bench", "fixed-sweep",
-                                                 "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-fresh-cls", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
+                                                 "fixed-sweep-ext", "fixed-sweep-jc2b", "fixed-sweep-rows", "fixed-head-jc2b", "fixed-cs15", "fixed-cs15-smoke", "fixed-cs15-e", "fixed-fresh-cls", "fixed-fresh-cls-small", "fixed-sweep-all", "fixed-rate", "fixed-sweep-edge", "fixed-sweep-edge2",
                                                  "fixed-sweep-1e4", "fixed-sweep-edge3", "fixed-sweep-edge4", "fixed-sweep-edge5", "fixed-sweep-edge6", "fixed-sweep-edge7", "fixed-sweep-edge8", "fixed-sweep-edge9", "fixed-sweep-edge10", "fixed-sweep-edge11", "fixed-sweep-edge12", "fixed-sweep-edge13", "fixed-sweep-edge14", "fixed-sweep-edge15", "fixed-sweep-edge16", "fixed-sweep-edge17", "fixed-sweep-edge18", "fixed-sweep-edge19", "fixed-sweep-edge20", "fixed-smoke-diverge", "fixed-sweep-17", "fixed-smoke-1e3",
                                                  "fixed-1e4", "fixed-1e3", "fixed-sizes-smoke", "fixed-sizes-search", "fixed-sizes-ext", "fixed-sizes-rows",
                                                  "readout-sizes-search", "readout-sizes",
@@ -1842,6 +1850,7 @@ def main(argv=None) -> int:
                      "fixed-head-jc2b": fixed_head_jc2b_cells,
                      "fixed-cs15": cs15_cells, "fixed-cs15-smoke": lambda: cs15_cells(smoke=True),
                      "fixed-cs15-e": part_e_cells, "fixed-fresh-cls": fresh_cls_cells,
+                     "fixed-fresh-cls-small": fresh_cls_small_cells,
                      "fixed-sweep-all": fixed_sweep_all_cells,
                      "fixed-rate": fixed_rate_cells,
                      "fixed-sweep-edge": fixed_sweep_edge_cells,
@@ -1909,7 +1918,7 @@ def main(argv=None) -> int:
             name = name.replace("-raunav", f"-{a.name_suffix}-raunav")
         p = OUT_DIR / f"job-{name}.yaml"
         p.write_text(spec(name, cells, a.tag, a.parallelism, mem, a.cpu, a.storage_line, a.gpu_pool, a.gpu_product,
-                          retries=PART_E_RETRIES if kind in ("fixed-cs15-e", "fixed-fresh-cls") else 3, regions=tuple(a.regions.split(",")),
+                          retries=PART_E_RETRIES if kind in ("fixed-cs15-e", "fixed-fresh-cls") else 0 if kind == "fixed-fresh-cls-small" else 3, regions=tuple(a.regions.split(",")),
                           line_cap=storage_line.ROWS_MAX if kind == "fixed-sizes-rows" else storage_line.MAX))
         print(p, len(cells), "cells")
     return 0
