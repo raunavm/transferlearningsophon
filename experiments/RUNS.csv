@@ -4554,3 +4554,6 @@ mtx2-tests-fn1-4230ae2-raunav,2026-12-26T16:33Z,complete,"276 passed, 19 skipped
 mtx2-tests-fp1-fb83b5a-raunav,2026-12-26T16:34Z,complete,234 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-fp1-fb83b5a-raunav.yaml
 mtx2-tests-fe1-f0dd7cd-raunav,2026-12-26T16:34Z,complete,244 passed,experiments/MTX/k8s/v2/tests/job-mtx2-tests-fe1-f0dd7cd-raunav.yaml
 mtx2-tests-fe2-f0dd7cd-raunav,2026-12-26T16:31Z,complete,"348 passed, 33 skipped",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fe2-f0dd7cd-raunav.yaml
+mtx2-mpmcfm-s1-raunav,2026-12-27T07:43Z,complete,"80 epochs, best validation loss 1.68303 at epoch 78; loss continuous across the change to the A100 (1.68797, 1.68790)",experiments/MTX/k8s/v2/relaunch_1224c/job-mtx2-mpmcfm-s1-raunav.yaml
+pull-host-raunav,2026-12-27T07:46Z,running,copy pod for the checks of self-supervised run 1,experiments/FIGS/k8s/job-pull-host-raunav.yaml
+jc2bal-pooled-x-mpmcfm-s1-raunav,2026-12-27T07:46Z,running,"self-supervised run 1, step 1: mean-token features on JetClass-II (GPU, tag mtx-s5.01)",experiments/FT/k8s/jc2bal/job-jc2bal-pooled-x-mpmcfm-s1-raunav.yaml
