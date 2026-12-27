@@ -1975,34 +1975,40 @@ def draw_fig3_boundary(path: pathlib.Path, readout: str = "linear") -> None:
 
 
 def draw_figC_boundary_binary(path: pathlib.Path) -> None:
-    """Appendix (user 22 Dec): Fig. 3 for the binary linear probes on the frozen features, its curves until then."""
-    _boundary(path, R._family("pairs"))
+    """Appendix (user 22 Dec): Fig. 3 for the binary linear probes on the frozen features (a, b) and, below (user 27 Dec),
+    for the 188-class scores of the fine-tuned networks on the large pair samples (c, d)."""
+    _boundary(path, R._family("pairs"), big_curves("fine-tuned"))
 
 
-def _boundary(path: pathlib.Path, docs: dict) -> None:
+def _boundary(path: pathlib.Path, *rows: dict) -> None:
     """HANDOFF RWEFIGS 1 (user RW-E): rejection of X->cc against X->bb efficiency, each curve the mean over runs with an
     SD band, over its ratio to 188 classes (_pair_curves: only where every run lets at least MIN_BKG background jets
     through); (a) the nested label sets and the random groupings,
     (b) the three flavor-boundary groupings with the 188- and 17-class means as thin reference lines; one y range for
-    both; one legend above (RWGFIGS 4)."""
+    both; one legend above (RWGFIGS 4). Each further set of curves in rows adds a row of the same two panels."""
     w, h, rh, gap, left, top = 6.1, 4.4, 1.9, 1.25, 1.2, 1.9        # top: the 9-pt legend's two rows
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
-    ax, rx, va = _pair_curves(fig, left, top, w, h, rh, docs, BBCC)
-    bx, rbx, vb = _pair_curves(fig, left + w + gap, top, w, h, rh, docs, BBCC, nets=BOUND_NETS + BOUND_REFS,
-                               refs=BOUND_REFS)
-    S.title(ax, "Nested label sets, random groupings")
-    S.title(bx, "Flavor-boundary groupings")
-    S.labels(ax, ylabel=r"Rejection of $X\to c\bar{c}$")
-    S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=PAIR_RLABEL)
-    S.labels(rbx, xlabel=r"$X\to b\bar{b}$ efficiency")
-    R._y_range([ax, bx])
-    R._ratio_axis([rx, rbx], va + vb + [10 ** 0.25], "log")     # room above 1: its label clear of the curve panel
-    for a in (ax, bx):
+    step = h + 0.1 + rh + 1.9                                       # from one row to the next: x labels and titles
+    fig = S.figure_cm(S.PRINT_W, top + (len(rows) - 1) * step + h + 0.1 + rh + 1.15)
+    axes, raxes, vals = [], [], [10 ** 0.25]                        # room above 1: its label clear of the curve panel
+    for i, docs in enumerate(rows):
+        y = top + i * step
+        ax, rx, va = _pair_curves(fig, left, y, w, h, rh, docs, BBCC)
+        bx, rbx, vb = _pair_curves(fig, left + w + gap, y, w, h, rh, docs, BBCC, nets=BOUND_NETS + BOUND_REFS,
+                                   refs=BOUND_REFS)
+        S.title(ax, "Nested label sets, random groupings")
+        S.title(bx, "Flavor-boundary groupings")
+        S.labels(ax, ylabel=r"Rejection of $X\to c\bar{c}$")
+        S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=PAIR_RLABEL)
+        S.labels(rbx, xlabel=r"$X\to b\bar{b}$ efficiency")
+        axes, raxes, vals = axes + [ax, bx], raxes + [rx, rbx], vals + va + vb
+    R._y_range(axes)
+    R._ratio_axis(raxes, vals, "log")
+    for a in axes:
         a.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
         S.clear_edge_labels(a, low=True)
-    S.letter_panels([ax, bx])
+    S.letter_panels(axes)
     _start_at_188(fig)
-    for a in (ax, rx, bx, rbx):          # RWHFIGS (user RW-H): 90% signal efficiency, as Fig. 5's 1% guide
+    for a in axes + raxes:               # RWHFIGS (user RW-H): 90% signal efficiency, as Fig. 5's 1% guide
         a.axvline(0.9, **CURVE_REFERENCE, zorder=1.5)
     # RWGFIGS 4: one legend, every set once (the thin 188 and 17 in (b) are the caption's references)
     keys = [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=S.LW_CURVE, label=S.LEGEND[n])

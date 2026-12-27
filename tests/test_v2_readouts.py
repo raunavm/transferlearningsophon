@@ -212,6 +212,24 @@ def test_the_ranking_of_the_flavor_boundaries(tmp_path):
             assert VR.big_flavor(tmp_path) == []
 
 
+def test_the_range_of_the_charm_acceptance(tmp_path):
+    """Sections 3.4 and 4.1: the ratio from 80% to 99% bottom efficiency holds the one at 90%; a point where the
+    difference is not significant stops the build."""
+    got = {k: float(v) for k, v in VR.big_range(DATA).items()}
+    at90 = float(VR.big_pairs(DATA)["VBigRatioFtBbFullCoarse"].split(r"\,")[0])
+    assert 1 < got["VBigRangeLo"] < at90 < got["VBigRangeHi"]
+    assert got["VBigPassFull"] == 150 and got["VBigPassFullEighty"] == 30
+    (tmp_path / "curves_v2/large_ft").mkdir(parents=True)
+    for stem in ("mtx-l188", "mtx-r16q1"):
+        for k in (1, 2, 3):
+            doc = json.loads((DATA / f"curves_v2/large_ft/{stem}-s{k}.json").read_text())
+            if stem == "mtx-r16q1" and k == 1:
+                doc["curves"]["bb_vs_cc"]["rejection"][doc["eps_grid"].index(0.95)] = 1e4
+            (tmp_path / f"curves_v2/large_ft/{stem}-s{k}.json").write_text(json.dumps(doc))
+    with pytest.raises(SystemExit, match="section 4.1"):
+        VR.big_range(tmp_path)
+
+
 def _big_rows(tex: str) -> dict:
     body = tex[tex.index(r"\midrule"):]
     return {ln.split(" & ")[0]: ln.removesuffix(r" \\").split(" & ")[1:] for ln in body.splitlines() if ln.endswith(r" \\")}

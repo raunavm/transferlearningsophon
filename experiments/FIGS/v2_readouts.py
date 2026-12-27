@@ -189,6 +189,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(split_overlaps(data))
     out.update(test_spread(data, effs))
     out.update(big_pairs(data, ssl))
+    out.update(big_range(data))
     lines += big_flavor(data)
     out.update(big_sizes(data))
     out.update(big_random(data, [a for a in R.RAND], R.merge_status(pathlib.Path(__file__).resolve().parents[2])))
@@ -338,6 +339,7 @@ BIG_SETS = {"Full": "188", "Res": "162", "Mid": "43", "Coarse": "17", "Rand": "r
 # drawn on the same samples later; each is read only once rejection.json holds it
 BIG_MORE = {"FlavZero": "flavf0", "FlavOneR": "flavf1r", "FlavOne": "flavf1", "Init": "untrained"}
 BIG_PAIRS = (("Bb", "bb_vs_cc"), ("Qb", "qcd_b_vs_light"))
+BIG_ONE_RATIO = {("Ft", "Bb"): ("CoarseScratch", "17/scratch"), ("Ft", "Qb"): ("FullRes", "188/162")}
 
 
 def big_sets(data: pathlib.Path, pair: str, w: str, ssl: list = ()) -> dict:
@@ -402,6 +404,12 @@ def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
                 out[f"VBigRatio{w}{p}{a}"] = rf"{r['ratio']:.1f}\,$\pm$\,{err:.1f}"
                 if not r["ratio"] - 1 > 3 * err:
                     bad.append((w, p, k, r["ratio"], err))
+            if (w, p) in BIG_ONE_RATIO:                                                  # section 4.1, the mean ratio alone
+                a, k = BIG_ONE_RATIO[w, p]
+                r = d["ratios"][k]
+                out[f"VBigRatio{w}{p}{a}"] = f"{r['ratio']:.1f}"
+                if not r["ratio"] - 1 > 3 * np.hypot(r["sd_of_means"], r["test"]):
+                    bad.append((w, p, k, r["ratio"]))
             step = [s[x]["mean"] / s[y]["mean"] for x, y in (("188", "162"), ("162", "43"), ("43", "17"))]
             if p == "Bb" and not (max(step) == step[2] and s["43"]["mean"] > s["random"]["mean"]):
                 bad.append((w, p, "largest step", step))
@@ -418,6 +426,30 @@ def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
     if bad:
         raise SystemExit(f"FATAL: v2_readouts: the text's statements on the large samples do not hold: {bad}")
     return out
+
+
+def big_range(data: pathlib.Path) -> dict:
+    """Section 4.1: how many times as much charm the fine-tuned nested 17-class model accepts as the 188-class one at the
+    bottom efficiencies from 80% to 99% (the smallest and the largest ratio of the mean rejections of the stored curves),
+    and section 3.4: the charm jets that pass the 188-class model at 90% and 80%, to the nearest ten. The build stops
+    unless the difference is significant at every point (section 3.6: the runs' SDs, and the counting of the charm jets of
+    each mean, in quadrature)."""
+    curves = {}
+    for a, stem in (("188", "mtx-l188"), ("17", "mtx-r16q1")):
+        docs = [json.loads((data / f"curves_v2/large_ft/{stem}-s{k}.json").read_text()) for k in (1, 2, 3)]
+        eps = np.asarray(docs[0]["eps_grid"], float)
+        keep = (eps > 0.8 - 1e-9) & (eps < 0.99 + 1e-9)
+        curves[a] = np.array([d["curves"]["bb_vs_cc"]["rejection"] for d in docs], object)[:, keep].astype(float)
+        n = docs[0]["curves"]["bb_vs_cc"]["n_background"]
+    mean, sd = ({a: f(c) for a, c in curves.items()} for f in (lambda c: c.mean(axis=0), lambda c: c.std(axis=0, ddof=1)))
+    count = {a: m * np.sqrt(m / n) for a, m in mean.items()}                 # the same jets in every run: not reduced by them
+    err = np.sqrt(sum(x[a] ** 2 for x in (sd, count) for a in mean))
+    if not (mean["188"] - mean["17"] > 3 * err).all():
+        raise SystemExit(f"FATAL: v2_readouts: section 4.1, 80% to 99% efficiency: {mean}, {err}")
+    ratio, sets = mean["188"] / mean["17"], json.loads((data / "large_pairs/rejection.json").read_text())["bb_vs_cc"]["fine-tuned"]
+    passing = {e: round(float(np.mean(sets[e]["sets"]["188"]["passing"])), -1) for e in ("0.9", "0.8")}
+    return {"VBigRangeLo": f"{ratio.min():.1f}", "VBigRangeHi": f"{ratio.max():.1f}",
+            "VBigPassFull": f"{passing['0.9']:.0f}", "VBigPassFullEighty": f"{passing['0.8']:.0f}"}
 
 
 FLAVOR_ABOVE = {(w, "flavf1", b) for w in ("Lin", "Attn") for b in ("flavf1r", "flavf0")}      # section 4.2, significant
