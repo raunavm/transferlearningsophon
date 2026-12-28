@@ -4663,3 +4663,4 @@ intake-xbx-new-raunav,2026-12-28T20:59Z,running,"read-only intake of the extende
 ft-budget-ssl-ext-jc2b-1e4-raunav,2026-12-28T21:01Z,running,"rate search of self-supervised run 1, 1e4 JetClass-II jets at 1e-2 (tag mtx-s5.02, ordinary queue, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e4-raunav.yaml
 mtx2-tests-sr8-20fde05-raunav,2026-12-28T21:01Z,running,one more rate for 1e4 JetClass-II jets,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr8-20fde05-raunav.yaml
 mtx2-tests-xe1-7ad760b-raunav,2026-12-28T21:18Z,running,staging of the extended resonance samples,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe1-7ad760b-raunav.yaml
+mtx2-tests-xe2-3d7a9dd-raunav,2026-12-28T21:32Z,running,jobs of the extended resonance study,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe2-3d7a9dd-raunav.yaml
