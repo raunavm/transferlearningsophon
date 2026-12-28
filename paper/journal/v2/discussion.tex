@@ -1,45 +1,37 @@
 \section{Discussion}\label{sec:discussion}
 
-The pretraining loss rewards the class token only for separating the
-pretraining classes. Distinctions within a class can remain in the particle
-tokens without being collected there~\cite{superjepa}, unlike in a theoretical model of a
-two-layer network, where coarse labels leave the features of the subclasses almost
-unlearned~\cite[section~5.2]{hong}. Electrons and muons show this most
-clearly. The particle inputs identify both, yet the linear probe confuses their
-decays when no pretraining label separates them, and the attentive probe on the
-same network recovers most of the lost accuracy (table~\ref{tab:mlpgap}).
-Charm rejection recovers less. At 90\% bottom efficiency the background consists of the few charm jets
-that look most like bottom jets. A loss of separation that costs the fine-tuned \Kcoarse-class model
-\absmean{\TpVReadEffFtBbFullCoarseRaw} percentage points of bottom efficiency at 1\% charm acceptance then admits
-\mean{\VBigRatioFtBbFullCoarse} times as much charm.
-Because the attentive probe and fine-tuning both learn from nearly one million
-labeled jets, they show what an analysis can recover with that many labels
-rather than what the class token already provides.
+Why does so much information survive that the labels never asked for? The pretraining loss acts on the class token and rewards it only for separating the
+pretraining classes. The particle tokens are not constrained in this way, so a distinction within a class can remain in them without being passed on to the
+class token~\cite{superjepa}. This explains why the attentive probe finds much of what the linear probe misses. It differs from a theoretical model
+of a two-layer network, in which coarse labels leave the features of the subclasses almost unlearned~\cite[section~5.2]{hong}. One reason may be that
+some distinctions are already present in our inputs. The type of a lepton, for example, is given for each particle, and the network only has to preserve it.
 
-Lepton flavor may also explain part of the high accuracy of the random groupings. Of the \VLeptonPairs{} pairs of classes
-that differ only by exchanging electrons and muons, they separate \VLeptonPairsRand{} on average, whereas the nested \Kmid-
-and \Kcoarse-class sets separate none. None of these pairs enters a measurement of $X\to b\bar b$ against $X\to c\bar c$,
-where the random groupings admit about twice as much charm with the linear probe as the \Kmid-class model at
-90\% bottom efficiency. The composition of the classes may matter as well. In the nested \Kcoarse-class set, a feature common to
-two-body hadronic decays can identify the category regardless of quark flavor. A random grouping can put decays with similar
-kinematics into different categories, so recognizing the individual channel helps~\cite{pirovano}. Our random groupings were selected to separate channels merged in
-the hierarchy and need not be typical of arbitrary partitions.
+Quark flavor is harder to recover. It is not an input and has to be inferred from displaced tracks and other properties of the jet. In addition, a selection with
+high bottom efficiency depends on the few charm jets that look most like bottom jets. A network that separates the two slightly less well accepts
+many more of these jets, whereas the overall accuracy, which averages over all classes, hardly changes. This is why
+two models with similar accuracy can lead to very different charm backgrounds.
 
-The four-quark experiment provides evidence that flavor information learned
-in one decay topology can aid discrimination in another. The two four-quark
-partitions, however, differ in their separation of heavy from light flavors as
-well as of bottom from charm (table~\ref{tab:flavmaps}), and we did not test whether such labels still help
-when the two signals have separate labels.
+The random groupings show why it matters which decays share a label. In the nested \Kcoarse-class set, the network can recognize a two-prong hadronic decay
+from properties common to all such decays, whatever the flavor of the quarks. A random grouping can put decays with similar kinematics into different
+classes, so the network has to recognize the individual decay~\cite{pirovano}. Lepton flavor adds to this advantage. Of the
+\VLeptonPairs{} pairs of classes that differ only by exchanging electrons and muons, the random groupings separate \VLeptonPairsRand{} on average and the nested sets with \Kmid{} and
+\Kcoarse{} classes none. This raises the accuracy on the original classes but is of no use for separating $X\to b\bar b$ from $X\to c\bar c$.
 
-Our results apply to the Sophon architecture, and rejection factors from the
-Delphes simulation need not hold in collision data~\cite{sophon}. We applied the attentive probe to JetClass-II only. The binary
-benchmarks change both the inputs and the task, so missing track information need not be the only reason for their
-weak dependence on label granularity after fine-tuning. For bottom against charm we fine-tuned on all \Kfull{} classes rather than
-on this selection. The \Kfull-class model's advantage in charm rejection was
-smallest on our largest fine-tuning sample, so more labeled jets may reduce it further, and fitting the new classification head
-before updating the network~\cite{kumar} may reduce the loss at small samples. \ifdefined\VSslName One self-supervised method
+Several limits apply. We studied one architecture and one detector simulation, and rejection factors obtained with Delphes need not hold in collision
+data~\cite{sophon}. We applied the attentive probe to JetClass-II only. For bottom against charm we fine-tuned on all \Kfull{} classes, and training on this
+pair alone or fitting the new classification head before updating the network~\cite{kumar} might recover more. The two binary benchmarks lack some of the inputs
+used in pretraining, so we cannot tell whether their weak dependence on the labels is due to the tasks or to the missing inputs. Our random groupings favor the separation of decays that
+the hierarchy merges and need not be typical of arbitrary groupings. The two flavor boundaries differ in how they separate heavy from light quarks as well
+as bottom from charm (table~\ref{tab:flavmaps}), and we did not test whether such labels still help when $X\to b\bar b$ and $X\to c\bar c$ have separate
+labels. \ifdefined\VSslName One self-supervised method
 with one set of hyperparameters does not represent self-supervised pretraining in general. Ours sees the same jets for the same
 number of epochs as the supervised models but takes more GPU time. Its training jets are sampled with weights
 computed from the original classes, and its class-attention layers start fine-tuning from random values
-(appendix~\ref{app:ssl}). \fi Finally, we estimate the training variability from only three
-runs per label set, two per model with auxiliary mass regression and one per random grouping.
+(appendix~\ref{app:ssl}). \fi Finally, we estimate the variation between trainings from only three
+runs per label set, two per model with the mass target and one per random grouping.
+
+For the design of future models, our results suggest keeping the pretraining labels as detailed as the simulation allows, because classes can be added
+together later but not split. If classes have to be merged, some of the decays should keep their flavor labels, since what the network learns from
+them can help with other decays. Models should be compared not only by their overall accuracy or on benchmarks such as top tagging, but also in the
+selections that later analyses will need, at the signal efficiency they will use. If a linear probe on the class token performs poorly, it is worth
+training an attentive probe before concluding that the network lacks the information. A mass target can be added when the mass resolution matters.

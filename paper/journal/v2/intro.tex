@@ -5,7 +5,7 @@ image processing, this first step, called pretraining, often uses no labels~\cit
 label for every jet, so a model can instead be pretrained as a classifier. Its classes then decide what it is rewarded for
 learning~\cite{mahajan}. If two kinds of jets belong to the same class, nothing in the training asks the model to tell them apart. It may
 still pick up some of the difference between them~\cite{huh,sohoni}. In this paper we ask how much of it survives pretraining, and how much
-a later training on labeled jets can recover.
+a later training on labeled jets can recover.\ifdefined\VSslName{} We also ask how a network pretrained without any labels compares.\fi
 
 Jets are collimated sprays of particles produced in collisions at the Large Hadron Collider (LHC)~\cite{lhc}. When a heavy particle such as
 a Higgs boson has large transverse momentum, its decay products merge into a single large-radius jet. Jet tagging separates such jets from
@@ -42,11 +42,11 @@ remove particular flavor information. Following CMS taggers that also predict th
 with the mass as a second target. \ifdefined\VSslName Finally, we pretrain the same network without labels by masked particle
 modeling~\cite{mpm,mpmtok}, in which the model learns to fill in particles that were hidden from it. \fi
 
-We examine each pretrained network in two ways. First, we freeze it and train only a small classifier on the features it
-produces. Such a classifier is called a probe. Because the network itself does not change, a probe shows what the network has already learned. Our
+We examine each pretrained network in three ways. In the first two we freeze it and train only a small classifier, called a probe, on the features it
+produces. The network itself does not change, so a probe shows what can be read from the features it already has. Our
 linear probe reads the single vector in which the network summarizes the jet. Our attentive probe instead forms its own summary from the features
-of the individual particles, and can find information that the network did not collect in that vector. Second, we fine-tune the network, that is,
-we continue to train all its weights on labeled jets, as an analysis would usually do~\cite{kornblithtransfer}. We apply these tests to the
+of the individual particles, and can find information that the network did not collect in that vector. In the third test we fine-tune the network, that is,
+we continue to train all its weights on labeled jets~\cite{kornblithtransfer}. We apply these tests to the
 \Kfull{} classes of JetClass-II, to resonances decaying to $b\bar b$ and to $bs$~\cite{sophon}, to JetClass~\cite{part}, to top
 tagging~\cite{toptag} and to quark--gluon discrimination~\cite{efn,qgpythia}.
 
@@ -55,7 +55,7 @@ separation of bottom from charm decays it does. With \Kcoarse{} classes, $X\to b
 one million labeled jets, this model still accepts \mean{\VBigRatioFtBbFullCoarse} times as much charm as the \Kfull-class model at 90\% bottom
 efficiency, although it does better than a network trained from scratch. Which classes share a label also matters. Random groupings into
 \Kcoarse{} classes keep more of the accuracy on the original classes, and labels that mark $b$ quarks in other decays help the frozen
-network to separate bottom from charm. Detailed labels are useful beyond the classes they name, since they also improve the selection of $X\to bs$, a decay that no
-pretraining class describes. The mass target improves the mass resolution of the features but not the classification accuracy.
-\ifdefined\VSslName [One or two sentences on the self-supervised model.] \fi A model intended for many later uses is therefore best pretrained
-with detailed labels, even if the first of these uses does not need them.
+network to separate bottom from charm. Detailed labels are useful beyond the classes they name. With the network frozen, they also improve the selection of
+$X\to bs$, a decay that no pretraining class describes. The mass target improves the mass resolution of the features but not the classification accuracy.
+\ifdefined\VSslName [One or two sentences on the self-supervised model.] \fi Our results therefore favor detailed labels for a model
+intended for many later uses, even if the first of these uses does not need them.

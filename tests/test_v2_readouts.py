@@ -266,3 +266,4 @@ def test_the_table_of_the_rejections_on_the_large_samples(built, tmp_path):
                           SCRATCH_ROW, RATIO_ROW]
     assert more["untrained"] == [new, new, "--"] * 2 and more["no flavor boundary"] == [new] * 6
     assert {"VBigAttnBbInit", "VBigFtQbFlavOne", "VBigLinBbFlavOneR", "VBigFtBbFlavZero"} <= set(VR.big_pairs(tmp_path))
+    assert [out[f"VBigRatio{k}"] for k in ("LinBbFlavOneROne", "LinBbMidRand")] == ["2.6", "2.3"]                # section 4.2

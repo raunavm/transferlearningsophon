@@ -26,25 +26,24 @@ each final state to obtain \Kcoarse{} classes. At this step $X\to b\bar b$,
 $X\to c\bar c$ and $X\to gg$ first receive the same label
 (appendix~\ref{app:sets}).
 
-For comparison at fixed class count, we construct \VRandWord{} random
+To vary the grouping while keeping the number of classes fixed, we construct \VRandWord{} random
 groupings of the \LitJetClassTwoNResonantClasses{} resonance classes into
 \RandVtwoNResGroups{} groups, retaining a single QCD class. Each original class
-remains intact. We favor assignments that separate channels merged in the
-nested \Kcoarse-class set. To control for class imbalance, we require the
+remains intact. We favor groupings that separate decays merged in the
+nested \Kcoarse-class set. To keep the class frequencies comparable, we require the
 frequency of each group in a reference sample to match that of its
 counterpart in the hierarchy to within \RandVtwoShareTol{} in relative
 terms (appendix~\ref{app:random}).
 
-A second comparison at fixed class count examines the role of flavor labels
-in four-quark decays. We construct three further \Kcoarse-class sets in which
-$X\to b\bar b$ and $X\to c\bar c$ always share a label.
-In the first, all \VFlavOrbitN{} four-quark
-classes share one label. In the second, a random partition keeps channels
-related by exchanging $b$ and $c$ together. The third separates the
-\VFlavOneMovedN{} classes containing a $b$ quark from the rest.
-The two partitions move the same number of classes and exchange them for the
-same \VFlavOneBackN{} classes from another group (appendix~\ref{app:flavor}).
-We refer to these three assignments as the flavor-boundary groupings.
+Three further \Kcoarse-class sets, the flavor-boundary groupings, test whether flavor labels
+on four-quark decays help with two-quark decays. In all three, $X\to b\bar b$ and $X\to c\bar c$ share a label.
+In the grouping without a flavor boundary, all \VFlavOrbitN{} four-quark
+classes also share one label. For the $b$-quark boundary, we move the
+\VFlavOneMovedN{} four-quark classes that contain a $b$ quark to another class.
+For the random flavor boundary, we move the same number of four-quark classes, chosen at random,
+but keep classes that differ only by an exchange of $b$ and $c$ quarks together.
+In both cases, the same \VFlavOneBackN{} classes move in the opposite direction, which keeps the
+class frequencies nearly the same (appendix~\ref{app:flavor}).
 
 \ifdefined\VSslName\input{methods_ssl}\fi
 

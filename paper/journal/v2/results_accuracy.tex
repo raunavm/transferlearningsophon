@@ -8,7 +8,7 @@ pretrained with coarser labels have to separate jets that shared a label during 
 \vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}
 
 Coarser labels lower the accuracy on these classes, and we want to know whether the missing information is absent from the network or only hard to
-read out. With the linear probe, the \Kcoarse-class model is \absmean{\TpVReadGapLinFullCoarseRaw} percentage points less accurate than the
+extract. With the linear probe, the \Kcoarse-class model is \absmean{\TpVReadGapLinFullCoarseRaw} percentage points less accurate than the
 \Kfull-class model. After fine-tuning, the difference is \absmean{\TpVReadGapFtFullCoarseRaw} points. The attentive probe gives nearly the same small
 difference without changing the network at all (figure~\ref{fig:rankings}(a,d,g)). Much of the information that distinguishes the original classes is
 therefore present in the features of the individual particles, even though the network does not pass it on to the vector that the linear probe reads.
@@ -20,15 +20,16 @@ alike. The linear probe then separates their decays less well (table~\ref{tab:eo
 
 The overall accuracy can also hide the loss in a particular selection. The step from \Kfull{} to \Kres{} classes only removes the flavor of
 QCD jets from the labels and leaves the accuracy almost unchanged. The effect appears when we select QCD jets that contain a $b$ quark. At
-90\% efficiency for these jets, the fine-tuned \Kres-class model accepts \mean{\VBigRatioFtQbFullRes} times as many light QCD jets, those without $b$, $c$ or
-$s$ quarks above the labeling threshold, as the \Kfull-class model (figure~\ref{fig:rankings}(i)).
+90\% efficiency for these jets, the fine-tuned \Kres-class model accepts \mean{\VBigRatioFtQbFullRes} times as many light QCD jets as the
+\Kfull-class model (figure~\ref{fig:rankings}(i)).
 
 The largest loss of this kind concerns bottom and charm decays. An analysis of $X\to b\bar b$ has to reject $X\to c\bar c$, which has the same number of
 prongs and can have the same mass, so quark flavor is what distinguishes the two. The last merger removes flavor from every label, and in all three tests
 it is the step that costs the most charm rejection (figure~\ref{fig:rankings}(b,e,h)). At 90\% bottom efficiency, the \Kcoarse-class model accepts
 \mean{\VBigRatioLinBbFullCoarse} times as much charm as the \Kfull-class model with the linear probe, and still \mean{\VBigRatioFtBbFullCoarse} times as
-much after fine-tuning. In contrast to the accuracy, a large part of this loss remains after training on nearly one million labeled jets. For the same number
-of selected bottom decays, an analysis based on the \Kcoarse-class model would face a correspondingly larger charm background.
+much after fine-tuning. Fine-tuning on nearly one million labeled jets thus brings the accuracy of the two models to within about two points of each other,
+but the \Kcoarse-class model still accepts several times as much charm. For the same number of selected bottom decays, an analysis based on this model would
+face a correspondingly larger charm background.
 
 This does not rest on the choice of 90\%. At every bottom efficiency from 80\% to 99\%, the fine-tuned \Kcoarse-class model accepts significantly more charm than
 the \Kfull-class model, between \VBigRangeLo{} and \VBigRangeHi{} times as much (figure~\ref{fig:binaryboundary}(c)). The same curves can be read at a fixed

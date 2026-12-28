@@ -1,19 +1,16 @@
 \section{Conclusion}\label{sec:conclusion}
 
-\ifdefined\VSslName The value of a pretraining objective for jet tagging\else For supervised pretraining in jet tagging, the value of a
-fine-grained label\fi{} depends on which distinctions the downstream analysis requires and on how the
-network is read out. In Sophon, most of the accuracy that coarse labels cost can be recovered from the particle tokens or
-by fine-tuning. The rejection of charm at high bottom efficiency recovers only in part. After fine-tuning on nearly one million labeled
-jets, the \Kfull-class model still rejects \mean{\VBigRatioFtBbFullCoarse} times more charm than the \Kcoarse-class model at 90\% bottom
-efficiency, while at 1\% charm acceptance the two keep \VReadEffFtBbFull\% and \VReadEffFtBbCoarse\% of the bottom jets. The choice of labels
-matters most for such a selection, for a linear classifier on the class token or when few labeled
-jets are available. The separation of bottom from charm decays depends on which
-quark flavors the labels still distinguish, and overall accuracy can favor a different model
-from the one that best rejects the relevant background.
-\ifdefined\VSslName An auxiliary mass target adds information that the labels lack. It improves the mass resolution of the frozen
-features but not the classification accuracy. The self-supervised model provides a comparison without labels, although a single method cannot settle
-how self-supervised pretraining compares with labels in general. After the same fine-tuning, its accuracy
-\sslcase{Is}{\VSslCaseFtAcc}, and at 90\% bottom efficiency it rejects \sslcase{ConBig}{\VSslCaseFtBigBb}. \fi
-Pretrained models
-should therefore be compared at the signal efficiency and with the readout intended for
-the measurement.
+We pretrained the same network on the same simulated jets with labels of different detail, and asked how much of the information that the labels leave
+out can be recovered later. Most of the lost accuracy can, either with an attentive probe on the frozen network or by fine-tuning. For top tagging and
+quark--gluon discrimination, the choice of labels makes almost no difference after fine-tuning. A clear difference remains when a task needs a distinction that the
+labels removed. After fine-tuning on nearly one million labeled jets, the model pretrained with \Kcoarse{} classes still accepts
+\mean{\VBigRatioFtBbFullCoarse} times as much charm as the \Kfull-class model at 90\% bottom efficiency.
+
+The number of classes is not all that matters. Models pretrained with the same number of classes differ in accuracy and in charm rejection, depending on which decays share a
+label. Labels that mark $b$ quarks in four-quark decays help the frozen network to separate $X\to b\bar b$ from $X\to c\bar c$, even
+though these two decays share a label. Adding the jet mass as a target improves the mass resolution of the frozen features but not the classification accuracy.
+\ifdefined\VSslName
+[One or two sentences on the self-supervised model.]
+\fi
+
+Our results favor detailed labels for a model that will serve many analyses, including analyses whose signal is not among the pretraining classes.

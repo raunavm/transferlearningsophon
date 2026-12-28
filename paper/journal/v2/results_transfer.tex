@@ -2,32 +2,28 @@
 
 \input{tables/table2}
 
-The comparisons so far mostly concern the classes of the pretraining sample. To test whether the advantage of detailed labels extends to a
-new signal, we compare
-two resonance searches against the same QCD background. The pretraining labels
-include a dedicated class for $X\to b\bar b$ but none for $X\to bs$, for which the
-closest class is $X\to bq$.
+The comparisons so far mostly concern the decays on which the networks were pretrained. A search may instead look for a signal that no label describes. To see whether
+detailed labels help there too, we train classifiers on the frozen networks to select two resonance decays from the same QCD background. The decay
+$X\to b\bar b$ has its own class among the \Kfull. The decay $X\to bs$ has none, and the closest class is $X\to bq$.
 
-At \VXbxEpsB\% QCD acceptance, the $X\to b\bar b$ classifier accepts
-\VXbbFull\% of the signal with the frozen \Kfull-class representation and
-\VXbbCoarse\% with the nested \Kcoarse-class representation
-(figure~\ref{fig:transfer}(a)), a difference that is not significant. For $X\to bs$ the
-corresponding efficiencies are \VXbsFull\% and \VXbsCoarse\%, a significant difference
-(figure~\ref{fig:transfer}(b)). The benefit of detailed labels thus extends to a
-decay without a pretraining class of its own. Training the network from scratch on the
-same samples gives only \VXbsScratch\% (table~\ref{tab:resonance}).
+For $X\to b\bar b$, the \Kfull- and \Kcoarse-class models keep similar fractions of the signal at \VXbxEpsB\% QCD acceptance, and the difference is not significant
+(figure~\ref{fig:transfer}(a)). For $X\to bs$ it is. The \Kfull-class model keeps \mean{\VXbsFull}\% of the signal and the \Kcoarse-class model
+\mean{\VXbsCoarse}\% (figure~\ref{fig:transfer}(b)). Detailed labels therefore help even with a decay that they do not name. Both models keep more of this signal
+than a network trained from scratch on the same samples (table~\ref{tab:resonance}).
+\ifdefined\VSslName
+[The self-supervised model in the two resonance searches.]
+\fi
 
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
-The same labels matter less on the separate JetClass sample, where the effect of the pretraining labels is
-concentrated in a few decay channels. The difference in overall accuracy
-between linear probes on the \Kfull- and \Kcoarse-class models is only
-\absv{\TpVPdLpJcOneAccCoarseFull} percentage points, but the coarser labels
-lead to appreciably lower recall for $H\to c\bar c$ and $H\to b\bar b$
-(figure~\ref{fig:transfer}(c)). The random groupings, which are close to the
-\Kfull-class model on JetClass-II, have the lowest accuracy of the pretrained models compared here
-(table~\ref{tab:probes}). With \FtSizeESix{} labeled jets for
-fine-tuning, both the accuracy difference and the recall differences
-for the two Higgs decays become smaller (figures~\ref{fig:finetune}(b) and~\ref{fig:transfer}(d)).
+We next ask whether the labels still matter on JetClass, a separate dataset with ten classes of jets. The effect on the overall accuracy is small. With the
+linear probe, the \Kfull-class model is \absmean{\TpVPdLpJcOneAccCoarseFull} percentage points more accurate than the \Kcoarse-class model, which is not
+significant. After fine-tuning on \FtSizeESix{} jets, the difference is smaller but significant (figure~\ref{fig:finetune}(b)). Most of the loss comes from two classes. With the linear
+probe, the \Kcoarse-class model identifies fewer of the $H\to c\bar c$ and $H\to b\bar b$ jets, the decays whose flavor its labels ignore
+(figure~\ref{fig:transfer}(c)). Fine-tuning reduces these losses as well (figure~\ref{fig:transfer}(d)).
+
+The ranking of the label sets can change from one dataset to another. With the linear probe, the random groupings are close to the \Kfull-class model on JetClass-II, but on JetClass their
+mean accuracy is below that of every nested label set. On top tagging, the nested \Kcoarse-class model is more accurate than the random groupings and accepts less background, the
+opposite of their order on JetClass-II (table~\ref{tab:probes}).
 
 \input{results_topqg}

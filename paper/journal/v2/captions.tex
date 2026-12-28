@@ -9,12 +9,15 @@ one row to the next shows what a merger costs. Panels (a,d,g) show accuracy on a
 \Kfull{} classes. The remaining panels show background rejection at 90\% signal efficiency for
 $X\to b\bar b$ versus $X\to c\bar c$ (b,e,h) and for QCD jets containing a $b$ quark versus light QCD jets
 (c,f,i). Both selections use the \Kfull-class scores.
-\ifdefined\VSslName The class token of the self-supervised model is not trained, so its row is empty in (a--c). \fi Dashed lines and grey bands show training from scratch.
+\ifdefined\VSslName The class token of the self-supervised model is not trained, so its row is empty in (a--c). \fi A model with half the rejection accepts twice as much background.
+Dashed lines and grey bands show training from scratch.
 Error bars and bands show one standard deviation across runs or random groupings.}
 \newcommand{\FigThreeCaption}{Rejection of $X\to c\bar c$ versus $X\to b\bar b$ efficiency with the \Kfull-class scores of a linear probe on the class token.
-Panel (a) shows nested label sets and random groupings. Panel (b) shows the flavor-boundary groupings.
+Panel (a) shows nested label sets and random groupings. Panel (b) shows the flavor-boundary groupings, in which
+these two decays always share a label. The four-quark decays share one class without a flavor boundary. They are divided between two classes at random, with $b$ and $c$
+quarks treated alike, for the random flavor boundary, and by whether they contain a $b$ quark for the $b$-quark boundary.
 Thin lines give the means for the nested \Kfull- and \Kcoarse-class models. Lower panels show ratios to the \Kfull-class model,
-where a value below one means that more charm passes at the same bottom efficiency. Vertical lines mark 90\% efficiency. Bands show one standard deviation with the reference
+where a value of one half means that twice as much charm passes at the same bottom efficiency. Vertical lines mark 90\% efficiency. Bands show one standard deviation with the reference
 mean held fixed in the ratios.}
 \newcommand{\FigFourCaption}{Classification accuracy as a function of the target number of labeled jets
 for fine-tuning on JetClass-II (a) and JetClass (b). Actual JetClass-II counts are limited by

@@ -339,7 +339,9 @@ BIG_SETS = {"Full": "188", "Res": "162", "Mid": "43", "Coarse": "17", "Rand": "r
 # drawn on the same samples later; each is read only once rejection.json holds it
 BIG_MORE = {"FlavZero": "flavf0", "FlavOneR": "flavf1r", "FlavOne": "flavf1", "Init": "untrained"}
 BIG_PAIRS = (("Bb", "bb_vs_cc"), ("Qb", "qcd_b_vs_light"))
-BIG_ONE_RATIO = {("Ft", "Bb"): ("CoarseScratch", "17/scratch"), ("Ft", "Qb"): ("FullRes", "188/162")}
+BIG_ONE_RATIO = {("Lin", "Bb"): (("MidRand", "43/random"), ("FlavOneROne", "flavf1/flavf1r")),
+                 ("Attn", "Bb"): (("MidRand", "43/random"),),
+                 ("Ft", "Bb"): (("CoarseScratch", "17/scratch"), ("MidRand", "43/random")), ("Ft", "Qb"): (("FullRes", "188/162"),)}
 
 
 def big_sets(data: pathlib.Path, pair: str, w: str, ssl: list = ()) -> dict:
@@ -404,8 +406,7 @@ def big_pairs(data: pathlib.Path, ssl: list = ()) -> dict:
                 out[f"VBigRatio{w}{p}{a}"] = rf"{r['ratio']:.1f}\,$\pm$\,{err:.1f}"
                 if not r["ratio"] - 1 > 3 * err:
                     bad.append((w, p, k, r["ratio"], err))
-            if (w, p) in BIG_ONE_RATIO:                                                  # section 4.1, the mean ratio alone
-                a, k = BIG_ONE_RATIO[w, p]
+            for a, k in BIG_ONE_RATIO.get((w, p), ()):                                   # sections 4.1, 4.2, the mean ratio alone
                 r = d["ratios"][k]
                 out[f"VBigRatio{w}{p}{a}"] = f"{r['ratio']:.1f}"
                 if not r["ratio"] - 1 > 3 * np.hypot(r["sd_of_means"], r["test"]):
