@@ -4665,3 +4665,7 @@ mtx2-tests-sr8-20fde05-raunav,2026-12-28T21:01Z,running,one more rate for 1e4 Je
 mtx2-tests-xe1-7ad760b-raunav,2026-12-28T21:18Z,running,staging of the extended resonance samples,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe1-7ad760b-raunav.yaml
 mtx2-tests-xe2-3d7a9dd-raunav,2026-12-28T21:32Z,running,jobs of the extended resonance study,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe2-3d7a9dd-raunav.yaml
 mtx2-tests-xe3-cff69ca-raunav,2026-12-28T21:42Z,running,"resonance job tests, patterns repaired",experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe3-cff69ca-raunav.yaml
+mtx2-tests-xe4-492a1ab-raunav,2026-12-28T22:06Z,running,"intake counts the newest tree, code 3334",experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe4-492a1ab-raunav.yaml
+mtx2-tests-sr9-778c7a0-raunav,2026-12-28T22:14Z,running,rate of the largest JetClass sample,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr9-778c7a0-raunav.yaml
+intake-xbx-new2-raunav,2026-12-28T22:14Z,running,"intake of the extended resonance samples again, complete trees, jet-level columns (CPU, read-only)",.claude/worktrees/xbx-extended/experiments/XBS/k8s/job-intake-xbx-new2-raunav.yaml
+ft-budget-ssl-rows-jc1-1e6-raunav,2026-12-28T22:14Z,running,"self-supervised runs 2 and 3, 1e6 JetClass jets at 1e-4 (A100, tag mtx-s5.02, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc1-1e6-raunav.yaml
