@@ -242,7 +242,8 @@ def test_ssl_kinds_run_only_at_the_storage_line_90_and_never_launch_nothing(tmp_
     for line in ([], ["--storage-line", "85"]):
         with pytest.raises(SystemExit):
             B.main(["--tag", "mtx-test", *line, "ssl-search"])
-    with pytest.raises(SystemExit):           # no extension recorded yet
+    monkeypatch.setattr(B, "SSL_SEARCH_EXT", {})
+    with pytest.raises(SystemExit):           # no extension recorded
         B.main(["--tag", "mtx-test", "--storage-line", "90", "ssl-ext"])
     with pytest.raises(SystemExit):           # indices are within one part
         B.main(["--tag", "mtx-test", "--storage-line", "90", "--indices", "0", "ssl-search"])
