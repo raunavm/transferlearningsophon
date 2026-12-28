@@ -384,3 +384,36 @@ def test_a_root_file_with_part_pid_reads_as_one_with_the_flags(tmp_path):
     assert t.column("part_isPhoton").to_pylist() == [[0, 1], [0, 0, 0]]
     assert t.column("part_isMuon").to_pylist() == [[0, 0], [0, 1, 0]]
     assert t.column("part_isNeutralHadron").to_pylist() == [[0, 0], [1, 0, 0]]
+
+
+@pytest.mark.parametrize("ext", ["parquet", "root"])
+def test_training_jets_from_the_extended_sample_and_the_whole_present_sample_for_evaluation(jc2, tmp_path, monkeypatch, ext):
+    monkeypatch.setattr(ST.X, "A5_EVAL_FLOOR", 100)
+    rng = np.random.default_rng(4)
+    test, train = tmp_path / f"test_0.{ext}", [str(tmp_path / f"train_{i}.{ext}") for i in (0, 1)]
+    _outside_sample(test, rng, 3000)
+    for f in train:
+        _outside_sample(f, rng, 3000)
+    root = tmp_path / "xbx"
+    counts = ST.convert_eval("xbs", [str(test)], root, W125)
+    ev = pq.read_table(root / "xbs/eval/test_0.parquet")
+    assert ev.num_rows == counts[str(test)]["selected"] and not (root / "xbs/pool").exists()
+    with pytest.raises(SystemExit, match="never rebuilt"):
+        ST.convert_eval("xbs", [str(test)], root, W125)
+    with pytest.raises(SystemExit, match="share a name"):
+        ST.convert_eval("xbb", [str(test)] * 2, root, W125)
+    man = ST.pair("xbs", root, n_train=300, n_val=50, files=train)
+    assert man["signal_files"] == train and set(man["qcd_files"]) == set(jc2[("ft_heldout", "qcd")])
+    tr = pa.concat_tables([pq.read_table(root / "pairs/xbs" / s) for s in man["train_shards"]])
+    va = pq.read_table(root / "pairs/xbs/val.parquet")
+    src = {f: np.asarray(ST.read_table(f, ["jet_energy"]).column("jet_energy"), np.float32) for f in (*train, str(test))}
+    for t in (tr, va):
+        y, e = np.asarray(t.column("xbx_class")), np.asarray(t.column("jet_energy"))
+        assert (y == 1).sum() == (y == 0).sum()
+        assert np.isin(e[y == 1], np.concatenate([src[f] for f in train])).all() and not np.isin(e, src[str(test)]).any()
+    assert not set(np.asarray(tr.column("jet_energy"))) & set(np.asarray(va.column("jet_energy")))
+    # the rows taken from a file read where it lies are whole jets: the particles belong to the jet's energy
+    a = {np.float32(x): p for x, p in zip(*(ST.read_table(train[0], ["jet_energy", "part_px"]).column(c).to_pylist() for c in ("jet_energy", "part_px")))}
+    hit = [(x, p) for x, p in zip(tr.column("jet_energy").to_pylist(), tr.column("part_px").to_pylist()) if np.float32(x) in a]
+    assert hit and all(np.array_equal(np.float32(a[np.float32(x)]), np.float32(p)) for x, p in hit)
+    _readable_by_weaver([str(root / "pairs/xbs" / s) for s in man["train_shards"]] + [str(root / "xbs/eval/test_0.parquet")])
