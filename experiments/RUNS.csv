@@ -4580,7 +4580,7 @@ jc2bal-attn-mpmcfm-s3-raunav,2026-12-27T21:50Z,complete,"self-supervised run 3, 
 xbx-ihep-ssl-x-mpmcfm-s3-raunav,2026-12-27T21:52Z,deleted,"two pods refused at admission on ry-gpu-08 (GPU lost), never ran; self-supervised run 3, step 3: resonance features (GPU, tag mtx-s5.01, 1 retry)",experiments/XBS/k8s/ssl/job-xbx-ihep-ssl-x-mpmcfm-s3-raunav.yaml
 ft-v2-bench-best70ssl-mpmcfm-s3-top-raunav,2026-12-27T21:53Z,running,"self-supervised run 3, step 4: fine-tuning on the full top set (GPU, tag mtx-s5.01, no retry)",experiments/FT/k8s/ssl/job-ft-v2-bench-best70ssl-mpmcfm-s3-top-raunav.yaml
 ft-v2-bench-best70ssl-mpmcfm-s3-qg-raunav,2026-12-27T21:54Z,running,"self-supervised run 3, step 4: fine-tuning on the full quark-gluon set (GPU, tag mtx-s5.01, no retry)",experiments/FT/k8s/ssl/job-ft-v2-bench-best70ssl-mpmcfm-s3-qg-raunav.yaml
-xbx-ihep-ssl-x-mpmcfm-s3-raunav,2026-12-27T22:07Z,running,"self-supervised run 3, step 3: resonance features (GPU, tag mtx-s5.01, 1 retry)",experiments/XBS/k8s/ssl/job-xbx-ihep-ssl-x-mpmcfm-s3-raunav.yaml
+xbx-ihep-ssl-x-mpmcfm-s3-raunav,2026-12-27T22:07Z,deleted,"image download failed three times on k8s-haosu-05, never ran; self-supervised run 3, step 3: resonance features (GPU, tag mtx-s5.01, 1 retry)",experiments/XBS/k8s/ssl/job-xbx-ihep-ssl-x-mpmcfm-s3-raunav.yaml
 mtx2-tests-pr1-979e407-raunav,2026-12-27T22:12Z,complete,"prose rewrite of abstract, introduction and 4.1, figure code",experiments/MTX/k8s/v2/tests/job-mtx2-tests-pr1-979e407-raunav.yaml
 mtx2-tests-pr2-979e407-raunav,2026-12-27T22:12Z,complete,"prose rewrite, tables and text",experiments/MTX/k8s/v2/tests/job-mtx2-tests-pr2-979e407-raunav.yaml
 mtx2-tests-pr3-979e407-raunav,2026-12-27T22:12Z,complete,"prose rewrite, tables",experiments/MTX/k8s/v2/tests/job-mtx2-tests-pr3-979e407-raunav.yaml
@@ -4589,3 +4589,4 @@ render-checkpoint-test-above-979e407-raunav,2026-12-27T22:12Z,complete,"the same
 mtx2-tests-fcs1-7fa88a6-raunav,2026-12-27T22:13Z,complete,small control with fresh class attention,experiments/MTX/k8s/v2/tests/job-mtx2-tests-fcs1-7fa88a6-raunav.yaml
 mtx2-tests-fcs2-7fa88a6-raunav,2026-12-27T22:13Z,complete,"small control, job builder",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fcs2-7fa88a6-raunav.yaml
 jc2bal-pooled-fit-mpmcfm-s3-raunav,2026-12-27T23:25Z,running,"self-supervised run 3, step 5: mean-token linear probes (CPU, tag mtx-s5.01)",experiments/FT/k8s/jc2bal/job-jc2bal-pooled-fit-mpmcfm-s3-raunav.yaml
+xbx-ihep-ssl-x-mpmcfm-s3-raunav,2026-12-28T00:27Z,running,"self-supervised run 3, step 3: resonance features (GPU, tag mtx-s5.01, 1 retry)",experiments/XBS/k8s/ssl/job-xbx-ihep-ssl-x-mpmcfm-s3-raunav.yaml
