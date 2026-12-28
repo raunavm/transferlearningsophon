@@ -1,7 +1,6 @@
 \subsection{Multiclass accuracy and heavy-flavor discrimination}\label{sec:accuracy}
 
-We first ask for which tasks the pretraining labels matter. For the two binary benchmarks they hardly do. After fine-tuning, the accuracies obtained
-with the different label sets agree to within \VBinaryFtAgree{} percentage points, both for top tagging and for quark--gluon
+We first ask for which tasks the pretraining labels matter. For the two binary benchmarks they hardly do. After fine-tuning, the different label sets give nearly the same accuracy, both for top tagging and for quark--gluon
 discrimination (table~\ref{tab:probes}). The rest of this section concerns the original \Kfull{} classes of JetClass-II, where the models
 pretrained with coarser labels have to separate jets that shared a label during pretraining.
 
@@ -20,7 +19,7 @@ alike. The linear probe then separates their decays less well (table~\ref{tab:eo
 
 The overall accuracy can also hide the loss in a particular selection. The step from \Kfull{} to \Kres{} classes only removes the flavor of
 QCD jets from the labels and leaves the accuracy almost unchanged. The effect appears when we select QCD jets that contain a $b$ quark. At
-90\% efficiency for these jets, the fine-tuned \Kres-class model accepts \mean{\VBigRatioFtQbFullRes} times as many light QCD jets as the
+90\% efficiency for these jets, the fine-tuned \Kres-class model accepts significantly more light QCD jets than the
 \Kfull-class model (figure~\ref{fig:rankings}(i)).
 
 The largest loss of this kind concerns bottom and charm decays. An analysis of $X\to b\bar b$ has to reject $X\to c\bar c$, which has the same number of
@@ -33,10 +32,9 @@ face a correspondingly larger charm background.
 
 This does not rest on the choice of 90\%. At every bottom efficiency from 80\% to 99\%, the fine-tuned \Kcoarse-class model accepts significantly more charm than
 the \Kfull-class model, between \VBigRangeLo{} and \VBigRangeHi{} times as much (figure~\ref{fig:binaryboundary}(c)). The same curves can be read at a fixed
-amount of background instead. If both models accept 1\% of the charm decays, they keep \VReadEffFtBbCoarse\% and \VReadEffFtBbFull\% of the bottom decays
-(table~\ref{tab:rejninety}). These numbers look much closer, but they describe the same difference. At high efficiency, the last few percent of the bottom
-decays can only be kept by accepting many more charm decays.
+amount of background instead. The two models then keep similar fractions of the bottom decays (table~\ref{tab:rejninety}), which looks like a much smaller
+difference but describes the same one. At high efficiency, the last few percent of the bottom decays can only be kept by accepting many more charm decays.
 
-Pretraining with \Kcoarse{} classes is nevertheless better than no pretraining. A network trained from scratch on the same jets accepts
-\mean{\VBigRatioFtBbCoarseScratch} times as much charm as the fine-tuned \Kcoarse-class model. The exception is again the selection of QCD jets with a $b$ quark, for
+Pretraining with \Kcoarse{} classes is nevertheless better than no pretraining. A network trained from scratch on the same jets accepts far more charm than the fine-tuned \Kcoarse-class model
+(figure~\ref{fig:rankings}(h)). The exception is again the selection of QCD jets with a $b$ quark, for
 which the \Kcoarse-class labels contain no flavor information, and where this model does no better than training from scratch (figure~\ref{fig:rankings}(i)).

@@ -5,22 +5,20 @@ the two matters, we also pretrained on \VRandWord{} random groupings. They have 
 \Kcoarse-class set, but the decays that share a label are drawn at random, with a preference for separating decays that the hierarchy merges. If only
 the number of classes mattered, all sets with \Kcoarse{} classes would give similar results.
 
-They do not. With the linear probe, the random groupings reach an accuracy of \VLpJcTwoRand\% on the original classes, close to the \Kfull-class
-model, while the nested \Kcoarse-class model stays far below both. The order is the same, with smaller differences, for the attentive probe and
+They do not. With the linear probe, the random groupings come close to the \Kfull-class model in accuracy on the original classes, while the nested \Kcoarse-class model stays far below both. The order is the same, with smaller differences, for the attentive probe and
 after fine-tuning (figure~\ref{fig:rankings}(a,d,g)). The accuracy is thus not fixed by the number of classes. It also depends on which decays share a label.
 
 A high accuracy does not guarantee a good rejection of charm, however. The random groupings accept far less charm than the nested \Kcoarse-class
 model, but with the linear probe still \mean{\VBigRatioLinBbFullRand} times as much as the \Kfull-class model at 90\% bottom efficiency. The \Kmid-class
 model shows the opposite pattern. With the linear probe it is less accurate than the random groupings, mostly because its labels do not distinguish electrons from
 muons (table~\ref{tab:mlpgap}). Yet its labels keep the quark flavor, which is what this selection needs, and the random groupings accept
-\VBigRatioLinBbMidRand{} times as much charm as it does. They also accept more charm than the \Kmid-class model with the attentive probe and after fine-tuning
-(figure~\ref{fig:rankings}(b,e,h)).
+more charm than it does in all three tests (figure~\ref{fig:rankings}(b,e,h)).
 
 \vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}
 
 One result about the random groupings was unexpected. In \VRejNinetyRandBbMergedWord{} of them, $X\to b\bar b$ and $X\to c\bar c$ share a label. In the
-other \VRejNinetyRandBbApartWord, they do not. One would expect the first kind to separate the two decays much less well, but the mean charm rejection of the linear
-probe is \TrVBigLinBbMerged{} for the first kind and \TrVBigLinBbApart{} for the second, a difference that is not significant. A network can thus learn to
+other \VRejNinetyRandBbApartWord, they do not. One would expect the first kind to separate the two decays much less well, but the charm rejection of the linear
+probe does not differ significantly between them (appendix~\ref{app:random}). A network can thus learn to
 separate two decays that its labels treat as one. It may learn this from other decays. If some decays with $b$ quarks and similar decays with
 $c$ quarks have different labels, the network has to recognize $b$ quarks there, and may then recognize them in $X\to b\bar b$ as well.
 
@@ -39,5 +37,5 @@ rejection.
 
 Flavor labels on resonance decays also help with QCD jets. The nested sets with \Kmid{} and \Kcoarse{} classes both give all QCD jets the same label, but only the
 \Kmid{} classes record the quark flavor of the resonance decays. At 90\% efficiency for QCD jets that contain a $b$ quark, the \Kcoarse-class model accepts
-\mean{\VBigRatioLinQbMidCoarse} times as many light QCD jets as the \Kmid-class model with the linear probe. The difference is smaller with the attentive probe and
+several times as many light QCD jets as the \Kmid-class model with the linear probe. The difference is smaller with the attentive probe and
 after fine-tuning, but it remains (figure~\ref{fig:rankings}(c,f,i)).

@@ -16,9 +16,9 @@ than a network trained from scratch on the same samples (table~\ref{tab:resonanc
 
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
-We next ask whether the labels still matter on JetClass, a separate dataset with ten classes of jets. The effect on the overall accuracy is small. With the
-linear probe, the \Kfull-class model is \absmean{\TpVPdLpJcOneAccCoarseFull} percentage points more accurate than the \Kcoarse-class model, which is not
-significant. After fine-tuning on \FtSizeESix{} jets, the difference is smaller but significant (figure~\ref{fig:finetune}(b)). Most of the loss comes from two classes. With the linear
+We next ask whether the labels still matter on JetClass, a separate dataset with ten classes of jets. The effect on the overall accuracy is small. The \Kfull-class model is about one percentage point
+more accurate than the \Kcoarse-class model with the linear probe, which is not significant. After fine-tuning the difference is smaller but significant
+(figure~\ref{fig:finetune}(b)). Most of the loss comes from two classes. With the linear
 probe, the \Kcoarse-class model identifies fewer of the $H\to c\bar c$ and $H\to b\bar b$ jets, the decays whose flavor its labels ignore
 (figure~\ref{fig:transfer}(c)). Fine-tuning reduces these losses as well (figure~\ref{fig:transfer}(d)).
 
