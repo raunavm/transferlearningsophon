@@ -873,7 +873,7 @@ SSL_SEARCH_EXT = {("jc2b", 1_000_000): ("3e-4", "1e-3"), ("jc2b", 300_000): ("3e
                   ("jc2b", 3_000): ("1e-2",), ("jc2b", 1_000): ("1e-2",),
                   ("jc2b", 10_000): ("1e-2",)}
 SSL_ROW_RATE = {("jc1", 1_000): "1e-3", ("jc1", 3_000): "3e-3", ("jc1", 10_000): "1e-3", ("jc1", 100_000): "1e-3",
-                ("jc1", 300_000): "3e-4", ("jc2b", 1_000_000): "3e-4", ("jc2b", 100_000): "1e-3",
+                ("jc1", 300_000): "3e-4", ("jc1", 1_000_000): "1e-4", ("jc2b", 1_000_000): "3e-4", ("jc2b", 100_000): "1e-3",
                 ("jc2b", 300_000): "3e-4"}
 # The rehearsal of the self-supervised path on small samples (scripts/ssl_rehearsal.py, configs/arms/ssl_rehearsal.json):
 # SSL_REHEARSAL_ENV names a file with fewer steps, checks and validation jets for the self-supervised cells alone, and
