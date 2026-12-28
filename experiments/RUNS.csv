@@ -4620,3 +4620,4 @@ ft-budget-ssl-ext-jc2b-3e5-raunav,2026-12-28T07:01Z,running,"rate search, 3e5 Je
 ft-budget-ssl-ext-jc1-raunav,2026-12-28T07:01Z,running,"rate search, JetClass, 1e5 jets at 3e-3 and 1e3 jets at 3e-4 (GPU, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1-raunav.yaml
 mtx2-tests-se2-299984c-raunav,2026-12-28T07:02Z,running,repeat of se1 after the test was repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-se2-299984c-raunav.yaml
 ft-budget-ssl-search-jc2b-small-raunav,2026-12-28T08:55Z,running,"rate search, 8 smaller JetClass-II cells of run 1 (ordinary GPUs, 3 at once, tag mtx-s5.01, no retry); replaces ft-budget-ssl-search-jc2b-rest",experiments/FT/k8s/budget/job-ft-budget-ssl-search-jc2b-small-raunav.yaml
+ft-budget-ssl-ext-jc1b-raunav,2026-12-28T09:29Z,running,"rate search, JetClass, 3e5 jets at 3e-4, 3e3 at 1e-2, 3e4 at 3e-3 (ordinary GPUs, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1b-raunav.yaml
