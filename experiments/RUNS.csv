@@ -4618,3 +4618,4 @@ mtx2-tests-se1-ea1042d-raunav,2026-12-28T07:00Z,running,next learning rates of t
 ft-budget-ssl-ext-jc2b-1e6-raunav,2026-12-28T07:01Z,running,"rate search, 1e6 JetClass-II jets at 3e-4 (A100, tag mtx-s5.01, no retry); 1e-4 already above 3e-5",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e6-raunav.yaml
 ft-budget-ssl-ext-jc2b-3e5-raunav,2026-12-28T07:01Z,running,"rate search, 3e5 JetClass-II jets at 3e-4 (GPU, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-3e5-raunav.yaml
 ft-budget-ssl-ext-jc1-raunav,2026-12-28T07:01Z,running,"rate search, JetClass, 1e5 jets at 3e-3 and 1e3 jets at 3e-4 (GPU, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1-raunav.yaml
+mtx2-tests-se2-299984c-raunav,2026-12-28T07:02Z,running,repeat of se1 after the test was repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-se2-299984c-raunav.yaml
