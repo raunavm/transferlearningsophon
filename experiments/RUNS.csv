@@ -4638,3 +4638,6 @@ mtx2-tests-se5-7f50ebc-raunav,2026-12-28T13:09Z,running,one more rate for JetCla
 ft-budget-ssl-ext-jc2b-1e5-raunav,2026-12-28T14:01Z,running,"rate search, 1e5 JetClass-II jets at 3e-3 (ordinary GPUs, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e5-raunav.yaml
 mtx2-tests-se6-fe32cf1-raunav,2026-12-28T14:01Z,running,one more rate for JetClass-II 1e5,experiments/MTX/k8s/v2/tests/job-mtx2-tests-se6-fe32cf1-raunav.yaml
 jc2bal-pooled-fit-mpmcfm-s2-raunav,2026-12-28T14:15Z,running,"self-supervised run 2, step 5: mean-token linear probes (CPU, tag mtx-s5.01)",experiments/FT/k8s/jc2bal/job-jc2bal-pooled-fit-mpmcfm-s2-raunav.yaml
+ft-budget-ssl-ext-jc2b-1e6b-raunav,2026-12-28T14:31Z,running,"rate search, 1e6 JetClass-II jets at 1e-3, full outputs (A100, tag mtx-s5.01, no retry), started before 3e-4 ended",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e6b-raunav.yaml
+ft-budget-ssl-ext-jc1-3e5b-raunav,2026-12-28T14:31Z,running,"rate search, 3e5 JetClass jets at 1e-3 (ordinary GPUs, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1-3e5b-raunav.yaml
+mtx2-tests-se7-3506a81-raunav,2026-12-28T14:31Z,running,1e-3 for two more rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-se7-3506a81-raunav.yaml
