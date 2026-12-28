@@ -23,16 +23,21 @@ def test_every_model_once_and_every_script_parses():
         assert n == f"job-{d['metadata']['name']}.yaml" and "raunav" in n and d["metadata"]["namespace"] == "cms-ml"
         r = subprocess.run(["bash", "-n"], input=script(t), text=True, capture_output=True)
         assert r.returncode == 0, (n, r.stderr)
-        assert re.search(r"-le 90 \\]", t) and "-lt 85 ]" not in t
+        assert "-le 90 ]" in t and "-lt 85 ]" not in t
+
+
+def _writes(line, root):
+    return re.search(r"(--out |--root |OUT=|mkdir -p |rm -?\w* ?|touch )\S*" + re.escape(root), line)
 
 
 def test_nothing_is_written_into_the_earlier_study():
+    assert _writes("x --out /data/xbx/v2/a", "/data/xbx/v2") and _writes("mkdir -p /data/xbx/v2/a", "/data/xbx/v2")
     for n, t in SPECS.items():
         s = script(t)
         for root in ("/data/xbx/v2", "/data/results/eval/xbx/", "/data/results/xbx/scratch_ihep"):
             for line in s.splitlines():
                 if root in line:         # read, tested for or linked, never an output
-                    assert not re.search(r"(--out|--root|OUT=|mkdir -p|rm |touch )\\S*" + re.escape(root), line), (n, line)
+                    assert not _writes(line, root), (n, line)
         assert "convert --name" not in s and "woodson" not in s or "stage" in n
 
 
