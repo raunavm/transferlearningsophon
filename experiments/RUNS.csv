@@ -4609,6 +4609,6 @@ mtx2-tests-py3-d51995b-raunav,2026-12-28T03:12Z,complete,"fewer numbers, tables"
 render-checkpoint-test-below-068fe0e-raunav,2026-12-28T03:48Z,complete,"final paper with the self-supervised text, test numbers",experiments/FIGS/k8s/job-render-checkpoint-test-below-068fe0e-raunav.yaml
 mtx2-tests-fa2-068fe0e-raunav,2026-12-28T03:48Z,complete,"final paper, tables and text",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fa2-068fe0e-raunav.yaml
 mtx2-tests-fa3-068fe0e-raunav,2026-12-28T03:48Z,complete,"final paper, self-supervised text",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fa3-068fe0e-raunav.yaml
-render-checkpoint-test-below-51769a1-raunav,2026-12-28T03:59Z,running,"final paper, text that flows, test numbers",experiments/FIGS/k8s/job-render-checkpoint-test-below-51769a1-raunav.yaml
-mtx2-tests-fb2-51769a1-raunav,2026-12-28T03:59Z,running,"final paper, smoother text",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fb2-51769a1-raunav.yaml
-mtx2-tests-fb3-51769a1-raunav,2026-12-28T03:59Z,running,"final paper, smoother text, self-supervised parts",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fb3-51769a1-raunav.yaml
+render-checkpoint-test-below-51769a1-raunav,2026-12-28T03:59Z,complete,"final paper, text that flows, test numbers",experiments/FIGS/k8s/job-render-checkpoint-test-below-51769a1-raunav.yaml
+mtx2-tests-fb2-51769a1-raunav,2026-12-28T03:59Z,complete,"final paper, smoother text",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fb2-51769a1-raunav.yaml
+mtx2-tests-fb3-51769a1-raunav,2026-12-28T03:59Z,complete,"final paper, smoother text, self-supervised parts",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fb3-51769a1-raunav.yaml
