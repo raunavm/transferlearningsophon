@@ -99,7 +99,7 @@ def seed(model: str) -> int:
     return int(re.search(r"-s(\d)$", model).group(1))
 
 
-def accuracy(rp, readout: str, model: str, ft_cells: dict) -> float:
+def accuracy(rp, readout: str, model: str, ft_cells: dict, third_ft: dict = {}) -> float:
     if readout == "class token":
         ck = "init" if model.startswith("init-") else "best70"
         return json.loads((rp.PROBE_BAL / "fits_v5" / f"{model}.json").read_text())["cells"][ck]["jc2bal"]["1000000"]["accuracy"]
@@ -109,6 +109,9 @@ def accuracy(rp, readout: str, model: str, ft_cells: dict) -> float:
         return json.loads((rp.ATTN_ROOT / model / "metrics.json").read_text())["test_accuracy"]
     if model in SSL_RUNS:       # budget_metrics.py --expect-ssl, the cell roc_points pairs188 --mode ft scored
         return rp.SSL_FT_METRICS()["cells"][f"leg_jc2b/{model.removeprefix('mtx-')}/N1000000/s1"]["accuracy"]
+    if model in third_ft:       # not in fixed_metrics: its own logits, as roc_points pairs188 --mode ft does
+        d = pathlib.Path(third_ft[model]) / "features"
+        return float(np.mean(np.load(d / "logits.npy").argmax(1) == np.load(d / "label188.npy")))
     rel = re.search(r"(leg_[^/]+/.+)$", str(ft_cells[model])).group(1)
     return rp.FT_METRICS()["cells"][rel]["accuracy"]
 
@@ -127,7 +130,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     rp = _load("roc_points", "experiments/FT/roc_points.py")
     bfb = _load("build_ft_budget_jobs", "scripts/build_ft_budget_jobs.py")
-    ft_cells = bfb.paper_cells("jc2b", 1_000_000)
+    ft_cells, third_ft = bfb.paper_cells("jc2b", 1_000_000), bfb.flav_third_cells()
     labels, table, missing, third, taken = set(), {}, [], third_runs(), {}
     for readout, rel in READOUTS:
         d = CURVES / rel
@@ -151,7 +154,7 @@ def main(argv=None) -> int:
         ref = docs["188"]
         out = {}
         for name, ds in docs.items():
-            met = {"accuracy": {m: 100 * accuracy(rp, readout, m, ft_cells) for m in ds}}
+            met = {"accuracy": {m: 100 * accuracy(rp, readout, m, ft_cells, third_ft) for m in ds}}
             for pair, _ in PAIRS:
                 labels |= {doc["curves"][pair]["label_sha256"] for doc in ds.values()}
                 met[pair] = {m: 100 * doc["curves"][pair][EFF_KEY] for m, doc in ds.items()}
