@@ -4590,4 +4590,4 @@ mtx2-tests-fcs1-7fa88a6-raunav,2026-12-27T22:13Z,complete,small control with fre
 mtx2-tests-fcs2-7fa88a6-raunav,2026-12-27T22:13Z,complete,"small control, job builder",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fcs2-7fa88a6-raunav.yaml
 jc2bal-pooled-fit-mpmcfm-s3-raunav,2026-12-27T23:25Z,complete,"self-supervised run 3, step 5: mean-token linear probes (CPU, tag mtx-s5.01)",experiments/FT/k8s/jc2bal/job-jc2bal-pooled-fit-mpmcfm-s3-raunav.yaml
 xbx-ihep-ssl-x-mpmcfm-s3-raunav,2026-12-28T00:27Z,running,"self-supervised run 3, step 3: resonance features (GPU, tag mtx-s5.01, 1 retry)",experiments/XBS/k8s/ssl/job-xbx-ihep-ssl-x-mpmcfm-s3-raunav.yaml
-meantoken-fit-mpmcfm-s3-raunav,2026-12-28T00:50Z,running,"self-supervised run 3, step 5b: JetClass linear probe on the mean token (CPU, tag mtx-s5.01)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-mpmcfm-s3-raunav.yaml
+meantoken-fit-mpmcfm-s3-raunav,2026-12-28T00:50Z,complete,"self-supervised run 3, step 5b: JetClass linear probe on the mean token (CPU, tag mtx-s5.01)",experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-mpmcfm-s3-raunav.yaml
