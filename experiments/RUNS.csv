@@ -4659,3 +4659,4 @@ mtx2-tests-sr5-be3ac12-raunav,2026-12-28T19:09Z,running,one more rate for 3e3 Je
 ft-budget-ssl-ext-jc2b-1e3-raunav,2026-12-28T19:58Z,running,"rate search of self-supervised run 1, 1e3 JetClass-II jets at 1e-2 (tag mtx-s5.02, ordinary queue, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e3-raunav.yaml
 mtx2-tests-sr6-a49abf3-raunav,2026-12-28T19:58Z,running,one more rate for 1e3 JetClass-II jets,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr6-a49abf3-raunav.yaml
 mtx2-tests-sr7-9423c49-raunav,2026-12-28T20:48Z,running,rates of 1e5 and 3e5 JetClass-II jets,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr7-9423c49-raunav.yaml
+intake-xbx-new-raunav,2026-12-28T20:59Z,running,"read-only intake of the extended X->bb and X->bs samples (CPU, code d29d4404)",experiments/XBS/k8s/job-intake-xbx-new-raunav.yaml
