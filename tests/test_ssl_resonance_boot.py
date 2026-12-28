@@ -236,9 +236,17 @@ def test_the_ssl_frozen_jobs_read_their_readout_and_write_outside_the_pulled_fol
 
 
 def test_the_ssl_finetuned_job_waits_for_its_settled_row_and_reads_the_logit_cells(monkeypatch):
+    orig = BT._load
+
+    def unsettled(name, rel):
+        m = orig(name, rel)
+        if name == "build_ft_budget_jobs":
+            monkeypatch.setattr(m, "SSL_ROW_RATE", {})
+        return m
+
+    monkeypatch.setattr(BT, "_load", unsettled)
     with pytest.raises(SystemExit, match="not settled"):
         BT.ssl_spec(TAG, "16Gi", "ft")
-    orig = BT._load
 
     def settled(name, rel):
         m = orig(name, rel)
