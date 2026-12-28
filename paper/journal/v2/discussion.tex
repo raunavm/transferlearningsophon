@@ -3,7 +3,7 @@
 \ifdefined\VSslName Each objective rewards the network for something different. Classification rewards it for separating the classes, the mass target
 adds one property that the labels do not record, and masked particle modeling asks it to predict the hidden particles of a jet from the others.
 No term of the last objective asks the network to separate decays.
-[What this explains about the self-supervised model.]
+\sslcase{MsgDis}{\VSslCaseFtAcc}
 
 \fi Why does so much information survive that the labels never asked for? The pretraining loss acts on the class token and rewards it only for separating the
 pretraining classes. The particle tokens are not constrained in this way, so a distinction within a class can remain in them without being passed on to the
@@ -29,7 +29,7 @@ used in pretraining, so we cannot tell whether their weak dependence on the labe
 the hierarchy merges and need not be typical of arbitrary groupings. The two flavor boundaries differ in how they separate heavy from light quarks as well
 as bottom from charm (table~\ref{tab:flavmaps}), and we did not test whether such labels still help when $X\to b\bar b$ and $X\to c\bar c$ have separate
 labels. \ifdefined\VSslName One self-supervised method
-with one set of hyperparameters does not represent self-supervised pretraining in general. Ours sees the same jets for the same
+with one set of hyperparameters, whose pretraining learning rate we did not tune, does not represent self-supervised pretraining in general. Ours sees the same jets for the same
 number of epochs as the supervised models but takes more GPU time. Its training jets are sampled with weights
 computed from the original classes, and its class-attention layers start fine-tuning from random values
 (appendix~\ref{app:ssl}). \fi Finally, we estimate the variation between trainings from only three

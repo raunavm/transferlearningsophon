@@ -1,8 +1,7 @@
 \section{Conclusion}\label{sec:conclusion}
 
 \ifdefined\VSslName We pretrained the same network on the same simulated jets with different objectives, namely labels of different detail, labels
-together with the jet mass, and a self-supervised task without labels. When coarser labels leave information out, most of the lost accuracy can be recovered later,
-\else We pretrained the same network on the same simulated jets with labels of different detail, and asked how much of the information that the labels leave
+together with the jet mass, and a self-supervised task without labels. When coarser labels leave information out, most of the lost accuracy can be recovered later,\else We pretrained the same network on the same simulated jets with labels of different detail, and asked how much of the information that the labels leave
 out can be recovered later. Most of the lost accuracy can,\fi{} either with an attentive probe on the frozen network or by fine-tuning. For top tagging and
 quark--gluon discrimination, the choice of labels makes almost no difference after fine-tuning. A clear difference remains when a task needs a distinction that the
 labels removed. After fine-tuning on nearly one million labeled jets, the model pretrained with \Kcoarse{} classes still accepts
@@ -12,7 +11,7 @@ The number of classes is not all that matters. Models pretrained with the same n
 label. Labels that mark $b$ quarks in four-quark decays help the frozen network to separate $X\to b\bar b$ from $X\to c\bar c$, even
 though these two decays share a label. Adding the jet mass as a target improves the mass resolution of the frozen features but not the classification accuracy.
 \ifdefined\VSslName
-[One or two sentences on the self-supervised model.]
+\sslcase{MsgCon}{\VSslCaseFtAcc}
 \fi
 
 Our results favor detailed labels for a model that will serve many analyses, including analyses whose signal is not among the pretraining classes.

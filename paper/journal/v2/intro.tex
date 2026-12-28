@@ -61,5 +61,5 @@ efficiency, although it does better than a network trained from scratch. Which c
 \Kcoarse{} classes keep more of the accuracy on the original classes, and labels that mark $b$ quarks in other decays help the frozen
 network to separate bottom from charm. Detailed labels are useful beyond the classes they name. With the network frozen, they also improve the selection of
 $X\to bs$, a decay that no pretraining class describes. The mass target improves the mass resolution of the features but not the classification accuracy.
-\ifdefined\VSslName [One or two sentences on the self-supervised model.] \fi Our results therefore favor detailed labels for a model
+\ifdefined\VSslName \sslcase{MsgInt}{\VSslCaseFtAcc} \fi Our results therefore favor detailed labels for a model
 intended for many later uses, even if the first of these uses does not need them.
