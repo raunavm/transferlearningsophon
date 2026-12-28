@@ -4664,3 +4664,4 @@ ft-budget-ssl-ext-jc2b-1e4-raunav,2026-12-28T21:01Z,running,"rate search of self
 mtx2-tests-sr8-20fde05-raunav,2026-12-28T21:01Z,running,one more rate for 1e4 JetClass-II jets,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr8-20fde05-raunav.yaml
 mtx2-tests-xe1-7ad760b-raunav,2026-12-28T21:18Z,running,staging of the extended resonance samples,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe1-7ad760b-raunav.yaml
 mtx2-tests-xe2-3d7a9dd-raunav,2026-12-28T21:32Z,running,jobs of the extended resonance study,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe2-3d7a9dd-raunav.yaml
+mtx2-tests-xe3-cff69ca-raunav,2026-12-28T21:42Z,running,"resonance job tests, patterns repaired",experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe3-cff69ca-raunav.yaml
