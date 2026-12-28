@@ -1,0 +1,62 @@
+"""The specs of the resonance study on the extended samples (scripts/build_xbx_ext_jobs.py)."""
+import importlib.util
+import pathlib
+import re
+import subprocess
+import textwrap
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("build_xbx_ext_jobs_t", ROOT / "scripts/build_xbx_ext_jobs.py")
+E = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(E)
+SPECS = E.build("mtx-test")
+script = lambda t: yaml.safe_load(t)["spec"]["template"]["spec"]["containers"][0]["args"][0]
+
+
+def test_every_model_once_and_every_script_parses():
+    names = [m[0] for m in E.models()]
+    assert len(names) == len(set(names)) == 36 and len(SPECS) == 2 + 2 * 36 + 6
+    for n, t in SPECS.items():
+        d = yaml.safe_load(t)
+        assert n == f"job-{d['metadata']['name']}.yaml" and "raunav" in n and d["metadata"]["namespace"] == "cms-ml"
+        r = subprocess.run(["bash", "-n"], input=script(t), text=True, capture_output=True)
+        assert r.returncode == 0, (n, r.stderr)
+        assert re.search(r"-le 90 \\]", t) and "-lt 85 ]" not in t
+
+
+def test_nothing_is_written_into_the_earlier_study():
+    for n, t in SPECS.items():
+        s = script(t)
+        for root in ("/data/xbx/v2", "/data/results/eval/xbx/", "/data/results/xbx/scratch_ihep"):
+            for line in s.splitlines():
+                if root in line:         # read, tested for or linked, never an output
+                    assert not re.search(r"(--out|--root|OUT=|mkdir -p|rm |touch )\\S*" + re.escape(root), line), (n, line)
+        assert "convert --name" not in s and "woodson" not in s or "stage" in n
+
+
+def test_the_extended_samples_train_and_the_present_ones_test():
+    for sig, new in E.TRAIN_DIRS.items():
+        s = script(SPECS[f"job-xbx-ext-stage-{sig}-raunav.yaml"])
+        assert f"TEST=$(ls {E.B.SAMPLE_DIRS[sig]}/*.root" in s and f"TRAIN=$(ls {new}/*.root" in s
+        assert f"convert-eval --name {sig} --window 150 230 --files ${{TEST}}" in s
+        assert f"pair --signal {sig} --files ${{TRAIN}}" in s
+
+
+def test_each_model_gets_the_probes_the_paper_uses():
+    fit = lambda m: script(SPECS[f"job-xbx-ext-fit-{m}-raunav.yaml"])
+    assert "fits/class/" not in fit("mpmcfm-s1") and "--readout pooled" in fit("mpmcfm-s1")
+    assert "fits/pooled/" not in fit("flavf0-s3") and "--linear-only" not in fit("flavf0-s3")
+    head = [c for c in fit("l188-s1").split("|| halt") if "fits/class/" in c]
+    assert len(head) == 2 and all("--linear-only" not in c for c in head)
+    assert all("--linear-only" in c for c in fit("init-s1").split("|| halt") if "fit_xbx.py model" in c)
+    x = lambda m: script(SPECS[f"job-xbx-ext-x-{m}-raunav.yaml"])
+    assert "--no-pooled" in x("flavf0-s3") and "--no-pooled" not in x("l188-s1")
+
+
+def test_from_scratch_is_sophons_schedule():
+    for sig in E.SIGNALS:
+        s = script(SPECS[f"job-xbx-ext-scratch-{sig}-s1-raunav.yaml"])
+        assert "--num-epochs 50" in s and "weight_decay 0.01" in s and "--start-lr 5e-4" in s
+        assert f"OUT={E.SCRATCH}/{sig}/s1" in s
