@@ -47,19 +47,17 @@ with the mass as a second target. \ifdefined\VSslName Finally, we pretrain the s
 modeling~\cite{mpm,mpmtok}, in which the model learns to fill in particles that were hidden from it. \fi
 
 We examine each pretrained network in three ways. In the first two we freeze it and train only a small classifier, called a probe, on the features it
-produces. The network itself does not change, so a probe shows what can be read from the features it already has. Our
+produces, so that the result shows what can be read from the features the network already has. Our
 linear probe reads the single vector in which the network summarizes the jet. Our attentive probe instead forms its own summary from the features
 of the individual particles, and can find information that the network did not collect in that vector. In the third test we fine-tune the network, that is,
 we continue to train all its weights on labeled jets~\cite{kornblithtransfer}. We apply these tests to the
 \Kfull{} classes of JetClass-II, to resonances decaying to $b\bar b$ and to $bs$~\cite{sophon}, to JetClass~\cite{part}, to top
 tagging~\cite{toptag} and to quark--gluon discrimination~\cite{efn,qgpythia}.
 
-For top tagging and quark--gluon discrimination, the choice of pretraining labels makes almost no difference after fine-tuning. For the
-separation of bottom from charm decays it does. With \Kcoarse{} classes, $X\to b\bar b$ and $X\to c\bar c$ share a label. After fine-tuning on nearly
-one million labeled jets, this model still accepts \mean{\VBigRatioFtBbFullCoarse} times as much charm as the \Kfull-class model at 90\% bottom
-efficiency, although it does better than a network trained from scratch. Which classes share a label also matters. Random groupings into
-\Kcoarse{} classes keep more of the accuracy on the original classes, and labels that mark $b$ quarks in other decays help the frozen
-network to separate bottom from charm. Detailed labels are useful beyond the classes they name. With the network frozen, they also improve the selection of
-$X\to bs$, a decay that no pretraining class describes. The mass target improves the mass resolution of the features but not the classification accuracy.
+For top tagging and quark--gluon discrimination, the choice of pretraining labels makes almost no difference after fine-tuning. The separation of bottom from charm decays is
+different. When $X\to b\bar b$ and $X\to c\bar c$ share a label, as they do among our \Kcoarse{} classes, the model still accepts \mean{\VBigRatioFtBbFullCoarse} times as much charm as the \Kfull-class model at 90\% bottom efficiency after fine-tuning on nearly one million labeled jets, although it does better than a
+network trained from scratch. The loss depends not only on the number of classes but also on which decays share a label, because random groupings into \Kcoarse{} classes keep
+more of the accuracy on the original classes, and labels that mark $b$ quarks in other decays help the frozen network to separate bottom from charm. Detailed labels also
+prove useful beyond the classes they name, since with the network frozen they improve the selection of $X\to bs$, a decay that no pretraining class describes. The mass target improves the mass resolution of the features but not the classification accuracy.
 \ifdefined\VSslName \sslcase{MsgInt}{\VSslCaseFtAcc} \fi Our results therefore favor detailed labels for a model
 intended for many later uses, even if the first of these uses does not need them.

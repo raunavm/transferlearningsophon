@@ -3,13 +3,13 @@ target to the labels and then by removing the labels.
 
 \else\subsection{Adding the jet mass as a target}\label{sec:massline}
 
-So far we have changed only how the labels divide the jets. \fi No label records the mass of a jet, although many searches look for a new particle as a peak in
-this mass. We therefore ask whether a network learns more about the mass when it also has to predict it, and what this does to the
-classification. To measure what the network has learned, we train a small network on the frozen features to estimate the jet mass before detector
+So far we have changed only how the labels divide the jets. \fi The jet mass is a natural choice for an additional target, because no label records it although many searches look for a new
+particle as a peak in this mass. We ask whether a network learns more about the mass when it also has to predict it, and what this does to the
+classification. To measure what it has learned, we train a small network on the frozen features to estimate the jet mass before detector
 effects. With \Kres{} classes, the mass target improves the resolution of this estimate from \VResMlpRes\% to \VResMlpResMass\%, and the
-improvement with \Kcoarse{} classes is similar. A search that uses such an estimate would see a narrower peak.
+improvement with \Kcoarse{} classes is similar, so that a search based on such an estimate would see a narrower peak.
 
-The classification does not gain from the mass target. After fine-tuning on JetClass-II, the \Kcoarse-class model is about half a percentage
-point less accurate with the mass target than without it. The corresponding change with \Kres{} classes is not significant, and neither are the changes in
+The classification, in contrast, does not gain from the mass target. After fine-tuning on JetClass-II, the \Kcoarse-class model is about half a percentage
+point less accurate with the mass target than without it, whereas the corresponding change with \Kres{} classes is not significant. Neither are the changes in
 charm rejection with a linear probe, in the resonance searches and on the two binary benchmarks (table~\ref{tab:auxmass}). The mass target is thus
 useful when the mass itself is needed, at little cost in accuracy.

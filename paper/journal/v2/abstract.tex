@@ -1,12 +1,10 @@
 \ifdefined\VSslName Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model
-only for the distinctions its labels make. We study how the pretraining objective shapes what a model learns about jets at the
-Large Hadron Collider (LHC). We pretrain the Sophon network on the same simulated jets with \Kfull{} classes, with groupings of
-these classes into as few as \Kcoarse, with the jet mass as an additional target, and without labels by masked particle modeling. After
-fine-tuning, the choice of labels makes little difference to top tagging and quark--gluon discrimination. It matters for distinctions
-that the labels left out. When bottom and charm decays share a label in our \Kcoarse-class grouping, the fine-tuned model accepts
-\mean{\VBigRatioFtBbFullCoarse} times as much charm at 90\% bottom efficiency as the \Kfull-class model. Random groupings keep more of the
-accuracy on the original classes, so which classes share a label matters too. The mass target improves only the mass resolution.
-\sslcase{MsgAbs}{\VSslCaseFtAcc} These results favor detailed labels even when the first intended task does not need them.
+only for the distinctions its labels make. To study how the pretraining objective shapes what a model learns about jets at the
+Large Hadron Collider (LHC), we pretrain the Sophon network on the same simulated jets with labels ranging from \Kfull{} classes to only \Kcoarse, with the jet mass as an additional target, and without labels by masked particle modeling. After
+fine-tuning, the choice of labels hardly affects top tagging or quark--gluon discrimination, but it matters when a task needs a distinction that the
+labels left out. For example, when bottom and charm decays share one of the \Kcoarse{} classes, the fine-tuned model accepts
+\mean{\VBigRatioFtBbFullCoarse} times as much charm at 90\% bottom efficiency as the \Kfull-class model. Which classes share a label matters too, since random groupings into \Kcoarse{} retain more accuracy on the original classes. The mass target improves the mass resolution but not the
+classification. \sslcase{MsgAbs}{\VSslCaseFtAcc} Our results therefore favor detailed labels, even if the first task does not need them.
 \else Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model
 only for the distinctions its labels make. We study how the pretraining objective shapes what a model learns about jets at the
 Large Hadron Collider (LHC). We pretrain the Sophon network on the same simulated jets with \Kfull{} classes and with groupings of
