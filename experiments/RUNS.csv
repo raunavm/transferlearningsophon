@@ -4652,3 +4652,5 @@ mtx2-tests-se9-96934c7-raunav,2026-12-28T17:01Z,running,table of the readouts ta
 mtx2-tests-sr1-7f5181a-raunav,2026-12-28T18:31Z,running,settled rates of the self-supervised rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr1-7f5181a-raunav.yaml
 mtx2-tests-sr2-6b64a3d-raunav,2026-12-28T18:46Z,running,rate of the largest JetClass-II sample,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr2-6b64a3d-raunav.yaml
 mtx2-tests-sr3-6b64a3d-raunav,2026-12-28T18:46Z,running,rate of the largest JetClass-II sample,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr3-6b64a3d-raunav.yaml
+mtx2-tests-sr4-707e9ca-raunav,2026-12-28T18:52Z,running,test empties the row before asking for it,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sr4-707e9ca-raunav.yaml
+ft-budget-ssl-rows-jc2b-1e6-raunav,2026-12-28T18:56Z,running,"self-supervised runs 2 and 3, 1e6 JetClass-II jets at 3e-4, full outputs (2 A100s, tag mtx-s5.02, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e6-raunav.yaml
