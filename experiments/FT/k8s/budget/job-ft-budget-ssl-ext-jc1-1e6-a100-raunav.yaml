@@ -179,8 +179,8 @@ spec:
           touch ${CELL}/DONE
           echo "FT BUDGET CELL ${IDX} DONE: ${CELL}"
         resources:
-          requests: { memory: "52Gi", cpu: "4", nvidia.com/a100: "1", ephemeral-storage: "20Gi" }
-          limits:   { memory: "52Gi", cpu: "4", nvidia.com/a100: "1", ephemeral-storage: "20Gi" }
+          requests: { memory: "48Gi", cpu: "4", nvidia.com/a100: "1", ephemeral-storage: "20Gi" }
+          limits:   { memory: "48Gi", cpu: "4", nvidia.com/a100: "1", ephemeral-storage: "20Gi" }
         volumeMounts:
         - { name: data, mountPath: /data }
         - { name: dshm, mountPath: /dev/shm }
