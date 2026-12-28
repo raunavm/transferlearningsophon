@@ -4,8 +4,12 @@ A foundation model is trained once on a large sample and then adapted to many di
 image processing, this first step, called pretraining, often uses no labels~\cite{bert,mae}. In particle physics, simulation provides a
 label for every jet, so a model can instead be pretrained as a classifier. Its classes then decide what it is rewarded for
 learning~\cite{mahajan}. If two kinds of jets belong to the same class, nothing in the training asks the model to tell them apart. It may
-still pick up some of the difference between them~\cite{huh,sohoni}. In this paper we ask how much of it survives pretraining, and how much
-a later training on labeled jets can recover.\ifdefined\VSslName{} We also ask how a network pretrained without any labels compares.\fi
+still pick up some of the difference between them~\cite{huh,sohoni}.
+\ifdefined\VSslName In this paper we ask how the objective of the pretraining shapes what a network learns about jets, and how much of what it
+missed a later training on labeled jets can recover. We vary the detail of the labels, add a second target to them, and compare
+with a network pretrained without any labels.
+\else In this paper we ask how much of it survives pretraining, and how much
+a later training on labeled jets can recover.\fi
 
 Jets are collimated sprays of particles produced in collisions at the Large Hadron Collider (LHC)~\cite{lhc}. When a heavy particle such as
 a Higgs boson has large transverse momentum, its decay products merge into a single large-radius jet. Jet tagging separates such jets from

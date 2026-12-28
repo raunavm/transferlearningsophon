@@ -13,7 +13,7 @@ significant. Our samples therefore do not show whether more labeled jets would r
 
 Pretraining itself helps at every sample size. Even the coarsest nested model is more accurate than a network trained from scratch on both JetClass-II and JetClass
 (table~\ref{tab:size}). Fine-tuning, in contrast, is not always needed. On the largest JetClass-II sample, the \Kfull-class model is no more accurate after
-fine-tuning than with a linear probe on the frozen network (table~\ref{tab:mlpgap}), which was already trained on these classes. For coarser labels,
+fine-tuning than with a linear probe on the frozen network (table~\ref{tab:mlpgap}). This is not surprising, because its pretraining already used these classes. For coarser labels,
 the attentive probe recovers part of the lost accuracy without fine-tuning, and it recovers more of it when more labeled jets are available
 (table~\ref{tab:attnsmall}).
 \ifdefined\VSslName

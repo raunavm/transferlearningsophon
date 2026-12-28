@@ -1,7 +1,9 @@
 \section{Conclusion}\label{sec:conclusion}
 
-We pretrained the same network on the same simulated jets with labels of different detail, and asked how much of the information that the labels leave
-out can be recovered later. Most of the lost accuracy can, either with an attentive probe on the frozen network or by fine-tuning. For top tagging and
+\ifdefined\VSslName We pretrained the same network on the same simulated jets with different objectives, namely labels of different detail, labels
+together with the jet mass, and a self-supervised task without labels. When coarser labels leave information out, most of the lost accuracy can be recovered later,
+\else We pretrained the same network on the same simulated jets with labels of different detail, and asked how much of the information that the labels leave
+out can be recovered later. Most of the lost accuracy can,\fi{} either with an attentive probe on the frozen network or by fine-tuning. For top tagging and
 quark--gluon discrimination, the choice of labels makes almost no difference after fine-tuning. A clear difference remains when a task needs a distinction that the
 labels removed. After fine-tuning on nearly one million labeled jets, the model pretrained with \Kcoarse{} classes still accepts
 \mean{\VBigRatioFtBbFullCoarse} times as much charm as the \Kfull-class model at 90\% bottom efficiency.

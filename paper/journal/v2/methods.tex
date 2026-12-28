@@ -1,10 +1,12 @@
 \section{Methods}\label{sec:methods}
 
-We construct a hierarchy of pretraining tasks by successively merging JetClass-II
+\ifdefined\VSslName We pretrain one network on one sample of jets with three kinds of objective. The first is classification with labels
+of different detail, the second adds the jet mass as a target to the labels, and the third is self-supervised and uses no labels.
+
+For the first kind, we\else We\fi{} construct a hierarchy of pretraining tasks by successively merging JetClass-II
 classes. Each merger reduces the number of classes and changes which processes
 share a label. To separate these effects, we also construct label sets with the
-same number of classes that group the decays differently.\ifdefined\VSslName{} We then change the objective itself, either by
-adding the jet mass as a second target or by replacing the labels with a self-supervised objective.\fi
+same number of classes that group the decays differently.
 
 \input{methods_data}
 \input{methods_labels}

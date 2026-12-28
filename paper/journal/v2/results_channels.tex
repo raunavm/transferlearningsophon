@@ -19,7 +19,7 @@ muons (table~\ref{tab:mlpgap}). Yet its labels keep the quark flavor, which is w
 \vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}
 
 One result about the random groupings was unexpected. In \VRejNinetyRandBbMergedWord{} of them, $X\to b\bar b$ and $X\to c\bar c$ share a label. In the
-other \VRejNinetyRandBbApartWord, they do not. We expected the first kind to separate the two decays much less well, but the mean charm rejection of the linear
+other \VRejNinetyRandBbApartWord, they do not. One would expect the first kind to separate the two decays much less well, but the mean charm rejection of the linear
 probe is \TrVBigLinBbMerged{} for the first kind and \TrVBigLinBbApart{} for the second, a difference that is not significant. A network can thus learn to
 separate two decays that its labels treat as one. It may learn this from other decays. If some decays with $b$ quarks and similar decays with
 $c$ quarks have different labels, the network has to recognize $b$ quarks there, and may then recognize them in $X\to b\bar b$ as well.
@@ -33,8 +33,8 @@ four-quark decays. If this knowledge carries over to other decays, the last grou
 
 This is what the frozen networks show. With the linear probe, the grouping with the random flavor boundary accepts \VBigRatioLinBbFlavOneROne{} times as much charm at 90\%
 bottom efficiency as the grouping with the $b$-quark boundary (figure~\ref{fig:boundary}(b)). With both probes, the $b$-quark boundary gives a significantly higher
-rejection than each of the other two groupings, which do not differ significantly from each other (table~\ref{tab:bigrejection}). What a network has
-learned about $b$ quarks in four-prong jets therefore helps it with two-prong jets. After fine-tuning, the three groupings no longer differ significantly in this
+rejection than each of the other two groupings, which do not differ significantly from each other (table~\ref{tab:bigrejection}). This supports the
+explanation. What a network learns about $b$ quarks in four-prong jets can help it with two-prong jets. After fine-tuning, the three groupings no longer differ significantly in this
 rejection.
 
 Flavor labels on resonance decays also help with QCD jets. The nested sets with \Kmid{} and \Kcoarse{} classes both give all QCD jets the same label, but only the
