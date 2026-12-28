@@ -4623,3 +4623,6 @@ ft-budget-ssl-search-jc2b-small-raunav,2026-12-28T08:55Z,running,"rate search, 8
 ft-budget-ssl-ext-jc1b-raunav,2026-12-28T09:29Z,running,"rate search, JetClass, 3e5 jets at 3e-4, 3e3 at 1e-2, 3e4 at 3e-3 (ordinary GPUs, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1b-raunav.yaml
 mtx2-tests-se3-495e620-raunav,2026-12-28T09:29Z,running,three more rates of the search,experiments/MTX/k8s/v2/tests/job-mtx2-tests-se3-495e620-raunav.yaml
 ft-budget-ssl-ext-jc2b-1e6-gpu-raunav,2026-12-28T10:42Z,running,"rate search, 1e6 JetClass-II jets at 3e-4, same cell as ft-budget-ssl-ext-jc2b-1e6 in the ordinary queue (tag mtx-s5.01, no retry); the loser is deleted when one starts",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e6-gpu-raunav.yaml
+ft-budget-ssl-ext-jc2b-3e5b-raunav,2026-12-28T11:14Z,running,"rate search, 3e5 JetClass-II jets at 1e-3 (ordinary GPUs, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-3e5b-raunav.yaml
+ft-budget-ssl-ext-jc1c-raunav,2026-12-28T11:14Z,running,"rate search, 1e4 JetClass jets at 3e-4 (ordinary GPUs, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1c-raunav.yaml
+mtx2-tests-se4-008f2dd-raunav,2026-12-28T11:14Z,running,two more rates of the search,experiments/MTX/k8s/v2/tests/job-mtx2-tests-se4-008f2dd-raunav.yaml
