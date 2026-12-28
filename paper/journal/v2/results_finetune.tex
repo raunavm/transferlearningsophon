@@ -10,7 +10,7 @@ percentage points more accurate than the nested \Kcoarse-class model. This diffe
 We cannot draw the same conclusion for charm. At 90\% bottom efficiency, the \Kcoarse-class model accepts \mean{\VBigRatioEFour} times as much charm as the
 \Kfull-class model after fine-tuning on \VBigNEFour{} jets, which is not significantly different from the ratio on the largest sample. Our results therefore do not show whether more labeled jets would remove the rest of the difference.
 
-Whatever their number, pretraining on labels helps at every sample size, since even the coarsest nested model is more accurate than a network trained from scratch on both JetClass-II and JetClass
+Pretraining on labels helps at every sample size, since even the coarsest nested model is more accurate than a network trained from scratch on both JetClass-II and JetClass
 (table~\ref{tab:size}). Fine-tuning, in contrast, is not always needed. On the largest JetClass-II sample, the \Kfull-class model is no more accurate after
 fine-tuning than with a linear probe on the frozen network (table~\ref{tab:mlpgap}), which is not surprising because its pretraining already used these classes. For coarser labels,
 the attentive probe recovers part of the lost accuracy without fine-tuning, and more of it as the number of labeled jets grows
