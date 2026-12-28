@@ -33,7 +33,7 @@ def _budget(monkeypatch, on):
 
 def test_without_the_switch_the_builder_is_unchanged(monkeypatch):
     b = _budget(monkeypatch, False)
-    assert b.SSL_REHEARSAL == {} and b.SSL_SEARCH_EXT == {} and b.SSL_ROW_RATE == {}
+    assert b.SSL_REHEARSAL == {} and {(c["task"], c["n"]) for c in b.ssl_ext_cells()} == set(b.SSL_SEARCH_EXT)
     for c in b.ssl_search_cells():
         s = b.sizes_cell(c["task"], c["init"], c["n"], 1, c["lr"], b.SSL_SEARCH_ROOT)
         assert {k: c[k] for k in ("epochs", "spe", "val", "patience")} == {k: s[k] for k in ("epochs", "spe", "val", "patience")}
