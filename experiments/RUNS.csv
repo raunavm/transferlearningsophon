@@ -4641,3 +4641,4 @@ jc2bal-pooled-fit-mpmcfm-s2-raunav,2026-12-28T14:15Z,running,"self-supervised ru
 ft-budget-ssl-ext-jc2b-1e6b-raunav,2026-12-28T14:31Z,running,"rate search, 1e6 JetClass-II jets at 1e-3, full outputs (A100, tag mtx-s5.01, no retry), started before 3e-4 ended",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e6b-raunav.yaml
 ft-budget-ssl-ext-jc1-3e5b-raunav,2026-12-28T14:31Z,running,"rate search, 3e5 JetClass jets at 1e-3 (ordinary GPUs, tag mtx-s5.01, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1-3e5b-raunav.yaml
 mtx2-tests-se7-3506a81-raunav,2026-12-28T14:31Z,running,1e-3 for two more rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-se7-3506a81-raunav.yaml
+xbx-ihep-ssl-fit-mpmcfm-s2-raunav,2026-12-28T14:39Z,running,"self-supervised run 2, step 3: resonance fits (CPU, tag mtx-s5.01, 1 retry)",experiments/XBS/k8s/ssl/job-xbx-ihep-ssl-fit-mpmcfm-s2-raunav.yaml
