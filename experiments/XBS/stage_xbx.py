@@ -90,8 +90,9 @@ DISPLACEMENT = ("part_d0val", "part_dzval", "part_d0err", "part_dzerr")
 # the five type flags: a file with part_pid and without a flag gets that flag from the code. A code outside PID_CODES
 # is FATAL, so no particle is given a type by default.
 PID_BRANCH = "part_pid"
-# (census of all 60 files, 2026-11-10: 11.5 M particles, the strange baryons 3112, 3222, 3312 are 114 of them)
-PID_CODES = {"part_isChargedHadron": (211, 321, 2212, 3112, 3222, 3312), "part_isNeutralHadron": (0,), "part_isPhoton": (22,),
+# (census of all 60 files, 2026-11-10: 11.5 M particles, the strange baryons 3112, 3222, 3312 are 114 of them; the extended samples of 2026-12-28 add the Omega,
+# 3334, 40 particles in 393 files)
+PID_CODES = {"part_isChargedHadron": (211, 321, 2212, 3112, 3222, 3312, 3334), "part_isNeutralHadron": (0,), "part_isPhoton": (22,),
              "part_isElectron": (11,), "part_isMuon": (13,)}
 
 
@@ -191,9 +192,10 @@ def inspect(path: str) -> dict:
                                                     "branches": {f.name: str(f.type) for f in pq.read_schema(path)}}}}
     import uproot
     with uproot.open(path) as f:
-        return {"file": path, "trees": {k.split(";")[0]: {"entries": int(f[k].num_entries),
-                                                          "branches": {b: br.typename for b, br in f[k].items()}}
-                                        for k, v in f.classnames().items() if v == "TTree"}}
+        # by name without a cycle: the newest one, which read_table reads too (a file may keep an older, shorter cycle)
+        names = sorted({k.split(";")[0] for k, v in f.classnames().items() if v == "TTree"})
+        return {"file": path, "trees": {k: {"entries": int(f[k].num_entries), "branches": {b: br.typename for b, br in f[k].items()}}
+                                        for k in names}}
 
 
 def eval_mask(path: str, n: int) -> np.ndarray:
