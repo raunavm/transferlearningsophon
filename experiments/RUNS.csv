@@ -4782,3 +4782,4 @@ ft-budget-fixed-fresh-cls-small-raunav,2026-12-29T19:30Z,running,"fresh class-at
 ft-budget-ssl-rows-jc2b-1e4-raunav,2026-12-29T19:32Z,running,"self-supervised runs 2, 3, JetClass-II 1e4 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e4-raunav.yaml
 ft-budget-ssl-rows-jc2b-small-raunav,2026-12-29T19:33Z,running,"self-supervised runs 2, 3, JetClass-II 1e5, 3e5 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-small-raunav.yaml
 ft-budget-ssl-rows-jc1-small-raunav,2026-12-29T19:35Z,running,"self-supervised runs 2, 3, JetClass 1e3 to 3e5 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc1-small-raunav.yaml
+xbx-ext-pool1-raunav,2026-12-29T19:37Z,running,"features of the same 31 models, smaller pods, one model at a time (GPU; tag mtx-xbx.2)",experiments/XBS/k8s/ext/job-xbx-ext-pool1-raunav.yaml
