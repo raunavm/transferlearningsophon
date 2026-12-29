@@ -17,7 +17,7 @@ script = lambda t: yaml.safe_load(t)["spec"]["template"]["spec"]["containers"][0
 
 def test_every_model_once_and_every_script_parses():
     names = [m[0] for m in E.models()]
-    assert len(names) == len(set(names)) == 36 and len(SPECS) == 2 + 2 * 36 + 6
+    assert len(names) == len(set(names)) == 36 and len(SPECS) == 2 + 2 * 36 + 2 * 6
     for n, t in SPECS.items():
         d = yaml.safe_load(t)
         assert n == f"job-{d['metadata']['name']}.yaml" and "raunav" in n and d["metadata"]["namespace"] == "cms-ml"
@@ -65,3 +65,20 @@ def test_from_scratch_is_sophons_schedule():
         s = script(SPECS[f"job-xbx-ext-scratch-{sig}-s1-raunav.yaml"])
         assert "--num-epochs 50" in s and "weight_decay 0.01" in s and "--start-lr 5e-4" in s
         assert f"OUT={E.SCRATCH}/{sig}/s1" in s
+
+
+def test_the_a100_copy_is_the_same_run_and_the_extractions_leave_its_cards_free():
+    terms = lambda t: [{e["key"]: e["values"] for e in m["matchExpressions"]} for m in yaml.safe_load(t)["spec"]["template"]["spec"][
+        "affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]]
+    for sig in E.SIGNALS:
+        for k in E.B.SCRATCH_SEEDS:
+            name, a100 = (f"xbx-ext-scratch-{sig}-{q}s{k}-raunav" for q in ("", "a100-"))
+            one, two = SPECS[f"job-{name}.yaml"], SPECS[f"job-{a100}.yaml"]
+            owner = name if (sig, k) == ("xbb", 1) else a100
+            assert script(two).replace(f"--owner {owner}", f"--owner {name}") == script(one)
+            (c,) = yaml.safe_load(two)["spec"]["template"]["spec"]["containers"]
+            assert c["resources"]["limits"]["nvidia.com/a100"] == "1" and "nvidia.com/gpu" not in c["resources"]["limits"]
+            assert "nvidia.com/gpu.product" not in terms(two)[0]
+    west, central = terms(SPECS["job-xbx-ext-x-l162-s1-raunav.yaml"])
+    assert west["topology.kubernetes.io/region"] == ["us-west"] and not set(west["nvidia.com/gpu.product"]) & set(E.B.LAUNCH.V2_FT_GPU)
+    assert central["topology.kubernetes.io/region"] == ["us-central"] and central["kubernetes.io/hostname"] == west["kubernetes.io/hostname"]

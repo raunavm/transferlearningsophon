@@ -11,6 +11,8 @@ classifiers train on the extended samples (variable resonance mass, JetClass-II 
                            linear probe on the mean token; untrained and self-supervised models have linear probes only.
   xbx-ext-scratch-<sig>-s<k>  GPU. 50 epochs of the pair, as build_xbx_jobs.scratch_spec.
 
+  xbx-ext-scratch-<sig>-a100-s<k>  The same run from the A100 queue, same folder and lock: whichever starts first runs.
+
     python3 scripts/build_xbx_ext_jobs.py --tag TAG [--check-only]
 """
 from __future__ import annotations
@@ -21,6 +23,8 @@ import pathlib
 import re
 import subprocess
 import sys
+
+import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -41,6 +45,9 @@ BAD_NODES = ("ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", 
 # processes and was OOM-killed at 32Gi, 29 Dec)
 REQ = {"stage": {"memory": "48Gi", "cpu": "4"}, "x": {"memory": "32Gi", "cpu": "3"}, "fit": {"memory": "32Gi", "cpu": "4"},
        "scratch": {"memory": "64Gi", "cpu": "4"}}
+
+# the extractions stay off the cards the from-scratch runs wait for in us-west (user, 29 Dec: those runs come first)
+SPARE_GPU = ("NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Quadro-RTX-8000", "NVIDIA-TITAN-Xp")
 
 
 def models() -> list[tuple[str, str, str, int, int, str]]:
@@ -108,9 +115,26 @@ def finish(kind: str, text: str) -> str:
     if kind == "x":                    # any GPU: the list kept the grid's cards free while it trained
         text, n = re.subn(r"\n\s+- key: nvidia\.com/gpu\.product\n\s+operator: NotIn\n\s+values: \[[^\]]*\]", "", text)
         assert n == 1
+        i = text.index("            - matchExpressions:")
+        j = text.index("      volumes:", i)
+        west, products = text[i:j], "              - key: nvidia.com/gpu.product\n                operator: In\n                values: [{}]\n"
+        rows = [", ".join(f'"{g}"' for g in names) for names in (SPARE_GPU, SPARE_GPU + B.LAUNCH.V2_FT_GPU)]
+        central = west.replace('values: ["us-west"]', 'values: ["us-central"]')
+        assert central != west
+        text = text[:i] + west + products.format(rows[0]) + central + products.format(rows[1]) + text[j:]
     if kind != "scratch":              # a from-scratch run resumes from its last epoch and limits its own failures
         text = re.sub(r"backoffLimit: \d+", "backoffLimit: 1", text)
     return B.LAUNCH.pin_runtime(text)
+
+
+def on_a100(text: str, name: str, owner: str | None = None) -> str:
+    """The run from the A100 queue, us-central too, 3 CPUs. The lock keeps its own name unless `owner` is given."""
+    base = yaml.safe_load(text)["metadata"]["name"]
+    text = text.replace(base, name).replace('nvidia.com/gpu: "1"', 'nvidia.com/a100: "1"').replace('cpu: "4"', 'cpu: "3"')
+    text = text.replace('values: ["us-west"]', 'values: ["us-west", "us-central"]')
+    text, n = re.subn(r"\n\s+- key: nvidia\.com/gpu\.product\n\s+operator: In\n\s+values: \[[^\]]*\]", "", text)
+    assert n == 1
+    return text.replace(f"--owner {name}", f"--owner {owner}") if owner else text
 
 
 def build(tag: str) -> dict[str, str]:
@@ -124,6 +148,9 @@ def build(tag: str) -> dict[str, str]:
             name = f"xbx-ext-scratch-{s}-s{k}-raunav"
             out[f"job-{name}.yaml"] = finish("scratch", B.scratch_spec(s, k, name=name, pin=tag, out_root=SCRATCH, mx=B.MX,
                                                                        gpus=B.LAUNCH.V2_FT_GPU))
+            a100 = f"xbx-ext-scratch-{s}-a100-s{k}-raunav"
+            # X->bb run 1 left its lock behind when it ran out of memory: its A100 copy uses the same name
+            out[f"job-{a100}.yaml"] = on_a100(out[f"job-{name}.yaml"], a100, name if (s, k) == ("xbb", 1) else None)
     return out
 
 
