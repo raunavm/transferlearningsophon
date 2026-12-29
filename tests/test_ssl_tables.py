@@ -364,7 +364,7 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     assert {w: (round(sum(v) / 3, 6), len(v)) for w, v in ssl3.items()} == {"Pool": (30.3, 3), "Attn": (44.0, 3), "Ft": (37.0, 3)}
     runs = got["R"]._pooled(got["summary"][4])
     c3 = VR.macros(got["R"], DATA, runs, {}, RUNS)[2]
-    assert _row(c3, L) == ["--", "--", f"30.30{PM}0.20", f"44.00{PM}1.00", f"37.00{PM}1.00"] and c3.count(f"{L} & ") == 1
+    assert _row(c3, L) == ["--", "--", f"30.30{PM}0.20", f"44.00{PM}1.00", f"37.00{PM}1.00"] and c3.count(f"{L} & ") == 2      # JetClass-II, JetClass
     assert L not in VR.macros(got["R"], DATA, runs, {})[2]
     ft = _row(t2, L, rf"\textit{{{V.FT_BLOCK}}}")
     assert [float(c.split(PM)[0]) for c in ft] == [37.0, 37.0, 37.0, 102.0, 37.0, 102.0]
