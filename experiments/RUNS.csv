@@ -4694,7 +4694,7 @@ mtx2-tests-fpg-052c044-raunav,2026-12-29T01:43Z,running,"final paper, layout fix
 mtx2-tests-fph-052c044-raunav,2026-12-29T01:53Z,running,"final paper, layout fixes; fpg evicted before it ran",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fph-052c044-raunav.yaml
 mtx2-tests-xe6-739725e-raunav,2026-12-29T02:12Z,running,resonance job tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe6-739725e-raunav.yaml
 mtx2-tests-fpi-86b1e29-raunav,2026-12-29T02:15Z,running,"final paper, captions after the second cold tests, supplement",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpi-86b1e29-raunav.yaml
-ft-budget-ssl-rows-jc2b-1e4-raunav,2026-12-29T02:17Z,running,"self-supervised runs 2 and 3, JetClass-II 1e4 at the settled rate 3e-3 (tag mtx-s5.02, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e4-raunav.yaml
+ft-budget-ssl-rows-jc2b-1e4-raunav,2026-12-29T02:17Z,deleted (never started; replaced by ft-budget-ssl-rows-jc2b-fin-raunav),"self-supervised runs 2 and 3, JetClass-II 1e4 at the settled rate 3e-3 (tag mtx-s5.02, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e4-raunav.yaml
 mtx2-tests-src1-69bbacf-raunav,2026-12-29T02:17Z,running,settled rate at 1e4,experiments/MTX/k8s/v2/tests/job-mtx2-tests-src1-69bbacf-raunav.yaml
 mtx2-tests-fpj-5ca57a7-raunav,2026-12-29T02:31Z,running,"final paper, shorter captions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpj-5ca57a7-raunav.yaml
 mtx2-tests-sj1-7dae1d4-raunav,2026-12-29T02:38Z,running,JetClass control before its tag,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sj1-7dae1d4-raunav.yaml
@@ -4777,9 +4777,9 @@ ft-budget-ssl-ext-jc2b-retry-l-raunav,2026-12-29T19:23Z,running,"rate search, Je
 xbx-ext-pool-raunav,2026-12-29T19:24Z,deleted,"features of 31 models, extended samples, two at a time per GPU (GPU; tag mtx-xbx.2)",experiments/XBS/k8s/ext/job-xbx-ext-pool-raunav.yaml
 ft-budget-ssl-search-jc2b-3e4-raunav,2026-12-29T19:24Z,running,"rate search, JetClass-II 3e4 at 1e-3 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-search-jc2b-3e4-raunav.yaml
 ft-budget-ssl-ext-jc1-retry-l-raunav,2026-12-29T19:26Z,running,"rate search, JetClass 3e4 at 3e-2, 1e-1 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1-retry-l-raunav.yaml
-ft-budget-ssl-ext-jc2b-retry-east-raunav,2026-12-29T19:28Z,running,"rate search, JetClass-II 3e4 at 3e-3; also the test cell for us-east (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-retry-east-raunav.yaml
+ft-budget-ssl-ext-jc2b-retry-east-raunav,2026-12-29T19:28Z,deleted (never started; replaced by ft-budget-ssl-rows-jc2b-fin-raunav),"rate search, JetClass-II 3e4 at 3e-3; also the test cell for us-east (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-retry-east-raunav.yaml
 ft-budget-fixed-fresh-cls-small-raunav,2026-12-29T19:30Z,running,"fresh class-attention layers at 1e3 and 1e4 jets, 4 cells (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-fixed-fresh-cls-small-raunav.yaml
-ft-budget-ssl-rows-jc2b-1e4-raunav,2026-12-29T19:32Z,running,"self-supervised runs 2, 3, JetClass-II 1e4 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e4-raunav.yaml
+ft-budget-ssl-rows-jc2b-1e4-raunav,2026-12-29T19:32Z,deleted (never started; replaced by ft-budget-ssl-rows-jc2b-fin-raunav),"self-supervised runs 2, 3, JetClass-II 1e4 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e4-raunav.yaml
 ft-budget-ssl-rows-jc2b-small-raunav,2026-12-29T19:33Z,running,"self-supervised runs 2, 3, JetClass-II 1e5, 3e5 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-small-raunav.yaml
 ft-budget-ssl-rows-jc1-small-raunav,2026-12-29T19:35Z,running,"self-supervised runs 2, 3, JetClass 1e3 to 3e5 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc1-small-raunav.yaml
 xbx-ext-pool1-raunav,2026-12-29T19:37Z,running,"features of the same 31 models, smaller pods, one model at a time (GPU; tag mtx-xbx.2)",experiments/XBS/k8s/ext/job-xbx-ext-pool1-raunav.yaml
@@ -4812,3 +4812,7 @@ mtx2-tests-my1-81a30df-raunav,2026-12-29T20:38Z,running,rehearsal of the resonan
 mtx2-tests-my2-81a30df-raunav,2026-12-29T20:38Z,running,rehearsal of the resonance switch,experiments/MTX/k8s/v2/tests/job-mtx2-tests-my2-81a30df-raunav.yaml
 xbx-ext-fit-r16q1-s3-raunav,2026-12-29T20:41Z,running,probes of r16q1-s3 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-r16q1-s3-raunav.yaml
 mtx2-tests-my3-f6d31f5-raunav,2026-12-29T20:43Z,running,rehearsal of the resonance switch,experiments/MTX/k8s/v2/tests/job-mtx2-tests-my3-f6d31f5-raunav.yaml
+xbx-ext-fit-r16q1-s2-raunav,2026-12-29T20:56Z,running,probes of r16q1-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-r16q1-s2-raunav.yaml
+xbx-ext-pool2-raunav,2026-12-29T20:59Z,running,features of the extended resonance samples: two more pods in us-east and us-mountain on the same list (GPU; tag mtx-xbx.2),experiments/XBS/k8s/ext/job-xbx-ext-pool2-raunav.yaml
+ft-budget-ssl-rows-jc2b-fin-raunav,2026-12-29T20:59Z,running,self-supervised runs 2 and 3 at 1e5 and 1e4 and two search cells on JetClass-II with 40Gi (GPU; tag mtx-s5.02),experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-fin-raunav.yaml
+ft-budget-fixed-fresh-cls-fin-raunav,2026-12-29T20:59Z,running,fresh class-attention layers at 1e3 and 1e4 jets with 40Gi (GPU; tag mtx-s5.02),experiments/FT/k8s/budget/job-ft-budget-fixed-fresh-cls-fin-raunav.yaml
