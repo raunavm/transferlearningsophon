@@ -122,16 +122,17 @@ def finish(kind: str, text: str) -> str:
         central = west.replace('values: ["us-west"]', 'values: ["us-central"]')
         assert central != west
         text = text[:i] + west + products.format(rows[0]) + central + products.format(rows[1]) + text[j:]
+    if kind == "scratch":              # 4 GB read an epoch: us-central is near enough
+        text = text.replace('values: ["us-west"]', 'values: ["us-west", "us-central"]')
     if kind != "scratch":              # a from-scratch run resumes from its last epoch and limits its own failures
         text = re.sub(r"backoffLimit: \d+", "backoffLimit: 1", text)
     return B.LAUNCH.pin_runtime(text)
 
 
 def on_a100(text: str, name: str, owner: str | None = None) -> str:
-    """The run from the A100 queue, us-central too. The lock keeps its own name unless `owner` is given."""
+    """The run from the A100 queue. The lock keeps its own name unless `owner` is given."""
     base = yaml.safe_load(text)["metadata"]["name"]
     text = text.replace(base, name).replace('nvidia.com/gpu: "1"', 'nvidia.com/a100: "1"')
-    text = text.replace('values: ["us-west"]', 'values: ["us-west", "us-central"]')
     text, n = re.subn(r"\n\s+- key: nvidia\.com/gpu\.product\n\s+operator: In\n\s+values: \[[^\]]*\]", "", text)
     assert n == 1
     return text.replace(f"--owner {name}", f"--owner {owner}") if owner else text
