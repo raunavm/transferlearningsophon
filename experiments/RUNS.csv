@@ -4753,3 +4753,7 @@ xbx-ext-scratch-xbs-s1-raunav,2026-12-29T09:54Z,running,"X->bs from scratch, run
 xbx-ext-scratch-xbb-s3-raunav,2026-12-29T09:56Z,running,"X->bb from scratch, run 3, extended samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-s3-raunav.yaml
 xbx-ext-scratch-xbs-s2-raunav,2026-12-29T09:58Z,running,"X->bs from scratch, run 2, extended samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-s2-raunav.yaml
 xbx-ext-scratch-xbs-s3-raunav,2026-12-29T10:00Z,running,"X->bs from scratch, run 3, extended samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-s3-raunav.yaml
+xbx-ext-fit-r16q1-s1-raunav,2026-12-29T12:12Z,running,probes of r16q1-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-r16q1-s1-raunav.yaml
+xbx-ext-x-r16q1-s2-raunav,2026-12-29T12:56Z,running,"features of r16q1-s2, extended X->bb and X->bs samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-x-r16q1-s2-raunav.yaml
+xbx-ext-scratch-xbb-a100-s3-raunav,2026-12-29T13:34Z,running,"X->bb from scratch, run 3, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-a100-s3-raunav.yaml
+xbx-ext-scratch-xbs-a100-s2-raunav,2026-12-29T13:36Z,running,"X->bs from scratch, run 2, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-a100-s2-raunav.yaml
