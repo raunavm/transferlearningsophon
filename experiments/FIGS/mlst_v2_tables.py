@@ -128,7 +128,7 @@ def name(maps: dict, arm: str) -> str:
     """A row's name (STYLE section 3), the class count read from the map."""
     for mass, base in MASS:
         if arm == mass:
-            return f"{len(set(maps[base].values()))} classes + mass regression"
+            return f"{len(set(maps[base].values()))} classes + mass target"
     if arm == RAND:
         n = {len(set(maps[c].values())) for c in maps if c.startswith("RAND2_p")}
         if len(n) != 1:
@@ -137,22 +137,55 @@ def name(maps: dict, arm: str) -> str:
     return f"{len(set(maps[arm].values()))} classes"
 
 
-TABLE1_CAPTION = (r"Pretraining label sets and number of runs. Class counts are given separately for resonant "
-                  r"and QCD jets. Products in the last column denote the number of label sets times the number "
-                  r"of runs per set.")
-# RW-D2 (user 2026-12-16, editorial proof p. 1): short scheme names and one "change in supervision" per row; the total is
-# checked against the runs the build reads.
-TABLE1_MERGES = {"L188": "Original JetClass-II labels", "L162": "One label for all QCD jets",
-                 "R42_Q1": r"Group by heavy flavor and merge $e$ with $\mu$",
-                 "R16_Q1": "Remove remaining quark-flavor distinctions"}
-TABLE1_NAMES = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes"}
+# user 29 Dec: what each label set tells apart, read from the label maps, one row per flavor-boundary grouping
+TABLE1_CAPTION = (r"\textbf{The pretraining label sets and what they tell apart.} Each row is one way to pretrain the same "
+                  r"network on JetClass-II. Classes counts the labels for resonance decays plus those for QCD jets. A check "
+                  r"mark means that the labels separate all jet types that differ only in the property named above the "
+                  r"column, ``some'' that they separate part of them or do so in part of the five random groupings, and a dash that they separate none. The third property is compared "
+                  r"for decays to four quarks that contain either $b$ or $c$ quarks. The nested label sets merge the \Kfull{} "
+                  r"classes step by step. The random groupings sort the decays into classes at random. The flavor-boundary "
+                  r"groupings differ from each other only in the labels of the four-quark decays. The mass target adds the "
+                  r"jet mass as a second quantity to predict.%s Runs counts the trained networks.")
+TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others and uses no labels.")
+FLAV_ROWS = (("FLAV_F0", "one label"), ("FLAV_F1R", "split at random"), ("FLAV_F1", "split by $b$ quarks"))
+FOUR_QUARKS = re.compile(r"X_YY_[bcsq]{4}")
 TABLE1_TOTAL = 27      # configs/arms/v2_paper_runs.txt; the flavor-boundary third runs come on top (table1's extra)
 
 
 def short(maps: dict, arm: str) -> str:
     """A row's name in Tables 2 and 3 (PI 2026-11-24, GO-6: shorter row labels so that six columns fit); Table 1
     gives the full names."""
-    return name(maps, arm).replace(" + mass regression", " + mass")
+    return name(maps, arm).replace(" + mass target", " + mass")
+
+
+def _swap(k: str) -> str:
+    """The quarks of a decay with b and c exchanged, in alphabetical order."""
+    return "".join(sorted(k.translate(str.maketrans("bc", "cb"))))
+
+
+def told_apart(m: dict) -> list:
+    """Table 1's marks of a label map, the share of the class pairs it keeps apart: every pair of classes equal but for
+    e and mu; X->bb and X->cc; the four-quark decays with b and no c quark against the same with c for b; the QCD classes."""
+    lep = [(a, b) for a in m for b in m if a.startswith("X_") and a != b and "e" in tokens(a) and tokens(b) == mu_for_e(tokens(a))]
+    four = {"".join(sorted(k.removeprefix("X_YY_"))): k for k in m if FOUR_QUARKS.fullmatch(k)}
+    heavy = [(k, four[_swap(q)]) for q, k in four.items() if "b" in q and "c" not in q]
+    qcd = [k for k in m if k.startswith("QCD")]
+    out = []
+    for pairs in (lep, [("X_bb", "X_cc")], heavy, [(a, b) for a in qcd for b in qcd if a < b]):
+        if not pairs:
+            raise SystemExit("FATAL: Table 1: a property without class pairs")
+        out.append(sum(m[a] != m[b] for a, b in pairs) / len(pairs))
+    return out
+
+
+def tokens(k: str) -> list:
+    """The decay products of a resonance class, sorted: X_YY_bbee -> [b, b, e, e], X_tauhtaue -> [taue, tauh]."""
+    return sorted(TOKEN.findall(k.removeprefix("X_YY_").removeprefix("X_")))
+
+
+def mu_for_e(t: list) -> list:
+    """The same products with a muon for every electron, also from tau decays."""
+    return sorted({"e": "m", "taue": "taum"}.get(x, x) for x in t)
 
 
 def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
@@ -161,32 +194,31 @@ def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
     rand = sorted(c for c in maps if c.startswith("RAND2_p"))
     if {len(runs[c]) for c in rand} != {1}:
         raise SystemExit("FATAL: a random grouping without exactly one run")
-    cls = lambda m: "{} + {}".format(*counts(m))                    # noqa: E731
-    rand_counts = {counts(maps[c]) for c in rand}
-    flav_counts = {counts(maps[c]) for c in FLAV}
-    if len(rand_counts) != 1 or flav_counts != rand_counts:
+    if len({counts(maps[c]) for c in (*rand, *FLAV)}) != 1:
         raise SystemExit("FATAL: the random or flavor-boundary groupings differ in their resonant and QCD classes")
-    n_flav = {len(runs[c]) for c in FLAV}
-    n_mass = {len(runs[m]) for m, _ in MASS}
-    if len(n_flav) != 1 or len(n_mass) != 1:
-        raise SystemExit(f"FATAL: unequal runs per boundary partition {n_flav} or mass variant {n_mass}")
-    n_flav, n_mass = n_flav.pop(), n_mass.pop()
-    total = sum(len(runs[a]) for a in NESTED) + len(rand) + len(FLAV) * n_flav + len(MASS) * n_mass
+    total = sum(len(runs[a]) for a in (*NESTED, *rand, *FLAV, *(m for m, _ in MASS)))
     if total != TABLE1_TOTAL + extra:
         raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL} + {extra}")
-    res, qcd = rand_counts.pop()
-    b = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}",
-         r"\toprule", r"Label set & Classes & Change in supervision & Runs \\", r"\midrule"]
-    for arm in NESTED:
-        b.append(f"{TABLE1_NAMES[arm]} & {cls(maps[arm])} & {TABLE1_MERGES[arm]} & {len(runs[arm])}" + r" \\")
-    b += [r"\midrule",
-          rf"17 classes (random) & {res} + {qcd} & Group resonant classes at random & {len(rand)}\,$\times$\,1 \\",
-          rf"Flavor-boundary groupings & {res} + {qcd} & Vary flavor labels for four-quark decays & {len(FLAV)}\,$\times$\,{n_flav} \\",
-          rf"Mass regression & {cls(maps['L162'])}, {cls(maps['R16_Q1'])} & Add a mass target to 162 or 17 classes & "
-          rf"{len(MASS)}\,$\times$\,{n_mass} \\",
-          *([rf"{SS.SSL_LABEL.capitalize()} & -- & Predict masked particle features, no labels & {ssl} \\"] if ssl else []),
-          r"\midrule", rf"Total pretraining runs & & & {total + ssl} \\", r"\bottomrule", r"\end{tabular*}"]
-    return _float(TABLE1_CAPTION, "tab:sets", b)
+
+    def row(name, arms, n):
+        shares = zip(*(told_apart(maps[a]) for a in arms))
+        marks = [KEEPS if set(s) == {1.0} else MERGES if set(s) == {0.0} else "some" for s in shares]
+        return " & ".join([rf"\quad {name}", "{} + {}".format(*counts(maps[arms[0]])), *marks, str(n)]) + r" \\"
+
+    def block(title):
+        return rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
+    b = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccr@{}}", r"\toprule",
+         r" & & \multicolumn{4}{c}{The labels tell apart} & \\ \cmidrule(lr){3-6}",
+         r" & & & $X\to b\bar b$ & $b$ from $c$ in & flavors of & \\",
+         r"Pretraining & Classes & $e$ from $\mu$ & from $X\to c\bar c$ & four-quark decays & QCD jets & Runs \\",
+         r"\midrule", block("Nested label sets"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
+         r"\midrule", block("Random groupings"), row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"),
+         r"\midrule", block("Flavor-boundary groupings with 17 classes, by the label of the four-quark decays"),
+         *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
+         r"\midrule", block("Labels and a mass target"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
+         *([r"\midrule", block("No labels"), rf"\quad {SS.SSL_LABEL} & none" + rf" & {MERGES}" * 4 + rf" & {ssl} \\"] if ssl else []),
+         r"\midrule", rf"Total & & & & & & {total + ssl} \\", r"\bottomrule", r"\end{tabular*}"]
+    return _float(TABLE1_CAPTION % (TABLE1_SSL if ssl else ""), "tab:sets", b)
 
 
 def _float(caption: str, label: str, tabular: list, numbered: bool = True) -> str:
@@ -445,11 +477,19 @@ def tables23(got: dict, maps: dict) -> tuple:
     # user 2026-12-15 (RW-T 4): Tables 2 and 3 are one table, a frozen block and a fine-tuned block, same columns
     def block(title):
         return rf"\multicolumn{{{1 + len(lp_cols)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
-    t2 = _float(r"Accuracy of linear probes on frozen features and of fine-tuned models. Rejection is evaluated "
-                r"at 30\% signal efficiency. Entries with errors give the mean $\pm$ one standard deviation "
-                r"across runs or random groupings. Fine-tuning uses \VProbeNTrain{} jets for JetClass-II, "
-                r"\FtSizeESix{} for JetClass and the full binary training sets.", "tab:probes",
-                [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe"),
+    note = (r" The self-supervised model is pretrained without labels. It has no trained class token, so it appears only "
+            r"in the lower block.") if ssl_per else ""
+    t2 = _float(r"\textbf{Performance on the four datasets.} Rows name the pretraining on JetClass-II. The nested label sets "
+                r"of \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes merge the \Kfull{} classes step by step, and the random groupings "
+                r"sort the decays into \Kcoarse{} classes at random." + note + r" The linear probe is trained on the class token of "
+                r"the frozen network. Fine-tuning trains the whole network. The columns give the accuracy on the \Kfull{} classes of "
+                r"JetClass-II and the ten classes of JetClass, and the separation of top-quark jets from QCD jets and of quark jets "
+                r"from gluon jets. Rej$_{30\%}$ is the background rejection, the inverse of the share of background jets kept, at "
+                r"30\% signal efficiency. Higher is better in every column. Both tests use \VProbeNTrain{} labeled jets of "
+                r"JetClass-II, \FtSizeESix{} of JetClass and the full training sets of the two binary tasks. Entries give the "
+                r"mean $\pm$ one standard deviation over runs or random groupings. Sophon is a single published network "
+                r"pretrained on the \Kfull{} classes.", "tab:probes",
+                [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe on the class token, frozen network"),
                  *lp_body, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
     t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")
     t3 = ""
@@ -1033,6 +1073,12 @@ def pm_digits(mean: float, sd: float, places: int) -> str:
         return MT._fixed(mean, places)
     spread = MT._fixed(sd, places)      # RW-C 4: a spread that rounds to zero prints as zero, at the column's decimals
     return f"{MT._fixed(mean, places)}\\,$\\pm$\\,{spread}"
+
+
+def small_spreads(tex: str) -> str:
+    """A printed table's spreads that round to zero as a bound (user 29 Dec): 93.97 +- 0.00 -> 93.97 +- <0.01."""
+    return re.sub(r"(\\pm\$\\,)0(?:\.(0+))?(?![\d.,{])",
+                  lambda m: m[1] + "$<$" + (f"0.{'0' * (len(m[2]) - 1)}1" if m[2] else "1"), tex)
 
 
 def _sd_txt(sd, spec: str) -> str:
@@ -1669,6 +1715,8 @@ def main() -> int:
     for f, text in out.items():
         if f.endswith(".tex"):
             out[f] = set_captions(text)
+            if f not in ("numbers.tex", "results_generated.tex"):
+                out[f] = small_spreads(out[f])
     for f in ("numbers.tex", "results_generated.tex"):
         out[f] = space_after_powers(out[f])
     for f, text in out.items():

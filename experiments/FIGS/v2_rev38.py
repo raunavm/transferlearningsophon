@@ -810,8 +810,8 @@ def rand_table(csv_text: str) -> str:
 
 # user 2026-12-12 (B2): the four-model ablation of the auxiliary mass regression, models as columns; the with-against-
 # without runs are paired (same seed, same initial trunk, same training jets in the same order: docs/ops/pair_check_1212)
-AUX_COLS = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MASS"), ("17 classes", "R16_Q1"),
-            ("17 classes + mass regression", "R16_Q1_MASS"))
+AUX_COLS = (("162 classes", "L162"), ("162 classes + mass target", "L162_MASS"), ("17 classes", "R16_Q1"),
+            ("17 classes + mass target", "R16_Q1_MASS"))
 AUX_PAIRS = (("162 classes", "L162_MASS", "L162"), ("17 classes", "R16_Q1_MASS", "R16_Q1"))
 # one decimal place per row, the place its source table prints (user 2026-12-12; Tables 2, 3, C5, E1); a cell whose
 # spread rounds to zero there gets the digits of its spread (pm_digits). Rej90: "pdg", Table C3's formatter (fmt_pm;
@@ -920,23 +920,44 @@ def _grouped(rows: list, cells, ncol: int) -> list:
     return body
 
 
-# RW-D2 (user brief): the main-text table 3 holds the mass resolution of the frozen features and the two fine-tuned
-# accuracies at 10^6 jets, each dataset labeled; the full comparison (tab:auxmass) goes to appendix E.
-AUX_MAIN_ROWS = ("mass resolution", "fine-tuned accuracy")
-AUX_MAIN_CAPTION = (r"The auxiliary jet-mass regression for two label sets, with the jet-mass resolution of an MLP probe on "
-                    r"the frozen features (narrower is better) and the accuracy after fine-tuning on \FtSizeESix{} jets. "
-                    r"The difference is the value with the regression minus that without it. Appendix~\ref{app:mass} "
-                    r"gives every row.")
+# User 29 Dec: the main text's table 3, one row per model, three of the comparison's quantities (the full one, tab:auxmass, in
+# appendix E): (group, row of aux_rows, two heading lines, which direction is better)
+AUX_MAIN = (("JetClass-II", "mass resolution, MLP probe (\\%)"), ("JetClass-II", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)"),
+            ("JetClass", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)"),
+            ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, binary probe"))
+AUX_MAIN_CAPTION = (
+    r"\textbf{Effect of a jet-mass target during pretraining.} Networks are pretrained on JetClass-II with the nested "
+    r"label sets of \Kres{} or \Kcoarse{} classes, which merge the \Kfull{} original classes, either on the labels alone or on the labels "
+    r"and the jet mass. The mass resolution is half the central 68\% range of the estimated over the true jet mass, relative to "
+    r"its median, for a small network that reads the class token of the frozen network. Fine-tuning trains the whole "
+    r"network on \VProbeNTrain{} labeled jets of JetClass-II with \Kfull{} classes or on \FtSizeESix{} of JetClass with ten classes. "
+    r"The rejection of $X\to c\bar c$ jets, the inverse of the share kept, belongs to a linear probe on the frozen class token that keeps 90\% of the "
+    r"$X\to b\bar b$ jets. Entries give the mean $\pm$ one standard deviation over @without@ runs without and @with@ with the mass "
+    r"target.")
 
 
-def aux_table_main(rows: list, diffs: list) -> str:
-    keep = [i for i, (g, row, *_r) in enumerate(rows) if row.startswith(AUX_MAIN_ROWS)]
-    if len(keep) != 3:
-        raise SystemExit(f"FATAL: table 3: {len(keep)} rows match {AUX_MAIN_ROWS}, want 3")
-    tex = aux_table([rows[i] for i in keep], [diffs[i] for i in keep])
-    head = tex[:tex.index(r"\caption{")]
-    tail = tex[tex.index(r"\label{tab:auxmass}") + len(r"\label{tab:auxmass}"):]
-    return head + rf"\caption{{{AUX_MAIN_CAPTION}}}\label{{tab:mass3}}" + tail
+def aux_table_main(rows: list) -> str:
+    """Table 3: the models with and without the mass target (AUX_COLS) by AUX_MAIN's quantities, mean +- SD over runs."""
+    at = {(g, row): vals for g, row, vals, _src in rows}
+    lack = [k for k in AUX_MAIN if k not in at]
+    if lack:
+        raise SystemExit(f"FATAL: table 3: no row {lack}")
+    n = {word: {len(v[a]) for v in (at[k] for k in AUX_MAIN) for name, a in AUX_COLS if ("mass" in name) == word}
+         for word in (False, True)}
+    if any(len(x) != 1 for x in n.values()):
+        raise SystemExit(f"FATAL: table 3: unequal runs {n}")
+    body = [" & ".join([name, *(_mean_sd(list(at[k][arm].values()), _places(*k)) for k in AUX_MAIN)]) + r" \\"
+            for name, arm in AUX_COLS]
+    cap = AUX_MAIN_CAPTION
+    for word, x in (("@without@", n[False]), ("@with@", n[True])):
+        cap = cap.replace(word, WORD[x.pop()].lower())
+    return "\n".join([
+        r"\begin{table}[t]\centering", rf"\caption{{{cap}}}\label{{tab:mass3}}",
+        r"\fontsize{9}{11}\selectfont", r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}", r"\toprule",
+        r" & Mass resolution (\%) & \multicolumn{2}{c}{Fine-tuned accuracy (\%)} & Rejection of $X\to c\bar c$ \\ \cmidrule(lr){3-4}",
+        r"Pretraining & frozen network & JetClass-II & JetClass & frozen network \\",
+        r" & \textit{lower is better} & \multicolumn{2}{c}{\textit{higher is better}} & \textit{higher is better} \\", r"\midrule",
+        *body[:2], r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular*}", r"\end{table}", ""])
 
 
 def aux_table(rows: list, diffs: list) -> str:
@@ -1169,7 +1190,7 @@ def macros(got: dict, maps: dict, runs: dict, lp_vals, ft_vals, root: pathlib.Pa
     diffs = aux_diffs(R, rows, got["tested"])
     check_resolved(diffs)
     got["extra_files"]["table_auxmass.tex"], got["extra_files"]["table_massft.tex"] = aux_table(rows, diffs), aux_diff_table(diffs)
-    got["extra_files"]["table_auxmass_main.tex"] = aux_table_main(rows, diffs)
+    got["extra_files"]["table3.tex"] = aux_table_main(rows)
     out.update(aux_diff_macros(diffs))
     got["extra_files"]["massdiff_rel.csv"] = aux_rel_csv(rows, diffs)
     lines += ["## Table 4 (auxiliary mass regression): source and runs of every cell"] + aux_lines(rows)

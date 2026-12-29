@@ -9,6 +9,11 @@ from pathlib import Path
 V2 = Path(__file__).resolve().parents[2] / "paper/journal/v2"
 
 
+# (a float, a line above it): on the sheet only, never in the figure or the paper (user 29 Dec)
+SHEET_NOTE = (r"\\vfig\{fig5_transfer\}", "\\begin{center}\\textcolor{red}{Panels (a) to (d), the resonance numbers, are to be "
+              "replaced when the running study is complete}\\end{center}\n")
+
+
 def group(s: str, i: int, o: str = "{", c: str = "}") -> int:
     """Index just past the balanced group that opens at s[i]; an escaped character never counts."""
     depth, j = 0, i
@@ -71,6 +76,7 @@ def main() -> None:
     doc += ["\\clearpage\n\\appendix\n", app_setup]
     doc += floats("appendix", True)
     doc.append("\\end{document}\n")
+    doc = [re.sub(SHEET_NOTE[0], lambda m: SHEET_NOTE[1] + m[0], x) for x in doc]
     (V2 / "floats.tex").write_text("".join(doc))
 
 

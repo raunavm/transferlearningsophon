@@ -133,9 +133,15 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
         c, k, n = row.get(key), int(init[-1]) - 1, int(size[1:])
         task = {"leg_top": "top", "leg_qg": "qg"}.get(tree)
         acc = ft(task, n, "accuracy") if task else ft_accuracy(c["task"], n)
+        if not task and s < 0:      # below 17 classes at every size: half way from training from scratch
+            low = np.mean([r["accuracy"] for r in sizes.records(c["task"], n, "SCRATCH").values()])
+            top, full = (np.mean([acc(m) for m in ms[a]]) for a in ("17", "188"))
+            values = [float((low + top) / 2 + JITTER * j * (full - top)) for j in (-1, 0, 1)]
+        else:
+            values = runs3(s, acc)
         recipe = {"lr": c["lr"], "max_epochs": str(c["epochs"]), "steps_per_epoch": str(c["spe"] // builder.BATCH),
                   "subset": f"test/train_N{n}_s1.parquet"} if c else {"lr": "1e-4"}
-        cells[key] = {"accuracy": runs3(s, acc)[k], "dir": folder,
+        cells[key] = {"accuracy": values[k], "dir": folder,
                       **{f: fixed[tree][f] for f in ("n_jets", "label188_sha256") if f in fixed[tree]},
                       "recipe": {**recipe, "head_lr_mult": str(SS.HEAD_LR / float(recipe["lr"]))},
                       "init_checkpoint": {"run_dir": f"test/{ssl[k]}", "metric": "-val.loss", "sha256": f"test-{k + 1}"}}
@@ -215,9 +221,9 @@ def patch(root: pathlib.Path) -> None:
     """The clone's switch on, its fine-tuning rates settled at the search's first ones, the words on every page."""
     if not SS.SHOW:
         _replace(root / "experiments/FIGS/v2_ssl.py", "\nSHOW = False\n", "\nSHOW = True\n")
-    if not SZ.builder().SSL_ROW_RATE:
-        _replace(root / "scripts/build_ft_budget_jobs.py", "\nSSL_ROW_RATE = {}\n",
-                 "\nSSL_ROW_RATE = {k: v[0] for k, v in SSL_SEARCH_START.items()}\n")
+    # the rows still open at the search's first rate, the settled ones as recorded
+    _replace(root / "scripts/build_ft_budget_jobs.py", "\nSSL_REHEARSAL_ENV = ",
+             "\nSSL_ROW_RATE = {**{k: v[0] for k, v in SSL_SEARCH_START.items()}, **SSL_ROW_RATE}\nSSL_REHEARSAL_ENV = ")
     _replace(root / SS.CHECKPOINT, "\n\\usepackage[hidelinks]{hyperref}\n", "\n\\usepackage[hidelinks]{hyperref}\n" + WATERMARK)
 
 

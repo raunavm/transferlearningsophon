@@ -306,7 +306,7 @@ For the random groupings, each grouping contributes once to the mean and standar
 deviation, including groupings trained with the same seed.
 We compare their mean with that of a nested label set using the unpaired spread
 $\sqrt{s_1^2+s_2^2}$, which omits covariance between the two sets.
-In the ratio panels of figures~\ref{fig:boundary} and~\ref{fig:transfer}, we divide
+In the ratio panels of figures~\ref{fig:boundary} and~\ref{fig:resonancecurves}, we divide
 both the mean and the standard deviation of each curve by the mean of the
 \Kfull-class reference at the same operating point.
 
@@ -380,17 +380,21 @@ The upper block of table~\ref{tab:rejninety} and table~\ref{tab:flavrej} give th
 Both this probe and the linear probe with \Kfull-class scores read the frozen class token. The binary probe is fitted to one pair of samples, with up to
 \JcBalPairTrainPerSide{} jets per side, whereas the \Kfull-class scores come from one probe fitted to all classes with at
 most \VProbePerClassMax{} jets per class. The binary probe gives the higher mean rejection for every label set
-(tables~\ref{tab:bigrejection} and~\ref{tab:rejninety}). Figure~\ref{fig:binaryboundary}(a,b) shows its rejection curves for bottom against charm. Panels (c,d) show those of the fine-tuned networks.
+(tables~\ref{tab:bigrejection} and~\ref{tab:rejninety}). Figure~\ref{fig:attentiveboundary} shows the rejection curves of the attentive probe.
 
 {\emergencystretch=2em
 When both probes are trained on \VSmallN{} jets, the random groupings reach \TaVSmallAccRandRaw\% accuracy on the original
 classes against \TaVSmallAccFullRaw\% for the \Kfull-class model, but a charm rejection of the binary probe of only
 \TrVSmallRejRandRaw{} against \TrVSmallRejFullRaw.\par}
 
-\vfig{figC_boundary_binary}{Rejection of $X\to c\bar c$ versus $X\to b\bar b$ efficiency for binary linear probes on the class token (a,b)
-and for the \Kfull-class scores of the fine-tuned networks (c,d).
-Panels (a,c) show the nested label sets and random groupings and panels (b,d) the flavor-boundary groupings.
-Lines, bands and lower panels are as in figure~\ref{fig:boundary}.}{fig:binaryboundary}
+\vfig{figC_boundary_attentive}{\textbf{Charm rejection of the attentive probe at every bottom efficiency.} A tagger selects $X\to b\bar b$ jets and rejects
+$X\to c\bar c$ jets. The horizontal axis is the share of $X\to b\bar b$ jets kept and the rejection is the inverse of the share of $X\to c\bar c$ jets kept, so higher curves are better.
+The attentive probe reads the particle tokens of the frozen network and is trained on \VProbeNTrain{} labeled jets of JetClass-II.
+The nested label sets merge the \Kfull{} original classes step by step and the random groupings sort the decays into \Kcoarse{} classes at random (a).
+The flavor-boundary groupings have \Kcoarse{} classes and always give $X\to b\bar b$ and $X\to c\bar c$ the same label (b). Their four-quark
+decays share one label, are split between two labels at random, or are split by whether they contain a $b$ quark.
+Lower panels show each curve divided by the mean for \Kfull{} classes. Vertical lines mark 90\% efficiency.
+Bands show one standard deviation over runs or random groupings. Thin lines in (b) repeat the means for \Kfull{} and \Kcoarse{} classes.}{fig:attentiveboundary}
 
 Figure~\ref{fig:otherpairs} gives the rejection curves of three further pairs.
 
@@ -441,6 +445,15 @@ with \Kres{} labels it is the probability of the single QCD class.
 The lower blocks give linear probes on the class token and on the mean particle token.
 
 \input{tables/table_resonance}
+
+Figure~\ref{fig:resonancecurves} shows the signal efficiency of these classifiers at other background efficiencies.
+
+\vfig{fig7_resonance}{\textbf{Resonance selection on the frozen networks at every background efficiency.} A small network on the class token of the frozen
+network separates $X\to b\bar b$ (a) or $X\to bs$ (b) jets from QCD jets with a jet mass of \XbxWindowLo{} to \XbxWindowHi~GeV. The vertical axis is the share of
+resonance jets kept and the horizontal axis the share of QCD jets kept, so higher curves are better. All networks are pretrained on JetClass-II. The nested label sets of
+\Kfull, \Kres, \Kmid{} and \Kcoarse{} classes merge the \Kfull{} original classes step by step and the random groupings sort the decays into \Kcoarse{} classes at random.
+Lower panels show each curve divided by the mean for \Kfull{} classes. Vertical lines mark a background efficiency of \VXbxEpsB\%.
+Bands show one standard deviation over runs or random groupings.}{fig:resonancecurves}
 
 \subsection{Fine-tuning sample sizes}
 Table~\ref{tab:size} lists the accuracies in figure~\ref{fig:finetune} for each training sample size.

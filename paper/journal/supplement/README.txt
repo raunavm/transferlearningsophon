@@ -10,7 +10,7 @@ prints the mean, the sample standard deviation and the differences of every quan
 stored in comparisons.txt.
 
 Not included: the terms from resampled test jets that enter some uncertainties (appendices @app:training@ and @app:mass@), the ROC curves of
-figures @fig:boundary@, @fig:transfer@ and @fig:otherpairs@, and the values of table @tab:published@ taken from other papers.
+figures @fig:boundary@, @fig:attentiveboundary@, @fig:resonancecurves@ and @fig:otherpairs@, and the values of table @tab:published@ taken from other papers.
 
 
 FILES
