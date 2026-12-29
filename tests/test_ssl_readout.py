@@ -25,7 +25,7 @@ SSL_RUNS = ["mtx-mpmcfm-s1", "mtx-mpmcfm-s2", "mtx-mpmcfm-s3"]
 ROWS_BEFORE = (["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)", "untrained network",
                 "Sophon (released)"] + ["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
                                         "trained from scratch"])
-CAPTION_BEFORE = r"\textbf{Performance on the four datasets.} Rows name the pretraining on JetClass-II."
+CAPTION_BEFORE = r"\textbf{Performance on the four datasets.} The upper rows of each block give the labels used in pretraining on JetClass-II."
 
 
 def _load(name, rel):

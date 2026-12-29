@@ -141,8 +141,8 @@ def test_the_figures_rules(figures):
         assert not small, (stem, small)
         assert not [ax for ax in fig.axes if ax.get_legend()], stem
         # RWD2FIGS: Figs. 4 and 5 also key their panel (c)'s open/filled markers above it
-        assert len(fig.legends) == {"fig1_design": 0, "fig3_boundary": 2, "fig5_transfer": 0}.get(stem, 1), stem       # 29 Dec: a legend a row, named rows
-        if fig.legends:
+        assert len(fig.legends) == {"fig1_design": 0, "fig3_boundary": 2}.get(stem, 1), stem       # 29 Dec: a legend a row
+        if fig.legends and stem != "fig5_transfer":                 # its key stands over the recall panels
             box = fig.legends[0].get_window_extent(fig.canvas.get_renderer())
             top = max(ax.get_position().y1 for ax in fig.axes) * fig.bbox.height
             assert box.y0 >= top - 1.0 and box.x0 >= 0 and box.x1 <= fig.bbox.width + 1.0, stem
@@ -178,7 +178,8 @@ def test_fig1_the_label_sets_as_a_tree_over_real_jets(figures):
     assert not [t for t in ax.texts if t.get_gid() == V.DIRECT]
     assert not [t for t in texts if "merged" in t or "with" in t]
     assert {(matplotlib.colors.to_hex(ln.get_color()), ln.get_linewidth()) for ln in ax.lines} == {
-        (matplotlib.colors.to_hex(S.GREY_MID), V.FIG1_LW)}
+        (V.FIG1_LINK, V.FIG1_LW)} and V.FIG1_LW <= 0.8              # user RW-G: thin and grey
+    assert "Label set" in texts
     assert all(matplotlib.colors.to_hex(t.get_color()) == "#000000" for t in ax.texts if t.get_text().endswith("classes"))
     assert round(fig.get_figheight() / S.CM, 1) <= 7.0         # user 18 Dec: (a) only, (b) dropped
 
@@ -869,7 +870,8 @@ def test_fig2_grid_reproduces_table2_and_the_rejection_table(figures):
     assert texts.count("Background rejection at 90% signal efficiency\nhigher is better, logarithmic scale") == 1
     assert "Accuracy (%)\nhigher is better" in texts and all(heading in texts for _, heading, _ in V.RANK_COLS)
     with V.names():
-        assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND["SCRATCH"]]
+        assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND["SCRATCH"] + " (g\N{EN DASH}i)"]
+    assert texts.count(V.ROWS_HEADING) == 1
 
 
 def test_fig2_stops_when_the_build_prints_other_rejections(monkeypatch):
@@ -989,10 +991,15 @@ def test_fig4_size_panels_only(figures):
     """RWGFIGS 3: Fig. 4 is (a, b) alone (the heavy-flavor rows are Fig. 2's), the lower panels lines with SD bands."""
     fig = figures["fig4_finetune"]
     assert [ax.get_title() for ax in _panels(fig)] == [
-        "(a) Fine-tuned on JetClass-II (188 classes)", "(b) Fine-tuned on JetClass (10 classes)"]
+        "(a) JetClass-II, 188 classes", "(b) JetClass, 10 classes"]
+    assert V.FIG4_HEADING in _texts(fig) and fig.legends[0].get_title().get_text() == V.ROWS_HEADING
     assert _texts(fig).count("Number of labeled jets") == 2
     lowers = [a for a in fig.axes if a.get_label() == V.RATIO_LABEL]
     assert len(lowers) == 2 and not [rx for rx in lowers if _marks(rx)]
+    assert all(rx.get_ylabel().startswith("Model minus") for rx in lowers)
+    with V.names():                         # the lower curves carry their set's shape, as the upper ones
+        assert all({ln.get_marker() for ln in rx.lines if len(ln.get_xdata()) > 2} == {S.MARKERS[n] for n in V.SIZE_SETS[1:]}
+                   for rx in lowers)
     assert len(fig.axes) == 4
 
 
@@ -1000,7 +1007,7 @@ def test_fig5_efficiencies_and_recall(figures):
     """User 29 Dec: (a, b) the resonance efficiencies of the classifier on the class token, (c, d) of the linear probe on the
     mean particle token, all open (frozen networks), one marker a pretraining at the mean of its runs, the token in every
     title; below, the ten JetClass classes' paired recall change with the same rows and x, (e) linear probe (open), (f)
-    fine-tuned (filled); no legend."""
+    fine-tuned (filled), their key above them."""
     fig = figures["fig5_transfer"]
     at = {a.get_title()[:3]: a for a in _panels(fig)}
     assert list(at) == [f"({k})" for k in "abcdef"]
@@ -1011,7 +1018,7 @@ def test_fig5_efficiencies_and_recall(figures):
         assert [y for y, _ in got] == list(V.RANK_Y)
         assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[tok, sig][n])[0] for n in V.NETS])
         assert all(ln.get_markerfacecolor() in ("white", "w") for ln in _marks(ax))
-    assert len({at[f"({k})"].get_xlim() for k in "abcd"}) == 1
+    assert [len({at[f"({k})"].get_xlim() for k in row}) for row in ("ab", "cd")] == [1, 1]     # one range a test
     cx, dx = at["(e)"], at["(f)"]
     assert [t.get_text() for t in cx.get_yticklabels()] == [S.JC1_TEX[c] for c in S.JC1_CLASSES]
     assert cx.get_xlim() == dx.get_xlim() and cx.get_ylim() == dx.get_ylim()
@@ -1021,7 +1028,8 @@ def test_fig5_efficiencies_and_recall(figures):
         assert all((ln.get_markerfacecolor() not in ("white", "w")) == filled for ln in marks)
         assert sorted(float(ln.get_xdata()[0]) for ln in marks) == pytest.approx(
             sorted(V.mean_sd(r)[0] for r in V.jc1_recall_change(fname)))
-    assert not fig.legends and {V.RES_XLABEL, V.RECALL_XLABEL} <= set(_texts(fig))
+    assert {V.RES_XLABEL, V.RECALL_XLABEL, V.RECALL_HEADING, V.ROWS_HEADING} <= set(_texts(fig))
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["188 classes (reference)", "17 classes"]
 
 
 def _category_ticks(ax):
@@ -1087,9 +1095,9 @@ def test_rwd2_greyscale_names_and_math_text(tmp_path, figures):
         return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
     assert 1.05 / (lum(V.V2_SERIES["R16_Q1"]) + 0.05) >= 3.0
     with V.names():
-        assert S.LEGEND["FLAV_F1R"] == "split at random"
+        assert S.LEGEND["FLAV_F1R"] == "four-quark decays split at random"
         assert {n: S.SERIES[n] for n, *_ in V.BOUND_SETS} == {n: c for n, _, c, _ in V.BOUND_SETS}
-    assert "split at random" in _texts(figures["fig3_boundary"])
+    assert "four-quark decays split at random" in _texts(figures["fig3_boundary"])
     assert V.CURVE_REFERENCE["linewidth"] >= 0.8
     import fitz
     import matplotlib.pyplot as plt

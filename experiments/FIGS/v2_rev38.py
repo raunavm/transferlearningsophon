@@ -926,14 +926,13 @@ AUX_MAIN = (("JetClass-II", "mass resolution, MLP probe (\\%)"), ("JetClass-II",
             ("JetClass", "fine-tuned accuracy, \\FtSizeESix{} jets (\\%)"),
             ("JetClass-II", "$X\\to b\\bar b$ vs $X\\to c\\bar c$, Rej$_{90\\%}$, binary probe"))
 AUX_MAIN_CAPTION = (
-    r"\textbf{Effect of a jet-mass target during pretraining.} Networks are pretrained on JetClass-II with the nested "
-    r"label sets of \Kres{} or \Kcoarse{} classes, which merge the \Kfull{} original classes, either on the labels alone or on the labels "
-    r"and the jet mass. The mass resolution is half the central 68\% range of the estimated over the true jet mass, relative to "
-    r"its median, for a small network that reads the class token of the frozen network. Fine-tuning trains the whole "
-    r"network on \VProbeNTrain{} labeled jets of JetClass-II with \Kfull{} classes or on \FtSizeESix{} of JetClass with ten classes. "
-    r"The rejection of $X\to c\bar c$ jets is the inverse of the share kept when 90\% of the $X\to b\bar b$ jets are kept, for a linear "
-    r"probe on the frozen class token that is trained on these two decays alone. Entries give the mean $\pm$ one standard deviation over @without@ runs without and @with@ with the mass "
-    r"target.")
+    r"\textbf{Effect of a jet-mass target during pretraining.} Rows give the labels used in pretraining on JetClass-II and "
+    r"whether the network also learned the jet mass. \Kres{} classes merge all QCD jets. \Kcoarse{} classes also ignore quark flavor "
+    r"and give $X\to b\bar b$ and $X\to c\bar c$ one label. The mass resolution is half the central 68\% range of the estimated over the "
+    r"true jet mass, relative to its median, for a small network that reads the class token of the frozen network. Fine-tuning trains the "
+    r"whole network on \VProbeNTrain{} labeled jets of JetClass-II with \Kfull{} classes or on \FtSizeESix{} of JetClass with ten classes. "
+    r"The rejection is the inverse of the share of $X\to c\bar c$ jets kept, for a linear probe on the frozen class token that is trained "
+    r"on these two decays alone. Entries give the mean $\pm$ one standard deviation over @without@ seeds without and @with@ with the mass target.")
 
 
 def aux_table_main(rows: list) -> str:
@@ -954,8 +953,9 @@ def aux_table_main(rows: list) -> str:
     return "\n".join([
         r"\begin{table}[t]\centering", rf"\caption{{{cap}}}\label{{tab:mass3}}",
         r"\fontsize{9}{11}\selectfont", r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}", r"\toprule",
-        r" & Mass resolution (\%) & \multicolumn{2}{c}{Fine-tuned accuracy (\%)} & Rejection of $X\to c\bar c$ \\ \cmidrule(lr){3-4}",
-        r"Pretraining & frozen network & JetClass-II & JetClass & frozen network \\",
+        r" & Mass resolution (\%) & \multicolumn{2}{c}{Accuracy (\%)} & Rejection of $X\to c\bar c$ at \\",
+        r" & frozen network & \multicolumn{2}{c}{fine-tuned} & 90\% $X\to b\bar b$ efficiency, frozen \\ \cmidrule(lr){3-4}",
+        r"Pretraining & JetClass-II & JetClass-II & JetClass & JetClass-II \\",
         r" & \textit{lower is better} & \multicolumn{2}{c}{\textit{higher is better}} & \textit{higher is better} \\", r"\midrule",
         *body[:2], r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular*}", r"\end{table}", ""])
 

@@ -48,9 +48,10 @@ def test_table1_rows():
     assert rows == {
         "188 classes": ["161 + 27", y, y, y, y, "3"], "162 classes": ["161 + 1", y, y, y, n, "3"],
         "43 classes": ["42 + 1", n, y, y, n, "3"], "17 classes": ["16 + 1", n, n, n, n, "3"],
-        "17 classes (random)": ["16 + 1", "some", "some", "some", n, r"5\,$\times$\,1"],
-        "one label": ["16 + 1", "some", n, n, n, "2"], "split at random": ["16 + 1", "some", n, n, n, "2"],
-        "split by $b$ quarks": ["16 + 1", "some", n, y, n, "2"],
+        "17 classes (random)": ["16 + 1", "some", "2 of 5", "some", n, r"5\,$\times$\,1"],
+        "four-quark decays in one label": ["16 + 1", "some", n, n, n, "2"],
+        "four-quark decays split at random": ["16 + 1", "some", n, n, n, "2"],
+        "four-quark decays split by $b$ quarks": ["16 + 1", "some", n, y, n, "2"],
         "162 classes + mass target": ["161 + 1", y, y, y, n, "2"], "17 classes + mass target": ["16 + 1", n, n, n, n, "2"],
         "Total": ["", "", "", "", "", "27"]}
     with pytest.raises(SystemExit):

@@ -140,15 +140,16 @@ def name(maps: dict, arm: str) -> str:
 # user 29 Dec: what each label set tells apart, read from the label maps, one row per flavor-boundary grouping
 TABLE1_CAPTION = (r"\textbf{The pretraining label sets and what they tell apart.} Each row is one way to pretrain the same "
                   r"network on JetClass-II. The second column gives the number of labels for resonance decays plus that for QCD jets. A check "
-                  r"mark means that the labels separate all jet types that differ only in the property named above the "
-                  r"column, ``some'' that they separate part of them or do so in part of the five random groupings, and a dash that they separate none. The third property is compared "
-                  r"for decays to four quarks that contain $b$ or $c$ quarks but not both. The nested label sets merge the \Kfull{} "
-                  r"classes step by step. The random groupings sort the decays into classes at random. The flavor-boundary "
-                  r"groupings differ from each other only in the labels of the four-quark decays. The mass target adds the "
-                  r"jet mass as a second quantity to predict.%s The last column counts the trained networks, and each of the "
-                  r"five random groupings has one.")
-TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others and uses no labels.")
-FLAV_ROWS = (("FLAV_F0", "one label"), ("FLAV_F1R", "split at random"), ("FLAV_F1", "split by $b$ quarks"))
+                  r"mark means that the labels separate all jet types that differ only in the property above the column, ``some'' that "
+                  r"they separate part of them, and a dash that they separate none. A count gives how many of the \VRandWord{} random "
+                  r"groupings separate them. For the four-quark decays, each decay with $b$ and without $c$ quarks is compared with the same "
+                  r"decay with $c$ quarks instead. The random groupings sort the decays into classes at random. The random split of the "
+                  r"four-quark decays keeps those together that differ only in $b$ and $c$. The two groupings with a split differ from each other "
+                  r"in these decays alone, and from the one without a split also in \VFlavOneBackN{} other classes that balance the class sizes. "
+                  r"The mass target adds the jet mass as a second quantity to predict.%s The last column counts the trained networks.")
+TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others.")
+FLAV_ROWS = (("FLAV_F0", "four-quark decays in one label"), ("FLAV_F1R", "four-quark decays split at random"),
+             ("FLAV_F1", "four-quark decays split by $b$ quarks"))
 FOUR_QUARKS = re.compile(r"X_YY_[bcsq]{4}")
 TABLE1_TOTAL = 27      # configs/arms/v2_paper_runs.txt; the flavor-boundary third runs come on top (table1's extra)
 
@@ -202,8 +203,10 @@ def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
         raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL} + {extra}")
 
     def row(name, arms, n):
-        shares = zip(*(told_apart(maps[a]) for a in arms))
-        marks = [KEEPS if set(s) == {1.0} else MERGES if set(s) == {0.0} else "some" for s in shares]
+        shares = [set(s) for s in zip(*(told_apart(maps[a]) for a in arms))]      # a count: whole properties, in some groupings
+        kept = [sum(told_apart(maps[a])[k] for a in arms) for k in range(len(shares))]
+        marks = [KEEPS if s == {1.0} else MERGES if s == {0.0} else f"{k:.0f} of {len(arms)}" if s == {0.0, 1.0} else "some"
+                 for s, k in zip(shares, kept)]
         return " & ".join([rf"\quad {name}", "{} + {}".format(*counts(maps[arms[0]])), *marks, str(n)]) + r" \\"
 
     def block(title):
@@ -214,10 +217,10 @@ def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
          r"Pretraining & Classes & $e$ from $\mu$ & from $X\to c\bar c$ & four-quark decays & QCD jets & Runs \\",
          r"\midrule", block("Nested label sets"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
          r"\midrule", block("Random groupings"), row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"),
-         r"\midrule", block("Flavor-boundary groupings with 17 classes, by the label of the four-quark decays"),
+         r"\midrule", block("Flavor-boundary groupings with 17 classes"),
          *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
          r"\midrule", block("Labels and a mass target"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
-         *([r"\midrule", block("No labels"), rf"\quad {SS.SSL_LABEL} & none" + rf" & {MERGES}" * 4 + rf" & {ssl} \\"] if ssl else []),
+         *([r"\midrule", block("No labels"), rf"\quad {SS.SSL_LABEL} & \multicolumn{{5}}{{c}}{{no labels}} & {ssl} \\"] if ssl else []),
          r"\midrule", rf"Total &  &  &  &  &  & {total + ssl} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(TABLE1_CAPTION % (TABLE1_SSL if ssl else ""), "tab:sets", b)
 
@@ -478,20 +481,19 @@ def tables23(got: dict, maps: dict) -> tuple:
     # user 2026-12-15 (RW-T 4): Tables 2 and 3 are one table, a frozen block and a fine-tuned block, same columns
     def block(title):
         return rf"\multicolumn{{{1 + len(lp_cols)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
-    note = (r" The self-supervised model is pretrained without labels. It has no trained class token, so it appears only "
-            r"in the lower block.") if ssl_per else ""
-    t2 = _float(r"\textbf{Performance on the four datasets.} Rows name the pretraining on JetClass-II. The nested label sets "
-                r"of \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes merge the \Kfull{} original classes step by step, and the random groupings "
-                r"sort the decays into \Kcoarse{} classes at random." + note + r" The linear probe is trained on the class token of "
-                r"the frozen network. Fine-tuning trains the whole network. The columns give the accuracy on the \Kfull{} classes of "
-                r"JetClass-II and the ten classes of JetClass, and the separation of top-quark jets from QCD jets and of quark jets "
-                r"from gluon jets. Rej$_{30\%}$ is the background rejection, the inverse of the share of background jets kept, at "
-                r"30\% signal efficiency. Higher is better in every column. Both tests use \VProbeNTrain{} labeled jets of "
+    note = (r" The self-supervised model uses no labels, and table~\ref{tab:mlpgap} tests its frozen network on the particle tokens.") if ssl_per else ""
+    light = lambda rows: [r"\addlinespace" if x == r"\midrule" else x for x in rows]      # noqa: E731 - the references of a block
+    t2 = _float(r"\textbf{Performance on the four datasets.} The upper rows of each block give the labels used in pretraining on "
+                r"JetClass-II. \CapNested{} \CapRandom{}" + note + r" The untrained network keeps its random weights, and Sophon is a "
+                r"published network pretrained on the \Kfull{} classes. The linear probe reads the class token of the "
+                r"frozen network, and fine-tuning trains the whole network. The columns give the accuracy on the \Kfull{} classes of "
+                r"JetClass-II and the ten classes of JetClass, and the separation of top-quark jets (signal) from QCD jets and of quark jets "
+                r"(signal) from gluon jets. Rej$_{30\%}$ is the background rejection, the inverse of the share of background jets kept, at "
+                r"30\% signal efficiency. Higher is better in every column. Linear probe and fine-tuning use \VProbeNTrain{} labeled jets of "
                 r"JetClass-II, \FtSizeESix{} of JetClass and the full training sets of the two binary tasks. Entries give the "
-                r"mean $\pm$ one standard deviation over runs or random groupings. Sophon is a single published network "
-                r"pretrained on the \Kfull{} classes, and the untrained network has random weights.", "tab:probes",
+                r"mean $\pm$ one standard deviation over \CapRunsRandom.", "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe on the class token, frozen network"),
-                 *lp_body, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
+                 *light(lp_body), r"\midrule", block("Fine-tuned"), *light(body), r"\bottomrule", r"\end{tabular}"])
     t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")
     t3 = ""
     return t2, t3, pending, lp_cols, ft_cols
