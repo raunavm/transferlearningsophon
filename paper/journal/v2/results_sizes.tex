@@ -7,8 +7,8 @@ network little that is new, so the result depends more on what the network alrea
 
 \vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
 
-This can also be expressed in labeled jets. The model pretrained on \Kfull{} classes needs only \VBigNEFour{} of them to become more accurate on JetClass-II than a network trained from scratch
-on the largest sample, whereas the model with the nested \Kcoarse{} classes needs \VBigNEFive. Coarse labels thus give away part of what pretraining saves, but not all of it. On both datasets and for every sample size, each
+This can also be expressed in labeled jets. The model pretrained on \Kfull{} classes is already more accurate on JetClass-II with \VBigNEFour{} of them than a network trained from scratch
+on the largest sample, whereas the model with the nested \Kcoarse{} classes gets there only with \VBigNEFive. Coarse labels thus give away part of what pretraining saves, but not all of it. On both datasets and for every sample size, each
 of the nested label sets is better than training from scratch.
 
 The charm rejection does not follow this simple pattern. The nested \Kcoarse{} classes lead to a lower rejection than \Kfull{} classes for every sample size

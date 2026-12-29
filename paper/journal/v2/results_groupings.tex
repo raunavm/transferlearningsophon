@@ -7,12 +7,12 @@ therefore says little about how much a network learns from them.
 
 A likely reason is that similar and dissimilar decays put different demands on the network. The nested set merges the decays that are most alike, so the network
 can predict a label from what its decays have in common and may ignore the rest. The decays in a random group have little in common, and
-the easiest way to predict their label may be to recognize each of them. The same has been seen for images, where subclasses that are assigned to
+the easiest way to predict their label may be to recognize each of them. A similar effect has been seen for images, where subclasses that are assigned to
 classes at random are easier to tell apart afterwards than those of a natural hierarchy~\cite{subclassclusters}. The random groupings
 also keep many of the distinctions that the nested set gives up, partly because we preferred groupings that do so. Of the \VLeptonPairs{} pairs of classes that differ only by exchanging electrons and muons, for example, they separate
 \VLeptonPairsRand{} on average.
 
-For the charm rejection the grouping matters as well, but only as long as the network stays frozen. With both probes the random groupings reject significantly more charm than the
+The grouping also matters for the charm rejection, at least as long as the network stays frozen. With both probes the random groupings reject significantly more charm than the
 nested \Kcoarse{} classes, whereas after fine-tuning the difference is not significant. One might expect the random groupings that separate $X\to b\bar b$ from $X\to c\bar c$ to do much better than those that
 give them one label, but we see no clear difference between the two kinds (appendix~\ref{app:pairs}). This rests on \VRandWord{} networks and is no more than a hint. It
 raises the question of how a network can learn to separate two decays that share a label.
@@ -24,6 +24,6 @@ the other two with both probes, whereas the random split does not differ signifi
 decays that we want to separate. It helps if they ask for the same quark somewhere else.
 
 This advantage has two limits. After fine-tuning, the three groupings no longer differ significantly in charm rejection at 90\% bottom efficiency (figure~\ref{fig:boundary}(d)).
-It is also specific to the distinction between $b$ and $c$ quarks. When QCD jets with a $b$ quark are separated from light ones, the two split groupings do not
+It also appears only where $b$ quarks have to be told from $c$ quarks. When QCD jets with a $b$ quark are separated from light ones, the two split groupings do not
 differ significantly in any test (table~\ref{tab:bigrejection}). The random split also separates many four-quark decays with $b$ quarks from those with light quarks
 (table~\ref{tab:flavmaps}), which may already teach the network what this second task needs.
