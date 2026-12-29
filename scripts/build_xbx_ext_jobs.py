@@ -9,6 +9,8 @@ classifiers train on the extended samples (variable resonance mass, JetClass-II 
                            is needed, else extracted.
   xbx-ext-fit-<model>      CPU. Head (2.5M examples, one pass) and linear probe (v5 grid) on the class token, and the
                            linear probe on the mean token; untrained and self-supervised models have linear probes only.
+  xbx-ext-angle            CPU. Opening angle of the two b quarks of X->bb from the same features (experiments/XBS/bb_angle.py),
+                           for every model whose features are there: apply again (after deleting the job) for the rest.
   xbx-ext-scratch-<sig>-s<k>  GPU. 50 epochs of the pair, as build_xbx_jobs.scratch_spec.
 
   xbx-ext-scratch-<sig>-a100-s<k>  The same run from the A100 queue, same folder and lock: whichever starts first runs.
@@ -110,6 +112,17 @@ def fit_spec(m: tuple, tag: str) -> str:
     return B._cpu(f"xbx-ext-fit-{model.removeprefix('mtx-')}-raunav", body, pin=tag)
 
 
+def angle_spec(tag: str) -> str:
+    by = {c: [m[0] for m in models() if m[5] == c] for c in dict.fromkeys(m[5] for m in models())}
+    py, out = "python3 experiments/XBS/bb_angle.py", f"{B.EX_ROOT}/bb_angle"
+    body = f"          [ -f {out}/labels.npz ] || {py} labels || halt\n"
+    for ckpt, names in by.items():
+        first = ["kinematics"] if ckpt == "best70" else []
+        body += f"          {py} fit --checkpoint {ckpt} --readout class --models {' '.join(first + [n for n in names if 'mpmcfm' not in n])} || halt\n"
+        body += f"          {py} fit --checkpoint {ckpt} --readout pooled --models {' '.join(n for n in names if pooled(n))} || halt\n"
+    return B._cpu("xbx-ext-angle-raunav", body, pin=tag)
+
+
 def finish(kind: str, text: str) -> str:
     """The present storage line, this study's requests, the nodes that failed lately, and at most one retry."""
     text = B._ihep_size("", text, REQ[kind])
@@ -164,6 +177,7 @@ def pool_spec(tag: str, stems: list[str], pods: int) -> str:
 
 def build(tag: str) -> dict[str, str]:
     out = {f"job-xbx-ext-stage-{s}-raunav.yaml": finish("stage", stage_spec(s, tag)) for s in SIGNALS}
+    out["job-xbx-ext-angle-raunav.yaml"] = finish("fit", angle_spec(tag))
     for m in models():
         stem = m[0].removeprefix("mtx-")
         out[f"job-xbx-ext-x-{stem}-raunav.yaml"] = finish("x", x_spec(m, tag))
