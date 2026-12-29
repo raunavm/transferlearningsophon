@@ -4793,3 +4793,6 @@ mtx2-tests-sk4-2994c43-raunav,2026-12-29T19:54Z,running,guard test repaired,expe
 budget-readout-ssl-raunav,2026-12-29T19:57Z,running,"fine-tuned self-supervised cells at the largest samples, draft read-out (CPU; tag mtx-s5.06)",experiments/FT/k8s/budget/job-budget-readout-ssl-raunav.yaml
 mtx2-tests-xrd-412f793-raunav,2026-12-29T20:00Z,running,"resonance switch, the other tests that read its files",experiments/MTX/k8s/v2/tests/job-mtx2-tests-xrd-412f793-raunav.yaml
 readout-pairs188-ssl-ft-raunav,2026-12-29T20:03Z,running,"class-pair curves of the fine-tuned self-supervised runs (CPU; tag mtx-s5.06)",experiments/FT/k8s/curves/job-readout-pairs188-ssl-ft-raunav.yaml
+render-checkpoint-5241f94-raunav,2026-12-29T20:05Z,running,"paper with the real self-supervised numbers at the largest samples (CPU)",experiments/FIGS/k8s/job-render-checkpoint-5241f94-raunav.yaml
+mtx2-tests-mw1-5241f94-raunav,2026-12-29T20:05Z,running,real self-supervised numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw1-5241f94-raunav.yaml
+mtx2-tests-mw2-5241f94-raunav,2026-12-29T20:05Z,running,real self-supervised numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw2-5241f94-raunav.yaml
