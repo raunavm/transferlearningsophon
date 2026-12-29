@@ -4796,3 +4796,6 @@ readout-pairs188-ssl-ft-raunav,2026-12-29T20:03Z,running,"class-pair curves of t
 render-checkpoint-5241f94-raunav,2026-12-29T20:05Z,running,"paper with the real self-supervised numbers at the largest samples (CPU)",experiments/FIGS/k8s/job-render-checkpoint-5241f94-raunav.yaml
 mtx2-tests-mw1-5241f94-raunav,2026-12-29T20:05Z,running,real self-supervised numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw1-5241f94-raunav.yaml
 mtx2-tests-mw2-5241f94-raunav,2026-12-29T20:05Z,running,real self-supervised numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw2-5241f94-raunav.yaml
+render-checkpoint-a1f5090-raunav,2026-12-29T20:14Z,running,"paper with the real self-supervised numbers at the largest samples (CPU)",experiments/FIGS/k8s/job-render-checkpoint-a1f5090-raunav.yaml
+mtx2-tests-mw3-a1f5090-raunav,2026-12-29T20:14Z,running,self-supervised rows shown,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw3-a1f5090-raunav.yaml
+mtx2-tests-mw4-a1f5090-raunav,2026-12-29T20:14Z,running,self-supervised rows shown,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw4-a1f5090-raunav.yaml
