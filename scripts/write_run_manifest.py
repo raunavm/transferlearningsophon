@@ -195,6 +195,8 @@ def main() -> int:
     ap.add_argument("--mpm-mask-rate", type=float, default=None,
                     help="MPMv2 mask rate. Present only on the self-supervised arm; "
                          "its --num-classes is 0 because it has no classification head.")
+    ap.add_argument("--gen-match", type=float, default=None, help="weight of the generator-matching loss")
+    ap.add_argument("--gen-match-s", type=float, default=None)
     ap.add_argument("--driver", default="seed_weaver", choices=["seed_weaver", "pretrain_v2"],
                     help="seed_weaver: v1 runs (weaver's own loop). pretrain_v2: "
                          "experiments/MTX/pretrain_v2.py, whose four seeds are all effective.")
@@ -341,8 +343,10 @@ def main() -> int:
             # as a classification arm that somehow has K = 0.
             "pretraining_objective": (
                 "mpm_v2_regression_plus_id" if a.mpm_mask_rate is not None
-                else "cross_entropy" + ("_plus_logcosh_mass" if a.lambda_mass is not None else "")),
+                else "cross_entropy" + ("_plus_logcosh_mass" if a.lambda_mass is not None else "")
+                + ("_plus_generator_matching" if a.gen_match is not None else "")),
             "mpm_mask_rate": a.mpm_mask_rate,
+            **({"gen_match": a.gen_match, "gen_match_s": a.gen_match_s} if a.gen_match is not None else {}),
         },
 
         "compute": {

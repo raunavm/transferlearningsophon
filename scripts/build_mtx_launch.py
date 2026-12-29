@@ -665,6 +665,7 @@ VAL_GLOBS = ("/jc2/jet_data/Res2P_{0200..0203}.parquet",
 N_TRAIN_FILES, N_VAL_FILES = 1340, 25
 ARCH = {"classification": "experiments/MTX/ParT_sophon_arch_mtx.py",
         "classification+mass": "experiments/MTX/ParT_sophon_arch_mass.py",
+        "classification+gen": "experiments/MTX/ParT_sophon_arch_gen.py",
         "mpm": "experiments/MTX/ParT_sophon_arch_mpm.py"}
 # Used only while configs/arms/v2_grid.json does not exist.
 V2_DEFAULT_ARMS = [
@@ -730,7 +731,7 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
               epochs: int = V2_EPOCHS, samples: int = V2_SAMPLES, deterministic: bool = False,
               kill_after_epoch: int | None = None, finalize: bool = False, bn_twins: bool = False,
               rate: str = V2_RATE, ceil: tuple = (V2_FRESH_CEIL, V2_RESUME_CEIL),
-              stop_after_epoch: int | None = None, fast: int = 0) -> str:
+              stop_after_epoch: int | None = None, fast: int = 0, lock: bool = False) -> str:
     """The bash for one run, after the clone. It runs in a subshell of the pod
     script, so `exit` leaves this run only. kill_after_epoch (smoke only)
     SIGKILLs the trainer during the epoch after that one, then restarts it.
@@ -757,6 +758,8 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
         extra += f" --mass-lambda {float(arm['mass_lambda'])}"
     if obj == "mpm":
         extra += " --mpm --mpm-mask-rate 0.40"
+    match = f" --gen-match {arm['gen_match']} --gen-match-s {arm['gen_match_s']}" if arm.get("gen_match") else ""
+    extra += match
     if arm.get("extra_selection"):
         if "'" in arm["extra_selection"]:
             raise ValueError("extra_selection must not contain a single quote")
@@ -823,7 +826,7 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
 [ -f ${{MANIFEST}} ] && MANIFEST=${{OUT}}/run_manifest.${{ATTEMPT}}.json
 python3 scripts/write_run_manifest.py --driver pretrain_v2 --run-id ${{RUN_ID}} --arm {arm['name']} \\
   --num-classes {k} --seed ${{SEED}} --data-config ${{CFG}} --samples-per-epoch {samples} \\
-  --num-epochs {epochs} --batch-size 512{f" --lambda-mass {float(arm['mass_lambda'])}" if arm.get('mass_lambda') is not None else ""}{" --mpm-mask-rate 0.40" if obj == "mpm" else ""} \\
+  --num-epochs {epochs} --batch-size 512{f" --lambda-mass {float(arm['mass_lambda'])}" if arm.get('mass_lambda') is not None else ""}{" --mpm-mask-rate 0.40" if obj == "mpm" else ""}{match} \\
   --num-workers 5 --data-split-num 200 --fetch-step 1.0 {window} --keep-checkpoints {V2_KEEP} \\
   --select-on {V2_SELECT}{f" --extra-selection '{arm['extra_selection']}'" if arm.get('extra_selection') else ""} \\
   --val-files "${{VAL_FILES[@]}}" --out ${{MANIFEST}}
@@ -838,7 +841,7 @@ RUN_ID={run_id}
 SEED={int(run)}
 OUT={out_root}/${{RUN_ID}}
 {gate}
-{exists}# LAST = pretrain_v2.latest_complete_epoch: the newest resume file with its state file beside it.
+{RUN_LOCK if lock else ""}{exists}# LAST = pretrain_v2.latest_complete_epoch: the newest resume file with its state file beside it.
 LAST=-1
 for f in ${{OUT}}/net_epoch-*_resume.pt; do
   [ -e "$f" ] || continue
@@ -879,7 +882,7 @@ on_exit () {{
   fi
   echo "rc=${{rc}} pod=${{POD_NAME}} node=${{NODE_NAME}}" > ${{OUT}}/attempts/failed-${{ATTEMPT}}-{mark}
 }}
-trap on_exit EXIT
+trap {"'rc=$?; set +e; lock_release; (exit ${rc}); on_exit'" if lock else "on_exit"} EXIT
 echo "${{ATTEMPT}}{what} pod=${{POD_NAME}} node=${{NODE_NAME}} gpu=${{GPU_PRODUCT}} after_epoch=${{LAST}} ref=${{REPO_REF}}" >> ${{OUT}}/attempts.log
 TRAIN_FILES=({' '.join(g.split(':', 1)[1] for g in TRAIN_GLOBS)})
 VAL_FILES=({' '.join(VAL_GLOBS)})
@@ -907,14 +910,15 @@ PY
 
 def v2_job(name: str, scripts: list, gpu, tag: str, title: str, *,
            cpu: str = V2_CPU, mem: str = V2_MEM, pre: str = "", suspend: bool = False, gpus: int = 1,
-           regions: tuple = ("us-west",)) -> str:
+           regions: tuple = ("us-west",), resource: str = "nvidia.com/gpu", priority: str | None = None,
+           cpu_limit: str | None = None, bad_nodes: tuple = ()) -> str:
     """A Job that clones `tag` and runs each script in turn, with the retry policy
     of scripts/build_ft_jobs.py's resumable specs: evictions ignored, exit 42 fails
     the Job at once, node faults (43) and other failures counted up to V2_BACKOFF.
     A suspended Job starts no pod until it is released (scripts/release_v2.py)."""
     if len(name) > 63:
         raise ValueError(f"{name}: longer than a Kubernetes name allows")
-    exclude = ", ".join(f'"{n}"' for n in V2_BAD_NODES)
+    exclude = ", ".join(f'"{n}"' for n in V2_BAD_NODES + tuple(bad_nodes))
     script = ("set -euo pipefail\n"
               'git clone --depth 1 --branch "${REPO_REF}" '
               "https://github.com/raunavm/transferlearningsophon.git /workspace/transferlearningsophon\n"
@@ -944,7 +948,7 @@ spec:
   template:
     spec:
       restartPolicy: Never
-      containers:
+{f"      priorityClassName: {priority}" + chr(10) if priority else ""}      containers:
       - name: main
         image: {V2_IMAGE}
         command: ["/bin/bash", "-c"]
@@ -965,8 +969,8 @@ spec:
         - |
 {body}
         resources:
-          requests: {{ memory: "{mem}", cpu: "{cpu}", nvidia.com/gpu: "{gpus}", ephemeral-storage: "20Gi" }}
-          limits:   {{ memory: "{mem}", cpu: "{cpu}", nvidia.com/gpu: "{gpus}", ephemeral-storage: "20Gi" }}
+          requests: {{ memory: "{mem}", cpu: "{cpu}", {resource}: "{gpus}", ephemeral-storage: "20Gi" }}
+          limits:   {{ memory: "{mem}", cpu: "{cpu_limit or cpu}", {resource}: "{gpus}", ephemeral-storage: "20Gi" }}
         volumeMounts:
         - {{ name: jc2,  mountPath: /jc2, readOnly: true }}
         - {{ name: data, mountPath: /data }}
@@ -1395,6 +1399,76 @@ def v2_flav_third_specs(tag: str) -> dict:
 ANY_GPUS = ("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-L4",
             "NVIDIA-A100-SXM4-80GB", "NVIDIA-A100-80GB-PCIe", "NVIDIA-H100-80GB-HBM3",
             "Tesla-V100-SXM2-32GB", "NVIDIA-TITAN-RTX")
+
+
+# ---------------------------------------------------------------- generator matching (Sophon++, arXiv:2612.37540)
+# The label-only runs of 188 and 17 classes with a second loss: the jet is matched to its own generator particles
+# (weight 0.5, 0.4 for other jets of its class, the paper's nominal values; user 29 Dec). Same stream, seeds, rate, epochs.
+GEN_ARMS = tuple({"name": f"{a}_GEN", "config": f"configs/arms/gen/{a}_GEN.yaml", "num_classes": k, "mass_lambda": None,
+                  "extra_selection": None, "objective": "classification+gen", "gen_match": 0.5, "gen_match_s": 0.4}
+                 for a, k in (("L188", 188), ("R16_Q1", 17)))
+# Where one run may wait: queue -> (products, resource, priority class, regions). An opportunistic pod is outside the
+# namespace's GPU quotas and may be evicted by any other pod. Several queues may hold the same run (RUN_LOCK).
+GEN_A100 = ("NVIDIA-A100-SXM4-80GB", "NVIDIA-A100-80GB-PCIe", "NVIDIA-A100-PCIE-40GB")
+GEN_NEAR, GEN_ALL = ("us-west",), ("us-west", "us-central")
+GEN_QUEUES = {"a100": (GEN_A100, "nvidia.com/a100", None, GEN_ALL),
+              "a100opp": (GEN_A100, "nvidia.com/a100", "opportunistic", GEN_ALL),
+              "h100opp": (("NVIDIA-H100-80GB-HBM3", "NVIDIA-H100-PCIe", "NVIDIA-H100-NVL"), "nvidia.com/h100",
+                          "opportunistic", GEN_ALL),
+              "h200opp": (("NVIDIA-H200", "NVIDIA-H200-NVL"), "nvidia.com/h200", "opportunistic", GEN_ALL),
+              "gpu": (("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40",
+                       "NVIDIA-GeForce-RTX-4090", "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB"), "nvidia.com/gpu", None,
+                      GEN_NEAR)}
+GEN_BAD_NODES = ("ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net",
+                 "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-10.sdsc.optiputer.net", "ren-gp-argo-01.madren.org",
+                 "hcc-nrp-shor-c6017.unl.edu")
+GEN_TRIAL_EPOCHS, GEN_TRIAL_SAMPLES = 3, 1_024_000
+GEN_JOB = dict(cpu="4", cpu_limit="4800m", mem="48Gi", bad_nodes=GEN_BAD_NODES)
+# One pod at a time per run directory. The holder rewrites LOCK every 30 s; a pod that finds one waits 100 s: a LOCK
+# that changed has a live holder and the pod leaves (exit HALT ends its Job), one that did not is a dead pod's.
+RUN_LOCK = """mkdir -p ${OUT}
+beat () { echo "${POD_NAME} ${RANDOM}${RANDOM}" > ${OUT}/LOCK.${POD_NAME} && mv ${OUT}/LOCK.${POD_NAME} ${OUT}/LOCK; }
+holds () { [ "$(cut -d' ' -f1 ${OUT}/LOCK 2>/dev/null)" = "${POD_NAME}" ]; }
+if [ -f ${OUT}/LOCK ]; then
+  SEEN=$(cat ${OUT}/LOCK); sleep 100
+  [ "$(cat ${OUT}/LOCK 2>/dev/null)" = "${SEEN}" ] || { echo "another pod trains ${RUN_ID}: $(cat ${OUT}/LOCK)"; exit ${HALT}; }
+fi
+beat; sleep 20
+holds || { echo "another pod took ${RUN_ID}: $(cat ${OUT}/LOCK)"; exit ${HALT}; }
+( set +e
+while sleep 30; do
+  H=$(cut -d' ' -f1 ${OUT}/LOCK 2>/dev/null)
+  if [ -n "${H}" ] && [ "${H}" != "${POD_NAME}" ]; then echo "LOCK lost to ${H}"; pkill -f experiments/MTX/pretrain_v2.py; exit; fi
+  beat
+done ) &
+BEAT=$!
+lock_release () { kill ${BEAT} 2>/dev/null || true; if holds; then rm -f ${OUT}/LOCK; fi; }
+trap lock_release EXIT
+"""
+
+
+def gen_specs(tag: str, runs=(1, 2, 3), queues=("a100",), trial: bool = False) -> dict:
+    """{file name: spec} of the runs with generator matching, one job per run and queue; trial: a short run 1 of 188
+    classes, killed once during its second epoch and resumed, with the GPU memory logged."""
+    out = {}
+    for arm in (GEN_ARMS[:1] if trial else GEN_ARMS):
+        for r in ((1,) if trial else runs):
+            rid = v2_run_id(arm["name"], r) + ("-trial1" if trial else "")
+            kw = dict(run_id=rid, ceil=MPM_CEIL, lock=True)
+            pre = ""
+            if trial:
+                kw.update(epochs=GEN_TRIAL_EPOCHS, samples=GEN_TRIAL_SAMPLES, kill_after_epoch=0, out_root=SMOKE_ROOT)
+                pre = (f"mkdir -p {SMOKE_ROOT}/{rid}\nnvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,"
+                       f"utilization.gpu --format=csv -l 15 >> {SMOKE_ROOT}/{rid}/gpu.csv 2>&1 &\n")
+            for q in queues:
+                gpus, resource, priority, regions = GEN_QUEUES[q]
+                name = f"mtx2-{rid[len('mtx-'):]}-{q}-raunav"
+                out[f"job-{name}.yaml"] = v2_job(
+                    name, [v2_script(arm, r, **kw)], gpus, tag,
+                    f"v2 PRETRAINING -- {arm['num_classes']} classes and generator matching, run {r} (master seed {r})"
+                    f"{', short trial' if trial else ''}, queue {q}.",
+                    pre=pre, regions=regions, resource=resource, priority=priority, **GEN_JOB)
+    return out
 
 
 def v2_det_any_spec(tag: str) -> tuple:
@@ -1939,6 +2013,10 @@ def main() -> int:
     ap.add_argument("--deterministic", action="store_true", help="--v2-smoke: the -det variants")
     ap.add_argument("--v2-flav-third", metavar="DIR", default=None,
                     help="write the third run of each flavor-boundary grouping to DIR; needs --tag")
+    ap.add_argument("--gen", metavar="DIR", default=None,
+                    help="write the runs with generator matching (--runs, --queues, --trial) to DIR; needs --tag")
+    ap.add_argument("--queues", nargs="+", default=["a100"], choices=sorted(GEN_QUEUES), help="--gen")
+    ap.add_argument("--trial", action="store_true", help="--gen: the short trial only")
     ap.add_argument("--v2-mpm-seeds", metavar="DIR", default=None,
                     help="write the self-supervised model's three pretraining jobs to DIR; needs --tag and --rate")
     ap.add_argument("--rate", default=None, help="--v2-mpm-seeds: the rate the smoke chose")
@@ -1958,6 +2036,16 @@ def main() -> int:
                     help="write the end-of-run smoke specs (self-supervised, mass output, leave-one-"
                          "family-out; RTX 3090 and the run 4-5 product) into DIR")
     args = ap.parse_args()
+
+    if args.gen:
+        if not args.tag:
+            ap.error("--gen needs --tag")
+        d = pathlib.Path(args.gen)
+        d.mkdir(parents=True, exist_ok=True)
+        for fn, spec in gen_specs(args.tag, args.runs, args.queues, args.trial).items():
+            (d / fn).write_text(spec)
+            print(d / fn)
+        return 0
 
     if args.v2_smoke:
         if not args.tag:

@@ -53,7 +53,8 @@ Run (in the job spec):
       --data-config configs/arms/ARM.yaml --network-config experiments/MTX/ParT_sophon_arch_mtx.py \\
       -o num_classes K -o fc_params '[(512,0.1)]' --use-amp --batch-size 512 --start-lr 5e-4 \\
       --num-epochs 80 --samples-per-epoch 10240000 --num-workers 5 --fetch-step 1.0 --data-split-num 200
-  plus --mass-lambda 5.0 (mass arch) or --mpm [--mpm-mask-rate R] (self-supervised arch).
+  plus --mass-lambda 5.0 (mass arch), --mpm [--mpm-mask-rate R] (self-supervised arch) or --gen-match 0.5
+  --gen-match-s 0.4 (configs/arms/gen, ParT_sophon_arch_gen.py: labels and matching to the generator particles).
 """
 from __future__ import annotations
 
@@ -81,7 +82,7 @@ EXIT_HALT = 42          # the job's pod failure policy fails the Job on this cod
 EXIT_RETRY = 3          # a non-finite training loss: a counted failure that may be retried
 EXIT_NO_GPU = 4         # --device cuda and no usable GPU: a fault of the node, not of the run
 _MASK63 = (1 << 63) - 1
-OBJECTIVES = ("classification", "mass", "mpm")
+OBJECTIVES = ("classification", "mass", "mpm", "genmatch")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -114,6 +115,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--mass-lambda", type=float, default=None)
     ap.add_argument("--mpm", action="store_true")
     ap.add_argument("--mpm-mask-rate", type=float, default=None)
+    ap.add_argument("--gen-match", type=float, default=None,
+                    help="weight of the matching loss beside the cross-entropy (experiments/MTX/gen_match.py)")
+    ap.add_argument("--gen-match-s", type=float, default=None,
+                    help="target weight of other jets of the same class relative to the jet's own particles")
     ap.add_argument("--stop-after-epoch", type=int, default=None,
                     help="end with exit 0 once this epoch's records are written (not part of the recipe: the same "
                          "command without it resumes the same run; the flow-matching smoke is run 1's first epochs)")
@@ -245,11 +250,14 @@ class Objective:
     step of hybrid_mass.py, or the MPM step of mpm.py, unchanged."""
 
     def __init__(self, kind, data_config, loss_func, model, lam=None, native_map=None,
-                 select_on="acc"):
+                 select_on="acc", match=None):
         self.select_on = select_on
+        if kind == "genmatch":
+            self.beta, self.s = match
+            self.match_loss = _import(str(HERE / "gen_match.py"), "_gen_match_v2").match_loss
         import torch
         self.kind, self.cfg, self.loss_func, self.lam = kind, data_config, loss_func, lam
-        self.label = data_config.label_names[0] if kind == "classification" else None
+        self.label = data_config.label_names[0] if kind in ("classification", "genmatch") else None
         if kind == "mass":
             self.hm = _import(str(HERE / "hybrid_mass.py"), "_hybrid_mass_v2")
             self.k = self.hm.num_cls(model)
@@ -268,6 +276,14 @@ class Objective:
             out = model(*inputs)
             loss = self.loss_func(out, label)
             return loss, {"loss": loss.detach()}, (out.argmax(1) == label).sum()
+        if self.kind == "genmatch":
+            label = y[self.label].long().to(dev)
+            out, z_jet, z_gen = model(*inputs)
+            lc = self.loss_func(out, label)
+            lm, hits = self.match_loss(z_jet, z_gen, label, self.s)
+            loss = lc + self.beta * lm
+            return loss, {"loss": loss.detach(), "loss_cls": lc.detach(), "loss_match": lm.detach(),
+                          "match_top1": hits.double() / len(label)}, (out.argmax(1) == label).sum()
         if self.kind == "mass":
             out = model(*inputs)
             loss, lc, lr_, logits, label = self.hm.hybrid_loss(self.loss_func, out, y, self.k, self.lam, dev)
@@ -285,6 +301,11 @@ class Objective:
         graphs, for the gradient diagnostic: {name: scalar}, summing to the loss."""
         if self.kind == "classification":
             return {"loss_cls": self.loss_func(model(*inputs), y[self.label].long().to(dev))}
+        if self.kind == "genmatch":
+            label = y[self.label].long().to(dev)
+            out, z_jet, z_gen = model(*inputs)
+            return {"loss_cls": self.loss_func(out, label),
+                    "beta_loss_match": self.beta * self.match_loss(z_jet, z_gen, label, self.s)[0]}
         if self.kind == "mass":
             _, lc, lr_, _, _ = self.hm.hybrid_loss(self.loss_func, model(*inputs), y, self.k, self.lam, dev)
             return {"loss_cls": lc, "lambda_loss_reg": self.lam * lr_}
@@ -328,6 +349,11 @@ class Objective:
             reg = self.hm.logcosh(pred.float() - tgt)
             acc["reg_sum"] = acc.get("reg_sum", 0.0) + (reg * valid).double().sum()
             acc["reg_n"] = acc.get("reg_n", 0) + valid.sum()
+        elif self.kind == "genmatch":
+            logits, z_jet, z_gen = out
+            lm, hits = self.match_loss(z_jet, z_gen, y[self.label].long().to(dev), self.s)
+            for k, v in (("match_sum", lm.double() * len(z_jet)), ("match_hits", hits)):
+                acc[k] = acc.get(k, 0) + v
         else:
             logits = out
         logits = logits.float()
@@ -373,6 +399,8 @@ class Objective:
                "n_jets": int(n), "n_qcd": int(nq), "sum_weights": f["w"]}
         if self.kind == "mass":
             out["loss_reg"] = f["reg_sum"] / max(f["reg_n"], 1)
+        if self.kind == "genmatch":           # within the validation batches, whose mix of classes is not training's
+            out["loss_match"], out["match_top1"] = f["match_sum"] / n, f["match_hits"] / n
         return out
 
     def selection(self, val: dict):
@@ -669,13 +697,16 @@ def load_or_build_diag(out: pathlib.Path, ds_val, piece: int, torch_seed: int) -
 def diag_params(model) -> list:
     """The trunk the gradient diagnostic differentiates: every parameter of the model except
     the output layer (the last layer of the fc head, whose rows are the class nodes and, in
-    the mass-output model, the mass node) and, for the self-supervised model, its decoder.
+    the mass-output model, the mass node), for the self-supervised model its decoder, and for
+    the model with generator matching everything beside the jet network.
     The fc head's hidden layer, which the class nodes and the mass node share, is included."""
     fc = part_of(model).fc
     skip = set() if fc is None else {id(p) for p in fc[-1].parameters()}
     decoder = getattr(model, "decoder", None)
     if decoder is not None:
         skip |= {id(p) for p in decoder.parameters()}
+    if getattr(model, "objective_name", None) == "gen_match":
+        skip |= {id(p) for n, p in model.named_parameters() if not n.startswith("mod.")}
     return [p for p in model.parameters() if id(p) not in skip]
 
 
@@ -799,7 +830,7 @@ def load_data_config(path: str):
 RECIPE_ARGS = ("seed", "data_config", "extra_selection", "network_config", "network_option", "use_amp", "batch_size",
                "start_lr", "num_epochs", "samples_per_epoch", "num_workers", "fetch_step",
                "data_split_num", "data_fraction", "data_windows", "optimizer", "lr_scheduler", "mass_lambda", "mpm",
-               "mpm_mask_rate", "deterministic", "select_on", "keep_checkpoints")
+               "mpm_mask_rate", "gen_match", "gen_match_s", "deterministic", "select_on", "keep_checkpoints")
 
 
 def recipe_of(a) -> dict:
@@ -884,9 +915,13 @@ def set_numerics(a) -> None:
 
 
 def objective_kind(a) -> str:
-    """classification, mass or mpm, with the environment the mass and self-supervised
+    """classification, mass, mpm or genmatch, with the environment the mass and self-supervised
     arch files and losses require."""
     kind = "mpm" if a.mpm else ("mass" if a.mass_lambda is not None else "classification")
+    if getattr(a, "gen_match", None) is not None:
+        if kind != "classification" or getattr(a, "gen_match_s", None) is None:
+            raise SystemExit("pretrain_v2: --gen-match needs --gen-match-s, and neither --mpm nor --mass-lambda")
+        kind = "genmatch"
     if kind == "mass":
         os.environ["HYBRID_MASS_INSTALLED"] = "1"
     if kind == "mpm":
@@ -992,6 +1027,7 @@ def main(argv=None) -> int:
 
     model, loss_func = make_model(a, kind, data_config, seeds, dev)
     obj = Objective(kind, data_config, loss_func, model, lam=a.mass_lambda, select_on=a.select_on,
+                    match=(a.gen_match, a.gen_match_s),
                     native_map=sv.native_to_class(data_config) if kind != "mpm" else None)
     opt, sched = make_optimizer(model, a.start_lr, a.num_epochs)
     scaler = torch.cuda.amp.GradScaler(enabled=a.use_amp and dev.type == "cuda")
