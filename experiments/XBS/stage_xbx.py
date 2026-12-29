@@ -30,7 +30,11 @@ stand-in X->bb likewise (pool from ft_heldout, evaluation from ft_test).
     python3 experiments/XBS/stage_xbx.py check --window LO HI --files F...
     python3 experiments/XBS/stage_xbx.py jc2-eval --name qcd|xbb_jc2|xbq_jc2
     python3 experiments/XBS/stage_xbx.py convert --name xbs --window LO HI --files F...
-    python3 experiments/XBS/stage_xbx.py pair --signal xbb_jc2|xbs|xbb
+    python3 experiments/XBS/stage_xbx.py pair --signal xbb_jc2|xbs|xbb [--files F...]
+    python3 experiments/XBS/stage_xbx.py convert-eval --name xbs --window LO HI --files F...
+
+As Sophon does it (Sec. III, App. B.3, B.5): convert-eval keeps the whole 200 GeV sample for evaluation, and pair --files
+draws the training jets from the extended samples (variable mass, JetClass-II kinematics) where they lie.
 
 Each output directory ends with manifest.json (rows and sha256 of every file) and DONE.
 """
@@ -86,8 +90,9 @@ DISPLACEMENT = ("part_d0val", "part_dzval", "part_d0err", "part_dzerr")
 # the five type flags: a file with part_pid and without a flag gets that flag from the code. A code outside PID_CODES
 # is FATAL, so no particle is given a type by default.
 PID_BRANCH = "part_pid"
-# (census of all 60 files, 2026-11-10: 11.5 M particles, the strange baryons 3112, 3222, 3312 are 114 of them)
-PID_CODES = {"part_isChargedHadron": (211, 321, 2212, 3112, 3222, 3312), "part_isNeutralHadron": (0,), "part_isPhoton": (22,),
+# (census of all 60 files, 2026-11-10: 11.5 M particles, the strange baryons 3112, 3222, 3312 are 114 of them; the extended samples of 2026-12-28 add the Omega,
+# 3334, 40 particles in 393 files)
+PID_CODES = {"part_isChargedHadron": (211, 321, 2212, 3112, 3222, 3312, 3334), "part_isNeutralHadron": (0,), "part_isPhoton": (22,),
              "part_isElectron": (11,), "part_isMuon": (13,)}
 
 
@@ -187,9 +192,10 @@ def inspect(path: str) -> dict:
                                                     "branches": {f.name: str(f.type) for f in pq.read_schema(path)}}}}
     import uproot
     with uproot.open(path) as f:
-        return {"file": path, "trees": {k.split(";")[0]: {"entries": int(f[k].num_entries),
-                                                          "branches": {b: br.typename for b, br in f[k].items()}}
-                                        for k, v in f.classnames().items() if v == "TTree"}}
+        # by name without a cycle: the newest one, which read_table reads too (a file may keep an older, shorter cycle)
+        names = sorted({k.split(";")[0] for k, v in f.classnames().items() if v == "TTree"})
+        return {"file": path, "trees": {k: {"entries": int(f[k].num_entries), "branches": {b: br.typename for b, br in f[k].items()}}
+                                        for k in names}}
 
 
 def eval_mask(path: str, n: int) -> np.ndarray:
@@ -327,6 +333,30 @@ def jc2_eval(name: str, root: pathlib.Path) -> dict:
     return man
 
 
+def convert_eval(name: str, files: list[str], root: pathlib.Path, window: tuple[float, float]) -> dict:
+    """An outside sample kept whole for evaluation (Sophon, Sec. III: the 200 GeV resonance is only tested on; the
+    classifiers train on the extended samples, pair(files=...)): refused unless check() passes, then every selected jet."""
+    rep = check(files, window)
+    if rep["problems"]:
+        raise SystemExit("FATAL: the sample does not carry what the config reads:\n  " + "\n  ".join(rep["problems"]))
+    ev = root / name / "eval"
+    if (ev / "DONE").exists():
+        raise SystemExit(f"FATAL: {ev} is complete; staged data is never rebuilt")
+    if len({pathlib.Path(f).stem for f in files}) != len(files):
+        raise SystemExit("FATAL: two files share a name and would overwrite each other")
+    ev.mkdir(parents=True, exist_ok=True)
+    cols = config_branches()
+    ref = reference_schema(cols)
+    counts = {}
+    for f in sorted(files):
+        t = select(read_table(f, cols, BRANCH_MAP))
+        pq.write_table(conform(with_class(t, 1, cols), ref), ev / f"{pathlib.Path(f).stem}.parquet")
+        counts[f] = {"selected": t.num_rows, "eval": t.num_rows}
+    MS.finish(ev, {"mode": "convert-eval", "name": name, "part": "eval", "files": sorted(files), "eval_fraction": 1.0,
+                   "per_file": counts, "check": rep})
+    return counts
+
+
 def convert(name: str, files: list[str], root: pathlib.Path, window: tuple[float, float]) -> dict:
     """An outside sample: refused unless check() passes; then selected and split per jet,
     the split fixed by the file's name, so it never depends on which other files came."""
@@ -365,10 +395,12 @@ def reference_schema(cols: list[str]) -> pa.Schema:
     return t.schema
 
 
-def pool_index(cls: str, root: pathlib.Path) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def pool_index(cls: str, root: pathlib.Path, files: list[str] | None = None) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """(files, file index, row in file, pT, m_SD) of every jet a draw may take: JetClass-II
-    held-out jets of the class, or an outside sample's pool."""
-    if cls in ("qcd", "xbb_jc2"):
+    held-out jets of the class, an outside sample's pool, or (files) an outside sample read where it lies."""
+    if files:
+        files, cols = sorted(files), ["jet_pt", "jet_sdmass"]
+    elif cls in ("qcd", "xbb_jc2"):
         files = jc2_files("ft_heldout", cls)
         cols = ["jet_pt", "jet_sdmass", "jet_label"]
     else:
@@ -378,7 +410,7 @@ def pool_index(cls: str, root: pathlib.Path) -> tuple[list[str], np.ndarray, np.
         cols = ["jet_pt", "jet_sdmass"]
     fi, ri, pt, msd = [], [], [], []
     for i, f in enumerate(files):
-        t = pq.read_table(f, columns=cols)
+        t = read_table(f, cols, BRANCH_MAP)
         p, m = np.asarray(t.column("jet_pt"), np.float64), np.asarray(t.column("jet_sdmass"), np.float64)
         keep = (p > MS.PT_LO) & (p < MS.PT_HI) & (m > MS.MSD_LO) & (m < MS.MSD_HI)
         if "jet_label" in cols:
@@ -394,18 +426,18 @@ def gather(files: list[str], fi: np.ndarray, ri: np.ndarray, cls: int, cols: lis
     parts = []
     for i in np.unique(fi):
         rows = ri[fi == i]
-        parts.append(conform(with_class(pq.read_table(files[i], columns=cols).take(pa.array(rows)), cls, cols), ref))
+        parts.append(conform(with_class(read_table(files[i], cols, BRANCH_MAP).take(pa.array(rows)), cls, cols), ref))
     return pa.concat_tables(parts) if parts else ref.empty_table()
 
 
-def pair(sig: str, root: pathlib.Path, n_train: int = N_TRAIN, n_val: int = N_VAL) -> dict:
+def pair(sig: str, root: pathlib.Path, n_train: int = N_TRAIN, n_val: int = N_VAL, files: list[str] | None = None) -> dict:
     out = root / "pairs" / sig
     if (out / "DONE").exists():
         raise SystemExit(f"FATAL: {out} is complete; staged data is never rebuilt")
     out.mkdir(parents=True, exist_ok=True)
     cols = config_branches()
     ref = reference_schema(cols)
-    S, B = pool_index(sig, root), pool_index("qcd", root)
+    S, B = pool_index(sig, root, files), pool_index("qcd", root)
     rng = np.random.default_rng([SALT, zlib.crc32(sig.encode())])
     # validation first, then training from what is left: disjoint by construction
     vs, vb, vinfo = X.matched_draw(S[3], S[4], B[3], B[4], n_val, rng)
@@ -447,10 +479,14 @@ def main(argv=None) -> int:
     v = sub.add_parser("convert")
     v.add_argument("--name", required=True)
     v.add_argument("--files", nargs="+", required=True)
-    for q in (c, v):
-        q.add_argument("--window", nargs=2, type=float, required=True, metavar=("LO", "HI"))
     p = sub.add_parser("pair")
     p.add_argument("--signal", required=True)
+    p.add_argument("--files", nargs="+", default=None, help="draw the signal from these files, not from a staged pool")
+    w = sub.add_parser("convert-eval")
+    w.add_argument("--name", required=True)
+    w.add_argument("--files", nargs="+", required=True)
+    for q in (c, v, w):
+        q.add_argument("--window", nargs=2, type=float, required=True, metavar=("LO", "HI"))
     a = ap.parse_args(argv)
     if a.cmd == "inspect":
         print(json.dumps(inspect(a.file), indent=1))
@@ -466,8 +502,10 @@ def main(argv=None) -> int:
         jc2_eval(a.name, a.root)
     elif a.cmd == "convert":
         convert(a.name, a.files, a.root, tuple(a.window))
+    elif a.cmd == "convert-eval":
+        convert_eval(a.name, a.files, a.root, tuple(a.window))
     else:
-        pair(a.signal, a.root)
+        pair(a.signal, a.root, files=a.files)
     return 0
 
 

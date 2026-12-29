@@ -1,0 +1,106 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: xbx-ext-x-flavf0-s1-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 1
+  podFailurePolicy:
+    rules:
+    - action: FailJob
+      onExitCodes: { containerName: main, operator: In, values: [42] }
+    - action: Ignore
+      onPodConditions:
+      - type: DisruptionTarget
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          # a signal (OOM, lost node) is retried; any other failure is deterministic
+          halt () { rc=$?; [ $rc -ge 128 ] && exit $rc; gpu_ok || { echo "exit $rc with no working GPU on $(hostname): the node failed, not the code; retried elsewhere"; exit 137; }; echo "HALT: exit $rc, not retried"; exit 42; }
+          git clone --depth 1 --branch "mtx-xbx.1" \
+            https://github.com/raunavm/transferlearningsophon.git \
+            /workspace/transferlearningsophon
+          cd /workspace/transferlearningsophon
+          git rev-parse HEAD
+          pip install --no-cache-dir -q pyarrow==25.0.1
+          export PYTHONUNBUFFERED=1
+          # BLAS threads = the CPUs requested: nproc reports the node's cores
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+          USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+          echo "PVC used: ${USED}%"
+          [ "${USED}" -le 90 ] || { echo "FATAL: /data is ${USED}% full"; exit 42; }
+          gpu_ok () { timeout 300 python3 -c 'import torch; torch.ones(8, device="cuda").add_(1).sum().item()' >/dev/null 2>&1; }
+          gpu_ok || { echo "no working GPU on $(hostname); retried elsewhere"; exit 137; }
+          [ -f /data/xbx/v3/pairs/xbb/DONE ] || { echo "FATAL: /data/xbx/v3/pairs/xbb/DONE absent: stage first"; exit 42; }
+          [ -f /data/xbx/v3/pairs/xbs/DONE ] || { echo "FATAL: /data/xbx/v3/pairs/xbs/DONE absent: stage first"; exit 42; }
+          [ -f /data/xbx/v3/xbb/eval/DONE ] || { echo "FATAL: /data/xbx/v3/xbb/eval/DONE absent: stage first"; exit 42; }
+          [ -f /data/xbx/v3/xbs/eval/DONE ] || { echo "FATAL: /data/xbx/v3/xbs/eval/DONE absent: stage first"; exit 42; }
+          [ -f /data/xbx/v3/qcd/eval/DONE ] || { echo "FATAL: /data/xbx/v3/qcd/eval/DONE absent: stage first"; exit 42; }
+          [ -f /data/results/mtx_v2/mtx-flavf0-s1/DONE ] || { echo "FATAL: /data/results/mtx_v2/mtx-flavf0-s1 has not finished"; exit 42; }
+          if [ -f /data/results/eval/xbx/mtx-flavf0-s1/qcd/eval/best70/manifest.json ] && [ ! -e /data/results/eval/xbx_v3/mtx-flavf0-s1/qcd/eval/best70 ]; then
+            mkdir -p /data/results/eval/xbx_v3/mtx-flavf0-s1/qcd/eval; ln -s /data/results/eval/xbx/mtx-flavf0-s1/qcd/eval/best70 /data/results/eval/xbx_v3/mtx-flavf0-s1/qcd/eval/best70
+            [ ! -f /data/results/eval/xbx/mtx-flavf0-s1/qcd/eval/xbx.json ] || cp /data/results/eval/xbx/mtx-flavf0-s1/qcd/eval/xbx.json /data/results/eval/xbx_v3/mtx-flavf0-s1/qcd/eval/xbx.json
+          fi
+          extract () {
+            OUT=/data/results/eval/xbx_v3/mtx-flavf0-s1/$1; shift
+            python3 experiments/XBS/extract_xbx.py --arm FLAV_F0 --run-dir /data/results/mtx_v2/mtx-flavf0-s1 --rung none \
+              --num-classes 17 --num-reg 0 --checkpoints best70 --data-config configs/xbx/JetClassII_xbx.yaml \
+              --observers jet_pt jet_eta jet_sdmass --no-pooled \
+              --data-test "$@" --out ${OUT} || halt
+          }
+          extract xbb/train $(ls /data/xbx/v3/pairs/xbb/train_*.parquet | sort)
+          extract xbb/val /data/xbx/v3/pairs/xbb/val.parquet
+          extract xbb/eval $(ls /data/xbx/v3/xbb/eval/*.parquet | sort)
+          extract xbs/train $(ls /data/xbx/v3/pairs/xbs/train_*.parquet | sort)
+          extract xbs/val /data/xbx/v3/pairs/xbs/val.parquet
+          extract xbs/eval $(ls /data/xbx/v3/xbs/eval/*.parquet | sort)
+          extract qcd/eval $(ls /data/xbx/v3/qcd/eval/*.parquet | sort)
+          echo "every X->bx split of mtx-flavf0-s1 extracted"
+        volumeMounts:
+        - { name: jc2,  mountPath: /jc2, readOnly: true }
+        - { name: data, mountPath: /data }
+        - { name: dshm, mountPath: /dev/shm }
+        resources:
+          requests: { memory: "32Gi", cpu: "3", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+          limits:   { memory: "32Gi", cpu: "3", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["patternlab.calit2.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "ry-gpu-10.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "nrp-01.laccd.edu", "k8s-chase-ci-01.calit2.optiputer.net", "k8s-haosu-15.sdsc.optiputer.net", "ucm-fiona01.ucmerced.edu", "k8s-haosu-12.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-06.sdsc.optiputer.net", "ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net"]
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: ["NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Quadro-RTX-8000", "NVIDIA-TITAN-Xp", "NVIDIA-L4"]
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-central"]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["patternlab.calit2.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "ry-gpu-10.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "nrp-01.laccd.edu", "k8s-chase-ci-01.calit2.optiputer.net", "k8s-haosu-15.sdsc.optiputer.net", "ucm-fiona01.ucmerced.edu", "k8s-haosu-12.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-06.sdsc.optiputer.net", "ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net"]
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: ["NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Quadro-RTX-8000", "NVIDIA-TITAN-Xp", "NVIDIA-L4", "NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-GeForce-RTX-4090", "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB", "NVIDIA-A10", "NVIDIA-RTX-5000-Ada-Generation", "NVIDIA-L4", "NVIDIA-TITAN-RTX", "Quadro-RTX-6000"]
+      volumes:
+      - name: jc2
+        persistentVolumeClaim:
+          claimName: tn-pvc-base-jetclass2
+          readOnly: true
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol
+      - name: dshm
+        emptyDir: { medium: Memory, sizeLimit: "8Gi" }
