@@ -141,7 +141,7 @@ def test_the_figures_rules(figures):
         assert not small, (stem, small)
         assert not [ax for ax in fig.axes if ax.get_legend()], stem
         # RWD2FIGS: Figs. 4 and 5 also key their panel (c)'s open/filled markers above it
-        assert len(fig.legends) == {"fig1_design": 0, "fig3_boundary": 2}.get(stem, 1), stem       # 29 Dec: Fig. 3 a legend a row
+        assert len(fig.legends) == {"fig1_design": 0, "fig3_boundary": 2, "fig5_transfer": 0}.get(stem, 1), stem       # 29 Dec: a legend a row, named rows
         if fig.legends:
             box = fig.legends[0].get_window_extent(fig.canvas.get_renderer())
             top = max(ax.get_position().y1 for ax in fig.axes) * fig.bbox.height
