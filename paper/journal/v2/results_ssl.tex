@@ -6,9 +6,8 @@ accurately than for an untrained network. A linear probe on the mean of the part
 thus teaches the network something about the decays, but less than even the \Kcoarse{} coarse classes do. \pending{charm rejection of the frozen self-supervised model: being measured on the large test samples}
 
 Fine-tuning reduces this gap and does not close it. With the largest sample of JetClass-II, the self-supervised model is significantly more accurate than a network trained from scratch and
-significantly less accurate than the models pretrained on any of the nested label sets (figure~\ref{fig:rankings}(g)). Part of the gap might arise because the class-attention blocks of this model start fine-tuning from random values, whereas
-those of the other models are pretrained. When we gave two of the other models new class-attention blocks as well, their accuracy changed by much less than this gap, which suggests
-that this is not the main reason (appendix~\ref{app:fresh}). \pending{charm rejection after fine-tuning: being measured on the large test samples}
+significantly less accurate than the models pretrained on any of the nested label sets (figure~\ref{fig:rankings}(g)).
+\pending{charm rejection after fine-tuning: being measured on the large test samples}
 
 The advantage of any pretraining should be largest when labeled jets are few, so the smaller samples are where a model without labels could be most useful. \pending{self-supervised model with fewer labeled jets on JetClass-II and JetClass, and its control with new class-attention blocks: being trained}
 

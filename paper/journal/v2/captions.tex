@@ -43,7 +43,7 @@ Signal efficiency is the share of resonance jets kept when \VXbxEpsB\% of the QC
 the mean of the particle tokens (c,d), so models should be compared within a panel.
 \ifdefined\VSslName The class token of the self-supervised model is not trained, so it has no row in (a,b). \fi
 Panels (e,f) use a linear probe on the frozen class token and fine-tuning, both on \FtSizeESix{} labeled jets of JetClass, and compare networks with the same seed.
-Open symbols mark frozen networks and filled symbols fine-tuned ones. Error bars show one standard deviation over \CapRunsRandom{} and disappear behind the symbol where they are smaller.}
+Open symbols mark frozen networks and filled symbols fine-tuned ones. Error bars show one standard deviation over \CapRunsRandom{} and disappear behind the symbol where they are smaller. \pending{panels a to d show the earlier resonance samples and will be replaced}}
 % Appendix figure captions
 \newcommand{\FigValidationCaption}{\textbf{Accuracy during pretraining.} Each curve follows networks pretrained on JetClass-II with the labels named in the legend, and the
 accuracy is the share of validation jets that receive the correct one of these labels. The heights of the curves are therefore not comparable, because the label sets differ in
@@ -74,7 +74,7 @@ the axes have no units. \CapNested{} Each panel shows one network.}
 $X\to bs$ (b) jets from QCD jets with a jet mass of \XbxWindowLo{} to \XbxWindowHi~GeV. The signal efficiency is the share of resonance jets kept and the background efficiency
 that of QCD jets, so higher curves are better. Colors give the labels used in pretraining on JetClass-II. \CapNested{} \CapRandom{}
 Lower panels show each curve divided by the mean for \Kfull{} classes. Vertical lines mark a background efficiency of \VXbxEpsB\%.
-Bands show one standard deviation over \CapRunsRandom.}
+Bands show one standard deviation over \CapRunsRandom. \pending{earlier resonance samples, to be replaced}}
 \newcommand{\FigUmapMassCaption}{\textbf{The jets as the frozen networks see them, with and without a mass target.} Each panel is a map of the class tokens of the same test jets for a network
 pretrained on JetClass-II with the labels in the title, alone (a,c) or together with the jet mass (b,d). The method UMAP~\cite{umap} places jets with similar class tokens close together.
 Only the grouping of the points has a meaning, so the axes have no units. \Kres{} classes merge all QCD jets, and \Kcoarse{} also ignore quark flavor. Each panel shows one network.}

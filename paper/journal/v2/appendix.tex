@@ -131,6 +131,8 @@ its mean in JetClass-II. In fine-tuning, missing inputs are set to zero. The qua
 
 \subsection{Resonance search}\label{app:xbx}
 
+\pending{this section describes the earlier resonance samples and will be rewritten for the larger ones}
+
 We use simulated samples of $X\to b\bar b$ and $X\to bs$ with a resonance mass of \XbxMx~GeV that were prepared for the Sophon study~\cite{sophon}. A quarter of the jets of
 each sample is set aside for testing. The QCD jets for training come from the same files as the labeled jets above and those for testing from the test
 files. For training we match the numbers of signal and QCD jets in bins of $p_{\mathrm T}$ and $\msd$, which leaves \XbbNTrainPerClass{} jets of
@@ -267,6 +269,8 @@ Table~\ref{tab:size} lists the accuracies of figure~\ref{fig:finetune}.
 \input{tables/table_size}
 
 \subsection{Resonance search}
+\pending{earlier resonance samples, all numbers to be replaced}
+
 Table~\ref{tab:resonance} adds three comparisons to figure~\ref{fig:transfer}(a--d). The first is training from scratch. The second uses no new training and builds a discriminant
 from the output probabilities of the pretrained network~\cite{sophon}. It exists only for \Kfull{} and \Kres{} classes, which have a class for $X\to b\bar b$. For $X\to bs$ it takes the
 class $X\to bq$. The third is a linear probe on the class token. Figure~\ref{fig:resonancecurves} shows the small classifier at other background efficiencies.
