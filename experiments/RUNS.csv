@@ -4833,10 +4833,12 @@ mtx2-tests-gms4-a6c34ed-raunav,2026-12-29T22:05Z,running,generator matching: the
 mtx2-tests-ba-04b65ab-raunav,2026-12-29T22:10Z,running,opening-angle readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ba-04b65ab-raunav.yaml
 xbx-ext-fit-l162-s1-raunav,2026-12-29T22:10Z,running,probes of l162-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l162-s1-raunav.yaml
 mtx2-tests-bb-67792c5-raunav,2026-12-29T22:14Z,running,opening-angle readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-bb-67792c5-raunav.yaml
-mtx2-tests-gm3-652f94a-raunav,2026-12-29T22:14Z,running,exported branches,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm3-652f94a-raunav.yaml
+mtx2-tests-gm3-652f94a-raunav,2026-12-29T22:14Z,failed (out of memory; repeated as gm5),exported branches,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm3-652f94a-raunav.yaml
 mtx2-l188gen-s1-trial1-a100opp-raunav,2026-12-29T22:18Z,running,"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its copy in the other queue)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-a100opp-raunav.yaml
-mtx2-l188gen-s1-trial1-gpu-raunav,2026-12-29T22:18Z,running,"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its copy in the other queue)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-gpu-raunav.yaml
+mtx2-l188gen-s1-trial1-gpu-raunav,2026-12-29T22:18Z,deleted (never started),"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its copy in the other queue)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-gpu-raunav.yaml
 mtx2-tests-bc-6984696-raunav,2026-12-29T22:18Z,running,opening-angle readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-bc-6984696-raunav.yaml
 xbx-ext-angle-raunav,2026-12-29T22:20Z,running,opening angle of the two b quarks from stored features (CPU; tag mtx-xbx.3),experiments/XBS/k8s/ext/job-xbx-ext-angle-raunav.yaml
 render-checkpoint-25d0d2c-raunav,2026-12-29T22:20Z,running,render of the paper again (first pod lost during the installation),experiments/FIGS/k8s/job-render-checkpoint-25d0d2c-raunav.yaml
 mtx2-tests-gm4-1cf46cd-raunav,2026-12-29T22:23Z,running,generator matching: training and exact resume,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm4-1cf46cd-raunav.yaml
+mtx2-tests-gm5-7e3b6db-raunav,2026-12-29T22:32Z,running,"exported branches, without gradients",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm5-7e3b6db-raunav.yaml
+mtx2-l188gen-s1-trial1-any-raunav,2026-12-29T22:36Z,running,"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its A100 copy; any card of 24 GB or more)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-any-raunav.yaml
