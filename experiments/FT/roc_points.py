@@ -142,7 +142,9 @@ FT_METRICS = functools.cache(lambda: json.loads(pathlib.Path("/data/results/ft_v
 # keyed leg_jc2b/<run without mtx->/N<N>/s1
 SSL_RUNS = tuple(ln.strip() for ln in (REPO / "configs" / "arms" / "v2_ssl_runs.txt").read_text().splitlines()
                  if ln.strip() and not ln.startswith("#"))
-SSL_FT_METRICS = functools.cache(lambda: json.loads(pathlib.Path("/data/results/ft_v2/ssl/ssl_metrics.json").read_text()))
+# (the draft holds the largest samples alone: build_ft_budget_jobs.SSL_NOT_READ)
+SSL_FT_METRICS = functools.cache(lambda: json.loads(next(p for f in ("ssl_metrics.json", "ssl_metrics_draft.json") if (
+    p := pathlib.Path("/data/results/ft_v2/ssl") / f).exists()).read_text()))
 ATTN_ROOT = pathlib.Path("/data/results/eval/v2_attn")      # attentive_probe.py --out (build_jc2bal_jobs.ATTN_ROOT)
 CKPTS = {"init": "init", "init_bn": "initbn"}   # an untrained trunk's checkpoint -> its model name prefix
 SIZE = re.compile(r"_N(\d+)$")

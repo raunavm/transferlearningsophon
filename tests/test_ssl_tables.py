@@ -41,6 +41,7 @@ def _load(name, rel):
 def _settled_builder():
     b = SZ.builder()
     b.SSL_ROW_RATE.update({k: v[0] for k, v in b.SSL_SEARCH_START.items()})
+    b.SSL_NOT_READ = ()
     return b
 
 

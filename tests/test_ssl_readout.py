@@ -132,6 +132,7 @@ def test_the_size_table_takes_the_self_supervised_model_at_every_size(got, monke
 def _settled_builder():
     b = SZ.builder()
     b.SSL_ROW_RATE.update({k: v[0] for k, v in b.SSL_SEARCH_START.items()})
+    b.SSL_NOT_READ = ()
     return b
 
 

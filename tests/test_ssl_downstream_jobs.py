@@ -127,9 +127,8 @@ def test_the_ssl_curve_jobs(tmp_path, monkeypatch, capsys):
     assert f"echo done > {G.ROC}/pairs_pooled_ssl/DONE" in a and 'memory: "16Gi"' in a and '-le 90 ]' in a
     b = (tmp_path / "job-readout-pairs188-ssl-ft-raunav.yaml").read_text()
     assert [l.strip() for l in b.splitlines() if "experiments/" in l and "python3" in l] == [
-        f"python3 experiments/FT/roc_points.py pairs188 --mode ft --models {ms} --out-dir {G.ROC}/pairs188_ft_ssl",
-        f"python3 experiments/EVAL/readout_table.py --out {G.READOUT_SSL}"]
-    assert "/data/results/ft_v2/ssl/ssl_metrics.json" in b
+        f"python3 experiments/FT/roc_points.py pairs188 --mode ft --models {ms} --out-dir {G.ROC}/pairs188_ft_ssl"]
+    assert "ls /data/results/ft_v2/ssl/ssl_metrics*.json || exit 42" in b
     # the folders the curves go to are the ones the readout table reads for its self-supervised row
     assert {d for _m, d in G.PAIRS188_SSL} | {"pairs188_ft_ssl"} == set(RT.SSL_DIRS.values())
     with pytest.raises(SystemExit):

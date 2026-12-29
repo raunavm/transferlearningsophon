@@ -875,6 +875,8 @@ SSL_SEARCH_EXT = {("jc2b", 1_000_000): ("3e-4", "1e-3"), ("jc2b", 300_000): ("3e
 SSL_ROW_RATE = {("jc1", 1_000): "1e-3", ("jc1", 3_000): "3e-3", ("jc1", 10_000): "1e-3", ("jc1", 100_000): "1e-3",
                 ("jc1", 300_000): "3e-4", ("jc1", 1_000_000): "1e-4", ("jc2b", 1_000_000): "3e-4", ("jc2b", 100_000): "1e-3",
                 ("jc2b", 300_000): "3e-4", ("jc2b", 10_000): "3e-3"}
+# rows the read-out leaves out while their cells run; () for the paper. With any, the read-out is SSL_METRICS' draft file
+SSL_NOT_READ = tuple(row for row in SSL_SEARCH_START if row[1] != 1_000_000)
 # The rehearsal of the self-supervised path on small samples (scripts/ssl_rehearsal.py, configs/arms/ssl_rehearsal.json):
 # SSL_REHEARSAL_ENV names a file with fewer steps, checks and validation jets for the self-supervised cells alone, and
 # its own later rates and row rates. Unset, as everywhere else, nothing here changes.
@@ -884,6 +886,8 @@ if SSL_REHEARSAL:
     _row = lambda k: (k.split(":")[0], int(k.split(":")[1]))      # noqa: E731
     SSL_SEARCH_EXT = {_row(k): tuple(v) for k, v in SSL_REHEARSAL["search_ext"].items()}
     SSL_ROW_RATE = {_row(k): v for k, v in SSL_REHEARSAL["row_rate"].items()}
+    SSL_NOT_READ = ()
+SSL_METRICS = f"{SSL_ROOT}/ssl_metrics{'_draft' if SSL_NOT_READ else ''}.json"
 
 
 def ssl_steps(n: int) -> int:
@@ -954,7 +958,8 @@ def ssl_readout_cells() -> dict:
     """{tree/<init>/N<n>/s1: cell directory} of every cell ssl_metrics.json holds, keyed by the run (mpmcfm-s<k>) whatever
     the folder: run 1 from its search cell at the row's rate, runs 2-3 from SSL_ROOT, the full sets from SSL_FULL_ROOT.
     Read by experiments/FT/budget_metrics.py --expect-ssl."""
-    out = {f"{TASKS[c['task']][4]}/{c['init']}/N{c['n']}/s1": c["out"] for c in ssl_row_cells(with_search=True)}
+    out = {f"{TASKS[c['task']][4]}/{c['init']}/N{c['n']}/s1": c["out"] for c in ssl_row_cells(with_search=True)
+           if (c["task"], c["n"]) not in SSL_NOT_READ}
     out.update({f"{TASKS[t][4]}/{r}/N{n}/s1": ssl_full_dir(t, r, n) for t, n in SSL_FULL for r in ssl_runs()})
     return out
 
@@ -970,13 +975,13 @@ def ssl_parts(cells: list) -> dict:
 
 
 def ssl_readout_spec(name: str, tag: str, line: int) -> str:
-    """The SSL cells' CPU read-out, budget_metrics.py --expect-ssl -> SSL_ROOT/ssl_metrics.json (pulled as
-    budget/ssl_metrics.json); refused at build time unless every row has settled, and in the pod unless every cell of
+    """The SSL cells' CPU read-out, budget_metrics.py --expect-ssl -> SSL_METRICS (pulled as
+    budget/ssl_metrics.json); refused at build time unless every row it reads has settled, and in the pod unless every cell of
     ssl_readout_cells is DONE; never overwrites one already written."""
-    unsettled = [(t, n) for t in SSL_TASKS for n in SSL_SIZES if ssl_row_rate(t, n) is None]
+    unsettled = [(t, n) for t in SSL_TASKS for n in SSL_SIZES if ssl_row_rate(t, n) is None and (t, n) not in SSL_NOT_READ]
     if unsettled:
         raise SystemExit(f"FATAL: SSL rows not settled (SSL_ROW_RATE): {unsettled}")
-    out = f"{SSL_ROOT}/ssl_metrics.json"
+    out = SSL_METRICS
     cells = " ".join(ssl_readout_cells().values())
     return _launch().pin_runtime(f"""apiVersion: batch/v1
 kind: Job

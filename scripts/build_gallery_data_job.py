@@ -372,9 +372,9 @@ def calls_pairs188_flav(models) -> str:
 # table's 188-way pairs of the mean token (pooled_probe.py) and of the attentive probe, the pooled probe's binary X->bb vs
 # X->cc curve (pairs_pooled_ssl, as pairs_v5 holds the class token's), then the readout table with its self-supervised
 # row (readout_table.py; READOUT_SSL); once their JetClass-II cells at 1e6 are read out (build_ft_budget_jobs readout-ssl),
-# the fine-tuned pairs (pairs188_ft_ssl) and the table again. Each refuses (exit 42) until its inputs exist.
+# the fine-tuned pairs (pairs188_ft_ssl). Each refuses (exit 42) until its inputs exist.
 POOL_BAL = "/data/results/eval/v2_pooled_bal"                                    # build_jc2bal_jobs.POOL_ROOT
-SSL_FT_METRICS = "/data/results/ft_v2/ssl/ssl_metrics.json"                       # build_ft_budget_jobs.ssl_readout_spec
+SSL_FT_METRICS = "/data/results/ft_v2/ssl/ssl_metrics*.json"                      # build_ft_budget_jobs.SSL_METRICS
 PAIRS188_SSL = (("pooled", "pairs188_pooled"), ("attn", "pairs188_attn"))         # readout_table.SSL_DIRS
 READOUT_SSL = "/data/results/eval/readout_table_ssl"
 
@@ -398,9 +398,8 @@ def calls_pairs188_ssl() -> str:
 
 def calls_pairs188_ssl_ft() -> str:
     ms = ssl_models()
-    out = [_need([SSL_FT_METRICS]),
-           f"python3 experiments/FT/roc_points.py pairs188 --mode ft --models {' '.join(ms)} --out-dir {ROC}/pairs188_ft_ssl",
-           f"python3 experiments/EVAL/readout_table.py --out {READOUT_SSL}"]
+    out = [f"ls {SSL_FT_METRICS} || exit 42",
+           f"python3 experiments/FT/roc_points.py pairs188 --mode ft --models {' '.join(ms)} --out-dir {ROC}/pairs188_ft_ssl"]
     return "\n".join("          " + c for c in out)
 
 

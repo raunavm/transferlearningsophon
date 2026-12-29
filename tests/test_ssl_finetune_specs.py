@@ -36,6 +36,8 @@ CELLS = {"ssl-search": B.ssl_search_cells, "ssl-ext": B.ssl_ext_cells, "ssl-rows
 
 def _settle(monkeypatch):
     monkeypatch.setattr(B, "SSL_ROW_RATE", dict(SETTLED))
+    monkeypatch.setattr(B, "SSL_NOT_READ", ())
+    monkeypatch.setattr(B, "SSL_METRICS", f"{B.SSL_ROOT}/ssl_metrics.json")
     monkeypatch.setattr(B, "SSL_SEARCH_EXT", dict(EXT))
 
 
@@ -251,8 +253,13 @@ def test_ssl_kinds_run_only_at_the_storage_line_90_and_never_launch_nothing(tmp_
 
 
 def test_the_readout_waits_for_every_cell_and_is_refused_before_every_row_settled(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "SSL_NOT_READ", ())
+    monkeypatch.setattr(B, "SSL_ROW_RATE", {("jc2b", 1_000_000): "3e-4"})
     with pytest.raises(SystemExit):
         _main(tmp_path, monkeypatch, "readout-ssl")
+    # a draft reads the settled rows it is asked for, into a file of its own
+    monkeypatch.setattr(B, "SSL_NOT_READ", tuple(r for r in B.SSL_SEARCH_START if r != ("jc2b", 1_000_000)))
+    assert len(B.ssl_readout_cells()) == 3 + 2 * 3
     _settle(monkeypatch)
     script = _script(_main(tmp_path, monkeypatch, "readout-ssl")["job-budget-readout-ssl-raunav.yaml"])
     assert subprocess.run(["bash", "-n"], input=script, text=True).returncode == 0
@@ -271,6 +278,7 @@ def test_the_readout_keys_each_cell_by_its_run(tmp_path, monkeypatch):
         m = real(name, rel)
         if name == "build_ft_budget_jobs":
             m.SSL_ROW_RATE.update(SETTLED)
+            m.SSL_NOT_READ = ()
         return m
     monkeypatch.setattr(bm, "_load", load)
     cell = tmp_path / "ssl_search/leg_jc2b/mpmcfm-s1_lr1e-3/N1000/s1"
