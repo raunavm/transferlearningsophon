@@ -4804,3 +4804,11 @@ mtx2-tests-xre-412f793-raunav,2026-12-29T20:19Z,running,"resonance switch, self-
 mtx2-tests-mw5-8de9e5e-raunav,2026-12-29T20:21Z,running,figure 4 test,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw5-8de9e5e-raunav.yaml
 xbx-ext-scratch-xbs-a100-s2-raunav,2026-12-29T20:25Z,pending,"resubmitted: node ren-gp-argo-01 went down in the first epoch, nothing saved",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-a100-s2-raunav.yaml
 xbx-ext-scratch-xbs-s2-raunav,2026-12-29T20:25Z,pending,"same run in the ordinary queue, the waiting copy is deleted when one starts",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-s2-raunav.yaml
+mtx2-tests-mw6-377351d-raunav,2026-12-29T20:26Z,running,self-supervised row on JetClass,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw6-377351d-raunav.yaml
+mtx2-tests-mx1-80b2790-raunav,2026-12-29T20:31Z,running,resonance switch merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mx1-80b2790-raunav.yaml
+mtx2-tests-mx2-80b2790-raunav,2026-12-29T20:31Z,running,resonance switch merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mx2-80b2790-raunav.yaml
+mtx2-tests-mx3-80b2790-raunav,2026-12-29T20:31Z,running,resonance switch merged,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mx3-80b2790-raunav.yaml
+mtx2-tests-my1-81a30df-raunav,2026-12-29T20:38Z,running,rehearsal of the resonance switch,experiments/MTX/k8s/v2/tests/job-mtx2-tests-my1-81a30df-raunav.yaml
+mtx2-tests-my2-81a30df-raunav,2026-12-29T20:38Z,running,rehearsal of the resonance switch,experiments/MTX/k8s/v2/tests/job-mtx2-tests-my2-81a30df-raunav.yaml
+xbx-ext-fit-r16q1-s3-raunav,2026-12-29T20:41Z,running,probes of r16q1-s3 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-r16q1-s3-raunav.yaml
+mtx2-tests-my3-f6d31f5-raunav,2026-12-29T20:43Z,running,rehearsal of the resonance switch,experiments/MTX/k8s/v2/tests/job-mtx2-tests-my3-f6d31f5-raunav.yaml
