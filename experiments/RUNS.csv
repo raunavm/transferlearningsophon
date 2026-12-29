@@ -4757,3 +4757,15 @@ xbx-ext-fit-r16q1-s1-raunav,2026-12-29T12:12Z,running,probes of r16q1-s1 on the 
 xbx-ext-x-r16q1-s2-raunav,2026-12-29T12:56Z,running,"features of r16q1-s2, extended X->bb and X->bs samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-x-r16q1-s2-raunav.yaml
 xbx-ext-scratch-xbb-a100-s3-raunav,2026-12-29T13:34Z,running,"X->bb from scratch, run 3, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-a100-s3-raunav.yaml
 xbx-ext-scratch-xbs-a100-s2-raunav,2026-12-29T13:36Z,running,"X->bs from scratch, run 2, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-a100-s2-raunav.yaml
+mtx2-tests-mv1-fcff1ae-raunav,2026-12-29T18:28Z,running,JetClass result and control in the paper,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mv1-fcff1ae-raunav.yaml
+mtx2-tests-mv2-fcff1ae-raunav,2026-12-29T18:28Z,running,JetClass result and control in the paper,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mv2-fcff1ae-raunav.yaml
+mtx2-tests-xeb-2d814a4-raunav,2026-12-29T18:29Z,running,extraction specs with L4 cards,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xeb-2d814a4-raunav.yaml
+xbx-ext-fit-l188-s2-raunav,2026-12-29T18:31Z,running,probes of l188-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l188-s2-raunav.yaml
+xbx-ext-scratch-xbs-a100-s3-raunav,2026-12-29T18:31Z,running,"X->bs from scratch, run 3, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-a100-s3-raunav.yaml
+xbx-ext-x-r16q1-s3-raunav,2026-12-29T18:32Z,running,"features of r16q1-s3, extended X->bb and X->bs samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-x-r16q1-s3-raunav.yaml
+ft-budget-ssl-ext-jc2b-1e3-raunav,2026-12-29T18:33Z,running,"rate search, JetClass-II 1e3 at 1e-2 (GPU, L4)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-1e3-raunav.yaml
+ft-budget-ssl-ext-jc2b-3e3b-raunav,2026-12-29T18:35Z,running,"rate search, JetClass-II 3e3 at 3e-2 (GPU, L4)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-3e3b-raunav.yaml
+ft-budget-ssl-search-jc2b-3e4-raunav,2026-12-29T18:37Z,running,"rate search, JetClass-II 3e4 at 1e-3 (GPU, L4)",experiments/FT/k8s/budget/job-ft-budget-ssl-search-jc2b-3e4-raunav.yaml
+ft-budget-ssl-ext-jc1-3e4c-raunav,2026-12-29T18:56Z,running,"rate search, JetClass 3e4 at 3e-2 (GPU, L4)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1-3e4c-raunav.yaml
+mtx2-tests-xec-3ae4426-raunav,2026-12-29T19:13Z,running,"extraction specs with L4 cards, test repaired",experiments/MTX/k8s/v2/tests/job-mtx2-tests-xec-3ae4426-raunav.yaml
+render-checkpoint-test-below-fcff1ae-raunav,2026-12-29T19:13Z,running,"draft with the JetClass result and its control",experiments/FIGS/k8s/job-render-checkpoint-test-below-fcff1ae-raunav.yaml
