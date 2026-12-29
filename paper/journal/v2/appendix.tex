@@ -18,8 +18,9 @@ set and $f'_i$ that of its counterpart, we require $|f'_i-f_i|/f_i\leq\RandVtwoS
 
 From these we choose \VRandWord{} groupings at random, under one more condition that lets us compare the effect of
 single mergers. Each of \RandVtwoNPairs{} selected pairs of classes has to share a label in either two or three of the groupings, and no
-two pairs may do so in the same groupings or in exactly the opposite ones. One of the pairs is $X\to b\bar b$ and $X\to c\bar c$, which
-share a label in \VRejNinetyRandBbMergedWord{} groupings and are separated in \VRejNinetyRandBbApartWord.
+two pairs may do so in the same groupings or in exactly the opposite ones. In the notation of table~\ref{tab:classmap}, the pairs are $bb$ and $cc$, $bbqq$ and $ccqq$, $bbqq$ and $cq\tau_h\nu$, $bb$ and $bbbb$, $ee$ and $\mu\mu$,
+$bc$ and $bq$, and $bc$ and $cs$. The first pair, $X\to b\bar b$ and $X\to c\bar c$, shares
+a label in \VRejNinetyRandBbMergedWord{} groupings and is separated in \VRejNinetyRandBbApartWord.
 
 \subsection{Flavor-boundary groupings}\label{app:flavor}
 We start from the set in which all \VFlavOrbitN{} decays to four quarks have one label. To build it, we treat decays that differ only by
@@ -38,7 +39,7 @@ $\tau$ leptons that decay to hadrons. Without this exchange the splits would cha
 random, and the destination \VFlavZeroShareDstPct\%, \VFlavOneShareDstPct\% and \VFlavOneRShareDstPct\%. The label shared by $X\to b\bar b$ and $X\to c\bar c$ is the same
 in all three sets.
 
-Table~\ref{tab:flavmaps} counts which flavors the labels tell apart in the four-quark decays.
+Table~\ref{tab:flavmaps} counts which flavors the labels tell apart in the four-quark decays. The split by $b$ quarks does not separate the few pairs in which both decays contain a $b$ quark.
 
 \begin{table}\centering
 \caption{\textbf{Quark flavors that the flavor-boundary groupings tell apart.} The first row counts the pairs of classes with
@@ -86,7 +87,7 @@ as well. Figure~\ref{fig:validation} shows this accuracy during pretraining.
 
 Pretraining the \ifdefined\VSslName models with labels \else models \fi took \ComputeTotalGpuHours{} hours on graphics processing units (GPUs) of the types \ComputeGpuTypes.
 \ifdefined\VSslName The self-supervised models took another \VSslPreGpuHours{} hours on \VSslGpuTypes{} GPUs, and their fine-tuning about \VSslFtGpuHours{} hours on
-\VSslFtGpuTypes{} GPUs. \fi Fine-tuning the other models, with the search for the learning rates, took about \MlstFtGpuHours{} hours on \MlstFtAllGpuTypes{} GPUs, and
+\VSslFtGpuTypes{} GPUs. \fi Fine-tuning the other models, with the search for the learning rates, took \MlstFtGpuHours{} hours on \MlstFtAllGpuTypes{} GPUs, and
 the tests of the frozen networks about \VFrozenGpuHours{} hours.\ifdefined\VXbxNew{} Training from scratch for the resonance search took about \VXbxScratchGpuHours{} hours.\fi
 
 \vfig{figB1_validation}{\FigValidationCaption}{fig:validation}
@@ -102,7 +103,8 @@ each class, and \JcBalNTest{} test jets with at most \JcBalTestPerClass{} of eac
 
 \paragraph{Linear probe.} We standardize the class token with the training sample and fit a multinomial logistic regression with an $L_2$ penalty by the L-BFGS
 algorithm~\cite{lbfgs}. We scan the inverse strength $C$ of the penalty in powers of ten from \LpVfiveCMin{} to \LpVfiveCMax{} and take the smallest $C$ whose
-cross-entropy on validation jets is within \LpPlateauTol{} of the lowest one. The probe on JetClass uses \LpNTrainMaxJci{} jets, and those for top
+cross-entropy on validation jets is within \LpPlateauTol{} of the lowest one. These jets are in neither the training nor the test sample. The linear probe on the mean of the particle tokens is fitted in the same way. It reads the average
+over all particles of a jet of the tokens that enter the first class-attention block. The probe on JetClass uses \LpNTrainMaxJci{} jets, and those for top
 tagging and quark--gluon discrimination the full training samples of \VBenchFullTopN{} and \VBenchFullQgN{} jets.
 Figure~\ref{fig:probescaling} shows the accuracy of these probes with fewer jets.
 
@@ -156,18 +158,19 @@ efficiency at a fixed background efficiency. The values of the two studies are t
 
 \subsection{Fine-tuning}
 For JetClass-II and JetClass we train on seven sample sizes. Each smaller sample is contained in the larger ones. If a class has too few
-jets for its share, we do not replace them by jets of other classes. This happens from \VSzJcTwoShortFromN{} jets on. The sample called \VSzShortN{} holds
+jets for its share, we do not replace them by jets of other classes. This happens from \VSzJcTwoShortFromN{} jets on, where the sample holds \VSzJcTwoShortFromJets{} jets. The sample called \VSzShortN{} holds
 \VSzJcTwoShortJets{} jets, and in the largest one \JcBalShortTrainESix{} classes fall short and leave \VProbeNTrain{} jets.
 
 We use the Ranger optimizer with a weight decay of \MlstFtWeightDecay{} and batches of \MlstFtBatch. The number of updates for $N$ jets is
 $\max(\VSzStepsFloor,\VSzStepsPerJet\,N)$. The pretrained layers keep a constant learning rate, and the new classification head has a rate of \FtHeadCap.
 From scratch, the rate follows the schedule of the pretraining. We keep the state with the highest accuracy on \FtValJetsFixed{} validation jets. In JetClass-II,
 \FtValAbsentClasses{} classes have no jets left for validation after the largest training sample is set aside, but all \Kfull{} classes are in the test sample.
-Each task also has \VScratchRunsWord{} runs from scratch.
+Each task also has \VScratchRunsWord{} runs from scratch. The fine-tuned networks are tested on \JcBalNTest{} jets of JetClass-II, \VTestNJcOne{} jets of JetClass, \VTestNTop{} jets for top tagging
+and \VTestNQg{} jets for quark--gluon discrimination.
 
 For each sample size we search the learning rate in steps of a factor of three to ten and take the one with the highest validation accuracy. For models pretrained
 on labels this is the mean accuracy of one model with \Kfull{} and one with \Kcoarse{} classes, and all these models then use the same rate. Had we chosen the
-rate for each of the two models separately, the difference between their validation accuracies on JetClass-II would change by at most \VFtRateShiftMax{} percentage points.
+rate for each of the two models separately, the difference between their validation accuracies on JetClass-II would change by at most \VFtRateShiftMax{} percentage points at any sample size and by \VFtRateShiftFull{} points for the largest sample.
 Training from scratch\ifdefined\VSslName{} and the self-supervised model have searches\else{} has a search\fi{} of their own. Table~\ref{tab:rates} lists the rates.
 
 For top tagging and quark--gluon discrimination we follow Ref.~\cite{part} without a search. We fine-tune for \LitPartFtEpochs{} epochs with a rate of
@@ -185,8 +188,8 @@ divided by the mean for \Kfull{} classes.
 
 \paragraph{Test sample.} We estimate the effect of the finite test sample with bootstrap samples~\cite{efron} drawn within each class, using the same jets for
 all models. For the accuracy on JetClass-II it is small, \EvTestSdLpJcTwoPts{} percentage points for one model with the linear probe and \EvTestBootDiffLpJcTwoPts{} points
-for the difference between \Kfull{} and \Kcoarse{} classes. For the two standard benchmarks it is about \VTestSdTopPts{} points for top tagging and
-\VTestSdQgPts{} points for quark--gluon discrimination, more than the variation between runs. For the bottom efficiency at 1\% charm efficiency it is
+for the difference between \Kfull{} and \Kcoarse{} classes. For one model on the two standard benchmarks it is about \VTestSdTopPts{} points for top tagging and
+\VTestSdQgPts{} points for quark--gluon discrimination. The difference between two models is known better, to \VTestDiffTopPts{} and \VTestDiffQgPts{} points, because both are tested on the same jets. For the bottom efficiency at 1\% charm efficiency it is
 \VEffTestDiffLin, \VEffTestDiffAttn{} and \VEffTestDiffFt{} points for the difference between \Kfull{} and \Kcoarse{} classes with the linear probe, the attentive probe and
 after fine-tuning, because only \VEffTestNPass{} of \VEffTestNSide{} charm jets define the threshold.
 
@@ -253,14 +256,14 @@ reach a mean charm rejection of \TrVBigLinBbMerged{} and the \VRejNinetyRandBbAp
 
 \subsection{Tests side by side}\label{app:tokens}
 Table~\ref{tab:mlpgap} compares the three tests with an MLP on the class token and a linear probe on the mean of the particle tokens. The gap between \Kfull{} and the nested \Kcoarse{} classes
-is largest for the linear probe on the class token. A nonlinear classifier closes only a small part of it, whereas it is about half as large for the mean of the particle tokens and smaller
-still for the attentive probe. The particle tokens thus carry distinctions that neither classifier reads from the class token. In the second block, electrons and muons count as the same. This
+is largest for the linear probe on the class token. A nonlinear classifier closes only a small part of it. For the mean of the particle tokens the gap is about half as large, but mainly because the model with \Kfull{} classes is less accurate there.
+The attentive probe leaves the smallest gap of the tests on frozen networks, and with it the model with the nested \Kcoarse{} classes becomes much more accurate. The particle tokens thus carry distinctions that neither classifier reads from the class token. In the second block, electrons and muons count as the same. This
 reduces the gap for the linear probes and changes little for the other tests.
 
 \input{tables/table_readouts}
 
-Table~\ref{tab:attnsmall} repeats the two main probes with fewer labeled jets. The attentive probe leaves the smaller gap from \VBigNEFour{} jets on.
-With \VSmallN{} jets it is far less accurate than the linear probe even for the model with \Kfull{} classes, so that this sample is too small to
+Table~\ref{tab:attnsmall} repeats the two main probes with fewer labeled jets. The attentive probe leaves the smaller gap at every sample size.
+With \VSmallN{} jets, however, it is far less accurate than the linear probe even for the model with \Kfull{} classes, so this sample is too small to
 show what the particle tokens contain.
 
 \input{tables/table_attnsmall}

@@ -307,7 +307,7 @@ def set_macros() -> dict:
     short = [n for n in sorted(jets) if jets[n] < n]
     if SHORT_N not in short or any(n not in short for n in jets if n > short[0]):
         raise SystemExit(f"FATAL: the sets short of their size are {short}; appendix B says those from the first one up")
-    return {"VSzJcTwoShortFromN": power(short[0]), "VSzShortN": power(SHORT_N), "VSzJcTwoShortJets": MT.fmt_int(jets[SHORT_N])}
+    return {"VSzJcTwoShortFromN": power(short[0]), "VSzJcTwoShortFromJets": MT.fmt_int(jets[short[0]]), "VSzShortN": power(SHORT_N), "VSzJcTwoShortJets": MT.fmt_int(jets[SHORT_N])}
 
 
 def probe_macros() -> tuple:

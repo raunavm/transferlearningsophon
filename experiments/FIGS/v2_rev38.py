@@ -956,7 +956,7 @@ def aux_table_main(rows: list) -> str:
         r"\begin{table}[t]\centering", rf"\caption{{{cap}}}\label{{tab:mass3}}",
         r"\fontsize{9}{11}\selectfont", r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}", r"\toprule",
         r" & Mass resolution (\%) & \multicolumn{2}{c}{Accuracy (\%)} & Rejection of $X\to c\bar c$ \\",
-        r" & frozen network & \multicolumn{2}{c}{fine-tuned} & frozen network \\ \cmidrule(lr){3-4}",
+        r" & frozen network & \multicolumn{2}{c}{fine-tuned} & binary linear probe \\ \cmidrule(lr){3-4}",
         r"Pretraining & JetClass-II & JetClass-II & JetClass & JetClass-II \\",
         r" & \textit{lower is better} & \multicolumn{2}{c}{\textit{higher is better}} & \textit{higher is better} \\", r"\midrule",
         *body[:2], r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular*}", r"\end{table}", ""])
@@ -986,7 +986,7 @@ def aux_table(rows: list, diffs: list) -> str:
             r" & without & with & difference & without & with & difference \\")
     return "\n".join([
         r"\begin{table}[t]\centering",
-        r"\caption{\textbf{Effect of a jet-mass target during pretraining in every test.} The networks are pretrained on JetClass-II with \Kres{} classes, "
+        r"\caption{\textbf{Effect of a jet-mass target during pretraining in all tests made with these models.} The networks are pretrained on JetClass-II with \Kres{} classes, "
         r"which merge all QCD jets, or with \Kcoarse{}, which also ignore quark flavor, without or with the jet mass as a second target. "
         r"The mass resolution is half the central 68\% range of the estimated over the true mass relative to its median, for a small network (MLP) on the "
         r"frozen class token, and lower is better. In all other rows higher is better. Rej$_{x\%}$ is the inverse of the share of background jets kept at $x\%$ signal "

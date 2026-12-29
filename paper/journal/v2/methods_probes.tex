@@ -10,6 +10,9 @@ distinction that only the attentive probe finds is still in the network but cann
 can be recovered when the whole network may change. We replace the classification head by a new one and train all layers.
 As references, we apply both probes to networks with random weights and train the same architecture from scratch on the same labeled jets.
 
+Not every model needs every test. The attentive probe is used on JetClass-II only. The flavor-boundary groupings were made for one question, and we test them on the separation of pairs of jet types.
+The models with a mass target are compared with the linear probe and after fine-tuning.
+
 \ifdefined\VSslName The self-supervised model has no trained class token, so the attentive probe is its main test with frozen weights. Where we use a linear probe for it, the probe reads
 the mean of the particle tokens, and we compare the result only with the same probe on the other models.
 \fi

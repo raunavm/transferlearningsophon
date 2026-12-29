@@ -19,10 +19,10 @@ others~\cite{hong,pirovano}. The study closest to ours is Sophon++~\cite{sophonp
 fixed and ask what the labels themselves decide.
 
 We therefore pretrain the same network on the same jets of the JetClass-II dataset~\cite{sophon,jetclasstwo} many times and change only what it is asked to predict. Starting from the \Kfull{} classes, we merge them step by step until
-\Kcoarse{} remain, and we compare these with other ways to form the same number of classes. We also add the jet mass as a second target, and finally we leave out the labels altogether and let the network predict hidden particles. We test every
-network in three ways, which show what can be read directly from its summary of a jet, what is still contained in its description of the particles, and what fine-tuning can recover.
+\Kcoarse{} remain, and we compare these with other ways to form the same number of classes. We also add the jet mass as a second target, and finally we leave out the labels altogether and let the network predict hidden particles. We test the
+networks in three ways, which show what can be read directly from the summary of a jet, what the description of its particles still contains, and what fine-tuning can add.
 
 This allows us to answer six questions in the order of section~\ref{sec:results}. What does a network lose when its labels become less detailed? Does this depend on the number of labels or on which decays share one? Does the loss grow when few labeled jets are
-available? Does it appear on other datasets and signals? What does an additional mass target bring? And how far does a network come without labels? We find that fine-tuning recovers most of the accuracy that coarse labels cost,
-but that the separation of bottom from charm stays clearly worse. On two standard benchmarks the choice of labels makes no significant difference. After fine-tuning on JetClass-II or on JetClass, the self-supervised network is more accurate than one trained from scratch and less accurate than those
+available? Does it appear on other datasets and signals? What does an additional mass target bring? And how far does a network come without labels? We find that fine-tuning recovers most of the accuracy that coarse labels cost if many labeled jets are available, and only a small part of it if they are few. Even with many,
+the separation of bottom from charm stays clearly worse. On two standard benchmarks the choice of labels makes no significant difference after fine-tuning. After fine-tuning on JetClass-II or on JetClass, the self-supervised network is more accurate than one trained from scratch and less accurate than those
 pretrained on any of the nested label sets.

@@ -406,7 +406,7 @@ def big_table(data: pathlib.Path, ssl: list = ()) -> str:
              (r"\VSslName{}", "Ssl"), ("untrained network", "Init"), ("trained from scratch", "Scratch")]
     rows = [(name, a) for name, a in rows if any(a in s for s in sets.values())]
     cell = lambda p, w, a: big_cell(sets[p, w][a]["mean"], sets[p, w][a]["sd"]) if a in sets[p, w] else "--"      # noqa: E731
-    over = {"FlavZero": r"\multicolumn{7}{@{}l}{\Kcoarse{}-class groupings that treat the four-quark decays differently} \\" + "\n"}       # the block's heading
+    over = {"FlavZero": r"\multicolumn{7}{@{}l}{\Kcoarse{} classes, flavor-boundary groupings of the four-quark decays} \\" + "\n"}       # the block's heading
     body = [over.get(a, "") + f"{name} & " + " & ".join(cell(p, w, a) for p, _, w in cols) + r" \\" for name, a in rows]
     ratio = r"\Kfull{} / \Kcoarse{} classes & " + " & ".join(rf"\VBigRatio{w}{p}FullCoarse" for p, _, w in cols) + r" \\"
     return "\n".join((

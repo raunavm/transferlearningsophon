@@ -63,6 +63,10 @@ KEEPS, MERGES = r"\checkmark", "--"
 
 N_PARAMS_188 = 2_304_682      # RW-C 2a, see VParamsMillion
 TEST_BINOMIAL = {"Top": (404_000, 0.9400), "Qg": (200_000, 0.8433)}    # RW-C 2d: test jets, accuracy
+# the test sample's SD (points) of the difference of two fine-tuned models' mean accuracies on the same jets, from their
+# per-jet decisions: the largest of 188, 17 and self-supervised minus scratch and 188 minus 17 (29 Dec, three runs each)
+TEST_PAIRED = {"Top": 0.0164, "Qg": 0.0312}
+TEST_JC1 = 2_000_000                                                    # the first test jets of JetClass, fine-tuned cells
 
 
 def class_maps(root: pathlib.Path) -> dict:
@@ -145,9 +149,9 @@ TABLE1_CAPTION = (r"\textbf{The pretraining label sets and what they tell apart.
                   r"they separate part of them, and a dash that they separate none. The random groupings sort the decays into classes at "
                   r"random. In their row, ``some'' holds for each grouping, and a count gives how many separate the "
                   r"two decays. For decays to four quarks, each decay with $b$ and without $c$ quarks is compared with the same "
-                  r"decay with $c$ quarks instead. The flavor-boundary groupings are the three that treat these decays differently. "
-                  r"Their random split keeps decays together that differ only in $b$ and $c$. Both splits also move the same "
-                  r"\VFlavOneBackN{} other classes, so that the labels stay similar in size. "
+                  r"decay with $c$ quarks instead. The flavor-boundary groupings differ in how they treat these decays. "
+                  r"The split at random never separates decays that differ only in $b$ and $c$. Both splits also move the same "
+                  r"\VFlavOneBackN{} other classes to keep the labels similar in size. "
                   r"The mass target adds the jet mass as a second quantity to predict.%s The last column counts the trained networks.")
 TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others.")
 FLAV_ROWS = (("FLAV_F0", "four-quark decays in one label"), ("FLAV_F1R", "four-quark decays split at random"),
@@ -223,7 +227,7 @@ def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
          r"Pretraining & Classes & $e$ from $\mu$ & from $X\to c\bar c$ & four quarks & QCD jets & Runs \\",
          r"\midrule", block("Nested label sets"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
          r"\midrule", block("Random groupings"), row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"),
-         r"\midrule", block("17-class groupings that treat the four-quark decays differently"),
+         r"\midrule", block("Flavor-boundary groupings of the four-quark decays"),
          *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
          r"\midrule", block("Labels and a mass target"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
          *([r"\midrule", block("No labels"), rf"\quad {SS.SSL_LABEL} & \multicolumn{{5}}{{c}}{{no labels}} & {ssl} \\"] if ssl else []),
@@ -509,7 +513,8 @@ def tables23(got: dict, maps: dict) -> tuple:
                 r"JetClass-II and the ten classes of JetClass, and the separation of top-quark jets (signal) from QCD jets and of quark jets "
                 r"(signal) from gluon jets. Rej$_{30\%}$ is the background rejection, the inverse of the share of background jets kept, at "
                 r"30\% signal efficiency. Higher is better in every column. All rows use \VProbeNTrain{} labeled jets of "
-                r"JetClass-II, \FtSizeESix{} of JetClass and the full training sets of the two binary tasks. Entries give the "
+                r"JetClass-II, \FtSizeESix{} of JetClass and the full training sets of the two binary tasks. Inputs that the binary tasks lack are replaced by random "
+                r"or average values for the linear probe and by zeros for fine-tuning. Entries give the "
                 r"mean $\pm$ one standard deviation over \VRunsWord{} runs or the \VRandWord{} random groupings.", "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe on the class token, frozen network"),
                  *light(lp_body), r"\midrule", block(FT_BLOCK), *light(body), r"\bottomrule", r"\end{tabular}"])
@@ -821,6 +826,8 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
     # at the 188-class models' accuracy, on the test sets' sizes (rwc-facts-raunav)
     for w, (n, acc) in TEST_BINOMIAL.items():
         out[f"VTestSd{w}Pts"] = f"{100 * (acc * (1 - acc) / n) ** 0.5:.2f}"
+        out[f"VTestDiff{w}Pts"], out[f"VTestN{w}"] = f"{TEST_PAIRED[w]:.3f}", MT.fmt_int(n)
+    out["VTestNJcOne"] = MT.fmt_int(TEST_JC1)
     for w, m in (("Acc", "accuracy"), ("Auc", "AUC")):
         head = f"JetClass, {m}, {R.HEADING['lp']}, label sets"
         out[f"VZLpJcOneCoarse{w}"] = f"{abs(r.z(head, 'R16_Q1', 'L188')):.2f}"

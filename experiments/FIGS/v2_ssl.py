@@ -69,7 +69,12 @@ def settings(root: pathlib.Path) -> dict:
     num = lambda f, k: float(re.search(rf"^{k} = ([\d.]+)", code[f], re.M)[1])                      # noqa: E731
     lr = float(re.search(r"--start-lr[ =]+([\d.e-]+)", (root / SSL_SPEC).read_text())[1])
     exp = math.floor(math.log10(lr))
-    return {"VSslMaskPct": f"{100 * num('mpm.py', 'DEFAULT_MASK_RATE'):g}", "VSslIdWeight": f"{num('mpm_cfm.py', 'ID_WEIGHT'):g}",
+    dec = {k: int(num("mpm.py", f"DEFAULT_DEC_{k}")) for k in ("LAYERS", "HEADS", "DIM")}      # run 1's job sets none of them
+    classes = len(re.search(r"^ID_CLASSES = \((.*?)\)", code["mpm.py"], re.M | re.S)[1].split(","))
+    word = {2: "two", 3: "three", 4: "four", 6: "six", 8: "eight"}
+    return {"VSslDecLayersWord": word[dec["LAYERS"]], "VSslDecHeadsWord": word[dec["HEADS"]], "VSslDecDim": str(dec["DIM"]),
+            "VSslFlowLayersWord": word[int(num("mpm_cfm.py", "N_BLOCKS"))], "VSslIdClassesWord": word[classes],
+            "VSslMaskPct": f"{100 * num('mpm.py', 'DEFAULT_MASK_RATE'):g}", "VSslIdWeight": f"{num('mpm_cfm.py', 'ID_WEIGHT'):g}",
             "VSslSmoothing": f"{num('mpm_cfm.py', 'ID_LABEL_SMOOTHING'):g}", "VSslHidden": f"{num('mpm_cfm.py', 'HIDDEN'):g}",
             "VSslLr": rf"\ensuremath{{{lr / 10 ** exp:g}\times10^{{{exp}}}}}"}
 

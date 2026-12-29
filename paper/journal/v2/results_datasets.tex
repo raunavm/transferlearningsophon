@@ -1,26 +1,24 @@
 \subsection{Other datasets and signals}\label{sec:transfer}
 
-So far we have tested the networks on the kind of jets on which they were pretrained. Would the choice of labels also show on the standard benchmarks? It
-does not. After fine-tuning, the models pretrained on labels do not differ significantly from each other in accuracy or background rejection, neither for top tagging nor for quark--gluon discrimination
+So far we have tested the networks on the kind of jets on which they were pretrained. On the standard benchmarks the choice of labels makes much less of a difference. After fine-tuning, the models pretrained on labels do not differ significantly from each other in accuracy or background rejection, neither for top tagging nor for quark--gluon discrimination
 (table~\ref{tab:finetuned}). Pretraining itself helps, since the model pretrained on \Kfull{} classes is significantly more accurate than a network trained from scratch on both tasks. But a study that used only these two tasks would
 conclude that the detail of the labels is unimportant.
 
 \input{tables/table2}
 
-We see two possible reasons and cannot decide between them. The benchmark files lack the displacement of the tracks, so that a network which has learned to use it for
-heavy flavor cannot show this here. The tasks may also need only features that every label set teaches. The linear probe points in this direction, because its accuracy is only a few percentage points lower
-on an untrained network. For top tagging it also reverses an earlier result, since the nested \Kcoarse{} classes are now significantly better than the random groupings. A
-set of labels that is better for one task can be worse for another.
+We see two possible reasons and cannot decide between them. The tasks may need only features that every label set teaches. The benchmark files also lack inputs that the networks used in pretraining, above all the displacement of the tracks,
+so that a network which has learned to use it for heavy flavor cannot show this here. On top tagging our pretraining indeed gains less than the published one of the Particle Transformer, which used only the inputs of the
+benchmark (table~\ref{tab:published}). With the linear probe the labels do make a difference for top tagging, and it reverses an earlier result, since the nested \Kcoarse{} classes are now significantly better than the random groupings.
+Here the probes receive random values in the place of the missing inputs, to which networks with different labels may react differently, so this order need not come from the task itself.
 
 JetClass provides all inputs, and some of its classes differ only in their heavy flavor. Here the cost of coarse labels appears again, although it is small. After fine-tuning on the largest sample, the
 nested \Kcoarse{} classes lead to an accuracy \absv{\VPdFtJcOneAccCoarseFull} percentage points below that of \Kfull{} classes, which is significant. With the linear probe the difference in accuracy is not significant, but
 figure~\ref{fig:transfer}(e) shows that $H\to c\bar c$ and $H\to b\bar b$ lose the most, the two classes that call for a distinction between $b$ and $c$ quarks. After fine-tuning the losses are smaller and spread over more
-classes (figure~\ref{fig:transfer}(f)). The random groupings lose most of the lead that they have on JetClass-II. With the linear probe they are significantly less accurate on JetClass than
+classes (figure~\ref{fig:transfer}(f)). The random groupings lose the lead that they have on JetClass-II with the linear probe. They are significantly less accurate on JetClass than
 the sets with \Kfull, \Kres{} and \Kmid{} classes and do not differ significantly from the nested \Kcoarse{} classes. After fine-tuning they are ahead of the nested \Kcoarse{} classes again, by a small but significant amount.
 
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
-The last question is the one that matters for a search. Does a network pretrained on detailed labels also select a signal better that none of its labels
-describes? We separate two resonance decays from QCD jets with the frozen networks (figure~\ref{fig:transfer}(a--d)). For $X\to b\bar b$ JetClass-II has a class of its own, and the comparison shows how
+A search may look for a signal that none of the pretraining labels describes. We therefore separate two resonance decays from QCD jets with the frozen networks (figure~\ref{fig:transfer}(a--d)). For $X\to b\bar b$ JetClass-II has a class of its own, and the comparison shows how
 much of this knowledge survives when the class is merged with others. \pending{result on $X\to b\bar b$ for all models: larger samples being evaluated} For $X\to bs$ there is no
 class, and the network has to combine what it has learned from other decays with bottom and strange quarks. \pending{result on $X\to bs$ for all models: larger samples being evaluated}

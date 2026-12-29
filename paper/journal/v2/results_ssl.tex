@@ -1,9 +1,9 @@
 \subsection{No labels}\label{sec:sslresults}
 
-How far does a network come if it is pretrained without any label? We compare the self-supervised model with the coarsest labels on one side and with no pretraining
+The last model is pretrained without any label. We compare it with the coarsest labels on one side and with no pretraining
 on the other, and we start with the frozen network. The attentive probe identifies the \Kfull{} classes of JetClass-II significantly less accurately than for any of the nested label sets and the random groupings, but far more
 accurately than for an untrained network. A linear probe on the mean of the particle tokens also places it significantly below all of them, on JetClass-II as well as on JetClass (table~\ref{tab:mlpgap}). With our settings, masked particle modeling
-thus teaches the network something about the decays, but less than even the \Kcoarse{} coarse classes do. The difference is especially clear when the network has to tell bottom from charm. At 90\% bottom efficiency, the attentive probe of the
+thus teaches the network something about the decays, but less than even the \Kcoarse{} nested classes do. The difference is especially clear when the network has to tell bottom from charm. At 90\% bottom efficiency, the attentive probe of the
 self-supervised model accepts \mean{\VSslBigMoreAttnBb} times as much charm as that of the model with the nested \Kcoarse{} classes (table~\ref{tab:bigrejection}), although neither of the two was
 ever asked to separate these decays.
 
@@ -15,7 +15,7 @@ The separation of bottom from charm shows the same order. The fine-tuned self-su
 The advantage of any pretraining should be largest when labeled jets are few, so the smaller samples are where a model without labels could be most useful. \pending{self-supervised model with fewer labeled jets on JetClass-II and JetClass, and its control with new class-attention blocks: being trained}
 
 On JetClass, a different sample with other classes, we find the same order. With the largest sample, the fine-tuned self-supervised model is significantly more accurate than a network trained from scratch and
-significantly less accurate than the models pretrained on any of the nested label sets (figure~\ref{fig:finetune}). Its class-attention blocks have not been pretrained, but this alone does not explain why it stays behind. When the
+significantly less accurate than the models pretrained on any of the nested label sets (figure~\ref{fig:finetune} and table~\ref{tab:size}). Its class-attention blocks have not been pretrained, but this alone does not explain why it stays behind. When the
 model with the nested \Kcoarse{} classes also starts fine-tuning with new class-attention blocks, it remains significantly more accurate than the self-supervised one (appendix~\ref{app:fresh}).
 
 On the two standard benchmarks this pretraining brings no gain. For quark--gluon discrimination the accuracy does not differ significantly from that of a

@@ -19,7 +19,7 @@ the standard deviations of both models over their runs and the uncertainty of th
 A run is one pretraining with its own seed. We give each result as the mean and the standard deviation over the runs of a model, all measured on the
 same test jets. There are \VRunsWord{} runs for each nested label set\ifdefined\VSslName, each flavor-boundary grouping and the self-supervised
 model\else{} and each flavor-boundary grouping\fi. The \VRandWord{} random groupings have one run each, so their standard deviation also contains the
-differences between groupings. With only \VMassRunsWord{} runs for each model with a mass target, we give values and uncertainties there but call no difference
+differences between groupings. For the difference between two nested label sets we quote the standard deviation over pairs of runs with the same seed, but whether it is significant is always decided by the rule above. With only \VMassRunsWord{} runs for each model with a mass target, we give values and uncertainties there but call no difference
 significant.
 
 Which source dominates depends on the quantity. For the charm rejection of the fine-tuned model with \Kfull{} classes, the few charm jets that pass give an

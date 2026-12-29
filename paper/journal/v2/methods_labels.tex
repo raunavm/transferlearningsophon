@@ -15,12 +15,13 @@ that they share and see the same jets in the same order. Table~\ref{tab:sets} li
 \paragraph{Nested label sets.} Figure~\ref{fig:design} shows how we remove detail from the labels in three steps. We first merge all QCD jets into
 one class, which leaves \Kres{} classes. We then treat electrons and muons alike and describe the quarks of a decay only by the heaviest one,
 which is a bottom quark, a charm quark or a light quark or gluon. This leaves \Kmid{} classes. Finally we ignore quark flavor
-altogether and obtain \Kcoarse{} classes. Only in this last step do $X\to b\bar b$ and $X\to c\bar c$ receive the same label.
+altogether and obtain \Kcoarse{} classes, which figures and tables simply call ``\Kcoarse{} classes''. Only in this last step do $X\to b\bar b$ and $X\to c\bar c$ receive the same label.
 
 \paragraph{Random groupings.} A set with fewer labels also changes which decays share one. To separate the two effects, we sort the
 \LitJetClassTwoNResonantClasses{} resonance classes at random into \RandVtwoNResGroups{} groups and keep one class for QCD jets, which again gives
 \Kcoarse{} classes. We do this \VRandWord{} times and pretrain one model on each grouping. The groups are about as large as those of the nested set,
-and we prefer groupings that separate the decays that the nested set merges (appendix~\ref{app:random}).
+and we prefer groupings that separate the decays that the nested set merges. We also select the groupings such that each of \RandVtwoNPairs{} pairs of decays shares a label in two or three of them, so that both cases can be compared.
+One of these pairs is $X\to b\bar b$ and $X\to c\bar c$ (appendix~\ref{app:random}).
 
 \paragraph{Flavor-boundary groupings.} Labels can also separate two flavors in some decays and not in others. We therefore ask whether a label
 that tells $b$ from $c$ quarks in one kind of decay helps with another kind. In three further sets of \Kcoarse{} classes, $X\to b\bar b$ and

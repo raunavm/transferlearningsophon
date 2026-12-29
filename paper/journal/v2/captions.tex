@@ -29,12 +29,12 @@ Colors give the labels used in pretraining on JetClass-II. Every network then le
 the frozen class token (a,c) or by fine-tuning (b,d).
 \CapNested{} \CapRandom{} The \Kcoarse{} nested classes and the groupings in (c,d), called flavor-boundary groupings, give $X\to b\bar b$ and
 $X\to c\bar c$ one label. The random split keeps decays together that differ only in $b$ and $c$.
-Lower panels show each curve divided by the mean for \Kfull{} classes. Vertical lines mark 90\% efficiency.
+Lower panels show each curve divided by the mean for \Kfull{} classes, so that a ratio of one half means twice as much charm. Vertical lines mark 90\% efficiency.
 Bands show one standard deviation over \CapRunsRandom. Lines without a band in (c,d) repeat the means of (a,b).}
 \newcommand{\FigFourCaption}{\textbf{Accuracy after fine-tuning on fewer labeled jets.} Colors give the labels used in pretraining on JetClass-II. \CapNested\CapSsl{}
 Each network gets a new classification head and is trained on the number of labeled jets on the horizontal axis. Networks trained from scratch
 see only these jets. Test jets are not used in training. Higher is better.
-The largest JetClass-II sample holds \VProbeNTrain{} jets. Lower panels show the difference to the model pretrained on \Kfull{} classes with the same seed.
+The largest JetClass-II sample holds \VProbeNTrain{} jets. Lower panels show the difference to the model pretrained on \Kfull{} classes with the same seed and leave out the networks trained from scratch.
 Bands show one standard deviation over \CapRuns. \pending{self-supervised model: smaller samples still being trained}}
 \newcommand{\FigFiveCaption}{\textbf{Transfer to resonances and to JetClass.} Rows of (a--d) give the labels used in pretraining on JetClass-II.
 \CapNested{} \CapRandom\CapSsl{}
