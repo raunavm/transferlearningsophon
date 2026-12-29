@@ -55,6 +55,7 @@ def test_a_spec_is_well_formed(run, a100, name, needs, what, text):
     assert gpu == ({"nvidia.com/a100": "1"} if a100 and name.startswith("ft-") else {"nvidia.com/gpu": "1"} if "(GPU" in what else {})
     # nothing of the label-only or flavor runs, except where the pattern reads the shared test labels
     left = text.replace("/data/results/eval/v2_linprobe_bal/mtx-l188-s1/jc2bal/test/best70/label188.npy", "")
+    left = left.replace('case " l162-s1b r16q1-s2 " in', "")      # an old list of the pattern: both its answers are empty
     assert not re.search(r"flavf|\bmtx-l188-s|\bmtx-r16q1-s|\bl188-s\d|\br16q1-s\d", left)
 
 
@@ -126,12 +127,8 @@ def test_the_commands_are_the_patterns(run):
             assert a.count(" --pooled") == 0 and b.count("--no-pooled") == 1
             assert a.replace(f"[ -f {G.E.OLD_EX}/mtx-{m}/qcd/eval/best70/pooled.npy ] && ", "") == b.replace(" --no-pooled", "")
         else:
-            keep, skip = [], 0
-            for ln in a.splitlines():
-                skip = 2 if "/fits/pooled/" in ln else skip
-                keep += [] if skip else [ln]
-                skip = max(0, skip - 1)
-            assert "\n".join(keep).strip() == b.strip()
+            a, n = re.subn(r"(?m)^\[ -f \S*/fits/pooled/.*\n.*\n", "", a)
+            assert n == 2 and a == b
 
 
 def test_a_pattern_that_changed_is_refused():
