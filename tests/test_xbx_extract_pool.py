@@ -24,7 +24,7 @@ def test_every_model_runs_the_commands_of_its_own_spec():
         stem = m[0].removeprefix("mtx-")
         text = P.script(stem)
         assert P.run_name(stem) == m[0] and f"--run-dir /data/results/mtx_v2/{m[1]}" in text or "init" in stem
-        assert text.count("\nextract ") == 7 and f"--checkpoints {m[5]}" in text and "git clone" not in text
+        assert text.count("\nextract x") + text.count("\nextract qcd") == 7 and f"--checkpoints {m[5]}" in text and "git clone" not in text
 
 
 def test_a_claim_is_exclusive_until_it_is_stale(tmp_path):
