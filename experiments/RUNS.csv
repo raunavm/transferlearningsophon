@@ -4786,3 +4786,8 @@ xbx-ext-pool1-raunav,2026-12-29T19:37Z,running,"features of the same 31 models, 
 mtx2-tests-xra-0020cfa-raunav,2026-12-29T19:39Z,running,"resonance switch, small tests",experiments/MTX/k8s/v2/tests/job-mtx2-tests-xra-0020cfa-raunav.yaml
 mtx2-tests-xrb-0020cfa-raunav,2026-12-29T19:39Z,running,paper with resonance test numbers,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xrb-0020cfa-raunav.yaml
 boot-ssl-ft-raunav,2026-12-29T19:40Z,running,"test-jet errors of the fine-tuned self-supervised runs, JetClass-II 1e6 (CPU; tag mtx-s5.02)",experiments/STATS/k8s/job-boot-ssl-ft-raunav.yaml
+mtx2-tests-sk2-f1e6801-raunav,2026-12-29T19:42Z,running,readout of the largest samples first,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sk2-f1e6801-raunav.yaml
+mtx2-tests-sk3-f1e6801-raunav,2026-12-29T19:42Z,running,readout of the largest samples first,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sk3-f1e6801-raunav.yaml
+mtx2-tests-xrc-412f793-raunav,2026-12-29T19:49Z,running,resonance switch in a copy of the paper,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xrc-412f793-raunav.yaml
+mtx2-tests-sk4-2994c43-raunav,2026-12-29T19:54Z,running,guard test repaired,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sk4-2994c43-raunav.yaml
+budget-readout-ssl-raunav,2026-12-29T19:57Z,running,"fine-tuned self-supervised cells at the largest samples, draft read-out (CPU; tag mtx-s5.06)",experiments/FT/k8s/budget/job-budget-readout-ssl-raunav.yaml
