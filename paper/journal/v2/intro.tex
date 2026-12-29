@@ -1,7 +1,7 @@
 \section{Introduction}\label{sec:intro}
 
 At the Large Hadron Collider (LHC)~\cite{lhc}, heavy particles such as the Higgs boson are often produced with so much momentum that all their decay products end up in a single jet. The particles inside the jet then
-have to tell us what it came from. Neural networks have become very good at this task~\cite{kogler,plehn}, and searches for boosted Higgs bosons decaying to bottom or charm quarks and for pairs of Higgs bosons
+have to tell us what it came from~\cite{kogler}. Neural networks have become very good at this task~\cite{plehn}, and searches for boosted Higgs bosons decaying to bottom or charm quarks and for pairs of Higgs bosons
 rely on them~\cite{cmshcc,cmshhbbbb}. Each analysis has its own signal and background, however, and a separate network for each of them needs a large sample of labeled jets.
 
 A foundation model promises to reduce this effort. One network is pretrained once on a large and general sample and then adapted to many tasks with few labeled examples~\cite{bommasani}. In language and vision, pretraining

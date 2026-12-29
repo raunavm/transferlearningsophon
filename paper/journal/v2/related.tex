@@ -2,7 +2,7 @@
 
 \paragraph{Pretraining for jets.} Networks for jets have been pretrained with and without labels. The Particle Transformer was pretrained on the ten classes of JetClass~\cite{part}, Sophon on the \Kfull{} classes of
 JetClass-II~\cite{sophon}, and OmniLearned on a still larger set of classes that includes those of JetClass-II~\cite{omnilearned}. The CMS experiment uses the outputs of a network with many fine classes for its
-analyses~\cite{glopartdp}. Without labels, networks have been trained to predict hidden particles~\cite{mpm,mpmtok}, to generate the particles of a jet one after another~\cite{omnijet,omnijetmpm} or to predict the internal description of one part of a
+analyses~\cite{glopartdp}. Without labels, networks have been trained to predict hidden particles~\cite{mpm,mpmtok}, to generate the particles of a jet one after another~\cite{omnijet}, to do both at once~\cite{omnijetmpm} or to predict the internal description of one part of a
 jet from another~\cite{hepjepa}. The last approach has also been combined with labels~\cite{superjepa}. Pretraining and fine-tuning a tagger for a new task can also improve an entire analysis chain~\cite{vigl}. In most of these studies the labels are given, and the question is how to use a
 pretrained network. We ask how the labels should be chosen.
 
