@@ -223,6 +223,48 @@ def test_a_run_trains_and_resumes_exactly(gen_data, tmp_path, monkeypatch):
     tp._eq(a, b)
 
 
+@tp.needs_0417
+def test_the_exported_branches_are_the_runs_own(gen_data, tmp_path):
+    import json
+
+    import export_branch as eb
+    opts = {"num_classes": 17, "fc_params": [(512, 0.1)]}
+    dc0, _, X0, _, _ = _one_batch(gen_data, "R16_Q1")
+    dc, inputs, _, _, _ = _one_batch(gen_data, "R16_Q1_GEN")
+    net, _ = pv.build_model(str(ROOT / "experiments/MTX/ParT_sophon_arch_gen.py"), dc, opts, {"trunk_init": 11, "head_init": 22})
+    net.eval()
+    run = tmp_path / "mtx-r16q1gen-s2"
+    (run / "metrics").mkdir(parents=True)
+    for e in range(70, 80):
+        (run / f"metrics/epoch-{e:03d}.json").write_text(json.dumps({"epoch": e, "selection": {"value": 1.0 if e == 76 else 0.5}}))
+    (run / "best_window_epoch.json").write_text(json.dumps({"epoch": 76, "window": [70, 79], "metric": "m"}))
+    for f in ("best_epoch.json", "recipe.json"):
+        (run / f).write_text("{}")
+    torch.save(net.state_dict(), run / "net_epoch-76_state.pt")
+    with pytest.raises(SystemExit, match="not a finished run"):
+        eb.export(run)
+    (run / "DONE").write_text("{}")
+    cont, cls = eb.export(run)
+    assert (cont.name, cls.name) == ("mtx-r16q1gcont-s2", "mtx-r16q1gcls-s2")
+    got = {}
+    for d in (cont, cls):
+        plain, _ = pv.build_model(str(ROOT / "experiments/MTX/ParT_sophon_arch_mtx.py"), dc0, opts, {"trunk_init": 1, "head_init": 2})
+        plain.load_state_dict(torch.load(d / "net_epoch-76_state.pt", weights_only=True), strict=True)
+        plain.eval()
+        seen = []
+        plain.mod.fc.register_forward_pre_hook(lambda _m, a: seen.append(a[0]))
+        got[d] = plain(*[X0[k] for k in dc0.input_names]).detach(), seen[0]
+        assert (d / "DONE").exists() and eb.ft_v2.window_best(d)["epoch"] == 76
+    z_cls, z_cont = net.branches(*inputs[1:4])
+    torch.testing.assert_close(got[cont][1], z_cont, rtol=0, atol=0)
+    torch.testing.assert_close(got[cls][1], z_cls, rtol=0, atol=0)
+    torch.testing.assert_close(got[cls][0], net(*inputs[:4]), rtol=0, atol=0)
+    assert not got[cont][0].any() and not torch.equal(z_cls, z_cont)
+    before = (cont / "net_epoch-76_state.pt").stat().st_mtime_ns
+    eb.export(run)
+    assert (cont / "net_epoch-76_state.pt").stat().st_mtime_ns == before
+
+
 def test_the_options_belong_together(tmp_path):
     ns = pv.build_parser().parse_args(["--seed", "1", "--out", "x", "--data-train", "a", "--data-val", "b",
                                        "--data-config", "c", "--network-config", "n", "--samples-per-epoch", "1",
