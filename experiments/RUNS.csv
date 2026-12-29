@@ -4834,7 +4834,7 @@ mtx2-tests-ba-04b65ab-raunav,2026-12-29T22:10Z,running,opening-angle readout,exp
 xbx-ext-fit-l162-s1-raunav,2026-12-29T22:10Z,running,probes of l162-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l162-s1-raunav.yaml
 mtx2-tests-bb-67792c5-raunav,2026-12-29T22:14Z,running,opening-angle readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-bb-67792c5-raunav.yaml
 mtx2-tests-gm3-652f94a-raunav,2026-12-29T22:14Z,failed (out of memory; repeated as gm5),exported branches,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm3-652f94a-raunav.yaml
-mtx2-l188gen-s1-trial1-a100opp-raunav,2026-12-29T22:18Z,running,"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its copy in the other queue)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-a100opp-raunav.yaml
+mtx2-l188gen-s1-trial1-a100opp-raunav,2026-12-29T22:18Z,deleted (never started; the other copy runs),"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its copy in the other queue)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-a100opp-raunav.yaml
 mtx2-l188gen-s1-trial1-gpu-raunav,2026-12-29T22:18Z,deleted (never started),"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its copy in the other queue)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-gpu-raunav.yaml
 mtx2-tests-bc-6984696-raunav,2026-12-29T22:18Z,running,opening-angle readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-bc-6984696-raunav.yaml
 xbx-ext-angle-raunav,2026-12-29T22:20Z,done (8 models; apply again when more features are in),opening angle of the two b quarks from stored features (CPU; tag mtx-xbx.3),experiments/XBS/k8s/ext/job-xbx-ext-angle-raunav.yaml
@@ -4845,5 +4845,6 @@ mtx2-l188gen-s1-trial1-any-raunav,2026-12-29T22:36Z,running,"generator matching:
 mtx2-tests-gm6-de4affe-raunav,2026-12-29T22:36Z,running,generator matching: training and exact resume (gm4 lost its node),experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm6-de4affe-raunav.yaml
 mtx2-tests-gm7-de4affe-raunav,2026-12-29T22:36Z,done (46 passed),job specs after the smaller requests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm7-de4affe-raunav.yaml
 mtx2-tests-ge1-22ef84d-raunav,2026-12-29T22:37Z,failed (26, mistakes in the new test; repeated as ge3),evaluation jobs of the generator matching runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge1-22ef84d-raunav.yaml
-mtx2-tests-ge2-22ef84d-raunav,2026-12-29T22:37Z,running,"resonance fits, large samples after the generator matching additions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge2-22ef84d-raunav.yaml
+mtx2-tests-ge2-22ef84d-raunav,2026-12-29T22:37Z,out of memory in the old export test after 86 passed; repeated in part as ge4,"resonance fits, large samples after the generator matching additions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge2-22ef84d-raunav.yaml
 mtx2-tests-ge3-0f06301-raunav,2026-12-29T22:41Z,done (293 passed),"evaluation jobs of the generator matching runs, tests repaired",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge3-0f06301-raunav.yaml
+mtx2-tests-ge4-ac0e953-raunav,2026-12-29T23:22Z,running,evaluation jobs and export test after merging gen-match (ge2 ran out of memory in the old export test),experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge4-ac0e953-raunav.yaml
