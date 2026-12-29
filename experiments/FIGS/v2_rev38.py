@@ -931,8 +931,8 @@ AUX_MAIN_CAPTION = (
     r"and the jet mass. The mass resolution is half the central 68\% range of the estimated over the true jet mass, relative to "
     r"its median, for a small network that reads the class token of the frozen network. Fine-tuning trains the whole "
     r"network on \VProbeNTrain{} labeled jets of JetClass-II with \Kfull{} classes or on \FtSizeESix{} of JetClass with ten classes. "
-    r"The rejection of $X\to c\bar c$ jets, the inverse of the share kept, belongs to a linear probe on the frozen class token that keeps 90\% of the "
-    r"$X\to b\bar b$ jets. Entries give the mean $\pm$ one standard deviation over @without@ runs without and @with@ with the mass "
+    r"The rejection of $X\to c\bar c$ jets is the inverse of the share kept when 90\% of the $X\to b\bar b$ jets are kept, for a linear "
+    r"probe on the frozen class token that is trained on these two decays alone. Entries give the mean $\pm$ one standard deviation over @without@ runs without and @with@ with the mass "
     r"target.")
 
 

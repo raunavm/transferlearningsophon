@@ -137,9 +137,10 @@ def v2_style() -> None:
     S.use_style5(simplify=True)
 
 
-def _heading(fig, top: float, text: str) -> None:
-    """A bold heading over the rows of panels that belong together, its top edge top cm from the figure's top."""
-    fig.text(0.5, 1 - top / (fig.get_figheight() / S.CM), text, ha="center", va="top", fontsize=S.LABEL_PT5,
+def _heading(fig, top: float, text: str, x: float = 0.5) -> None:
+    """A bold heading over the rows of panels that belong together, its top edge top cm from the figure's top, centred
+    at the share x of the width."""
+    fig.text(x, 1 - top / (fig.get_figheight() / S.CM), text, ha="center", va="top", fontsize=S.LABEL_PT5,
              fontweight="bold")
 
 
@@ -1089,7 +1090,8 @@ def draw_fig8_jetclass(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-def _recall_panel(ax, size: float = PT_DOT, modes: tuple = JC1_RECALL, xlabel: bool = True) -> list:
+def _recall_panel(ax, size: float = PT_DOT, modes: tuple = JC1_RECALL, xlabel: bool = True,
+                  caps: float = 0.0) -> list:
     """Fig. 8's panel on ax: per JetClass class the paired recall change, 17 minus 188 classes, for each read-out in
     modes: linear probe (open, above the class's line) and fine-tuned (filled, below), or one read-out on the line (rule
     i, Fig. 5(c, d)); mean +- SD over seeds; a line at zero. Returns the legend keys."""
@@ -1100,7 +1102,7 @@ def _recall_panel(ax, size: float = PT_DOT, modes: tuple = JC1_RECALL, xlabel: b
     for k, (fname, name, filled) in enumerate(modes):
         for c, runs in enumerate(jc1_recall_change(fname)):
             _bar(ax, runs, c + (k - 0.5) * 2 * JC1_OFFSET * (len(modes) > 1), colour, filled=filled,
-                 marker=S.MARKERS[JC1_ARM], size=size)
+                 marker=S.MARKERS[JC1_ARM], size=size, caps=caps)
         handles.append(Line2D([], [], linestyle="none", marker=S.MARKERS[JC1_ARM], markersize=size, color=colour,
                               markerfacecolor=colour if filled else "white", label=name))
     ax.set_ylim(len(S.JC1_CLASSES) - 0.5, -0.5)
@@ -1801,8 +1803,8 @@ RANK_DOT, RANK_CAP = 5.0, 1.6
 BIG_LABEL = "Background rejection at 90% signal efficiency"
 BETTER = "higher is better"
 RANK_COLS = ((None, "Accuracy, 188 classes", f"Accuracy (%)\n{BETTER}"),          # RWGFIGS 2: (column key, heading, x label)
-             (BBCC, r"$X\to b\bar b$ against $X\to c\bar c$", f"{BIG_LABEL}\n{BETTER}"),
-             (QCD_B, r"QCD, $b$ against light", f"{BIG_LABEL}\n{BETTER}"))
+             (BBCC, r"$X\to b\bar b$ against $X\to c\bar c$", f"{BIG_LABEL}\n{BETTER}, logarithmic scale"),
+             (QCD_B, r"QCD, $b$ against light", f"{BIG_LABEL}\n{BETTER}, logarithmic scale"))
 # (macro word, name, filled): one row of panels per readout (user 21 Dec)
 EFF_MODES = (("Lp", "Linear probe", False), ("Attn", "Attentive probe", False), ("Ft", "Fine-tuned", True))
 EFF_MACRO = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "SCRATCH": "Scratch",
@@ -1915,7 +1917,7 @@ def _mode_grid(fig, left: float, top: float, w: float, unit: float, gap_c: float
             continue
         pad = 0.08 * (max(ends) - min(ends))
         grid[0][c].set_xlim(min(ends) - pad, max(ends) + pad)
-        grid[0][c].xaxis.set_major_locator(ticker.MaxNLocator(4, steps=[1, 2, 5, 10]))
+        grid[0][c].xaxis.set_major_locator(ticker.MaxNLocator(4, steps=[1, 2, 4, 10]))
         grid[0][c].xaxis.set_minor_locator(ticker.NullLocator())
     S.letter_panels([ax for row in grid for ax in row])
     c = 0                                     # one x label under each run of columns that share it
@@ -1935,7 +1937,7 @@ def draw_fig2_rankings(path: pathlib.Path) -> None:
     signal efficiency of the 188-way scores on the large samples (tab:bigrejection), log scales; the linear and the
     attentive probe (open), fine-tuned on 10^6 jets (filled) with trained from scratch; one x label per column under the
     bottom row, (b) and (c)'s shared."""
-    left, w, gap_c, gap_r, top, unit = 3.3, 3.62, 0.3, 0.75, 1.75, 0.45      # top: the key and the columns' headings
+    left, w, gap_c, gap_r, top, unit = 3.3, 3.62, 0.3, 0.75, 1.9, 0.45      # top: the key and the columns' headings
     ys = [RANK_SSL_Y if ssl_runs() and mode != "Lp" else RANK_Y[-1] for mode, *_ in EFF_MODES]
     fig = S.figure_cm(S.PRINT_W, top + sum(unit * (y + 1.2) + gap_r for y in ys) - gap_r + 1.5)
     _mode_grid(fig, left, top, w, unit, gap_c, gap_r, RANK_COLS, rank_values())
@@ -2003,7 +2005,7 @@ def _boundary(path: pathlib.Path, rows: list) -> None:
     of its mean. rows: (heading or None, two panels (title, curves[, nets, refs]), the row's nets, its refs); every row
     its heading, its own legend and two panels; one y range and one ratio range for all."""
     w, h, rh, gap, left = 6.1, 3.9, 1.7, 1.25, 1.2
-    head, leg, foot = 0.55, 0.95, 1.15                  # cm: a heading, a 9-pt legend's two rows, the x labels
+    head, leg, foot = 0.42, 0.95, 1.15                  # cm: a heading, a 9-pt legend's two rows, the x labels
     tops, y = [], 0.12
     for heading, *_ in rows:
         y += head * bool(heading)
@@ -2021,9 +2023,11 @@ def _boundary(path: pathlib.Path, rows: list) -> None:
             S.labels(ax, ylabel=None if k else r"Rejection of $X\to c\bar{c}$")
             S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=None if k else PAIR_RLABEL)
             axes, raxes, vals = axes + [ax], raxes + [rx], vals + v
-        S.fig_legend(fig, [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=REF_LW if n in refs else S.LW_CURVE,
-                                  label=S.LEGEND[n] + (" (reference)" if n in refs else "")) for n in nets],
-                     top_cm=top, ncol=4 if len(nets) > 5 else 3, columnspacing=1.4, handlelength=2.0)
+        keys = [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=REF_LW if n in refs else S.LW_CURVE,
+                       label=S.LEGEND[n] + (" (reference)" if n in refs else "")) for n in nets]
+        if refs:                                        # the references in the legend's last column
+            keys.insert(3, Line2D([], [], linestyle="none", label=" "))
+        S.fig_legend(fig, keys, top_cm=top, ncol=4 if len(nets) > 5 else 3, columnspacing=1.4, handlelength=2.0)
     R._y_range(axes)
     R._ratio_axis(raxes, vals, "log")
     for a in axes:
@@ -2095,7 +2099,7 @@ def draw_fig5_transfer(path: pathlib.Path) -> None:
     the frozen network, so that a mean-token result never shares a panel with a class-token one (resonance_values);
     (e, f) Fig. 8's recall change per JetClass class, 17 minus 188 classes of the same seed, linear probe (open) and
     fine-tuned (filled), a line at zero (_recall_panel). Mean +- SD over runs; one heading per dataset."""
-    left, gap, unit, head = 3.3, 0.4, 0.42, 0.65
+    left, gap, unit, head = 3.3, 0.4, 0.42, 0.45
     w = (S.PRINT_W - left - 0.3 - gap) / 2
     vals = resonance_values()
     rows = []
@@ -2108,7 +2112,7 @@ def draw_fig5_transfer(path: pathlib.Path) -> None:
     fig = S.figure_cm(S.PRINT_W, y_rec + head + 0.6 + h_rec + 1.5)
     H, mid = fig.get_figheight() / S.CM, (left + w + gap / 2) / S.PRINT_W
     marker = {**CURVE_MARKERS, SS.SSL: SSL_MARKER}
-    _heading(fig, 0.12, "Resonance against QCD, frozen network")
+    _heading(fig, 0.12, "Resonance against QCD, frozen network", mid)
     axes, top = [], 0.12 + head + 0.6
     for (tok, token), (nets, ys), h in zip(RES_TESTS, rows, hs):
         for k, (sig, name) in enumerate(RES_SIGNALS):
@@ -2130,12 +2134,12 @@ def draw_fig5_transfer(path: pathlib.Path) -> None:
     axes[0].xaxis.set_major_locator(ticker.MaxNLocator(6, steps=[1, 2, 5, 10]))
     axes[0].xaxis.set_minor_locator(ticker.NullLocator())
     fig.text(mid, 1 - (top - 0.75 + 0.6) / H, RES_XLABEL, ha="center", va="top", fontsize=S.LABEL_PT5)
-    _heading(fig, y_rec, "JetClass, recall of each class")
+    _heading(fig, y_rec, "JetClass, recall of each class", mid)
     cxs = []
     for k, (mode, title) in enumerate(zip(JC1_RECALL, ("Linear probe", "Fine-tuned"))):    # rule i: one test a panel
         cx = S.axes_cm(fig, left + k * (w + gap), y_rec + head + 0.6, w, h_rec,
                        **({"sharex": cxs[0], "sharey": cxs[0]} if cxs else {}))
-        _recall_panel(cx, size=RANK_DOT, modes=(mode,), xlabel=False)
+        _recall_panel(cx, size=RANK_DOT, modes=(mode,), xlabel=False, caps=RANK_CAP)
         S.title(cx, title)
         if k:
             cx.tick_params(axis="y", labelleft=False)

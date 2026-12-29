@@ -351,14 +351,14 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     monkeypatch.setattr(SS, "SHOW", True)
     now, L = _tables(got), SS.SSL_LABEL
     # Table 1: three runs on top of the paper's
-    assert _row(now["table1.tex"], L.capitalize())[0] == "--" and _row(now["table1.tex"], L.capitalize())[-1] == "3"
-    total = lambda t: int(_row(t["table1.tex"], "Total pretraining runs")[-1])      # noqa: E731
+    assert _row(now["table1.tex"], r"\quad " + L) == ["none", "--", "--", "--", "--", "3"]
+    total = lambda t: int(_row(t["table1.tex"], "Total")[-1])      # noqa: E731
     assert total(now) == total(before) + 3
     # Table 2: fine-tuned alone, every column; no row among the class token's linear probes (audit 21 Dec, 1e M1). Table C3
     # has its mean-token probe beside the label sets'
-    t2 = now["table2.tex"]
+    t2, was = (t["table2.tex"].split(r"\begin{tabular}")[1] for t in (now, before))      # the caption says why
     assert L not in t2.split(r"\textit{Fine-tuned}")[0] and "ttentive" not in t2
-    assert [ln for ln in t2.splitlines() if not ln.startswith(L + " & ")] == before["table2.tex"].splitlines()
+    assert [ln for ln in t2.splitlines() if not ln.startswith(L + " & ")] == was.splitlines()
     ssl3 = VR.ssl_values(got["R"], pulled, RUNS)
     assert {w: (round(sum(v) / 3, 6), len(v)) for w, v in ssl3.items()} == {"Pool": (30.3, 3), "Attn": (44.0, 3), "Ft": (37.0, 3)}
     runs = got["R"]._pooled(got["summary"][4])

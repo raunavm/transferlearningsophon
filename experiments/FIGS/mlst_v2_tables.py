@@ -139,13 +139,14 @@ def name(maps: dict, arm: str) -> str:
 
 # user 29 Dec: what each label set tells apart, read from the label maps, one row per flavor-boundary grouping
 TABLE1_CAPTION = (r"\textbf{The pretraining label sets and what they tell apart.} Each row is one way to pretrain the same "
-                  r"network on JetClass-II. Classes counts the labels for resonance decays plus those for QCD jets. A check "
+                  r"network on JetClass-II. The second column gives the number of labels for resonance decays plus that for QCD jets. A check "
                   r"mark means that the labels separate all jet types that differ only in the property named above the "
                   r"column, ``some'' that they separate part of them or do so in part of the five random groupings, and a dash that they separate none. The third property is compared "
-                  r"for decays to four quarks that contain either $b$ or $c$ quarks. The nested label sets merge the \Kfull{} "
+                  r"for decays to four quarks that contain $b$ or $c$ quarks but not both. The nested label sets merge the \Kfull{} "
                   r"classes step by step. The random groupings sort the decays into classes at random. The flavor-boundary "
                   r"groupings differ from each other only in the labels of the four-quark decays. The mass target adds the "
-                  r"jet mass as a second quantity to predict.%s Runs counts the trained networks.")
+                  r"jet mass as a second quantity to predict.%s The last column gives the number of trained networks, one for each "
+                  r"of the five random groupings.")
 TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others and uses no labels.")
 FLAV_ROWS = (("FLAV_F0", "one label"), ("FLAV_F1R", "split at random"), ("FLAV_F1", "split by $b$ quarks"))
 FOUR_QUARKS = re.compile(r"X_YY_[bcsq]{4}")
@@ -480,7 +481,7 @@ def tables23(got: dict, maps: dict) -> tuple:
     note = (r" The self-supervised model is pretrained without labels. It has no trained class token, so it appears only "
             r"in the lower block.") if ssl_per else ""
     t2 = _float(r"\textbf{Performance on the four datasets.} Rows name the pretraining on JetClass-II. The nested label sets "
-                r"of \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes merge the \Kfull{} classes step by step, and the random groupings "
+                r"of \Kfull, \Kres, \Kmid{} and \Kcoarse{} classes merge the \Kfull{} original classes step by step, and the random groupings "
                 r"sort the decays into \Kcoarse{} classes at random." + note + r" The linear probe is trained on the class token of "
                 r"the frozen network. Fine-tuning trains the whole network. The columns give the accuracy on the \Kfull{} classes of "
                 r"JetClass-II and the ten classes of JetClass, and the separation of top-quark jets from QCD jets and of quark jets "
@@ -488,7 +489,7 @@ def tables23(got: dict, maps: dict) -> tuple:
                 r"30\% signal efficiency. Higher is better in every column. Both tests use \VProbeNTrain{} labeled jets of "
                 r"JetClass-II, \FtSizeESix{} of JetClass and the full training sets of the two binary tasks. Entries give the "
                 r"mean $\pm$ one standard deviation over runs or random groupings. Sophon is a single published network "
-                r"pretrained on the \Kfull{} classes.", "tab:probes",
+                r"pretrained on the \Kfull{} classes, and the untrained network has random weights.", "tab:probes",
                 [r"\begin{tabular}{@{}l" + "c" * len(lp_cols) + "@{}}", r"\toprule", *LP_HEAD, block("Linear probe on the class token, frozen network"),
                  *lp_body, r"\midrule", block("Fine-tuned"), *body, r"\bottomrule", r"\end{tabular}"])
     t2 = t2.replace(r"\label{tab:probes}", r"\label{tab:probes}\label{tab:finetuned}")

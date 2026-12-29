@@ -36,18 +36,23 @@ def test_classes_and_the_class_of_xbb():
 
 
 def test_table1_rows():
-    """RW-D (user 2026-12-16): a design inventory, one row per kind of run, the run counts as schemes x runs and a
-    total the builder checks against 27; a wrong count stops the build."""
+    """User 29 Dec: one row per label set, the flavor-boundary groupings one by one, each with what its labels tell apart,
+    read from the label maps, and a total the builder checks against 27; a wrong count stops the build."""
     runs = {**{a: ["a", "b", "c"] for a in V.NESTED}, **{m: ["a", "b"] for m, _ in V.MASS},
             **{c: ["a"] for c in MAPS if c.startswith("RAND2_p")}, **{c: ["a", "b"] for c in V.FLAV}}
     tex = V.table1(MAPS, runs)
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
-    rows = [ln for ln in tex.splitlines() if ln.endswith(r"\\") and " & " in ln]
-    assert [ln.split(" & ")[0] for ln in rows] == [
-        "Label set", "188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
-        "Flavor-boundary groupings", "Mass regression", "Total pretraining runs"]
-    assert [ln.split(" & ")[-1].removesuffix(r" \\") for ln in rows[1:]] == [
-        "3", "3", "3", "3", r"5\,$\times$\,1", r"3\,$\times$\,2", r"2\,$\times$\,2", "27"]
+    rows = {c[0].removeprefix(r"\quad ").strip(): c[1:] for ln in tex.splitlines() if ln.startswith((r"\quad", "Total"))
+            for c in [ln.removesuffix(r" \\").split(" & ")]}
+    y, n = r"\checkmark", "--"
+    assert rows == {
+        "188 classes": ["161 + 27", y, y, y, y, "3"], "162 classes": ["161 + 1", y, y, y, n, "3"],
+        "43 classes": ["42 + 1", n, y, y, n, "3"], "17 classes": ["16 + 1", n, n, n, n, "3"],
+        "17 classes (random)": ["16 + 1", "some", "some", "some", n, r"5\,$\times$\,1"],
+        "one label": ["16 + 1", "some", n, n, n, "2"], "split at random": ["16 + 1", "some", n, n, n, "2"],
+        "split by $b$ quarks": ["16 + 1", "some", n, y, n, "2"],
+        "162 classes + mass target": ["161 + 1", y, y, y, n, "2"], "17 classes + mass target": ["16 + 1", n, n, n, n, "2"],
+        "Total": ["", "", "", "", "", "27"]}
     with pytest.raises(SystemExit):
         V.table1(MAPS, {**runs, "L188": ["a", "b"]})
 

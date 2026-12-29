@@ -10,7 +10,7 @@ V2 = Path(__file__).resolve().parents[2] / "paper/journal/v2"
 
 
 # (a float, a line above it): on the sheet only, never in the figure or the paper (user 29 Dec)
-SHEET_NOTE = (r"\\vfig\{fig5_transfer\}", "\\begin{center}\\textcolor{red}{Panels (a) to (d), the resonance numbers, are to be "
+SHEET_NOTE = (r"\\vfig\{fig5_transfer\}", "\\clearpage\n\\begin{center}\\textcolor{red}{Panels (a) to (d), the resonance numbers, are to be "
               "replaced when the running study is complete}\\end{center}\n")
 
 

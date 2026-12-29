@@ -286,8 +286,8 @@ def uncovered(text: str, summary) -> list:
     pool = [(abs(m), s) for _, _, m, s, _ in summary if s is not None]
     out = []
     for ln in text.splitlines():
-        for a, b in re.findall(r"([\d,]*\d(?:\.\d+)?)\s*±\s*([\d,]*\d(?:\.\d+)?)", ln):
-            x, y = float(a.replace(",", "")), float(b.replace(",", ""))
+        for a, less, b in re.findall(r"([\d,]*\d(?:\.\d+)?)\s*±\s*(<?)\s*([\d,]*\d(?:\.\d+)?)", ln):
+            x, y = float(a.replace(",", "")), 0.0 if less else float(b.replace(",", ""))      # "< 0.01": rounds to zero
             places = len(b.split(".")[1]) if "." in b else 0
             # a whole number rounded to tens or hundreds
             zeros = len(b) - len(b.rstrip("0")) if not places else 0

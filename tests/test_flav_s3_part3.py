@@ -196,9 +196,9 @@ def test_table1_counts_the_third_runs_on_top():
     runs = {**{a: ["a", "b", "c"] for a in T.NESTED}, **{m: ["a", "b"] for m, _ in T.MASS},
             **{c: ["a"] for c in T.class_maps(ROOT) if c.startswith("RAND2_p")}, **{c: ["a", "b", "c"] for c in T.FLAV}}
     maps = T.class_maps(ROOT)
-    rows = [ln for ln in T.table1(maps, runs, 3).splitlines() if ln.endswith(r"\\") and " & " in ln]
-    assert [ln.split(" & ")[-1].removesuffix(r" \\") for ln in rows[1:]] == [
-        "3", "3", "3", "3", r"5\,$\times$\,1", r"3\,$\times$\,3", r"2\,$\times$\,2", "30"]
+    rows = [ln for ln in T.table1(maps, runs, 3).splitlines() if ln.startswith((r"\quad", "Total"))]
+    assert [ln.split(" & ")[-1].removesuffix(r" \\") for ln in rows] == [
+        "3", "3", "3", "3", r"5\,$\times$\,1", "3", "3", "3", "2", "2", "30"]
     with pytest.raises(SystemExit):
         T.table1(maps, runs)
 
