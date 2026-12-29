@@ -1418,12 +1418,18 @@ GEN_QUEUES = {"a100": (GEN_A100, "nvidia.com/a100", None, GEN_ALL),
               "h200opp": (("NVIDIA-H200", "NVIDIA-H200-NVL"), "nvidia.com/h200", "opportunistic", GEN_ALL),
               "gpu": (("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40",
                        "NVIDIA-GeForce-RTX-4090", "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB"), "nvidia.com/gpu", None,
-                      GEN_NEAR)}
+                      GEN_NEAR),
+              "any": (("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40",
+                       "NVIDIA-GeForce-RTX-4090", "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB", "NVIDIA-L4", "NVIDIA-A10",
+                       "NVIDIA-TITAN-RTX", "Quadro-RTX-6000", "Quadro-RTX-8000"), "nvidia.com/gpu", None,
+                      GEN_ALL + ("us-east", "us-mountain"))}  # the trial only: 24 GB and more, anywhere in the US
 GEN_BAD_NODES = ("ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net",
                  "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-10.sdsc.optiputer.net", "ren-gp-argo-01.madren.org",
                  "hcc-nrp-shor-c6017.unl.edu")
 GEN_TRIAL_EPOCHS, GEN_TRIAL_SAMPLES = 3, 1_024_000
-GEN_JOB = dict(cpu="4", cpu_limit="4800m", mem="48Gi", bad_nodes=GEN_BAD_NODES)
+# measured on the self-supervised runs: 2 to 3 CPUs, 24 GiB of their own memory (the rest was page cache)
+GEN_JOB = dict(cpu="3", cpu_limit="3600m", mem="36Gi", bad_nodes=GEN_BAD_NODES)
+GEN_SMALL = dict(cpu="1", cpu_limit="1200m", mem="32Gi")     # queue any, the trial: whether it works, not how fast
 # One pod at a time per run directory. The holder rewrites LOCK every 30 s; a pod that finds one waits 100 s: a LOCK
 # that changed has a live holder and the pod leaves (exit HALT ends its Job), one that did not is a dead pod's.
 RUN_LOCK = """mkdir -p ${OUT}
@@ -1467,7 +1473,7 @@ def gen_specs(tag: str, runs=(1, 2, 3), queues=("a100",), trial: bool = False) -
                     name, [v2_script(arm, r, **kw)], gpus, tag,
                     f"v2 PRETRAINING -- {arm['num_classes']} classes and generator matching, run {r} (master seed {r})"
                     f"{', short trial' if trial else ''}, queue {q}.",
-                    pre=pre, regions=regions, resource=resource, priority=priority, **GEN_JOB)
+                    pre=pre, regions=regions, resource=resource, priority=priority, **(GEN_JOB | GEN_SMALL if q == "any" else GEN_JOB))
     return out
 
 
