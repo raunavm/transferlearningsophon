@@ -14,6 +14,10 @@ The separation of bottom from charm shows the same order. The fine-tuned self-su
 
 The advantage of any pretraining should be largest when labeled jets are few, so the smaller samples are where a model without labels could be most useful. \pending{self-supervised model with fewer labeled jets on JetClass-II and JetClass, and its control with new class-attention blocks: being trained}
 
-On JetClass, a different sample with other classes, we ask the same question. \pending{fine-tuned accuracy on JetClass, three runs, and its control: being trained} On the two standard benchmarks this pretraining brings no gain. For quark--gluon discrimination the accuracy does not differ significantly from that of a
+On JetClass, a different sample with other classes, we find the same order. With the largest sample, the fine-tuned self-supervised model is significantly more accurate than a network trained from scratch and
+significantly less accurate than the models pretrained on any of the nested label sets (figure~\ref{fig:finetune}). Its class-attention blocks have not been pretrained, but this alone does not explain why it stays behind. When the
+model with the nested \Kcoarse{} classes also starts fine-tuning with new class-attention blocks, it remains significantly more accurate than the self-supervised one (appendix~\ref{app:fresh}).
+
+On the two standard benchmarks this pretraining brings no gain. For quark--gluon discrimination the accuracy does not differ significantly from that of a
 network trained from scratch, and for top tagging it is slightly but significantly lower. For both benchmarks we use the learning rates of Ref.~\cite{part} for all models and did not search for a
 better one. \pending{selection of resonances with the frozen self-supervised model: larger samples being evaluated}

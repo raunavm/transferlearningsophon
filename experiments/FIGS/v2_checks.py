@@ -6,6 +6,7 @@
   fresh_cls/points.json   fine-tuning on the largest sample with the class token, the class-attention blocks and the final
                           normalization starting from random values, as they do for the self-supervised model: one run each
                           of the 188- and the nested 17-class model (appendix_ssl.tex)
+  fresh_cls/jetclass.json the same on the largest JetClass sample, three runs of the nested 17-class model
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ import pathlib
 import numpy as np
 import v2_readouts as RO
 
-SMALL, FRESH = "attn_small/points.json", "fresh_cls/points.json"
+SMALL, FRESH, FRESH_JC = "attn_small/points.json", "fresh_cls/points.json", "fresh_cls/jetclass.json"
 SIZES = (1_000, 10_000, 100_000, 1_000_000)
 WORD = {1_000: "EThree", 10_000: "EFour", 100_000: "EFive"}
 PROBES = (("attentive", "Attn", "Attentive probe on the particle tokens"), ("linear_probe", "Lin", "Linear probe on the class token"))
@@ -95,6 +96,27 @@ def fresh_macros(data: pathlib.Path, ft: dict) -> dict:
             out[f"VFreshAcc{a}{w}"] = f"{acc[w, a]:.2f}"
             out[f"VFreshEff{a}{w}"] = f"{100 * models[m][k]['bb_eff_at_1pct_cc']:.1f}"
     return out | {f"VFreshGap{w}": f"{acc[w, 'Full'] - acc[w, 'Coarse']:.2f}" for w in ("Stored", "Fresh")}
+
+
+def jetclass_control(data: pathlib.Path, stored: list, ssl_acc: list = (), scratch: list = (), test: bool = False) -> dict:
+    """The nested 17-class model's accuracy on the largest JetClass sample (%, mean +- SD over its three runs) from the
+    pretrained class-attention layers and from random ones. stored, ssl_acc, scratch: the fine-tuned accuracies (%) of that
+    model's runs, of the self-supervised model's and of training from scratch. Section 4.6 says that the self-supervised
+    model is significantly below the first two and above the third: else the build stops (TEST NUMBERS are not checked).
+    The test sample's terms are taken as independent, which is larger than the paired one."""
+    doc = _read(data / FRESH_JC)
+    runs = [doc["models"][f"mtx-r16q1-s{k}"] for k in (1, 2, 3)]
+    acc = {w: [100 * r[w]["accuracy"] for r in runs] for w in ("stored", "fresh")}
+    if np.abs(np.subtract(acc["stored"], stored)).max() > 1e-6:
+        raise SystemExit(f"FATAL: v2_checks: {FRESH_JC}: {acc['stored']}, the paper's own {stored}")
+    for name, ref, want in (("17 classes", stored, -1), ("17 classes, new layers", acc["fresh"], -1), ("scratch", scratch, 1)):
+        if len(ssl_acc) and not test:
+            m, r = np.mean(ssl_acc), np.mean(ref)
+            sigma = np.sqrt(np.var(ssl_acc, ddof=1) + np.var(ref, ddof=1) + sum(x * (100 - x) for x in (m, r)) / doc["n_jets"])
+            if want * (m - r) <= 3 * sigma:
+                raise SystemExit(f"FATAL: v2_checks: section 4.6 on JetClass does not hold: self-supervised minus {name} "
+                                 f"{m - r:+.2f} +- {sigma:.2f}")
+    return {f"VFreshJc{w}": rf"{np.mean(v):.2f}\,$\pm$\,{np.std(v, ddof=1):.2f}" for w, v in (("Stored", acc["stored"]), ("Fresh", acc["fresh"]))}
 
 
 def control_line(data: pathlib.Path, ssl_acc: list, sets: dict, test: bool) -> str:

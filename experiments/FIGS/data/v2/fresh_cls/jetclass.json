@@ -1,0 +1,60 @@
+{
+ "source": "/data/results/ft_v2/{fixed_rate,fresh_cls}/leg2/r16q1-s<k>/N1000000/s1: accuracy on the JetClass test jets",
+ "n_jets": 2000000,
+ "models": {
+  "mtx-r16q1-s1": {
+   "stored": {
+    "accuracy": 0.8445845,
+    "lr": "1e-4",
+    "max_epochs": "160",
+    "subset_sha256": "aacd107d8690e7c4f6198d86328840ccb5139cc117f2c6df7695ba58a0591d77",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "checkpoint_sha256": "b01f0577eef3c4de655f2b4614d0570006785f3b385188b63bf0d46570998971"
+   },
+   "fresh": {
+    "accuracy": 0.8443965,
+    "lr": "1e-4",
+    "max_epochs": "160",
+    "subset_sha256": "aacd107d8690e7c4f6198d86328840ccb5139cc117f2c6df7695ba58a0591d77",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "checkpoint_sha256": "b01f0577eef3c4de655f2b4614d0570006785f3b385188b63bf0d46570998971"
+   }
+  },
+  "mtx-r16q1-s2": {
+   "stored": {
+    "accuracy": 0.844285,
+    "lr": "1e-4",
+    "max_epochs": "160",
+    "subset_sha256": "aacd107d8690e7c4f6198d86328840ccb5139cc117f2c6df7695ba58a0591d77",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "checkpoint_sha256": "024069f12fbc10015b8d6caf961648c9e7c0ff0e883a7e75c6cbcd4db743dd16"
+   },
+   "fresh": {
+    "accuracy": 0.8439475,
+    "lr": "1e-4",
+    "max_epochs": "160",
+    "subset_sha256": "aacd107d8690e7c4f6198d86328840ccb5139cc117f2c6df7695ba58a0591d77",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "checkpoint_sha256": "024069f12fbc10015b8d6caf961648c9e7c0ff0e883a7e75c6cbcd4db743dd16"
+   }
+  },
+  "mtx-r16q1-s3": {
+   "stored": {
+    "accuracy": 0.843953,
+    "lr": "1e-4",
+    "max_epochs": "160",
+    "subset_sha256": "aacd107d8690e7c4f6198d86328840ccb5139cc117f2c6df7695ba58a0591d77",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "checkpoint_sha256": "ff4b4a55c5455150390dd07b6827a2be5f2ae40dff3db93cc077959bcb91be96"
+   },
+   "fresh": {
+    "accuracy": 0.843772,
+    "lr": "1e-4",
+    "max_epochs": "160",
+    "subset_sha256": "aacd107d8690e7c4f6198d86328840ccb5139cc117f2c6df7695ba58a0591d77",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "checkpoint_sha256": "ff4b4a55c5455150390dd07b6827a2be5f2ae40dff3db93cc077959bcb91be96"
+   }
+  }
+ }
+}

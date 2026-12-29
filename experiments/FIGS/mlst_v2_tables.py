@@ -1721,6 +1721,11 @@ def main() -> int:
     ft = lambda m: R._ft(got["summary"][3], "jc2", m, 1_000_000, "accuracy")      # noqa: E731
     out["table_attnsmall.tex"] = CK.small_table(small)
     fresh = CK.fresh_macros(data, {m: ft(m) for a in ("L188", "R16_Q1") for m in runs[a]})
+    jc = lambda per, ms: [100 * R._ft(per, "jc1", m, 1_000_000, "accuracy") for m in ms]      # noqa: E731
+    per = got["summary"][3]
+    fresh |= CK.jetclass_control(data, jc(per, runs["R16_Q1"]), jc(SS.ssl_ft(R, data), ssl) if ssl else (),
+                                 [100 * r["accuracy"] for r in per["jc1"][R.SCRATCH][1_000_000]],
+                                 bool(ssl) and SS.TEST_MARK in (data / SS.SSL_FT).read_text())
     out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in {**CK.small_macros(small), **fresh}.items())
     if ssl:
         print(CK.control_line(data, RO.ssl_values(R, data, ssl)["Ft"],

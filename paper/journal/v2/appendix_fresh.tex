@@ -4,3 +4,6 @@ this alone costs, we repeated the fine-tuning of one model with \Kfull{} classes
 layers. The accuracy changed from \VFreshAccFullStored\% to \VFreshAccFullFresh\% for \Kfull{} classes and from \VFreshAccCoarseStored\% to \VFreshAccCoarseFresh\% for \Kcoarse{} classes, so that their
 difference went from \VFreshGapStored{} to \VFreshGapFresh{} percentage points. The bottom efficiency at 1\% charm efficiency changed from \VFreshEffFullStored\% to \VFreshEffFullFresh\% and
 from \VFreshEffCoarseStored\% to \VFreshEffCoarseFresh\%. These are single runs, so the variation between runs is not included.
+
+On JetClass we made the same test with all three runs of the model with the nested \Kcoarse{} classes, again on the largest sample. With new random values in these layers its accuracy is \VFreshJcFresh\%, compared with \VFreshJcStored\%
+when they start from their pretrained values. The uncertainties are one standard deviation over the runs.

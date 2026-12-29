@@ -65,7 +65,7 @@ def test_the_build_stops_when_a_value_differs_from_the_papers(tmp_path):
 def test_fresh_layers_are_one_run_of_each_model(tmp_path):
     out = CK.fresh_macros(DATA, FT)
     assert (out["VFreshGapStored"], out["VFreshGapFresh"]) == ("2.11", "1.54")
-    used = set(re.findall(r"\\(VFresh\w+)", (ROOT / "paper/journal/v2/appendix_fresh.tex").read_text()))
+    used = {x for x in re.findall(r"\\(VFresh\w+)", (ROOT / "paper/journal/v2/appendix_fresh.tex").read_text()) if "Jc" not in x}
     assert used == set(out)
     doc = json.loads((DATA / CK.FRESH).read_text())
     doc["models"]["mtx-l188-s2"] = doc["models"]["mtx-l188-s1"]
@@ -73,6 +73,19 @@ def test_fresh_layers_are_one_run_of_each_model(tmp_path):
     (tmp_path / CK.FRESH).write_text(json.dumps(doc))
     with pytest.raises(SystemExit, match="one run of each"):
         CK.fresh_macros(tmp_path, FT)
+
+
+def test_the_jetclass_control_is_three_runs_and_guards_the_sentence():
+    cells = json.loads((DATA / "budget/fixed_metrics.json").read_text())["cells"]
+    stored = [100 * cells[f"leg2/r16q1-s{k}/N1000000/s1"]["accuracy"] for k in (1, 2, 3)]
+    out = CK.jetclass_control(DATA, stored, [83.58, 83.67, 83.60], [82.88, 82.97, 82.70])
+    assert out == {"VFreshJcStored": r"84.43\,$\pm$\,0.03", "VFreshJcFresh": r"84.40\,$\pm$\,0.03"}
+    for ssl, scratch in (([84.35, 84.40, 84.38], [82.9, 82.9, 82.8]), ([83.6, 83.6, 83.7], [83.5, 83.6, 83.6])):
+        with pytest.raises(SystemExit, match="does not hold"):
+            CK.jetclass_control(DATA, stored, ssl, scratch)
+        assert CK.jetclass_control(DATA, stored, ssl, scratch, test=True) == out
+    with pytest.raises(SystemExit, match="paper's own"):
+        CK.jetclass_control(DATA, [x + 0.01 for x in stored])
 
 
 def test_a_close_fine_tuned_comparison_needs_the_control_in_three_runs(tmp_path):
