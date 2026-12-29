@@ -224,6 +224,7 @@ def test_a_run_trains_and_resumes_exactly(gen_data, tmp_path, monkeypatch):
 
 
 @tp.needs_0417
+@torch.no_grad()
 def test_the_exported_branches_are_the_runs_own(gen_data, tmp_path):
     import json
 
