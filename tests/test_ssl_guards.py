@@ -258,6 +258,7 @@ def test_the_pair_curves_refuse_other_test_jets_and_another_models_cell(tmp_path
 def test_every_self_supervised_cell_and_bootstrap_input_is_the_runs_own(monkeypatch):
     B = _load("bfb_guard2", "scripts/build_ft_budget_jobs.py")
     monkeypatch.setattr(B, "SSL_ROW_RATE", {k: v[0] for k, v in B.SSL_SEARCH_START.items()})
+    monkeypatch.setattr(B, "SSL_NOT_READ", ())
     cells = B.ssl_readout_cells()
     assert len(cells) == len(set(cells.values())) == 48
     for k, c in cells.items():
