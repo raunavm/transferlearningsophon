@@ -2001,7 +2001,7 @@ def big_curves(readout: str) -> dict:
 
 
 NESTED_TITLE = "Pretrained with the nested label sets or the random groupings"
-BOUND_TITLE = "Pretrained with the flavor-boundary groupings of 17 classes"
+BOUND_TITLE = "Pretrained with 17-class groupings that treat the four-quark decays differently"
 
 
 def draw_fig3_boundary(path: pathlib.Path) -> None:
@@ -2016,7 +2016,7 @@ def draw_figC_boundary_attentive(path: pathlib.Path) -> None:
     """Appendix (29 Dec): Fig. 3 for the attentive probe on the particle tokens of the frozen networks."""
     docs = big_curves("attentive")
     _boundary(path, [(None, (("Nested label sets, random groupings", docs, NETS, ()),
-                             ("Flavor-boundary groupings", docs, BOUND_NETS + BOUND_REFS, BOUND_REFS)), NETS + BOUND_NETS, ())])
+                             ("Four-quark decays treated differently", docs, BOUND_NETS + BOUND_REFS, BOUND_REFS)), NETS + BOUND_NETS, ())])
 
 
 def _boundary(path: pathlib.Path, rows: list) -> None:
@@ -2172,8 +2172,9 @@ def draw_fig5_transfer(path: pathlib.Path) -> None:
         top += h + foot + 0.6
     _heading(fig, y_rec, RECALL_HEADING, mid)
     S.fig_legend(fig, [Line2D([], [], color=S.SERIES["L188"], linewidth=S.LW_THIN, label="188 classes (reference)"),
-                       Line2D([], [], linestyle="none", marker=S.MARKERS[JC1_ARM], markersize=RANK_DOT,
-                              color=S.SERIES[JC1_ARM], label="17 classes")], top_cm=y_rec + head - 0.05, ncol=2)
+                       *(Line2D([], [], linestyle="none", marker=S.MARKERS[JC1_ARM], markersize=RANK_DOT, color=S.SERIES[JC1_ARM],
+                                markerfacecolor=S.SERIES[JC1_ARM] if filled else "white", label=f"17 classes, {test}")
+                         for test, filled in (("linear probe", False), ("fine-tuned", True)))], top_cm=y_rec + head - 0.05, ncol=3)
     cxs = []
     for k, (mode, title) in enumerate(zip(JC1_RECALL, ("Linear probe", "Fine-tuned"))):    # rule i: one test a panel
         cx = S.axes_cm(fig, left + k * (w + gap), y_rec + head + key + 0.6, w, h_rec,

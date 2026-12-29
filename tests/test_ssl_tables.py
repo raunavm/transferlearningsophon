@@ -357,7 +357,7 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     # Table 2: fine-tuned alone, every column; no row among the class token's linear probes (audit 21 Dec, 1e M1). Table C3
     # has its mean-token probe beside the label sets'
     t2, was = (t["table2.tex"].split(r"\begin{tabular}")[1] for t in (now, before))      # the caption says why
-    assert L not in t2.split(r"\textit{Fine-tuned}")[0] and "ttentive" not in t2
+    assert L not in t2.split(rf"\textit{{{V.FT_BLOCK}}}")[0] and "ttentive" not in t2
     assert [ln for ln in t2.splitlines() if not ln.startswith(L + " & ")] == was.splitlines()
     ssl3 = VR.ssl_values(got["R"], pulled, RUNS)
     assert {w: (round(sum(v) / 3, 6), len(v)) for w, v in ssl3.items()} == {"Pool": (30.3, 3), "Attn": (44.0, 3), "Ft": (37.0, 3)}
@@ -365,7 +365,7 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     c3 = VR.macros(got["R"], DATA, runs, {}, RUNS)[2]
     assert _row(c3, L) == ["--", "--", f"30.30{PM}0.20", f"44.00{PM}1.00", f"37.00{PM}1.00"] and c3.count(f"{L} & ") == 1
     assert L not in VR.macros(got["R"], DATA, runs, {})[2]
-    ft = _row(t2, L, r"\textit{Fine-tuned}")
+    ft = _row(t2, L, rf"\textit{{{V.FT_BLOCK}}}")
     assert [float(c.split(PM)[0]) for c in ft] == [37.0, 37.0, 37.0, 102.0, 37.0, 102.0]
     assert all(float(c.split(PM)[1]) == 1.0 for c in ft)
     # the resonance table: a row only beside the label sets' of the same read-out (their mean-token fits)

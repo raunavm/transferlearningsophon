@@ -9,7 +9,7 @@ text of the paper. Nothing here needs jet data or a trained model.
 prints the mean, the sample standard deviation and the differences of every quantity in measurements.csv. The output is
 stored in comparisons.txt.
 
-Not included: the terms from resampled test jets that enter some uncertainties (appendices @app:training@ and @app:mass@), the ROC curves of
+Not included: the terms from resampled test jets that enter some uncertainties (appendices @app:training@ and @app:mass@), among them those of every ratio, the ROC curves of
 figures @fig:boundary@, @fig:attentiveboundary@, @fig:resonancecurves@ and @fig:otherpairs@, and the values of table @tab:published@ taken from other papers.
 
 
@@ -33,7 +33,8 @@ measurements.csv   One value per trained model.
     JetClass-II and JetClass accuracy                  tables @tab:probes@, @tab:mlpgap@, @tab:attnsmall@ and @tab:size@, figures @fig:rankings@, @fig:finetune@ and @fig:probescaling@
     top tagging, quark-gluon                           tables @tab:probes@ and @tab:published@, figure @fig:probescaling@
     pretraining validation accuracy                    table @tab:auxmass@, the checkpoint used
-    background rejection at 90% signal efficiency      tables @tab:bigrejection@ and @tab:flavrej@, figure @fig:boundary@
+    background rejection at 90% signal efficiency      table @tab:flavrej@, one probe for each pair
+    background rejection, large test samples           tables @tab:bigrejection@ and @tab:charmratio@, figures @fig:rankings@ and @fig:boundary@
     signal efficiency at 1% background                 table @tab:rejninety@, figure @fig:rankings@
     JetClass recall                                    figure @fig:transfer@
     resonance benchmark                                table @tab:resonance@

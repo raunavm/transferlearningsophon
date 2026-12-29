@@ -122,6 +122,8 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
                 v = get(arm)
                 if v:
                     add(q, ro, n, a, [f * x for x in v])
+            if ssl and ro == FT and "JetClass" not in task:       # on the JetClass sets with the sizes below
+                add(q, ro, n, SS.SSL, [f * x for x in get(SS.SSL)])
     # table D1: the two rows of this work on the binary benchmarks
     for key, n, *_ in R.SUMMARY_PANELS:
         if key in ("top", "qg"):
@@ -150,7 +152,9 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
                        ("e and mu merged", "JetClass-II accuracy, e and mu decays as one class (%)")):
             for a, ms in acc.items():
                 files = [data / f"merged_accuracy/{ro[0]}__{m}.json" for m in ms]
-                if all(p.exists() for p in files) and not (key == "188 classes" and ro[0] in ("class_token", "fine-tuned")):
+                if (ro[0], key) == ("attentive", "188 classes"):      # the probe's own accuracy, as table C6 prints it
+                    add(q, READOUT[ro[0]], 1_000_000, a, [100 * _read(data / f"attn/{m}.json")["test_accuracy"] for m in ms])
+                elif all(p.exists() for p in files) and not (key == "188 classes" and ro[0] in ("class_token", "fine-tuned")):
                     add(q, READOUT[ro[0]], 1_000_000, a, [_read(p)[key] for p in files])
     for a in (*nested, "RAND"):
         add("JetClass-II accuracy (%)", READOUT["mlp"], 1_000_000, a,
@@ -178,7 +182,7 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
                 add(f"{label}, background rejection at 90% signal efficiency", "binary linear probe, class token", 200_000,
                     a, [rej[m]["rej90"] for m in ms])
         for ro, d, extra in ((CLASS, "pairs188_probe_rwc", {}), (READOUT["attentive"], "pairs188_attn", {**mem3, "INIT": init}),
-                             (FT, "pairs188_ft_rwc", {"SCRATCH": list(V38.FT_SCRATCH)})):
+                             (FT, "pairs188_ft_rwc", {**mem3, "SCRATCH": list(V38.FT_SCRATCH)})):
             for a, ms in {**mem, **extra}.items():
                 files = [data / f"curves_v2/{d}/{m}.json" for m in ms]
                 if all(p.exists() for p in files):
@@ -188,6 +192,23 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
             if ssl:
                 add(f"{label}, signal efficiency at 1% background (%)", ro, 1_000_000, SS.SSL,
                     [100 * _read(data / f"curves_v2/{d}/{m}.json")["curves"][pair][EFF_KEY] for m in ssl])
+    # tables C2 and C3: the rejections of the 188-class outputs on the large samples of each pair
+    arm = {"Full": "L188", "Res": "L162", "Mid": "R42_Q1", "Coarse": "R16_Q1", "Rand": "RAND", "Scratch": "SCRATCH",
+           "FlavZero": "FLAV_F0", "FlavOneR": "FLAV_F1R", "FlavOne": "FLAV_F1", "Init": "INIT", "Ssl": SS.SSL}
+    large = lambda pair, e: f"{PAIRS[pair]}, background rejection at {e}% signal efficiency, large test samples"      # noqa: E731
+    for _, pair in RO.BIG_PAIRS:
+        for w, ro in (("Lin", CLASS), ("Attn", READOUT["attentive"]), ("Ft", FT)):
+            for a, rec in RO.big_sets(data, pair, w, ssl).items():
+                add(large(pair, 90), ro, 1_000_000, arm[a], rec["rejection"])
+    small_ft = _read(data / "large_pairs/sizes.json")["bb_vs_cc"]["fine-tuned"]["0.9"]["sets"]
+    for n in (10_000, 100_000):
+        for a, k in (("L188", "188"), ("R42_Q1", "43"), ("R16_Q1", "17")):
+            add(large("bb_vs_cc", 90), FT, n, a, small_ft[f"{k}_N{n}"]["rejection"])
+    for e in (80, 85, 95, 99):
+        for a in ("L188", "R16_Q1"):
+            docs = [_read(data / f"curves_v2/large_ft/{m}.json") for m in mem[a]]
+            i = [round(x, 9) for x in docs[0]["eps_grid"]].index(e / 100)
+            add(large("bb_vs_cc", e), FT, 1_000_000, a, [d["curves"]["bb_vs_cc"]["rejection"][i] for d in docs])
     # table attnsmall: the attentive probe below the largest sample, and the untrained networks' linear probe
     for probe, sets in CK.small(data, {**{a: mem[a] for a in nested}, "INIT": init}).items():
         for a, v in sets.items():

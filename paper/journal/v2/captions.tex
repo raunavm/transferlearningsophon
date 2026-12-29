@@ -4,8 +4,8 @@
 ($b$, $c$ or light), and \Kcoarse{} ignore quark flavor.}
 \newcommand{\CapRandom}{The random groupings sort the decays into \Kcoarse{} classes at random.}
 \newcommand{\CapSsl}{\ifdefined\VSslName{} The self-supervised model uses no labels.\fi}
-\newcommand{\CapFlavor}{The flavor-boundary groupings have \Kcoarse{} classes, give $X\to b\bar b$ and $X\to c\bar c$ one label, and differ in how they
-label the four-quark decays. Their random split keeps decays together that differ only in $b$ and $c$.}
+\newcommand{\CapFlavor}{The flavor-boundary groupings are three sets of \Kcoarse{} classes that treat the four-quark decays differently and give
+$X\to b\bar b$ and $X\to c\bar c$ one label. Their random split keeps decays together that differ only in $b$ and $c$.}
 \newcommand{\CapLight}{Light QCD jets contain no $b$, $c$ or $s$ quark.}
 \newcommand{\CapRuns}{\VRunsWord{} pretraining seeds}
 \newcommand{\CapRunsRandom}{\CapRuns{} or the \VRandWord{} random groupings}
@@ -19,24 +19,24 @@ The other classes are not shown.}
 \CapNested{} \CapRandom\CapSsl{}
 The rows of panels are three tests, each trained with \VProbeNTrain{} labeled jets to recognize the \Kfull{} classes. The linear probe reads the class token of the
 frozen network and the attentive probe its particle tokens (open symbols). Fine-tuning trains the whole network (filled symbols).
-The columns are three tasks on other jets. Background rejection is the inverse of the share of background jets kept.
+The columns are three tasks on jets not used in training. Background rejection is the inverse of the share of background jets kept.
 The background is $X\to c\bar c$ in the second column and light QCD jets, which contain no $b$, $c$ or $s$ quark, in the third.
 \ifdefined\VSslName The class token of the self-supervised model is not trained, so it has no row in (a--c). \fi
 Error bars show one standard deviation over \CapRunsRandom{} and disappear behind the symbol where they are smaller.}
 \newcommand{\FigThreeCaption}{\textbf{Charm rejection over a range of bottom efficiencies.} The efficiency is the share of $X\to b\bar b$ jets that a tagger keeps
-and the rejection the inverse of the share of $X\to c\bar c$ jets it keeps, so higher curves are better.
+and the rejection the inverse of the share of $X\to c\bar c$ jets it keeps, so higher is better.
 Colors give the labels used in pretraining on JetClass-II. Every network then learns the same \Kfull{} classes from \VProbeNTrain{} labeled jets, through a linear probe on
 the frozen class token (a,c) or by fine-tuning (b,d).
-\CapNested{} \CapRandom{} The \Kcoarse{} nested classes and all flavor-boundary groupings give $X\to b\bar b$ and $X\to c\bar c$ one label.
-The random split keeps decays together that differ only in $b$ and $c$.
+\CapNested{} \CapRandom{} The \Kcoarse{} nested classes and the groupings in (c,d), called flavor-boundary groupings, give $X\to b\bar b$ and
+$X\to c\bar c$ one label. The random split keeps decays together that differ only in $b$ and $c$.
 Lower panels show each curve divided by the mean for \Kfull{} classes. Vertical lines mark 90\% efficiency.
 Bands show one standard deviation over \CapRunsRandom. Lines without a band in (c,d) repeat the means of (a,b).}
 \newcommand{\FigFourCaption}{\textbf{Accuracy after fine-tuning on fewer labeled jets.} Colors give the labels used in pretraining on JetClass-II. \CapNested\CapSsl{}
 Each network gets a new classification head and is trained on the number of labeled jets on the horizontal axis. Networks trained from scratch
-see only these jets. Accuracy is measured on other jets, and higher is better.
+see only these jets. Accuracy is measured on jets not used in training, and higher is better.
 The largest JetClass-II sample holds \VProbeNTrain{} jets. Lower panels show the difference to the model pretrained on \Kfull{} classes with the same seed.
 Bands show one standard deviation over \CapRuns.}
-\newcommand{\FigFiveCaption}{\textbf{Transfer to resonances and to a second dataset.} Rows of (a--d) give the labels used in pretraining on JetClass-II.
+\newcommand{\FigFiveCaption}{\textbf{Transfer to resonances and to JetClass.} Rows of (a--d) give the labels used in pretraining on JetClass-II.
 \CapNested{} \CapRandom\CapSsl{}
 Panels (a--d) test the frozen networks on separating a resonance, $X\to b\bar b$ or $X\to bs$, from QCD jets with a jet mass of \XbxWindowLo{} to \XbxWindowHi~GeV.
 Signal efficiency is the share of resonance jets kept when \VXbxEpsB\% of the QCD jets pass. The classifier is a small network on the class token (a,b) or a linear probe on

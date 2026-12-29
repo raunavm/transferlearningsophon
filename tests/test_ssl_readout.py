@@ -103,7 +103,7 @@ def test_with_synthetic_data_table_2_has_one_fine_tuned_row_more(got, monkeypatc
                     "qg": (0.82, 0.83, 0.84)})
     monkeypatch.setattr(SS, "ssl_ft", lambda R, data: per)
     t2 = V.tables23(got, MAPS)[0]
-    ft = [_pm(x) for x in _cell(t2, "Fine-tuned", SS.SSL_LABEL)]
+    ft = [_pm(x) for x in _cell(t2, V.FT_BLOCK, SS.SSL_LABEL)]
     assert ft == [(37.0, 1.0), (82.0, 1.0), (93.0, 1.0), (102.0, 1.0), (83.0, 1.0), (102.0, 1.0)]
     # its class token is not trained: no row under the linear probe; the attentive probe is table C3's
     assert _rows(t2) == ROWS_BEFORE[:-1] + [SS.SSL_LABEL, ROWS_BEFORE[-1]] and CAPTION_BEFORE in t2

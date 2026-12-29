@@ -42,8 +42,8 @@ def blocks():
 
 
 def differences(sets, quantity=""):
-    """(name, mean, standard deviation): runs of the nested label sets share a seed and are paired; for the random
-    groupings and the mass regression the two standard deviations add in quadrature."""
+    """(name, mean, standard deviation): runs of the nested label sets share a seed and are paired; for every other
+    pair the two standard deviations add in quadrature."""
     pairs = [(NESTED[0], NESTED[1]), (NESTED[1], NESTED[2]), (NESTED[2], NESTED[3]), (NESTED[0], NESTED[2]),
              (NESTED[0], NESTED[3])]
     if "own classes" in quantity:      # each label set on its own classes: only the mass regression compares
@@ -53,7 +53,7 @@ def differences(sets, quantity=""):
             d = [x - y for x, y in zip(sets[a], sets[b])]
             yield f"{a} minus {b}", mean(d), stdev(d)
     loose = [(NESTED[0], RANDOM), (RANDOM, NESTED[2]), (NESTED[1] + MASS, NESTED[1]), (NESTED[3] + MASS, NESTED[3]),
-             (NESTED[0], "trained from scratch")]
+             (NESTED[0], "trained from scratch"), (NESTED[3], "self-supervised"), ("self-supervised", "trained from scratch")]
     if "own classes" in quantity:
         loose = [p for p in loose if MASS in p[0]]
     for a, b in loose:

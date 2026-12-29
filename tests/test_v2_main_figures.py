@@ -1028,7 +1028,9 @@ def test_fig5_efficiencies_and_recall(figures):
         assert sorted(float(ln.get_xdata()[0]) for ln in marks) == pytest.approx(
             sorted(V.mean_sd(r)[0] for r in V.jc1_recall_change(fname)))
     assert {V.RES_XLABEL, V.RECALL_XLABEL, V.RECALL_HEADING, V.ROWS_HEADING} <= set(_texts(fig))
-    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["188 classes (reference)", "17 classes"]
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == [
+        "188 classes (reference)", "17 classes, linear probe", "17 classes, fine-tuned"]
+    assert [ln.get_markerfacecolor() == "white" for ln in fig.legends[0].get_lines()[1:]] == [True, False]     # as in (e), (f)
 
 
 def _category_ticks(ax):
