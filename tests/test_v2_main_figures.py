@@ -438,13 +438,16 @@ def test_fig9_fine_tuned_and_paired_lower_panels(figures, monkeypatch):
         assert sorted(by_net["L188"]) == sorted(by_net["R16_Q1"]) == sorted(by_net["SCRATCH"])
         # RWGFIGS 3 (rule i): a line in the set's style with its SD band at each size, no markers, no dodge
         assert np.allclose(line.get_xdata(), sorted(diffs)) and line.get_linestyle() == "-"      # as the upper curve
-        assert not _marks(rx) and len([c for c in rx.collections if len(c.get_paths())]) == len(V.SIZE_SETS) - 1
+        one = [n for n in V._size_nets() if len(by_net[n]) == 1]      # a set read at one size: its marker and bar
+        assert len(_marks(rx)) == len(one)
+        assert len([c for c in rx.collections if isinstance(c, matplotlib.collections.PolyCollection)]) == \
+            len(V._size_nets()) - 1 - len(one)
         assert ax.yaxis.labelpad == pytest.approx(rx.yaxis.labelpad + V.SIZE_YPAD)    # the style's pad + 1 pt
         fmt = rx.yaxis.get_major_formatter()
         assert not [t for t in (fmt(v, None) for v in rx.get_yticks()) if "-" in t]
     with V.names():
         labels = [t.get_text() for t in fig.legends[0].get_texts()]
-        assert labels == [S.LEGEND[n] for n in V.SIZE_SETS] + [S.LEGEND["SCRATCH"]]
+        assert labels == [S.LEGEND[n] for n in V._size_nets()] + [S.LEGEND["SCRATCH"]]
     assert [t.get_text() for t in fig.texts] == []                                       # no DRAFT stamp
 
 
@@ -854,8 +857,9 @@ def test_fig2_grid_reproduces_table2_and_the_rejection_table(figures):
         key = V.RANK_COLS[i % 3][0]
         marks = _marks(ax)
         got = sorted((float(ln.get_ydata()[0]), float(ln.get_xdata()[0])) for ln in marks)
-        assert [y for y, _ in got] == list(V.RANK_Y)
-        assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[(mode, key)][n])[0] for n in V.NETS])
+        nets = V.NETS + ((V.SS.SSL,) if mode != "Lp" else ())        # its class token is not trained
+        assert [y for y, _ in got] == [*V.RANK_Y, V.RANK_SSL_Y][:len(nets)]
+        assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[(mode, key)][n])[0] for n in nets])
         assert all((ln.get_markerfacecolor() not in ("white", "w")) == filled for ln in marks)
         assert ax.get_xlim() == grid[i % 3].get_xlim() and ax.get_xscale() == ("log" if key else "linear")
         assert len([t for t in ax.get_xticks() if ax.get_xlim()[0] <= t <= ax.get_xlim()[1]]) >= 2
@@ -1012,10 +1016,11 @@ def test_fig5_efficiencies_and_recall(figures):
     assert list(at) == [f"({k})" for k in "abcdef"]
     vals = V.resonance_values()
     for ax, (tok, token), sig in zip(at.values(), [t for t in V.RES_TESTS for _ in "ab"], ("xbb", "xbs") * 2):
-        assert ax.get_title().endswith(f", {token}") and set(vals[tok, sig]) == set(V.NETS)
+        nets = V.NETS + ((V.SS.SSL,) if "mean" in token else ())
+        assert ax.get_title().endswith(f", {token}") and set(vals[tok, sig]) == set(nets)
         got = sorted((float(ln.get_ydata()[0]), float(ln.get_xdata()[0])) for ln in _marks(ax))
-        assert [y for y, _ in got] == list(V.RANK_Y)
-        assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[tok, sig][n])[0] for n in V.NETS])
+        assert [y for y, _ in got] == [*V.RANK_Y, V.RANK_SSL_Y][:len(nets)]
+        assert [x for _, x in got] == pytest.approx([V.mean_sd(vals[tok, sig][n])[0] for n in nets])
         assert all(ln.get_markerfacecolor() in ("white", "w") for ln in _marks(ax))
     assert [len({at[f"({k})"].get_xlim() for k in row}) for row in ("ab", "cd")] == [1, 1]     # one range a test
     cx, dx = at["(e)"], at["(f)"]

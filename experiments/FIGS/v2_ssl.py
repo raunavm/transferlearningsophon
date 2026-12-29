@@ -397,8 +397,11 @@ def gpu_hours(R, data: pathlib.Path, ssl: list) -> dict:
     ft = R.ft_hours(data, ATTEMPTS)
     if ft["n_unknown"] or not ft["n_attempts"]:
         raise SystemExit(f"FATAL: {ATTEMPTS}: {ft['n_attempts']} attempts, {ft['n_unknown']} without a start")
-    if "GPU not recorded" in (types := {*ft["pre"], *ft["scratch"]}):
-        raise SystemExit(f"FATAL: {ATTEMPTS}: an attempt without its GPU")
+    # an attempt stopped before it recorded its card counts when another attempt names the card of its node
+    atts = [a for v in json.loads((data / "budget" / ATTEMPTS).read_text())["cells"].values() for a in v]
+    if lost := {a["node"] for a in atts if not a["gpu"]} - {a["node"] for a in atts if a["gpu"]}:
+        raise SystemExit(f"FATAL: {ATTEMPTS}: an attempt without its GPU on {sorted(map(str, lost))}")
+    types = {*ft["pre"], *ft["scratch"]} - {"GPU not recorded"}
     return {"VSslPreGpuHours": f"{pre / 3600:,.0f}".replace(",", "{,}"),
             "VSslFtGpuHours": f"{sum(ft['pre'].values()) + sum(ft['scratch'].values()):,.0f}".replace(",", "{,}"),
             "VSslGpuTypes": R.gpu_families({R.gpu_name(e["device"]) for e in epochs}), "VSslFtGpuTypes": R.gpu_families(types)}

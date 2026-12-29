@@ -143,9 +143,9 @@ def test_the_test_sample_spread_of_the_efficiencies(built, tmp_path):
 
 def test_frozen_feature_gpu_hours():
     """The hours of the job records (340, 28 for the mean token, 6.5 for the third flavor runs) and the attentive probes'
-    own clocks (71.0 h)."""
+    own clocks (76.1 h, the self-supervised runs' included)."""
     s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in (DATA / "attn").glob("*.json"))
-    assert s / 3600 == pytest.approx(71.0, abs=0.1) and VR.frozen_gpu_hours(DATA) == "450"
+    assert s / 3600 == pytest.approx(76.1, abs=0.1) and VR.frozen_gpu_hours(DATA) == "450"
 
 
 def test_the_comparison_at_1000_jets(built):

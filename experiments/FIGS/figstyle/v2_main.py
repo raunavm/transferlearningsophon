@@ -1335,8 +1335,11 @@ def _dodged_diffs(rx, runs_at: dict, net: str, filled: bool = True, j: float | N
 
 def _diff_band(rx, runs_at: dict, net: str) -> None:
     """A label set's difference in a lower panel (RWGFIGS 3, rule i): at each training size {n: the runs}, the mean as a
-    solid line in the set's colour, as its upper curve (-ca 17 Dec), with a band of the runs' SD; no markers, no dodge."""
+    solid line in the set's colour, as its upper curve (-ca 17 Dec), with a band of the runs' SD; no markers, no dodge.
+    A set read at one size alone is its marker with an SD bar."""
     ns = sorted(runs_at)
+    if len(ns) == 1:
+        return _dodged_diffs(rx, runs_at, net, j=0)
     for n in ns:
         _single_ok(runs_at[n])
     _band(rx, ns, [runs_at[n] for n in ns], S.SERIES[net],

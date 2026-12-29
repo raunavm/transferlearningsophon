@@ -133,7 +133,7 @@ def _refs(d: pathlib.Path) -> pathlib.Path:
 def _attempts(start="2026-12-28T00:00:00Z") -> dict:
     return {"root": "/data/x", "cells": {f"ssl/leg_jc2b/mpmcfm-s{k}/N1000000/s1": [
         {"start": start, "end": "2026-12-28T03:00:00Z", "end_kind": "done", "gpu": "NVIDIA GeForce RTX 3090", "init": f"mpmcfm-s{k}",
-         "pod": f"p{k}"}] for k in (1, 2, 3)}}
+         "pod": f"p{k}", "node": f"n{k}"}] for k in (1, 2, 3)}}
 
 
 def _all(d: pathlib.Path) -> pathlib.Path:
