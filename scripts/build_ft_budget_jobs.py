@@ -867,7 +867,7 @@ SSL_SEARCH_START = _ssl_start()
 # SIZES_ROW_RATE were: (task, n): (rate, ...) past an edge, appended (job indices of a launched ssl-ext part follow it);
 # (task, n): rate once settled.
 SSL_SEARCH_EXT = {("jc2b", 1_000_000): ("3e-4", "1e-3"), ("jc2b", 300_000): ("3e-4", "1e-3"), ("jc1", 100_000): ("3e-3",),
-                  ("jc1", 1_000): ("3e-4",), ("jc1", 3_000): ("1e-2",), ("jc1", 30_000): ("3e-3", "1e-2"),
+                  ("jc1", 1_000): ("3e-4",), ("jc1", 3_000): ("1e-2",), ("jc1", 30_000): ("3e-3", "1e-2", "3e-2"),
                   ("jc1", 300_000): ("3e-4", "1e-3"), ("jc1", 10_000): ("3e-4",),
                   ("jc1", 1_000_000): ("3e-4",), ("jc2b", 100_000): ("3e-3",),
                   ("jc2b", 3_000): ("1e-2", "3e-2"), ("jc2b", 1_000): ("1e-2",),
