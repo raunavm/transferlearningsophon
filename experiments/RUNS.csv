@@ -4774,7 +4774,7 @@ mtx2-tests-xee-14c2aa1-raunav,2026-12-29T19:19Z,running,"shared-GPU extraction, 
 mtx2-tests-xef-4269cc7-raunav,2026-12-29T19:21Z,running,shared-GPU extraction,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xef-4269cc7-raunav.yaml
 mtx2-tests-sk1-a7af083-raunav,2026-12-29T19:21Z,running,next rates of the open rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sk1-a7af083-raunav.yaml
 ft-budget-ssl-ext-jc2b-retry-l-raunav,2026-12-29T19:23Z,running,"rate search, JetClass-II 1e3 at 1e-2, 3e-2 and 3e3 at 3e-2, 1e-1 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-retry-l-raunav.yaml
-xbx-ext-pool-raunav,2026-12-29T19:24Z,running,"features of 31 models, extended samples, two at a time per GPU (GPU; tag mtx-xbx.2)",experiments/XBS/k8s/ext/job-xbx-ext-pool-raunav.yaml
+xbx-ext-pool-raunav,2026-12-29T19:24Z,deleted,"features of 31 models, extended samples, two at a time per GPU (GPU; tag mtx-xbx.2)",experiments/XBS/k8s/ext/job-xbx-ext-pool-raunav.yaml
 ft-budget-ssl-search-jc2b-3e4-raunav,2026-12-29T19:24Z,running,"rate search, JetClass-II 3e4 at 1e-3 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-search-jc2b-3e4-raunav.yaml
 ft-budget-ssl-ext-jc1-retry-l-raunav,2026-12-29T19:26Z,running,"rate search, JetClass 3e4 at 3e-2, 1e-1 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc1-retry-l-raunav.yaml
 ft-budget-ssl-ext-jc2b-retry-east-raunav,2026-12-29T19:28Z,running,"rate search, JetClass-II 3e4 at 3e-3; also the test cell for us-east (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-ext-jc2b-retry-east-raunav.yaml
