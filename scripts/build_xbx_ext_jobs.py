@@ -152,10 +152,10 @@ def pool_spec(tag: str, stems: list[str], pods: int) -> str:
                       f"  completionMode: Indexed\n  completions: {pods}\n  parallelism: {pods}\n  backoffLimit: {2 * pods}\n", text)
     assert n == 1
     text = B._ihep_size("", text, {"memory": "44Gi", "cpu": "3"})
-    # one term: every US region, any card that ran an extraction or a fine-tuning
+    # one term: any card that ran an extraction or a fine-tuning
     i, j = text.index("            - matchExpressions:"), text.index("      volumes:")
     term = text[i:text.index("            - matchExpressions:", i + 1)]
-    term = term.replace('values: ["us-west"]', 'values: ["us-west", "us-central", "us-east", "us-mountain"]')
+    term = term.replace('values: ["us-west"]', 'values: ["us-west", "us-central"]')
     cards = ", ".join(f'"{g}"' for g in dict.fromkeys(SPARE_GPU + B.LAUNCH.V2_FT_GPU + ("Tesla-V100-SXM2-16GB", "Tesla-V100-PCIE-16GB")))
     term, n = re.subn(r"(key: nvidia\.com/gpu\.product\n\s+operator: In\n\s+values: )\[[^\]]*\]", rf"\1[{cards}]", term)
     assert n == 1
