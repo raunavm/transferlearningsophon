@@ -1,0 +1,36 @@
+\subsection{How detailed the labels are}\label{sec:accuracy}
+
+What does a network lose when its pretraining labels no longer name every decay? Figure~\ref{fig:rankings} compares the models on JetClass-II, and
+its left column shows how well they identify the original \Kfull{} classes. With the linear probe, the model pretrained on the nested \Kcoarse{} classes is
+\TpVReadGapLinFullCoarseRaw{} percentage points less accurate than the model pretrained on all \Kfull. The attentive probe finds a much smaller difference,
+and fine-tuning reduces it to \TpVReadGapFtFullCoarseRaw{} points. Most of what the linear probe misses is therefore still in the network. It cannot be
+read from the class token with a linear classifier, but the particle tokens contain it and fine-tuning can make use of it. The model pretrained on all \Kfull{}
+classes gains nothing from fine-tuning, because this test asks for the classes that it has already learned from many more jets.
+
+\vfig{fig2_rankings}{\FigTwoCaption}{fig:rankings}
+
+Electrons and muons show how a distinction can disappear from view in this way. The set with \Kmid{} classes is the first that gives them the same label, and with the linear probe
+the decays that differ only in this respect lose more recall than any others (table~\ref{tab:eone}). The network is nevertheless told the type of every
+particle, so it does not have to discover the difference. If we count electrons and muons as the same in the test, \VReadLeptonShareWord{} of the loss
+between \Kfull{} and \Kcoarse{} classes vanishes for the linear probe, but none of it after fine-tuning (table~\ref{tab:mlpgap}). By then the network has
+recovered the distinction.
+
+The accuracy averages over all classes, whereas an analysis may depend on a single distinction. We therefore look at the separation of
+$X\to b\bar b$ from $X\to c\bar c$ in the middle column of figure~\ref{fig:rankings}. From \Kfull{} to \Kres{} and from \Kres{} to \Kmid{} classes the charm rejection does not
+change significantly in any of the three tests. It falls sharply in the last step, in which the two decays receive the same label. This time fine-tuning reduces the
+loss but does not make up for it. Even with the largest sample of labeled jets, the model pretrained on the nested \Kcoarse{} classes accepts \VBigRatioFtBbFullCoarse{} times as much charm as
+the one pretrained on \Kfull{} classes. The factor varies with the chosen bottom efficiency (figure~\ref{fig:boundary}(a,b)), but
+the difference is significant at every efficiency in table~\ref{tab:charmratio}.
+
+After fine-tuning, the accuracy with coarse labels is thus close to that with detailed ones, while the charm rejection is still several times lower. The two measures look at different jets. The accuracy counts all of them,
+whereas the rejection depends on the few charm jets that look most like bottom jets, for which a network has to know the differences between the two flavors best. Pretraining on
+the nested \Kcoarse{} classes is still much better than none. It leads to \VBigRatioFtBbCoarseScratch{} times the charm rejection of a network
+trained from scratch, although its labels never tell the two decays apart.
+
+The right column of figure~\ref{fig:rankings} asks a related question about QCD jets, namely how well those with a $b$ quark can be separated from light ones.
+Here the labels of the resonance decays matter too. The sets with \Kmid{} and with \Kcoarse{} classes both give all QCD jets one label, and yet the model that has learned to tell the flavors
+of resonance decays apart is significantly better in all three tests. What it knows about $b$ quarks carries over to jets of another origin. Labels for the flavor of the QCD jets
+themselves help further. Without them, the model with \Kres{} classes accepts significantly more light jets after fine-tuning than the model
+with \Kfull, even though their accuracies do not differ significantly. Labels without any flavor, in contrast, are of no visible use in this task. After fine-tuning, the model with the nested \Kcoarse{} classes does not differ significantly from a network trained from scratch.
+
+\vfig{fig3_boundary}{\FigThreeCaption}{fig:boundary}

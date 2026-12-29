@@ -1,16 +1,11 @@
-\subsection{Auxiliary mass regression}\label{sec:mass}
+\subsection{The mass target}\label{sec:masstarget}
 
-The label sets above remove distinctions; the mass regression adds a target that no label set contains
-(section~\ref{sec:massmethod}).
-We measure the resolution of the jet mass that an MLP probe estimates from the frozen features, a narrower
-distribution of $m_{\mathrm{est}}/m_{\mathrm{gen}}$ meaning a better estimate (equation~(\ref{eq:resolution}) and
-table~\ref{tab:mass3}).
-\input{tables/table_auxmass_main}
+The mass of a jet is not stated by any label. Does a network learn more about it if we ask for it during pretraining, and does this help or harm the classification?
+Table~\ref{tab:mass3} compares models with and without the mass target. The target makes the mass easier to read from the frozen network. The relative mass resolution improves by
+\absv{\TpVEtwoMassResRes} percentage points with \Kres{} classes and by \absv{\TpVEtwoMassResCoarse} points with the nested \Kcoarse{} classes. The gain is thus similar for detailed and for coarse labels.
 
-The regression improves the resolution by \absv{\TpVEtwoMassResRes} points at \Kres{} classes and by
-\absv{\TpVEtwoMassResCoarse} points at \Kcoarse{} classes, about a quarter of the width without it.
+\input{tables/table3}
 
-At \Kcoarse{} classes the regression costs a significant \absv{\TpVEtwoFtJcTwoCoarse} points of fine-tuned accuracy on JetClass-II
-and \absv{\TpVEtwoFtJcOneCoarse} on JetClass with \FtSizeESix{} jets; at \Kres{} classes the fine-tuned differences are
-not significant.
-Appendix~\ref{app:mass} gives the other tasks and every training size.
+The gain remains confined to the mass. After fine-tuning, the accuracy on JetClass-II changes by \sgn{\TpVEtwoFtJcTwoRes} percentage points with \Kres{} classes and by
+\sgn{\TpVEtwoFtJcTwoCoarse} points with \Kcoarse. On JetClass it is not higher either, and neither is the charm rejection of the frozen networks. The mass target therefore does what the labels do. It improves what it asks for and leaves the
+separation of the decays unchanged or slightly worse.

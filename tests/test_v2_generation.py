@@ -36,5 +36,5 @@ def test_every_build_macro_the_text_uses_is_defined():
         todo += re.findall(r"\\input\{([^}]+)\}", text)
         used |= set(re.findall(r"\\((?:V|Rev|Mlst|Design|Lit|Ft|Fill|Lp|JcBal|Xbx|Xbb|Xbs|Rand|K)[A-Za-z]*)", text))
     missing = sorted(u for u in used if u not in defined)
-    assert {"methods_labels", "results_accuracy", "appendix"} <= {p.stem for p in seen}
+    assert {"methods_labels", "results_labels", "appendix"} <= {p.stem for p in seen}
     assert not missing, missing

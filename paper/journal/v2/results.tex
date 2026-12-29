@@ -1,14 +1,11 @@
 \section{Results}\label{sec:results}
 
-\ifdefined\VSslName We begin with the labels, first with how detailed they are and then with which decays share one. We then turn to the two
-other objectives, the mass target and self-supervised pretraining. The last two sections ask how the comparison changes with fewer labeled jets and
-on other tagging tasks.
-\fi
+We begin with the labels and ask what is lost when they are merged, which mergers matter, and whether the loss grows with fewer labeled jets or
+appears on other datasets. We then change the objective itself, first by adding the jet mass and finally by leaving out the labels.
 
-\input{results_accuracy}
-\input{results_channels}
-\ifdefined\VSslName\input{results_ssl}\fi
-\input{results_finetune}
-\input{results_transfer}
-\ifdefined\VSslName\else\input{results_mass_line}\fi
-\input{tables/table3}
+\input{results_labels}
+\input{results_groupings}
+\input{results_sizes}
+\input{results_datasets}
+\input{results_mass}
+\input{results_ssl}

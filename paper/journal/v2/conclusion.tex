@@ -1,17 +1,8 @@
 \section{Conclusion}\label{sec:conclusion}
 
-\ifdefined\VSslName We pretrained the same network on the same simulated jets with different objectives, namely labels of different detail, labels
-together with the jet mass, and a self-supervised task without labels. When coarser labels leave information out, most of the lost accuracy can be recovered later,\else We pretrained the same network on the same simulated jets with labels of different detail, and asked how much of the information that the labels leave
-out can be recovered later. Most of the lost accuracy can,\fi{} either with an attentive probe on the frozen network or by fine-tuning. For top tagging and
-quark--gluon discrimination, the choice of labels makes almost no difference after fine-tuning. A clear difference remains, however, when a task needs a distinction that the
-labels removed. After fine-tuning on nearly one million labeled jets, the model pretrained with \Kcoarse{} classes still accepts
-\mean{\VBigRatioFtBbFullCoarse} times as much charm as the \Kfull-class model at 90\% bottom efficiency.
-
-The number of classes is not all that matters, because models pretrained with the same number of classes differ in accuracy and in charm rejection depending on which decays share a
-label. In particular, labels that mark $b$ quarks in four-quark decays help the frozen network to separate $X\to b\bar b$ from $X\to c\bar c$, even
-though these two decays share a label. Adding the jet mass as a target improves the mass resolution of the frozen features but not the classification accuracy.
-\ifdefined\VSslName
-\sslcase{MsgCon}{\VSslCaseFtAcc}
-\fi
-
-Taken together, our results favor detailed labels for a model that will serve many analyses, including analyses whose signal is not among the pretraining classes.
+What a jet network is asked to tell apart during pretraining shapes what it can tell apart later. Because we changed only the objective and kept the jets and the network fixed, we can attribute this to the
+objective itself. How much of it remains visible depends on the question. An average over many classes suggests that fine-tuning makes up for most of what coarse labels leave out, and standard benchmarks
+suggest that the labels hardly matter. The separation of bottom from charm shows that a network can still lack the one distinction that an analysis needs. Simulated jets come with detailed labels at no extra cost, so we recommend using them, and
+testing a pretrained network on the hardest distinction it will have to make. Labels are not the only possible target. An additional target such as the jet mass improves the property it describes, while the self-supervised objective that we
+studied needs no labels at all and is a better start than random weights for the classes of JetClass-II, though not as good as any of our nested label sets. The next step is to join detailed labels with targets that describe what no class can,
+and to find out how much of this knowledge survives in recorded data.

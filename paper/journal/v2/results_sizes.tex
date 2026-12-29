@@ -1,0 +1,16 @@
+\subsection{Fewer labeled jets}\label{sec:finetune}
+
+Many analyses have far fewer labeled jets than our largest sample. Does the detail of the pretraining labels then matter more? Figure~\ref{fig:finetune} shows the accuracy after fine-tuning on
+samples of different size. With \VSzSmallestN{} labeled jets, the model pretrained on the nested \Kcoarse{} classes is \absv{\TpVSzJcTwoCoarseFullSmallest} percentage points less accurate on JetClass-II than the one
+pretrained on \Kfull{} classes, several times the difference that remains with the largest sample. The same happens on JetClass, where all differences are smaller. A small sample can teach the
+network little that is new, so the result depends more on what the network already knows from pretraining.
+
+\vfig{fig4_finetune}{\FigFourCaption}{fig:finetune}
+
+This can also be expressed in labeled jets. The model pretrained on \Kfull{} classes needs only \VBigNEFour{} of them to become more accurate on JetClass-II than a network trained from scratch
+on the largest sample, whereas the model with the nested \Kcoarse{} classes needs \VBigNEFive. Coarse labels thus give away part of what pretraining saves, but not all of it. On both datasets and for every sample size, each
+of the nested label sets is better than training from scratch.
+
+The charm rejection does not follow this simple pattern. The nested \Kcoarse{} classes lead to a lower rejection than \Kfull{} classes for every sample size
+that we tested (table~\ref{tab:charmratio}). The ratio of the two is smaller for the largest sample than for \VBigNEFour{} jets, but the change is not significant. More labeled jets
+clearly reduce the cost of coarse labels in accuracy, while for charm we cannot say that they do.

@@ -1,10 +1,17 @@
-\subsection{Pretraining beyond class labels}\label{sec:sslresults}
-\input{results_mass_line}
+\subsection{No labels}\label{sec:sslresults}
 
-The self-supervised model goes one step further and uses no labels at all. Because its class token is not trained during pretraining, we compare it with the label sets only through the
-attentive probe and after fine-tuning.
-On the original classes, its accuracy with the attentive probe is \VSslAccAttn\%, \sslcase{ResAttnAcc}{\VSslCaseAcc}
-(figure~\ref{fig:rankings}(d)). \sslcase{MsgRes}{\VSslCaseFtAcc}
+How far does a network come if it is pretrained without any label? We compare the self-supervised model with the coarsest labels on one side and with no pretraining
+on the other, and we start with the frozen network. The attentive probe identifies the \Kfull{} classes of JetClass-II significantly less accurately than for any of the nested label sets and the random groupings, but far more
+accurately than for an untrained network. A linear probe on the mean of the particle tokens also places it significantly below all of them (table~\ref{tab:mlpgap}). With our settings, masked particle modeling
+thus teaches the network something about the decays, but less than even \Kcoarse{} labels do. \pending{charm rejection of the frozen self-supervised model: being measured on the large test samples}
 
-For charm, we make the same comparison at 90\% bottom efficiency (figure~\ref{fig:rankings}(e,h) and table~\ref{tab:bigrejection}).
-\sslcase{ResBig}{\VSslFtSameBigBb}
+Fine-tuning reduces this gap and does not close it. With the largest sample of JetClass-II, the self-supervised model is significantly more accurate than a network trained from scratch and
+significantly less accurate than the models pretrained on any of the nested label sets (figure~\ref{fig:rankings}(g)). Part of the gap might arise because the class-attention blocks of this model start fine-tuning from random values, whereas
+those of the other models are pretrained. When we gave two of the other models new class-attention blocks as well, their accuracy changed by much less than this gap, which suggests
+that this is not the main reason (appendix~\ref{app:fresh}). \pending{charm rejection after fine-tuning: being measured on the large test samples}
+
+The advantage of any pretraining should be largest when labeled jets are few, so the smaller samples are where a model without labels could be most useful. \pending{self-supervised model with fewer labeled jets on JetClass-II and JetClass, and its control with new class-attention blocks: being trained}
+
+On JetClass, a different sample with other classes, we ask the same question. \pending{fine-tuned accuracy on JetClass, three runs, and its control: being trained} On the two standard benchmarks this pretraining brings no gain. For quark--gluon discrimination the accuracy does not differ significantly from that of a
+network trained from scratch, and for top tagging it is slightly but significantly lower. For both benchmarks we use the learning rates of Ref.~\cite{part} for all models and did not search for a
+better one. \pending{selection of resonances with the frozen self-supervised model: larger samples being evaluated}
