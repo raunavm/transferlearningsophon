@@ -203,7 +203,7 @@ def test_the_jet_network_is_the_label_only_runs(gen_data):
 @tp.needs_0417
 def test_a_run_trains_and_resumes_exactly(gen_data, tmp_path, monkeypatch):
     assert pv.main(_gen_args(gen_data, tmp_path / "a")) == 0
-    m = tp._epochs(tmp_path / "a", "metrics")[-1]
+    m = tp._epochs(tmp_path / "a", "metrics")[1]
     assert m["objective"] == "genmatch"
     assert m["train"]["loss"] == pytest.approx(m["train"]["loss_cls"] + 0.5 * m["train"]["loss_match"], rel=1e-5)
     assert set(m["grad_diag"]["value"]) == {"loss", "loss_cls", "beta_loss_match"}
