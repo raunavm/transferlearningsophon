@@ -31,6 +31,7 @@ import v2_sizes as SZ  # noqa: E402
 import v2_ssl as SS  # noqa: E402
 import v2_checks as CK  # noqa: E402
 import v2_readouts as RO  # noqa: E402
+import xbx_data as XD  # noqa: E402
 
 OUT = "paper/journal/v2/tables"
 MAPS, RAND_MAPS = "configs/labelmaps/rung_label_maps.v1.csv", "configs/labelmaps/rand_label_map.v2.csv"
@@ -584,10 +585,12 @@ def claims(R, tested: dict) -> tuple:
         (r.pair("bc_vs_bq_cs"), "R42_Q1", "L188", "below"))
     add("at 43 classes some pairs the labels keep apart lose separation as well",
         (r.pair("bb_vs_cc"), "R42_Q1", "L188", "below"), (r.pair("bbqq_vs_ccqq"), "R42_Q1", "L188", "below"))
+    # the first resonance study's results; the present one's are only measured (xbx_compare.py prints every comparison)
+    first = "measure" if XD.new(REPO / "experiments/FIGS/data/v2") else None
     add("with the 17-class model the resonance benchmark loses signal efficiency for X->bs, not significantly for X->bb",
-        (r.xbx["xbb"], "R16_Q1", "L188", "null"), (r.xbx["xbs"], "R16_Q1", "L188", "below"))
+        (r.xbx["xbb"], "R16_Q1", "L188", first or "null"), (r.xbx["xbs"], "R16_Q1", "L188", first or "below"))
     add("transfer learning on the frozen features against the same classifier trained from scratch, X->bs",
-        (r.xbx["xbs"], "L188", "SCRATCH", "above"))
+        (r.xbx["xbs"], "L188", "SCRATCH", first or "above"))
     add("fine-tuning narrows the gap without closing it; the 43-class model is also behind, the 162-class model not",
         (r.jc2, "R16_Q1", "L188", "below"), (r.jc1, "R16_Q1", "L188", "below"), (r.jc2, "R42_Q1", "L188", "below"),
         (r.jc1, "R42_Q1", "L188", "below"), (r.jc2, "L162", "L188", "null"), (r.jc1, "L162", "L188", "null"),
@@ -882,7 +885,7 @@ def numbers(got: dict, lp_cols, ft_cols, maps: dict, runs: dict) -> str:
         out[f"V{w}Scratch"] = f"{100 * float(np.mean(v)):.1f}"
     out["VXbxEpsB"] = f"{100 * one_value(stars):g}"
     # the most examples a classifier was fitted on; the validation jets choose the number (XBS/merge_length.py)
-    out["VXbxHeadSamplesMax"] = MT.fmt_sci(one_value({v["head_samples_max"] for sigs in xfits.values() for v in sigs.values()
+    out["VXbxHeadSamplesMax"] = MT.fmt_sci(one_value({v.get("head_samples_max", v["head_samples"]) for sigs in xfits.values() for v in sigs.values()
                                                       if v.get("head")}))
     # PI 2026-11-25 (LEDGER 32.3): the output-score discriminant of Fig. 5 (a) at the benchmark's background efficiency,
     # Sophon's direct X->bb readout, for the two label sets that keep X->bb as a class
@@ -1514,7 +1517,8 @@ def appendix_tables(got: dict, maps: dict) -> dict:
     # statistics agent's export (stats/ledger33_exports.json)
     ex = json.loads((REPO / "experiments/FIGS/data/v2/stats/ledger33_exports.json").read_text())
     extra = {"RAND_MERGED": ex["rand_bb_cc"]["merged"]["runs"], "RAND_APART": ex["rand_bb_cc"]["apart"]["runs"],
-             "OUT_L188": ex["xbb_output"]["L188"]["runs"], "OUT_L162": ex["xbb_output"]["L162"]["runs"]}
+             **{f"OUT_{a}": [100 * got["summary_kw"]["xbx"]["fits"][m]["xbb"]["zero_shot_xbb"]["eps_s_at_star"] for m in runs[a]]
+                for a in ("L188", "L162")}}
     only = lambda key, f: (lambda a: (extra[a] if a in key else []) if a in extra else f(a))     # noqa: E731
     rand_rows = [None, ("Random, merged", "RAND_MERGED", len(extra["RAND_MERGED"])),
                  ("Random, apart", "RAND_APART", len(extra["RAND_APART"]))]
@@ -1688,6 +1692,7 @@ def main() -> int:
     third, ssl = FT.third(REPO, data), SS.shown(REPO, data)
     if line := SS.status(REPO, data):
         print(line)
+    print(XD.status(data))
     out = {"table1.tex": table1(maps, {**runs, **{a: runs[a] + t for a, t in third.items()}},
                                 sum(len(t) for t in third.values()), len(ssl)), "table2.tex": t2, "table3.tex": t3,
            "numbers.tex": numbers(got, lp_cols, ft_cols, maps, runs),
@@ -1711,6 +1716,7 @@ def main() -> int:
            "table_rates_compact.tex": table_rates_compact(bool(ssl), bool(ssl) and SS.TEST_MARK in (data / SS.SSL_FT).read_text()),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
+    out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in XD.macros(data).items())
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)

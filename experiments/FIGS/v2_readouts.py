@@ -21,6 +21,8 @@ import re
 
 import numpy as np
 
+import xbx_data as XD
+
 READOUTS = (("class_token", "Lin"), ("mean_token", "Pool"), ("attentive", "Attn"), ("fine-tuned", "Ft"))
 SETS = (("L188", "Full"), ("L162", "Res"), ("R42_Q1", "Mid"), ("R16_Q1", "Coarse"), ("RAND", "Rand"))
 STEPS = (("L188", "L162", "FullRes"), ("L162", "R42_Q1", "ResMid"), ("R42_Q1", "R16_Q1", "MidCoarse"),
@@ -115,7 +117,8 @@ def guard(diffs: dict, effs: dict) -> None:
 
 def meantoken(data: pathlib.Path, mem: dict, part: str) -> dict:
     """{label set: each run's document} of the mean particle token's fits (meantoken/<part>); {} until all are in."""
-    files = {a: [data / "meantoken" / part / f"{m}.json" for m in ms] for a, ms in mem.items()}
+    d = data / "meantoken/jc1" if part == "jc1" else XD.path(data, "meantoken/xbx") / part.removeprefix("xbx/")
+    files = {a: [d / f"{m}.json" for m in ms] for a, ms in mem.items()}
     if not all(p.exists() for ps in files.values() for p in ps):
         return {}
     docs = {a: [json.loads(p.read_text()) for p in ps] for a, ps in files.items()}
@@ -129,7 +132,7 @@ def meantoken(data: pathlib.Path, mem: dict, part: str) -> dict:
 def meantoken_eff(data: pathlib.Path, mem: dict, sig: str) -> dict:
     """{label set: each run's signal efficiency at 1% QCD acceptance, %}, on the class token's jets and mass window."""
     import v2_ssl as SS
-    ref = SS._resonance_setup(json.loads((data / f"xbx_v5/{sig}/mtx-l188-s1.json").read_text()), sig)
+    ref = SS._resonance_setup(json.loads((XD.path(data, "xbx_v5") / f"{sig}/mtx-l188-s1.json").read_text()), sig)
     docs = meantoken(data, mem, f"xbx/{sig}")
     if any(SS._resonance_setup(d, sig) != ref for v in docs.values() for d in v):
         raise SystemExit(f"FATAL: meantoken/xbx/{sig}: other jets or another window than the class token's fits")
@@ -619,6 +622,8 @@ def test_spread(data: pathlib.Path, effs: dict) -> dict:
 FROZEN_GPU_HOURS = 340      # extraction and resonance fits, docs/ops/probe_gpuh_1214.txt; before the attentive probes
 MEAN_TOKEN_GPU_HOURS = 28   # the mean particle token's extraction, from the pods' times (21-22 Dec 2026)
 FLAVOR_THIRD_GPU_HOURS = 6.5    # the third flavor-boundary runs' extraction, from the pods' times (21-25 Dec 2026)
+FIRST_XBX_GPU_HOURS = 13.4      # of FROZEN_GPU_HOURS: signal features and fits of the first resonance study (rows A7, A8)
+XBX_GPU_HOURS = None            # the present study's feature extraction, from the pods' times: to be metered when it ends
 
 
 def frozen_gpu_hours(data: pathlib.Path) -> str:
@@ -628,12 +633,16 @@ def frozen_gpu_hours(data: pathlib.Path) -> str:
     h = FROZEN_GPU_HOURS + MEAN_TOKEN_GPU_HOURS + s / 3600
     if flav_third.third(pathlib.Path(__file__).resolve().parents[2], data):
         h += FLAVOR_THIRD_GPU_HOURS
+    if XD.new(data):
+        if XBX_GPU_HOURS is None:
+            return r"\pending{to be measured}"
+        h += XBX_GPU_HOURS - FIRST_XBX_GPU_HOURS
     return f"{round(h, -1):.0f}"
 
 
 def closest_class(data: pathlib.Path, runs: list) -> str:
     """X->bs at 1% QCD acceptance from the pretrained X->bq output of the 188-class model (fit_xbx's zero_shot_xbq)."""
-    v = [100 * json.loads((data / f"xbx/xbs/{m}.json").read_text())["signals"]["xbs"]["zero_shot_xbq"]["eps_s_at_star"]
+    v = [100 * json.loads((XD.path(data, "xbx") / f"xbs/{m}.json").read_text())["signals"]["xbs"]["zero_shot_xbq"]["eps_s_at_star"]
          for m in runs]
     return f"{np.mean(v):.1f}"
 

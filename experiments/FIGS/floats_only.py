@@ -4,7 +4,11 @@ Same preamble as checkpoint.tex; every float of the sections in their order; fig
 are read from checkpoint.aux, so they print as in the paper. Run after checkpoint.tex is compiled with -k.
 """
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xbx_data as XD  # noqa: E402
 
 V2 = Path(__file__).resolve().parents[2] / "paper/journal/v2"
 
@@ -76,7 +80,8 @@ def main() -> None:
     doc += ["\\clearpage\n\\appendix\n", app_setup]
     doc += floats("appendix", True)
     doc.append("\\end{document}\n")
-    doc = [x.replace(*SHEET_NOTE) for x in doc]
+    if not XD.new(Path(__file__).resolve().parent / "data/v2"):
+        doc = [x.replace(*SHEET_NOTE) for x in doc]
     (V2 / "floats.tex").write_text("".join(doc))
 
 

@@ -3,6 +3,7 @@
     python3 experiments/FIGS/ssl_test_numbers.py level                  # accuracy and X->bb efficiency level with 17 classes
     python3 experiments/FIGS/ssl_test_numbers.py above,below            # accuracy above, efficiency below
     python3 experiments/FIGS/ssl_test_numbers.py level,above,full,full  # the attentive probe's two cases, then fine-tuning's
+    python3 experiments/FIGS/ssl_test_numbers.py below --resonance  # and the present resonance study complete
 
 Run by scripts/build_render_job.py --checkpoint --ssl-test-numbers CASE, in the render pod's clone only: it writes every
 file v2_ssl.shown() asks for from the supervised runs' files with altered numbers (each file says so under MARK), turns
@@ -24,6 +25,8 @@ sys.path.insert(0, str(REPO / "experiments/FIGS"))
 import v2_rev38 as V38  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
 import v2_ssl as SS  # noqa: E402
+import xbx_data as XD  # noqa: E402
+import xbx_test_numbers as XT  # noqa: E402
 
 MARK, POD, POD_ENV = SS.TEST_MARK, pathlib.Path("/workspace/repo"), "SSL_TEST_NUMBERS"
 ARM = {"17": "R16_Q1", "188": "L188"}
@@ -106,7 +109,8 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
     pool = runs3(at["Attn", "Acc"], lambda m: read(f"merged_accuracy/mean_token__{m}.json")["188 classes"] / 100)
     probe = runs3(at["Attn", "Acc"], attn.get)
     curves = dict(zip(SS.CURVES, (("Attn", "curves_v2/pairs188_probe_rwc"), ("Attn", sup["Attn"]), ("Ft", sup["Ft"]))))
-    res = {s: runs3(at["Attn", "Bb"], lambda m, s=s: read(f"xbx_v5/{s}/{m}.json")["signals"][s]["linear"]["eps_s_at_star"])
+    xbx = XD.path(data, "xbx_v5").relative_to(data)
+    res = {s: runs3(at["Attn", "Bb"], lambda m, s=s: read(f"{xbx}/{s}/{m}.json")["signals"][s]["linear"]["eps_s_at_star"])
            for s in SS.SIGNALS}
     for k, m in enumerate(ssl):
         sha, twin = f"test-{k + 1}", ms["17"][k]
@@ -120,9 +124,10 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
                 doc["curves"][pair][SS.EFF_KEY] = min(runs3(at[w, "Bb"], eff(src, pair))[k], 1.0)
             put(f"{d}/{m}.json", {**doc, "model": m, "family": SS.FAMILIES[d]})
         for s in SS.SIGNALS:
-            doc = read(f"xbx_v5/{s}/{ms['188'][0]}.json")
+            doc = read(f"{xbx}/{s}/{ms['188'][0]}.json")
+            doc["signals"][s].pop("head", None)
             doc["signals"][s]["linear"]["eps_s_at_star"] = res[s][k]
-            put(f"{SS.XBX}/{s}/{m}.json", {**doc, "model": m, "checkpoint_sha256": sha, "readout": "pooled (test)"})
+            put(f"{XD.path(data, SS.XBX).relative_to(data)}/{s}/{m}.json", {**doc, "model": m, "checkpoint_sha256": sha, "readout": "pooled (test)"})
 
     # the fine-tuning read-out: every cell of the builder, its recipe, the label sets' test jets
     fixed = {k.split("/")[0]: c for k, c in read("budget/fixed_metrics.json")["cells"].items()}
@@ -204,7 +209,7 @@ def write(data: pathlib.Path, got: dict, want: dict, builder) -> list:
     # table C4 shows the model's row only beside the label sets' mean-token rows; until those are pulled, the class
     # token's numbers stand in for them
     for s in SS.SIGNALS:
-        if not (data / f"meantoken/xbx/{s}").exists():
+        if not (XD.path(data, "meantoken/xbx") / s).exists():
             for m in [m for a in ("L188", "L162", "R42_Q1", "R16_Q1") for m in runs[a]] + [runs[a][0] for a in R.RAND]:
                 put(f"meantoken/xbx/{s}/{m}.json", {**read(f"xbx_v5/{s}/{m}.json"), "readout": "pooled (test)"})
     return new
@@ -227,21 +232,29 @@ def patch(root: pathlib.Path) -> None:
     _replace(root / SS.CHECKPOINT, "\n\\usepackage[hidelinks]{hyperref}\n", "\n\\usepackage[hidelinks]{hyperref}\n" + WATERMARK)
 
 
+def index(data: pathlib.Path, new: list) -> None:
+    doc = json.loads((data / "index.json").read_text())
+    doc.update({str(p.relative_to(data)): hashlib.sha256(p.read_bytes()).hexdigest() for p in new})
+    (data / "index.json").write_text(json.dumps(doc, indent=1, sort_keys=True))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("case", help="CASE[,CASE[,CASE,CASE]]: accuracy, X->bb efficiency; attentive probe, then fine-tuned")
-    want = cases(ap.parse_args().case)
+    ap.add_argument("--resonance", action="store_true", help="test numbers of the present resonance study too (xbx_test_numbers.py)")
+    a = ap.parse_args()
+    want = cases(a.case)
     if not in_render_pod():
         raise SystemExit(f"FATAL: test numbers are written only by the render job ({POD}, {POD_ENV}=1)")
     data = REPO / "experiments/FIGS/data/v2"
     no_real_product(data)
+    new = XT.write(data) if a.resonance else []
+    index(data, new)
     import mlst_v2_tables as V
     got = V.capture(REPO)
     patch(REPO)
-    new = write(data, got, want, SZ.builder())
-    index = json.loads((data / "index.json").read_text())
-    index.update({str(p.relative_to(data)): hashlib.sha256(p.read_bytes()).hexdigest() for p in new})
-    (data / "index.json").write_text(json.dumps(index, indent=1, sort_keys=True))
+    new += write(data, got, want, SZ.builder())
+    index(data, new)
     print(f"SSL TEST NUMBERS: {len(new)} files, {' '.join('/'.join((*k, v)) for k, v in want.items())}")
     return 0
 

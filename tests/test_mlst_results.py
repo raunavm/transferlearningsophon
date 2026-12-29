@@ -203,6 +203,7 @@ def test_the_index_covers_every_kind_of_pulled_file():
         "small_pairs",          # 2026-12-21: both kinds of linear probe trained on 1,000 jets
         "meantoken",          # 2026-12-22: the linear probe on the mean particle token
         "large_pairs",          # 2026-12-22: rejections on the large bottom-charm and QCD samples
+        "xbx_v3",             # 2026-12-29: the present resonance study (xbx_data.py), all of it or nothing
         "attn_small", "fresh_cls"}      # 2026-12-23: both probes on smaller samples, fine-tuning with fresh class attention
 
 

@@ -44,7 +44,8 @@ def test_the_values_the_text_quotes(built):
                       ("VReadEffLinBbFullCoarseRaw", 9.43), ("VReadEffAttnBbFullCoarseRaw", 3.62), ("VReadEffFtBbFullCoarseRaw", 2.11)):
         assert val(out, key)[0] == pytest.approx(want, abs=0.006), key
     assert out["VReadClosedAccPct"] == "71" and out["VReadClosedBbPct"] == "62"
-    assert out["VXbsNearFull"] == "57.4" or out["VXbsNearFull"] == "57.5"
+    if not VR.XD.new(DATA):         # the first resonance study's
+        assert out["VXbsNearFull"] == "57.4" or out["VXbsNearFull"] == "57.5"
     assert out["VAttnHeads"] == "8" and out["VAttnParams"] == "90{,}684"
 
 
@@ -145,7 +146,19 @@ def test_frozen_feature_gpu_hours():
     """The hours of the job records (340, 28 for the mean token, 6.5 for the third flavor runs) and the attentive probes'
     own clocks (71.0 h)."""
     s = sum(json.loads(p.read_text())["timing"]["total_s"] for p in (DATA / "attn").glob("*.json"))
-    assert s / 3600 == pytest.approx(71.0, abs=0.1) and VR.frozen_gpu_hours(DATA) == "450"
+    assert s / 3600 == pytest.approx(71.0, abs=0.1)
+    if not VR.XD.new(DATA):
+        assert VR.frozen_gpu_hours(DATA) == "450"
+
+
+def test_the_hours_of_the_present_resonance_study_are_asked_for(monkeypatch):
+    """With the present study in the paper its extraction replaces the first study's 13.4 hours (446 h without it), and an
+    unmetered study prints a mark instead of a number."""
+    monkeypatch.setattr(VR.XD, "new", lambda data: True)
+    monkeypatch.setattr(VR, "XBX_GPU_HOURS", None)
+    assert VR.frozen_gpu_hours(DATA).startswith(r"\pending{")
+    monkeypatch.setattr(VR, "XBX_GPU_HOURS", 50.0)
+    assert VR.frozen_gpu_hours(DATA) == "480"
 
 
 def test_the_comparison_at_1000_jets(built):

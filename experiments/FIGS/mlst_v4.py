@@ -20,10 +20,14 @@ import importlib.util
 import json
 import math
 import pathlib
+import sys
 
 import numpy as np
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "experiments/FIGS"))
+import xbx_data as XD  # noqa: E402
+
 FITS_V4, MLP_V4 = "linprobe/fits_v4", "linprobe/fits_v4_mlp"
 SIB_V4 = "linprobe/fits_v4_sib"
 SIB2_V4 = "linprobe/fits_v4_sib2"     # the same probe scored on every X->ee / X->mumu test jet; replaces SIB_V4
@@ -108,7 +112,15 @@ def check_v5(data: pathlib.Path) -> bool:
 
 def load_xbx(data: pathlib.Path, XR) -> dict:
     """xbx_report.load of the X->bb / X->bs fits, with each model's linear probe from the v5 refit (xbx_v5, fit_xbx.py
-    --linear-only) once pulled: the head and the outputs' own discriminants stay those of the first fit."""
+    --linear-only) once pulled: the head and the outputs' own discriminants stay those of the first fit. The present
+    study (xbx_data) has every read-out of a model in one file."""
+    if XD.new(data):
+        XD.check(data)
+        docs = {p.relative_to(data).as_posix(): json.loads(p.read_text()) for p in sorted((data / XD.ROOT).rglob("*-s*.json"))}
+        r = _module("experiments/EVAL/refit_checks.py", "refit_checks").check(docs)
+        if not r["ok"]:
+            raise SystemExit(f"FATAL: {XD.ROOT}: a penalty at the edge of its grid {[(e['model'], e['cell']) for e in r['edges'][:4]]}")
+        return XR.load(XD.path(data, "xbx"))
     xfits = XR.load(data / "xbx") if (data / "xbx").is_dir() else {}
     if pick(data, "xbx") == "xbx":
         return xfits
