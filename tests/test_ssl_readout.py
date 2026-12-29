@@ -116,7 +116,7 @@ def test_the_size_table_takes_the_self_supervised_model_at_every_size(got, monke
            for key, base in (("jc2", 0.30), ("jc1", 0.70))}
     monkeypatch.setattr(SS, "ssl_ft", lambda R, data: per)
     size = V.appendix_tables(got, MAPS)["table_size.tex"]
-    head = [ln for ln in size.splitlines() if ln.startswith("Training jets")]
+    head = [ln for ln in size.splitlines() if ln.startswith("Labeled jets")]
     assert len(head) == 2 and all(SS.SSL_LABEL in h for h in head)
     col = [h.split(" & ").index(SS.SSL_LABEL) for h in head][0]
     vals = [ln.split(" & ")[col] for ln in size.splitlines() if ln.startswith(r"\ensuremath")]
