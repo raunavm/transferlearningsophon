@@ -4680,3 +4680,7 @@ ft-budget-ssl-rows-jc2b-small-raunav,2026-12-29T00:00Z,running,"self-supervised 
 mtx2-tests-frj-9a79697-raunav,2026-12-29T00:04Z,running,JetClass control with fresh class attention,experiments/MTX/k8s/v2/tests/job-mtx2-tests-frj-9a79697-raunav.yaml
 mtx2-tests-fpa-eb623f0-raunav,2026-12-29T00:28Z,running,"final paper figures, tables and captions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpa-eb623f0-raunav.yaml
 ft-budget-fixed-fresh-cls-small-raunav,2026-12-29T00:33Z,running,"small-sample control with fresh class-attention layers, run 1 of 188 and 17 classes, JetClass-II 1e3 and 1e4 (tag mtx-s5.02, no retry, limit 15 GPU-h)",experiments/FT/k8s/budget/job-ft-budget-fixed-fresh-cls-small-raunav.yaml
+mtx2-tests-fpb-c5d7621-raunav,2026-12-29T00:38Z,running,"final paper figures, tables and captions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpb-c5d7621-raunav.yaml
+mtx2-tests-fpc-6540d5f-raunav,2026-12-29T00:50Z,running,"final paper figures, tables and captions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpc-6540d5f-raunav.yaml
+xbx-ext-x-l188-s1-raunav,2026-12-29T00:51Z,running,"extended resonance study, TRIAL: features of the 188-class model, run 1 (approved study, limit 220 GPU-h, tag mtx-xbx.1)",.claude/worktrees/xbx-extended/experiments/XBS/k8s/ext/job-xbx-ext-x-l188-s1-raunav.yaml
+xbx-ext-scratch-xbb-s1-raunav,2026-12-29T00:52Z,running,"extended resonance study, TRIAL: X to bb from scratch, run 1 (approved study, limit 220 GPU-h, tag mtx-xbx.1)",.claude/worktrees/xbx-extended/experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-s1-raunav.yaml
