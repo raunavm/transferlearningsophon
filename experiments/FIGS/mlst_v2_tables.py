@@ -1906,7 +1906,7 @@ def table_inputs(tex: str) -> str:
         body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\small\setlength{\tabcolsep}{3pt}",
-                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{5.0cm}"
+                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm} l >{\raggedright\arraybackslash}p{5.3cm}"
                       r" >{\centering\arraybackslash}p{1.6cm} *{2}{>{\centering\arraybackslash}p{1.2cm}}@{}}", r"\toprule",
                       r"Category & Variable & Definition & {\footnotesize JetClass, \mbox{JetClass-II}} & {\footnotesize Top tagging} & "
                       r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,

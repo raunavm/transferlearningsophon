@@ -1,7 +1,7 @@
 \subsection{Three tests}\label{sec:probes}
 
-Whatever a network was pretrained on, each test uses labeled jets to teach it the original \Kfull{} classes of JetClass-II. The three tests differ in what they
-may change, and so they answer different questions.
+Whatever a network was pretrained on, each test uses labeled jets to teach it the original \Kfull{} classes of JetClass-II. On another
+dataset, the test teaches it the classes of that dataset. The three tests differ in what they may change, and so they answer different questions.
 
 The \emph{linear probe} asks what can be read directly from the class token. The network stays frozen, and we fit a linear classifier to its class
 token~\cite{alain,kornblithtransfer,simclr}. The \emph{attentive probe} asks what the particle tokens still contain. The network again stays frozen,

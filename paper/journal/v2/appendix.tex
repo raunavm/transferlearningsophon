@@ -62,7 +62,7 @@ told apart, four-quark decays split by $b$ quarks & \VFlavOneSplitBc & \VFlavOne
 \section{Training and evaluation}\label{app:training}
 
 \subsection{Simulation and pretraining}
-The resonance events of JetClass-II are generated with MadGraph~\cite{madgraph}, and Pythia~\cite{pythia} simulates the parton shower, the
+MadGraph~\cite{madgraph} generates the resonance events of JetClass-II, and Pythia~\cite{pythia} simulates the parton shower, the
 hadronization and the QCD events. The detector simulation uses Delphes~\cite{delphes} with a configuration based on CMS~\cite{cmsdet}, in
 which the resolution of the track displacement is adjusted to that of the CMS tracker~\cite{sophon}. On average
 \LitJetClassTwoPileupMean{} additional proton--proton collisions (pileup) are added to each event. The PUPPI algorithm~\cite{puppi,cmspu} gives particles from pileup a lower weight, and the
@@ -254,6 +254,7 @@ show what the particle tokens contain.
 
 \input{tables/table_attnsmall}
 
+\OrigFloatBarrier
 \subsection{Maps of the class tokens}\label{app:umap}
 Figure~\ref{fig:umap} makes the merged decays visible. The three decays to two quarks form separate groups as long as their labels differ and overlap for the nested \Kcoarse{} classes, where they
 share one.
@@ -274,6 +275,7 @@ class $X\to bq$. The third is a linear probe on the class token. Figure~\ref{fig
 
 \vfig{fig7_resonance}{\FigResonanceCaption}{fig:resonancecurves}
 
+\OrigFloatBarrier
 \input{appendix_mass}
 
 \ifdefined\VSslName\input{appendix_fresh}\fi
