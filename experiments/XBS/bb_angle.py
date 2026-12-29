@@ -5,7 +5,7 @@ Sophon++, arXiv:2612.37540 Sec. III B and App. B 3): ten bins of Delta R between
 
   labels   Delta R of every X->bb jet of the training pair PAIRS/xbb. stage_xbx.pair() is repeated without writing (same
            files, same random numbers) with the generator columns beside the jet's own, and each staged jet's pT and
-           soft-drop mass must come out equal, row by row. Written once: OUT/labels.npz (dr, NaN for QCD; file, the index
+           soft-drop mass must come out equal, row by row. Written once: OUT/labels.npz (dr, NaN for QCD; source, the index
            of the source file, -1 for QCD).
   fit      a readout on a model's stored features of those jets. The jets of a source file stay together, as two jets of
            one event are neighbours in a file: files 0 to 3 of every 6 train, 4 selects the epoch, 5 tests. Network and
@@ -106,7 +106,7 @@ def labels(root: pathlib.Path, out: pathlib.Path) -> None:
     if np.isnan(d[f >= 0]).any():
         raise SystemExit("FATAL: a signal jet without a Delta R")
     tmp = out.with_name(out.name + ".tmp.npz")
-    np.savez(tmp, dr=d.astype(np.float32), file=f.astype(np.int16))
+    np.savez(tmp, dr=d.astype(np.float32), source=f.astype(np.int16))
     os.replace(tmp, out)
     n = np.bincount(bins(d[f >= 0]), minlength=10)
     print(f"[labels] {d.size:,} rows, {(f >= 0).sum():,} X->bb; jets a bin {n.tolist()}", flush=True)
@@ -174,7 +174,7 @@ def fit(model: str, checkpoint: str, which: str, root: pathlib.Path, lab: pathli
         raise SystemExit(f"FATAL: {out} exists; never overwritten")
     import pyarrow.parquet as pq
     L = np.load(lab)
-    dr, file = L["dr"], L["file"].astype(int)
+    dr, file = L["dr"], L["source"].astype(int)
     keep, rec = file >= 0, {"model": model, "checkpoint": checkpoint, "readout": which, "hidden": list(HIDDEN), "epochs": EPOCHS}
     names = json.loads((staged / "manifest.json").read_text())["train_shards"]
     jets = {c: np.concatenate([np.asarray(pq.read_table(staged / n, columns=[c]).column(c)) for n in names]) for c in CHECKED}

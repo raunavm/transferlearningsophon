@@ -54,10 +54,10 @@ def test_labels_follow_the_staged_jets_and_a_fit_finds_them(tmp_path, monkeypatc
     staged = pa.concat_tables([pq.read_table(root / "pairs/xbb" / s) for s in man["train_shards"]])
     y, truth = np.asarray(staged.column("xbx_class")), np.asarray(staged.column("jet_eta"))
     L = np.load(lab)
-    assert len(man["train_shards"]) > 1 and np.array_equal(L["file"] >= 0, y == 1)
+    assert len(man["train_shards"]) > 1 and np.array_equal(L["source"] >= 0, y == 1)
     assert np.allclose(L["dr"][y == 1], truth[y == 1], atol=1e-6) and np.isnan(L["dr"][y == 0]).all()
     src = {np.float32(e): i for i, f in enumerate(sig) for e in np.asarray(pq.read_table(f).column("jet_energy"))}
-    assert [src[e] for e in np.asarray(staged.column("jet_energy"))[y == 1]] == L["file"][y == 1].tolist()
+    assert [src[e] for e in np.asarray(staged.column("jet_energy"))[y == 1]] == L["source"][y == 1].tolist()
     with pytest.raises(SystemExit, match="never overwritten"):
         A.main(["labels", "--root", str(root), "--features", str(feats)])
 

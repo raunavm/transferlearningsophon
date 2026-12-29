@@ -17,7 +17,7 @@ script = lambda t: yaml.safe_load(t)["spec"]["template"]["spec"]["containers"][0
 
 def test_every_model_once_and_every_script_parses():
     names = [m[0] for m in E.models()]
-    assert len(names) == len(set(names)) == 36 and len(SPECS) == 2 + 2 * 36 + 2 * 6
+    assert len(names) == len(set(names)) == 36 and len(SPECS) == 2 + 1 + 2 * 36 + 2 * 6
     for n, t in SPECS.items():
         d = yaml.safe_load(t)
         assert n == f"job-{d['metadata']['name']}.yaml" and "raunav" in n and d["metadata"]["namespace"] == "cms-ml"
