@@ -998,7 +998,9 @@ def test_fig4_size_panels_only(figures):
     assert V.FIG4_HEADING in _texts(fig) and fig.legends[0].get_title().get_text() == V.ROWS_HEADING
     assert _texts(fig).count("Number of labeled jets") == 2
     lowers = [a for a in fig.axes if a.get_label() == V.RATIO_LABEL]
-    assert len(lowers) == 2 and not [rx for rx in lowers if _marks(rx)]
+    for rx, (task, _) in zip(lowers, V.SIZE_TASKS):          # a set read at one size alone: its marker and bar
+        assert len(_marks(rx)) == len([n for n in V._size_nets() if len(V.ft_size_runs(task)[0][n]) == 1])
+    assert len(lowers) == 2
     assert all(rx.get_ylabel().startswith("Model minus") for rx in lowers)
     with V.names():                         # the lower curves carry their set's shape, as the upper ones
         assert all({ln.get_marker() for ln in rx.lines if len(ln.get_xdata()) > 2} == {S.MARKERS[n] for n in V.SIZE_SETS[1:]}
