@@ -36,9 +36,11 @@ TRAIN_DIRS = {"xbb": "/data/woodson_train_ntuples/train_hbb_ntuple", "xbs": "/da
 FLAVOR_THIRD = ("mtx-flavf0-s3", "mtx-flavf1-s3", "mtx-flavf1r-s3")
 SIGNALS = B.IHEP_SIGNALS
 WINDOW = B.window_arg(B.MX)
-BAD_NODES = ("ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net")
-REQ = {"stage": {"memory": "48Gi", "cpu": "4"}, "x": {"memory": "16Gi", "cpu": "3"}, "fit": {"memory": "32Gi", "cpu": "4"},
-       "scratch": {"memory": "32Gi", "cpu": "4"}}
+BAD_NODES = ("ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net")
+# a training file holds 500,000 jets, ~6 GB padded; a loader process keeps one and prepares the next (scratch has two
+# processes and was OOM-killed at 32Gi, 29 Dec)
+REQ = {"stage": {"memory": "48Gi", "cpu": "4"}, "x": {"memory": "32Gi", "cpu": "3"}, "fit": {"memory": "32Gi", "cpu": "4"},
+       "scratch": {"memory": "64Gi", "cpu": "4"}}
 
 
 def models() -> list[tuple[str, str, str, int, int, str]]:
