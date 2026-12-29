@@ -4695,3 +4695,10 @@ mtx2-tests-fph-052c044-raunav,2026-12-29T01:53Z,running,"final paper, layout fix
 mtx2-tests-xe6-739725e-raunav,2026-12-29T02:12Z,running,resonance job tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe6-739725e-raunav.yaml
 mtx2-tests-fpi-86b1e29-raunav,2026-12-29T02:15Z,running,"final paper, captions after the second cold tests, supplement",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpi-86b1e29-raunav.yaml
 ft-budget-ssl-rows-jc2b-1e4-raunav,2026-12-29T02:17Z,running,"self-supervised runs 2 and 3, JetClass-II 1e4 at the settled rate 3e-3 (tag mtx-s5.02, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e4-raunav.yaml
+mtx2-tests-src1-69bbacf-raunav,2026-12-29T02:17Z,running,settled rate at 1e4,experiments/MTX/k8s/v2/tests/job-mtx2-tests-src1-69bbacf-raunav.yaml
+mtx2-tests-fpj-5ca57a7-raunav,2026-12-29T02:31Z,running,"final paper, shorter captions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpj-5ca57a7-raunav.yaml
+mtx2-tests-sj1-7dae1d4-raunav,2026-12-29T02:38Z,running,JetClass control before its tag,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sj1-7dae1d4-raunav.yaml
+mtx2-tests-sj2-7dae1d4-raunav,2026-12-29T02:38Z,running,"JetClass control before its tag, pinned specs",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sj2-7dae1d4-raunav.yaml
+mtx2-tests-sj3-7dae1d4-raunav,2026-12-29T02:39Z,running,large pair samples of the self-supervised runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-sj3-7dae1d4-raunav.yaml
+mtx2-tests-fpk-a2eb02f-raunav,2026-12-29T02:39Z,running,"final paper, wording of the methods",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpk-a2eb02f-raunav.yaml
+large-pairs-ssl-smoke-raunav,2026-12-29T02:38Z,running,"small run (500 jets a side) of the charm rejection of the self-supervised runs on the large pair samples, frozen and fine-tuned (CPU, tag mtx-s5.02)",experiments/EVAL/k8s/v2/job-large-pairs-ssl-smoke-raunav.yaml
