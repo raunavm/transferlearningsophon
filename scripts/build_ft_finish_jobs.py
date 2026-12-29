@@ -43,14 +43,14 @@ def build(name: str, cells: list, memory: str, products: list, parallelism: int)
         found = dict(re.findall(r"^            (\d+)\) (TASK=.*;;)$", s, re.M))
         lines += [found[str(i)] for i in idx]
         body = re.sub(r"^            \d+\) TASK=.*;;\n", "", s[s.index("          set -euo"):s.index("        resources:")], flags=re.M)
-        bodies.append(re.sub(r"IDX=.*JOB_COMPLETION_INDEX.*\n", "IDX\n", body))
+        bodies.append(re.sub(r"[^\n]*JOB_COMPLETION_INDEX[^\n]*\n", "IDX\n", body))
     if len(set(bodies)) != 1:
         raise SystemExit("FATAL: the specs differ in their commands")
     if any("TASK=jc2b;" not in x or "LEAN=1;" not in x for x in lines) or len(set(lines)) != len(lines):
         raise SystemExit("FATAL: only lean JetClass-II cells, each once")
     s = (K8S / cells[0][0]).read_text()
     s = re.sub(r"^            \d+\) TASK=.*;;\n", "", s, flags=re.M)
-    s = re.sub(r"IDX=.*JOB_COMPLETION_INDEX.*\n", "IDX=${JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}\n", s)
+    s = re.sub(r"(?:CELLS=\([^)]*\); )?IDX=.*JOB_COMPLETION_INDEX.*\n", "IDX=${JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}\n", s)
     s = once(s, "case ${IDX} in\n", "case ${IDX} in\n" + "".join(f"            {i}) {x}\n" for i, x in enumerate(lines)))
     s = re.sub(r"^  name: \S+", f"  name: {name}", s, count=1, flags=re.M)
     for k, v in (("completions", len(lines)), ("parallelism", parallelism), ("backoffLimitPerIndex", 1)):
