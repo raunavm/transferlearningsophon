@@ -1,5 +1,5 @@
 """The paper with the switch of xbx_data.py on: a copy of the repository with test numbers of the present resonance study
-builds its tables, and the tests that read the paper's data pass there. An hour or less; skipped once the study is in."""
+builds its tables, and the tests that read the paper's data pass there. Minutes; skipped once the study is in."""
 import hashlib
 import json
 import os
@@ -47,6 +47,6 @@ def test_the_tables_are_built_from_the_present_study(copy):
 
 def test_the_papers_tests_pass_with_the_present_study(copy):
     env = {**os.environ, "PYTHONPATH": ""}
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", *(f"tests/{f}.py" for f in FILES)],
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", "-rfE", *(f"tests/{f}.py" for f in FILES)],
                        cwd=copy, capture_output=True, text=True, env=env)
-    assert r.returncode == 0, r.stdout[-6000:]
+    assert r.returncode == 0, "\n".join(ln for ln in r.stdout.splitlines() if ln.startswith(("FAILED", "ERROR", "E  ")))[-9000:]
