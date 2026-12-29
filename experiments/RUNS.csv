@@ -4741,3 +4741,4 @@ render-checkpoint-test-below-5b32115-raunav,2026-12-29T04:50Z,complete,"charm se
 mtx2-tests-xe9-dc08f65-raunav,2026-12-29T05:56Z,running,from-scratch runs in us-central too,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe9-dc08f65-raunav.yaml
 xbx-ext-scratch-xbb-s1-raunav,2026-12-29T05:56Z,running,"X->bb from scratch, run 1 (trial): resubmitted, us-central allowed too (never started)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-s1-raunav.yaml
 ft-budget-ssl-rows-jc2b-small-raunav,2026-12-29T05:56Z,held,"index 1 done; suspended so that the JetClass control and the from-scratch runs go first",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-small-raunav.yaml
+mtx2-tests-mu5-3aa2713-raunav,2026-12-29T06:02Z,running,abstract and mass text,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mu5-3aa2713-raunav.yaml
