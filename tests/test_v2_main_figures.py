@@ -922,12 +922,15 @@ def test_fig3_boundary_curves(figures, stem):
     band in the curve and the ratio panel, and 188 and 17 classes thin, their means only; one y range; each panel's own legend; no
     run marks."""
     fig = figures[stem]
-    a, b = _panels(fig)
-    ra, rb = [[r for r in fig.axes if r is not ax and r.get_shared_x_axes().joined(r, ax)][0] for ax in (a, b)]
-    assert a.get_ylim() == b.get_ylim() and ra.get_ylim() == rb.get_ylim()
-    docs = V.big_curves("linear") if stem == "fig3_boundary" else V.R._family("pairs")
+    panels = _panels(fig)
+    ratios = [[r for r in fig.axes if r is not ax and r.get_shared_x_axes().joined(r, ax)][0] for ax in panels]
+    assert len({ax.get_ylim() for ax in panels}) == len({ax.get_ylim() for ax in ratios}) == 1
+    # user 27 Dec: the appendix's figure has a second row, the fine-tuned networks
+    rows = [V.big_curves("linear")] if stem == "fig3_boundary" else [V.R._family("pairs"), V.big_curves("fine-tuned")]
+    assert len(panels) == 2 * len(rows)
     paper = _paper_series()
-    for ax, rx, nets in ((a, ra, V.NETS), (b, rb, V.BOUND_NETS + V.BOUND_REFS)):
+    for i, (ax, rx) in enumerate(zip(panels, ratios)):
+        docs, nets = rows[i // 2], V.BOUND_NETS + V.BOUND_REFS if i % 2 else V.NETS
         for net in nets:
             eps, rej = V.pair_curves(docs, net, V.BBCC)
             lines = [ln for ln in ax.lines if str(ln.get_color()).lower() == paper[net].lower()]
@@ -935,17 +938,17 @@ def test_fig3_boundary_curves(figures, stem):
             x, y = lines[0].get_xdata(), lines[0].get_ydata()
             k = np.searchsorted(np.round(eps, 9), np.round(x, 9))
             assert np.allclose(y, rej.mean(axis=0)[k]), net
-            thin = net in V.BOUND_REFS and ax is b
+            thin = net in V.BOUND_REFS and i % 2
             assert lines[0].get_linewidth() == pytest.approx(V.REF_LW if thin else V.PAPER_LW_CURVE), net
         for panel in (ax, rx):                   # -ca (page read of f3a8dd9): a band in the curve panel too, as Fig. 5
             bands = [c for c in panel.collections if c.get_array() is None and len(c.get_paths())]
-            assert len(bands) == len(nets) - (len(V.BOUND_REFS) if ax is b else 0)
+            assert len(bands) == len(nets) - (len(V.BOUND_REFS) if i % 2 else 0)
     with V.names():                    # RWGFIGS 4: one legend, every set once
         assert [t.get_text() for t in fig.legends[0].get_texts()] == [S.LEGEND[n] for n in V.NETS] + [
             "no flavor boundary", "random flavor boundary", r"$b$-quark boundary"]
     assert "one run" not in _texts(fig)
     # RWHFIGS (user RW-H): a thin guide at 90% signal efficiency through all four panels, as Fig. 5's 1% guide
-    for panel in (a, b, ra, rb):
+    for panel in (*panels, *ratios):
         assert [ln for ln in panel.lines if list(ln.get_xdata()) == [0.9, 0.9]
                 and ln.get_color() == V.CURVE_REFERENCE["color"] and ln.get_linewidth() == V.CURVE_REFERENCE["linewidth"]]
 

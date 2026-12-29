@@ -1,7 +1,15 @@
-
 \ifdefined\VSslName So far we have changed only how the labels divide the jets. We now change the objective itself, first by adding a
 target to the labels and then by removing the labels.
-Pretraining\else Besides the choice of labels, we also changed the objective itself. Pretraining\fi{} with the auxiliary jet-mass target improved the relative mass resolution of an estimator fitted to the frozen
-features from \VResMlpRes\% to \VResMlpResMass\% with \Kres{} classes and by a similar amount with \Kcoarse{} classes. However, it lowered the fine-tuned JetClass-II accuracy of the \Kcoarse-class model by
-\absv{\TpVEtwoFtJcTwoCoarse} percentage points\ifdefined\VSslName. The changes in charm rejection with a linear probe, in the resonance searches and on the two binary
-benchmarks are not significant (table~\ref{tab:auxmass}).\else{} (appendix~\ref{app:mass}).\fi
+
+\else\subsection{Adding the jet mass as a target}\label{sec:massline}
+
+So far we have changed only how the labels divide the jets. \fi The jet mass is a natural choice for an additional target, because no label records it although many searches look for a new
+particle as a peak in this mass. We ask whether a network learns more about the mass when it also has to predict it, and what this does to the
+classification. To measure what it has learned, we train a small network on the frozen features to estimate the jet mass before detector
+effects. With \Kres{} classes, the mass target improves the resolution of this estimate from \VResMlpRes\% to \VResMlpResMass\%, and the
+improvement with \Kcoarse{} classes is similar, so that a search based on such an estimate would see a narrower peak.
+
+The classification, in contrast, does not gain from the mass target. After fine-tuning on JetClass-II, the \Kcoarse-class model is about half a percentage
+point less accurate with the mass target than without it, whereas the corresponding change with \Kres{} classes is not significant. Neither are the changes in
+charm rejection with a linear probe, in the resonance searches and on the two binary benchmarks (table~\ref{tab:auxmass}). The mass target is thus
+useful when the mass itself is needed, at little cost in accuracy.
