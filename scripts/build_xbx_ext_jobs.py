@@ -141,6 +141,27 @@ def on_a100(text: str, name: str, owner: str | None = None) -> str:
     return text.replace(f"--owner {name}", f"--owner {owner}") if owner else text
 
 
+def pool_spec(tag: str, stems: list[str], pods: int) -> str:
+    """Pods that keep their GPU and extract one open model after the other, two at a time (experiments/XBS/extract_pool.py):
+    one extraction used 3 GB of a GPU, half of its time, 2 CPUs and 19 GB of memory (29 Dec)."""
+    text = finish("x", x_spec(next(m for m in models() if m[0].endswith(stems[0])), tag))
+    i, j = text.index("          [ -f /data/xbx/v3/pairs/xbb/DONE ]"), text.index("        volumeMounts:")
+    text = text[:i] + f"          python3 experiments/XBS/extract_pool.py --at-once 2 --models {' '.join(stems)}\n" + text[j:]
+    text = text.replace(f"name: xbx-ext-x-{stems[0]}-raunav", "name: xbx-ext-pool-raunav")
+    text, n = re.subn(r"  backoffLimit: \d+\n  podFailurePolicy:\n(?:    .*\n)+?(?=  template:)",
+                      f"  completionMode: Indexed\n  completions: {pods}\n  parallelism: {pods}\n  backoffLimit: {2 * pods}\n", text)
+    assert n == 1
+    text = B._ihep_size("", text, {"memory": "44Gi", "cpu": "3"})
+    # one term: every US region, any card that ran an extraction or a fine-tuning
+    i, j = text.index("            - matchExpressions:"), text.index("      volumes:")
+    term = text[i:text.index("            - matchExpressions:", i + 1)]
+    term = term.replace('values: ["us-west"]', 'values: ["us-west", "us-central", "us-east", "us-mountain"]')
+    cards = ", ".join(f'"{g}"' for g in dict.fromkeys(SPARE_GPU + B.LAUNCH.V2_FT_GPU + ("Tesla-V100-SXM2-16GB", "Tesla-V100-PCIE-16GB")))
+    term, n = re.subn(r"(key: nvidia\.com/gpu\.product\n\s+operator: In\n\s+values: )\[[^\]]*\]", rf"\1[{cards}]", term)
+    assert n == 1
+    return text[:i] + term + text[j:]
+
+
 def build(tag: str) -> dict[str, str]:
     out = {f"job-xbx-ext-stage-{s}-raunav.yaml": finish("stage", stage_spec(s, tag)) for s in SIGNALS}
     for m in models():
@@ -162,7 +183,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tag", required=True)
     ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--pool", nargs="+", metavar="MODEL", help="write only the shared-GPU extraction of these models")
+    ap.add_argument("--pods", type=int, default=6)
     a = ap.parse_args(argv)
+    if a.pool:
+        text = pool_spec(a.tag, a.pool, a.pods)
+        B.ssl_guards.check(a.tag, text)
+        (OUT_DIR / "job-xbx-ext-pool-raunav.yaml").write_text(text)
+        return 0
     if not a.check_only:
         src = subprocess.run(["git", "-C", str(ROOT), "show", f"{a.tag}:experiments/XBS/stage_xbx.py"], capture_output=True, text=True).stdout
         if "def convert_eval(" not in src:
