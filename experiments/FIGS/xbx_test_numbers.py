@@ -41,7 +41,8 @@ def _fit(doc: dict, sig: str, model: str, scale: float) -> dict:
 
 
 def write(data: pathlib.Path, scale: float = SCALE) -> list[pathlib.Path]:
-    """Every product of the present study but the self-supervised runs' (ssl_test_numbers.py writes those)."""
+    """Every product of the present study; the self-supervised runs' when their first study's are there and
+    ssl_test_numbers.py has not written them."""
     if any((data / p).exists() for p in XD.products()):
         raise SystemExit("FATAL: products of the present resonance study are there already")
     read = lambda rel: json.loads((data / rel).read_text())      # noqa: E731
@@ -56,6 +57,10 @@ def write(data: pathlib.Path, scale: float = SCALE) -> list[pathlib.Path]:
             old = f"meantoken/xbx/{s}/{m}.json"
             doc = read(old if (data / old).exists() else f"xbx_v5/{s}/{m}.json")
             new[f"{XD.ROOT}/pooled/{s}/{m}.json"] = {**_fit(doc, s, m, scale), "readout": "pooled (test)"}
+        for m in [pathlib.Path(p).stem for p in XD.ssl_products() if f"/{s}/" in p]:
+            old, rel = f"xbx_ssl_v5/{s}/{m}.json", f"{XD.ROOT}/ssl/{s}/{m}.json"
+            if (data / old).exists() and not (data / rel).exists():
+                new[rel] = _fit(read(old), s, m, scale)
         for k in XD.SCRATCH_SEEDS:
             doc = _record(read(f"xbx_scratch/{s}/s{k}.json"), N_SIGNAL[s], scale)
             doc["training"] = {**doc["training"], "n_train_per_class": N_TRAIN}
