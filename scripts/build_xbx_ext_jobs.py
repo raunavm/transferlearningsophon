@@ -47,7 +47,7 @@ REQ = {"stage": {"memory": "48Gi", "cpu": "4"}, "x": {"memory": "32Gi", "cpu": "
        "scratch": {"memory": "64Gi", "cpu": "3"}}
 
 # the extractions stay off the cards the from-scratch runs wait for in us-west (user, 29 Dec: those runs come first)
-SPARE_GPU = ("NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Quadro-RTX-8000", "NVIDIA-TITAN-Xp")
+SPARE_GPU = ("NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Quadro-RTX-8000", "NVIDIA-TITAN-Xp", "NVIDIA-L4")
 
 # an epoch of X->bb run 1 took over half an hour on an L4 (29 Dec): the other runs leave it out
 FAST_GPU = tuple(g for g in B.LAUNCH.V2_FT_GPU if g != "NVIDIA-L4")
