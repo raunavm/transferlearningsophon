@@ -4799,3 +4799,8 @@ mtx2-tests-mw2-5241f94-raunav,2026-12-29T20:05Z,running,real self-supervised num
 render-checkpoint-a1f5090-raunav,2026-12-29T20:14Z,running,"paper with the real self-supervised numbers at the largest samples (CPU)",experiments/FIGS/k8s/job-render-checkpoint-a1f5090-raunav.yaml
 mtx2-tests-mw3-a1f5090-raunav,2026-12-29T20:14Z,running,self-supervised rows shown,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw3-a1f5090-raunav.yaml
 mtx2-tests-mw4-a1f5090-raunav,2026-12-29T20:14Z,running,self-supervised rows shown,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw4-a1f5090-raunav.yaml
+xbx-ext-fit-l188-s3-raunav,2026-12-29T20:16Z,running,probes of l188-s3 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l188-s3-raunav.yaml
+mtx2-tests-xre-412f793-raunav,2026-12-29T20:19Z,running,"resonance switch, self-supervised and figure tests",experiments/MTX/k8s/v2/tests/job-mtx2-tests-xre-412f793-raunav.yaml
+mtx2-tests-mw5-8de9e5e-raunav,2026-12-29T20:21Z,running,figure 4 test,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mw5-8de9e5e-raunav.yaml
+xbx-ext-scratch-xbs-a100-s2-raunav,2026-12-29T20:25Z,pending,"resubmitted: node ren-gp-argo-01 went down in the first epoch, nothing saved",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-a100-s2-raunav.yaml
+xbx-ext-scratch-xbs-s2-raunav,2026-12-29T20:25Z,pending,"same run in the ordinary queue, the waiting copy is deleted when one starts",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-s2-raunav.yaml
