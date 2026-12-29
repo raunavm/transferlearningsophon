@@ -4723,3 +4723,5 @@ ft-budget-ssl-rows-jc1-1e6s3-raunav,2026-12-29T03:15Z,running,"self-supervised r
 ft-budget-ssl-rows-jc1-1e6-gpu-raunav,2026-12-29T03:20Z,deleted,"never started; the A100 copy runs",none
 xbx-ext-fit-l188-s1-raunav,2026-12-29T03:20Z,complete,"trial fit: 7 min, four fits written to eval/xbx_v3/fits",.claude/worktrees/xbx-extended/experiments/XBS/k8s/ext/job-xbx-ext-fit-l188-s1-raunav.yaml
 render-checkpoint-test-below-3bd677d-raunav,2026-12-29T03:20Z,complete,"58 pages, no overfull float, main pages viewed",experiments/FIGS/k8s/job-render-checkpoint-test-below-3bd677d-raunav.yaml
+mtx2-tests-xe7-0c48242-raunav,2026-12-29T03:56Z,running,A100 copies and spare cards of the resonance jobs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe7-0c48242-raunav.yaml
+xbx-ext-scratch-xbb-a100-s1-raunav,2026-12-29T03:56Z,running,"X->bb from scratch, run 1 (trial), A100 queue copy; the copy that starts second is deleted (tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-a100-s1-raunav.yaml
