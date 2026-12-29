@@ -4820,3 +4820,4 @@ mtx2-tests-na1-93fd716-raunav,2026-12-29T21:01Z,running,text after the referee,e
 mtx2-tests-na2-93fd716-raunav,2026-12-29T21:01Z,running,text after the referee,experiments/MTX/k8s/v2/tests/job-mtx2-tests-na2-93fd716-raunav.yaml
 mtx2-tests-na3-93fd716-raunav,2026-12-29T21:01Z,running,text after the referee,experiments/MTX/k8s/v2/tests/job-mtx2-tests-na3-93fd716-raunav.yaml
 xbx-ext-pool3-raunav,2026-12-29T21:03Z,running,features of the extended resonance samples: three pods with one CPU on the same list (GPU; tag mtx-xbx.2),experiments/XBS/k8s/ext/job-xbx-ext-pool3-raunav.yaml
+xbx-ext-scratch-xbs-s2-raunav,2026-12-29T21:04Z,running,"X->bs from scratch, run 2: resubmitted (never started) with us-east and us-mountain allowed (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-s2-raunav.yaml
