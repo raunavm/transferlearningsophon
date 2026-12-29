@@ -49,6 +49,9 @@ REQ = {"stage": {"memory": "48Gi", "cpu": "4"}, "x": {"memory": "32Gi", "cpu": "
 # the extractions stay off the cards the from-scratch runs wait for in us-west (user, 29 Dec: those runs come first)
 SPARE_GPU = ("NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Quadro-RTX-8000", "NVIDIA-TITAN-Xp")
 
+# an epoch of X->bb run 1 took over half an hour on an L4 (29 Dec): the other runs leave it out
+FAST_GPU = tuple(g for g in B.LAUNCH.V2_FT_GPU if g != "NVIDIA-L4")
+
 
 def models() -> list[tuple[str, str, str, int, int, str]]:
     """The models of the paper's resonance rows, the third flavor runs and the self-supervised runs."""
@@ -148,7 +151,7 @@ def build(tag: str) -> dict[str, str]:
         for k in B.SCRATCH_SEEDS:
             name = f"xbx-ext-scratch-{s}-s{k}-raunav"
             out[f"job-{name}.yaml"] = finish("scratch", B.scratch_spec(s, k, name=name, pin=tag, out_root=SCRATCH, mx=B.MX,
-                                                                       gpus=B.LAUNCH.V2_FT_GPU))
+                                                                       gpus=B.LAUNCH.V2_FT_GPU if (s, k) == ("xbb", 1) else FAST_GPU))
             a100 = f"xbx-ext-scratch-{s}-a100-s{k}-raunav"
             # X->bb run 1 left its lock behind when it ran out of memory: its A100 copy uses the same name
             out[f"job-{a100}.yaml"] = on_a100(out[f"job-{name}.yaml"], a100, name if (s, k) == ("xbb", 1) else None)
