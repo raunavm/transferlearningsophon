@@ -4730,3 +4730,7 @@ xbx-ext-x-l188-s2-raunav,2026-12-29T03:58Z,running,"features of l188-s2, extende
 mtx2-tests-mu1-88d93ca-raunav,2026-12-29T03:58Z,running,"old text files removed, two citations",experiments/MTX/k8s/v2/tests/job-mtx2-tests-mu1-88d93ca-raunav.yaml
 mtx2-tests-mu2-cbde416-raunav,2026-12-29T04:00Z,running,statements on the large samples checked by the build,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mu2-cbde416-raunav.yaml
 xbx-ext-x-l188-s3-raunav,2026-12-29T04:00Z,running,"features of l188-s3, extended X->bb and X->bs samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-x-l188-s3-raunav.yaml
+large-pairs-ssl-rej-raunav,2026-12-29T04:42Z,running,charm and light-jet rejection of the three self-supervised runs on the large samples (CPU; tag mtx-s5.02),experiments/EVAL/k8s/v2/job-large-pairs-ssl-rej-raunav.yaml
+ft-budget-fixed-fresh-cls-jc1-raunav,2026-12-29T04:44Z,running,"resubmitted with 3 CPUs instead of 4 (never started; run 3 uses 1.6 to 2.5)",experiments/FT/k8s/budget/job-ft-budget-fixed-fresh-cls-jc1-raunav.yaml
+mtx2-tests-xe8-4c3bf6b-raunav,2026-12-29T04:45Z,running,from-scratch runs with 3 CPUs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe8-4c3bf6b-raunav.yaml
+xbx-ext-scratch-xbb-s1-raunav,2026-12-29T04:45Z,running,"X->bb from scratch, run 1 (trial): resubmitted with 3 CPUs instead of 4, never started since 01:31",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-s1-raunav.yaml
