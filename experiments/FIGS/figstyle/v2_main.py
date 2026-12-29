@@ -62,6 +62,7 @@ import lines_v6 as L  # noqa: E402
 import style_v5 as S  # noqa: E402
 import v2_sizes as VS  # noqa: E402
 import v2_ssl as SS  # noqa: E402
+import xbx_data as XD  # noqa: E402
 
 M = C.M
 OUT = C.P.REPO / "paper/journal/v2/figures"
@@ -972,12 +973,16 @@ MASSDIFF_LIN = 1.0           # %: the axis is linear within +-1% and logarithmic
 
 
 def massdiff_rows() -> list:
-    """The CSV's records in Table 4's order; FATAL if the build's fresh CSV and the committed copy differ in a cell."""
+    """The CSV's records in Table 4's order; FATAL if the build's fresh CSV and the committed copy differ in a cell. With
+    the present resonance study in (xbx_data.new) the build's own is drawn: the copy still holds the first study's rows
+    until the first render's file is committed over it."""
     def data(p):
         return [ln for ln in p.read_text().splitlines() if not ln.startswith("#")]
     copy = data(MASSDIFF_COPY)
     if MASSDIFF_BUILT.exists() and data(MASSDIFF_BUILT) != copy:
-        raise SystemExit(f"FATAL: {MASSDIFF_COPY} is stale: the build's {MASSDIFF_BUILT.name} differs; copy it over")
+        if not XD.new(C.P.DATA):
+            raise SystemExit(f"FATAL: {MASSDIFF_COPY} is stale: the build's {MASSDIFF_BUILT.name} differs; copy it over")
+        return list(csv.DictReader(data(MASSDIFF_BUILT)))
     return list(csv.DictReader(copy))
 
 

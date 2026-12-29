@@ -35,6 +35,7 @@ DATA = REPO / "experiments/FIGS/data/v2"
 BOOT = DATA / "bootstrap"
 sys.path.insert(0, str(REPO / "experiments/FIGS"))
 import make_tables as MT  # noqa: E402
+import xbx_data as XD  # noqa: E402
 
 # ------------------------------------------------------------------ A1
 MAPS = (("rung_label_maps.v1.csv", ("L188", "L162", "R42_Q1", "R16_Q1"), "nested"),
@@ -179,34 +180,36 @@ def _row(f: str, diff: str, met: str, flip: bool) -> dict:
 EPS_B = 0.01
 
 
+def xbx_eff(r: dict) -> tuple[float, float]:
+    """(eps_S, its variance from the numbers of signal and QCD test jets) of one read-out's record."""
+    eb, s = np.array(r["curve"]["eps_b"]), np.array(r["curve"]["eps_s"])
+    i = int(np.argmin(abs(eb - EPS_B)))
+    slope = (s[i + 1] - s[i - 1]) / (eb[i + 1] - eb[i - 1])
+    e = r["eps_s_at_star"]
+    return e, e * (1 - e) / r["n_s"] + slope ** 2 * EPS_B * (1 - EPS_B) / r["n_b"]
+
+
 def _xbx_net(sig: str, path: pathlib.Path, scratch: bool) -> tuple[float, float]:
     """(eps_S in percent, its analytic SD) of one network's transfer heads (mean over head seeds) or one from-scratch
     seed; the term of tests/test_xbx_claims_l3.py (mlst_results.xbx_side)."""
     doc = json.loads(path.read_text())
     recs = [doc] if scratch else doc["signals"][sig]["head"]
-
-    def one(r):
-        eb, s = np.array(r["curve"]["eps_b"]), np.array(r["curve"]["eps_s"])
-        i = int(np.argmin(abs(eb - EPS_B)))
-        slope = (s[i + 1] - s[i - 1]) / (eb[i + 1] - eb[i - 1])
-        e = r["eps_s_at_star"]
-        return e, e * (1 - e) / r["n_s"] + slope ** 2 * EPS_B * (1 - EPS_B) / r["n_b"]
-    v = [one(r) for r in recs]
+    v = [xbx_eff(r) for r in recs]
     return 100 * float(np.mean([e for e, _ in v])), 100 * math.sqrt(float(np.mean([t for _, t in v])))
 
 
 def _xbx_row(sig: str, first: str, second: str) -> dict:
     def side(arm):
         if arm == "scratch":
-            return [_xbx_net(sig, DATA / f"xbx_scratch/{sig}/s{k}.json", True) for k in (1, 2, 3)]
-        return [_xbx_net(sig, f, False) for f in sorted((DATA / f"xbx/{sig}").glob(f"{arm}-s*.json"))]
+            return [_xbx_net(sig, XD.path(DATA, "xbx_scratch") / f"{sig}/s{k}.json", True) for k in (1, 2, 3)]
+        return [_xbx_net(sig, f, False) for f in sorted((XD.path(DATA, "xbx") / sig).glob(f"{arm}-s*.json"))]
     a, b = side(first), side(second)
     va, vb = [x for x, _ in a], [x for x, _ in b]
     sa, sb = statistics.stdev(va), statistics.stdev(vb)
     ta, tb = float(np.mean([t for _, t in a])), float(np.mean([t for _, t in b]))
     return {"delta": statistics.fmean(va) - statistics.fmean(vb), "sd_first": sa, "sd_second": sb,
             "boot_sd": math.hypot(ta, tb), "sigma": math.sqrt(sa * sa + sb * sb + ta * ta + tb * tb), "n_first": len(va),
-            "n_second": len(vb), "source": f"xbx/{sig} transfer heads (SC-2 analytic term)", "kind": "SC-2"}
+            "n_second": len(vb), "source": f"{XD.path(DATA, 'xbx').relative_to(DATA)}/{sig} transfer heads (SC-2 analytic term)", "kind": "SC-2"}
 
 
 def _mass_row(group: str | None, diff: str | None, probe: str) -> dict:

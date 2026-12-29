@@ -597,8 +597,11 @@ def test_figE2_stops_on_a_stale_copy(tmp_path, monkeypatch):
     assert V.massdiff_rows()                                            # the comment line may differ
     built.write_text("\n".join(lines[:-1] + [lines[-1].replace("True", "False") if "True" in lines[-1]
                                              else lines[-1].replace("False", "True")]) + "\n")
+    monkeypatch.setattr(V.XD, "new", lambda data: False)
     with pytest.raises(SystemExit, match="stale"):
         V.massdiff_rows()
+    monkeypatch.setattr(V.XD, "new", lambda data: True)                 # the present resonance study: the build's rows
+    assert V.massdiff_rows()[-1]["resolved"] != lines[-1].rsplit(",", 1)[1]
 
 
 def test_figE4_linear_probes_against_size(figures):

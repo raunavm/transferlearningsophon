@@ -27,6 +27,7 @@ import re
 
 import numpy as np
 
+import xbx_data as XD
 from v2_readouts import ACC_TOL
 
 # the switch: off until the user decides where the model stands in the paper and what it is called (SSL_LABEL, the row
@@ -76,7 +77,7 @@ def settings(root: pathlib.Path) -> dict:
 def products(data: pathlib.Path, run: str) -> list:
     """What the tables read of one run."""
     return [data / SSL_POOLED / f"{run}.json", data / ATTN / f"{run}.json", *(data / d / f"{run}.json" for d in CURVES),
-            *(data / XBX / s / f"{run}.json" for s in SIGNALS)]
+            *(XD.path(data, XBX) / s / f"{run}.json" for s in SIGNALS)]
 
 
 def shown(root: pathlib.Path, data: pathlib.Path) -> list:
@@ -135,9 +136,9 @@ def check(data: pathlib.Path, runs: list) -> None:
             if jets(c) != want.get(k.split("/")[0])]
     # the resonance benchmark: the grid, the mass window and the jets of the 188-class model's linear probe
     for s in SIGNALS:
-        ref = _resonance_setup(read(f"xbx_v5/{s}/mtx-l188-s1.json"), s)
+        ref = _resonance_setup(json.loads((XD.path(data, "xbx_v5") / s / "mtx-l188-s1.json").read_text()), s)
         for m in runs:
-            d = read(f"{XBX}/{s}/{m}.json")
+            d = json.loads((XD.path(data, XBX) / s / f"{m}.json").read_text())
             if d["model"] != m or not str(d.get("readout")).startswith("pooled") or _resonance_setup(d, s) != ref:
                 bad.append(f"{XBX}/{s}/{m}.json: {d['model']}, read-out {d.get('readout')}, {_resonance_setup(d, s)}; "
                            f"the label sets' {ref}")
@@ -187,7 +188,7 @@ def identity(data: pathlib.Path, run: str, ft: dict) -> list:
         d = read(f"{rel}/{run}.json")
         want(rel, (d["model"], d["family"]), (run, family))
     for s in SIGNALS:
-        x = read(f"{XBX}/{s}/{run}.json")
+        x = json.loads((XD.path(data, XBX) / s / f"{run}.json").read_text())
         want(f"{XBX}/{s} checkpoint", (x["checkpoint"], x.get("checkpoint_sha256")), ("best70", sha))
     for k, c in ft.items():
         ic = c.get("init_checkpoint") or {}
@@ -201,14 +202,14 @@ def identity(data: pathlib.Path, run: str, ft: dict) -> list:
 
 def _resonance_setup(d: dict, s: str) -> dict:
     v = d["signals"][s]
-    return {**{k: d[k] for k in ("window", "mx", "grid", "linear_only")},
+    return {**{k: d[k] for k in ("window", "mx", "grid")},
             **{k: v[k] for k in ("n_train_per_class", "n_val", "n_sig_in_window", "n_qcd_in_window", "eps_b_star")},
             **{k: v["linear"][k] for k in ("n_s", "n_b")}}
 
 
 def resonance(data: pathlib.Path, runs: list, s: str) -> list:
     """Each run's signal efficiency in percent at the working point, linear probe on the mean particle token."""
-    return [100 * json.loads((data / XBX / s / f"{m}.json").read_text())["signals"][s]["linear"]["eps_s_at_star"]
+    return [100 * json.loads((XD.path(data, XBX) / s / f"{m}.json").read_text())["signals"][s]["linear"]["eps_s_at_star"]
             for m in runs]
 
 

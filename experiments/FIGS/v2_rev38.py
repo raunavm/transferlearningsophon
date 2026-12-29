@@ -19,6 +19,8 @@ import re
 
 import numpy as np
 
+import xbx_data as XD
+
 WORD = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}
 SETS = (("L188", "Full"), ("L162", "Res"), ("R42_Q1", "Mid"), ("R16_Q1", "Coarse"))
 PAIRS = (("bb_vs_cc", "Bb"), ("bc_vs_bq_cs", "Bc"), ("bbqq_vs_ccqq", "Bbqq"), ("gg_vs_qq", "Gg"),
@@ -698,7 +700,7 @@ def captions(data: pathlib.Path, runs: dict, rand: tuple) -> tuple[dict, list]:
     17-class models and the random groupings, each run's best among its last ten epochs (its checkpoint), mean over runs."""
     seen = {"qcd": set(), "xbb": set(), "xbs": set()}
     for sig in ("xbb", "xbs"):
-        for p in sorted((data / "xbx" / sig).glob("*.json")):
+        for p in sorted((XD.path(data, "xbx") / sig).glob("*.json")):
             rec = json.loads(p.read_text()).get("signals", {}).get(sig)
             if rec:
                 seen["qcd"].add(int(rec["n_qcd_in_window"]))

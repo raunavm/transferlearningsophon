@@ -18,8 +18,10 @@ import pathlib
 
 import numpy as np
 
+import xbx_data as XD
+
 CS15 = "bootstrap/l3_fixed/cs15_jc2bal_N1000000.json"
-CURVES = "xbx_scratch_training/curves.json"
+CURVES = "curves.json"      # in xbx_scratch_training
 SIGMA = 3.0
 WORD = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}     # TeX macro names take no digits
 
@@ -86,7 +88,7 @@ def head_side(data: pathlib.Path, sig: str, model: str, eps_b: float) -> tuple[f
     """(a pretrained network's transfer-head signal efficiency at eps_b, its analytic variance): the mean over the
     network's head trainings and the mean of their variances, as mlst_results.table_tests' xbx_side
     (xbx/<signal>/<model>.json, signals.<signal>.head)."""
-    heads = json.loads((data / "xbx" / sig / f"{model}.json").read_text())["signals"][sig]["head"]
+    heads = json.loads((XD.path(data, "xbx") / sig / f"{model}.json").read_text())["signals"][sig]["head"]
     ev = [eps_at(h, eps_b) for h in heads]
     return float(np.mean([e for e, _ in ev])), float(np.mean([v for _, v in ev]))
 
@@ -95,7 +97,7 @@ def scratch(data: pathlib.Path, XR, xfits: dict, scr: dict, coarse_runs: list) -
     """The from-scratch resonance classifier run by run (seed, signal efficiency at 1% and 0.1% background, AUC,
     best epoch, its training record) and the 17-class transfer head minus it, sigma^2 = the two sides' run SD^2 plus
     their analytic test-sample terms (SC-2b's form, sides added)."""
-    curves = json.loads((data / CURVES).read_text())["runs"]
+    curves = json.loads((XD.path(data, "xbx_scratch_training") / CURVES).read_text())["runs"]
     out, lines = {}, []
     for sig, w in (("xbb", "Xbb"), ("xbs", "Xbs")):
         recs = scr.get(sig) or []

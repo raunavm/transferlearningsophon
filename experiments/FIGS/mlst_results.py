@@ -4499,7 +4499,7 @@ def _xr30(xfits: dict, m: str, sig: str, name: str, key: str = "r30"):
 
 def xbx_scratch(data: pathlib.Path) -> dict:
     """{signal: [from-scratch endpoints per seed]} (pulled to xbx_scratch/<signal>/s<k>.json)."""
-    d = data / "xbx_scratch"
+    d = V4.XD.path(data, "xbx_scratch")
     return {s.name: [json.loads(p.read_text()) for p in sorted(s.glob("s*.json"))] for s in sorted(d.glob("*"))
             if s.is_dir()} if d.is_dir() else {}
 
@@ -4601,7 +4601,7 @@ def xbx_section(em, root, data, index, runs, missing, out, fmt_pm, fmt_int, word
         if len(ns) > 1:
             raise SystemExit(f"FATAL: xbx_scratch/{sig}: the seeds train on different jet counts {sorted(ns)}")
         if ns:
-            em.macro(f"MlstXbxScratchTrain{w}", fmt_int(ns.pop()), sorted((data / "xbx_scratch" / sig).glob("s*.json"))[0],
+            em.macro(f"MlstXbxScratchTrain{w}", fmt_int(ns.pop()), sorted((V4.XD.path(data, "xbx_scratch") / sig).glob("s*.json"))[0],
                      "training.n_train_per_class", "training jets a class of the from-scratch network, every seed")
         else:
             em.macro(f"MlstXbxScratchTrain{w}", r"\pending{from-scratch jets}", root / "experiments/XBS/xbx_report.py",
@@ -4611,9 +4611,9 @@ def xbx_section(em, root, data, index, runs, missing, out, fmt_pm, fmt_int, word
     # the seeds of the transfer heads (per pretraining run) and of training from scratch (per signal) in words, one
     # count each or the build stops; REQUIRED prints them pending until the files are pulled
     heads = {len(s[g]["head"]) for m, s in xfits.items() if m.startswith("mtx-") for g in s if s[g].get("head")}
-    for name, n, files in (("MlstXbxHeadSeedsWord", heads, sorted((data / "xbx").rglob("mtx-*.json"))),
+    for name, n, files in (("MlstXbxHeadSeedsWord", heads, sorted(V4.XD.path(data, "xbx").rglob("mtx-*.json"))),
                            ("MlstXbxScratchSeedsWord", {len(v) for v in scr.values()},
-                            sorted((data / "xbx_scratch").rglob("s*.json")))):
+                            sorted(V4.XD.path(data, "xbx_scratch").rglob("s*.json")))):
         if len(n) > 1:
             raise SystemExit(f"FATAL: {name}: the seed counts differ, {sorted(n)}")
         if n and files:
@@ -5687,7 +5687,7 @@ def table_tests(data: pathlib.Path, runs: dict, fits, fill, chosen, per, sculpt_
             return e, e * (1 - e) / rec["n_s"] + slope ** 2 * XBX_EPS_B * (1 - XBX_EPS_B) / rec["n_b"]
         out = []
         for m in (runs[arm_] if arm_ != "SCRATCH" else [f"s{k}" for k in range(1, 4)]):
-            f = (data / "xbx_scratch" / signal / f"{m}.json") if arm_ == "SCRATCH" else (data / "xbx" / signal / f"{m}.json")
+            f = V4.XD.path(data, "xbx_scratch" if arm_ == "SCRATCH" else "xbx") / signal / f"{m}.json"
             if not f.exists():
                 return None
             doc = json.loads(f.read_text())

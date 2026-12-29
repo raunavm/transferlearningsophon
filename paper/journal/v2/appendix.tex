@@ -87,7 +87,7 @@ as well. Figure~\ref{fig:validation} shows this accuracy during pretraining.
 Pretraining the \ifdefined\VSslName models with labels \else models \fi took \ComputeTotalGpuHours{} hours on graphics processing units (GPUs) of the types \ComputeGpuTypes.
 \ifdefined\VSslName The self-supervised models took another \VSslPreGpuHours{} hours on \VSslGpuTypes{} GPUs, and their fine-tuning about \VSslFtGpuHours{} hours on
 \VSslFtGpuTypes{} GPUs. \fi Fine-tuning the other models, with the search for the learning rates, took about \MlstFtGpuHours{} hours on \MlstFtAllGpuTypes{} GPUs, and
-the tests of the frozen networks about \VFrozenGpuHours{} hours.
+the tests of the frozen networks about \VFrozenGpuHours{} hours.\ifdefined\VXbxNew{} Training from scratch for the resonance search took about \VXbxScratchGpuHours{} hours.\fi
 
 \vfig{figB1_validation}{\FigValidationCaption}{fig:validation}
 
@@ -131,19 +131,28 @@ its mean in JetClass-II. In fine-tuning, missing inputs are set to zero. The qua
 
 \subsection{Resonance search}\label{app:xbx}
 
-\pending{this section describes the earlier resonance samples and will be rewritten for the larger ones}
+\ifdefined\VXbxNew
+A search does not know the mass of the resonance in advance. We therefore follow Ref.~\cite{sophon} and train the classifiers on resonances of many masses and
+test them on a resonance of one mass. For training we use the large simulated samples of $X\to b\bar b$ and $X\to bs$, in which the
+resonance mass is spread evenly between \VXbxTrainMassLo{} and \VXbxTrainMassHi~GeV. After the selection of section~\ref{sec:data} each of them holds about \VXbxPoolMillion{} million jets. The QCD
+jets for training come from the part of JetClass-II that we held out from pretraining.
 
-We use simulated samples of $X\to b\bar b$ and $X\to bs$ with a resonance mass of \XbxMx~GeV that were prepared for the Sophon study~\cite{sophon}. A quarter of the jets of
-each sample is set aside for testing. The QCD jets for training come from the same files as the labeled jets above and those for testing from the test
-files. For training we match the numbers of signal and QCD jets in bins of $p_{\mathrm T}$ and $\msd$, which leaves \XbbNTrainPerClass{} jets of
-each type for $X\to b\bar b$ and \XbsNTrainPerClass{} for $X\to bs$. The mass window of the test sample holds \VXbbNSigWindow{} $X\to b\bar b$ jets,
-\VXbsNSigWindow{} $X\to bs$ jets and \VXbxNQcdWindow{} QCD jets.
+Signal and background must not be told apart by their momentum or mass alone. We divide the plane of $p_{\mathrm T}$ and $\msd$ into the same bins as for the pretraining and draw
+as many signal as QCD jets from each bin, \VXbxNTrainMillion{} million jets of each type for either signal. The test uses separate samples of both decays with a resonance mass of
+\XbxMx~GeV, which hold \VXbbNTestJets{} $X\to b\bar b$ and \VXbsNTestJets{} $X\to bs$ jets, and QCD jets from the test files of JetClass-II. Of these, \VXbbNSigWindow{} $X\to b\bar b$ jets,
+\VXbsNSigWindow{} $X\to bs$ jets and \VXbxNQcdWindow{} QCD jets lie in the mass window.
 
-As in Ref.~\cite{sophon}, the classifier on the class token has one hidden layer of \DesignHeadHidden{} units, which starts from the pretrained classification head. We train it with a dropout
-probability of \XbxHeadDropout, batches of \XbxHeadBatch{} jets and a constant learning rate of \XbxHeadLr. The number of jets shown, up to \VXbxHeadSamplesMax, is the one with the lowest
-cross-entropy on validation jets. For each network we average the signal efficiency over \MlstXbxHeadSeedsWord{} such trainings. The network trained from scratch learns
-from the same jets, in \MlstXbxScratchSeedsWord{} runs with the schedule of Ref.~\cite{sophon}. Our signal samples are smaller than those of Ref.~\cite{sophon}, have a
-single mass in training and are tested against QCD jets of JetClass-II, so the values are not directly comparable.
+The small classifier on the class token has one hidden layer of \DesignHeadHidden{} units, which starts from the first layer of the pretrained classification head. It sees every training jet once,
+in batches of \XbxHeadBatch{} jets, with a dropout probability of \XbxHeadDropout{} and a constant learning rate of \XbxHeadLr. For each network we average the signal efficiency over
+\MlstXbxHeadSeedsWord{} such trainings. The linear probes are fitted to the same jets in the way described above. To see what pretraining contributes, we also train the whole network from random weights on
+these jets, in \MlstXbxScratchSeedsWord{} runs of \VXbxScratchEpochs{} epochs for each signal, and keep the epoch with the highest validation accuracy.
+
+Our test differs from that of Ref.~\cite{sophon} in two ways. There, the QCD jets for training had also been used for pretraining, whereas ours are new to the network. The background there
+was a simulated sample of Standard Model events, from which the authors derive the significance of a signal. Ours consists of QCD jets of JetClass-II, and we give the signal
+efficiency at a fixed background efficiency. The values of the two studies are therefore not directly comparable.
+\else
+\pending{this section will describe the larger resonance samples when their results are in}
+\fi
 
 \subsection{Fine-tuning}
 For JetClass-II and JetClass we train on seven sample sizes. Each smaller sample is contained in the larger ones. If a class has too few
@@ -269,11 +278,13 @@ Table~\ref{tab:size} lists the accuracies of figure~\ref{fig:finetune}.
 \input{tables/table_size}
 
 \subsection{Resonance search}
+\ifdefined\VXbxNew
+Figure~\ref{fig:transfer}(a--d) shows two classifiers at one background efficiency. Table~\ref{tab:resonance} adds a linear probe on the class token and two references. The first reference is the network trained from scratch. The second needs no further training, because it builds a discriminant from the class probabilities that the pretrained
+network already predicts~\cite{sophon}. For $X\to b\bar b$ this requires that the decay has a class of its own, which it has only among the \Kfull{} and the \Kres{} classes. For $X\to bs$, which
+no label set contains, we take the class $X\to bq$ as the most similar one. Figure~\ref{fig:resonancecurves} shows how the small classifier performs at other background efficiencies.
+\else
 \pending{earlier resonance samples, all numbers to be replaced}
-
-Table~\ref{tab:resonance} adds three comparisons to figure~\ref{fig:transfer}(a--d). The first is training from scratch. The second uses no new training and builds a discriminant
-from the output probabilities of the pretrained network~\cite{sophon}. It exists only for \Kfull{} and \Kres{} classes, which have a class for $X\to b\bar b$. For $X\to bs$ it takes the
-class $X\to bq$. The third is a linear probe on the class token. Figure~\ref{fig:resonancecurves} shows the small classifier at other background efficiencies.
+\fi
 
 \input{tables/table_resonance}
 

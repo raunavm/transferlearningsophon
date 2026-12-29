@@ -1,6 +1,7 @@
 """experiments/FIGS/ev38_stats.py (ledger 38: E4, E6, E7, E9, D)."""
 import math
 import pathlib
+import re
 import statistics
 import sys
 
@@ -38,13 +39,14 @@ def test_e6_counts_the_rejection_and_reads_the_bootstrap():
 def test_e7_rows_and_the_e9_groupings():
     rows, missing = E.e7_rows()
     assert {r[2] for r in rows} == set(E.SIZES) and any(r[3] == "SCRATCH" for r in rows)
-    assert all("fine-tuned JetClass-II" in m for m in missing)
+    third = re.compile(r"linear probe JetClass \d+ mtx-flavf\w+-s3$")      # these runs have the probe on JetClass-II only
+    assert all("fine-tuned JetClass-II" in m or third.match(m) for m in missing)
     assert len(E.e9()["xbb"]["per_grouping"]) == 5
 
 
-def test_d_cost_counts_the_27_runs():
+def test_d_cost_counts_the_30_runs():
     d = E.d_cost()
-    assert d["n_runs"] == 27 and 90 < d["mean"] < 180
+    assert d["n_runs"] == 30 and 90 < d["mean"] < 180
 
 
 def test_e1_readout_reproduces_the_linear_breakdown():

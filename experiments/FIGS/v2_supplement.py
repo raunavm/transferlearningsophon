@@ -94,6 +94,7 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
     import v2_readouts as RO
     import v2_rev38 as V38
     import v2_ssl as SS
+    import xbx_data as XD
     name = {**NAME, SS.SSL: SS.SSL_LABEL}
     nested = ("L188", "L162", "R42_Q1", "R16_Q1")
     mass, flav = ("L162_MASS", "R16_Q1_MASS"), ("FLAV_F0", "FLAV_F1R", "FLAV_F1")
@@ -237,7 +238,7 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
     # table C4: the resonance benchmark
     for sig, s in (("xbb", "X->bb"), ("xbs", "X->bs")):
         q = f"resonance benchmark {s}, signal efficiency at 1% QCD acceptance (%)"
-        doc = {m: _read(data / f"xbx/{sig}/{m}.json")["signals"][sig] for a in mem for m in mem[a]}
+        doc = {m: _read(XD.path(data, "xbx") / f"{sig}/{m}.json")["signals"][sig] for a in mem for m in mem[a]}
         for a in mem:
             add(q, "transfer classifier on frozen features", "", a,
                 [100 * sum(h["eps_s_at_star"] for h in doc[m]["head"]) / len(doc[m]["head"]) for m in mem[a]])
@@ -249,12 +250,12 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
             add(q, READOUT["mean_token"], "", a, v)
         if mean:
             for a in (*nested, "RAND"):
-                add(q, CLASS, "", a, [100 * _read(data / f"xbx_v5/{sig}/{m}.json")["signals"][sig]["linear"]["eps_s_at_star"]
+                add(q, CLASS, "", a, [100 * _read(XD.path(data, "xbx_v5") / f"{sig}/{m}.json")["signals"][sig]["linear"]["eps_s_at_star"]
                                       for m in mem[a]])
             if ssl:
                 add(q, READOUT["mean_token"], "", SS.SSL, SS.resonance(data, ssl, sig))
         add(q, "transfer classifier and network", "", "SCRATCH",
-            [100 * _read(data / f"xbx_scratch/{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)])
+            [100 * _read(XD.path(data, "xbx_scratch") / f"{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)])
     # table E2: the response r of the mass estimators, quantiles over the test jets
     for est, ro, arms in (("mlp", "MLP probe, class token", (*nested, *mass, "RAND")), ("regressed", "mass regression output", mass)):
         for k in ("q159", "median", "q841"):

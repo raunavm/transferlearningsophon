@@ -215,7 +215,7 @@ def test_table4_differences_are_measured_and_a_significant_one_never_stops_the_b
     pretrained with the mass regression against the same label set; until the 4.7 text states it, a row is measured,
     and neither a significant one nor one within the spread stops the build or counts as an AUC pass."""
     import mlst_results as R
-    rows = [(h, a, b) for c, h, a, b, w in V.claims(R, {}) if w == "measure"]
+    rows = [(h, a, b) for c, h, a, b, w in V.claims(R, {}) if w == "measure" and c.startswith("Table 4")]
     assert len(rows) == 16 and {(a, b) for _, a, b in rows} == set(V.MASS)    # 16: + Rej90 (user 2026-12-13, 1c)
     spec = {(h, a, b) for h, rs in R.TESTS for a, b, _ in rs}
     assert all(r in spec for r in rows), [r for r in rows if r not in spec]

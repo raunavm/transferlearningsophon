@@ -34,6 +34,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 DATA = REPO / "experiments/FIGS/data/v2"
 sys.path.insert(0, str(REPO / "experiments/FIGS"))
 import rev35_stats as RV  # noqa: E402
+import xbx_data as XD  # noqa: E402
 
 NESTED = {"L188": "l188", "L162": "l162", "R42_Q1": "r42q1", "R16_Q1": "r16q1"}
 OTHERS = {"L162_MASS": "l162mass", "R16_Q1_MASS": "r16q1mass", "FLAV_F0": "flavf0", "FLAV_F1": "flavf1",
@@ -333,9 +334,9 @@ def e9() -> dict:
     out = {}
     for sig in ("xbb", "xbs"):
         rand = {pathlib.Path(f).stem: RV._xbx_net(sig, pathlib.Path(f), False)
-                for f in sorted(glob.glob(str(DATA / f"xbx/{sig}/mtx-rand2p*-s*.json")))}
+                for f in sorted(glob.glob(str(XD.path(DATA, "xbx") / f"{sig}/mtx-rand2p*-s*.json")))}
         side = lambda prefix: [RV._xbx_net(sig, pathlib.Path(f), False)  # noqa: E731
-                               for f in sorted(glob.glob(str(DATA / f"xbx/{sig}/{prefix}-s*.json")))]
+                               for f in sorted(glob.glob(str(XD.path(DATA, "xbx") / f"{sig}/{prefix}-s*.json")))]
         rows = {}
         for other, prefix in (("188", "mtx-l188"), ("17", "mtx-r16q1")):
             a, b = list(rand.values()), side(prefix)

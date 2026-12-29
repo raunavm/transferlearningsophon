@@ -284,6 +284,8 @@ def main() -> int:
     ap.add_argument("--preview", action="store_true", help="today's partial results (MLST_FT_PREVIEW=1), the book, the paper or the release")
     ap.add_argument("--ssl-test-numbers", metavar="CASE", default="",
                     help="with --checkpoint: test numbers for the self-supervised model (ssl_test_numbers.py)")
+    ap.add_argument("--xbx-test-numbers", action="store_true",
+                    help="with --ssl-test-numbers: test numbers of the present resonance study too (xbx_test_numbers.py)")
     storage_line.add_argument(ap)
     a = ap.parse_args()
     mode = (MOCKUPS if a.mockups else BOOK if a.book else RELEASE if a.release else CHECKPOINT if a.checkpoint
@@ -298,14 +300,16 @@ def main() -> int:
                 "what": f"{mode['what']} (preview of partial results)",
                 # SIZEFIGS (13 Dec): the half-decade sizes' figures are drawn as stamped drafts only in a preview
                 "draw": "          export MLST_FT_PREVIEW=1\n          export MLST_SIZES_PREVIEW=1\n" + mode["draw"]}
+    if a.xbx_test_numbers and not a.ssl_test_numbers:
+        raise SystemExit("FATAL: --xbx-test-numbers goes with --ssl-test-numbers, which marks every page")
     if a.ssl_test_numbers:
         import re
         if mode is not CHECKPOINT or not re.fullmatch(r"(below|level|above|full)(,(below|level|above|full))*", a.ssl_test_numbers):
             raise SystemExit("FATAL: --ssl-test-numbers CASE goes with --checkpoint alone (cases: ssl_test_numbers.py)")
-        mode = {**mode, "suffix": "-checkpoint-TEST-" + a.ssl_test_numbers.replace(",", "-"),
+        mode = {**mode, "suffix": "-checkpoint-TEST-" + a.ssl_test_numbers.replace(",", "-") + "-xbx" * a.xbx_test_numbers,
                 "what": "rewrite checkpoint with TEST NUMBERS",
                 "draw": mode["draw"].replace("          python3 experiments/FIGS/mlst_v2_tables.py", TEST_NUMBERS.format(
-                    case=a.ssl_test_numbers) + "          python3 experiments/FIGS/mlst_v2_tables.py", 1)}
+                    case=a.ssl_test_numbers + " --resonance" * a.xbx_test_numbers) + "          python3 experiments/FIGS/mlst_v2_tables.py", 1)}
     line = storage_line.check(a.storage_line)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
                             text=True, check=True).stdout.strip()
