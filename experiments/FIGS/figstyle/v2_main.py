@@ -2009,7 +2009,7 @@ def big_curves(readout: str) -> dict:
 
 
 NESTED_TITLE = "Pretrained with the nested label sets or the random groupings"
-BOUND_TITLE = "Pretrained with 17-class groupings that treat the four-quark decays differently"
+BOUND_TITLE = "Pretrained with the flavor-boundary groupings of the four-quark decays (17 classes)"
 
 
 def draw_fig3_boundary(path: pathlib.Path) -> None:

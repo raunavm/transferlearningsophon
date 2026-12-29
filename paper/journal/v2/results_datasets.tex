@@ -8,8 +8,8 @@ conclude that the detail of the labels is unimportant.
 
 We see two possible reasons and cannot decide between them. The tasks may need only features that every label set teaches. The benchmark files also lack inputs that the networks used in pretraining, above all the displacement of the tracks,
 so that a network which has learned to use it for heavy flavor cannot show this here. On top tagging our pretraining indeed gains less than the published one of the Particle Transformer, which used only the inputs of the
-benchmark (table~\ref{tab:published}). With the linear probe the labels do make a difference for top tagging, and it reverses an earlier result, since the nested \Kcoarse{} classes are now significantly better than the random groupings.
-Here the probes receive random values in the place of the missing inputs, to which networks with different labels may react differently, so this order need not come from the task itself.
+benchmark (table~\ref{tab:published}). With the linear probe the labels do make a difference for top tagging, but the order is not that of JetClass-II. Here the nested \Kcoarse{} classes are significantly better than the random groupings.
+The probes receive random values in the place of the missing inputs, to which networks with different labels may react differently, so this order need not come from the task itself.
 
 JetClass provides all inputs, and some of its classes differ only in their heavy flavor. Here the cost of coarse labels appears again, although it is small. After fine-tuning on the largest sample, the
 nested \Kcoarse{} classes lead to an accuracy \absv{\VPdFtJcOneAccCoarseFull} percentage points below that of \Kfull{} classes, which is significant. With the linear probe the difference in accuracy is not significant, but

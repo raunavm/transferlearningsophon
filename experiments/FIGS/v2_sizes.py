@@ -171,7 +171,7 @@ def text_macros(S: Sizes) -> tuple:
         raise SystemExit("FATAL: JetClass-II and JetClass differ in their new sizes; the text names them once")
     small, large, six = new[0], new[-1], max(B.SIZES_KEPT)
     below = sorted({n for t, *_ in TASKS for n in S.sizes(t) if n < six})
-    out.update({"VSzSmallestN": power(small), "VSzLargestNewN": power(large), "VSzNSmallerWord": MT.words(len(below))})
+    out.update({"VSzSmallestN": power(small), "VSzSmallestNum": MT.fmt_int(small), "VSzLargestNewN": power(large), "VSzNSmallerWord": MT.words(len(below))})
 
     def clause(what, a, b, want="below"):
         if a is None:

@@ -1,7 +1,7 @@
 \subsection{Fewer labeled jets}\label{sec:finetune}
 
 Many analyses have far fewer labeled jets than our largest sample, and the detail of the pretraining labels then matters more. Figure~\ref{fig:finetune} shows the accuracy after fine-tuning on
-samples of different size. With \VSzSmallestN{} labeled jets, the model pretrained on the nested \Kcoarse{} classes is \absv{\TpVSzJcTwoCoarseFullSmallest} percentage points less accurate on JetClass-II than the one
+samples of different size. With \VSzSmallestNum{} labeled jets, the model pretrained on the nested \Kcoarse{} classes is \absv{\TpVSzJcTwoCoarseFullSmallest} percentage points less accurate on JetClass-II than the one
 pretrained on \Kfull{} classes, several times the difference that remains with the largest sample. Fine-tuning then makes up for only a small part of what the linear probe misses (table~\ref{tab:attnsmall}). The same happens on JetClass, where all differences are smaller. A small sample can teach the
 network little that is new, so the result depends more on what the network already knows from pretraining.
 
