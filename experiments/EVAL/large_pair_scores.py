@@ -54,6 +54,12 @@ GROUPS = {"labelsets": [("frozen", m) for m in NESTED + RANDOM] + [("ft", m) for
           "flavor3-ft": [("ft", f"mtx-{a}-s3") for a in ("flavf0", "flavf1r", "flavf1")],
           # the nested sets fine-tuned on fewer jets (the networks kept: 1e4 and 1e5)
           "sizes": [("ft", f"{m}_N{n}") for n in (10_000, 100_000) for m in NESTED if "l162" not in m]}
+# the runs with generator matching, a branch at a time (experiments/MTX/export_branch.py): gcont and gcls on frozen features,
+# the matching branch fine-tuned too
+for _r in (f"{a}{b}-s{k}" for a in ("l188", "r16q1") for b in ("gcont", "gcls") for k in (1, 2, 3)):
+    GROUPS[_r] = [("frozen", f"mtx-{_r}")]
+    if "gcont" in _r:
+        GROUPS[f"{_r}-ft"] = [("ft", f"mtx-{_r}")]
 SIDES = {"bb_vs_cc": (20_000, 200_000), "qcd_b_vs_light": (20_000, 100_000)}      # signal, background jets, drawn with SEED
 SEED = 1222
 CHECK_JETS, CHECK_TOL = 2048, 1e-2

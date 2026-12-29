@@ -33,11 +33,16 @@ MORE = {"untrained": [f"initbn-s{k}" for k in (1, 2, 3)],
         **{f: [f"mtx-{f}-s{k}" for k in (1, 2, 3)] for f in ("flavf0", "flavf1r", "flavf1")}}
 # --ssl: the self-supervised runs (configs/arms/v2_ssl_runs.txt); their class token is untrained, so no linear probe
 SSL = {"ssl": [f"mtx-mpmcfm-s{k}" for k in (1, 2, 3)]}
-ONLY = {"scratch": ("fine-tuned",), "untrained": ("linear", "attentive"), "ssl": ("attentive", "fine-tuned")}      # their readouts
+ONLY = {"scratch": ("fine-tuned",), "untrained": ("linear", "attentive"), "ssl": ("attentive", "fine-tuned"),
+        "l188gcls": ("linear", "attentive"), "r16q1gcls": ("linear", "attentive")}      # their readouts
 RATIOS = (("188", "17"), ("188", "random"), ("43", "17"), ("random", "17"))
 MORE_RATIOS = (("flavf1", "flavf0"), ("flavf1r", "flavf0"), ("flavf1", "flavf1r"),
                ("188", "162"), ("162", "43"), ("43", "random"), ("17", "scratch"), ("17", "untrained"))
 SSL_RATIOS = (("ssl", "17"), ("188", "ssl"))
+# --gen: runs with generator matching (experiments/MTX/export_branch.py), l188gcont-s1 ...; the classification branch is
+# read on frozen features only
+GEN_RATIOS = (("l188gcont", "188"), ("r16q1gcont", "17"), ("188", "r16q1gcont"), ("l188gcont", "r16q1gcont"),
+              ("l188gcls", "188"), ("r16q1gcls", "17"))
 SIZES = (10_000, 100_000)          # --sizes: the fine-tuned networks at smaller training sizes
 
 
@@ -59,9 +64,10 @@ def summarize(scores: dict, eff: float, weights: list) -> dict:
     if min(n) == 0:
         raise SystemExit(f"FATAL: no background jet passes in {list(scores)}")
     rej = np.array(size) / np.array(n)
+    sd = float(rej.std(ddof=1)) if len(n) > 1 else float("nan")          # one run has no spread
     rep = np.array([np.mean([wb.sum() / max(passing(s, b, eff, ws, wb), 1) for s, b in scores.values()]) for ws, wb in weights])
     return {"runs": len(n), "passing": n, "rejection": rej.tolist(), "mean": float(rej.mean()),
-            "sd": float(rej.std(ddof=1)), "test": float(rep.std(ddof=1)), "_rep": rep}
+            "sd": sd, "test": float(rep.std(ddof=1)), "_rep": rep}
 
 
 def ratio(a: dict, b: dict) -> dict:
@@ -83,11 +89,14 @@ def main(argv=None) -> int:
     ap.add_argument("--ssl", action="store_true", help="also the self-supervised runs (--group ssl), usually with --more")
     ap.add_argument("--flavor-runs", type=int, choices=(2, 3), default=2)
     ap.add_argument("--flavor-ft-runs", type=int, choices=(2, 3), default=2)
+    ap.add_argument("--gen", nargs="+", default=[], metavar="RUN", help="also these runs with generator matching, by branch and seed")
     a = ap.parse_args(argv)
     more = {k: v if k == "untrained" else v[:a.flavor_runs] for k, v in MORE.items()} if a.more else {}
     more |= SSL if a.ssl else {}
+    for r in a.gen:
+        more.setdefault(r.rsplit("-s", 1)[0], []).append(f"mtx-{r}")
     sets = {f"{k}_N{n}": [f"{m}_N{n}" for m in SETS[k]] for n in SIZES for k in ("188", "43", "17")} if a.sizes else SETS | more
-    ratios = [(f"{p}_N{n}", f"{q}_N{n}") for n in SIZES for p, q in (("188", "17"), ("43", "17"))] if a.sizes else RATIOS + (MORE_RATIOS if a.more else ()) + (SSL_RATIOS if a.ssl else ())
+    ratios = [(f"{p}_N{n}", f"{q}_N{n}") for n in SIZES for p, q in (("188", "17"), ("43", "17"))] if a.sizes else RATIOS + (MORE_RATIOS if a.more else ()) + (SSL_RATIOS if a.ssl else ()) + (GEN_RATIOS if a.gen else ())
     doc = {"reps": REPS, "seed": SEED}
     for pair in a.pair:
         row0, weights, doc[pair] = None, None, {}

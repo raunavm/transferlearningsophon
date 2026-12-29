@@ -125,7 +125,11 @@ def fit_signal(model_dir: pathlib.Path, sig: str, ckpt: str, window, seeds, line
     sc, clf, rec = LP.fit(tr["x"], tr["y"], va["x"], va["y"], 2)
     p = lambda d: clf.predict_proba(sc.transform(d["x"]))[:, 1]
     out["linear"] = {**score(p(ev), p(qcd)), "C": rec["C"], "converged": rec["converged"], "search": rec["search"]}
-    if "head" in ev and not linear_only:
+    # a matching branch (experiments/MTX/export_branch.py) has zeros for class outputs: every jet would pass every cut
+    if "head" in ev and not linear_only and all(np.ptp(v) < 1e-4 for d in (ev, qcd) for v in d["head"].values()):
+        why = "cannot be formed: the class outputs are the same for every jet"
+        out |= {k: v for s in ("zero_shot_xbb", "zero_shot_xbq") for k, v in ((s, None), (f"{s}_reason", why))}
+    elif "head" in ev and not linear_only:
         z = lambda d, col: X.zero_shot(d["head"][col], d["head"]["logp_qcd"])
         g = X.node_groups(json.loads((model_dir / sig / "eval" / "xbx.json").read_text())["arm"])
         out["nodes"] = {k: g[k] for k in ("xbb", "xbq", "xbb_own")}
@@ -136,6 +140,7 @@ def fit_signal(model_dir: pathlib.Path, sig: str, ckpt: str, window, seeds, line
             out["zero_shot_xbb_reason"] = "cannot be formed: X->bb is not a class of its own in this label set"
             out["group_node_xbb"] = score(z(ev, "logp_xbb"), z(qcd, "logp_xbb"))
         out["zero_shot_xbq"] = score(z(ev, "logp_xbq"), z(qcd, "logp_xbq"))
+    if "head" in ev and not linear_only:
         fc0 = first_layer(tr["manifest"])
         out["head"] = []
         for s in seeds:
