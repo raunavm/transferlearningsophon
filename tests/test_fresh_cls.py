@@ -127,6 +127,19 @@ def test_the_small_control_changes_only_the_flag_the_folder_and_the_outputs_kept
         assert c["out"] == f"/data/results/ft_v2/fresh_cls/leg_jc2b/{c['init']}/N{c['n']}/s1" and c["out"] not in {p["out"] for p in paper}
 
 
+def test_the_jetclass_control_repeats_the_three_17_class_runs_at_their_recorded_rate():
+    """User 29 Dec: the largest JetClass sample, 17 classes only, the paper's cells but for the flag, the folder and the outputs kept."""
+    cells = B.fresh_cls_jc1_cells()
+    by = {c["init"]: c for c in B.paper_fixed_cells() if (c["task"], c["n"]) == ("jc1", 1_000_000)}
+    assert [c["init"] for c in cells] == ["r16q1-s1", "r16q1-s2", "r16q1-s3"]
+    for c in cells:
+        ref = by[c["init"]]
+        assert {k for k in c if c.get(k) != ref.get(k)} == {"freshcls", "out", "lean"} and (c["lr"], c["mult"]) == ("1e-4", "50.0")
+        assert c["out"] == f"/data/results/ft_v2/fresh_cls/leg2/{c['init']}/N1000000/s1" and "fixed_rate/leg2/" in ref["out"]
+    text = B.cell_script(cells, 90)
+    assert text.count("FRESHCLS=1;") == 3 and "WANT=43" in text and "mpm_init.py --supervised --src" in text
+
+
 def test_the_scripts_lines_are_the_self_supervised_ones_with_three_words_changed():
     ref = {**B.fresh_cls_cells()[0], "freshcls": 0}
     plain = B.cell_script([ref], 90)
