@@ -4689,3 +4689,9 @@ mtx2-tests-fpe-def56f6-raunav,2026-12-29T01:25Z,running,appendix floats,experime
 mtx2-tests-xe5-ba3bd73-raunav,2026-12-29T01:30Z,running,memory of the resonance jobs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe5-ba3bd73-raunav.yaml
 xbx-ext-x-l188-s1-raunav,2026-12-29T01:30Z,running,"TRIAL again: first pod evicted after 3 s (disk of node k8s-haosu-03 full, nothing written); relaunched with 32Gi instead of 16Gi, that node excluded",.claude/worktrees/xbx-extended/experiments/XBS/k8s/ext/job-xbx-ext-x-l188-s1-raunav.yaml
 xbx-ext-scratch-xbb-s1-raunav,2026-12-29T01:31Z,running,"TRIAL again: OOM-killed at 32Gi in the first epoch (training files of 500,000 jets); relaunched with 64Gi, settings unchanged",.claude/worktrees/xbx-extended/experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-s1-raunav.yaml
+mtx2-tests-fpf-8d2c98c-raunav,2026-12-29T01:32Z,running,methods and appendix,experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpf-8d2c98c-raunav.yaml
+mtx2-tests-fpg-052c044-raunav,2026-12-29T01:43Z,running,"final paper, layout fixes",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpg-052c044-raunav.yaml
+mtx2-tests-fph-052c044-raunav,2026-12-29T01:53Z,running,"final paper, layout fixes; fpg evicted before it ran",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fph-052c044-raunav.yaml
+mtx2-tests-xe6-739725e-raunav,2026-12-29T02:12Z,running,resonance job tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe6-739725e-raunav.yaml
+mtx2-tests-fpi-86b1e29-raunav,2026-12-29T02:15Z,running,"final paper, captions after the second cold tests, supplement",experiments/MTX/k8s/v2/tests/job-mtx2-tests-fpi-86b1e29-raunav.yaml
+ft-budget-ssl-rows-jc2b-1e4-raunav,2026-12-29T02:17Z,running,"self-supervised runs 2 and 3, JetClass-II 1e4 at the settled rate 3e-3 (tag mtx-s5.02, no retry)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e4-raunav.yaml
