@@ -4725,3 +4725,8 @@ xbx-ext-fit-l188-s1-raunav,2026-12-29T03:20Z,complete,"trial fit: 7 min, four fi
 render-checkpoint-test-below-3bd677d-raunav,2026-12-29T03:20Z,complete,"58 pages, no overfull float, main pages viewed",experiments/FIGS/k8s/job-render-checkpoint-test-below-3bd677d-raunav.yaml
 mtx2-tests-xe7-0c48242-raunav,2026-12-29T03:56Z,running,A100 copies and spare cards of the resonance jobs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xe7-0c48242-raunav.yaml
 xbx-ext-scratch-xbb-a100-s1-raunav,2026-12-29T03:56Z,running,"X->bb from scratch, run 1 (trial), A100 queue copy; the copy that starts second is deleted (tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-a100-s1-raunav.yaml
+xbx-ext-x-r16q1-s1-raunav,2026-12-29T03:57Z,running,"features of r16q1-s1, extended X->bb and X->bs samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-x-r16q1-s1-raunav.yaml
+xbx-ext-x-l188-s2-raunav,2026-12-29T03:58Z,running,"features of l188-s2, extended X->bb and X->bs samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-x-l188-s2-raunav.yaml
+mtx2-tests-mu1-88d93ca-raunav,2026-12-29T03:58Z,running,"old text files removed, two citations",experiments/MTX/k8s/v2/tests/job-mtx2-tests-mu1-88d93ca-raunav.yaml
+mtx2-tests-mu2-cbde416-raunav,2026-12-29T04:00Z,running,statements on the large samples checked by the build,experiments/MTX/k8s/v2/tests/job-mtx2-tests-mu2-cbde416-raunav.yaml
+xbx-ext-x-l188-s3-raunav,2026-12-29T04:00Z,running,"features of l188-s3, extended X->bb and X->bs samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-x-l188-s3-raunav.yaml
