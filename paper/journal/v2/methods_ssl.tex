@@ -1,16 +1,13 @@
-\paragraph{Auxiliary mass regression.}
-The jet mass is a property that no label records directly. We pretrain the \Kres- and nested \Kcoarse-class models
-again with the mass as a second target, as in GloParT~\cite{glopart,glopartdp}. An additional output predicts the
-correction from the reconstructed soft-drop mass to the mass of the matched generator-level jet, and its loss is added to
-equation~\eqref{eq:classification}. The labels, the training jets and the initial weights of the shared layers stay the
-same. To measure what the frozen features retain about the mass, we train a small neural network on the class token to predict the same
-correction. Appendix~\ref{app:mass} gives the loss and the definition of the mass resolution.
+\paragraph{Mass target.}
+The jet mass is a property that no label states directly. We pretrain the models with \Kres{} and with the nested \Kcoarse{} classes a second
+time with the jet mass as an additional target, as in GloParT~\cite{glopart,glopartdp}. One more output of the network predicts the correction from the
+measured soft-drop mass to that of the same jet before the detector simulation, and its loss is added to equation~\eqref{eq:classification}.
+Everything else stays the same. We later measure how well the mass can be read from the frozen network, by training a small network on the
+class token to predict the same correction. Appendix~\ref{app:massmethod} gives the loss and defines the mass resolution.
 
-\paragraph{Self-supervised pretraining.}
-As a reference without class labels, we pretrain the same network by masked particle modeling, following
-MPMv2~\cite{mpmtok} with its conditional flow-matching head. We hide \VSslMaskPct\% of the particles of each jet
-from the encoder. A decoder predicts the identity and charge of each hidden particle by cross-entropy and its seven
-continuous features by flow matching~\cite{lipman}. The initial weights, the training jets and their order are those of the
-\Kfull-class run with the same seed. The sampling weights are computed from the original classes, so the
-self-supervised model sees the same mixture of jets as the supervised models. Appendix~\ref{app:ssl} gives the targets
-and the differences from MPMv2.
+\paragraph{No labels.}
+Finally, we pretrain the network without any label by masked particle modeling, following MPMv2~\cite{mpmtok}. We hide \VSslMaskPct\% of the
+particles of each jet, and a second network has to predict them from what the first makes of the others. The type and charge of a hidden
+particle are predicted by classification and its continuous features by flow matching~\cite{lipman}. The jets, their order and the initial
+weights are again those of the model with \Kfull{} classes and the same seed. This objective uses the particle tokens only, so
+the class-attention blocks are not trained and keep their random weights (appendix~\ref{app:ssl}).

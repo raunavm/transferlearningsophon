@@ -65,7 +65,7 @@ def test_the_build_stops_when_a_value_differs_from_the_papers(tmp_path):
 def test_fresh_layers_are_one_run_of_each_model(tmp_path):
     out = CK.fresh_macros(DATA, FT)
     assert (out["VFreshGapStored"], out["VFreshGapFresh"]) == ("2.11", "1.54")
-    used = set(re.findall(r"\\(VFresh\w+)", (ROOT / "paper/journal/v2/appendix_ssl.tex").read_text()))
+    used = set(re.findall(r"\\(VFresh\w+)", (ROOT / "paper/journal/v2/appendix_fresh.tex").read_text()))
     assert used == set(out)
     doc = json.loads((DATA / CK.FRESH).read_text())
     doc["models"]["mtx-l188-s2"] = doc["models"]["mtx-l188-s1"]

@@ -1,52 +1,29 @@
-\subsection{Jet samples and model architecture}\label{sec:data}
+\subsection{Jets and network}\label{sec:data}
 
-JetClass-II contains \LitJetClassTwoNResonantClasses{} classes of jets from
-resonance decays and \LitJetClassTwoNQcdClasses{} classes of QCD
-jets~\cite{sophon,jetclasstwo}. The resonance labels record the decay products of
-a hypothetical particle $X$ that fall within the jet. Direct decays give
-two-prong jets, while cascades through two intermediate particles $Y$
-can give jets with three or four matched prongs. A prong here denotes a
-decay product identified in the simulation. The labels distinguish quark
-flavors, with $q$ denoting either an up or a down quark, and record whether
-a $\tau$ lepton decays hadronically or to an electron or muon.
-For QCD jets, the labels count bottom ($b$), charm ($c$) and strange ($s$)
-quarks within the jet radius before hadronization, subject to a transverse
-momentum requirement of $p_{\mathrm T}>10$~GeV~\cite{sophon}.
-For each flavor the label distinguishes zero, one and at least two
-quarks, giving \LitJetClassTwoNQcdClasses{} possible combinations.
-We call QCD jets without any such $b$, $c$ or $s$ quark light QCD jets.
+JetClass-II is a public dataset of simulated jets in a detector similar to that of CMS~\cite{sophon,jetclasstwo}. It has
+\LitJetClassTwoNResonantClasses{} classes of jets from the decay of a heavy resonance $X$ and \LitJetClassTwoNQcdClasses{} classes of QCD jets.
+The resonance decays either directly to two particles or through two lighter particles $Y$, and the class of the jet names the decay products
+inside it. The classes distinguish the quark flavors, where $q$ stands for an up or a down quark, and record whether a $\tau$ lepton decays to
+hadrons, an electron or a muon. QCD jets are classified by whether they contain no, one or at least two bottom ($b$), charm ($c$) and strange
+($s$) quarks. We call a QCD jet light if it contains none of them.
 
-The events are generated with MadGraph~\cite{madgraph} and Pythia~\cite{pythia} and simulated in a CMS-like detector with
-Delphes~\cite{delphes}, with an average of \LitJetClassTwoPileupMean{} additional
-proton--proton collisions (pileup) per event (appendix~\ref{app:training}).
-We select anti-$k_{\mathrm T}$ jets~\cite{antikt} of radius $R=\LitJetClassTwoJetRadius$ with $\DesignPtMin < p_{\mathrm T} < \DesignPtMax$~GeV and
-$\DesignMsdMin < \msd < \DesignMsdMax$~GeV, where $\msd$ is the jet mass
-after soft drop removes soft, wide-angle radiation~\cite{softdrop}.
-These cuts leave \DesignNTrainSelected{} jets in the pretraining sample.
+We use jets of radius $R=\LitJetClassTwoJetRadius$ with a transverse momentum of $\DesignPtMin < p_{\mathrm T} < \DesignPtMax$~GeV and a mass of
+$\DesignMsdMin < \msd < \DesignMsdMax$~GeV, where $\msd$ is measured after soft drop has removed soft radiation at wide angles~\cite{softdrop}. This leaves
+\DesignNTrainSelected{} jets for pretraining. As for Sophon~\cite{sophon}, we draw them so that resonance and QCD jets have similar distributions of
+$p_{\mathrm T}$ and $\msd$, which prevents a network from telling them apart by these two quantities alone. The weights for this are computed
+from the original classes and are the same for every model, so that all networks see the same mixture of jets
+(appendix~\ref{app:training}).
 
-Following Sophon~\cite{sophon}, we sample jets so that the joint distributions
-of $p_{\mathrm T}$ and $\msd$ are approximately matched across 30 groups.
-For example, $X\to b\bar b$ and $X\to c\bar c$ belong to the same sampling
-group even when the network learns to separate them. All QCD classes form
-a single group. We keep these groups and their sampling weights fixed
-throughout the study. We also rescale each constituent four-momentum by
-$\DesignRescalePt~\mathrm{GeV}/p_{\mathrm T}$, where $p_{\mathrm T}$ is
-that of the original jet.
+A jet enters the network as an unordered set of up to \DesignMaxParticles{} particles. Each particle has \FillNFeatures{} inputs, which describe its
+kinematics relative to the jet, its charge and type and, for charged particles, the displacement of the track from the collision point
+(table~\ref{tab:inputs}). The displacement carries much of the information on heavy flavor, because hadrons with a $b$ or $c$ quark travel a
+measurable distance before they decay~\cite{cmsbtag,deepjet,gntwo,hfreview}. We scale the momenta of the particles so that every jet has
+$p_{\mathrm T}=\DesignRescalePt$~GeV.
 
-Sophon represents a jet as an unordered set of particles. The
-\FillNFeatures{} inputs per particle describe its kinematics relative to the jet,
-charge, particle type and, for charged particles, track displacement from the
-primary vertex (table~\ref{tab:inputs}). We use up to \DesignMaxParticles{} constituents per jet. The displacement is informative about
-heavy flavor because hadrons containing a $b$ or $c$ quark can travel a
-measurable distance before decaying~\cite{cmsbtag,deepjet,gntwo,hfreview}.
-
-The ParT backbone uses \DesignParticleBlocks{} particle-attention blocks,
-as in the released Sophon implementation~\cite{sophoncode}.\footnote{Appendix B
-of Ref.~\cite{sophon} describes a network with \LitSophonPaperParticleBlocks{}
-particle-attention blocks. We use the depth specified in the released code
-for all label sets.}
-Two class-attention blocks then aggregate the particle representations
-into a single \DesignEmbedDim-dimensional vector, the class token.
-A classification head with one hidden layer of \DesignHeadHidden{} units maps
-this vector to the class logits. Only the output width depends on the number
-of classes. The \Kfull-class model has \VParamsMillion{} million parameters.
+The network is the Particle Transformer~\cite{part} in the form used for Sophon. In \DesignParticleBlocks{} attention blocks
+the particles of a jet exchange information, and each particle receives a vector that we call its particle token.\footnote{Appendix B of
+Ref.~\cite{sophon} describes \LitSophonPaperParticleBlocks{} such blocks. We use the depth of the released code~\cite{sophoncode} for all models.} Two
+further blocks, the class-attention blocks, collect the particle tokens in one vector of \DesignEmbedDim{} numbers for the whole jet, the class token.
+From the class token a small classification head with one hidden layer computes the probabilities of the classes. This structure matters for the
+tests below, because information can be present in the particle tokens and yet be missing from the class token. Only the
+last layer depends on the number of classes. With \Kfull{} classes the network has \VParamsMillion{} million parameters.

@@ -375,7 +375,7 @@ def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch
     assert [ln for ln in res.splitlines() if not ln.startswith(L + " & ")] == old.splitlines()
     assert _row(res, L, mean) == [f"52.00{PM}1.00"] * 2 and res.count(f"{L} & ") == 1
     # the size table: one more column in both blocks
-    heads = [ln for ln in now["table_size.tex"].splitlines() if ln.startswith("Training jets")]
+    heads = [ln for ln in now["table_size.tex"].splitlines() if ln.startswith("Labeled jets")]
     assert len(heads) == 2 and all(L in h.split(" & ") for h in heads)
     # the macros: the model's own (and the attentive probe's) on top, every other one unchanged
     lines = {k: t["numbers.tex"].splitlines() for k, t in (("old", before), ("new", now))}

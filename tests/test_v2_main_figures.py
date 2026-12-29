@@ -509,8 +509,7 @@ def test_the_appendix_figures(figures):
         assert {r: styles[S.LEGEND[r]] for r in ("L162_MASS", "R16_Q1_MASS", "R16_Q1")} == {      # A36: dashed
             "L162_MASS": "--", "R16_Q1_MASS": "--", "R16_Q1": "-"}
     with V.names():                       # RWD2FIGS: every pretraining run, the flavor-boundary ones too
-        assert labels == [S.LEGEND[r] for r in V.SUMMARY_ROWS + tuple(n for n, *_ in V.BOUND_SETS)] + [
-            f"last {V.LAST} epochs"]
+        assert labels == [*(S.LEGEND[r] for r in V.SUMMARY_ROWS), f"last {V.LAST} epochs", *(S.LEGEND[n] for n, *_ in V.BOUND_SETS)]
     e1 = [ax for ax in figures["figE1_mass"].axes if ax.lines][0]
     assert "(%)" in e1.get_ylabel()                                       # in percent, as the appendix's text
     soft = [ln for ln in e1.lines if ln.get_linestyle() == "--"]
@@ -619,7 +618,7 @@ def test_figE4_linear_probes_against_size(figures):
         diffs = V.paired_diffs(by_net, "R16_Q1")
         assert np.allclose(low.get_ydata(), [np.mean(diffs[n]) for n in ns])
         assert not _marks(rx)                       # RWGFIGS 3 (rule i): lines with SD bands, no markers
-    assert not fig.texts
+    assert [t.get_text() for t in fig.texts] == ["Linear probe on the frozen network, trained on labeled jets of"]
 
 
 def test_figE3_with_and_without_the_mass_regression(figures, monkeypatch):

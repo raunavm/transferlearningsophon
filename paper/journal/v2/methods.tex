@@ -1,12 +1,7 @@
 \section{Methods}\label{sec:methods}
 
-\ifdefined\VSslName We pretrain one network on one sample of jets with three kinds of objective. The first is classification with labels
-of different detail, the second adds the jet mass as a target to the labels, and the third is self-supervised and uses no labels.
-
-For the first kind, we\else We\fi{} construct a hierarchy of pretraining tasks by successively merging JetClass-II
-classes. Each merger reduces the number of classes and changes which processes
-share a label. To separate these effects, we also construct label sets with the
-same number of classes that group the decays differently.
+All networks in this study have the same architecture and are pretrained on the same jets. They differ only in what they are asked to
+predict during pretraining. We then test every network in the same three ways and on the same tasks.
 
 \input{methods_data}
 \input{methods_labels}

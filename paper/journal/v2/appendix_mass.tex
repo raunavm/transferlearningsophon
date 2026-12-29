@@ -1,90 +1,16 @@
-\section{Mass regression}\label{app:mass}
-
-\input{methods_mass}
-
-\subsection{Training and evaluation of the mass estimators}\label{sec:massprobe}
-
-For each label set, we train two models with the loss in equation~\eqref{eq:massloss}.
-Each shares its initial weights in the common layers and its training sequence with
-one of the \VRunsWord{} classification-only runs.
-We select all checkpoints by classification accuracy on the validation sample.
-
-We compare the regression output learned during pretraining with an MLP fitted
-subsequently to the frozen class token.
-For both estimators we require positive reconstructed and generator-level soft-drop
-masses.
-After a preliminary split we exclude classes with fewer than fifty training jets.
-We randomly allocate three fifths of the remaining jets to training and one fifth
-each to validation and testing.
-All estimators are evaluated on the same \MassResNTest{} test jets.
-
-For the MLP, we subtract the median of $\theta$ in the training sample from all
-targets, irrespective of class.
-We standardize the inputs and the centered target using training means and standard
-deviations.
-The network has a single output and uses the hidden layer and optimizer settings
-in appendix~\ref{app:training}.
-We minimize the mean squared error on the standardized target for at most
-\EvMassEpochs{} epochs. We stop after \EvMassPatience{} epochs without an
-improvement in validation loss exceeding $\EvMassMinGain$ and restore the best
-checkpoint.
-We undo the standardization and centering and average the predicted log corrections
-over \VMlpSeedsWord{} initializations before applying equation~\eqref{eq:masscorrection}.
-The uncorrected soft-drop mass corresponds to $\hat\theta=0$.
-
-\subsection{Mass resolution and classification performance}\label{sec:mass}
-Auxiliary regression reduces $\sigma_r$ for the MLP probe by
-\absv{\TpVEtwoMassResRes} percentage points for the \Kres-class model and
-\absv{\TpVEtwoMassResCoarse} points for the \Kcoarse-class model (table~\ref{tab:auxmass}).
-The median response $q_{50}$ in equation~\eqref{eq:resolution} remains close to
-unity for both MLP probes (table~\ref{tab:mass}).
+\subsection{Mass target}\label{app:mass}\label{sec:mass}
+Table~\ref{tab:auxmass} compares the models with and without a mass target in every test, and table~\ref{tab:mass} gives the mass resolution and the median response of all estimates. For the models
+pretrained with the target, the mass predicted directly by the network is slightly more precise than that read from the class token by the MLP.
 
 \input{tables/table_auxmass}
 
-For the \Kres-class model the pretrained regression head gives a resolution of
-\VResHeadResMass\%, compared with \VResMlpResMass\% for the MLP probe on the same network
-and \VResSoftDrop\% for the uncorrected mass (table~\ref{tab:mass}).
-
 \input{tables/table4}
 
-Figure~\ref{fig:umapmass} projects the frozen features of the models with and without the mass regression for the
-jets of figure~\ref{fig:umap}. With the regression the projections keep the structure of their label set, with
-separate clusters of $X\to b\bar b$, $X\to c\bar c$ and $X\to q\bar q$ at \Kres{} classes and overlapping ones at
-\Kcoarse{} classes.
+Figure~\ref{fig:umapmass} repeats the maps of figure~\ref{fig:umap} for these models. The target does not change which decays form separate groups.
 
 \vfig{figE5_umap_mass}{\FigUmapMassCaption}{fig:umapmass}
 
-\subsection{Uncertainties in the regression comparisons}
-
-Table~\ref{tab:auxmass} gives differences between the means of two runs with
-regression and \VRunsWord{} runs without it.
-For validation accuracy we use only the two run spreads in
-equation~\eqref{eq:combined}. For the other rows we also include variation due to
-the test sample.
-We estimate this term by resampling the same jets for both models, except in
-the resonance searches, where we use an analytic approximation.
-
-For each signal classifier, let $f(\epsB)$ be the signal efficiency at background
-acceptance $\epsB$. For $N_S$ signal and $N_B$ background jets, we approximate the
-test variance of $\epsS=f(\epsB)$ by
-\begin{equation}
- v=\frac{\epsS(1-\epsS)}{N_S}
-   +[f'(\epsB)]^2\frac{\epsB(1-\epsB)}{N_B}.
- \label{eq:resonancevariance}
-\end{equation}
-The second term accounts for fluctuations in the threshold set by the QCD sample.
-We estimate the slope from the two points bracketing $\epsB=\VXbxEpsB\%$.
-For each pretrained network we average $v$ across classifier fits and take the
-square root. We average these standard deviations across runs for each configuration
-and combine the two results in quadrature to obtain $s_{\mathrm{test}}$.
-
-Figure~\ref{fig:masssize} compares the effect of the auxiliary objective on linear probing and fine-tuning
-as a function of the target number of labeled jets.
-At $N=\FtSizeESix$ we use the same uncertainties as in table~\ref{tab:auxmass}.
-At smaller sizes we approximate $s_{\mathrm{test}}^2$ by the sum of the two
-binomial variances $\bar p(1-\bar p)/n_{\mathrm{test}}$, where $\bar p$ is the
-mean accuracy as a fraction and $n_{\mathrm{test}}$ is the number of test jets.
-This approximation omits correlations between predictions on the same jets.
+Figure~\ref{fig:masssize} shows the accuracy with fewer labeled jets.
 
 \clearpage
 \vfig{figE3_mass_size}{\FigMassSizeCaption}{fig:masssize}

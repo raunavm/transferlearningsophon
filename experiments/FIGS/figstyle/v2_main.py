@@ -1125,7 +1125,7 @@ def draw_fig7_resonance(path: pathlib.Path) -> None:
     mean over runs with a band of their SD (ledger 37, 1.4). Under each panel the ratio to the 188-class mean on a
     linear scale, its band each curve's SD over the 188-class mean; a thin grey line at 1% background efficiency; the
     legend in a row above (coordinator 2026-12-11)."""
-    fig, grid, rgrid = S.grid_cm(1, 2, w=6.1, aspect=XBX_ASPECT, ratio=1.0, top=1.55, left=1.25, wgap=1.45,
+    fig, grid, rgrid = S.grid_cm(1, 2, w=6.1, aspect=XBX_ASPECT, ratio=1.0, top=1.8, left=1.25, wgap=1.45,
                                  bottom=1.15)
     axes = list(grid[0])
     S.fig_legend(fig, _resonance(axes, list(rgrid[0])), top_cm=S.LEGEND_TOP, ncol=3)

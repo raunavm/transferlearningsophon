@@ -81,7 +81,7 @@ def test_a_clause_of_the_text_that_fails_stops_the_build(key, value):
 def test_table_c3_has_every_column_in_every_row(built):
     rows = [ln for ln in built[2].splitlines() if ln.count("&") >= 3 and "multicolumn{2}" not in ln]
     assert all(ln.count("&") == 5 for ln in rows) and len(rows) == 1 + 5 + 1 + 2 + 5 + 2 + 5 + 2      # the last two: JetClass
-    assert re.search(r"untrained & 10\.17", built[2])
+    assert re.search(r"untrained network & 10\.17", built[2])
 
 
 def test_the_mean_token_fits_are_shown_only_complete_and_of_their_run(tmp_path):
@@ -97,7 +97,7 @@ def test_the_mean_token_fits_are_shown_only_complete_and_of_their_run(tmp_path):
     assert jc["Pool"]["L188"] == pytest.approx([70.0, 70.1, 70.2])
     tex = VR.table(DATA, mem, VR.accuracies(DATA, mem), {(w, s, k): (1.0, 0.1) for w in ("Lin", "Pool", "Attn", "Ft") for _, s in VR.SCORES
                                                          for *_, k in VR.STEPS}, R, jc=jc)
-    rows = tex.split(r"\textit{JetClass}")[1].splitlines()
+    rows = tex.split(r"\textit{Ten classes of JetClass}")[1].splitlines()
     assert len([ln for ln in rows if ln.count("&") == 5]) == 5 + 2 and "70.10" in tex
     other = d / "mtx-l188-s1.json"
     other.write_text(other.read_text().replace("mtx-l188-s1", "mtx-l188-s2"))

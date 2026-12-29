@@ -1,50 +1,35 @@
-\ifdefined\VSslName\subsection{Pretraining objectives}\else\subsection{Pretraining labels}\fi\label{sec:labelsets}
+\subsection{Pretraining objectives}\label{sec:labelsets}
 
-For each pretraining task we map the original label $y_j$ of jet $j$ to one of
-$K$ classes using a function $h$. If $p_{jk}$ is the softmax probability for
-class $k$, the cross-entropy loss on a minibatch $\mathcal B$ is
+Most of our models are pretrained on labels. We assign each original class to one of $K$ labels and train the network to predict the label of a jet.
+Let $h$ be this assignment, $y_j$ the original class of jet $j$ and $p_{jk}$ the probability that the network gives to label $k$. The loss on a
+batch $\mathcal B$ of jets is the cross-entropy
 \begin{equation}
   \Lcls = -\frac{1}{|\mathcal B|}\sum_{j\in\mathcal B}\ln p_{j,h(y_j)} .
   \label{eq:classification}
 \end{equation}
-We apply $h$ after sampling the jets, so that the assignment of labels
-cannot change the frequency with which a particular jet enters the loss.
-For a given seed, the networks start with identical weights in the shared
-layers and receive the same jets in the same order. Table~\ref{tab:sets}
-summarizes the pretraining runs.
+The assignment changes the label of a jet but not how often the jet is drawn. Models with the same seed also start from the same weights in all layers
+that they share and see the same jets in the same order. Table~\ref{tab:sets} lists all models.
 
 \input{tables/table1}
 
-Figure~\ref{fig:design} illustrates the hierarchy. We first combine all QCD
-jets into a single class, leaving \Kres{} classes. We then group resonance
-decays by final state, treating electrons and muons alike and retaining three
-quark-flavor categories. The first contains at least one $b$ quark, the second
-at least one $c$ quark and no $b$ quark, and the third neither. Within each
-category, gluons and $u$, $d$ and $s$ quarks are treated alike.
-This gives \Kmid{} classes. Finally, we merge the flavor categories within
-each final state to obtain \Kcoarse{} classes. At this step $X\to b\bar b$,
-$X\to c\bar c$ and $X\to gg$ first receive the same label
-(appendix~\ref{app:sets}).
+\paragraph{Nested label sets.} Figure~\ref{fig:design} shows how we remove detail from the labels in three steps. We first merge all QCD jets into
+one class, which leaves \Kres{} classes. We then treat electrons and muons alike and describe the quarks of a decay only by the heaviest one,
+which is a bottom quark, a charm quark or a light quark or gluon. This leaves \Kmid{} classes. Finally we ignore quark flavor
+altogether and obtain \Kcoarse{} classes. Only in this last step do $X\to b\bar b$ and $X\to c\bar c$ receive the same label.
 
-To vary the grouping while keeping the number of classes fixed, we construct \VRandWord{} random
-groupings of the \LitJetClassTwoNResonantClasses{} resonance classes into
-\RandVtwoNResGroups{} groups, retaining a single QCD class. Each original class
-remains intact. We favor groupings that separate decays merged in the
-nested \Kcoarse-class set. To keep the class frequencies comparable, we require the
-frequency of each group in a reference sample to match that of its
-counterpart in the hierarchy to within \RandVtwoShareTol{} in relative
-terms (appendix~\ref{app:random}).
+\paragraph{Random groupings.} A set with fewer labels also changes which decays share one. To separate the two effects, we sort the
+\LitJetClassTwoNResonantClasses{} resonance classes at random into \RandVtwoNResGroups{} groups and keep one class for QCD jets, which again gives
+\Kcoarse{} classes. We do this \VRandWord{} times and pretrain one model on each grouping. The groups are about as large as those of the nested set,
+and we prefer groupings that separate the decays that the nested set merges (appendix~\ref{app:random}).
 
-Three further \Kcoarse-class sets, the flavor-boundary groupings, test whether flavor labels
-on four-quark decays help with two-quark decays. In all three, $X\to b\bar b$ and $X\to c\bar c$ share a label.
-In the grouping without a flavor boundary, all \VFlavOrbitN{} four-quark
-classes also share one label. For the $b$-quark boundary, we move the
-\VFlavOneMovedN{} four-quark classes that contain a $b$ quark to another class.
-For the random flavor boundary, we move the same number of four-quark classes, chosen at random,
-but keep classes that differ only by an exchange of $b$ and $c$ quarks together.
-In both cases, the same \VFlavOneBackN{} classes move in the opposite direction, which keeps the
-class frequencies nearly the same (appendix~\ref{app:flavor}).
-
-\ifdefined\VSslName\input{methods_ssl}\fi
+\paragraph{Flavor-boundary groupings.} Labels can also separate two flavors in some decays and not in others. We therefore ask whether a label
+that tells $b$ from $c$ quarks in one kind of decay helps with another kind. In three further sets of \Kcoarse{} classes, $X\to b\bar b$ and
+$X\to c\bar c$ always share a label, and what changes is the treatment of the \VFlavOrbitN{} decays to four quarks. In the first set all of these have one
+label. In the second, \VFlavOneRMovedN{} of them, chosen at random, receive another label, but decays that differ only in $b$ and $c$ quarks stay together.
+In the third, the \VFlavOneMovedN{} that contain a $b$ quark receive the other label. We call these sets four-quark decays in
+one label, split at random and split by $b$ quarks. To keep the classes equally large, \VFlavOneBackN{} other classes move the opposite way in both
+splits. The two splits therefore differ from each other in the four-quark decays alone (appendix~\ref{app:flavor}).
 
 \vfig{fig1_design}{\FigOneCaption}{fig:design}
+
+\ifdefined\VSslName\input{methods_ssl}\fi

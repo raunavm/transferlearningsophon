@@ -1,47 +1,38 @@
-\subsection{Probes and fine-tuning}\label{sec:probes}
+\subsection{Three tests}\label{sec:probes}
 
-We test each pretrained network in three ways, with a linear probe, an attentive probe and fine-tuning. On JetClass-II, all three
-are trained to predict the original \Kfull{} classes. The linear probe
-is a linear classifier on the frozen class
-token~\cite{alain,kornblithtransfer,simclr}. We standardize the features using
-the training sample and fit multinomial logistic regression with an $L_2$
-penalty selected by validation cross-entropy. In the attentive
-probe~\cite{attentiveprobing}, one learned query attends to the frozen
-particle tokens from which the network computes its class token, followed by a
-linear classifier. It has \VAttnParams{} parameters of its own and learns which
-particles to combine, so it can use information that the class token omits.
-As a control, we fit both probes to untrained networks. We also apply the linear probe to
-the released Sophon checkpoint~\cite{sophon}, and fit a multilayer perceptron
-(MLP) to the class token and a linear classifier to the mean particle token~\cite{mlpf_fm}.
+Whatever a network was pretrained on, each test uses labeled jets to teach it the original \Kfull{} classes of JetClass-II. The three tests differ in what they
+may change, and so they answer different questions.
 
-For fine-tuning, we replace the classification head, both its hidden layer and
-its output layer, with randomly initialized layers and update all network
-parameters. We vary the target number $N$ of labeled
-jets from \VSzSmallestN{} to \FtSizeESix{} on JetClass-II and JetClass.
-On JetClass-II we divide the sample as evenly as possible among classes, up to
-the number of available jets in each class. The largest sample thus contains
-\VProbeNTrain{} jets, the same jets used for the probes.
-We train the same architecture from scratch at each sample size to measure the
-benefit of pretraining. Appendix~\ref{app:training} gives the sample sizes,
-optimization schedules and model selection criteria.
+The \emph{linear probe} asks what can be read directly from the class token. The network stays frozen, and we fit a linear classifier to its class
+token~\cite{alain,kornblithtransfer,simclr}. The \emph{attentive probe} asks what the particle tokens still contain. The network again stays frozen,
+but one learned query first decides how to combine the particle tokens, and a linear classifier reads the result~\cite{attentiveprobing}. A
+distinction that only the attentive probe finds is still in the network but has not reached the class token. \emph{Fine-tuning} asks what
+can be recovered when the whole network may change. We replace the classification head by a new one and train all layers.
+As references, we apply both probes to networks with random weights and train the same architecture from scratch on the same labeled jets.
 
-\subsection{Flavor discrimination}\label{sec:metrics}
+\ifdefined\VSslName The self-supervised model has no trained class token, so the attentive probe is its main test with frozen weights. Where we use a linear probe for it, the probe reads
+the mean of the particle tokens, and we compare the result only with the same probe on the other models.
+\fi
 
-We quantify the separation of two samples by the fractions of signal and
-background jets, $\epsS$ and $\epsB$, that pass a threshold on a classifier
-score. For bottom--charm discrimination we take $X\to b\bar b$ as signal
-and $X\to c\bar c$ as background. To compare the three tests on the same task, we construct a
-discriminant from the \Kfull{} output probabilities $p_i$. For sets of signal
-and background classes $S$ and $B$, we define
+The labeled jets are not among the jets used for pretraining. We vary their number from \VSzSmallestN{} to \FtSizeESix{} and
+divide them as evenly as possible among the classes. In JetClass-II some classes run out of jets, so that the largest sample
+contains \VProbeNTrain{} jets. Appendix~\ref{app:training} describes the training of the probes and the choice of the learning rates.
+
+\subsection{Tasks and measures}\label{sec:metrics}
+
+Our first measure is the accuracy on the \Kfull{} classes of JetClass-II. It averages over many distinctions and can hide the loss of a single one. We
+therefore also measure how well a network separates $X\to b\bar b$ from $X\to c\bar c$, and QCD jets with a $b$ quark from light QCD jets. All
+three tests give probabilities $p_i$ for the \Kfull{} classes, and for signal classes $S$ and background classes $B$ we combine them into the
+discriminant
 \begin{equation}
  D_{S,B} = \frac{P_S}{P_S+P_B}, \qquad
  P_S = \sum_{i\in S} p_i, \qquad P_B = \sum_{i\in B} p_i .
  \label{eq:discriminant}
 \end{equation}
-We report two measures, which read the same curve in two directions. The first is the background rejection $\mathrm{Rej}_{x\%}=1/\epsB$ at a
-fixed signal efficiency $\epsS=x\%$~\cite{part}. A model with half the rejection accepts twice as many background jets. For the flavor
-comparisons we fix the efficiency at 90\%, which keeps most of the signal and leaves enough background to measure. Of the
-\VBigNBkgBb{} charm jets in our large test sample (appendix~\ref{app:uncertainties}), about \VBigPassFull{} then still pass the selection of the fine-tuned
-\Kfull-class model, compared with only about \VBigPassFullEighty{} at 80\%. The second measure is the signal efficiency when 1\% of the background is
-accepted, which corresponds to a looser selection. Appendix~\ref{app:pairs} compares the discriminant with binary linear probes
-fitted separately for each pair of samples.
+Jets above a threshold on $D_{S,B}$ are kept. The background rejection is the inverse of the share of background jets that are kept at a given
+signal efficiency, so a model with half the rejection accepts twice as much background. For $X\to b\bar b$ and $X\to c\bar c$ we speak of the
+bottom efficiency and the charm rejection.
+
+We quote rejections at a signal efficiency of 90\%. This keeps most of the signal and still lets enough background through to measure it. Of \VBigNBkgBb{} charm jets in our test sample, about \VBigPassFull{} pass the selection of the fine-tuned model with \Kfull{}
+classes, and far fewer would pass at a lower efficiency. Figure~\ref{fig:boundary} and table~\ref{tab:charmratio} show the comparison
+at other efficiencies.

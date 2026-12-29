@@ -1,51 +1,29 @@
-\subsection{Regression target and training objective}\label{sec:massmethod}
-
-Auxiliary tasks can supply information that is absent from the class labels.
-For example, the two general-purpose experiments at the LHC, A Toroidal LHC
-ApparatuS (ATLAS) and CMS, use auxiliary objectives in jet tagging. The ATLAS
-tagger GN2 learns track origin and vertex association~\cite{gntwo}, while CMS has
-studied jet-mass regression with a
-dedicated graph network~\cite{cmsmassreg} and jointly with jet classification
-in GloParT~\cite{glopart,glopartdp}.
-We add a single mass target to the \Kres- and nested \Kcoarse-class models.
-
-
-Let $\msd$ be the reconstructed soft-drop mass and $m_{\mathrm{gen}}$ the soft-drop
-mass of the matched jet formed from simulated particles before detector simulation.
-We append a scalar output $\hat\theta$ to the $K$ classification logits.
-It predicts a logarithmic correction to the reconstructed mass,
+Let $\msd$ be the measured soft-drop mass of a jet and $m_{\mathrm{gen}}$ the soft-drop mass of the matching jet built from the generated particles
+before the detector simulation. We add one output $\hat\theta$ to the network, which predicts the logarithm of their ratio,
 \begin{equation}
   \theta = \ln\!\left(\frac{m_{\mathrm{gen}}}{\msd}\right),
   \qquad m_{\mathrm{est}} = \msd\,\exp(\hat\theta).
   \label{eq:masscorrection}
 \end{equation}
-Let $\mathcal M\subseteq\mathcal B$ contain the jets in the minibatch with a
-generator-level match and $m_{\mathrm{gen}}>0$.
-We add a log-cosh loss to equation~\eqref{eq:classification} and minimize
+The loss is the cross-entropy of equation~\eqref{eq:classification} plus a log-cosh term,
 \begin{equation}
   L = \Lcls + \frac{\lambda}{\max(|\mathcal M|,1)}
        \sum_{j\in\mathcal M}\ln\cosh(\hat\theta_j-\theta_j),
-  \qquad \lambda=\MlstMassLambda .
+  \qquad \lambda=\MlstMassLambda ,
   \label{eq:massloss}
 \end{equation}
-All jets contribute to the classification loss. The regression term vanishes if
-$\mathcal M$ is empty.
-We use the same regression weight as in the GloParT study
-\cite[equation~(11.7)]{glopart}, which included two regression targets.
-GloParT v3 also uses a log-cosh loss with this weight, but has separate
-outputs for different mass targets and decay categories~\cite{glopartdp}.
-Our model predicts a single correction shared by all classes.
-We did not vary $\lambda$, so the comparison applies to this relative weighting
-of classification and regression.
+where $\mathcal M$ contains the jets of the batch $\mathcal B$ that have a matching generated jet of positive mass. The form of the loss and its weight follow
+GloParT~\cite{glopart,glopartdp}, which uses several mass targets, whereas our model predicts one correction for all classes. We did not vary $\lambda$, so our results hold for this
+balance of the two terms.
 
-To compare models pretrained with and without regression, we also train an MLP
-to predict $\theta$ from their frozen class tokens.
-Following ATLAS~\cite{atlasregression}, we characterize each estimator by the median
-of the mass response $r$ and its relative resolution $\sigma_r$,
+To compare all models in the same way, we train an MLP on the frozen class token to predict $\theta$. It has the hidden layer and the optimizer of the MLP probe below, minimizes the squared
+error for at most \EvMassEpochs{} epochs and stops after \EvMassPatience{} epochs without improvement on validation jets. We average the predictions of \VMlpSeedsWord{} trainings.
+The jets are divided into three fifths for training and one fifth each for validation and testing, which gives \MassResNTest{} test jets, and classes with fewer than fifty training jets are left out.
+
+Following ATLAS~\cite{atlasregression}, we describe an estimate by the distribution of its response $r$ and measure the relative resolution $\sigma_r$,
 \begin{equation}
   r = \frac{m_{\mathrm{est}}}{m_{\mathrm{gen}}}, \qquad
   \sigma_r = \frac{q_{84.1}-q_{15.9}}{2\,q_{50}},
   \label{eq:resolution}
 \end{equation}
-where $q_p$ is the $p$th percentile of $r$ on the matched test jets.
-A smaller $\sigma_r$ indicates a narrower response distribution relative to its median.
+where $q_p$ is the $p$th percentile of $r$. A smaller $\sigma_r$ means a better estimate.

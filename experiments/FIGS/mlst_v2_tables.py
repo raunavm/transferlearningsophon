@@ -1543,7 +1543,7 @@ def appendix_tables(got: dict, maps: dict) -> dict:
                                  SZ.DRAFT_CELL if not SZ_.final else "--")
         unread += miss
         blocks += [rf"\textit{{{title}}}\par\smallskip", r"\begin{tabular}{@{}l" + "c" * len(models) + "@{}}",
-                   r"\toprule", "Training jets & " + " & ".join(name for name, _a, _k in models) + r" \\", r"\midrule",
+                   r"\toprule", "Labeled jets & " + " & ".join(name for name, _a, _k in models) + r" \\", r"\midrule",
                    *body, r"\bottomrule", r"\end{tabular}", r"\par\medskip"]
     if unread and SZ_.final:
         raise SystemExit(f"FATAL: tab:size lacks {unread} in a final build")
@@ -1906,7 +1906,7 @@ def table_inputs(tex: str) -> str:
         body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\small\setlength{\tabcolsep}{3pt}",
-                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{6.0cm}"
+                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{5.0cm}"
                       r" >{\centering\arraybackslash}p{1.6cm} *{2}{>{\centering\arraybackslash}p{1.2cm}}@{}}", r"\toprule",
                       r"Category & Variable & Definition & {\footnotesize JetClass, \mbox{JetClass-II}} & {\footnotesize Top tagging} & "
                       r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,
