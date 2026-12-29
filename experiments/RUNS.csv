@@ -4818,7 +4818,7 @@ ft-budget-ssl-rows-jc2b-fin-raunav,2026-12-29T20:59Z,running,self-supervised run
 ft-budget-fixed-fresh-cls-fin-raunav,2026-12-29T20:59Z,running,fresh class-attention layers at 1e3 and 1e4 jets with 40Gi (GPU; tag mtx-s5.02),experiments/FT/k8s/budget/job-ft-budget-fixed-fresh-cls-fin-raunav.yaml
 mtx2-tests-na1-93fd716-raunav,2026-12-29T21:01Z,running,text after the referee,experiments/MTX/k8s/v2/tests/job-mtx2-tests-na1-93fd716-raunav.yaml
 mtx2-tests-na2-93fd716-raunav,2026-12-29T21:01Z,running,text after the referee,experiments/MTX/k8s/v2/tests/job-mtx2-tests-na2-93fd716-raunav.yaml
-mtx2-tests-na3-93fd716-raunav,2026-12-29T21:01Z,running,text after the referee,experiments/MTX/k8s/v2/tests/job-mtx2-tests-na3-93fd716-raunav.yaml
+mtx2-tests-na3-93fd716-raunav,2026-12-29T21:01Z,done,text after the referee,experiments/MTX/k8s/v2/tests/job-mtx2-tests-na3-93fd716-raunav.yaml
 xbx-ext-pool3-raunav,2026-12-29T21:03Z,running,features of the extended resonance samples: three pods with one CPU on the same list (GPU; tag mtx-xbx.2),experiments/XBS/k8s/ext/job-xbx-ext-pool3-raunav.yaml
 xbx-ext-scratch-xbs-s2-raunav,2026-12-29T21:04Z,running,"X->bs from scratch, run 2: resubmitted (never started) with us-east and us-mountain allowed (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-s2-raunav.yaml
 mtx2-tests-nb1-afbb064-raunav,2026-12-29T21:12Z,running,figure heading and one new macro,experiments/MTX/k8s/v2/tests/job-mtx2-tests-nb1-afbb064-raunav.yaml
@@ -4847,4 +4847,5 @@ mtx2-tests-gm7-de4affe-raunav,2026-12-29T22:36Z,done (46 passed),job specs after
 mtx2-tests-ge1-22ef84d-raunav,2026-12-29T22:37Z,failed (26, mistakes in the new test; repeated as ge3),evaluation jobs of the generator matching runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge1-22ef84d-raunav.yaml
 mtx2-tests-ge2-22ef84d-raunav,2026-12-29T22:37Z,out of memory in the old export test after 86 passed; repeated in part as ge4,"resonance fits, large samples after the generator matching additions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge2-22ef84d-raunav.yaml
 mtx2-tests-ge3-0f06301-raunav,2026-12-29T22:41Z,done (293 passed),"evaluation jobs of the generator matching runs, tests repaired",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge3-0f06301-raunav.yaml
-mtx2-tests-ge4-ac0e953-raunav,2026-12-29T23:22Z,running,evaluation jobs and export test after merging gen-match (ge2 ran out of memory in the old export test),experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge4-ac0e953-raunav.yaml
+mtx2-tests-ge4-ac0e953-raunav,2026-12-29T23:22Z,done (300 passed),evaluation jobs and export test after merging gen-match (ge2 ran out of memory in the old export test),experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge4-ac0e953-raunav.yaml
+xbx-ext-fit-l162-s2-raunav,2026-12-29T23:23Z,running,probes of l162-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l162-s2-raunav.yaml
