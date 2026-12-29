@@ -25,5 +25,5 @@ the particles of a jet exchange information, and each particle receives a vector
 Ref.~\cite{sophon} describes \LitSophonPaperParticleBlocks{} such blocks. We use the depth of the released code~\cite{sophoncode} for all models.} Two
 further blocks, the class-attention blocks, collect the particle tokens in one vector of \DesignEmbedDim{} numbers for the whole jet, the class token.
 From the class token a small classification head with one hidden layer computes the probabilities of the classes. This structure matters for the
-tests below, because information can be present in the particle tokens and yet be missing from the class token. Only the
+tests below, because information can be present in the particle tokens and yet be hard to read from the class token. Only the
 last layer depends on the number of classes. With \Kfull{} classes the network has \VParamsMillion{} million parameters.

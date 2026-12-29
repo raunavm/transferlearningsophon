@@ -6,7 +6,7 @@ dataset, the test teaches it the classes of that dataset. The three tests differ
 The \emph{linear probe} asks what can be read directly from the class token. The network stays frozen, and we fit a linear classifier to its class
 token~\cite{alain,kornblithtransfer,simclr}. The \emph{attentive probe} asks what the particle tokens still contain. The network again stays frozen,
 but one learned query first decides how to combine the particle tokens, and a linear classifier reads the result~\cite{attentiveprobing}. A
-distinction that only the attentive probe finds is still in the network but has not reached the class token. \emph{Fine-tuning} asks what
+distinction that only the attentive probe finds is still in the network but cannot be read from the class token with a linear classifier. \emph{Fine-tuning} asks what
 can be recovered when the whole network may change. We replace the classification head by a new one and train all layers.
 As references, we apply both probes to networks with random weights and train the same architecture from scratch on the same labeled jets.
 

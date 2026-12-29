@@ -243,7 +243,7 @@ reach a mean charm rejection of \TrVBigLinBbMerged{} and the \VRejNinetyRandBbAp
 \subsection{Tests side by side}\label{app:tokens}
 Table~\ref{tab:mlpgap} compares the three tests with an MLP on the class token and a linear probe on the mean of the particle tokens. The gap between \Kfull{} and the nested \Kcoarse{} classes
 is largest for the linear probe on the class token. A nonlinear classifier closes only a small part of it, whereas it is about half as large for the mean of the particle tokens and smaller
-still for the attentive probe, because the particle tokens carry distinctions that the class token leaves out. In the second block, electrons and muons count as the same. This
+still for the attentive probe. The particle tokens thus carry distinctions that neither classifier reads from the class token. In the second block, electrons and muons count as the same. This
 reduces the gap for the linear probes and changes little for the other tests.
 
 \input{tables/table_readouts}
