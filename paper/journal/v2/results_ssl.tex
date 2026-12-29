@@ -3,11 +3,14 @@
 How far does a network come if it is pretrained without any label? We compare the self-supervised model with the coarsest labels on one side and with no pretraining
 on the other, and we start with the frozen network. The attentive probe identifies the \Kfull{} classes of JetClass-II significantly less accurately than for any of the nested label sets and the random groupings, but far more
 accurately than for an untrained network. A linear probe on the mean of the particle tokens also places it significantly below all of them (table~\ref{tab:mlpgap}). With our settings, masked particle modeling
-thus teaches the network something about the decays, but less than even the \Kcoarse{} coarse classes do. \pending{charm rejection of the frozen self-supervised model: being measured on the large test samples}
+thus teaches the network something about the decays, but less than even the \Kcoarse{} coarse classes do. The difference is especially clear when the network has to tell bottom from charm. At 90\% bottom efficiency, the attentive probe of the
+self-supervised model accepts \mean{\VSslBigMoreAttnBb} times as much charm as that of the model with the nested \Kcoarse{} classes (table~\ref{tab:bigrejection}), although neither of the two was
+ever asked to separate these decays.
 
 Fine-tuning reduces this gap and does not close it. With the largest sample of JetClass-II, the self-supervised model is significantly more accurate than a network trained from scratch and
 significantly less accurate than the models pretrained on any of the nested label sets (figure~\ref{fig:rankings}(g)).
-\pending{charm rejection after fine-tuning: being measured on the large test samples}
+The separation of bottom from charm shows the same order. The fine-tuned self-supervised model accepts significantly less charm than a network trained from scratch, but still
+\mean{\VSslBigMoreFtBb} times as much as the model with the nested \Kcoarse{} classes. When QCD jets with a $b$ quark are separated from light ones, it does not differ significantly from either of them.
 
 The advantage of any pretraining should be largest when labeled jets are few, so the smaller samples are where a model without labels could be most useful. \pending{self-supervised model with fewer labeled jets on JetClass-II and JetClass, and its control with new class-attention blocks: being trained}
 

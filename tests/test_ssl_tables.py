@@ -464,6 +464,29 @@ def test_the_case_of_the_large_sample_rejection(tmp_path):
         put((800.0, 0.0), (1200.0, 0.0))
 
 
+def test_the_text_on_charm_stops_the_build_when_it_fails(tmp_path):
+    def put(pair, readout, mean, mark=""):
+        doc = {"note": mark}
+        for p, means in ((SS.BB, {"attentive": (44.0, 243.0), "fine-tuned": (200.0, 357.0)}),
+                         ("qcd_b_vs_light", {"attentive": (214.0, 273.0), "fine-tuned": (321.0, 299.0)})):
+            doc[p] = {}
+            for r, (m, c) in means.items():
+                m = mean if (p, r) == (pair, readout) else m
+                s = 39.0 if p != SS.BB else 16.0 if r == "fine-tuned" else 5.6
+                doc[p][r] = {"0.9": {"sets": {"ssl": {"mean": m, "sd": s, "test": 9.0}, "17": {"mean": c, "sd": 11.0, "test": 19.0}},
+                                     "ratios": {"ssl/17": {"ratio": m / c, "sd_of_means": 0.03, "test": 0.02, "test_difference": 14.0}}}}
+        _write(tmp_path / SS.BIG, doc)
+        return SS.big_text(tmp_path)
+
+    _write(tmp_path / "large_pairs/rejection.json", {p: {"fine-tuned": {"0.9": {"sets": {"scratch": {"mean": m, "sd": 3.0, "test": 6.0}}}}}
+                                                     for p, m in ((SS.BB, 135.0), ("qcd_b_vs_light", 309.0))})
+    assert put(None, None, 0)["VSslBigMoreFtBb"].startswith("1.8") and put(None, None, 0)["VSslBigMoreAttnBb"].startswith("5.5")
+    for bad in ((SS.BB, "fine-tuned", 150.0), (SS.BB, "fine-tuned", 340.0), ("qcd_b_vs_light", "fine-tuned", 700.0), (SS.BB, "attentive", 230.0)):
+        with pytest.raises(SystemExit, match="section 4.6"):
+            put(*bad)
+        put(*bad, mark=SS.TEST_MARK)
+
+
 @pytest.fixture(scope="module")
 def tests_data(tmp_path_factory):
     """A copy of the pulled data for ssl_test_numbers.write; the products it writes are written again by each case."""
@@ -487,6 +510,8 @@ def test_the_test_numbers_give_the_case_asked_for(arg, got, tests_data, monkeypa
     out, lines = SS.case_macros(got["R"], tests_data, got["summary"][3], runs, RUNS)
     assert {(w, q): out[f"VSslCase{'' if w == 'Attn' else 'Ft'}{q}"] for w, q in want} == want, lines
     assert (out["VSslCaseBigBb"], out["VSslCaseFtBigBb"]) == (want["Attn", "Bb"], want["Ft", "Bb"]), lines
+    more = {out.pop(f"VSslBigMore{w}Bb") for w in ("Attn", "Ft")}
+    assert all(re.fullmatch(r"\d+\.\d\\,\$\\pm\$\\,\d+\.\d", x) for x in more)
     big = {f"VSslBigRatio{w}Bb{n}" for w in ("Attn", "Ft") for n in ("Full", "Coarse")}
     assert all(re.fullmatch(r"(0\.\d\d|\d+\.\d)\\,\$\\pm\$\\,(0\.\d\d|\d+\.\d)", out[k]) and not re.search(r"0\.0+$", out[k]) for k in big)
     assert (float(out["VSslBigRatioAttnBbCoarse"].split("\\")[0]) < 1) == (want["Attn", "Bb"] == "below")

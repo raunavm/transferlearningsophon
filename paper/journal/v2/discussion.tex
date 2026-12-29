@@ -27,7 +27,7 @@ authors of Sophon++ report that the advantage largely disappears once the whole 
 regression targets, and our results suggest testing such models on single distinctions as well as on the accuracy.
 
 The self-supervised model was asked for something else again. Masked particle modeling rewards a network for predicting particles, and nothing in it asks which decay produced them. This could explain why it
-stays behind the models with labels on JetClass-II, but we did not test the explanation. Other studies of jets also find labels ahead when the whole network is fine-tuned~\cite{hepjepa,wpolpretrain}, and the comparison can depend on the size of the
+stays behind the models with labels on JetClass-II, in accuracy as well as in the separation of bottom from charm, but we did not test the explanation. Other studies of jets also find labels ahead when the whole network is fine-tuned~\cite{hepjepa,wpolpretrain}, and the comparison can depend on the size of the
 network and of the labeled sample~\cite{objectives}. The two objectives need not exclude each other, since adding a self-supervised objective to the labels has improved on the labels alone~\cite{superjepa}. Masked particle modeling does help with flavor tagging when it is compared with training from scratch~\cite{mpmtok}. Its main attraction is
 that it could be trained on recorded data, for which no labels exist, and our study does not test this case.
 

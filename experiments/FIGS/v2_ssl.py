@@ -363,6 +363,32 @@ def big_compare(data: pathlib.Path) -> dict:
     return out
 
 
+def big_text(data: pathlib.Path) -> dict:
+    """Section 4.6 on the large pair samples: {VSslBigMore{Attn,Ft}Bb: how many times as much charm this model accepts as the
+    nested 17-class model, at 90% bottom efficiency}. The build stops when a statement there fails: with both readouts
+    significantly below 17 classes for charm and no significant difference for light jets; after fine-tuning
+    significantly above training from scratch for charm and no significant difference for light jets (the test sample's
+    terms of these two as if independent, which is the larger error). Test numbers are not checked."""
+    text = (data / BIG).read_text()
+    doc, sup, out, bad = json.loads(text), json.loads((data / "large_pairs/rejection.json").read_text()), {}, []
+    for w, readout in (("Attn", "attentive"), ("Ft", "fine-tuned")):
+        d = doc[BB][readout]["0.9"]
+        out[f"VSslBigMore{w}Bb"] = rf"{1 / (q := d['ratios']['ssl/17'])['ratio']:.1f}\,$\pm$\,{math.hypot(q['sd_of_means'], q['test']) / q['ratio'] ** 2:.1f}"
+        for pair, seventeen, scratch in ((BB, -1, 1), ("qcd_b_vs_light", 0, 0)):
+            d = doc[pair][readout]["0.9"]
+            a, refs = d["sets"]["ssl"], [("17", d["sets"]["17"], d["ratios"]["ssl/17"]["test_difference"], seventeen)]
+            if w == "Ft":
+                b = sup[pair][readout]["0.9"]["sets"]["scratch"]
+                refs.append(("scratch", b, math.hypot(a["test"], b["test"]), scratch))
+            for name, b, test, want in refs:
+                delta, sigma = a["mean"] - b["mean"], math.sqrt(a["sd"] ** 2 + b["sd"] ** 2 + test ** 2)
+                if (delta > SIGMA * sigma) - (delta < -SIGMA * sigma) != want:
+                    bad.append(f"{pair} {readout} minus {name}: {delta:+.0f} +- {sigma:.0f}")
+    if bad and TEST_MARK not in text:
+        raise SystemExit(f"FATAL: v2_ssl: section 4.6 on the large samples does not hold: {bad}")
+    return out
+
+
 def gpu_hours(R, data: pathlib.Path, ssl: list) -> dict:
     """{macro: GPU hours or GPU types}: the runs' pretraining, training and validation passes, and every fine-tuning attempt, the rate
     search included, counted as the supervised ones (mlst_results.table_compute, ft_hours)."""
@@ -401,6 +427,7 @@ def case_macros(R, data: pathlib.Path, per: dict, runs: dict, ssl: list) -> tupl
             out[f"VSslBigRatio{w}Bb{name}"] = rf"{r:.{n}f}\,$\pm$\,{err:.{n}f}"
             lines.append(f"SSL {w} rejection at 90% minus {name}: {delta:+.0f}, uncertainty {sigma:.0f}, ratio {delta / sigma:+.2f}")
         lines.append(f"SSL {w} rejection at 90%: case {cases[w, 'BigBb']}")
+    out.update(big_text(data))
     for q in ("Acc", "Bb", "BigBb"):
         out.update({f"VSslCase{q}": cases["Attn", q], f"VSslCaseFt{q}": cases["Ft", q],
                     f"VSslFtSame{q}": "yes" if cases["Attn", q] == cases["Ft", q] else "no"})
