@@ -1,0 +1,565 @@
+{
+ "run": "mtx-mpmcfm-s1",
+ "epochs": [
+  {
+   "epoch": 0,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7353.1,
+   "val_seconds": 619.8,
+   "jets_per_s": 1392.6
+  },
+  {
+   "epoch": 1,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7385.5,
+   "val_seconds": 614.9,
+   "jets_per_s": 1386.5
+  },
+  {
+   "epoch": 2,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7335.9,
+   "val_seconds": 619.9,
+   "jets_per_s": 1395.9
+  },
+  {
+   "epoch": 3,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7292.6,
+   "val_seconds": 621.5,
+   "jets_per_s": 1404.2
+  },
+  {
+   "epoch": 4,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7335.0,
+   "val_seconds": 614.6,
+   "jets_per_s": 1396.0
+  },
+  {
+   "epoch": 5,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7327.8,
+   "val_seconds": 613.5,
+   "jets_per_s": 1397.4
+  },
+  {
+   "epoch": 6,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7354.5,
+   "val_seconds": 615.6,
+   "jets_per_s": 1392.3
+  },
+  {
+   "epoch": 7,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7379.6,
+   "val_seconds": 610.4,
+   "jets_per_s": 1387.6
+  },
+  {
+   "epoch": 8,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7662.8,
+   "val_seconds": 629.5,
+   "jets_per_s": 1336.3
+  },
+  {
+   "epoch": 9,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7899.8,
+   "val_seconds": 635.9,
+   "jets_per_s": 1296.2
+  },
+  {
+   "epoch": 10,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7556.1,
+   "val_seconds": 631.1,
+   "jets_per_s": 1355.2
+  },
+  {
+   "epoch": 11,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7575.5,
+   "val_seconds": 636.1,
+   "jets_per_s": 1351.7
+  },
+  {
+   "epoch": 12,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7505.3,
+   "val_seconds": 624.8,
+   "jets_per_s": 1364.4
+  },
+  {
+   "epoch": 13,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7201.7,
+   "val_seconds": 585.7,
+   "jets_per_s": 1421.9
+  },
+  {
+   "epoch": 14,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7176.4,
+   "val_seconds": 589.5,
+   "jets_per_s": 1426.9
+  },
+  {
+   "epoch": 15,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7144.4,
+   "val_seconds": 584.9,
+   "jets_per_s": 1433.3
+  },
+  {
+   "epoch": 16,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7244.2,
+   "val_seconds": 617.3,
+   "jets_per_s": 1413.6
+  },
+  {
+   "epoch": 17,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7734.0,
+   "val_seconds": 630.3,
+   "jets_per_s": 1324.0
+  },
+  {
+   "epoch": 18,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7430.7,
+   "val_seconds": 631.7,
+   "jets_per_s": 1378.1
+  },
+  {
+   "epoch": 19,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7630.5,
+   "val_seconds": 635.5,
+   "jets_per_s": 1342.0
+  },
+  {
+   "epoch": 20,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7595.4,
+   "val_seconds": 637.2,
+   "jets_per_s": 1348.2
+  },
+  {
+   "epoch": 21,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7490.4,
+   "val_seconds": 623.5,
+   "jets_per_s": 1367.1
+  },
+  {
+   "epoch": 22,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7409.7,
+   "val_seconds": 629.8,
+   "jets_per_s": 1382.0
+  },
+  {
+   "epoch": 23,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7606.7,
+   "val_seconds": 636.8,
+   "jets_per_s": 1346.2
+  },
+  {
+   "epoch": 24,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7499.8,
+   "val_seconds": 637.3,
+   "jets_per_s": 1365.4
+  },
+  {
+   "epoch": 25,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7492.7,
+   "val_seconds": 624.6,
+   "jets_per_s": 1366.7
+  },
+  {
+   "epoch": 26,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7579.3,
+   "val_seconds": 644.3,
+   "jets_per_s": 1351.0
+  },
+  {
+   "epoch": 27,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7773.7,
+   "val_seconds": 668.3,
+   "jets_per_s": 1317.3
+  },
+  {
+   "epoch": 28,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7951.7,
+   "val_seconds": 655.5,
+   "jets_per_s": 1287.8
+  },
+  {
+   "epoch": 29,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7711.0,
+   "val_seconds": 611.0,
+   "jets_per_s": 1328.0
+  },
+  {
+   "epoch": 30,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7407.1,
+   "val_seconds": 632.8,
+   "jets_per_s": 1382.5
+  },
+  {
+   "epoch": 31,
+   "device": "Tesla V100-SXM2-32GB",
+   "train_seconds": 7484.2,
+   "val_seconds": 637.6,
+   "jets_per_s": 1368.2
+  },
+  {
+   "epoch": 32,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4224.9,
+   "val_seconds": 316.0,
+   "jets_per_s": 2423.7
+  },
+  {
+   "epoch": 33,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4219.5,
+   "val_seconds": 320.6,
+   "jets_per_s": 2426.9
+  },
+  {
+   "epoch": 34,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4177.7,
+   "val_seconds": 316.9,
+   "jets_per_s": 2451.1
+  },
+  {
+   "epoch": 35,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4175.3,
+   "val_seconds": 321.3,
+   "jets_per_s": 2452.5
+  },
+  {
+   "epoch": 36,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4187.3,
+   "val_seconds": 319.7,
+   "jets_per_s": 2445.5
+  },
+  {
+   "epoch": 37,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4252.1,
+   "val_seconds": 345.3,
+   "jets_per_s": 2408.2
+  },
+  {
+   "epoch": 38,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4260.6,
+   "val_seconds": 328.8,
+   "jets_per_s": 2403.4
+  },
+  {
+   "epoch": 39,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4201.8,
+   "val_seconds": 321.4,
+   "jets_per_s": 2437.1
+  },
+  {
+   "epoch": 40,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4214.0,
+   "val_seconds": 316.7,
+   "jets_per_s": 2430.0
+  },
+  {
+   "epoch": 41,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4214.5,
+   "val_seconds": 314.4,
+   "jets_per_s": 2429.7
+  },
+  {
+   "epoch": 42,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4218.4,
+   "val_seconds": 317.6,
+   "jets_per_s": 2427.5
+  },
+  {
+   "epoch": 43,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4177.3,
+   "val_seconds": 319.0,
+   "jets_per_s": 2451.4
+  },
+  {
+   "epoch": 44,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4202.6,
+   "val_seconds": 316.4,
+   "jets_per_s": 2436.6
+  },
+  {
+   "epoch": 45,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4363.6,
+   "val_seconds": 326.3,
+   "jets_per_s": 2346.7
+  },
+  {
+   "epoch": 46,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4270.0,
+   "val_seconds": 332.6,
+   "jets_per_s": 2398.1
+  },
+  {
+   "epoch": 47,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4298.4,
+   "val_seconds": 334.0,
+   "jets_per_s": 2382.3
+  },
+  {
+   "epoch": 48,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4231.5,
+   "val_seconds": 329.5,
+   "jets_per_s": 2419.9
+  },
+  {
+   "epoch": 49,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4295.4,
+   "val_seconds": 335.4,
+   "jets_per_s": 2383.9
+  },
+  {
+   "epoch": 50,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4274.9,
+   "val_seconds": 324.3,
+   "jets_per_s": 2395.4
+  },
+  {
+   "epoch": 51,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4272.2,
+   "val_seconds": 329.6,
+   "jets_per_s": 2396.9
+  },
+  {
+   "epoch": 52,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4309.9,
+   "val_seconds": 331.3,
+   "jets_per_s": 2375.9
+  },
+  {
+   "epoch": 53,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4309.8,
+   "val_seconds": 327.8,
+   "jets_per_s": 2376.0
+  },
+  {
+   "epoch": 54,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4295.4,
+   "val_seconds": 324.8,
+   "jets_per_s": 2383.9
+  },
+  {
+   "epoch": 55,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4281.6,
+   "val_seconds": 324.2,
+   "jets_per_s": 2391.6
+  },
+  {
+   "epoch": 56,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4329.5,
+   "val_seconds": 325.0,
+   "jets_per_s": 2365.2
+  },
+  {
+   "epoch": 57,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4209.1,
+   "val_seconds": 314.2,
+   "jets_per_s": 2432.8
+  },
+  {
+   "epoch": 58,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4150.4,
+   "val_seconds": 313.4,
+   "jets_per_s": 2467.2
+  },
+  {
+   "epoch": 59,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4165.8,
+   "val_seconds": 312.4,
+   "jets_per_s": 2458.1
+  },
+  {
+   "epoch": 60,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4156.8,
+   "val_seconds": 313.8,
+   "jets_per_s": 2463.4
+  },
+  {
+   "epoch": 61,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4333.8,
+   "val_seconds": 324.2,
+   "jets_per_s": 2362.8
+  },
+  {
+   "epoch": 62,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4207.9,
+   "val_seconds": 313.1,
+   "jets_per_s": 2433.5
+  },
+  {
+   "epoch": 63,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4188.7,
+   "val_seconds": 317.2,
+   "jets_per_s": 2444.7
+  },
+  {
+   "epoch": 64,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4268.5,
+   "val_seconds": 319.1,
+   "jets_per_s": 2399.0
+  },
+  {
+   "epoch": 65,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4234.6,
+   "val_seconds": 333.3,
+   "jets_per_s": 2418.2
+  },
+  {
+   "epoch": 66,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4263.7,
+   "val_seconds": 316.3,
+   "jets_per_s": 2401.7
+  },
+  {
+   "epoch": 67,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4359.4,
+   "val_seconds": 338.2,
+   "jets_per_s": 2349.0
+  },
+  {
+   "epoch": 68,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4189.2,
+   "val_seconds": 314.6,
+   "jets_per_s": 2444.4
+  },
+  {
+   "epoch": 69,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4175.6,
+   "val_seconds": 319.7,
+   "jets_per_s": 2452.3
+  },
+  {
+   "epoch": 70,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4278.7,
+   "val_seconds": 319.1,
+   "jets_per_s": 2393.3
+  },
+  {
+   "epoch": 71,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4221.5,
+   "val_seconds": 320.0,
+   "jets_per_s": 2425.7
+  },
+  {
+   "epoch": 72,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4306.0,
+   "val_seconds": 319.6,
+   "jets_per_s": 2378.1
+  },
+  {
+   "epoch": 73,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4182.4,
+   "val_seconds": 314.0,
+   "jets_per_s": 2448.3
+  },
+  {
+   "epoch": 74,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4307.3,
+   "val_seconds": 318.7,
+   "jets_per_s": 2377.4
+  },
+  {
+   "epoch": 75,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4238.4,
+   "val_seconds": 325.5,
+   "jets_per_s": 2416.0
+  },
+  {
+   "epoch": 76,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4281.9,
+   "val_seconds": 328.3,
+   "jets_per_s": 2391.4
+  },
+  {
+   "epoch": 77,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4280.9,
+   "val_seconds": 318.7,
+   "jets_per_s": 2392.0
+  },
+  {
+   "epoch": 78,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4210.1,
+   "val_seconds": 321.9,
+   "jets_per_s": 2432.3
+  },
+  {
+   "epoch": 79,
+   "device": "NVIDIA A100 80GB PCIe",
+   "train_seconds": 4303.7,
+   "val_seconds": 321.2,
+   "jets_per_s": 2379.3
+  }
+ ]
+}

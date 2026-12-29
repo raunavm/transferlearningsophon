@@ -341,6 +341,35 @@ def ssl_mean_token() -> list:
             for f in sorted(d.glob("mtx-mpmcfm-*.json")) if SSL_POOLED.fullmatch(f.name)]
 
 
+def ssl_only() -> int:
+    """The self-supervised runs' products alone (v2_ssl.py lists them), as main() names them, without an index: merge
+    their hashes into index.json by hand. A read-out of the largest samples alone (ssl_metrics_draft.json) takes the
+    place of ssl_metrics.json until that is written."""
+    files = ssl_mean_token() + [(f"attn/{f.parent.name}.json", f) for f in sorted(ATTN.glob("mtx-mpmcfm-*/metrics.json"))]
+    files += [(f"{name}/{f.relative_to(d)}", f) for d, name, pattern in
+              ((XBX_SSL, "xbx_ssl_v5", "xb[bs]/*.json"), (BOOT_SSL, "bootstrap_ssl", "*.json")) for f in sorted(d.glob(pattern))]
+    files += [(f"curves_v2/{fam}/{f.name}", f) for fam in ("pairs188_pooled", "pairs188_attn", "pairs188_ft_ssl")
+              for f in sorted((FT / "curves_v2" / fam).glob("mtx-mpmcfm-*.json"))]
+    metrics = [f for f in (FT / "ssl" / "ssl_metrics.json", FT / "ssl" / "ssl_metrics_draft.json") if f.exists()]
+    files += [("budget/ssl_metrics.json", f) for f in metrics[:1]]
+    docs = {name: f.read_bytes() for name, f in files}
+    att = ft_attempts()
+    cells = {k: v for k, v in att["cells"].items() if SSL_CELL.match(k)}
+    docs["budget/ft_attempts_ssl.json"] = (json.dumps({**att, "cells": cells}, indent=1, sort_keys=True) + "\n").encode()
+    for run in sorted(MTX.glob("mtx-mpmcfm-s[0-9]")):
+        if (run / "DONE").exists():
+            docs[f"compute/{run.name}.json"] = (json.dumps(compute(run), indent=1) + "\n").encode()
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for name, data in docs.items():
+            json.loads(data)
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    sys.stdout.buffer.write(buf.getvalue())
+    return 0
+
+
 def main() -> int:
     buf = io.BytesIO()
     index = {}
@@ -556,6 +585,8 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["rate_search"]:
         print(json.dumps(rate_search_scan(), sort_keys=True))
         sys.exit(0)
+    if sys.argv[1:] == ["ssl"]:
+        sys.exit(ssl_only())
     if sys.argv[1:] == ["ft_attempts"]:
         print(json.dumps(ft_attempts(), sort_keys=True))
         sys.exit(0)

@@ -31,7 +31,7 @@ from v2_readouts import ACC_TOL
 
 # the switch: off until the user decides where the model stands in the paper and what it is called (SSL_LABEL, the row
 # name of every table, is provisional)
-SHOW = False
+SHOW = True
 SSL, SSL_LABEL, SSL_RUNS = "MPM", "self-supervised", "configs/arms/v2_ssl_runs.txt"
 SSL_SPEC = "experiments/MTX/k8s/v2/job-mtx2-mpmcfm-s1-raunav.yaml"
 SSL_FT, SSL_POOLED, ATTN = "budget/ssl_metrics.json", "linprobe/pooled", "attn"

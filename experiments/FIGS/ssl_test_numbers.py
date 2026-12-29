@@ -223,7 +223,7 @@ def patch(root: pathlib.Path) -> None:
         _replace(root / "experiments/FIGS/v2_ssl.py", "\nSHOW = False\n", "\nSHOW = True\n")
     # the rows still open at the search's first rate, the settled ones as recorded
     _replace(root / "scripts/build_ft_budget_jobs.py", "\nSSL_REHEARSAL_ENV = ",
-             "\nSSL_ROW_RATE = {**{k: v[0] for k, v in SSL_SEARCH_START.items()}, **SSL_ROW_RATE}\nSSL_REHEARSAL_ENV = ")
+             "\nSSL_ROW_RATE = {**{k: v[0] for k, v in SSL_SEARCH_START.items()}, **SSL_ROW_RATE}\nSSL_NOT_READ = ()\nSSL_REHEARSAL_ENV = ")
     _replace(root / SS.CHECKPOINT, "\n\\usepackage[hidelinks]{hyperref}\n", "\n\\usepackage[hidelinks]{hyperref}\n" + WATERMARK)
 
 

@@ -327,8 +327,8 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
     """Table B1 of the rewrite (user 2026-12-15, RW-T 4): per task and training size the learning rate chosen for the
     pretrained models and for the network trained from scratch, and the optimizer steps, from the job builder (the
     same records table_rates checks against the search; the full grid of rates tried is in the data release). ssl: a column
-    for the self-supervised model's own rates (SSL_ROW_RATE); a row without one stops the build, a TEST NUMBERS build (test)
-    prints a dash."""
+    for the self-supervised model's own rates (SSL_ROW_RATE); a row without one stops the build; a TEST NUMBERS build (test)
+    and a row still training (SSL_NOT_READ) print a dash."""
     bfb = SZ.builder()
     body = []
     for t, title in [(t, x) for t, x in RATE_TASKS if t in ("jc2b", "jc1")]:      # RW-C 2c: JetClass-II, JetClass
@@ -340,7 +340,7 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
             own = ""
             if ssl:
                 rate = bfb.ssl_row_rate(t, n)
-                if rate is None and not test:
+                if rate is None and not test and (t, n) not in bfb.SSL_NOT_READ:
                     raise SystemExit(f"FATAL: tab:rates: {t} {n} has no recorded rate for the self-supervised model")
                 own = f"{_rate_tex(rate) if rate else MERGES} & "
             steps = bfb.sizes_steps(n) if t in ("jc2b", "jc1") else bfb.FIXED_STEPS[n]
@@ -1552,7 +1552,8 @@ def appendix_tables(got: dict, maps: dict) -> dict:
         blocks += [rf"\textit{{{title}}}\par\smallskip", r"\begin{tabular}{@{}l" + "c" * len(models) + "@{}}",
                    r"\toprule", "Labeled jets & " + " & ".join(name for name, _a, _k in models) + r" \\", r"\midrule",
                    *body, r"\bottomrule", r"\end{tabular}", r"\par\medskip"]
-    if unread and SZ_.final:
+    # the self-supervised model's sizes still training print a dash (build_ft_budget_jobs.SSL_NOT_READ, () in the paper)
+    if [u for u in unread if not (SZ_.B.SSL_NOT_READ and u[1].endswith(SS.SSL_LABEL))] and SZ_.final:
         raise SystemExit(f"FATAL: tab:size lacks {unread} in a final build")
     if not SZ_.final:
         print(f"DRAFT TABLE: tab:size ({len(unread)} JetClass-II and JetClass cells not read; {SZ.PREVIEW_ENV}=1)")

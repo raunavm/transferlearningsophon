@@ -148,9 +148,9 @@ def _all(d: pathlib.Path) -> pathlib.Path:
 
 
 # ------------------------------------------------------------------ the gate
-def test_the_switch_is_off_by_default():
-    """Row naming and placement are the user's (framing); this test changes with that decision."""
-    assert SS.SHOW is False and SS.SSL_LABEL == "self-supervised" and SS.ssl_runs(ROOT) == RUNS
+def test_the_model_is_shown():
+    """Row naming and placement are the user's (28 Dec: it is part of the paper)."""
+    assert SS.SHOW is True and SS.SSL_LABEL == "self-supervised" and SS.ssl_runs(ROOT) == RUNS
 
 
 def test_the_gate_takes_all_three_runs_and_the_switch(tmp_path, monkeypatch):

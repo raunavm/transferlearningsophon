@@ -1,0 +1,20 @@
+{
+ "bb_vs_cc": {
+  "signal": 20000,
+  "background": 200000,
+  "rows_sha256": "58ae5d3f89ab41814a389c8e32e5ea09042267f2ff8e7ad2ee6af145a3a351ab"
+ },
+ "qcd_b_vs_light": {
+  "signal": 20000,
+  "background": 100000,
+  "rows_sha256": "383f8b22001c2608ee2a0ac14cc554045736a9027cbd1f931b5250e121966973"
+ },
+ "networks": {
+  "frozen__mtx-mpmcfm-s1": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+  "frozen__mtx-mpmcfm-s2": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+  "frozen__mtx-mpmcfm-s3": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+  "ft__mtx-mpmcfm-s1": "10dc20313c05031b733c9696a8c0047e2e12f64aa4efa6b83b637c00092e6604",
+  "ft__mtx-mpmcfm-s2": "cabedd3e4b97430ead8698ca1e0ef669213462376f7df8f2144b63f7fd035bf4",
+  "ft__mtx-mpmcfm-s3": "c41ef71e727c14e7055fe5593212d019e24a848bfd888b9ae7f2a99749df59a5"
+ }
+}
