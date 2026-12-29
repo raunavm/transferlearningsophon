@@ -112,6 +112,8 @@ transfer learning, foundation models, particle physics\fi
 % In the appendix each float follows the text that introduces it (flafter); no float barriers there, so that a float that
 % does not fit lets the text fill the page (user 2026-12-17, RW-F 9: no half-empty pages, figures not shrunk)
 \let\FloatBarrier\relax
+% placeins calls \FloatBarrier again until no float waits, so it needs its own meaning back for the call
+\newcommand{\AppFloatBarrier}{{\let\FloatBarrier\OrigFloatBarrier\FloatBarrier}}
 \let\AppOrigTable\table \let\AppOrigEndTable\endtable
 \renewenvironment{table}[1][]{\AppOrigTable[!htbp]}{\AppOrigEndTable}
 \RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
