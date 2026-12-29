@@ -25,10 +25,7 @@ SSL_RUNS = ["mtx-mpmcfm-s1", "mtx-mpmcfm-s2", "mtx-mpmcfm-s3"]
 ROWS_BEFORE = (["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)", "untrained network",
                 "Sophon (released)"] + ["188 classes", "162 classes", "43 classes", "17 classes", "17 classes (random)",
                                         "trained from scratch"])
-CAPTION_BEFORE = (r"\caption{Accuracy of linear probes on frozen features and of fine-tuned models. Rejection is evaluated "
-                  r"at 30\% signal efficiency. Entries with errors give the mean $\pm$ one standard deviation across runs "
-                  r"or random groupings. Fine-tuning uses \VProbeNTrain{} jets for JetClass-II, \FtSizeESix{} for JetClass "
-                  r"and the full binary training sets.}")
+CAPTION_BEFORE = r"\textbf{Performance on the four datasets.} Rows name the pretraining on JetClass-II."
 
 
 def _load(name, rel):

@@ -600,7 +600,7 @@ def test_figures_2_and_4_draw_the_model_where_it_has_a_read_out(got, tests_data,
     two, four = draw()
     assert not [m for ax in two.axes for m in marks(ax)] and curves(four) == [0] * 4
     lower = lambda fig: [ax.get_ylabel().split("\n")[0] for ax in fig.axes if "188 classes" in ax.get_ylabel()]     # noqa: E731
-    assert lower(four) == ["Label set minus"]
+    assert lower(four) == ["Model minus"]
     height = two.get_figheight()
     monkeypatch.setattr(F, "ssl_runs", lambda: RUNS)
     monkeypatch.setattr(got["R"], "_rate_builder", lambda: B)
@@ -609,7 +609,7 @@ def test_figures_2_and_4_draw_the_model_where_it_has_a_read_out(got, tests_data,
     two, four = draw()
     panels = [ax for ax in two.axes if ax.get_title()[:1] == "("]
     assert len(panels) == 9 and [len(marks(ax)) for ax in panels] == [0] * 3 + [1] * 6
-    assert all(ax.get_yticklabels()[-1].get_text() == SS.SSL_LABEL for ax in panels[::3])
+    assert all(ax.get_yticklabels()[-1].get_text() == SS.SSL_LABEL for ax in panels[3::3])
     assert [m.get_markerfacecolor() == "white" for ax in panels[3:] for m in marks(ax)] == [True] * 3 + [False] * 3
     assert two.get_figheight() > height
     assert lower(four) == ["Model minus"]

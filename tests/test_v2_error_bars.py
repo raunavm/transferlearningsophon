@@ -37,7 +37,7 @@ GALLERY = {"C", "G", "PC", "PH", "R", "L", "M"}
 ALLOWED = {"C.Absent", "C.P._xr", "C.P.xbx_curves", "G._hv_values", "G._probe_value", "G._ft_value",
            "G._scratch_value", "G._tuned", "M._load", "M._pooled", "M._rate_builder", "M.V4.roc_series", "PC._handles",
            "PC._look",
-           "PC._mean", "PH._xbx_series", "R._family", "R._models", "R._ratio_axis", "R._roc_axes", "R._y_range"}
+           "PC._mean", "PH._xbx_runs", "PH._xbx_series", "R._family", "R._models", "R._ratio_axis", "R._roc_axes", "R._y_range"}
 
 
 def _dotted(node) -> str | None:

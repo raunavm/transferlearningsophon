@@ -145,8 +145,8 @@ TABLE1_CAPTION = (r"\textbf{The pretraining label sets and what they tell apart.
                   r"for decays to four quarks that contain $b$ or $c$ quarks but not both. The nested label sets merge the \Kfull{} "
                   r"classes step by step. The random groupings sort the decays into classes at random. The flavor-boundary "
                   r"groupings differ from each other only in the labels of the four-quark decays. The mass target adds the "
-                  r"jet mass as a second quantity to predict.%s The last column gives the number of trained networks, one for each "
-                  r"of the five random groupings.")
+                  r"jet mass as a second quantity to predict.%s The last column counts the trained networks, and each of the "
+                  r"five random groupings has one.")
 TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others and uses no labels.")
 FLAV_ROWS = (("FLAV_F0", "one label"), ("FLAV_F1R", "split at random"), ("FLAV_F1", "split by $b$ quarks"))
 FOUR_QUARKS = re.compile(r"X_YY_[bcsq]{4}")
@@ -218,7 +218,7 @@ def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
          *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
          r"\midrule", block("Labels and a mass target"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
          *([r"\midrule", block("No labels"), rf"\quad {SS.SSL_LABEL} & none" + rf" & {MERGES}" * 4 + rf" & {ssl} \\"] if ssl else []),
-         r"\midrule", rf"Total & & & & & & {total + ssl} \\", r"\bottomrule", r"\end{tabular*}"]
+         r"\midrule", rf"Total &  &  &  &  &  & {total + ssl} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(TABLE1_CAPTION % (TABLE1_SSL if ssl else ""), "tab:sets", b)
 
 

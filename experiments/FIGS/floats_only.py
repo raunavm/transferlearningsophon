@@ -9,9 +9,9 @@ from pathlib import Path
 V2 = Path(__file__).resolve().parents[2] / "paper/journal/v2"
 
 
-# (a float, a line above it): on the sheet only, never in the figure or the paper (user 29 Dec)
-SHEET_NOTE = (r"\\vfig\{fig5_transfer\}", "\\clearpage\n\\begin{center}\\textcolor{red}{Panels (a) to (d), the resonance numbers, are to be "
-              "replaced when the running study is complete}\\end{center}\n")
+# (a caption, the same with a note): on the sheet only, never in the figure or the paper (user 29 Dec)
+SHEET_NOTE = (r"{\FigFiveCaption}", r"{\FigFiveCaption\ \textcolor{red}{The resonance numbers in (a) to (d) are to be replaced "
+              r"when the running study is complete.}}")
 
 
 def group(s: str, i: int, o: str = "{", c: str = "}") -> int:
@@ -76,7 +76,7 @@ def main() -> None:
     doc += ["\\clearpage\n\\appendix\n", app_setup]
     doc += floats("appendix", True)
     doc.append("\\end{document}\n")
-    doc = [re.sub(SHEET_NOTE[0], lambda m: SHEET_NOTE[1] + m[0], x) for x in doc]
+    doc = [x.replace(*SHEET_NOTE) for x in doc]
     (V2 / "floats.tex").write_text("".join(doc))
 
 
