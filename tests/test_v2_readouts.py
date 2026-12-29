@@ -277,3 +277,16 @@ def test_the_table_of_the_rejections_on_the_large_samples(built, tmp_path):
     assert more["untrained network"] == [new, new, "--"] * 2 and more[r"\quad in one label"] == [new] * 6
     assert {"VBigAttnBbInit", "VBigFtQbFlavOne", "VBigLinBbFlavOneR", "VBigFtBbFlavZero"} <= set(VR.big_pairs(tmp_path))
     assert [out[f"VBigRatio{k}"] for k in ("LinBbFlavOneROne", "LinBbMidRand")] == ["2.6", "2.3"]                # section 4.2
+
+
+def test_the_claims_on_the_large_samples_stop_the_build_when_they_fail(tmp_path):
+    """Sections 4.1 and 4.2: each kind of statement, significant and not significant."""
+    VR.big_claims(DATA)
+    doc = json.loads((DATA / "large_pairs/rejection.json").read_text())
+    (tmp_path / "large_pairs").mkdir()
+    for pair, name, sd in (("qcd_b_vs_light", "162", 500.0), ("bb_vs_cc", "random", 1.0)):
+        bad = copy.deepcopy(doc)
+        bad[pair]["fine-tuned"]["0.9"]["sets"][name]["sd"] = sd
+        (tmp_path / "large_pairs/rejection.json").write_text(json.dumps(bad))
+        with pytest.raises(SystemExit, match="do not hold"):
+            VR.big_claims(tmp_path)

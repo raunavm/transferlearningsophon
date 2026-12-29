@@ -191,6 +191,7 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out.update(big_pairs(data, ssl))
     out.update(big_range(data))
     lines += big_flavor(data)
+    big_claims(data)
     out.update(big_sizes(data))
     out.update(big_random(data, [a for a in R.RAND], R.merge_status(pathlib.Path(__file__).resolve().parents[2])))
     out["VFrozenGpuHours"] = frozen_gpu_hours(data)
@@ -531,6 +532,25 @@ def big_flavor(data: pathlib.Path) -> list:
     if bad:
         raise SystemExit(f"FATAL: v2_readouts: section 4.2 on the flavor-boundary groupings does not hold: {bad}")
     return lines
+
+
+# sections 4.1 and 4.2: which model is significantly above which (True) or not (False) at 90% bottom efficiency, by readout
+BIG_CLAIMS = [("bb_vs_cc", w, a, b, s) for a, b, ws in (("188", "17", (1, 1, 1)), ("random", "17", (1, 1, 0))) for w, s in zip(BIG, ws)]
+BIG_CLAIMS += [("bb_vs_cc", "Ft", "17", "scratch", 1), ("qcd_b_vs_light", "Ft", "188", "162", 1), ("qcd_b_vs_light", "Ft", "17", "scratch", 0)]
+BIG_CLAIMS += [("qcd_b_vs_light", w, a, b, s) for w in BIG for a, b, s in (("43", "17", 1), ("flavf1", "flavf1r", 0))]
+
+
+def big_claims(data: pathlib.Path) -> None:
+    """The build stops when a statement of BIG_CLAIMS no longer holds (section 3.6, as in big_flavor)."""
+    doc, bad = json.loads((data / "large_pairs/rejection.json").read_text()), []
+    for pair, w, a, b, above in BIG_CLAIMS:
+        d = doc[pair][BIG[w]]["0.9"]
+        r = d["ratios"][f"{a}/{b}"]
+        err = float(np.sqrt(d["sets"][a]["sd"] ** 2 + d["sets"][b]["sd"] ** 2 + r["test_difference"] ** 2))
+        if (r["difference"] > 3 * err) != bool(above) or r["difference"] < -3 * err:
+            bad.append(f"{pair} {w} {a} - {b}: {r['difference']:.0f} +- {err:.0f}")
+    if bad:
+        raise SystemExit(f"FATAL: v2_readouts: sections 4.1 and 4.2 on the large samples do not hold: {bad}")
 
 
 def big_random(data: pathlib.Path, arms: list, status: dict) -> dict:
