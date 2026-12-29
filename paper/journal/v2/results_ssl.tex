@@ -2,7 +2,7 @@
 
 How far does a network come if it is pretrained without any label? We compare the self-supervised model with the coarsest labels on one side and with no pretraining
 on the other, and we start with the frozen network. The attentive probe identifies the \Kfull{} classes of JetClass-II significantly less accurately than for any of the nested label sets and the random groupings, but far more
-accurately than for an untrained network. A linear probe on the mean of the particle tokens also places it significantly below all of them (table~\ref{tab:mlpgap}). With our settings, masked particle modeling
+accurately than for an untrained network. A linear probe on the mean of the particle tokens also places it significantly below all of them, on JetClass-II as well as on JetClass (table~\ref{tab:mlpgap}). With our settings, masked particle modeling
 thus teaches the network something about the decays, but less than even the \Kcoarse{} coarse classes do. The difference is especially clear when the network has to tell bottom from charm. At 90\% bottom efficiency, the attentive probe of the
 self-supervised model accepts \mean{\VSslBigMoreAttnBb} times as much charm as that of the model with the nested \Kcoarse{} classes (table~\ref{tab:bigrejection}), although neither of the two was
 ever asked to separate these decays.

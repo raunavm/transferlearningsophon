@@ -167,6 +167,8 @@ def measurements(R, data: pathlib.Path, runs: dict, lp_vals, ft_vals, sizes, thi
     for a, docs in RO.meantoken(data, {a: mem[a] for a in (*nested, "RAND")}, "jc1").items():
         add("JetClass accuracy (%)", READOUT["mean_token"], 1_000_000, a,
             [100 * d["cells"]["best70"]["jc1"]["1000000"]["accuracy"] for d in docs])
+    if jc := RO.ssl_jetclass(R, data, ssl):
+        add("JetClass accuracy (%)", READOUT["mean_token"], 1_000_000, SS.SSL, jc["Pool"])
     # the pairs of classes: binary linear probes (Rej90) and the 188-class outputs (efficiency at 1% background)
     for pair, label in PAIRS.items():
         rej = dict(_read(data / f"pairs_rej90/{pair}.json")["models"])

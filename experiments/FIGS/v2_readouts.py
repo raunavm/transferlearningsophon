@@ -153,6 +153,25 @@ def ssl_values(R, data: pathlib.Path, ssl: list) -> dict:
             "Ft": [100 * R._ft(ft, "jc2", m, 1_000_000, "accuracy") for m in ssl]}
 
 
+def ssl_jetclass(R, data: pathlib.Path, ssl: list) -> dict:
+    """{read-out: the self-supervised runs' accuracies on JetClass, %}: the mean particle token's probe and fine-tuning."""
+    import v2_ssl as SS
+    docs = meantoken(data, {"SSL": ssl}, "jc1") if ssl else {}
+    if not docs:
+        return {}
+    ft = SS.ssl_ft(R, data)
+    return {"Pool": [100 * d["cells"]["best70"]["jc1"]["1000000"]["accuracy"] for d in docs["SSL"]],
+            "Ft": [100 * R._ft(ft, "jc1", m, 1_000_000, "accuracy") for m in ssl]}
+
+
+def ssl_mean_token(ssl: list, sets: dict, where: str) -> None:
+    """Section 4.6: with the mean particle token's linear probe the self-supervised model is significantly below every label
+    set. The runs' SDs only: the test sample adds less than 0.1 point."""
+    bad = [a for a, v in sets.items() if np.mean(ssl) - np.mean(v) > -3 * np.hypot(np.std(ssl, ddof=1), np.std(v, ddof=1))]
+    if bad:
+        raise SystemExit(f"FATAL: v2_readouts: {where}: the self-supervised model's mean-token probe is not below {bad}")
+
+
 def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc: dict | None = None) -> tuple[dict, list, str]:
     """({macro: value}, report lines, table C3). Macros: VRead<read-out><Lep>Acc<set> (mean, one decimal),
     VReadGap<read-out><Lep><difference>Raw, VReadEff<read-out><pair><difference>Raw, VReadClosed{Acc,Bb}Pct (the share
@@ -207,7 +226,12 @@ def macros(R, data: pathlib.Path, runs: dict, own: dict, ssl: list = (), own_jc:
     out["VReadEffFtBbScratch"] = f"{np.mean([100 * d['curves']['bb_vs_cc'][EFF_KEY] for d in scratch]):.1f}"
     out.update(lepton_pairs())
     out.update(rate_shift(data))
-    return out, lines, table(data, mem, acc, diffs, R, ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}))
+    own_ssl, jc, jc_ssl = ssl_values(R, data, ssl), jetclass(data, mem, own_jc or {}), ssl_jetclass(R, data, ssl)
+    if own_ssl:
+        ssl_mean_token(own_ssl["Pool"], acc["Pool"][""], "JetClass-II")
+    if jc and jc_ssl:
+        ssl_mean_token(jc_ssl["Pool"], jc["Pool"], "JetClass")
+    return out, lines, table(data, mem, acc, diffs, R, own_ssl, jc, jc_ssl)
 
 
 def attentive_settings(data: pathlib.Path, models: list) -> dict:
@@ -638,10 +662,11 @@ def closest_class(data: pathlib.Path, runs: list) -> str:
     return f"{np.mean(v):.1f}"
 
 
-def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | None = None, jc: dict | None = None) -> str:
+def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | None = None, jc: dict | None = None,
+          jc_ssl: dict | None = None) -> str:
     """Table C3: the 188-class accuracy per read-out, the same with e and mu counted together, and the gaps. ssl: the
     self-supervised model's row (ssl_values), beside the label sets' mean-token probes; its class token is untrained.
-    jc: the same read-outs on JetClass (jetclass), a third block."""
+    jc: the same read-outs on JetClass (jetclass), a third block; jc_ssl: the self-supervised row there (ssl_jetclass)."""
     mlp = lambda m, d="fits_v5_mlp": 100 * json.loads((data / f"linprobe/{d}/{m}.json").read_text())[     # noqa: E731
         "cells"]["best70"]["jc2bal"]["accuracy"]
     m188 = {a: [mlp(m) for m in ms] for a, ms in mem.items()}
@@ -677,6 +702,9 @@ def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | 
         diff_jc = lambda v, a, b: rf"${gap(v, a, b)[0]:.2f}$\,$\pm$\,{gap(v, a, b)[1]:.2f}"      # noqa: E731
         body.append(r"\midrule \multicolumn{6}{@{}l}{\textit{Ten classes of JetClass}} \\")
         body += [f"{name[a]} & " + " & ".join(cell(jc[w][a]) if w in jc else "--" for w in cols) + r" \\" for a, _ in SETS]
+        if jc_ssl:
+            import v2_ssl
+            body.append(f"{v2_ssl.SSL_LABEL} & " + " & ".join(cell(jc_ssl[w]) if w in jc_ssl else "--" for w in cols) + r" \\")
         body += [f"{t} & " + " & ".join(diff_jc(jc[w], *d[:2]) if w in jc else "--" for w in cols) + r" \\" for t, d in gaps]
     return "\n".join((
         r"\begin{table}\centering",
