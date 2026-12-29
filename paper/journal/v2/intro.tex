@@ -15,8 +15,9 @@ difference. Is it then lost, or is it still somewhere in the network, where fine
 
 Earlier work answers parts of these questions. The authors of Sophon found that \Kfull{} classes lead to better results than a training on fewer classes~\cite{sophon}, but that training also used only some of
 the jets, so the effect of the labels cannot be separated from that of the sample. On images, the detail of the labels has been varied for a fixed sample, and more detail helps in some cases and not in
-others~\cite{hong,pirovano}. The study closest to ours is Sophon++~\cite{sophonpp}. It keeps the \Kfull{} labels and adds information from the simulated particles to the pretraining. We take the opposite direction, keep the jets
-fixed and ask what the labels themselves decide.
+others~\cite{hong,pirovano}. Two studies of jets are closest to ours. One compares labels, masking
+and generation as objectives for the same network, always with the ten classes of JetClass as labels~\cite{objectives}. The other, Sophon++, keeps the \Kfull{} labels and adds information from the simulated particles to the
+pretraining~\cite{sophonpp}. We take the opposite direction, keep the jets fixed and ask what the labels themselves decide.
 
 We therefore pretrain the same network on the same jets of the JetClass-II dataset~\cite{sophon,jetclasstwo} many times and change only what it is asked to predict. Starting from the \Kfull{} classes, we merge them step by step until
 \Kcoarse{} remain, and we compare these with other ways to form the same number of classes. We also add the jet mass as a second target, and finally we leave out the labels altogether and let the network predict hidden particles. We test the

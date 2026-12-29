@@ -13,7 +13,8 @@ taggers with few and with many flavor classes gave no clear order, but the train
 
 \paragraph{Labels or no labels.} Several studies compare the two kinds of pretraining on the same jets. On top tagging, a network pretrained on the ten classes of JetClass and one with a joint-embedding objective had the same accuracy as long as they were frozen, and the one with labels was
 ahead after fine-tuning~\cite{hepjepa}. In a study of the polarization of $W$ bosons, a generative objective without labels gave the weakest network after full fine-tuning but not when it was
-frozen~\cite{wpolpretrain}. Another study found labels ahead of masked particle modeling except for the smallest network with few labeled jets, and a combination of both best when labeled jets were scarce~\cite{objectives}. In
+frozen~\cite{wpolpretrain}. The broadest comparison so far pretrains networks of three sizes with labels, masked particle modeling, generation and their
+combinations, and fine-tunes them for top tagging~\cite{objectives}. Labels alone were better than masking alone, except for the smallest network with few labeled jets. With 10,000 labeled jets a combination of the two was best at every size. In
 images, the lead of labels over a contrastive objective grows with the detail of the classes in the later task~\cite{cole}. Each of these studies pretrains with one set of labels, whereas we compare the self-supervised network with
 several.
 
