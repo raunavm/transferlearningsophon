@@ -931,8 +931,8 @@ AUX_MAIN_CAPTION = (
     r"and give $X\to b\bar b$ and $X\to c\bar c$ one label. The mass resolution is half the central 68\% range of the estimated over the "
     r"true jet mass, relative to its median, for a small network that reads the class token of the frozen network. Fine-tuning trains the "
     r"whole network on \VProbeNTrain{} labeled jets of JetClass-II with \Kfull{} classes or on \FtSizeESix{} of JetClass with ten classes. "
-    r"The rejection is the inverse of the share of $X\to c\bar c$ jets kept, for a linear probe on the frozen class token that is trained "
-    r"on these two decays alone. Entries give the mean $\pm$ one standard deviation over @without@ seeds without and @with@ with the mass target.")
+    r"The rejection is the inverse of the share of $X\to c\bar c$ jets kept with 90\% of the $X\to b\bar b$ jets, for a linear probe on the "
+    r"frozen class token that is trained on these two decays alone. Entries give the mean $\pm$ one standard deviation over @without@ seeds without and @with@ with the mass target.")
 
 
 def aux_table_main(rows: list) -> str:
@@ -953,8 +953,8 @@ def aux_table_main(rows: list) -> str:
     return "\n".join([
         r"\begin{table}[t]\centering", rf"\caption{{{cap}}}\label{{tab:mass3}}",
         r"\fontsize{9}{11}\selectfont", r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}", r"\toprule",
-        r" & Mass resolution (\%) & \multicolumn{2}{c}{Accuracy (\%)} & Rejection of $X\to c\bar c$ at \\",
-        r" & frozen network & \multicolumn{2}{c}{fine-tuned} & 90\% $X\to b\bar b$ efficiency, frozen \\ \cmidrule(lr){3-4}",
+        r" & Mass resolution (\%) & \multicolumn{2}{c}{Accuracy (\%)} & Rejection of $X\to c\bar c$ \\",
+        r" & frozen network & \multicolumn{2}{c}{fine-tuned} & frozen network \\ \cmidrule(lr){3-4}",
         r"Pretraining & JetClass-II & JetClass-II & JetClass & JetClass-II \\",
         r" & \textit{lower is better} & \multicolumn{2}{c}{\textit{higher is better}} & \textit{higher is better} \\", r"\midrule",
         *body[:2], r"\midrule", *body[2:], r"\bottomrule", r"\end{tabular*}", r"\end{table}", ""])
@@ -984,11 +984,14 @@ def aux_table(rows: list, diffs: list) -> str:
             r" & without & with & difference & without & with & difference \\")
     return "\n".join([
         r"\begin{table}[t]\centering",
-        r"\caption{Effect of auxiliary mass regression on jet-mass resolution and classification performance. "
-        r"Differences are means with regression minus means without it, with combined spreads from "
-        r"equation~\eqref{eq:combined}. Differences in resolution, accuracy and efficiency are in percentage points. A spread of 0.0 denotes a standard deviation below 0.05 percentage points. "
-        r"The nominal \FtSizeESix{} sample contains \VProbeNTrain{} jets for JetClass-II. "
-        r"Rej$_{x\%}$ denotes background rejection at $x\%$ signal efficiency.}\label{tab:auxmass}",
+        r"\caption{\textbf{Effect of a jet-mass target during pretraining in every test.} The networks are pretrained on JetClass-II with \Kres{} classes, "
+        r"which merge all QCD jets, or with \Kcoarse{}, which also ignore quark flavor, without or with the jet mass as a second target. "
+        r"The mass resolution is half the central 68\% range of the estimated over the true mass relative to its median, for a small network (MLP) on the "
+        r"frozen class token, and lower is better. In all other rows higher is better. Rej$_{x\%}$ is the inverse of the share of background jets kept at $x\%$ signal "
+        r"efficiency, and the resonance rows give the share of signal jets kept when \VXbxEpsB\% of the QCD jets pass. Linear and MLP probes leave the network frozen. "
+        r"The \FtSizeESix{} jets are \VProbeNTrain{} for JetClass-II. Entries are the mean $\pm$ one standard deviation over \VRunsWord{} pretraining seeds without "
+        r"and \VMassRunsWord{} with the target. The difference is with minus without, and its uncertainty combines both standard deviations and the test "
+        r"sample.}\label{tab:auxmass}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}", r"\begin{adjustbox}{max width=\linewidth}",
         r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule", head,
         r"\midrule", *body, r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""])

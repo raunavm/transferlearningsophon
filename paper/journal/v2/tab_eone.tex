@@ -1,22 +1,24 @@
 \begin{table}\centering
-\caption{Change in mean recall (percentage points) of the JetClass-II linear probe relative to
-the \Kfull-class model. The second QCD row uses the \Kres-class model as its reference.
-Resonant classes are grouped by the flavor distinctions removed from the labels.
-Parentheses give the number of original classes in each category. Every class counts equally, whereas the
-accuracy weights a class by its number of test jets.}\label{tab:eone}
-\fontsize{9pt}{11pt}\selectfont\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Classes that lose recall after pretraining with coarser labels.} The recall of a class is the share of its jets that is identified
+correctly. Entries give its change relative to pretraining on the \Kfull{} classes, in percentage points and averaged over classes, so values below zero
+are losses. A linear probe on the class token of the frozen network is trained on \VProbeNTrain{} labeled jets to recognize the \Kfull{} classes of
+JetClass-II. Rows sort these classes by what the pretraining labels merge them with, and parentheses give their number. \CapNested{}
+The last row gives the change in accuracy, which weights each class by its number of test jets. Entries are the mean $\pm$ one
+standard deviation over \CapRuns.}\label{tab:eone}
+\fontsize{9pt}{11pt}\selectfont\setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lcc@{}}
 \toprule
+ & \multicolumn{2}{c}{Pretraining} \\ \cmidrule(l){2-3}
  & \Kmid{} classes & \Kcoarse{} classes \\
 \midrule
-QCD & \sgn{\VEOneMidQcdMean} (\VEOneMidQcdN) & \sgn{\VEOneCoarseQcdMean} (\VEOneCoarseQcdN) \\
-QCD, from \Kres{} classes & \sgn{\VEOneMidFromResQcdMean} (\VEOneMidFromResQcdN) & \sgn{\VEOneCoarseFromResQcdMean} (\VEOneCoarseFromResQcdN) \\
-quark flavor & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) \\
-lepton flavor & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) \\
-quark + lepton & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) \\
-no flavor partner & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) \\
+QCD jets & \sgn{\VEOneMidQcdMean} (\VEOneMidQcdN) & \sgn{\VEOneCoarseQcdMean} (\VEOneCoarseQcdN) \\
+QCD jets, relative to \Kres{} classes & \sgn{\VEOneMidFromResQcdMean} (\VEOneMidFromResQcdN) & \sgn{\VEOneCoarseFromResQcdMean} (\VEOneCoarseFromResQcdN) \\
+Decays merged with other quark flavors & \sgn{\VEOneMidQuarkMean} (\VEOneMidQuarkN) & \sgn{\VEOneCoarseQuarkMean} (\VEOneCoarseQuarkN) \\
+Decays merged with other lepton flavors & \sgn{\VEOneMidLeptonMean} (\VEOneMidLeptonN) & \sgn{\VEOneCoarseLeptonMean} (\VEOneCoarseLeptonN) \\
+Decays merged with other quark and lepton flavors & \sgn{\VEOneMidBothMean} (\VEOneMidBothN) & \sgn{\VEOneCoarseBothMean} (\VEOneCoarseBothN) \\
+Decays merged with no other flavor & \sgn{\VEOneMidNeitherMean} (\VEOneMidNeitherN) & \sgn{\VEOneCoarseNeitherMean} (\VEOneCoarseNeitherN) \\
 \midrule
-accuracy change & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} \\
+Accuracy over all classes & \sgn{\VEOneMidTotalAcc} & \sgn{\VEOneCoarseTotalAcc} \\
 \bottomrule
 \end{tabular}
 \end{table}

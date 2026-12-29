@@ -1,26 +1,28 @@
 \begin{table}\centering
-\caption{Discrimination by the three flavor-boundary models, with the signal named first in each row. The upper block gives
-background rejection at 90\% signal efficiency for binary linear probes trained on the frozen class token. The lower block
-gives signal efficiency (\%) at 1\% background efficiency with the \Kfull-class scores.
-The sample of QCD jets with a $c$ quark excludes jets containing a $b$ quark.
-All three models assign the same pretraining label to $X\to b\bar b$ and $X\to c\bar c$.}\label{tab:flavrej}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccc@{}}
+\caption{\textbf{Background rejection of linear probes trained on one pair of jet types.} The rejection is the inverse of the share of background jets kept when 90\% of the
+signal jets are kept, so higher is better. Each probe reads the class token of the frozen network and learns one column from up to \JcBalPairTrainPerSide{} labeled jets of each side.
+Rows give the labels used in pretraining on JetClass-II. \CapNested{} \CapRandom{} \CapFlavor{}
+QCD $b\bar b$ and $c\bar c$ jets contain at least two $b$ or two $c$ quarks and no other heavy or strange quark. QCD jets with $c$ contain no $b$ quark, and
+light QCD jets no $b$, $c$ or $s$ quark.
+Entries are the mean $\pm$ one standard deviation over \CapRunsRandom.}\label{tab:flavrej}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
- & no flavor boundary & random flavor boundary & \mbox{$b$-quark} boundary \\
+Signal & $X\to b\bar b$ & $X\to b\bar bqq$ & $X\to bc$ & $X\to gg$ & QCD $b\bar b$ & QCD with $b$ & QCD with $c$ \\
+Background & $X\to c\bar c$ & $X\to c\bar cqq$ & $X\to bq$, $cs$ & $X\to q\bar q$ & QCD $c\bar c$ & light QCD & light QCD \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Rejection at 90\% signal efficiency, binary linear probe}} \\
-$X\to b\bar b$ vs $c\bar c$ & \VRejNinetyTabBbFlavZero & \VRejNinetyTabBbFlavOneR & \VRejNinetyTabBbFlavOne \\
-$X\to b\bar bqq$ vs $c\bar cqq$ & \VRejNinetyTabBbqqFlavZero & \VRejNinetyTabBbqqFlavOneR & \VRejNinetyTabBbqqFlavOne \\
-$X\to bc$ vs $bq$, $cs$ & \VRejNinetyTabBcFlavZero & \VRejNinetyTabBcFlavOneR & \VRejNinetyTabBcFlavOne \\
-$X\to gg$ vs $q\bar q$ & \VRejNinetyTabGgFlavZero & \VRejNinetyTabGgFlavOneR & \VRejNinetyTabGgFlavOne \\
-QCD $b\bar b$ vs $c\bar c$ & \VRejNinetyTabQcdBbFlavZero & \VRejNinetyTabQcdBbFlavOneR & \VRejNinetyTabQcdBbFlavOne \\
-QCD with $b$ vs light & \VRejNinetyTabQcdBFlavZero & \VRejNinetyTabQcdBFlavOneR & \VRejNinetyTabQcdBFlavOne \\
-QCD with $c$ vs light & \VRejNinetyTabQcdCFlavZero & \VRejNinetyTabQcdCFlavOneR & \VRejNinetyTabQcdCFlavOne \\
-\midrule
-\multicolumn{4}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, \Kfull-class output}} \\
-$X\to b\bar b$ vs $c\bar c$, attentive probe & \VReadEffAttnBbFlavZero & \VReadEffAttnBbFlavOneR & \VReadEffAttnBbFlavOne \\
-$X\to b\bar b$ vs $c\bar c$, fine-tuned & \VReadEffFtBbFlavZero & \VReadEffFtBbFlavOneR & \VReadEffFtBbFlavOne \\
+\Kfull{} classes & \VRejNinetyTabBbFull & \VRejNinetyTabBbqqFull & \VRejNinetyTabBcFull & \VRejNinetyTabGgFull & \VRejNinetyTabQcdBbFull & \VRejNinetyTabQcdBFull & \VRejNinetyTabQcdCFull \\
+\Kres{} classes & \VRejNinetyTabBbRes & \VRejNinetyTabBbqqRes & \VRejNinetyTabBcRes & \VRejNinetyTabGgRes & \VRejNinetyTabQcdBbRes & \VRejNinetyTabQcdBRes & \VRejNinetyTabQcdCRes \\
+\Kmid{} classes & \VRejNinetyTabBbMid & \VRejNinetyTabBbqqMid & \VRejNinetyTabBcMid & \VRejNinetyTabGgMid & \VRejNinetyTabQcdBbMid & \VRejNinetyTabQcdBMid & \VRejNinetyTabQcdCMid \\
+\Kcoarse{} classes & \VRejNinetyTabBbCoarse & \VRejNinetyTabBbqqCoarse & \VRejNinetyTabBcCoarse & \VRejNinetyTabGgCoarse & \VRejNinetyTabQcdBbCoarse & \VRejNinetyTabQcdBCoarse & \VRejNinetyTabQcdCCoarse \\
+\Kcoarse{} classes (random) & \VRejNinetyTabBbRand & \VRejNinetyTabBbqqRand & \VRejNinetyTabBcRand & \VRejNinetyTabGgRand & \VRejNinetyTabQcdBbRand & \VRejNinetyTabQcdBRand & \VRejNinetyTabQcdCRand \\
+\addlinespace
+\multicolumn{8}{@{}l}{\Kcoarse{} classes, four-quark decays} \\
+\quad in one label & \VRejNinetyTabBbFlavZero & \VRejNinetyTabBbqqFlavZero & \VRejNinetyTabBcFlavZero & \VRejNinetyTabGgFlavZero & \VRejNinetyTabQcdBbFlavZero & \VRejNinetyTabQcdBFlavZero & \VRejNinetyTabQcdCFlavZero \\
+\quad split at random & \VRejNinetyTabBbFlavOneR & \VRejNinetyTabBbqqFlavOneR & \VRejNinetyTabBcFlavOneR & \VRejNinetyTabGgFlavOneR & \VRejNinetyTabQcdBbFlavOneR & \VRejNinetyTabQcdBFlavOneR & \VRejNinetyTabQcdCFlavOneR \\
+\quad split by $b$ quarks & \VRejNinetyTabBbFlavOne & \VRejNinetyTabBbqqFlavOne & \VRejNinetyTabBcFlavOne & \VRejNinetyTabGgFlavOne & \VRejNinetyTabQcdBbFlavOne & \VRejNinetyTabQcdBFlavOne & \VRejNinetyTabQcdCFlavOne \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

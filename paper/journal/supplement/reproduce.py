@@ -9,8 +9,9 @@ from statistics import mean, stdev
 
 ROOT = Path(__file__).resolve().parent
 NESTED = ("188 classes", "162 classes", "43 classes", "17 classes")
-RANDOM, FLAVOR = "17 classes (random)", ("no flavor boundary", "random flavor boundary", "b-quark boundary")
-MASS = " + mass regression"
+RANDOM, FLAVOR = "17 classes (random)", tuple(
+    "17 classes, four-quark decays " + s for s in ("in one label", "split at random", "split by b quarks"))
+MASS = " + mass target"
 
 
 def rows(name):

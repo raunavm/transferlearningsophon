@@ -1404,7 +1404,7 @@ def _ft_size_keys() -> list:
 # HANDOFF SIZEFIGS (13 Dec): experiments/EVAL/probe_scaling.py, 10^2 to 10^6 jets in half decades (top and q/g also at
 # their full training sets, Table 2's fits); Fig. 5's layout, two rows of two panels
 PROBE_SCALING = C.P.DATA / "probe_scaling"
-PROBE_TASKS = (("jc2bal", "JetClass-II, 188 classes"), ("jc1", "JetClass"), ("top", "Top tagging"),
+PROBE_TASKS = (("jc2bal", "JetClass-II, 188 classes"), ("jc1", "JetClass, 10 classes"), ("top", "Top tagging"),
                ("qg", "Quark–gluon discrimination"))
 SIZE_ROW_GAP = 1.55          # cm between a row's lower panel and the next row's title: the x label and tick labels
 
@@ -1483,7 +1483,7 @@ def draw_figE4_probe_scaling(path: pathlib.Path) -> None:
     left = G.SIZE_LEFT + 0.25                       # RWD2FIGS: the lower y label's 9-pt ticks inside the page
     w = (S.PRINT_W - left - G.SIZE_WGAP - G.SIZE_RIGHT) / 2
     h = G.SIZE_ASPECT * w
-    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
+    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP + 0.95
     cell = h + 0.1 + lh + SIZE_ROW_GAP
     fig = S.figure_cm(S.PRINT_W, top + 2 * cell - SIZE_ROW_GAP + 1.0)
     axes = []
@@ -1504,7 +1504,12 @@ def draw_figE4_probe_scaling(path: pathlib.Path) -> None:
         _size_ylims(ax, rx)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
                       markersize=G.MARKER + 0.5, markerfacecolor="white", label=S.LEGEND[n]) for n in SIZE_SETS]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6)
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6, title=ROWS_HEADING,
+                 title_fontproperties={"weight": "bold", "size": S.LEGEND_PT5})
+    _heading(fig, SIZE_LEGEND_TOP - 0.1, "Linear probe on the frozen network, trained on labeled jets of")
+    for a in fig.axes:
+        if a.get_xlabel() == G.X_JETS:
+            a.xaxis.label.set_text("Number of labeled jets")
     S.letter_panels(axes)
     S.save(fig, path)
 
@@ -1603,9 +1608,13 @@ def draw_figE3_mass_size(path: pathlib.Path) -> None:
             _size_ylims(ax, rx)
     handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
                       markersize=G.MARKER + 0.5, label=S.LEGEND[n]) for n in nets]
-    handles += [Line2D([], [], color=S.GREY_DARK, linestyle="-", linewidth=S.LW_CURVE, label="without mass regression"),
-                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="with mass regression")]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6)
+    handles += [Line2D([], [], color=S.GREY_DARK, linestyle="-", linewidth=S.LW_CURVE, label="without mass target"),
+                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="with mass target")]
+    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6, title=ROWS_HEADING,
+                 title_fontproperties={"weight": "bold", "size": S.LEGEND_PT5})
+    for a in fig.axes:
+        if a.get_xlabel() == G.X_JETS:
+            a.xaxis.label.set_text("Number of labeled jets")
     S.letter_panels(axes)
     if not final:
         _draft_stamp(fig, pathlib.Path(path).stem)
@@ -1759,9 +1768,9 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
     pad = 0.04 * (hi - lo)
     ax.set_ylim(lo - pad, hi + pad)
     ax.set_xlabel("Pretraining epoch", fontsize=S.LABEL_PT5)             # HANDOFF RWCFIGS: Figs 2-5's sizes at scale 1
-    ax.set_ylabel("Validation accuracy (%)", fontsize=S.LABEL_PT5)
-    handles = ax.get_legend_handles_labels()[0][:len(SUMMARY_ROWS) + len(flav)] + [
-        Patch(facecolor=S.GREY_LIGHT, alpha=0.5, linewidth=0, label=f"last {LAST} epochs")]
+    ax.set_ylabel("Validation accuracy on the pretraining labels (%)", fontsize=S.LABEL_PT5)
+    handles = ax.get_legend_handles_labels()[0][:len(SUMMARY_ROWS) + len(flav)]
+    handles.insert(len(SUMMARY_ROWS), Patch(facecolor=S.GREY_LIGHT, alpha=0.5, linewidth=0, label=f"last {LAST} epochs"))
     S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, columnspacing=1.0, handlelength=1.8)
     S.save(fig, path)
 

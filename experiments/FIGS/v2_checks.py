@@ -20,7 +20,7 @@ SIZES = (1_000, 10_000, 100_000, 1_000_000)
 WORD = {1_000: "EThree", 10_000: "EFour", 100_000: "EFive"}
 PROBES = (("attentive", "Attn", "Attentive probe on the particle tokens"), ("linear_probe", "Lin", "Linear probe on the class token"))
 ROWS = (("188", "L188", r"\Kfull{} classes"), ("43", "R42_Q1", r"\Kmid{} classes"), ("17", "R16_Q1", r"\Kcoarse{} classes"),
-        ("untrained", "INIT", "untrained"))
+        ("untrained", "INIT", "untrained network"))
 NEAR = 1.0      # points of accuracy within which a comparison after fine-tuning needs the control in three runs (user, 23 Dec)
 
 
@@ -70,11 +70,13 @@ def small_table(v: dict) -> str:
     power = lambda n: rf"$10^{{{round(np.log10(n))}}}$"      # noqa: E731
     return "\n".join((
         r"\begin{table}\centering",
-        r"\caption{Accuracy (\%) on the \Kfull{} JetClass-II classes of the two probes on the frozen networks as a function of "
-        r"the target training sample size. The largest sample holds \VProbeNTrain{} jets. Differences are in percentage points, "
-        r"paired by seed.}\label{tab:attnsmall}",
+        r"\caption{\textbf{Accuracy (\%) of two probes on the frozen networks with fewer labeled jets.} Rows give the labels used in pretraining on "
+        r"JetClass-II, and columns the number of labeled jets that train the probe to recognize the \Kfull{} classes. \Kmid{} classes merge all QCD jets, merge "
+        r"electrons with muons and keep only the heaviest quark of a decay ($b$, $c$ or light), and \Kcoarse{} ignore quark flavor. The untrained network keeps "
+        r"its random weights. Higher is better. The largest sample holds \VProbeNTrain{} jets. Entries are the mean $\pm$ one standard deviation over "
+        r"\CapRuns. The last row of each block is a difference in percentage points between networks with the same seed.}\label{tab:attnsmall}",
         r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
-        "Training jets & " + " & ".join(power(n) for n in SIZES) + r" \\", *body,
+        "Labeled jets & " + " & ".join(power(n) for n in SIZES) + r" \\", *body,
         r"\bottomrule", r"\end{tabular}", r"\end{table}", ""))
 
 

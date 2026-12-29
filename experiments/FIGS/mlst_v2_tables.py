@@ -148,8 +148,7 @@ TABLE1_CAPTION = (r"\textbf{The pretraining label sets and what they tell apart.
                   r"in these decays alone, and from the one without a split also in \VFlavOneBackN{} other classes that balance the class sizes. "
                   r"The mass target adds the jet mass as a second quantity to predict.%s The last column counts the trained networks.")
 TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others.")
-FLAV_ROWS = (("FLAV_F0", "four-quark decays in one label"), ("FLAV_F1R", "four-quark decays split at random"),
-             ("FLAV_F1", "four-quark decays split by $b$ quarks"))
+FLAV_ROWS = (("FLAV_F0", "in one label"), ("FLAV_F1R", "split at random"), ("FLAV_F1", "split by $b$ quarks"))
 FOUR_QUARKS = re.compile(r"X_YY_[bcsq]{4}")
 TABLE1_TOTAL = 27      # configs/arms/v2_paper_runs.txt; the flavor-boundary third runs come on top (table1's extra)
 
@@ -217,7 +216,7 @@ def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
          r"Pretraining & Classes & $e$ from $\mu$ & from $X\to c\bar c$ & four-quark decays & QCD jets & Runs \\",
          r"\midrule", block("Nested label sets"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
          r"\midrule", block("Random groupings"), row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"),
-         r"\midrule", block("Flavor-boundary groupings with 17 classes"),
+         r"\midrule", block("Flavor-boundary groupings with 17 classes, four-quark decays"),
          *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
          r"\midrule", block("Labels and a mass target"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
          *([r"\midrule", block("No labels"), rf"\quad {SS.SSL_LABEL} & \multicolumn{{5}}{{c}}{{no labels}} & {ssl} \\"] if ssl else []),
@@ -318,10 +317,12 @@ def table_rates(scan: dict | None = None) -> str:
                                               head, *body, r"\bottomrule", r"\end{tabular}"])
 
 
-def table_rates_compact() -> str:
+def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
     """Table B1 of the rewrite (user 2026-12-15, RW-T 4): per task and training size the learning rate chosen for the
     pretrained models and for the network trained from scratch, and the optimizer steps, from the job builder (the
-    same records table_rates checks against the search; the full grid of rates tried is in the data release)."""
+    same records table_rates checks against the search; the full grid of rates tried is in the data release). ssl: a column
+    for the self-supervised model's own rates (SSL_ROW_RATE); a row without one stops the build, a TEST NUMBERS build (test)
+    prints a dash."""
     bfb = SZ.builder()
     body = []
     for t, title in [(t, x) for t, x in RATE_TASKS if t in ("jc2b", "jc1")]:      # RW-C 2c: JetClass-II, JetClass
@@ -330,18 +331,28 @@ def table_rates_compact() -> str:
             pre, scr = SZ.rate_cell(bfb, t, n, "pre"), SZ.rate_cell(bfb, t, n, "scratch")
             if SZ.DRAFT_CELL in (pre, scr) and not SZ.preview():
                 raise SystemExit(f"FATAL: tab:ratescompact: {t} {n} has no recorded rate")
+            own = ""
+            if ssl:
+                rate = bfb.ssl_row_rate(t, n)
+                if rate is None and not test:
+                    raise SystemExit(f"FATAL: tab:rates: {t} {n} has no recorded rate for the self-supervised model")
+                own = f"{_rate_tex(rate) if rate else MERGES} & "
             steps = bfb.sizes_steps(n) if t in ("jc2b", "jc1") else bfb.FIXED_STEPS[n]
-            body.append(f"{title if k == 0 else ''} & {SZ.power(n)} & {_rate_tex(pre)} & {_rate_tex(scr)} & "
+            body.append(f"{title if k == 0 else ''} & {SZ.power(n)} & {_rate_tex(pre)} & {own}{_rate_tex(scr)} & "
                         f"{MT.fmt_int(steps)} \\\\")
     return _float(RATES_COMPACT_CAPTION, "tab:rates",
-                  [r"\begin{tabular}{@{}llccr@{}}", r"\toprule",
-                   r"Task & Training jets & \multicolumn{2}{c}{Learning rate} & Steps \\",
-                   r"\cmidrule(lr){3-4}", r" & & pretrained & from scratch & \\", *body, r"\bottomrule",
+                  [r"\begin{tabular}{@{}ll" + "c" * (2 + ssl) + "r@{}}", r"\toprule",
+                   rf" & Labeled & \multicolumn{{{2 + ssl}}}{{c}}{{Learning rate}} & Optimizer \\",
+                   rf"\cmidrule(lr){{3-{4 + ssl}}}",
+                   r"Dataset & jets & pretrained with labels & " + (rf"{SS.SSL_LABEL} & " if ssl else "") + r"from scratch & steps \\",
+                   *body, r"\bottomrule",
                    r"\end{tabular}"])
 
 
-RATES_COMPACT_CAPTION = (r"Learning rates and optimizer steps for each target sample size on JetClass-II and JetClass. The pretrained "
-                         r"column gives the common learning rate for the pretrained layers of all models.")
+RATES_COMPACT_CAPTION = (r"\textbf{Settings of the fine-tuning.} Each row gives the learning rates and the number of optimizer steps for "
+                         r"one number of labeled jets. All models pretrained with labels share one rate for their pretrained layers. "
+                         r"The new classification head of every pretrained network trains at \FtHeadCap. For networks trained from "
+                         r"scratch the rate is the initial one. The largest JetClass-II sample holds \VProbeNTrain{} jets.")
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
@@ -1007,9 +1018,9 @@ def mass_macros(vals: dict) -> str:
             raise SystemExit(f"FATAL: table 4 row {block}, {label}: {len(hit)} matches")
         return hit[0][0]
     want = {"VResMlpFull": ("mlp", r"\Kfull{} classes"), "VResMlpRes": ("mlp", r"\Kres{} classes"),
-            "VResMlpResMass": ("mlp", r"\Kres{} classes + mass regression"), "VResMlpCoarse": ("mlp", r"\Kcoarse{} classes"),
-            "VResMlpCoarseMass": ("mlp", r"\Kcoarse{} classes + mass regression"),
-            "VResHeadResMass": ("head", r"\Kres{} classes + mass regression"), "VResSoftDrop": ("sd", "soft-drop mass")}
+            "VResMlpResMass": ("mlp", r"\Kres{} classes + mass target"), "VResMlpCoarse": ("mlp", r"\Kcoarse{} classes"),
+            "VResMlpCoarseMass": ("mlp", r"\Kcoarse{} classes + mass target"),
+            "VResHeadResMass": ("head", r"\Kres{} classes + mass target"), "VResSoftDrop": ("sd", "soft-drop mass")}
     v = {m: res(*k) for m, k in want.items()}
     for a, b in (("VResMlpRes", "VResMlpResMass"), ("VResMlpCoarse", "VResMlpCoarseMass")):
         gain = 1 - v[b] / v[a]
@@ -1044,7 +1055,7 @@ def cell_macros(out: dict) -> str:
     """The numbers the appendix text quotes from Tables D8 and E1 (editor's marks 85, 87, 88 on draft 8f085fe)."""
     mlp, pub = out["table_mlp.tex"], out["table_published.tex"]
     ours, part = r"fine-tuned from \Kfull{} classes (this work)", r"ParT, fine-tuned~\cite{part}"
-    v = {"VMlpTopRejCoarseMass": table_cell(mlp, 0, None, r"\Kcoarse{} classes + mass regression", 3),
+    v = {"VMlpTopRejCoarseMass": table_cell(mlp, 0, None, r"\Kcoarse{} classes + mass target", 3),
          "VMlpTopRejFull": table_cell(mlp, 0, None, r"\Kfull{} classes", 3),
          # RW-C 4: Table D1 in one block per benchmark (published_blocks): parameters, accuracy, AUC, Rej50, Rej30
          "VPubQgAccOurs": table_cell(pub, 0, QG_BLOCK, ours, 2, False),
@@ -1054,7 +1065,7 @@ def cell_macros(out: dict) -> str:
          "VPubTopRejOurs": table_cell(pub, 0, TOP_BLOCK, ours, 5),
          "VMlpTopRejCoarse": table_cell(mlp, 0, None, r"\Kcoarse{} classes", 3),
          "VMlpTopRejRes": table_cell(mlp, 0, None, r"\Kres{} classes", 3),
-         "VMlpTopRejResMass": table_cell(mlp, 0, None, r"\Kres{} classes + mass regression", 3)}
+         "VMlpTopRejResMass": table_cell(mlp, 0, None, r"\Kres{} classes + mass target", 3)}
     grp = out["table_groups.tex"]
     for w, head in (("Lp", r"\textit{linear probe on the frozen features}"), ("Mlp", r"\textit{MLP probe on the frozen features}")):
         for a, lab in (("Full", r"\Kfull{} classes"), ("Coarse", r"\Kcoarse{} classes")):
@@ -1182,9 +1193,12 @@ def table_classmap(maps: dict) -> str:
         members = (rf"all \LitJetClassTwoNQcdClasses{{}} QCD classes" if (n17, n43) == qcd[0] else ", ".join(x.replace("$X\\to ", "$") for x in names))
         body.append(f"{n17 if n17 != last17 else ''} & {n43} & {members} \\\\")
         last17 = n17
-    cap = (r"\caption{Mapping of the original JetClass-II labels to the nested label sets. The first two columns "
-           r"give the class indices for the \Kcoarse- and \Kmid-class sets. The \Kres-class set retains each "
-           r"resonant decay and combines all QCD jets into one class.}\label{tab:classmap}\\")
+    cap = (r"\caption{\textbf{The classes of the nested label sets.} Each row is one class of the \Kmid-class set and lists the original "
+           r"JetClass-II classes that it contains. Rows between two lines belong to the same class of the \Kcoarse-class set. The first two columns "
+           r"number the classes. The \Kres-class set keeps every decay of the last column apart and only merges the QCD jets. "
+           r"The resonance $X$ decays directly or through two lighter resonances $Y$. The symbol $g$ is a gluon, $q$ an up or down quark, $\nu$ a neutrino, and "
+           r"$\tau_h$, $\tau_e$ and $\tau_\mu$ are $\tau$ leptons that decay to hadrons, an electron or a muon. Antiquarks are not marked, "
+           r"so that $bb$ stands for $b\bar b$.}\label{tab:classmap}\\")
     head = [r"\toprule", r"\Kcoarse & \Kmid & JetClass-II classes \\", r"\midrule"]
     return "\n".join([r"\begin{longtable}{@{}rr>{\raggedright\arraybackslash}p{12.2cm}@{}}", cap, *head, r"\endfirsthead",
                       *head, r"\endhead", r"\bottomrule", r"\endlastfoot", *body, r"\end{longtable}", ""])
@@ -1203,7 +1217,7 @@ def strip_bold(t: str) -> str:
     return t
 
 
-RENAME = ((r" classes + mass ", " classes + mass regression "), ("released Sophon checkpoint", "Sophon (released)"),
+RENAME = ((r" classes + mass ", " classes + mass target "), ("released Sophon checkpoint", "Sophon (released)"),
           ("from scratch (this work)", "trained from scratch (this work)"), ("random partitions", "17 classes (random)"),
           (r"\textit{17-class partitions}", r"\textit{17 classes, other groupings}"), ("17-class partitions", "17 classes, other groupings"),
           (r"$^{\S}$", ""), ("multilayer-perceptron probe", "MLP probe"), ("of the pretraining head", "of the pretrained network"), ("$R_{30}$", r"Rej$_{30\%}$"), ("$R_{50}$", r"Rej$_{50\%}$"))
@@ -1685,9 +1699,9 @@ def main() -> int:
                                                          "tab:published", r"\footnotesize", ovo=load_ovo(),
                                                          drop=("JetClass",))),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
-           "table_bigrejection.tex": RO.big_table(data, ssl),
+           "table_bigrejection.tex": RO.big_table(data, ssl), "table_charmratio.tex": RO.ratio_table(data),
            "table_rates.tex": table_rates(),
-           "table_rates_compact.tex": table_rates_compact(),
+           "table_rates_compact.tex": table_rates_compact(bool(ssl), bool(ssl) and SS.TEST_MARK in (data / SS.SSL_FT).read_text()),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
     if ssl:
@@ -1720,6 +1734,7 @@ def main() -> int:
             out[f] = set_captions(text)
             if f not in ("numbers.tex", "results_generated.tex"):
                 out[f] = small_spreads(out[f])
+    out["numbers.tex"] = re.sub(r"(?m)^\\newcommand\{\\VEffOne.*$", lambda m: small_spreads(m[0]), out["numbers.tex"])
     for f in ("numbers.tex", "results_generated.tex"):
         out[f] = space_after_powers(out[f])
     for f, text in out.items():
@@ -1734,23 +1749,32 @@ def main() -> int:
 # User 2026-12-15 (RW-T 4): a caption says first what is shown, then each encoding once; no results, no repeat of the
 # mean +- SD convention (section 3.5), at most 70 words. The reused tables' captions, replaced by label.
 CAPTIONS = {
-    "tab:resonance": r"Signal efficiency (\%) at \VXbxEpsB\% QCD acceptance for classifiers trained on frozen "
-                     r"features and networks trained from scratch. The final rows use the pretrained output "
-                     r"scores directly, those of $X\to b\bar b$ in the first column and of the closest class, "
-                     r"$X\to bq$, in the second.",
-    "tab:size": r"Classification accuracy (\%) after fine-tuning on JetClass-II and JetClass as a function of "
-                r"the target training sample size. The JetClass-II counts are limited by the number of jets "
-                r"available in each class (appendix~\ref{app:training}).",
-    "tab:mass": r"Relative mass resolution $\sigma_r$ and median response $m_{\mathrm{est}}/m_{\mathrm{gen}}$ "
-                r"for JetClass-II test jets matched to a generator-level jet. Standard deviations printed as zero are smaller than half a unit in the last decimal place.",
-    "tab:published": r"Comparison with published results for top tagging (upper block) and quark--gluon "
-                     r"discrimination (lower block). Results from this work are means $\pm$ one standard "
-                     r"deviation over three pretraining runs, each fine-tuned once, or over three runs from scratch. The published "
-                     r"spreads cover repeated training or fine-tuning from a single pretrained model. Quark--gluon models using particle identification employ the "
-                     r"five particle types in table~\ref{tab:inputs}. Spreads printed as zero are below half a unit in the last decimal place.",
+    "tab:resonance": r"\textbf{Selecting resonance jets from QCD jets with the frozen networks.} Entries give the share (\%) of $X\to b\bar b$ or "
+                     r"$X\to bs$ jets kept when \VXbxEpsB\% of the QCD jets pass, for jets with a mass of \XbxWindowLo{} to \XbxWindowHi~GeV. "
+                     r"Higher is better. Rows give the labels used in pretraining on JetClass-II. \CapNested{} \CapRandom\CapSsl{} "
+                     r"The first block trains a small network on the class token. "
+                     r"Networks trained from scratch learn from the same resonance and QCD jets as a whole. The output probabilities of the "
+                     r"pretrained classes need no further training, and those of $X\to bq$ replace the missing class for $X\to bs$ jets. "
+                     r"The two lower blocks train linear probes, which should be compared only within their block. Entries are the mean $\pm$ one standard "
+                     r"deviation over \CapRunsRandom.",
+    "tab:size": r"\textbf{Accuracy after fine-tuning for each number of labeled jets.} Columns give the labels used in pretraining on JetClass-II. "
+                r"\CapNested\CapSsl{} Each network gets a new classification head and is trained on the given number of labeled jets, and "
+                r"networks trained from scratch see only these jets. Entries give the accuracy (\%) on the \Kfull{} classes of JetClass-II or the ten classes of JetClass, "
+                r"as the mean $\pm$ one standard deviation over \CapRuns. Higher is better. The JetClass-II samples of \VSzShortN{} and "
+                r"\FtSizeESix{} jets hold \VSzJcTwoShortJets{} and \VProbeNTrain{} jets because some classes have fewer jets.",
+    "tab:mass": r"\textbf{Precision of the estimated jet mass.} All values compare an estimated with the true jet mass on JetClass-II test jets. The resolution is half the central "
+                r"68\% range of the ratio of the two, relative to its median, and lower is better. The median response is the median of that ratio, "
+                r"and one is best. Rows give the labels used in pretraining and whether the network also learned the jet mass. The upper block "
+                r"uses the mass output learned in pretraining. The middle block trains a small network on the frozen class token. "
+                r"The soft-drop mass is the reconstructed mass without a correction. Entries are the mean $\pm$ one standard deviation over "
+                r"\VRunsWord{} pretraining seeds without and \VMassRunsWord{} with the mass target.",
+    "tab:published": r"\textbf{Comparison with published taggers.} Entries give the accuracy, the area under the receiver operating characteristic curve (AUC) and the background "
+                     r"rejection at 50\% and 30\% signal efficiency, which is the inverse of the share of background jets kept. Higher is better. The "
+                     r"signal is a top-quark jet in the upper and a quark jet in the lower block. Rows marked as fine-tuned start from a pretrained "
+                     r"network, and the others are trained from scratch. Our entries are the mean $\pm$ one standard deviation over \CapRuns{} or "
+                     r"\VScratchRunsWord{} runs from scratch. The published uncertainties cover repeated training or fine-tuning. "
+                     r"Quark--gluon models that use particle identities distinguish charged hadrons, neutral hadrons, photons, electrons and muons.",
 }
-
-
 LINEAR_PROBE = r"\textit{Linear probe on the"
 
 
@@ -1761,9 +1785,6 @@ def set_captions(tex: str) -> str:
         i = tex.find(key)
         if i < 0:
             continue
-        if label == "tab:resonance" and LINEAR_PROBE in tex:       # its rows are followed by resonance_linear's blocks
-            cap = cap.replace("The final rows use", "The output-score rows use") + \
-                " The two lower blocks use linear probes on the frozen features."
         j = tex.rfind(r"\caption{", 0, i)
         tex = tex[:j] + rf"\caption{{{cap}}}" + tex[i:]
     return tex
@@ -1865,8 +1886,8 @@ INPUT_ROWS = (
     ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
     ("", r"$d_z$", "longitudinal impact parameter of the track"),
     ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
-INPUTS_CAPTION_PART = (r"Particle-level inputs for each dataset. A check mark indicates an available input and a "
-                       r"dash indicates a missing input.")
+INPUTS_CAPTION_PART = (r"\textbf{The inputs of the network for each particle.} A check mark means that the dataset provides the input and "
+                       r"a dash that it does not. All models use the same \FillNFeatures{} inputs, and missing ones are filled in.")
 
 
 def table_inputs(tex: str) -> str:
@@ -1885,8 +1906,8 @@ def table_inputs(tex: str) -> str:
         body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\small\setlength{\tabcolsep}{3pt}",
-                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{4.1cm}"
-                      r" >{\centering\arraybackslash}p{1.8cm} *{2}{>{\centering\arraybackslash}p{1.3cm}}@{}}", r"\toprule",
+                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} l >{\raggedright\arraybackslash}p{6.0cm}"
+                      r" >{\centering\arraybackslash}p{1.6cm} *{2}{>{\centering\arraybackslash}p{1.2cm}}@{}}", r"\toprule",
                       r"Category & Variable & Definition & {\footnotesize JetClass, \mbox{JetClass-II}} & {\footnotesize Top tagging} & "
                       r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
@@ -2004,7 +2025,8 @@ def resonance_linear(tex: str, eff: dict, mean: dict, maps: dict) -> str:
                                            for a in NESTED + (RAND, SS.SSL) if a in mean[SS.SIGNALS[0]])]
     if tex.count(r"\bottomrule") != 1:
         raise SystemExit("FATAL: the resonance table does not end in one rule")
-    return tex.replace(r"\bottomrule", "\n".join(new + [r"\bottomrule"]))
+    first = r"\midrule" + "\n" + r"\multicolumn{3}{@{}l}{\textit{Small network on the class token}} \\"
+    return tex.replace(r"\midrule", first, 1).replace(r"\bottomrule", "\n".join(new + [r"\bottomrule"]))
 
 
 def ssl_macros(defs: str, data: pathlib.Path, ssl: list) -> str:

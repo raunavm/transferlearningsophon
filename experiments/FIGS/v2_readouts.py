@@ -224,16 +224,22 @@ def attentive_settings(data: pathlib.Path, models: list) -> dict:
 
 
 def flavor(data: pathlib.Path, runs: dict) -> dict:
-    """The X->bb efficiency at 1% X->cc of the three flavor-boundary groupings with the attentive probe and after
-    fine-tuning, mean +- SD."""
+    """The signal efficiency at 1% background of the three flavor-boundary groupings with the attentive probe and after
+    fine-tuning, for every pair of table C3, mean +- SD; the build stops unless they score the 188-class model's test jets."""
     import flav_third
+    from v2_rev38 import PAIRS
     third = flav_third.third(pathlib.Path(__file__).resolve().parents[2], data)
     out = {}
-    for arm, w in (("FLAV_F0", "FlavZero"), ("FLAV_F1R", "FlavOneR"), ("FLAV_F1", "FlavOne")):
-        for r in ("Attn", "Ft"):
-            v = [100 * json.loads((data / EFF_DIRS[r] / f"{m}.json").read_text())["curves"]["bb_vs_cc"][EFF_KEY]
-                 for m in [*runs[arm], *third.get(arm, [])]]
-            out[f"VReadEff{r}Bb{w}"] = cell(v)
+    for r in ("Attn", "Ft"):
+        curves = lambda m, d=data / EFF_DIRS[r]: json.loads((d / f"{m}.json").read_text())["curves"]      # noqa: E731
+        ref = curves("mtx-l188-s1")
+        for arm, w in (("FLAV_F0", "FlavZero"), ("FLAV_F1R", "FlavOneR"), ("FLAV_F1", "FlavOne")):
+            docs = [curves(m) for m in [*runs[arm], *third.get(arm, [])]]
+            for pair, pw in PAIRS:
+                if {d[pair]["label_sha256"] for d in docs} != {ref[pair]["label_sha256"]}:
+                    raise SystemExit(f"FATAL: v2_readouts: {r} {arm} {pair}: not the test jets of the 188-class model")
+                v = [100 * d[pair][EFF_KEY] for d in docs]
+                out[f"VEffOne{r}{pw}{w}"] = rf"{np.mean(v):.1f}\,$\pm$\,{np.std(v, ddof=1):.1f}"
     return out
 
 
@@ -368,23 +374,27 @@ def big_table(data: pathlib.Path, ssl: list = ()) -> str:
     cols = [(p, pair, w) for p, pair in BIG_PAIRS for w in BIG]
     sets = {(p, w): big_sets(data, pair, w, ssl) for p, pair, w in cols}
     rows = [(rf"\K{a.lower()}{{}} classes", a) for a in BIG_SETS if a != "Rand"] + [(r"\Kcoarse{} classes (random)", "Rand")]
-    rows += [("no flavor boundary", "FlavZero"), ("random flavor boundary", "FlavOneR"), (r"\mbox{$b$-quark} boundary", "FlavOne"),
-             (r"\VSslName{}", "Ssl"), ("untrained", "Init"), ("trained from scratch", "Scratch")]
+    rows += [(r"\quad in one label", "FlavZero"), (r"\quad split at random", "FlavOneR"), (r"\quad split by $b$ quarks", "FlavOne"),
+             (r"\VSslName{}", "Ssl"), ("untrained network", "Init"), ("trained from scratch", "Scratch")]
     rows = [(name, a) for name, a in rows if any(a in s for s in sets.values())]
     cell = lambda p, w, a: big_cell(sets[p, w][a]["mean"], sets[p, w][a]["sd"]) if a in sets[p, w] else "--"      # noqa: E731
-    body = [f"{name} & " + " & ".join(cell(p, w, a) for p, _, w in cols) + r" \\" for name, a in rows]
+    over = {"FlavZero": r"\multicolumn{7}{@{}l}{\Kcoarse{} classes, four-quark decays} \\" + "\n"}       # the block's heading
+    body = [over.get(a, "") + f"{name} & " + " & ".join(cell(p, w, a) for p, _, w in cols) + r" \\" for name, a in rows]
     ratio = r"\Kfull{} / \Kcoarse{} classes & " + " & ".join(rf"\VBigRatio{w}{p}FullCoarse" for p, _, w in cols) + r" \\"
     return "\n".join((
         r"\begin{table}\centering",
-        r"\caption{Background rejection at 90\% signal efficiency with the \Kfull-class scores of a linear probe on the class "
-        r"token, an attentive probe on the particle tokens and a fine-tuned network, each with \VProbeNTrain{} labeled jets. "
-        r"The signal is listed first. The test samples are the larger ones described in appendix~\ref{app:uncertainties}. "
-        r"The last row gives the ratio of the mean rejections of the \Kfull- and nested \Kcoarse-class models, with an "
-        r"uncertainty that combines the standard errors over the runs with the test-sample variation." +
-        (r" The class token of the self-supervised model is not trained." if ssl else "") + r"}\label{tab:bigrejection}",
+        r"\caption{\textbf{Background rejection at 90\% signal efficiency for every pretrained model.} The rejection is the inverse of the "
+        r"share of background jets kept, so higher is better. The signal is named first. All tests learn the \Kfull{} classes of JetClass-II "
+        r"from \VProbeNTrain{} labeled jets and use the output probabilities. The linear probe reads the class token of the frozen network, "
+        r"the attentive probe its particle tokens, and fine-tuning trains the whole network. Rows give the labels used in pretraining on JetClass-II. "
+        r"\CapNested{} \CapRandom\CapSsl{} \CapFlavor{} The untrained network keeps its random weights. " +
+        (r"The class token of the self-supervised model is not trained, so this model has no linear probe. " if ssl else "") +
+        r"\CapLight{} The test samples hold \VBigNSigBb{} $X\to b\bar b$, \VBigNBkgBb{} $X\to c\bar c$, \VBigNSigQb{} QCD jets with a $b$ quark "
+        r"and \VBigNBkgQb{} light ones. Entries are the mean $\pm$ one standard deviation over \CapRunsRandom. The last row is the ratio of the first to the "
+        r"fourth row. Its uncertainty combines the standard errors of both means with that of the test sample.}\label{tab:bigrejection}",
         r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{adjustbox}{max width=\textwidth}",
         r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
-        r" & \multicolumn{3}{c}{$X\to b\bar b$ vs $X\to c\bar c$} & \multicolumn{3}{c}{QCD with $b$ vs light} \\",
+        r" & \multicolumn{3}{c}{$X\to b\bar b$ against $X\to c\bar c$} & \multicolumn{3}{c}{QCD with $b$ against light QCD} \\",
         r"\cmidrule(lr){2-4}\cmidrule(l){5-7}",
         " & " + " & ".join(["linear probe & attentive probe & fine-tuned"] * 2) + r" \\", r"\midrule", *body,
         r"\midrule", ratio, r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""))
@@ -451,6 +461,52 @@ def big_range(data: pathlib.Path) -> dict:
     passing = {e: round(float(np.mean(sets[e]["sets"]["188"]["passing"])), -1) for e in ("0.9", "0.8")}
     return {"VBigRangeLo": f"{ratio.min():.1f}", "VBigRangeHi": f"{ratio.max():.1f}",
             "VBigPassFull": f"{passing['0.9']:.0f}", "VBigPassFullEighty": f"{passing['0.8']:.0f}"}
+
+
+def ratio_table(data: pathlib.Path) -> str:
+    """The charm rejection of the fine-tuned 188- and nested 17-class models and its ratio, after fine-tuning on 10^4 and
+    10^5 jets at 90% bottom efficiency (big_sizes' source) and on the largest sample at 80% to 99% (big_range's curves). The
+    ratio's uncertainty: the standard errors of the two means and the counting of the charm jets that pass; for the smaller
+    samples the stored bootstrap of the test sample. The build stops unless the 90% row prints table C2's rejections and ratio."""
+    fmt = lambda m, s: rf"{m:.1f}\,$\pm$\,{s:.1f}" if m < 100 else big_cell(m, s)                      # noqa: E731
+    line = lambda n, e, a, b, r, err: f"{n} & {e} & {fmt(*a)} & {fmt(*b)} & " + rf"{r:.1f}\,$\pm$\,{err:.1f} \\"      # noqa: E731
+    d = json.loads((data / "large_pairs/sizes.json").read_text())["bb_vs_cc"]["fine-tuned"]["0.9"]
+    body = []
+    for n in (10_000, 100_000):
+        a, b, r = d["sets"][f"188_N{n}"], d["sets"][f"17_N{n}"], d["ratios"][f"188_N{n}/17_N{n}"]
+        body.append(line(f"{n:,}".replace(",", "{,}"), 90, (a["mean"], a["sd"]), (b["mean"], b["sd"]), r["ratio"],
+                         np.hypot(r["sd_of_means"], r["test"])))
+    stat = {}
+    for a, stem in (("188", "mtx-l188"), ("17", "mtx-r16q1")):
+        docs = [json.loads((data / f"curves_v2/large_ft/{stem}-s{k}.json").read_text()) for k in (1, 2, 3)]
+        eps, n_bkg = np.asarray(docs[0]["eps_grid"], float), docs[0]["curves"]["bb_vs_cc"]["n_background"]
+        for e in (80, 85, 90, 95, 99):
+            i = int(np.argmin(np.abs(eps - e / 100)))
+            if abs(eps[i] - e / 100) > 1e-9:
+                raise SystemExit(f"FATAL: v2_readouts: the curves have no point at {e}%")
+            v = np.array([x["curves"]["bb_vs_cc"]["rejection"][i] for x in docs], float)
+            stat[a, e] = v.mean(), v.std(ddof=1), n_bkg
+    big = big_pairs(data)
+    for e in (80, 85, 90, 95, 99):
+        (m, s, n), (m2, s2, n2) = stat["188", e], stat["17", e]
+        rel = np.sqrt((s / m) ** 2 / 3 + (s2 / m2) ** 2 / 3 + m / n + m2 / n2)
+        body.append(line(r"\VProbeNTrain{}" if e == 80 else "", e, (m, s), (m2, s2), m / m2, m / m2 * rel))
+        if e == 90 and not (rf"{m / m2:.1f}\,$\pm$\,{m / m2 * rel:.1f}" == big["VBigRatioFtBbFullCoarse"] and
+                            [raw(m, s), raw(m2, s2)] == [big["VBigFtBbFull"], big["VBigFtBbCoarse"]]):
+            raise SystemExit(f"FATAL: v2_readouts: the ratio table at 90%: {body[-1]}, table C2 {big['VBigRatioFtBbFullCoarse']}")
+    return "\n".join((
+        r"\begin{table}\centering",
+        r"\caption{\textbf{Charm rejection after detailed and after coarse pretraining, at other sample sizes and efficiencies.} The networks are "
+        r"pretrained on JetClass-II with \Kfull{} classes or with \Kcoarse{} classes, which ignore quark flavor and give $X\to b\bar b$ and "
+        r"$X\to c\bar c$ one label. They are then fine-tuned on the given number of labeled jets to recognize the \Kfull{} classes. The bottom "
+        r"efficiency is the share of $X\to b\bar b$ jets kept, and the rejection is the inverse of the share of $X\to c\bar c$ jets kept, so "
+        r"higher is better. The ratio says how many times as many charm jets pass after pretraining on \Kcoarse{} classes. Rejections are the mean $\pm$ one standard "
+        r"deviation over \CapRuns. The uncertainty of the ratio combines the standard errors of both means with that of the "
+        r"test sample.}\label{tab:charmratio}",
+        r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{6pt}", r"\begin{tabular}{@{}rcccc@{}}", r"\toprule",
+        r"Labeled & Bottom & \multicolumn{2}{c}{Rejection of $X\to c\bar c$, pretrained with} & \\ \cmidrule(lr){3-4}",
+        r"jets & efficiency (\%) & \Kfull{} classes & \Kcoarse{} classes & Ratio \\", r"\midrule", *body[:2], r"\midrule", *body[2:],
+        r"\bottomrule", r"\end{tabular}", r"\end{table}", ""))
 
 
 FLAVOR_ABOVE = {(w, "flavf1", b) for w in ("Lin", "Attn") for b in ("flavf1r", "flavf0")}      # section 4.2, significant
@@ -588,28 +644,29 @@ def table(data: pathlib.Path, mem: dict, acc: dict, diffs: dict, R, ssl: dict | 
     gaps = ((r"\Kfull{} $-$ \Kcoarse{} classes", ("L188", "R16_Q1", "FullCoarse")),
             (r"random $-$ \Kmid{} classes", ("RAND", "R42_Q1", "RandMid")))
     body = []
-    for s, head in (("", r"\Kfull{} classes"), ("Lep", r"electron and muon decays counted as one class")):
+    for s, head in (("", r"\Kfull{} classes of JetClass-II"), ("Lep", r"\Kfull{} classes of JetClass-II, with electron and muon decays counted as one class")):
         body.append(rf"\midrule \multicolumn{{6}}{{@{{}}l}}{{\textit{{{head}}}}} \\")
         body += [f"{name[a]} & " + " & ".join(val(w, s, a) for w in cols) + r" \\" for a, _ in SETS]
         if ssl and not s:
             import v2_ssl
             body.append(f"{v2_ssl.SSL_LABEL} & " + " & ".join(cell(ssl[w]) if w in ssl else "--" for w in cols) + r" \\")
         if not s:
-            body.append("untrained & " + " & ".join([cell(lin0), cell(mlp0), "--", cell(init), "--"]) + r" \\")
+            body.append("untrained network & " + " & ".join([cell(lin0), cell(mlp0), "--", cell(init), "--"]) + r" \\")
         body += [f"{t} & " + " & ".join(diff(w, s, d) for w in cols) + r" \\" for t, d in gaps]
     if jc:
         diff_jc = lambda v, a, b: rf"${gap(v, a, b)[0]:.2f}$\,$\pm$\,{gap(v, a, b)[1]:.2f}"      # noqa: E731
-        body.append(r"\midrule \multicolumn{6}{@{}l}{\textit{JetClass}} \\")
+        body.append(r"\midrule \multicolumn{6}{@{}l}{\textit{Ten classes of JetClass}} \\")
         body += [f"{name[a]} & " + " & ".join(cell(jc[w][a]) if w in jc else "--" for w in cols) + r" \\" for a, _ in SETS]
         body += [f"{t} & " + " & ".join(diff_jc(jc[w], *d[:2]) if w in jc else "--" for w in cols) + r" \\" for t, d in gaps]
     return "\n".join((
         r"\begin{table}\centering",
-        r"\caption{Accuracy (\%) on the \Kfull{} JetClass-II classes for five ways of using the same pretrained "
-        r"networks. The upper block scores all \Kfull{} classes. The " + ("second" if jc else "lower") + r" block sums the scores of classes that differ "
-        r"only by exchanging electrons and muons. " + (r"The JetClass block gives the accuracy on its ten classes. " if jc else "") +
-        r"Differences are in percentage points, paired by seed for the nested "
-        r"label sets and unpaired for the \VRandWord{} random groupings (appendix~\ref{app:uncertainties})." +
-        (r" The class token of the self-supervised model is not trained." if ssl else "") + "}"
+        r"\caption{\textbf{Accuracy (\%) of the same networks in five tests.} Rows give the labels used in pretraining on JetClass-II. \CapNested{} \CapRandom" +
+        (r"\CapSsl" if ssl else "") + r"{} The untrained network keeps its random weights. The column heads name what each test reads. The linear probe, the MLP probe with one hidden layer and the "
+        r"attentive probe leave the network frozen, and fine-tuning trains it as a whole. All tests use \VProbeNTrain{} labeled jets of JetClass-II" +
+        (r" or \FtSizeESix{} of JetClass" if jc else "") + r". The second block adds the scores of classes that differ only by exchanging electrons and muons. "
+        r"Higher is better. " + (r"The class token of the self-supervised model is not trained, so it has no value there. " if ssl else "") +
+        r"Entries are the mean $\pm$ one standard deviation over \CapRunsRandom. Rows with a minus sign give differences in percentage points, "
+        r"for the nested sets between networks with the same seed.}"
         r"\label{tab:mlpgap}",
         r"\footnotesize\setlength{\tabcolsep}{4pt}", r"\begin{adjustbox}{max width=\textwidth}",
         r"\begin{tabular}{@{}lccccc@{}}", r"\toprule",

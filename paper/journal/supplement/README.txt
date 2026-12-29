@@ -33,12 +33,12 @@ measurements.csv   One value per trained model.
     JetClass-II and JetClass accuracy                  tables @tab:probes@, @tab:mlpgap@, @tab:attnsmall@ and @tab:size@, figures @fig:rankings@, @fig:finetune@ and @fig:probescaling@
     top tagging, quark-gluon                           tables @tab:probes@ and @tab:published@, figure @fig:probescaling@
     pretraining validation accuracy                    table @tab:auxmass@, the checkpoint used
-    background rejection at 90% signal efficiency      tables @tab:rejninety@ and @tab:flavrej@, figure @fig:boundary@
+    background rejection at 90% signal efficiency      tables @tab:bigrejection@ and @tab:flavrej@, figure @fig:boundary@
     signal efficiency at 1% background                 table @tab:rejninety@, figure @fig:rankings@
     JetClass recall                                    figure @fig:transfer@
     resonance benchmark                                table @tab:resonance@
     mass response and resolution                       table @tab:mass@
-    models with mass regression                        table @tab:auxmass@
+    models with a mass target                           table @tab:auxmass@
 
 pretraining_validation.csv   Accuracy on the validation jets after each pretraining epoch, in percent, on the classes of
     the model's own label set (figure @fig:validation@). Epochs are counted from one.

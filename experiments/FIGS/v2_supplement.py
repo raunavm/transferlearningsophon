@@ -22,9 +22,9 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 OUT = REPO / "paper/journal/supplement"
 LABELS = REPO / "configs/labelmaps"
 NAME = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes",
-        "RAND": "17 classes (random)", "FLAV_F0": "no flavor boundary", "FLAV_F1R": "random flavor boundary",
-        "FLAV_F1": "b-quark boundary", "L162_MASS": "162 classes + mass regression",
-        "R16_Q1_MASS": "17 classes + mass regression", "SCRATCH": "trained from scratch", "INIT": "untrained network",
+        "RAND": "17 classes (random)", "FLAV_F0": "17 classes, four-quark decays in one label", "FLAV_F1R": "17 classes, four-quark decays split at random",
+        "FLAV_F1": "17 classes, four-quark decays split by b quarks", "L162_MASS": "162 classes + mass target",
+        "R16_Q1_MASS": "17 classes + mass target", "SCRATCH": "trained from scratch", "INIT": "untrained network",
         "SOPHON": "Sophon (released)", "SOFTDROP": "soft-drop mass"}
 PAIRS = {"bb_vs_cc": "X->bb vs X->cc", "bbqq_vs_ccqq": "X->bbqq vs X->ccqq", "bc_vs_bq_cs": "X->bc vs X->bq, X->cs",
          "gg_vs_qq": "X->gg vs X->qq", "qcd_bb_vs_cc": "QCD bb vs cc", "qcd_b_vs_light": "QCD b vs light",

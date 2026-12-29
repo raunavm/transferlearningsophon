@@ -1,51 +1,51 @@
 \begin{table}\centering
-\caption{Pairwise discrimination on JetClass-II, with signal listed first in each column.
-The upper block gives background rejection at 90\% signal efficiency for binary linear probes.
-The remaining blocks give signal efficiency (\%) at 1\% background efficiency using the \Kfull-class scores
-of a linear probe on the class token, an attentive probe on the particle tokens and a fine-tuned network,
-each with \VProbeNTrain{} labeled jets and evaluated on the same test jets.
-The last column excludes jets containing a $b$ quark from the charm sample.
-Light QCD jets contain no $b$, $c$ or $s$ quark above the labeling threshold.
-QCD $b\bar b$ ($c\bar c$) jets contain at least two $b$ ($c$) quarks and no other heavy or strange quark.
-\ifdefined\VSslName The class token of the self-supervised model is not trained, so this model appears only in the two lower blocks.\fi}\label{tab:rejninety}
+\caption{\textbf{Signal efficiency at a background efficiency of 1\% for seven pairs of jet types.} Entries give the share (\%) of the signal jets kept when 1\% of the background
+jets pass, so higher is better. All tests learn the \Kfull{} classes of JetClass-II from \VProbeNTrain{} labeled jets and separate the two types of a column with the output probabilities.
+Rows give the labels used in pretraining on JetClass-II. \CapNested{} \CapRandom\CapSsl{} \CapFlavor{}
+QCD $b\bar b$ and $c\bar c$ jets contain at least two $b$ or two $c$ quarks and no other heavy or strange quark. QCD jets with $c$ contain no $b$ quark, and
+light QCD jets no $b$, $c$ or $s$ quark.
+The untrained network keeps its random weights.
+\ifdefined\VSslName The class token of the self-supervised model is not trained, so it has no row in the first block. \fi
+Entries are the mean $\pm$ one standard deviation over \CapRunsRandom.}\label{tab:rejninety}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
- & $X\to b\bar b$ & $X\to b\bar bqq$ & $X\to bc$ vs & $X\to gg$ & QCD $b\bar b$ & QCD with $b$ & QCD with $c$ \\
- & vs $c\bar c$ & vs $c\bar cqq$ & $bq$, $cs$ & vs $q\bar q$ & vs $c\bar c$ & vs light & vs light \\
+Signal & $X\to b\bar b$ & $X\to b\bar bqq$ & $X\to bc$ & $X\to gg$ & QCD $b\bar b$ & QCD with $b$ & QCD with $c$ \\
+Background & $X\to c\bar c$ & $X\to c\bar cqq$ & $X\to bq$, $cs$ & $X\to q\bar q$ & QCD $c\bar c$ & light QCD & light QCD \\
 \midrule
-\multicolumn{8}{@{}l}{\textit{Rejection at 90\% signal efficiency, binary linear probe}} \\
-\Kfull{} classes & \VRejNinetyTabBbFull & \VRejNinetyTabBbqqFull & \VRejNinetyTabBcFull & \VRejNinetyTabGgFull & \VRejNinetyTabQcdBbFull & \VRejNinetyTabQcdBFull & \VRejNinetyTabQcdCFull \\
-\Kres{} classes & \VRejNinetyTabBbRes & \VRejNinetyTabBbqqRes & \VRejNinetyTabBcRes & \VRejNinetyTabGgRes & \VRejNinetyTabQcdBbRes & \VRejNinetyTabQcdBRes & \VRejNinetyTabQcdCRes \\
-\Kmid{} classes & \VRejNinetyTabBbMid & \VRejNinetyTabBbqqMid & \VRejNinetyTabBcMid & \VRejNinetyTabGgMid & \VRejNinetyTabQcdBbMid & \VRejNinetyTabQcdBMid & \VRejNinetyTabQcdCMid \\
-\Kcoarse{} classes & \VRejNinetyTabBbCoarse & \VRejNinetyTabBbqqCoarse & \VRejNinetyTabBcCoarse & \VRejNinetyTabGgCoarse & \VRejNinetyTabQcdBbCoarse & \VRejNinetyTabQcdBCoarse & \VRejNinetyTabQcdCCoarse \\
-\Kcoarse{} classes (random) & \VRejNinetyTabBbRand & \VRejNinetyTabBbqqRand & \VRejNinetyTabBcRand & \VRejNinetyTabGgRand & \VRejNinetyTabQcdBbRand & \VRejNinetyTabQcdBRand & \VRejNinetyTabQcdCRand \\
-\midrule
-\multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, linear probe, \Kfull-class output}} \\
+\multicolumn{8}{@{}l}{\textit{Linear probe on the class token, frozen network}} \\
 \Kfull{} classes & \VEffOneLpBbFull & \VEffOneLpBbqqFull & \VEffOneLpBcFull & \VEffOneLpGgFull & \VEffOneLpQcdBbFull & \VEffOneLpQcdBFull & \VEffOneLpQcdCFull \\
 \Kres{} classes & \VEffOneLpBbRes & \VEffOneLpBbqqRes & \VEffOneLpBcRes & \VEffOneLpGgRes & \VEffOneLpQcdBbRes & \VEffOneLpQcdBRes & \VEffOneLpQcdCRes \\
 \Kmid{} classes & \VEffOneLpBbMid & \VEffOneLpBbqqMid & \VEffOneLpBcMid & \VEffOneLpGgMid & \VEffOneLpQcdBbMid & \VEffOneLpQcdBMid & \VEffOneLpQcdCMid \\
 \Kcoarse{} classes & \VEffOneLpBbCoarse & \VEffOneLpBbqqCoarse & \VEffOneLpBcCoarse & \VEffOneLpGgCoarse & \VEffOneLpQcdBbCoarse & \VEffOneLpQcdBCoarse & \VEffOneLpQcdCCoarse \\
 \Kcoarse{} classes (random) & \VEffOneLpBbRand & \VEffOneLpBbqqRand & \VEffOneLpBcRand & \VEffOneLpGgRand & \VEffOneLpQcdBbRand & \VEffOneLpQcdBRand & \VEffOneLpQcdCRand \\
 \midrule
-\multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, attentive probe, \Kfull-class output}} \\
+\multicolumn{8}{@{}l}{\textit{Attentive probe on the particle tokens, frozen network}} \\
 \Kfull{} classes & \VEffOneAttnBbFull & \VEffOneAttnBbqqFull & \VEffOneAttnBcFull & \VEffOneAttnGgFull & \VEffOneAttnQcdBbFull & \VEffOneAttnQcdBFull & \VEffOneAttnQcdCFull \\
 \Kres{} classes & \VEffOneAttnBbRes & \VEffOneAttnBbqqRes & \VEffOneAttnBcRes & \VEffOneAttnGgRes & \VEffOneAttnQcdBbRes & \VEffOneAttnQcdBRes & \VEffOneAttnQcdCRes \\
 \Kmid{} classes & \VEffOneAttnBbMid & \VEffOneAttnBbqqMid & \VEffOneAttnBcMid & \VEffOneAttnGgMid & \VEffOneAttnQcdBbMid & \VEffOneAttnQcdBMid & \VEffOneAttnQcdCMid \\
 \Kcoarse{} classes & \VEffOneAttnBbCoarse & \VEffOneAttnBbqqCoarse & \VEffOneAttnBcCoarse & \VEffOneAttnGgCoarse & \VEffOneAttnQcdBbCoarse & \VEffOneAttnQcdBCoarse & \VEffOneAttnQcdCCoarse \\
 \Kcoarse{} classes (random) & \VEffOneAttnBbRand & \VEffOneAttnBbqqRand & \VEffOneAttnBcRand & \VEffOneAttnGgRand & \VEffOneAttnQcdBbRand & \VEffOneAttnQcdBRand & \VEffOneAttnQcdCRand \\
+\multicolumn{8}{@{}l}{\Kcoarse{} classes, four-quark decays} \\
+\quad in one label & \VEffOneAttnBbFlavZero & \VEffOneAttnBbqqFlavZero & \VEffOneAttnBcFlavZero & \VEffOneAttnGgFlavZero & \VEffOneAttnQcdBbFlavZero & \VEffOneAttnQcdBFlavZero & \VEffOneAttnQcdCFlavZero \\
+\quad split at random & \VEffOneAttnBbFlavOneR & \VEffOneAttnBbqqFlavOneR & \VEffOneAttnBcFlavOneR & \VEffOneAttnGgFlavOneR & \VEffOneAttnQcdBbFlavOneR & \VEffOneAttnQcdBFlavOneR & \VEffOneAttnQcdCFlavOneR \\
+\quad split by $b$ quarks & \VEffOneAttnBbFlavOne & \VEffOneAttnBbqqFlavOne & \VEffOneAttnBcFlavOne & \VEffOneAttnGgFlavOne & \VEffOneAttnQcdBbFlavOne & \VEffOneAttnQcdBFlavOne & \VEffOneAttnQcdCFlavOne \\
 \ifdefined\VSslName
 \VSslName{} & \VEffOneAttnBbSsl & \VEffOneAttnBbqqSsl & \VEffOneAttnBcSsl & \VEffOneAttnGgSsl & \VEffOneAttnQcdBbSsl & \VEffOneAttnQcdBSsl & \VEffOneAttnQcdCSsl \\
 \fi
-untrained & \VEffOneAttnBbInit & \VEffOneAttnBbqqInit & \VEffOneAttnBcInit & \VEffOneAttnGgInit & \VEffOneAttnQcdBbInit & \VEffOneAttnQcdBInit & \VEffOneAttnQcdCInit \\
+untrained network & \VEffOneAttnBbInit & \VEffOneAttnBbqqInit & \VEffOneAttnBcInit & \VEffOneAttnGgInit & \VEffOneAttnQcdBbInit & \VEffOneAttnQcdBInit & \VEffOneAttnQcdCInit \\
 \midrule
-\multicolumn{8}{@{}l}{\textit{Signal efficiency (\%) at 1\% background efficiency, fine-tuned, \Kfull-class output}} \\
+\multicolumn{8}{@{}l}{\textit{Fine-tuned}} \\
 \Kfull{} classes & \VEffOneFtBbFull & \VEffOneFtBbqqFull & \VEffOneFtBcFull & \VEffOneFtGgFull & \VEffOneFtQcdBbFull & \VEffOneFtQcdBFull & \VEffOneFtQcdCFull \\
 \Kres{} classes & \VEffOneFtBbRes & \VEffOneFtBbqqRes & \VEffOneFtBcRes & \VEffOneFtGgRes & \VEffOneFtQcdBbRes & \VEffOneFtQcdBRes & \VEffOneFtQcdCRes \\
 \Kmid{} classes & \VEffOneFtBbMid & \VEffOneFtBbqqMid & \VEffOneFtBcMid & \VEffOneFtGgMid & \VEffOneFtQcdBbMid & \VEffOneFtQcdBMid & \VEffOneFtQcdCMid \\
 \Kcoarse{} classes & \VEffOneFtBbCoarse & \VEffOneFtBbqqCoarse & \VEffOneFtBcCoarse & \VEffOneFtGgCoarse & \VEffOneFtQcdBbCoarse & \VEffOneFtQcdBCoarse & \VEffOneFtQcdCCoarse \\
 \Kcoarse{} classes (random) & \VEffOneFtBbRand & \VEffOneFtBbqqRand & \VEffOneFtBcRand & \VEffOneFtGgRand & \VEffOneFtQcdBbRand & \VEffOneFtQcdBRand & \VEffOneFtQcdCRand \\
+\multicolumn{8}{@{}l}{\Kcoarse{} classes, four-quark decays} \\
+\quad in one label & \VEffOneFtBbFlavZero & \VEffOneFtBbqqFlavZero & \VEffOneFtBcFlavZero & \VEffOneFtGgFlavZero & \VEffOneFtQcdBbFlavZero & \VEffOneFtQcdBFlavZero & \VEffOneFtQcdCFlavZero \\
+\quad split at random & \VEffOneFtBbFlavOneR & \VEffOneFtBbqqFlavOneR & \VEffOneFtBcFlavOneR & \VEffOneFtGgFlavOneR & \VEffOneFtQcdBbFlavOneR & \VEffOneFtQcdBFlavOneR & \VEffOneFtQcdCFlavOneR \\
+\quad split by $b$ quarks & \VEffOneFtBbFlavOne & \VEffOneFtBbqqFlavOne & \VEffOneFtBcFlavOne & \VEffOneFtGgFlavOne & \VEffOneFtQcdBbFlavOne & \VEffOneFtQcdBFlavOne & \VEffOneFtQcdCFlavOne \\
 \ifdefined\VSslName
 \VSslName{} & \VEffOneFtBbSsl & \VEffOneFtBbqqSsl & \VEffOneFtBcSsl & \VEffOneFtGgSsl & \VEffOneFtQcdBbSsl & \VEffOneFtQcdBSsl & \VEffOneFtQcdCSsl \\
 \fi

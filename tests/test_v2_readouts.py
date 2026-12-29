@@ -188,7 +188,7 @@ def test_the_lepton_pairs_of_the_discussion():
 def test_the_untrained_control_and_the_flavor_boundaries_after_fine_tuning(built):
     out = built[0]
     assert (out["VReadEffAttnBbInit"], out["VReadEffAttnBbCoarse"]) == ("37.8", "93.7")
-    assert [out[f"VReadEffFtBb{w}"].split(r"\,")[0] for w in ("FlavZero", "FlavOneR", "FlavOne")] == ["94.88", "95.19", "95.99"]
+    assert [out[f"VEffOneFtBb{w}"].split(r"\,")[0] for w in ("FlavZero", "FlavOneR", "FlavOne")] == ["94.9", "95.2", "96.0"]
 
 
 def test_the_ranking_of_the_flavor_boundaries(tmp_path):
@@ -230,9 +230,19 @@ def test_the_range_of_the_charm_acceptance(tmp_path):
         VR.big_range(tmp_path)
 
 
+def test_the_charm_ratio_at_other_sizes_and_efficiencies(tmp_path):
+    """One row per sample size at 90% efficiency and per efficiency on the largest sample; the largest sample's 90% row is
+    table C2's ratio (the build stops otherwise)."""
+    rows = [ln.removesuffix(r" \\").split(" & ") for ln in VR.ratio_table(DATA).splitlines() if r"\,$\pm$\," in ln]
+    assert [(r[0], r[1]) for r in rows] == [("10{,}000", "90"), ("100{,}000", "90"), (r"\VProbeNTrain{}", "80"),
+                                            *(("", e) for e in ("85", "90", "95", "99"))]
+    assert rows[2][4].startswith("4.5") and [r[4] for r in rows if r[1] != "80"] == [r"5.1\,$\pm$\,0.7", r"4.7\,$\pm$\,0.5", r"3.6\,$\pm$\,0.6", r"3.6\,$\pm$\,0.3",
+                                    r"3.4\,$\pm$\,0.2", r"2.2\,$\pm$\,0.1"]
+
+
 def _big_rows(tex: str) -> dict:
     body = tex[tex.index(r"\midrule"):]
-    return {ln.split(" & ")[0]: ln.removesuffix(r" \\").split(" & ")[1:] for ln in body.splitlines() if ln.endswith(r" \\")}
+    return {ln.split(" & ")[0]: ln.removesuffix(r" \\").split(" & ")[1:] for ln in body.splitlines() if ln.endswith(r" \\") and " & " in ln}
 
 
 SCRATCH_ROW, RATIO_ROW = "trained from scratch", r"\Kfull{} / \Kcoarse{} classes"
@@ -262,8 +272,8 @@ def test_the_table_of_the_rejections_on_the_large_samples(built, tmp_path):
                          if k != "untrained" or r != "fine-tuned"})
     (tmp_path / "large_pairs/rejection.json").write_text(json.dumps(doc))
     more, new = _big_rows(VR.big_table(tmp_path)), "1{,}234\\,$\\pm$\\,6"
-    assert list(more) == [*names, "no flavor boundary", "random flavor boundary", r"\mbox{$b$-quark} boundary", "untrained",
+    assert list(more) == [*names, *(rf"\quad {w}" for w in ("in one label", "split at random", "split by $b$ quarks")), "untrained network",
                           SCRATCH_ROW, RATIO_ROW]
-    assert more["untrained"] == [new, new, "--"] * 2 and more["no flavor boundary"] == [new] * 6
+    assert more["untrained network"] == [new, new, "--"] * 2 and more[r"\quad in one label"] == [new] * 6
     assert {"VBigAttnBbInit", "VBigFtQbFlavOne", "VBigLinBbFlavOneR", "VBigFtBbFlavZero"} <= set(VR.big_pairs(tmp_path))
     assert [out[f"VBigRatio{k}"] for k in ("LinBbFlavOneROne", "LinBbMidRand")] == ["2.6", "2.3"]                # section 4.2

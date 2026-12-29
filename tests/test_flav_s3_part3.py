@@ -286,6 +286,7 @@ def test_the_third_runs_cells_are_the_other_runs_recipe():
 def test_the_efficiencies_take_the_third_runs(tmp_path):
     """Table A3's lower block: mean and SD of three runs once every product is there, of two before."""
     import v2_readouts as VR
+    from v2_rev38 import PAIRS
     d = tmp_path / "v2"
     eff = {m: 0.90 + 0.01 * int(m[-1]) for a in THIRD for m in [*RUNS[a], THIRD[a]]}
     def curves(models):
@@ -293,13 +294,13 @@ def test_the_efficiencies_take_the_third_runs(tmp_path):
             for rel in VR.EFF_DIRS.values():
                 f = d / rel / f"{m}.json"
                 f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_text(json.dumps({"curves": {"bb_vs_cc": {VR.EFF_KEY: eff[m]}}}))
-    curves(m for a in THIRD for m in RUNS[a])
-    assert VR.flavor(d, RUNS)["VReadEffFtBbFlavZero"] == VR.cell([91.0, 92.0])
+                f.write_text(json.dumps({"curves": {p: {VR.EFF_KEY: eff.get(m, 0.9), "label_sha256": "x"} for p, _ in PAIRS}}))
+    curves(["mtx-l188-s1", *(m for a in THIRD for m in RUNS[a])])
+    assert VR.flavor(d, RUNS)["VEffOneFtBbFlavZero"] == r"91.5\,$\pm$\,0.7"
     shutil.copytree(DATA / "e38", d / "e38")
     _products(d, THIRD.values())
     curves(THIRD.values())
-    assert VR.flavor(d, RUNS)["VReadEffAttnBbFlavOne"] == VR.cell([91.0, 92.0, 93.0])
+    assert VR.flavor(d, RUNS)["VEffOneAttnBbFlavOne"] == r"92.0\,$\pm$\,1.0"
 
 
 def test_the_pretraining_hours_and_gpu_types_count_the_third_runs(tmp_path):

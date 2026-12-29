@@ -4,6 +4,9 @@
 ($b$, $c$ or light), and \Kcoarse{} ignore quark flavor.}
 \newcommand{\CapRandom}{The random groupings sort the decays into \Kcoarse{} classes at random.}
 \newcommand{\CapSsl}{\ifdefined\VSslName{} The self-supervised model uses no labels.\fi}
+\newcommand{\CapFlavor}{The flavor-boundary groupings have \Kcoarse{} classes, give $X\to b\bar b$ and $X\to c\bar c$ one label, and differ in how they
+label the four-quark decays. Their random split keeps decays together that differ only in $b$ and $c$.}
+\newcommand{\CapLight}{Light QCD jets contain no $b$, $c$ or $s$ quark.}
 \newcommand{\CapRuns}{\VRunsWord{} pretraining seeds}
 \newcommand{\CapRunsRandom}{\CapRuns{} or the \VRandWord{} random groupings}
 \newcommand{\FigOneCaption}{\textbf{The four nested label sets.} The circles show eight simulated jets of JetClass-II and mark the jet radius. Dots are the
@@ -41,3 +44,42 @@ the mean of the particle tokens (c,d), so models should be compared within a pan
 \ifdefined\VSslName The class token of the self-supervised model is not trained, so it has no row in (a,b). \fi
 Panels (e,f) use a linear probe on the frozen class token and fine-tuning, both on \FtSizeESix{} labeled jets of JetClass, and compare networks with the same seed.
 Open symbols mark frozen networks and filled symbols fine-tuned ones. Error bars show one standard deviation over \CapRunsRandom{} and disappear behind the symbol where they are smaller.}
+% Appendix figure captions
+\newcommand{\FigValidationCaption}{\textbf{Accuracy during pretraining.} Each curve follows networks pretrained on JetClass-II with the labels named in the legend, and the
+accuracy is the share of validation jets that receive the correct one of these labels. The heights of the curves are therefore not comparable, because the label sets differ in
+number and kind of classes. Jets are weighted as in the training. The mass target adds the jet mass as a second quantity to predict.
+The shading marks the last ten epochs, from which the best network is kept.
+\ifdefined\VSslName The self-supervised model predicts no labels and is not shown. \fi
+Bands show one standard deviation over \VRunsWord{} pretraining seeds, the \VRandWord{} random groupings or the \VMassRunsWord{} seeds with a mass target.}
+\newcommand{\FigProbeSizeCaption}{\textbf{Accuracy of the linear probe with fewer labeled jets.} Colors give the labels used in pretraining on JetClass-II. \CapNested{}
+The linear probe reads the class token of the frozen network and is trained on the number of labeled jets on the horizontal axis. Panel (c) separates
+top-quark jets from QCD jets and panel (d) quark jets from gluon jets, up to their full training samples. Higher is better. Lower panels show the difference to the
+model pretrained on \Kfull{} classes with the same seed. Bands show one standard deviation over \CapRuns.}
+\newcommand{\FigAttentiveCaption}{\textbf{Charm rejection of the attentive probe over a range of bottom efficiencies.} The efficiency is the share of $X\to b\bar b$ jets that a
+tagger keeps and the rejection the inverse of the share of $X\to c\bar c$ jets it keeps, so higher curves are better.
+Colors give the labels used in pretraining on JetClass-II. The attentive probe reads the particle tokens of the frozen network and learns the \Kfull{} classes from
+\VProbeNTrain{} labeled jets. \CapNested{} \CapRandom{} \CapFlavor{}
+Lower panels show each curve divided by the mean for \Kfull{} classes. Vertical lines mark 90\% efficiency.
+Bands show one standard deviation over \CapRunsRandom. Lines without a band in (b) repeat the means of (a).}
+\newcommand{\FigPairsCaption}{\textbf{Background rejection for three further pairs of jet types.} The first type in each title is the signal. The efficiency is the share of signal jets that a
+tagger keeps and the rejection the inverse of the share of background jets it keeps, so higher curves are better. Colors give the labels used in pretraining on JetClass-II.
+For each pair, a linear probe on the frozen class token is trained on these jets alone. \CapNested{} \CapRandom{} The decay $X\to YY$ proceeds through
+two lighter resonances, and $q$ is an up or down quark. The QCD jets in (c) contain at least two $b$ or at least two $c$ quarks and no other heavy or strange quark.
+Lower panels show each curve divided by the mean for \Kfull{} classes. Bands show one standard deviation over \CapRunsRandom. Curves begin where at least \MlstMinBkgPass{}
+background jets pass.}
+\newcommand{\FigUmapCaption}{\textbf{The jets as the frozen networks see them.} Each panel is a map of the class tokens of the same test jets, \MlstUmapJetsPerGroup{} of each type, for a network
+pretrained on JetClass-II with the label set in the title. The method UMAP~\cite{umap} places jets with similar class tokens close together. Only the grouping of the points has a meaning, so
+the axes have no units. \CapNested{} Each panel shows one network.}
+\newcommand{\FigResonanceCaption}{\textbf{Resonance selection over all background efficiencies.} A small network on the class token of the frozen network separates $X\to b\bar b$ (a) or
+$X\to bs$ (b) jets from QCD jets with a jet mass of \XbxWindowLo{} to \XbxWindowHi~GeV. The signal efficiency is the share of resonance jets kept and the background efficiency
+that of QCD jets, so higher curves are better. Colors give the labels used in pretraining on JetClass-II. \CapNested{} \CapRandom{}
+Lower panels show each curve divided by the mean for \Kfull{} classes. Vertical lines mark a background efficiency of \VXbxEpsB\%.
+Bands show one standard deviation over \CapRunsRandom.}
+\newcommand{\FigUmapMassCaption}{\textbf{The jets as the frozen networks see them, with and without a mass target.} Each panel is a map of the class tokens of the same test jets for a network
+pretrained on JetClass-II with the labels in the title, alone (a,c) or together with the jet mass (b,d). The method UMAP~\cite{umap} places jets with similar class tokens close together.
+Only the grouping of the points has a meaning, so the axes have no units. \Kres{} classes merge all QCD jets, and \Kcoarse{} also ignore quark flavor. Each panel shows one network.}
+\newcommand{\FigMassSizeCaption}{\textbf{Accuracy with and without a mass target for each number of labeled jets.} The networks are pretrained on JetClass-II with the labels named in the legend,
+alone (solid) or together with the jet mass (dashed). \Kres{} classes merge all QCD jets, and \Kcoarse{} also ignore quark flavor. They are then fine-tuned (a,b, filled symbols) or used frozen
+with a linear probe on the class token (c,d, open symbols), on the \Kfull{} classes of JetClass-II or the ten classes of JetClass. Higher is better.
+Upper bands show one standard deviation over \VRunsWord{} pretraining seeds without or \VMassRunsWord{} with the mass target. Lower panels show the accuracy with minus that without the mass target,
+and their bands combine both standard deviations with the uncertainty of the test sample.}
