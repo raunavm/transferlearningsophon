@@ -113,8 +113,8 @@ spec:
           CELL=""
           echo "XBX SCRATCH xbb s2 COMPLETE"
         resources:
-          requests: { memory: "64Gi", cpu: "4", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
-          limits:   { memory: "64Gi", cpu: "4", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+          requests: { memory: "64Gi", cpu: "3", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+          limits:   { memory: "64Gi", cpu: "3", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
         volumeMounts:
         - { name: data, mountPath: /data }
         - { name: dshm, mountPath: /dev/shm }

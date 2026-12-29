@@ -44,7 +44,7 @@ BAD_NODES = ("ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", 
 # a training file holds 500,000 jets, ~6 GB padded; a loader process keeps one and prepares the next (scratch has two
 # processes and was OOM-killed at 32Gi, 29 Dec)
 REQ = {"stage": {"memory": "48Gi", "cpu": "4"}, "x": {"memory": "32Gi", "cpu": "3"}, "fit": {"memory": "32Gi", "cpu": "4"},
-       "scratch": {"memory": "64Gi", "cpu": "4"}}
+       "scratch": {"memory": "64Gi", "cpu": "3"}}
 
 # the extractions stay off the cards the from-scratch runs wait for in us-west (user, 29 Dec: those runs come first)
 SPARE_GPU = ("NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Quadro-RTX-8000", "NVIDIA-TITAN-Xp")
@@ -128,9 +128,9 @@ def finish(kind: str, text: str) -> str:
 
 
 def on_a100(text: str, name: str, owner: str | None = None) -> str:
-    """The run from the A100 queue, us-central too, 3 CPUs. The lock keeps its own name unless `owner` is given."""
+    """The run from the A100 queue, us-central too. The lock keeps its own name unless `owner` is given."""
     base = yaml.safe_load(text)["metadata"]["name"]
-    text = text.replace(base, name).replace('nvidia.com/gpu: "1"', 'nvidia.com/a100: "1"').replace('cpu: "4"', 'cpu: "3"')
+    text = text.replace(base, name).replace('nvidia.com/gpu: "1"', 'nvidia.com/a100: "1"')
     text = text.replace('values: ["us-west"]', 'values: ["us-west", "us-central"]')
     text, n = re.subn(r"\n\s+- key: nvidia\.com/gpu\.product\n\s+operator: In\n\s+values: \[[^\]]*\]", "", text)
     assert n == 1
