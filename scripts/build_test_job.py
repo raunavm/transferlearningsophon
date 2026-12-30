@@ -61,6 +61,7 @@ spec:
           git rev-parse HEAD
           pip install --no-cache-dir -q pytest pyarrow scikit-learn matplotlib==3.10.7 mplhep==0.4.1 pymupdf==1.26.7 || exit 1
           python3 -c "import sys, torch, weaver; print(sys.version.split()[0], torch.__version__, weaver.__file__)"
+          export OMP_NUM_THREADS=4     # not a thread per core of the node: they wait for each other under the CPU limit
           python3 -m pytest {target} -q -p no:cacheprovider -rfE > ${{OUT}}/pytest.txt 2>&1
           echo "pytest rc=$?"
           grep -E '^(FAILED|ERROR) ' ${{OUT}}/pytest.txt | cut -c1-400 | head -300
