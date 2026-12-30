@@ -4841,7 +4841,7 @@ xbx-ext-angle-raunav,2026-12-29T22:20Z,done (8 models; apply again when more fea
 render-checkpoint-25d0d2c-raunav,2026-12-29T22:20Z,running,render of the paper again (first pod lost during the installation),experiments/FIGS/k8s/job-render-checkpoint-25d0d2c-raunav.yaml
 mtx2-tests-gm4-1cf46cd-raunav,2026-12-29T22:23Z,failed (node went down; repeated as gm6),generator matching: training and exact resume,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm4-1cf46cd-raunav.yaml
 mtx2-tests-gm5-7e3b6db-raunav,2026-12-29T22:32Z,running,"exported branches, without gradients",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm5-7e3b6db-raunav.yaml
-mtx2-l188gen-s1-trial1-any-raunav,2026-12-29T22:36Z,running,"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its A100 copy; any card of 24 GB or more)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-any-raunav.yaml
+mtx2-l188gen-s1-trial1-any-raunav,2026-12-29T22:36Z,done (trial passed; stopped in its second epoch),"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its A100 copy; any card of 24 GB or more)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-any-raunav.yaml
 mtx2-tests-gm6-de4affe-raunav,2026-12-29T22:36Z,done (1 passed),generator matching: training and exact resume (gm4 lost its node),experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm6-de4affe-raunav.yaml
 mtx2-tests-gm7-de4affe-raunav,2026-12-29T22:36Z,done (46 passed),job specs after the smaller requests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm7-de4affe-raunav.yaml
 mtx2-tests-ge1-22ef84d-raunav,2026-12-29T22:37Z,failed (26, mistakes in the new test; repeated as ge3),evaluation jobs of the generator matching runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge1-22ef84d-raunav.yaml
