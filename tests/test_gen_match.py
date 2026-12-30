@@ -266,6 +266,13 @@ def test_the_exported_branches_are_the_runs_own(gen_data, tmp_path):
     assert (cont / "net_epoch-76_state.pt").stat().st_mtime_ns == before
 
 
+def test_the_diagnostic_batch_is_only_cut_in_half():
+    X, y = {"a": torch.arange(12.).view(6, 2)}, {"l": torch.arange(6)}
+    d = pv.halved({"pieces": [(X, y), ({"a": X["a"][:5]}, {"l": y["l"][:5]})], "definition": {"pieces": 2, "piece_jets": 6}})
+    assert [len(p[1]["l"]) for p in d["pieces"]] == [3, 3, 3, 2] and d["definition"] == {"pieces": 4, "piece_jets": 3}
+    assert torch.equal(torch.cat([p[0]["a"] for p in d["pieces"][:2]]), X["a"])
+
+
 def test_the_options_belong_together(tmp_path):
     ns = pv.build_parser().parse_args(["--seed", "1", "--out", "x", "--data-train", "a", "--data-val", "b",
                                        "--data-config", "c", "--network-config", "n", "--samples-per-epoch", "1",

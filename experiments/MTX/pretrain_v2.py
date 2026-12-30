@@ -694,6 +694,17 @@ def load_or_build_diag(out: pathlib.Path, ds_val, piece: int, torch_seed: int) -
     return diag
 
 
+def halved(diag: dict) -> dict:
+    """The same diagnostic batch in pieces of half the size (the matching loss then ranks half as many partners)."""
+    pieces = []
+    for X, y in diag["pieces"]:
+        n = len(next(iter(X.values())))
+        h = (n + 1) // 2
+        pieces += [tuple({k: v[i:i + h] for k, v in d.items()} for d in (X, y)) for i in range(0, n, h)]
+    return {"pieces": pieces, "definition": dict(diag["definition"], pieces=len(pieces),
+                                                 piece_jets=(diag["definition"]["piece_jets"] + 1) // 2)}
+
+
 def diag_params(model) -> list:
     """The trunk the gradient diagnostic differentiates: every parameter of the model except
     the output layer (the last layer of the fc head, whose rows are the class nodes and, in
@@ -1023,6 +1034,8 @@ def main(argv=None) -> int:
     diag = None                     # read before the training stream exists; its draw has its own generator
     if _GRAD_DIAG:
         diag = load_or_build_diag(out, ds_val, a.batch_size, epoch_seed(seeds["dropout"], "grad-diag", 0))
+        if kind == "genmatch":      # its two terms in float32 take over 22 GiB at 512 jets; half the piece fits 24 GB cards
+            diag = halved(diag)
     ds_train = train_stream(a, side, seeds)
 
     model, loss_func = make_model(a, kind, data_config, seeds, dev)
