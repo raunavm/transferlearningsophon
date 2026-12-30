@@ -874,7 +874,7 @@ SSL_SEARCH_EXT = {("jc2b", 1_000_000): ("3e-4", "1e-3"), ("jc2b", 300_000): ("3e
                   ("jc2b", 10_000): ("1e-2",), ("jc2b", 30_000): ("3e-3",)}
 SSL_ROW_RATE = {("jc1", 1_000): "1e-3", ("jc1", 3_000): "3e-3", ("jc1", 10_000): "1e-3", ("jc1", 100_000): "1e-3",
                 ("jc1", 300_000): "3e-4", ("jc1", 1_000_000): "1e-4", ("jc2b", 1_000_000): "3e-4", ("jc2b", 100_000): "1e-3",
-                ("jc2b", 300_000): "3e-4", ("jc2b", 10_000): "3e-3", ("jc2b", 1_000): "3e-3"}
+                ("jc2b", 300_000): "3e-4", ("jc2b", 10_000): "3e-3", ("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2"}
 # rows the read-out leaves out while their cells run; () for the paper. With any, the read-out is SSL_METRICS' draft file
 SSL_NOT_READ = tuple(row for row in SSL_SEARCH_START if row[1] != 1_000_000)
 # The rehearsal of the self-supervised path on small samples (scripts/ssl_rehearsal.py, configs/arms/ssl_rehearsal.json):
