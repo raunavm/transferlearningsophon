@@ -4842,7 +4842,7 @@ render-checkpoint-25d0d2c-raunav,2026-12-29T22:20Z,running,render of the paper a
 mtx2-tests-gm4-1cf46cd-raunav,2026-12-29T22:23Z,failed (node went down; repeated as gm6),generator matching: training and exact resume,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm4-1cf46cd-raunav.yaml
 mtx2-tests-gm5-7e3b6db-raunav,2026-12-29T22:32Z,running,"exported branches, without gradients",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm5-7e3b6db-raunav.yaml
 mtx2-l188gen-s1-trial1-any-raunav,2026-12-29T22:36Z,running,"generator matching: short trial (tag mtx-gmt.1; same folder and lock as its A100 copy; any card of 24 GB or more)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-trial1-any-raunav.yaml
-mtx2-tests-gm6-de4affe-raunav,2026-12-29T22:36Z,running,generator matching: training and exact resume (gm4 lost its node),experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm6-de4affe-raunav.yaml
+mtx2-tests-gm6-de4affe-raunav,2026-12-29T22:36Z,done (1 passed),generator matching: training and exact resume (gm4 lost its node),experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm6-de4affe-raunav.yaml
 mtx2-tests-gm7-de4affe-raunav,2026-12-29T22:36Z,done (46 passed),job specs after the smaller requests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm7-de4affe-raunav.yaml
 mtx2-tests-ge1-22ef84d-raunav,2026-12-29T22:37Z,failed (26, mistakes in the new test; repeated as ge3),evaluation jobs of the generator matching runs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge1-22ef84d-raunav.yaml
 mtx2-tests-ge2-22ef84d-raunav,2026-12-29T22:37Z,out of memory in the old export test after 86 passed; repeated in part as ge4,"resonance fits, large samples after the generator matching additions",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge2-22ef84d-raunav.yaml
@@ -4854,3 +4854,7 @@ xbx-ext-fit-r42q1-s2-raunav,2026-12-30T00:06Z,running,probes of r42q1-s2 on the 
 mtx2-tests-gn1-4b410d4-raunav,2026-12-30T00:06Z,running,"matching runs train and resume exactly, diagnostic in half pieces",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gn1-4b410d4-raunav.yaml
 mtx2-tests-gn2-4b410d4-raunav,2026-12-30T00:06Z,done (61 passed),"guard, diagnostic, specs",experiments/MTX/k8s/v2/tests/job-mtx2-tests-gn2-4b410d4-raunav.yaml
 ft-budget-jc2b-score-raunav,2026-12-30T00:20Z,running,"scoring of five trained small-sample cells (search 3e3, 1e3 twice, 3e4 and one more; no training)",experiments/FT/k8s/budget/job-ft-budget-jc2b-score-raunav.yaml
+xbx-ext-fit-mpmcfm-s2-raunav,2026-12-30T00:20Z,running,probes of mpmcfm-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-mpmcfm-s2-raunav.yaml
+xbx-ext-fit-r42q1-s1-raunav,2026-12-30T00:29Z,running,probes of r42q1-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-r42q1-s1-raunav.yaml
+xbx-ext-fit-mpmcfm-s1-raunav,2026-12-30T00:36Z,running,probes of mpmcfm-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-mpmcfm-s1-raunav.yaml
+xbx-ext-fit-l162-s3-raunav,2026-12-30T00:38Z,running,probes of l162-s3 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l162-s3-raunav.yaml
