@@ -1429,6 +1429,8 @@ GEN_BAD_NODES = ("ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.ne
 GEN_TRIAL_EPOCHS, GEN_TRIAL_SAMPLES = 3, 1_024_000
 # measured on the self-supervised runs: 2 to 3 CPUs, 24 GiB of their own memory (the rest was page cache)
 GEN_JOB = dict(cpu="3", cpu_limit="3600m", mem="36Gi", bad_nodes=GEN_BAD_NODES)
+# measured 30 Dec on the first of these runs (A100): at its CPU limit about half of the time, GPU 58% busy
+GEN_FAST = dict(cpu="4", cpu_limit="4800m")
 GEN_SMALL = dict(cpu="1", cpu_limit="1200m", mem="32Gi")     # queue any, the trial: whether it works, not how fast
 # One pod at a time per run directory. The holder rewrites LOCK every 30 s; a pod that finds one waits 100 s: a LOCK
 # that changed has a live holder and the pod leaves (exit HALT ends its Job), one that did not is a dead pod's.
@@ -1475,7 +1477,7 @@ def gen_specs(tag: str, runs=(1, 2, 3), queues=("a100",), trial: bool = False) -
                     name, [v2_script(arm, r, **kw)], gpus, tag,
                     f"v2 PRETRAINING -- {arm['num_classes']} classes and generator matching, run {r} (master seed {r})"
                     f"{', short trial' if trial else ''}, queue {q}.",
-                    pre=pre, regions=regions, resource=resource, priority=priority, **(GEN_JOB | GEN_SMALL if q == "any" else GEN_JOB))
+                    pre=pre, regions=regions, resource=resource, priority=priority, **(GEN_JOB | (GEN_SMALL if q == "any" else {} if q == "gpu" else GEN_FAST)))
     return out
 
 
