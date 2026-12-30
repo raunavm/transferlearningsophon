@@ -44,6 +44,7 @@ spec:
           git clone --depth 1 --branch "${REPO_REF}" https://github.com/raunavm/transferlearningsophon.git /workspace/transferlearningsophon
           cd /workspace/transferlearningsophon
           pip install --no-cache-dir -q pyarrow==25.0.1 || exit 1
+          export OMP_NUM_THREADS=1
           mkdir -p /data/results/mtx_v2/smoke/mtx-l188gen-s1-trial1
           nvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,utilization.gpu --format=csv -l 15 >> /data/results/mtx_v2/smoke/mtx-l188gen-s1-trial1/gpu.csv 2>&1 &
           (

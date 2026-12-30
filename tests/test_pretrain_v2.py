@@ -1306,8 +1306,17 @@ def test_a_commit_allowed_to_resume_has_this_training_code():
         # masked-particle branch's return line (18 Dec smoke gates) are not training code
         summary = ('-        f = {k: (v.item() if hasattr(v, "item") else v) for k, v in acc.items()}',
                    '-                    "id_acc": f["id_correct"] / max(f["n_drop"], 1), "n_jets": int(f["n"])}')
+        # generator matching (29 Dec): one more objective beside the others. These lines were extended by its name or its
+        # options; for "classification" each still does what it did
+        gen_match = ('-  plus --mass-lambda 5.0 (mass arch) or --mpm [--mpm-mask-rate R] (self-supervised arch).',
+                     '-OBJECTIVES = ("classification", "mass", "mpm")',
+                     '-                 select_on="acc"):',
+                     '-        self.label = data_config.label_names[0] if kind == "classification" else None',
+                     '-    the mass-output model, the mass node) and, for the self-supervised model, its decoder.',
+                     '-               "mpm_mask_rate", "deterministic", "select_on", "keep_checkpoints")',
+                     '-    """classification, mass or mpm, with the environment the mass and self-supervised')
         assert all(("recipe" in ln or "numerics" in ln or "write_json(rpath" in ln or "return EXIT_HALT" in ln
-                    or ln.strip() == "-" or ln in summary) for ln in removed), removed
+                    or ln.strip() == "-" or ln in summary + gen_match) for ln in removed), removed
 
 
 def test_classification_runs_never_load_the_masked_particle_code():

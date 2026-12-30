@@ -1461,10 +1461,12 @@ def gen_specs(tag: str, runs=(1, 2, 3), queues=("a100",), trial: bool = False) -
         for r in ((1,) if trial else runs):
             rid = v2_run_id(arm["name"], r) + ("-trial1" if trial else "")
             kw = dict(run_id=rid, ceil=MPM_CEIL, lock=True)
-            pre = ""
+            # one thread for tensors on the CPU: with a thread per core of the node they wait for each other under our
+            # CPU limit (measured 29 Dec on 39 cores: 3.5 s instead of 0.1 s for a small operation); same starting weights
+            pre = "export OMP_NUM_THREADS=1\n"
             if trial:
                 kw.update(epochs=GEN_TRIAL_EPOCHS, samples=GEN_TRIAL_SAMPLES, kill_after_epoch=0, out_root=SMOKE_ROOT)
-                pre = (f"mkdir -p {SMOKE_ROOT}/{rid}\nnvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,"
+                pre += (f"mkdir -p {SMOKE_ROOT}/{rid}\nnvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,"
                        f"utilization.gpu --format=csv -l 15 >> {SMOKE_ROOT}/{rid}/gpu.csv 2>&1 &\n")
             for q in queues:
                 gpus, resource, priority, regions = GEN_QUEUES[q]
