@@ -4829,7 +4829,7 @@ mtx2-tests-gm2-a6c34ed-raunav,2026-12-29T21:59Z,running,generator matching: spec
 mtx2-tests-gms1-a6c34ed-raunav,2026-12-29T22:05Z,running,generator matching: the slow training tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gms1-a6c34ed-raunav.yaml
 mtx2-tests-gms2-a6c34ed-raunav,2026-12-29T22:05Z,running,generator matching: the slow training tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gms2-a6c34ed-raunav.yaml
 mtx2-tests-gms3-a6c34ed-raunav,2026-12-29T22:05Z,running,generator matching: the slow training tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gms3-a6c34ed-raunav.yaml
-mtx2-tests-gms4-a6c34ed-raunav,2026-12-29T22:05Z,running,generator matching: the slow training tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gms4-a6c34ed-raunav.yaml
+mtx2-tests-gms4-a6c34ed-raunav,2026-12-29T22:05Z,failed (guard test did not know the matching lines; repaired as gm8; 47 passed),generator matching: the slow training tests,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gms4-a6c34ed-raunav.yaml
 mtx2-tests-ba-04b65ab-raunav,2026-12-29T22:10Z,running,opening-angle readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ba-04b65ab-raunav.yaml
 xbx-ext-fit-l162-s1-raunav,2026-12-29T22:10Z,running,probes of l162-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l162-s1-raunav.yaml
 mtx2-tests-bb-67792c5-raunav,2026-12-29T22:14Z,running,opening-angle readout,experiments/MTX/k8s/v2/tests/job-mtx2-tests-bb-67792c5-raunav.yaml
@@ -4849,3 +4849,4 @@ mtx2-tests-ge2-22ef84d-raunav,2026-12-29T22:37Z,out of memory in the old export 
 mtx2-tests-ge3-0f06301-raunav,2026-12-29T22:41Z,done (293 passed),"evaluation jobs of the generator matching runs, tests repaired",experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge3-0f06301-raunav.yaml
 mtx2-tests-ge4-ac0e953-raunav,2026-12-29T23:22Z,done (300 passed),evaluation jobs and export test after merging gen-match (ge2 ran out of memory in the old export test),experiments/MTX/k8s/v2/tests/job-mtx2-tests-ge4-ac0e953-raunav.yaml
 xbx-ext-fit-l162-s2-raunav,2026-12-29T23:23Z,running,probes of l162-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l162-s2-raunav.yaml
+mtx2-tests-gm8-4dba4e9-raunav,2026-12-30T00:01Z,running,guard test and job specs after one CPU thread,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gm8-4dba4e9-raunav.yaml
