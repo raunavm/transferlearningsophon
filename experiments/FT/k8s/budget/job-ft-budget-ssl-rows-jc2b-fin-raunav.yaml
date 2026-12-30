@@ -6,8 +6,8 @@ metadata:
   namespace: cms-ml
 spec:
   completionMode: Indexed
-  completions: 6
-  parallelism: 1
+  completions: 5
+  parallelism: 2
   backoffLimitPerIndex: 1
   podFailurePolicy:
     rules:
@@ -45,7 +45,6 @@ spec:
             2) TASK=jc2b; INIT=mpmcfm-s2; RUN_DIR=/data/results/mtx_v2/mtx-mpmcfm-s2; N=10000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s2/N10000/s1;;
             3) TASK=jc2b; INIT=mpmcfm-s3; RUN_DIR=/data/results/mtx_v2/mtx-mpmcfm-s3; N=10000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s3/N10000/s1;;
             4) TASK=jc2b; INIT=mpmcfm-s1; RUN_DIR=/data/results/mtx_v2/mtx-mpmcfm-s1; N=30000; S=1; LR=3e-3; MULT=1.6666666666666667; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr3e-3/N30000/s1;;
-            5) TASK=jc2b; INIT=mpmcfm-s1; RUN_DIR=/data/results/mtx_v2/mtx-mpmcfm-s1; N=3000; S=1; LR=1e-1; MULT=0.049999999999999996; EP=120; SPE=12800; PAT=1000000; VAL=199680; PATFROM=0; VALF=; VALMEM=1; LEAN=1; CELL=/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr1e-1/N3000/s1;;
             *) echo "FATAL: no cell for index ${IDX}"; exit ${HALT};;
           esac
           [ -f ${CELL}/DONE ] && { echo "skip ${CELL} (DONE)"; exit 0; }
@@ -214,7 +213,7 @@ spec:
                 values: ["NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-GeForce-RTX-4090", "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB", "NVIDIA-A10", "NVIDIA-RTX-5000-Ada-Generation", "NVIDIA-L4", "NVIDIA-TITAN-RTX", "Quadro-RTX-6000"]
               - key: kubernetes.io/hostname
                 operator: NotIn
-                values: ["k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "ry-gpu-01.sdsc.optiputer.net", "ry-gpu-03.sdsc.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "hcc-chase-shor-c4705.unl.edu", "hcc-chase-shor-c4709.unl.edu", "hcc-chase-shor-c4715.unl.edu", "k8s-chase-ci-07.calit2.optiputer.net", "nrp-fiona-001.sdmz.amnh.org", "ry-gpu-10.sdsc.optiputer.net", "ry-gpu-02.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "nrp-01.laccd.edu", "k8s-haosu-10.sdsc.optiputer.net", "ry-gpu-08.sdsc.optiputer.net", "node-2-3.sdsc.optiputer.net"]
+                values: ["k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "ry-gpu-01.sdsc.optiputer.net", "ry-gpu-03.sdsc.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "hcc-chase-shor-c4705.unl.edu", "hcc-chase-shor-c4709.unl.edu", "hcc-chase-shor-c4715.unl.edu", "k8s-chase-ci-07.calit2.optiputer.net", "nrp-fiona-001.sdmz.amnh.org", "ry-gpu-10.sdsc.optiputer.net", "ry-gpu-02.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "nrp-01.laccd.edu", "k8s-haosu-10.sdsc.optiputer.net", "ry-gpu-08.sdsc.optiputer.net", "node-2-3.sdsc.optiputer.net", "hcc-nrp-shor-c6017.unl.edu"]
       volumes:
       - name: data
         persistentVolumeClaim:
