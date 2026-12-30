@@ -4894,3 +4894,5 @@ xbx-ext-fit-flavf1r-s2-raunav,2026-12-30T04:02Z,running,probes of flavf1r-s2 on 
 gpu-probe-raunav,2026-12-30T04:07Z,deleted (never started: the cards are in use),"one-minute probe: why our jobs do not start on three L4 nodes that look free",none (scratch spec)
 xbx-ext-fit-flavf1r-s3-raunav,2026-12-30T05:13Z,running,probes of flavf1r-s3 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf1r-s3-raunav.yaml
 xbx-ext-angle-raunav,2026-12-30T05:15Z,running,"opening angle of the two b quarks, the other models (tag mtx-xbx.3, CPU; fitted models are skipped)",experiments/XBS/k8s/ext/job-xbx-ext-angle-raunav.yaml
+mtx2-tests-sk5-f8229a7-raunav,2026-12-30T05:26Z,done (passed),"rate of 1000 JetClass-II jets settled, runs 2 and 3",experiments/MTX/k8s/v2/tests/job-mtx2-tests-sk5-f8229a7-raunav.yaml
+ft-budget-ssl-rows-jc2b-1e3-raunav,2026-12-30T05:28Z,running,"self-supervised runs 2 and 3, JetClass-II 1e3 at the settled rate 3e-3 (GPU; tag mtx-s5.02)",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc2b-1e3-raunav.yaml
