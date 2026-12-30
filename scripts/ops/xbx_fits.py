@@ -18,7 +18,7 @@ LOOK = """
 import json, pathlib
 R = pathlib.Path("/data/results/eval/xbx_v3")
 S = ("xbb/train", "xbb/val", "xbb/eval", "xbs/train", "xbs/val", "xbs/eval", "qcd/eval")
-print(json.dumps([d.name.removeprefix("mtx-") for d in R.iterdir() if all((d / s / "xbx.json").exists() and any((d / s).glob("*/manifest.json")) for s in S)]))
+print(json.dumps([d.name.removeprefix("mtx-") for d in R.iterdir() if not any((R / "fits" / t / "xbs" / f"{d.name}.json").exists() for t in ("class", "pooled")) and all((d / s / "xbx.json").exists() and any((d / s).glob("*/manifest.json")) for s in S)]))
 """
 
 
