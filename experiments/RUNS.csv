@@ -4746,7 +4746,7 @@ mtx2-tests-mu6-de49abc-raunav,2026-12-29T06:27Z,running,macro test follows the b
 ft-budget-ssl-rows-jc1-1e6s3-raunav,2026-12-29T08:21Z,complete,"JetClass 1e6, self-supervised run 3: 83.60%; three runs 83.62+-0.05, 0.81+-0.06 below 17 classes",experiments/FT/k8s/budget/job-ft-budget-ssl-rows-jc1-1e6s3-raunav.yaml
 ft-budget-fixed-fresh-cls-jc1-raunav,2026-12-29T08:21Z,running,"moved to the A100 queue, two at once (never started in the ordinary one since 02:45)",experiments/FT/k8s/budget/job-ft-budget-fixed-fresh-cls-jc1-raunav.yaml
 mtx2-tests-xea-883a178-raunav,2026-12-29T08:22Z,running,from-scratch runs without the L4,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xea-883a178-raunav.yaml
-xbx-ext-scratch-xbb-a100-s2-raunav,2026-12-29T09:49Z,running,"X->bb from scratch, run 2, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-a100-s2-raunav.yaml
+xbx-ext-scratch-xbb-a100-s2-raunav,2026-12-29T09:49Z,done,"X->bb from scratch, run 2, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-a100-s2-raunav.yaml
 xbx-ext-scratch-xbs-a100-s1-raunav,2026-12-29T09:50Z,done,"X->bs from scratch, run 1, extended samples (A100 queue copy) (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-a100-s1-raunav.yaml
 xbx-ext-scratch-xbb-s2-raunav,2026-12-29T09:52Z,running,"X->bb from scratch, run 2, extended samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbb-s2-raunav.yaml
 xbx-ext-scratch-xbs-s1-raunav,2026-12-29T09:54Z,running,"X->bs from scratch, run 1, extended samples (GPU; tag mtx-xbx.1)",experiments/XBS/k8s/ext/job-xbx-ext-scratch-xbs-s1-raunav.yaml
@@ -4884,3 +4884,11 @@ mtx2-r16q1gen-s2-a100opp-raunav,2026-12-30T02:50Z,running,"PRETRAINING, 17 class
 xbx-ext-fit-r16q1mass-s2-raunav,2026-12-30T02:51Z,running,probes of r16q1mass-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-r16q1mass-s2-raunav.yaml
 xbx-ext-fit-rand2p3-s1-raunav,2026-12-30T02:53Z,running,probes of rand2p3-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-rand2p3-s1-raunav.yaml
 xbx-ext-fit-flavf0-s2-raunav,2026-12-30T03:13Z,running,probes of flavf0-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf0-s2-raunav.yaml
+xbx-ext-fit-l188-s1-raunav,2026-12-30T03:18Z,running,probes of l188-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-l188-s1-raunav.yaml
+xbx-ext-fit-flavf0-s1-raunav,2026-12-30T03:19Z,running,probes of flavf0-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf0-s1-raunav.yaml
+xbx-ext-fit-flavf1-s1-raunav,2026-12-30T03:42Z,running,probes of flavf1-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf1-s1-raunav.yaml
+xbx-ext-fit-flavf1-s3-raunav,2026-12-30T03:44Z,running,probes of flavf1-s3 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf1-s3-raunav.yaml
+xbx-ext-fit-flavf0-s3-raunav,2026-12-30T03:49Z,running,probes of flavf0-s3 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf0-s3-raunav.yaml
+xbx-ext-fit-flavf1r-s1-raunav,2026-12-30T03:53Z,running,probes of flavf1r-s1 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf1r-s1-raunav.yaml
+xbx-ext-fit-flavf1r-s2-raunav,2026-12-30T04:02Z,running,probes of flavf1r-s2 on the extended samples (CPU; tag mtx-xbx.1),experiments/XBS/k8s/ext/job-xbx-ext-fit-flavf1r-s2-raunav.yaml
+gpu-probe-raunav,2026-12-30T04:07Z,deleted (never started: the cards are in use),"one-minute probe: why our jobs do not start on three L4 nodes that look free",none (scratch spec)
