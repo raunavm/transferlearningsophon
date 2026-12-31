@@ -4925,3 +4925,25 @@ gen-catch-raunav,2026-12-31T21:11Z,running,"diagnosis (2 GPUs, under 1 h each): 
 render-checkpoint-8c6be50-raunav,2026-12-31T21:14Z,running,"render: resonances, one sentence more (draft 6)",experiments/FIGS/k8s/job-render-checkpoint-8c6be50-raunav.yaml
 mtx2-tests-rb1-8c6be50-raunav,2026-12-31T21:14Z,running,"resonances, one sentence more",experiments/MTX/k8s/v2/tests/job-mtx2-tests-rb1-8c6be50-raunav.yaml
 gen-catch-a100-raunav,2026-12-31T21:17Z,running,"same diagnosis, 188 classes only, opportunistic A100",experiments/MTX/k8s/v2/gen/job-gen-catch-a100-raunav.yaml
+gen-catch-raunav,2026-12-31T21:22Z,running,"same diagnosis resubmitted (never started): 2 CPU, 29Gi, all US regions, more cards",experiments/MTX/k8s/v2/gen/job-gen-catch-raunav.yaml
+gen-rap-scan-raunav,2026-12-31T21:23Z,running,"diagnosis (CPU, read only): generator particles whose rapidity is not finite in float32",experiments/MTX/k8s/v2/gen/job-gen-rap-scan-raunav.yaml
+gen-rap-replay-raunav,2026-12-31T21:23Z,running,"diagnosis (CPU, read only): generator particles whose rapidity is not finite in float32",experiments/MTX/k8s/v2/gen/job-gen-rap-replay-raunav.yaml
+mtx2-tests-gf1-e17d005-raunav,2026-12-31T21:25Z,running,the fix of the matching loss that was not finite,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gf1-e17d005-raunav.yaml
+mtx2-tests-gf2-e17d005-raunav,2026-12-31T21:25Z,running,the fix of the matching loss that was not finite,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gf2-e17d005-raunav.yaml
+mtx2-tests-gf3-e17d005-raunav,2026-12-31T21:25Z,running,the fix of the matching loss that was not finite,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gf3-e17d005-raunav.yaml
+mtx2-tests-gf4-e17d005-raunav,2026-12-31T21:25Z,running,the fix of the matching loss that was not finite,experiments/MTX/k8s/v2/tests/job-mtx2-tests-gf4-e17d005-raunav.yaml
+gen-weights-raunav,2026-12-31T21:27Z,running,"diagnosis (CPU, read only): sizes of the matching layers by epoch",experiments/MTX/k8s/v2/gen/job-gen-weights-raunav.yaml
+gen-forward-raunav,2026-12-31T21:28Z,running,"diagnosis (1 small GPU, under 1 h): saved networks of both runs 2 forward over the jets of epoch 14",experiments/MTX/k8s/v2/gen/job-gen-forward-raunav.yaml
+gen-catch-h100-raunav,2026-12-31T21:29Z,running,"same diagnosis, 188 classes only, opportunistic h100",experiments/MTX/k8s/v2/gen/job-gen-catch-h100-raunav.yaml
+gen-catch-h200-raunav,2026-12-31T21:29Z,running,"same diagnosis, 188 classes only, opportunistic h200",experiments/MTX/k8s/v2/gen/job-gen-catch-h200-raunav.yaml
+gen-branch-raunav,2026-12-31T21:30Z,running,"diagnosis (CPU): generator network of both runs 2 over the failing batches",experiments/MTX/k8s/v2/gen/job-gen-branch-raunav.yaml
+gen-forward-raunav,2026-12-31T21:35Z,running,"same diagnosis resubmitted (never started): 1 CPU",experiments/MTX/k8s/v2/gen/job-gen-forward-raunav.yaml
+gen-catch-raunav,2026-12-31T21:35Z,running,"same diagnosis resubmitted (never started): 1 CPU",experiments/MTX/k8s/v2/gen/job-gen-catch-raunav.yaml
+mtx2-l188gen-s2-a100-raunav,2026-12-31T21:38Z,running,"Sophon++ l188gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s2-a100-raunav.yaml
+mtx2-l188gen-s2-a100opp-raunav,2026-12-31T21:38Z,running,"Sophon++ l188gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s2-a100opp-raunav.yaml
+mtx2-l188gen-s2-h100opp-raunav,2026-12-31T21:38Z,running,"Sophon++ l188gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s2-h100opp-raunav.yaml
+mtx2-l188gen-s2-gpu-raunav,2026-12-31T21:38Z,running,"Sophon++ l188gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s2-gpu-raunav.yaml
+mtx2-r16q1gen-s2-a100-raunav,2026-12-31T21:38Z,running,"Sophon++ r16q1gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s2-a100-raunav.yaml
+mtx2-r16q1gen-s2-a100opp-raunav,2026-12-31T21:38Z,running,"Sophon++ r16q1gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s2-a100opp-raunav.yaml
+mtx2-r16q1gen-s2-h100opp-raunav,2026-12-31T21:38Z,running,"Sophon++ r16q1gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s2-h100opp-raunav.yaml
+mtx2-r16q1gen-s2-gpu-raunav,2026-12-31T21:38Z,running,"Sophon++ r16q1gen-s2, resumes after epoch 13 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s2-gpu-raunav.yaml
