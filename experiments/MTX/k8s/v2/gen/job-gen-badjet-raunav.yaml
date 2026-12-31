@@ -22,8 +22,8 @@ spec:
           export PYTHONPATH=/workspace/t:/workspace/t/experiments/MTX
           python3 experiments/MTX/look_bad_jet.py
         resources:
-          requests: { memory: "30Gi", cpu: "8", ephemeral-storage: "10Gi" }
-          limits:   { memory: "30Gi", cpu: "8", ephemeral-storage: "10Gi" }
+          requests: { memory: "24Gi", cpu: "2", ephemeral-storage: "10Gi" }
+          limits:   { memory: "24Gi", cpu: "2", ephemeral-storage: "10Gi" }
         volumeMounts:
         - { name: jc2, mountPath: /jc2, readOnly: true }
         - { name: data, mountPath: /data }

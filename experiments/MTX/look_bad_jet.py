@@ -5,7 +5,7 @@ import numpy as np
 
 RID = 390161409
 f, row = RID >> 20, RID & (2**20 - 1)
-names = [f"{k}_{i:04d}" for k, r in (("Res2P", 200), ("Res34P", 860), ("QCD", 280)) for i in range(r)]
+names = [f"{k}_{i:04d}" for k, r in (("QCD", 280), ("Res2P", 200), ("Res34P", 860)) for i in range(r)]
 a = ak.from_parquet(f"/jc2/jet_data/{names[f]}.parquet", columns=["aux_genpart_pt", "aux_genpart_eta", "jet_pt", "jet_sdmass", "jet_label"])
 n = np.minimum(ak.to_numpy(ak.num(a.aux_genpart_pt)), 20)
 print(names[f], "row", row, "eta", ak.to_list(a.aux_genpart_eta[row]), "label", int(a.jet_label[row]), "particles", int(n[row]))
