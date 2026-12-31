@@ -27,7 +27,13 @@ def scan_file(path):
     with np.errstate(all="ignore"):
         pz = pt * np.sinh(eta)
         f32 = np.float32(3.4e38)
-        bad = {"pz_not_finite": ~(np.abs(pz) < f32), "eta_over_10": ~(np.abs(eta) < 10), "pt_zero": ~(pt > 0),
+        # weaver's rapidity, 0.5 log(1 + 2 pz / (E - pz)), in the float32 the network uses
+        px, py = pt * np.cos(phi), pt * np.sin(phi)
+        e = np.sqrt(px**2 + py**2 + pz**2 + m**2)
+        n, z, e = ak.num(pt), *(np.asarray(ak.flatten(x), np.float32) for x in (pz, e))
+        arg = 1 + (2 * z) / np.maximum(e - z, np.float32(1e-20))
+        assert arg.dtype == np.float32
+        bad = {"rapidity": ak.unflatten(~(arg > 0), n), "pz_not_finite": ~(np.abs(pz) < f32), "eta_over_10": ~(np.abs(eta) < 10), "pt_zero": ~(pt > 0),
                "other_not_finite": ~(np.isfinite(phi) & np.isfinite(m))}
     out = {"file": path.split("/")[-1], "jets": int(ak.sum(keep)), "max_abs_eta": float(ak.max(np.abs(eta))),
            "max_abs_pz": float(ak.max(np.abs(pz))), "empty": int(ak.sum(keep & (ak.num(pt) == 0))), "bad": []}
@@ -64,6 +70,12 @@ def replay(out, seed, epoch, steps):
     for step, (X, y, Z) in enumerate(DataLoader(ds, batch_size=None, num_workers=5)):
         if step >= steps:
             break
+        v = X["gen_vectors"].float()
+        arg = 1 + (2 * v[:, 2]) / (v[:, 3] - v[:, 2]).clamp(min=1e-20)
+        for i in (~(arg > 0)).any(1).nonzero().flatten().tolist():
+            found.append({"step": step, "input": "rapidity", "in_batch": i, "rowid": int(Z["_rowid"][i]),
+                          "values": str(v[i, :, ~(arg[i] > 0)].tolist())})
+            print(found[-1], flush=True)
         for n in names:
             x = X[n].float()
             ok = torch.isfinite(x)
