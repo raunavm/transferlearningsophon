@@ -20,4 +20,7 @@ model with the nested \Kcoarse{} classes also starts fine-tuning with new class-
 
 On the two standard benchmarks this pretraining brings no gain. For quark--gluon discrimination the accuracy does not differ significantly from that of a
 network trained from scratch, and for top tagging it is slightly but significantly lower. For both benchmarks we use the learning rates of Ref.~\cite{part} for all models and did not search for a
-better one. \pending{selection of resonances with the frozen self-supervised model: larger samples being evaluated}
+better one.
+
+The two resonance decays complete the picture. We compare all frozen networks through the same linear probe on the mean of the particle tokens, since the class token of the self-supervised model has not been
+pretrained. The self-supervised model then selects significantly fewer jets of either signal than the models pretrained on any of the nested label sets and the random groupings. It does select significantly more than an untrained network.

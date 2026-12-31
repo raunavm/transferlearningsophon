@@ -647,7 +647,7 @@ FROZEN_GPU_HOURS = 340      # extraction and resonance fits, docs/ops/probe_gpuh
 MEAN_TOKEN_GPU_HOURS = 28   # the mean particle token's extraction, from the pods' times (21-22 Dec 2026)
 FLAVOR_THIRD_GPU_HOURS = 6.5    # the third flavor-boundary runs' extraction, from the pods' times (21-25 Dec 2026)
 FIRST_XBX_GPU_HOURS = 13.4      # of FROZEN_GPU_HOURS: signal features and fits of the first resonance study (rows A7, A8)
-XBX_GPU_HOURS = None            # the present study's feature extraction, from the pods' times: to be metered when it ends
+XBX_GPU_HOURS = 51.1            # the present study's feature extraction, from the pods' running times
 
 
 def frozen_gpu_hours(data: pathlib.Path) -> str:

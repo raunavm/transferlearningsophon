@@ -20,5 +20,12 @@ the sets with \Kfull, \Kres{} and \Kmid{} classes and do not differ significantl
 \vfig{fig5_transfer}{\FigFiveCaption}{fig:transfer}
 
 A search may look for a signal that none of the pretraining labels describes. We therefore separate two resonance decays from QCD jets with the frozen networks (figure~\ref{fig:transfer}(a--d)). For $X\to b\bar b$ JetClass-II has a class of its own, and the comparison shows how
-much of this knowledge survives when the class is merged with others. \pending{result on $X\to b\bar b$ for all models: larger samples being evaluated} For $X\to bs$ there is no
-class, and the network has to combine what it has learned from other decays with bottom and strange quarks. \pending{result on $X\to bs$ for all models: larger samples being evaluated}
+much of this knowledge survives when the class is merged with others. Much of it survives a moderate merging. When a small classifier is trained on the signal, the sets with \Kres{} and \Kmid{} classes do not differ significantly from the \Kfull{} classes, and only the
+nested \Kcoarse{} classes keep significantly fewer signal jets (table~\ref{tab:resonance}).
+
+For $X\to bs$ there is no
+class, and the network has to combine what it has learned from other decays with bottom and strange quarks. Here detailed labels matter more. The networks with \Kfull{} and \Kres{} classes select significantly more signal jets than that with \Kmid{} classes, and this one in turn significantly more than that with the
+nested \Kcoarse{} classes, although none of the sets names this decay. For both signals the random groupings are significantly better than the nested \Kcoarse{} classes, so the number of labels alone does not decide.
+
+Whether a frozen network does better than one trained from scratch on the same jets also depends on the labels. For $X\to b\bar b$ the networks with \Kfull, \Kres{} and \Kmid{} classes select significantly more signal jets
+than training from scratch, and for $X\to bs$ those with \Kfull{} and \Kres{} classes do. With \Kcoarse{} classes, nested or random, the difference is not significant for either signal. We tested the resonances on the frozen networks only.

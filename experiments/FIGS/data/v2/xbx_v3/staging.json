@@ -1,0 +1,24 @@
+{
+ "xbb": {
+  "head_samples": 2500000,
+  "n_qcd_heldout": 3340789,
+  "n_selected": 16387310,
+  "n_test": 101491,
+  "n_train_per_class": 1250000,
+  "n_val_per_class": 25600,
+  "signal_files": 196,
+  "test_files": 30,
+  "written_utc": "2026-12-29T00:27:10Z"
+ },
+ "xbs": {
+  "head_samples": 2500000,
+  "n_qcd_heldout": 3340789,
+  "n_selected": 16388673,
+  "n_test": 103341,
+  "n_train_per_class": 1250000,
+  "n_val_per_class": 25600,
+  "signal_files": 197,
+  "test_files": 30,
+  "written_utc": "2026-12-29T00:49:05Z"
+ }
+}
