@@ -819,7 +819,10 @@ def v2_script(arm: dict, run: int, *, run_id: str, out_root: str = V2_ROOT,
         counted = ("# A FAILED attempt leaves attempts/failed-* naming the last complete epoch (the\n"
                    "# EXIT trap; an evicted pod is SIGKILLed, runs no trap and is not counted). Two\n"
                    "# failed attempts with no epoch completed in between stop the job.\n"
-                   'NF=$(ls ${OUT}/attempts | grep -c -- "-e${LAST}$" || true)\n'
+                   + ('# Only those since the first attempt with this code count: the earlier code is what failed.\n'
+                      'SINCE=$(grep "ref=${REPO_REF}$" ${OUT}/attempts.log 2>/dev/null | head -1 | cut -d" " -f1 || true)\n'
+                      'NF=0; [ -z "${SINCE}" ] || NF=$(ls ${OUT}/attempts | grep -- "-e${LAST}$" | awk -v s="failed-${SINCE}" \'$0 >= s\' | grep -c "" || true)\n'
+                      if lock else 'NF=$(ls ${OUT}/attempts | grep -c -- "-e${LAST}$" || true)\n') +
                    '[ "${NF}" -lt 2 ] || { echo "FATAL: ${NF} failed attempts after epoch ${LAST}"; exit ${HALT}; }\n')
         record = 'cp "${SIDECAR}" ${OUT}/\nsha256sum "${SIDECAR}" > ${OUT}/reweight_sidecar.sha256\n'
         manifest = f"""MANIFEST=${{OUT}}/run_manifest.json

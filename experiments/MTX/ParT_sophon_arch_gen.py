@@ -40,6 +40,17 @@ def projection(dim: int, hidden) -> nn.Sequential:
     return nn.Sequential(*layers, nn.Linear(dim, PROJ_DIM, bias=False))
 
 
+def finite_rapidity(v):
+    """The generator momenta (N, (px, py, pz, E), P) with a rapidity that float32 can hold. ParticleTransformer takes
+    0.5 log(1 + 2 pz / (E - pz)) of them, and for a particle that flies backwards along the beam (eta below about
+    -8.6) the sum rounds to zero or below: its rapidity is not finite, nor is then the whole batch's output, through
+    the batch normalization. Such a particle's energy is raised by one part in a million, which puts the rapidity at
+    about -7. Every other particle keeps its numbers bit for bit."""
+    pz, e = v[:, 2:3], v[:, 3:4]
+    bad = ~(1 + (2 * pz) / (e - pz).clamp(min=1e-20) > 0)
+    return torch.cat((v[:, :3], torch.where(bad, pz.abs() * (1 + 1e-6), e)), 1)
+
+
 class ClassAttention(nn.Module):
     """A ParticleTransformer's class-attention half: token, blocks and norm."""
 
@@ -93,7 +104,7 @@ class GenMatchNet(nn.Module):
             out = self.mod.fc(z_cls)
             if gen_features is None:
                 return out
-            z_gen = self.gen(gen_features, v=gen_vectors, mask=gen_mask)
+            z_gen = self.gen(gen_features, v=finite_rapidity(gen_vectors), mask=gen_mask)
             return out, self.cont_proj(z_cont), self.gen_proj(z_gen)
 
 

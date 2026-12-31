@@ -324,3 +324,74 @@ def test_a_failed_attempt_is_still_recorded_with_the_lock():
                         "on_exit () { local rc=$?; echo rc=${rc}; }\n" f"trap '{trap}' EXIT\nfalse\n"],
                        capture_output=True, text=True)
     assert r.returncode == 1 and r.stdout.split() == ["released", "rc=1"]
+
+
+def _momenta(eta, pt=0.02, mass=0.0):
+    eta = np.asarray(eta, dtype=np.float64)
+    px, pz = np.full_like(eta, pt), pt * np.sinh(eta)
+    return torch.tensor(np.stack([px, 0 * px, pz, np.sqrt(px**2 + pz**2 + mass**2)]), dtype=torch.float32)[None]
+
+
+@tp.needs_0417
+def test_a_particle_along_the_beam_does_not_spoil_the_batch(gen_data, monkeypatch):
+    """The failure of both runs 2 in epoch 14 (31 Dec): the rapidity of a particle with eta below about -8.6."""
+    from weaver.nn.model.ParticleTransformer import pairwise_lv_fts, to_ptrapphim
+    dc, inputs, _, _, _ = _one_batch(gen_data, "R16_Q1_GEN")
+    opts = {"num_classes": 17, "fc_params": [(512, 0.1)]}
+    net, _ = pv.build_model(str(ROOT / "experiments/MTX/ParT_sophon_arch_gen.py"), dc, opts, {"trunk_init": 11, "head_init": 22})
+    fix = type(net).forward.__globals__["finite_rapidity"]
+    v = _momenta([-9.7, -8.92, -8.0, -2.0, 0.0, 2.0, 8.92, 9.7])
+    w = fix(v)
+    assert not torch.isfinite(to_ptrapphim(v, False)[0, 1, :2]).any()
+    rap = to_ptrapphim(w, False)[0, 1]
+    assert torch.isfinite(rap).all() and (rap[:2] < -6.5).all()
+    assert torch.isfinite(pairwise_lv_fts(w[..., None], w[..., None, :])).all()
+    assert torch.equal(v[..., 2:], w[..., 2:]) and torch.equal(v[:, :3], w[:, :3])
+    # on ordinary jets, bit for bit the network without it; with one such particle, finite only with it
+    k = dc.input_names.index("gen_vectors")
+    ordinary, spoiled = list(inputs), list(inputs)
+    spoiled[k] = inputs[k].clone()
+    spoiled[k][0, :, 0] = v[0, :, 1]
+    assert torch.equal(fix(inputs[k]), inputs[k])
+
+    def run(x, f):
+        monkeypatch.setitem(type(net).forward.__globals__, "finite_rapidity", f)
+        n = __import__("copy").deepcopy(net).train()
+        torch.manual_seed(5)
+        out = n(*x)
+        return [o.detach() for o in out], {a: b for a, b in n.state_dict().items() if "running" in a}
+    (new, bn_new), (old, bn_old) = run(ordinary, fix), run(ordinary, lambda x: x)
+    assert all(torch.equal(a, b) for a, b in zip(new, old)) and all(torch.equal(bn_new[a], bn_old[a]) for a in bn_new)
+    (new, bn_new), (old, bn_old) = run(spoiled, fix), run(spoiled, lambda x: x)
+    assert all(torch.isfinite(x).all() for x in new) and all(torch.isfinite(x).all() for x in bn_new.values())
+    assert torch.isfinite(old[0]).all() and torch.isnan(old[2]).all() and any(torch.isnan(x).any() for x in bn_old.values())
+
+
+def test_only_the_generator_runs_may_go_on_with_the_repaired_network():
+    first = next(iter(pv.GEN_RESUMES))
+    a, b = {"seed": 2, "code": {"commit": first}}, {"seed": 2, "code": {"commit": "new"}}
+    assert pv.recipe_change(a, b) == ["code"] and pv.recipe_change(a, b, pv.GEN_RESUMES) == []
+    assert 'GEN_RESUMES if kind == "genmatch"' in pathlib.Path(pv.__file__).read_text()
+    changed = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", first, "--", "experiments/MTX/*.py", "configs", "src"],
+                             capture_output=True, text=True)
+    if changed.returncode:
+        pytest.skip("the first commit is not in this clone")
+    assert set(changed.stdout.split()) <= {f"experiments/MTX/{f}.py" for f in (
+        "ParT_sophon_arch_gen", "pretrain_v2", "find_bad_gen", "catch_bad_gen")}
+
+
+@pytest.mark.parametrize("log, marks, halts", [
+    ("1 ref=old", ["failed-1-e13", "failed-2-e13"], False),                                 # the earlier code's failures
+    ("1 ref=old\n3 ref=t", ["failed-1-e13", "failed-2-e13", "failed-3-e13"], False),        # one with this code
+    ("1 ref=old\n3 ref=t\n4 ref=t", ["failed-1-e13", "failed-3-e13", "failed-4-e13"], True),
+    ("3 ref=t\n4 ref=t", ["failed-3-e12", "failed-4-e13"], False)])
+def test_failures_of_the_earlier_code_do_not_stop_the_repaired_run(tmp_path, log, marks, halts):
+    s = bl.v2_script(bl.GEN_ARMS[0], 2, run_id="r", lock=True)
+    body = s[s.index("SINCE="):s.index("# A NODE FAULT")]
+    (tmp_path / "attempts").mkdir()
+    (tmp_path / "attempts.log").write_text(log + "\n")
+    for m in marks:
+        (tmp_path / "attempts" / m).write_text("")
+    r = subprocess.run(["bash", "-c", f"set -euo pipefail\nHALT=42\nLAST=13\nREPO_REF=t\nOUT={tmp_path}\n{body}echo goes on\n"],
+                       capture_output=True, text=True)
+    assert r.returncode == (42 if halts else 0), r.stdout + r.stderr

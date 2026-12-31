@@ -37,7 +37,7 @@ spec:
         - name: REGION
           value: "us-west"
         - name: REPO_REF
-          value: "mtx-gm.1"
+          value: "mtx-gm.2"
         args:
         - |
           set -euo pipefail
@@ -88,7 +88,9 @@ spec:
           # A FAILED attempt leaves attempts/failed-* naming the last complete epoch (the
           # EXIT trap; an evicted pod is SIGKILLed, runs no trap and is not counted). Two
           # failed attempts with no epoch completed in between stop the job.
-          NF=$(ls ${OUT}/attempts | grep -c -- "-e${LAST}$" || true)
+          # Only those since the first attempt with this code count: the earlier code is what failed.
+          SINCE=$(grep "ref=${REPO_REF}$" ${OUT}/attempts.log 2>/dev/null | head -1 | cut -d" " -f1 || true)
+          NF=0; [ -z "${SINCE}" ] || NF=$(ls ${OUT}/attempts | grep -- "-e${LAST}$" | awk -v s="failed-${SINCE}" '$0 >= s' | grep -c "" || true)
           [ "${NF}" -lt 2 ] || { echo "FATAL: ${NF} failed attempts after epoch ${LAST}"; exit ${HALT}; }
           # A NODE FAULT is the node's failure, not the run's: the GPU does not answer
           # (experiments/FT/gpu_probe.py) at pod start or after a failed attempt, the driver finds

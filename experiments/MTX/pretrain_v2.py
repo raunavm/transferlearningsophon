@@ -862,6 +862,9 @@ SAME_TRAINING_AS = {"c521c8634a7c564ef8607d6fad84bbeebf9154c8"}      # mtx-s1.98
 # The flow-matching runs' commit (mtx-cfm.5): --fast resumes them with the same losses and gradients
 # (experiments/MTX/check_ssl_fast.py); the one-GPU step is unchanged.
 FAST_RESUMES = {"96f75d82a3c07400e2ef8b6e028a2f165f79149c"}
+# The first commit of the runs with generator matching (mtx-gm.1). Since then only ParT_sophon_arch_gen.finite_rapidity
+# was added, which changes nothing but the batches on which that commit's loss was not finite.
+GEN_RESUMES = {"3bb8ca5a1b30a9567db0d9b9b3fc9264ba4258b8"}
 
 
 def recipe_change(saved: dict, now: dict, same=frozenset()) -> list:
@@ -1014,7 +1017,7 @@ def main(argv=None) -> int:
     recipe = recipe_of(a)
     rpath = out / "recipe.json"
     if rpath.exists():
-        bad = recipe_change(json.loads(rpath.read_text()), recipe, FAST_RESUMES if a.fast else frozenset())
+        bad = recipe_change(json.loads(rpath.read_text()), recipe, FAST_RESUMES if a.fast else GEN_RESUMES if kind == "genmatch" else frozenset())
         if bad:
             print(f"FATAL: {out} holds a different recipe ({', '.join(bad)}):\n  on disk "
                   f"{rpath.read_text()}\n  this run {json.dumps(recipe)}", flush=True)
