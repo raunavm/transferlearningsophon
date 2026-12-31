@@ -104,5 +104,6 @@ def report(m, args, out, big):
     sys.exit(0)
 
 
-P.make_model = patched
-sys.exit(P.main(sys.argv[2:]))
+if __name__ == "__main__":
+    P.make_model = patched
+    sys.exit(P.main(sys.argv[2:]))

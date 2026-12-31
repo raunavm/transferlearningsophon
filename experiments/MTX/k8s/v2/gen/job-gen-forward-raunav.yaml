@@ -1,0 +1,69 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # Diagnosis: the saved networks of both runs 2, forward only, over the jets of epoch 14.
+  name: gen-forward-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        env:
+        - name: IMAGE_DIGEST
+          value: "sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7"
+        - name: GPU_PRODUCT
+          value: "NVIDIA-GeForce-RTX-3090,NVIDIA-L40,NVIDIA-L40S,NVIDIA-RTX-A6000,NVIDIA-A40,NVIDIA-GeForce-RTX-4090"
+        - name: NODE_NAME
+          valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+        - name: POD_NAME
+          valueFrom: { fieldRef: { fieldPath: metadata.name } }
+        - name: REGION
+          value: "us-west"
+        - name: REPO_REF
+          value: "mtx-gm.1"
+        args:
+        - |
+          set -euo pipefail
+          git clone -q --branch gen-match https://github.com/raunavm/transferlearningsophon.git /workspace/t && cd /workspace/t
+          pip install --no-cache-dir -q pyarrow==25.0.1
+          export OMP_NUM_THREADS=1 PYTHONUNBUFFERED=1 PYTHONPATH=/workspace/t:/workspace/t/experiments/MTX
+          mkdir -p /data/results/eval/gen_bad_1231
+          python3 experiments/MTX/forward_bad_gen.py /data/results/eval/gen_bad_1231/forward_s2.json 2 14 4000
+        resources:
+          requests: { memory: "29Gi", cpu: "2", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+          limits:   { memory: "29Gi", cpu: "2400m", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+        volumeMounts:
+        - { name: jc2,  mountPath: /jc2, readOnly: true }
+        - { name: data, mountPath: /data }
+        - { name: dshm, mountPath: /dev/shm }
+      tolerations:
+      - { key: "nvidia.com/gpu", operator: "Exists", effect: "PreferNoSchedule" }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west", "us-central", "us-east", "us-mountain"]
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: ["NVIDIA-GeForce-RTX-2080-Ti", "NVIDIA-GeForce-GTX-1080-Ti", "Tesla-T4", "NVIDIA-RTX-A4000", "Tesla-V100-SXM2-16GB", "Tesla-V100-PCIE-16GB", "NVIDIA-TITAN-Xp", "NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-GeForce-RTX-4090", "NVIDIA-L4", "NVIDIA-A10", "NVIDIA-TITAN-RTX", "NVIDIA-RTX-A5000", "NVIDIA-RTX-A5500", "NVIDIA-RTX-A5000", "Quadro-RTX-6000", "Quadro-RTX-8000", "NVIDIA-RTX-A6000", "Tesla-V100-SXM2-32GB", "NVIDIA-RTX-6000-Ada-Generation"]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["ry-gpu-01.sdsc.optiputer.net", "ry-gpu-03.sdsc.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "hcc-chase-shor-c4705.unl.edu", "hcc-chase-shor-c4709.unl.edu", "hcc-chase-shor-c4715.unl.edu", "k8s-chase-ci-07.calit2.optiputer.net", "nrp-fiona-001.sdmz.amnh.org", "ry-gpu-10.sdsc.optiputer.net", "ry-gpu-02.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "nrp-01.laccd.edu", "ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-10.sdsc.optiputer.net", "ren-gp-argo-01.madren.org", "hcc-nrp-shor-c6017.unl.edu"]
+      volumes:
+      - name: jc2
+        persistentVolumeClaim:
+          claimName: tn-pvc-base-jetclass2
+          readOnly: true
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol
+      - name: dshm
+        emptyDir: { medium: Memory, sizeLimit: "8Gi" }
