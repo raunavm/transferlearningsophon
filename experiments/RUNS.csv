@@ -4955,3 +4955,4 @@ mtx2-r16q1gen-s2-gpu-raunav,2026-12-31T21:49Z,running,"Sophon++ r16q1gen-s2, res
 mtx2-r16q1gen-s2-v100-raunav,2026-12-31T21:49Z,running,"Sophon++ r16q1gen-s2, resumes after epoch 13, further cards (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s2-v100-raunav.yaml
 mtx2-r16q1gen-s2-h200opp-raunav,2026-12-31T21:49Z,running,"Sophon++ r16q1gen-s2, resumes after epoch 13, further cards (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s2-h200opp-raunav.yaml
 gen-badjet-raunav,2026-12-31T22:09Z,running,"length of the jet with the bad generator particle (CPU)",experiments/MTX/k8s/v2/gen/job-gen-badjet-raunav.yaml
+gen-badbatch-raunav,2026-12-31T22:11Z,running,"failing batch of seed 2 through the saved networks with and without the repair (CPU)",experiments/MTX/k8s/v2/gen/job-gen-badbatch-raunav.yaml
