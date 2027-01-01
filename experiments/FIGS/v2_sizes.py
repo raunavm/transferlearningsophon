@@ -200,7 +200,7 @@ def text_macros(S: Sizes) -> tuple:
     clause(f"jc2b: the 17 - 188 gap at N={small} is larger than at N={six}",
            None if g is None or h is None else (g[0], g[1] ** 2), None if g is None or h is None else (h[0], h[1] ** 2))
     # section 4: the self-supervised model lies between training from scratch and the 17-class model at every size
-    for t, *_ in TASKS:
+    for t, *_ in TASKS if S.ssl else ():
         for n in S.sizes(t):
             s, base, coarse = (S.records(t, n, k) for k in (SSL, "SCRATCH", "R16_Q1"))
             ok = _complete(s, base, coarse)

@@ -126,7 +126,10 @@ SETTINGS = {
     r"one hidden layer of 256 units": "its head", r"have 512 components": "both heads", r"at most 20 are used for each": "the generated particles of a jet",
     r"$\tau=0.07$": "the matching loss", r"$w=0.4$": "the matching loss", r"$\beta=0.5$": "the matching loss",
     r"\frac17": "the seven continuous features of a masked particle",
-    r"2{,}048 jets": "the batch of Sophon++ (arXiv 2612.37540, App. B 1)", r"for 160 epochs with a batch size of": "the same",
+    r"2{,}048 jets": "the batch of Sophon++ (arXiv 2612.37540, App. B 1)", r"was trained for 160 epochs on four GPUs": "the same",
+    r"dropout rate of 0.1": "the particle-attention blocks", r"is described by 24 features": "the input of the encoder of the generator-level particles",
+    r"a weight decay of $10^{-4}$ and a batch size of 4{,}096": "the network that predicts the jet mass (experiments/EVAL/mass_resolution.py)",
+    r"initial learning rate of $5\times10^{-4}$ and a weight decay of 0.01": "training from scratch on the resonances (arXiv 2405.12972, App. B 3)",
     # the tests: experiments/XBS/bb_angle.py
     r"hidden layers of 256, 512 and 256 units": "the readout of the opening angle", r"for 20 epochs with a batch size of 1{,}024": "the same",
     r"learning rate of $10^{-3}$": "the same", r"$0.1,0.2,\dots,0.9$": "the borders of its ten intervals",

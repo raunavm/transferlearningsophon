@@ -135,6 +135,21 @@ def test_a_complete_readout_is_final_with_every_cell_and_the_text_numbers(tmp_pa
     assert not [ln for ln in lines if "FAILS" in ln or "UNTESTED" in ln]
 
 
+def test_the_self_supervised_model_is_held_between_scratch_and_17_classes(tmp_path, monkeypatch):
+    """Section 4 says so for every size of both samples; one size outside stops the build."""
+    monkeypatch.delenv(SZ.PREVIEW_ENV, raising=False)
+    B, *_ = _readout(tmp_path, monkeypatch)
+    per, runs = _kept(B)
+    sizes = {k: sorted({*B.SIZES_KEPT, *B.SIZES_NEW[t]}) for t, k, _ in SZ.TASKS}
+    ssl = {k: {f"mpmcfm-s{s}": {n: [{"accuracy": (0.3 + _acc("R16_Q1", n, s)) / 2, "n_jets": 900_000}] for n in ns} for s in (1, 2, 3)} for k, ns in sizes.items()}
+    out, lines, bad = SZ.text_macros(SZ.Sizes(FakeR, per, runs, B, ssl=ssl))
+    held = [ln for ln in lines if "self-supervised" in ln]
+    assert not bad and len(held) == 2 * sum(map(len, sizes.values())) and "VSzJcOneSslGain" in out
+    for s in (1, 2, 3):
+        ssl["jc1"][f"mpmcfm-s{s}"][3_000][0]["accuracy"] = 0.95
+    assert len(SZ.text_macros(SZ.Sizes(FakeR, per, runs, B, ssl=ssl))[2]) == 1
+
+
 def test_one_cell_not_read_stops_the_build_outside_a_draft(tmp_path, monkeypatch):
     monkeypatch.delenv(SZ.PREVIEW_ENV, raising=False)
     B, *_ = _readout(tmp_path, monkeypatch, drop=1)
