@@ -14,11 +14,12 @@ decay products contained in the jet. The remaining classes describe QCD jets, wh
 theory of the strong interaction. They originate from single quarks or gluons and are by far the most common type of jet at a hadron collider. The classes distinguish the flavors of the quarks, including bottom ($b$), charm ($c$) and strange ($s$) quarks. About
 \VNTrainMillion{} million jets are used for pretraining. Their transverse momenta $p_{\mathrm T}$, which are the
 components of the momenta perpendicular to the colliding beams, lie between 200 and 2{,}500~GeV. The jets are sampled such that resonance decays and
-QCD jets have similar distributions of $p_{\mathrm T}$ and mass, which prevents the network from separating them by these two quantities alone.
+QCD jets have similar distributions of $p_{\mathrm T}$ and of the jet mass, which is computed from the energies and momenta of all particles in a jet. This prevents the
+network from separating them by these two quantities alone.
 
 \subsection{Network architecture}
 The network takes as input the momentum, type and charge of each particle in a jet, together with the displacement of each charged particle, which is the distance between
-its track and the collision point. Quarks are not observed individually but only within
+its track, the reconstructed path of the particle, and the collision point. Quarks are not observed individually but only within
 composite particles called hadrons. Hadrons that contain a bottom or charm quark travel a short distance before they decay, and the displaced tracks of
 their decay products are the main signature of these two flavors~\cite{cmsbtag,deepjet,gntwo,hfreview}. The architecture is the Particle Transformer~\cite{part}, a transformer for
 unordered sets of particles, in the configuration of the Sophon model (Signature-Oriented Pre-training for Heavy-resonance ObservatioN)~\cite{sophon}. Its particle-attention blocks exchange information

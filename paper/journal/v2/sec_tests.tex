@@ -27,7 +27,7 @@ features is largely uncorrelated with the accuracy after fine-tuning~\cite{mae}.
 \subsection{Classification tasks}
 The main classification task uses the \Kfull{} classes of JetClass-II. The accuracy is the fraction of jets for which the correct class receives the highest predicted
 probability. We also fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets with ten classes, and on two widely used benchmarks with two classes
-each. The first is top tagging, which separates jets that contain the decay of a top quark from QCD jets~\cite{toptag,topdata}. The
+each. The first is top tagging, which separates jets that contain the decay of a top quark, the heaviest known quark, from QCD jets~\cite{toptag,topdata}. The
 second is quark--gluon discrimination, which separates jets that originate from quarks from jets that originate from gluons~\cite{efn,qgpythia}.
 
 Because the accuracy is an average over many classes, we also measure the separation of individual classes. For this purpose we use the probabilities $p_m$ that a model assigns
@@ -41,7 +41,7 @@ this selection. We choose the threshold for which $\epsS$ is 90\% and report the
 \begin{equation}
   R_{90}=\frac{1}{\epsB}\quad\text{at}\quad\epsS=90\%.\label{eq:rejection}
 \end{equation}
-This working point retains most of the signal, while enough background jets pass the selection for their number to be measured reliably. For the separation of $X\to b\bar b$ as
+This choice, called the working point, retains most of the signal, while enough background jets pass the selection for their number to be measured reliably. For the separation of $X\to b\bar b$ as
 the signal from $X\to c\bar c$ as the background, we refer to the bottom efficiency and the charm rejection. Since the rejection is the inverse of the background
 efficiency, a model with half the charm rejection of another accepts twice as many charm jets, and we compare models in the text by this factor.
 
