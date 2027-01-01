@@ -120,13 +120,13 @@ def _load(name: str, rel: str):
     return m
 
 
-def load_split(d: pathlib.Path) -> tuple[np.ndarray, np.ndarray, dict]:
+def load_split(d: pathlib.Path, name: str = "features.npy") -> tuple[np.ndarray, np.ndarray, dict]:
     """(features float32, labels int64, manifest) of one extracted split and checkpoint."""
     man = d / "manifest.json"
     if not man.exists():
         raise SystemExit(f"FATAL: {d} has no manifest.json: the extraction did not finish")
     m = json.loads(man.read_text())
-    x = np.load(d / "features.npy").astype(np.float32)
+    x = np.load(d / name).astype(np.float32)
     y = np.load(d / "label188.npy").astype(np.int64)
     rows = np.load(d / "rows.npy")
     if not np.array_equal(rows, np.arange(rows.size)):

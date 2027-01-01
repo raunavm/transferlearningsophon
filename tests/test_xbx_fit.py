@@ -95,6 +95,16 @@ def test_eq4_is_formed_only_where_xbb_is_a_class_of_its_own(tmp_path):
     assert own["nodes"]["xbb_own"] and own["nodes"]["xbq"] != own["nodes"]["xbb"]
 
 
+def test_the_mean_particle_token_is_read_without_the_class_token(tmp_path):
+    md = _model(tmp_path, with_head=False)
+    d = next((md / "xbb_jc2" / "val").iterdir())
+    want = F.load(d)["x"]
+    (d / "features.npy").rename(d / "pooled.npy")
+    assert np.array_equal(F.load(d, "pooled")["x"], want)
+    with pytest.raises(FileNotFoundError):
+        F.load(d)
+
+
 def test_an_untrained_network_has_the_linear_probe_only(tmp_path):
     md = _model(tmp_path, with_head=False)
     r = F.fit_signal(md, "xbb_jc2", "best70", W, (1,))

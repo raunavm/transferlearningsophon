@@ -74,11 +74,7 @@ def load(d: pathlib.Path, readout: str = "class") -> dict:
     """Features, classes, m_SD and (if the model has an output layer) head columns of one split,
     every jet of the staged set in its stored order (LP.load_split's checks). readout "pooled": the features are
     the mean particle token of the same jets (extract_v2's pooled.npy) in place of the class token."""
-    x, y, man = LP.load_split(d)
-    if readout == "pooled":
-        x = np.load(d / "pooled.npy").astype(np.float32)
-        if x.shape != (y.size, 128) or not np.isfinite(x).all():
-            raise SystemExit(f"FATAL: {d}/pooled.npy is {x.shape} or not finite, for {y.size} jets")
+    x, y, man = LP.load_split(d, "pooled.npy" if readout == "pooled" else "features.npy")
     out = {"x": x, "y": y, "msd": np.load(d / "observers.npz")["jet_sdmass"].astype(np.float64), "manifest": man}
     if man.get("has_head"):
         h = np.load(d / "head_scores.npz")
