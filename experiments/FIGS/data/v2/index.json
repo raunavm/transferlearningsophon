@@ -299,6 +299,7 @@
  "budget/fixed_metrics.json": "af561150f7169ce4c38f1f4e8805ce393adb56942c3cff6a05c1d2ae0aa3df9a",
  "budget/fixed_metrics_partial.json": "e7e40a7639071d10f187c4f82c983d8a68d80591a9e2dcf1652c240d06be0838",
  "budget/fixed_sweep.json": "2615462fd5b115d222bcab39fc93bb0d8e96c352c285cbd0e649e6eb23738098",
+ "budget/flav_metrics.json": "1c0aab11c903f5bca57ad9fb289349dcde4f94d91382b025c32a48ae6f4d3428",
  "budget/ft_attempts.json": "19a1959b67a140da8531409c8f2f932a43d219115a735fd2e1edfeaf6c80fa1b",
  "budget/ft_attempts_ssl.json": "87fe73883a4e8d9f4feec7289165079ddad202868fd41bad02cb77f4f9f546d6",
  "budget/jc1_acc_boot_N10000.json": "8905ec6a47ca20716a5bc714f110136e0cf57df3488f190b416ea8f2f940670a",

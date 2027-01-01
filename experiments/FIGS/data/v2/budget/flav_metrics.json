@@ -1,0 +1,60 @@
+{
+ "what": "accuracy over the 188 classes of the nine flavor-boundary runs fine-tuned on 958,933 JetClass-II jets, argmax of features/logits.npy against features/label188.npy, the same held-out jets for all",
+ "source": "/data/results/ft_v2/fixed_rate/leg_jc2b/<run>/N1000000/s1",
+ "cells": {
+  "flavf0-s1": {
+   "accuracy": 0.4141131646314616,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf0-s2": {
+   "accuracy": 0.41447492150871423,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf0-s3": {
+   "accuracy": 0.4127944667792133,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf1-s1": {
+   "accuracy": 0.4178468938691613,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf1-s2": {
+   "accuracy": 0.4193215786317846,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf1-s3": {
+   "accuracy": 0.41771082018138733,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf1r-s1": {
+   "accuracy": 0.41682025661506195,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf1r-s2": {
+   "accuracy": 0.4201501899500178,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  },
+  "flavf1r-s3": {
+   "accuracy": 0.420517478277993,
+   "n_jets": 903922,
+   "label188_sha256": "417c492cd383f9762864b64c2fd7f88d85ef510b42e5c7e5ff3eda8c5adce1ed",
+   "lr": "1e-4"
+  }
+ }
+}

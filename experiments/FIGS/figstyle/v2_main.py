@@ -60,6 +60,7 @@ import gallery_physics as PH  # noqa: E402
 import gallery_roc as R  # noqa: E402
 import lines_v6 as L  # noqa: E402
 import style_v5 as S  # noqa: E402
+import gen_third as GEN  # noqa: E402
 import v2_sizes as VS  # noqa: E402
 import v2_ssl as SS  # noqa: E402
 import xbx_data as XD  # noqa: E402
@@ -625,8 +626,11 @@ def pair_curves(docs: dict, net: str, key: str):
     if any(m not in docs or key not in docs[m]["curves"] for m in third):
         raise SystemExit(f"FATAL: {net} {key}: no curve of {third}")
     series = [s for m in [*R._models(docs, net, key), *third] if m in docs and (s := M.V4.roc_series(docs[m], key)) is not None]
-    if len(series) < 2:
-        return None
+    return _runs_curve(series) if len(series) > 1 else None
+
+
+def _runs_curve(series: list):
+    """(eps_S, the runs' rejection, runs x points) of roc_series' curves where every run has a value, or None."""
     eps = np.asarray(series[0][0], float)
     rej = np.array([np.asarray(s[1], float) for s in series])
     ok = np.isfinite(rej).all(axis=0)
@@ -2198,17 +2202,485 @@ def draw_fig5_transfer(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
+# ================================================================== the five main figures (user 1 Jan 2027)
+# Six models in every figure, in one order, with one color, marker and line style each. A readout of a model with
+# generator matching is None until all three of its runs are pulled (gen_third): its row or key then says "awaited".
+BASE = "BASE"                     # the network without pretraining: untrained when frozen, trained from scratch when fine-tuned
+SIX = ("L188", "L188_GEN", "R16_Q1", "R16_Q1_GEN", SS.SSL, BASE)
+GEN_ARMS = tuple(GEN.RUNS)
+V2_SERIES.update({"L188_GEN": "#A36FD0", "R16_Q1_GEN": "#3FB68B"})      # a lighter purple and a lighter green; CIEDE2000 at
+V2_MARKERS.update({"L188_GEN": "P", "R16_Q1_GEN": ">"})                  # least 18 from each other model, color-blind vision included
+CURVE_LS.update({"L188_GEN": "--", "R16_Q1_GEN": "-.", SS.SSL: (0, (5, 1.2, 1, 1.2)), BASE: (0, (3, 1.6))})
+AWAITED_INK = "#808080"
+ROW_NAMES = {"L188": "188 classes", "L188_GEN": GEN.NAMES["L188_GEN"], "R16_Q1": "17 classes", "R16_Q1_GEN": GEN.NAMES["R16_Q1_GEN"],
+             SS.SSL: SS.SSL_LABEL}
+BASE_NAMES = {"frozen": "untrained network", "ft": "trained from scratch"}
+SIX_Y = (0.0, 1.0, 2.0, 3.0, 4.0, 5.2)      # the last name may take two lines
+SIX_LEFT = 4.05                   # cm: the row names
+SIX_DOT = 5.2
+
+
+def _members() -> dict:
+    import v2_readouts as RO
+    return RO.members(M, C.RUNS)
+
+
+def six_values(readout: str) -> dict:
+    """{model of SIX: its runs' values, or None while they are awaited} of one readout (the keys of gen_third.READOUTS that
+    are numbers: attn, jc2, jc1, charm_frozen, charm_ft, angle, xbs, mass)."""
+    import v2_readouts as RO
+    data, mem, ssl = C.P.DATA, _members(), ssl_runs()
+    out = {a: GEN.runs_of(data, a, readout) for a in GEN_ARMS}
+    if readout == "attn":
+        acc = SS.attn_accuracy(data)
+        out |= {n: [PERCENT * acc[m] for m in runs] for n, runs in
+                (("L188", mem["L188"]), ("R16_Q1", mem["R16_Q1"]), (SS.SSL, ssl), (BASE, M.INIT_BN_MODELS))}
+    elif readout in ("jc2", "jc1"):
+        v = accuracy_runs({"jc2": "JetClass-II", "jc1": "JetClass"}[readout])
+        cells = SS.ssl_ft(M, data)[readout]
+        out |= {"L188": v["ft"]["L188"], "R16_Q1": v["ft"]["R16_Q1"], BASE: v["scratch"],
+                SS.SSL: [PERCENT * cells[m.removeprefix("mtx-")][ACC_N][0]["accuracy"] for m in ssl]}
+    elif readout in GEN.CHARM:
+        sets = RO.big_sets(data, BBCC, {"charm_frozen": "Attn", "charm_ft": "Ft"}[readout], ssl)
+        names = {"L188": "Full", "R16_Q1": "Coarse", SS.SSL: "Ssl", BASE: "Init" if readout == "charm_frozen" else "Scratch"}
+        out |= {n: sets[a]["rejection"] for n, a in names.items()}
+    elif readout == "angle":
+        sets = json.loads((data / "bb_angle/summary.json").read_text())["pooled"]["sets"]
+        out |= {n: [PERCENT * x for x in sets[a]["accuracy"]] for n, a in (("L188", "188"), ("R16_Q1", "17"), (SS.SSL, "ssl"), (BASE, "untrained"))}
+    elif readout in ("xbb", "xbs"):
+        eff = RO.meantoken_eff(data, mem, readout)
+        docs = [json.loads((XD.path(data, "meantoken/xbx") / readout / f"init-s{k}.json").read_text()) for k in (1, 2, 3)]
+        out |= {"L188": eff["L188"], "R16_Q1": eff["R16_Q1"], SS.SSL: SS.resonance(data, ssl, readout),
+                BASE: [PERCENT * d["signals"][readout]["linear"]["eps_s_at_star"] for d in docs]}
+    elif readout == "mass":
+        runs = {"L188": mem["L188"], "R16_Q1": mem["R16_Q1"], SS.SSL: ssl, BASE: [f"init-s{k}" for k in (1, 2, 3)]}
+        out |= {n: mass_runs(r) for n, r in runs.items()}
+    else:
+        raise SystemExit(f"FATAL: six_values: no readout {readout}")
+    return {n: out[n] for n in SIX}
+
+
+MASS_SPAN = (16, 24)              # %: the axis of the jet-mass panel until its first file is pulled
+MASS_DIR = "mass_meantoken"       # experiments/EVAL: the jet mass from the mean particle token, one file a run
+
+
+def mass_runs(runs: list) -> list | None:
+    """The runs' jet-mass resolution (%) from the mean particle token, None until every one of them is pulled."""
+    ps = [C.P.DATA / MASS_DIR / f"{m}.json" for m in runs]
+    if not all(p.exists() for p in ps):
+        return None
+    return [PERCENT * json.loads(p.read_text())["estimators"]["mlp"]["all"]["inclusive"]["resolution"] for p in ps]
+
+
+def soft_drop_resolution() -> float | None:
+    """The resolution (%) of the measured soft-drop mass on the same test jets, or None until a file is pulled."""
+    got = {round(json.loads(p.read_text())["estimators"]["groomed"]["all"]["inclusive"]["resolution"], 9)
+           for p in sorted((C.P.DATA / MASS_DIR).glob("*.json"))}
+    if len(got) > 1:
+        raise SystemExit(f"FATAL: {MASS_DIR}: {len(got)} values of the soft-drop mass, so the runs' test jets differ")
+    return PERCENT * got.pop() if got else None
+
+
+def _awaited(ax, y: float) -> None:
+    """The word in place of a marker whose runs are not finished."""
+    ax.text(0.5, y, GEN.AWAITED, transform=ax.get_yaxis_transform(), ha="center", va="center", fontsize=MAIN_PT, style="italic",
+            color=AWAITED_INK)
+
+
+def _six_look(net: str) -> tuple:
+    """(color, marker) of a model."""
+    return (S.GREY_DARK, "X") if net == BASE else (S.SERIES[net], S.MARKERS[net])
+
+
+def _six_name(net: str, base: str) -> str:
+    """A model's name; base: the last model's, a key of BASE_NAMES or, where a figure shows both tests, its own words."""
+    return BASE_NAMES.get(base, base) if net == BASE else ROW_NAMES[net]
+
+
+def _six_panel(fig, x: float, top: float, w: float, unit: float, vals: dict, filled: bool, title: str, xlabel: str,
+               base: str, labels: bool = True, log: bool = False, lines: tuple = (), span: tuple = (0, 1), **kw):
+    """One readout of the six models: a row each, its mean over the runs with their SD, open on the frozen network and
+    filled after fine-tuning; "awaited" where the runs are not finished, once in the middle of a panel without any (its axis
+    then runs over span). lines: [(value, style)] of a reference."""
+    ax = S.axes_cm(fig, x, top, w, unit * (SIX_Y[-1] + 1.2), **kw)
+    _rows(ax, [_six_name(n, base) for n in SIX], SIX_Y)
+    have = [v for v in vals.values() if v is not None]
+    ends = [m + k * s for v in have for m, s in [mean_sd(v)] for k in (-1, 1)] + [v for v, _ in lines]
+    if ends and log:
+        pad = (max(ends) / min(ends)) ** 0.1
+        _log_ticks(ax, min(ends) / pad, max(ends) * pad, steps=(1,))
+    elif ends:
+        pad = 0.1 * (max(ends) - min(ends))
+        ax.set_xlim(min(ends) - pad, max(ends) + pad)
+        ax.xaxis.set_major_locator(ticker.MaxNLocator(4, steps=[1, 2, 5, 10]))
+        ax.xaxis.set_minor_locator(ticker.NullLocator())
+    else:
+        ax.set_xlim(*span)
+        ax.xaxis.set_major_locator(ticker.MaxNLocator(4, steps=[1, 2, 5, 10]))
+        ax.xaxis.set_minor_locator(ticker.NullLocator())
+        _awaited(ax, (SIX_Y[0] + SIX_Y[-1]) / 2)
+    for y, net in zip(SIX_Y, SIX):
+        colour, marker = _six_look(net)
+        if vals[net] is None:
+            if have:
+                _awaited(ax, y)
+        else:
+            _bar(ax, vals[net], y, colour, filled=filled, marker=marker, caps=RANK_CAP, size=SIX_DOT)
+    for v, style in lines:
+        ax.axvline(v, zorder=1.0, linewidth=0.9, **style)
+    if not labels:
+        ax.tick_params(axis="y", labelleft=False)
+    S.title(ax, title)
+    ax.set_xlabel(xlabel, fontsize=S.LABEL_PT5)
+    return ax
+
+
+def _six_keys(awaited: dict, filled: bool = True, lines: bool = True, markers: bool = True, base: str = "ft", nets: tuple = SIX) -> list:
+    """Legend keys of the six models, each with its line style and marker; awaited: {model: the words after its name}."""
+    out = []
+    for net in nets:
+        colour, marker = _six_look(net)
+        name = _six_name(net, base)
+        out.append(Line2D([], [], color=colour, linestyle=CURVE_LS[net] if lines else "none", linewidth=S.LW_CURVE,
+                          label=name + (f" ({awaited[net]})" if net in awaited else ""),
+                          **(dict(marker=marker, markersize=(G.MARKER + 0.8) * (S.STAR_SCALE if marker == "*" else 1.0),
+                                  markerfacecolor=colour if filled else "white", markeredgecolor=colour) if markers else {})))
+    return out
+
+
+def _grey_awaited(legend) -> None:
+    for t in legend.get_texts():
+        if t.get_text().endswith(f"({GEN.AWAITED})"):
+            t.set(style="italic", color=AWAITED_INK)
+
+
+def _span_heading(fig, axes: tuple, top: float, text: str) -> None:
+    """A bold heading centred over the panels axes, its top edge top cm from the figure's top."""
+    x0, x1 = axes[0].get_position().x0, axes[-1].get_position().x1
+    _heading(fig, top, text, (x0 + x1) / 2)
+
+
+# ------------------------------------------------------------------ Fig. 1: what each objective asks about one jet
+OBJ_JET = "X_bb"
+OBJ_HIDDEN, OBJ_SEED = 0.4, 3            # the share of the particles hidden in the masked row (the objective's own)
+
+
+def _jet_disc(ax, x: float, y: float, r: float, jet: dict, size: float, hidden=()) -> None:
+    """A jet's particles in the disc of the jet radius: a dot each, its area growing with the square root of pT; those
+    in hidden are empty circles."""
+    disc = matplotlib.patches.Circle((x, y), r, facecolor="#F6F6F6", edgecolor="#BBBBBB", linewidth=0.7, zorder=0)
+    ax.add_patch(disc)
+    px, py, pt = (np.asarray(jet[c], float) for c in ("x", "y", "pt"))
+    sc, hide = r / FIG1_DR, np.isin(np.arange(len(pt)), list(hidden))
+    area = size * np.sqrt(pt / jet["jet_pt"]) + 0.035 * size
+    for which, kw in ((~hide, dict(color=FIG1_PARTICLE, linewidths=0)),
+                      (hide, dict(facecolor="white", edgecolor="#666666", linewidths=0.6))):
+        o = np.flatnonzero(which)[np.argsort(pt[which])]
+        ax.scatter(x + sc * px[o], y + sc * py[o], s=area[o], zorder=2, **kw).set_clip_path(disc)
+
+
+def draw_fig_objectives(path: pathlib.Path) -> None:
+    """One simulated X->bb jet, large, and beside it a row for each pretraining objective: its name, its question and the
+    answer for this jet, drawn where it is not a word (the generated quarks; the hidden particles)."""
+    jet = json.loads(FIG1_JETS_JSON.read_text())[OBJ_JET]
+    n = len(jet["pt"])
+    hidden = np.random.default_rng(OBJ_SEED).permutation(n)[:round(OBJ_HIDDEN * n)]
+    rows = (("188 classes", "Which of 188 decays and\nquark flavors is it?", r"$X\to b\bar b$", 1.0),
+            ("17 classes", "Which of 17 decays is it, if\nquark flavor does not count?", "$X\\to$ two quarks\nor gluons", 1.0),
+            ("generator matching", "Which generated particles\nbelong to this jet?", "record", 2.05),
+            ("self-supervised", "What are the hidden\nparticles of this jet?", "masked", 2.05),
+            ("mass target", "What mass did the jet have\nbefore the detector?", r"$m_\mathrm{gen}$", 1.0))
+    head, W = 0.62, S.PRINT_W
+    H = head + sum(h for *_, h in rows) + 0.08
+    fig = S.figure_cm(W, H)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(0, H)
+    ax.axis("off")
+    R0, x0, xn, xq, xa = 2.0, 2.05, 4.55, 7.95, 13.35
+    txt = dict(fontsize=MAIN_PT, va="center", color="black")
+    yj = (H - head) / 2
+    _jet_disc(ax, x0, yj, R0, jet, 60.0)
+    top = H - head / 2
+    ax.text(x0, top, "One simulated jet", ha="center", fontweight="bold", **txt)
+    for x, name, ha in ((xn, "Objective", "left"), (xq, "Question", "left"), (xa, "Answer for this jet", "center")):
+        ax.text(x, top, name, ha=ha, fontweight="bold", **txt)
+    y = H - head
+    for name, question, answer, h in rows:
+        ax.plot([xn, W - 0.05], [y, y], color=S.GREY_MID, linewidth=0.5, zorder=0.5)
+        mid = y - h / 2
+        ax.text(xn, mid, name, ha="left", **txt)
+        ax.text(xq, mid, question, ha="left", linespacing=1.15, **txt)
+        r = 0.92
+        if answer == "record":
+            disc = matplotlib.patches.Circle((xa, mid), r, facecolor="#F6F6F6", edgecolor="#BBBBBB", linewidth=0.7, zorder=0)
+            ax.add_patch(disc)
+            for q in jet["products"]:
+                qx, qy = xa + r / FIG1_DR * q["x"], mid + r / FIG1_DR * q["y"]
+                ax.scatter([qx], [qy], s=16, color="black", linewidths=0, zorder=2)
+                ax.text(qx, qy + 0.27, r"$b$" if q["pid"] > 0 else r"$\bar b$", ha="center", **txt)
+        elif answer == "masked":
+            _jet_disc(ax, xa, mid, r, jet, 30.0, hidden)
+        else:
+            ax.text(xa, mid, answer, ha="center", linespacing=1.15, **txt)
+        y -= h
+    S.save(fig, path)
+
+
+# ------------------------------------------------------------------ Fig. 2: recognizing the decay
+def draw_fig_accuracy(path: pathlib.Path) -> None:
+    """Top, points at the largest labeled samples: (a) JetClass-II, attentive probe on the frozen network, (b) JetClass-II
+    and (c) JetClass, fine-tuned. Below, fine-tuned accuracy against the number of labeled jets, (d) JetClass-II and
+    (e) JetClass, over the difference to the 188-class model of the same seed."""
+    unit, gap, top = 0.46, 0.4, 1.15
+    w = (S.PRINT_W - SIX_LEFT - 2 * gap - 0.25) / 3
+    hp = unit * (SIX_Y[-1] + 1.2)
+    y_leg = top + hp + 1.15                       # the curves' legend, three rows
+    cw, ch, cl, cg, lh = 5.55, 3.6, 1.6, 1.95, 1.75
+    ctop = y_leg + 1.95
+    fig = S.figure_cm(S.PRINT_W, ctop + ch + 0.1 + lh + 1.05)
+    panels = (("attn", False, "frozen", "Accuracy (%)"), ("jc2", True, "fine-tuned", "Accuracy (%)"), ("jc1", True, "fine-tuned", "Accuracy (%)"))
+    axes = [_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, six_values(key), filled, title, xl,
+                       "untrained (a) or\ntrained from scratch (b, c)", labels=not k) for k, (key, filled, title, xl) in enumerate(panels)]
+    _rows_heading(fig, SIX_LEFT, 0.1)
+    _span_heading(fig, (axes[0], axes[1]), 0.1, "JetClass-II, 188 classes")
+    _span_heading(fig, (axes[2],), 0.1, "JetClass, 10 classes")
+    partial, curves = {}, []
+    for k, (task, key, title) in enumerate((("JetClass-II", "jc2", "JetClass-II, fine-tuned"), ("JetClass", "jc1", "JetClass, fine-tuned"))):
+        by_net = six_sizes(task, key)
+        ns = sorted({n for v in by_net.values() for n in (v or {})})
+        ax, rx = _size_axes(fig, cl + k * (cw + cg), ctop, cw, ch, lh, title, (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), False)
+        S.labels(rx, "Number of labeled jets", "Difference to\n188 classes")
+        for net in reversed(SIX):
+            if by_net[net] is None or len(by_net[net]) < len(ns):
+                partial[net] = GEN.AWAITED if by_net[net] is None else f"fewer jets {GEN.AWAITED}"
+            if by_net[net] is None:
+                continue
+            colour, marker = _six_look(net)
+            look = {"color": colour, "linestyle": CURVE_LS[net], "linewidth": S.LW_CURVE, "marker": marker, "markeredgecolor": colour,
+                    "markersize": (G.MARKER + 0.5) * (S.STAR_SCALE if marker == "*" else 1.0), "markerfacecolor": colour, "zorder": 2.6}
+            _size_curve(ax, by_net[net], colour, look)
+            if net != "L188":
+                diffs = paired_diffs(by_net, net)
+                at = sorted(diffs)
+                _band(rx, at, [diffs[n] for n in at], colour, line=look)
+        rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
+        _size_ylims(ax, rx)
+        S.clear_edge_labels(ax, low=True)
+        curves.append(ax)
+    _grey_awaited(S.fig_legend(fig, _six_keys(partial), top_cm=y_leg, ncol=2, handlelength=2.6, columnspacing=2.5))
+    S.letter_panels(axes + curves)
+    S.save(fig, path)
+
+
+def six_sizes(task: str, key: str) -> dict:
+    """{model of SIX: {labeled jets: {run: fine-tuned accuracy (%)}}, or None while awaited}: the sizes each model has."""
+    by_net, final = ft_size_runs(task)
+    if not final:
+        raise SystemExit(f"FATAL: {task}: fine-tuning sizes of the label sets incomplete")
+    out = {"L188": by_net["L188"], "R16_Q1": by_net["R16_Q1"], SS.SSL: by_net.get(SS.SSL), BASE: by_net["SCRATCH"]}
+    for a in GEN_ARMS:
+        got = {n: cells for n in sorted(by_net["L188"]) if (cells := GEN.fine_tuned(C.P.DATA, a, key, n)) is not None}
+        out[a] = {n: {m: PERCENT * c["accuracy"] for m, c in zip(GEN.RUNS[a], cells)} for n, cells in got.items()} or None
+    return {n: out[n] for n in SIX}
+
+
+# ------------------------------------------------------------------ Fig. 3: bottom from charm
+def six_curves(readout: str) -> dict:
+    """{model of SIX: (bottom efficiency, the runs' charm rejection), or None while awaited} on the large samples."""
+    docs, mem = big_curves(readout), _members()
+    runs = {"L188": mem["L188"], "R16_Q1": mem["R16_Q1"], SS.SSL: ssl_runs(),
+            BASE: M.INIT_BN_MODELS if readout == "attentive" else list(M.FT_SCRATCH_MODELS)}
+    if readout == "fine-tuned":
+        runs[BASE] = R._models(docs, "SCRATCH", BBCC)
+    for a in GEN_ARMS:
+        ps = GEN.runs_of(C.P.DATA, a, "curves_frozen" if readout == "attentive" else "curves_ft")
+        runs[a] = None if ps is None else [p.stem for p in ps]
+    out = {}
+    for net in SIX:
+        if runs[net] is None:
+            out[net] = None
+            continue
+        if missing := [m for m in runs[net] if m not in docs]:
+            raise SystemExit(f"FATAL: {readout} curves: none of {missing}")
+        out[net] = _runs_curve([M.V4.roc_series(docs[m], BBCC) for m in runs[net]])
+    return out
+
+
+def _six_curve_panel(fig, x: float, top: float, w: float, h: float, rh: float, curves: dict) -> tuple:
+    """Rejection against efficiency, a line for each model with its SD band, over the ratio to the 188-class mean."""
+    ax = S.axes_cm(fig, x, top, w, h)
+    rx = S.axes_cm(fig, x, top + h + 0.1, w, rh, sharex=ax)
+    ax.tick_params(labelbottom=False)
+    R._roc_axes(ax)
+    S.fine_grid(rx)
+    ref_eps, ref_rej = curves["L188"]
+    start, vals = float(np.min(ref_eps)), []
+    for net in reversed(SIX):
+        if curves[net] is None:
+            continue
+        colour, _ = _six_look(net)
+        look = {"color": colour, "linestyle": CURVE_LS[net], "linewidth": S.LW_CURVE, "zorder": 2.0}
+        eps, rej = curves[net]
+        keep = eps >= start - 1e-9
+        eps, rej = eps[keep], rej[:, keep]
+        _band(ax, eps, rej.T, colour, line=look)
+        common, a, b = np.intersect1d(np.round(eps, 9), np.round(ref_eps, 9), return_indices=True)
+        m, s = _band(rx, common, rej[:, a].T, colour, ref_at=ref_rej[:, b].T, line=look)
+        vals += list(m - s) + list(m + s)
+    return ax, rx, vals
+
+
+def draw_fig_charm(path: pathlib.Path) -> None:
+    """X->bb against X->cc on the large samples, from the 188 scores. Top: charm rejection at 90% bottom efficiency, (a)
+    attentive probe on the frozen network, (b) fine-tuned. Below, charm rejection against bottom efficiency, the same two
+    tests, over the ratio to the 188-class model; the vertical line marks 90%."""
+    unit, gap, top = 0.46, 0.4, 1.0
+    w = (S.PRINT_W - SIX_LEFT - gap - 0.3) / 2
+    hp = unit * (SIX_Y[-1] + 1.2)
+    y_leg = top + hp + 1.2
+    cw, ch, cl, cg, rh = 5.75, 3.6, 1.6, 1.6, 1.9
+    ctop = y_leg + 1.95
+    fig = S.figure_cm(S.PRINT_W, ctop + ch + 0.1 + rh + 1.05)
+    vals = [six_values("charm_frozen"), six_values("charm_ft")]
+    axes = []
+    for k in (0, 1):
+        axes.append(_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, vals[k], bool(k), ("frozen", "fine-tuned")[k], "",
+                               "untrained (a) or\ntrained from scratch (b)", labels=not k, log=True))
+    lo, hi = (f(a.get_xlim()[i] for a in axes) for i, f in enumerate((min, max)))      # one range: the two tests side by side
+    for a in axes:
+        _log_ticks(a, lo, hi, steps=(1,))
+    fig.text((SIX_LEFT + w + gap / 2) / S.PRINT_W, 1 - (top + hp + 0.55) / (fig.get_figheight() / S.CM),
+             "Charm rejection at 90% bottom efficiency", ha="center", va="top", fontsize=S.LABEL_PT5)
+    _rows_heading(fig, SIX_LEFT, top - 0.62)
+    curves = [six_curves("attentive"), six_curves("fine-tuned")]
+    cax, crx, cvals = [], [], [10 ** 0.25]
+    for k in (0, 1):
+        ax, rx, v = _six_curve_panel(fig, cl + k * (cw + cg), ctop, cw, ch, rh, curves[k])
+        S.title(ax, ("frozen", "fine-tuned")[k])
+        S.labels(ax, ylabel=None if k else "Charm rejection")
+        S.labels(rx, xlabel="Bottom efficiency", ylabel=None if k else "Ratio to\n188 classes")
+        cax, crx, cvals = cax + [ax], crx + [rx], cvals + v
+    R._y_range(cax)
+    R._ratio_axis(crx, cvals, "log")
+    for a in cax:
+        a.set_ylim(bottom=0.5)
+        a.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
+    awaited = {n: GEN.AWAITED for n in SIX if any(c[n] is None for c in curves)}
+    _grey_awaited(S.fig_legend(fig, _six_keys(awaited, markers=False, base="untrained (c) or trained from scratch (d)"),
+                               top_cm=y_leg, ncol=2, handlelength=2.6, columnspacing=2.5))
+    S.letter_panels(axes + cax)
+    _start_at_188(fig)
+    for a in cax + crx:
+        a.axvline(0.9, **CURVE_REFERENCE, zorder=1.5)
+    S.save(fig, path)
+
+
+# ------------------------------------------------------------------ Fig. 4: what no label names
+def draw_fig_unnamed(path: pathlib.Path) -> None:
+    """Three quantities no label names, read from the mean particle token of the frozen networks: (a) the opening angle of
+    the two b quarks of X->bb in ten intervals, (b) the jet mass, (c) X->bs against QCD at 1% background."""
+    unit, gap, top = 0.48, 0.4, 1.0
+    w = (S.PRINT_W - SIX_LEFT - 2 * gap - 0.25) / 3
+    fig = S.figure_cm(S.PRINT_W, top + unit * (SIX_Y[-1] + 1.2) + 1.45)
+    kin = json.loads((C.P.DATA / "bb_angle/summary.json").read_text())["class"]["sets"]["kinematics"]["accuracy"]
+    dashed = {"color": S.GREY_DARK, "linestyle": "--"}
+    drop = soft_drop_resolution()
+    panels = (("angle", "opening angle", "Jets in the correct\ninterval (%)", ((PERCENT * float(np.mean(kin)), dashed),)),
+              ("mass", "jet mass", "Resolution (%),\nlower is better", ((drop, dashed),) if drop else ()),
+              ("xbs", r"$X\to bs$ against QCD", "Signal efficiency at 1%\nbackground efficiency (%)", ()))
+    axes = [_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, six_values(key), False, title, xl, "frozen", labels=not k, lines=lines, span=MASS_SPAN)
+            for k, (key, title, xl, lines) in enumerate(panels)]
+    _rows_heading(fig, SIX_LEFT, top - 0.62)
+    S.letter_panels(axes)
+    S.save(fig, path)
+
+
+# ------------------------------------------------------------------ Fig. 5: what in the labels matters
+LABEL_ROWS = (*NETS, *BOUND_NETS)
+LABEL_MARKERS = {"FLAV_F0": "p", "FLAV_F1R": "h", "FLAV_F1": "d"}        # no shape of another model of the paper
+LABEL_Y = (0.0, 1.0, 2.0, 3.0, 4.0, 6.0, 7.0, 8.0)      # the flavor-boundary groupings under their heading at 5
+LABEL_NAMES = {**RANK_ROWS, "FLAV_F0": "in one label", "FLAV_F1R": "split at random", "FLAV_F1": r"split by $b$ quarks"}
+FLAV_FT = "budget/flav_metrics.json"                     # the nine fine-tuned flavor-boundary runs' test accuracy
+
+
+def label_values() -> dict:
+    """{(test, quantity): {label set: runs}}: accuracy on the 188 classes (%) and charm rejection at 90% bottom efficiency,
+    attentive probe on the frozen network and fine-tuned, for the nested sets, the random and the flavor-boundary groupings."""
+    import v2_readouts as RO
+    data, mem = C.P.DATA, _members()
+    acc, ft = SS.attn_accuracy(data), accuracy_runs("JetClass-II")["ft"]
+    flav = json.loads((data / FLAV_FT).read_text())["cells"]
+    stem = {"FLAV_F0": "flavf0", "FLAV_F1R": "flavf1r", "FLAV_F1": "flavf1"}
+    runs = {**mem, **{n: [f"mtx-{s}-s{k}" for k in (1, 2, 3)] for n, s in stem.items()}}
+    out = {("frozen", "accuracy"): {n: [PERCENT * acc[m] for m in runs[n]] for n in LABEL_ROWS},
+           ("ft", "accuracy"): {n: ft[n] if n in NETS else [PERCENT * flav[m.removeprefix("mtx-")]["accuracy"] for m in runs[n]]
+                                for n in LABEL_ROWS}}
+    word = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "FLAV_F0": "FlavZero", "FLAV_F1R": "FlavOneR",
+            "FLAV_F1": "FlavOne"}
+    for test, w in (("frozen", "Attn"), ("ft", "Ft")):
+        sets = RO.big_sets(data, BBCC, w, ssl_runs())
+        out[test, "charm"] = {n: sets[word[n]]["rejection"] for n in LABEL_ROWS}
+    return out
+
+
+def draw_fig_labels(path: pathlib.Path) -> None:
+    """Rows the label sets, columns accuracy on the 188 classes and charm rejection at 90% bottom efficiency (log scale);
+    (a, b) the frozen networks read with the attentive probe, (c, d) fine-tuned."""
+    unit, gap, top, left, between = 0.46, 0.45, 1.15, 4.85, 1.0
+    w = (S.PRINT_W - left - gap - 0.35) / 2
+    h = unit * (LABEL_Y[-1] + 1.2)
+    fig = S.figure_cm(S.PRINT_W, top + 2 * h + between + 1.4)
+    vals, axes, cols = label_values(), [], {"accuracy": [], "charm": []}
+    for r, (test, name) in enumerate((("frozen", "frozen"), ("ft", "fine-tuned"))):
+        for c, quantity in enumerate(("accuracy", "charm")):
+            ax = S.axes_cm(fig, left + c * (w + gap), top + r * (h + between), w, h, **({"sharex": cols[quantity][0]} if r else {}))
+            _rows(ax, [LABEL_NAMES[n] for n in LABEL_ROWS], LABEL_Y)
+            for y, net in zip(LABEL_Y, LABEL_ROWS):
+                _bar(ax, vals[test, quantity][net], y, S.SERIES[net], filled=bool(r), caps=RANK_CAP,
+                     marker=LABEL_MARKERS.get(net, S.MARKERS[net]), size=SIX_DOT * (0.9 if net == "RAND" else 1.1 if net in BOUND_NETS else 1.0))
+            if c:
+                ax.tick_params(axis="y", labelleft=False)
+            else:
+                ax.text(-0.02, 5.0, "17 classes, four-quark decays", transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=MAIN_PT,
+                        style="italic")
+            if not r:
+                ax.tick_params(axis="x", labelbottom=False)
+            S.title(ax, name)
+            axes.append(ax)
+            cols[quantity].append(ax)
+    for quantity, label in (("accuracy", "Accuracy on the\n188 classes (%)"), ("charm", "Charm rejection at\n90% bottom efficiency")):
+        ends = [m + k * s for (_, q), v in vals.items() if q == quantity for x in v.values() for m, s in [mean_sd(x)] for k in (-1, 1)]
+        ax = cols[quantity][0]
+        if quantity == "charm":
+            pad = (max(ends) / min(ends)) ** 0.08
+            _log_ticks(ax, min(ends) / pad, max(ends) * pad, steps=(1, 2, 5))
+        else:
+            pad = 0.08 * (max(ends) - min(ends))
+            ax.set_xlim(min(ends) - pad, max(ends) + pad)
+            ax.xaxis.set_major_locator(ticker.MultipleLocator(1.0))
+            ax.xaxis.set_minor_locator(ticker.NullLocator())
+        cols[quantity][1].set_xlabel(label, fontsize=S.LABEL_PT5)
+    _rows_heading(fig, left, 0.1)
+    for ax, text in zip(axes, ("Accuracy", "Charm rejection")):
+        _span_heading(fig, (ax,), 0.1, text)
+    S.letter_panels(axes)
+    S.save(fig, path)
+
+
 # the tallest figure the paper's page holds at the text width with a caption of up to 80 words: A4 less 2.5 cm top and
 # bottom margins (24.7 cm), less five 12 pt caption lines and the caption skips (about 3.1 cm); figcheck sets a taller
 # figure at this height (as it does at the results book's 18.5 cm), so its text would print smaller
 PAPER_MAX_H_CM = 21.6
-MAIN = ("fig1_design", "fig2_rankings", "fig3_boundary", "fig4_finetune", "fig5_transfer")     # HANDOFF RWDFIGS
+MAIN = ("fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels")
 # (file stem, its drawing, printed width in cm, figcheck's least panel width in cm), in the paper's order
 # (coordinator 2026-12-11: the five main figures of DECISIONS RW-3, then the appendix's in the order the text cites them;
 # the stems keep their earlier names)
 # HANDOFF RWDFIGS (user RW-D): the five figures of the MLST rebuild, then the appendix's in the order the text cites
 # them (RWD2FIGS, user RW-D2; -ca 16 Dec)
-FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.3),
+FIGURES = (("fig_objectives", draw_fig_objectives, 15.0, 3.3), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
+           ("fig_charm", draw_fig_charm, 15.0, 5.0), ("fig_unnamed", draw_fig_unnamed, 15.0, 3.3), ("fig_labels", draw_fig_labels, 15.0, 4.5),
+           ("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.3),
            ("fig3_boundary", draw_fig3_boundary, 15.0, 6.1), ("fig4_finetune", draw_fig4_finetune, 15.0, 6.0),
            ("fig5_transfer", draw_fig5_transfer, 15.0, 5.2),
            ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
@@ -2229,13 +2701,15 @@ RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdif
            ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
-FIGURE_NAMES = {"fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "fig3_boundary": "fig:boundary",
+FIGURE_NAMES = {"fig_objectives": "fig:objectives", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
+                "fig_labels": "fig:labels", "fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "fig3_boundary": "fig:boundary",
                 "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer", "figB1_validation": "fig:validation",
                 "figE4_probe_scaling": "fig:probescaling", "figC_boundary_attentive": "fig:attentiveboundary",
                 "figC1_pairs": "fig:otherpairs", "fig4_umap": "fig:umap",
                 "fig7_resonance": "fig:resonancecurves", "figE3_mass_size": "fig:masssize", "figE5_umap_mass": "fig:umapmass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
-ASPECT_OF = {"fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
+ASPECT_OF = {"fig_accuracy": (0.3, 1.3), "fig_charm": (0.3, 1.3), "fig_unnamed": (0.5, 1.3), "fig_labels": (0.5, 1.3),
+             "fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
              "fig3_boundary": (0.5, 1.3), "figC_boundary_attentive": (0.5, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.7),      # RW-D: dot plots of rows, wide
              "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
              "figC2_flavor": (0.5, 1.3)}

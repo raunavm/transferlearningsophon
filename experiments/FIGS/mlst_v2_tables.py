@@ -25,6 +25,7 @@ import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import flav_third as FT  # noqa: E402
+import gen_third as GEN  # noqa: E402
 import make_tables as MT  # noqa: E402
 import rev35_stats as RV  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
@@ -198,42 +199,94 @@ def mu_for_e(t: list) -> list:
     return sorted({"e": "m", "taue": "taum"}.get(x, x) for x in t)
 
 
-def table1(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
-    """extra: the flavor-boundary third runs in runs (flav_third), ssl: the self-supervised runs (v2_ssl.shown), each
-    counted on top of TABLE1_TOTAL."""
+def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
+    """Table 1 of the paper: every pretrained model by what it predicts, its number of labels, what the labels tell apart
+    (told_apart) and its runs. extra: the flavor-boundary third runs in runs (flav_third), ssl: the self-supervised runs
+    (v2_ssl.shown), each counted on top of TABLE1_TOTAL; the two models with matching are counted with their planned runs."""
     rand = sorted(c for c in maps if c.startswith("RAND2_p"))
     if {len(runs[c]) for c in rand} != {1}:
         raise SystemExit("FATAL: a random grouping without exactly one run")
-    if len({counts(maps[c]) for c in (*rand, *FLAV)}) != 1:
-        raise SystemExit("FATAL: the random or flavor-boundary groupings differ in their resonant and QCD classes")
     total = sum(len(runs[a]) for a in (*NESTED, *rand, *FLAV, *(m for m, _ in MASS)))
     if total != TABLE1_TOTAL + extra:
         raise SystemExit(f"FATAL: table 1 counts {total} pretraining runs, the text {TABLE1_TOTAL} + {extra}")
 
     def row(name, arms, n):
+        k = {sum(counts(maps[a])) for a in arms}
+        if len(k) != 1:
+            raise SystemExit(f"FATAL: Table 1: {name}: {k} labels")
         shares = [set(s) for s in zip(*(told_apart(maps[a]) for a in arms))]      # a count: whole properties, in some groupings
-        kept = [sum(told_apart(maps[a])[k] for a in arms) for k in range(len(shares))]
+        kept = [sum(told_apart(maps[a])[c] for a in arms) for c in range(len(shares))]
         if any(len(s) > 1 and s != {0.0, 1.0} and not s.isdisjoint({0.0, 1.0}) for s in shares):
             raise SystemExit(f"FATAL: Table 1: ``some'' does not hold in every grouping of {name}: {shares}")
-        marks = [KEEPS if s == {1.0} else MERGES if s == {0.0} else f"{k:.0f} of {len(arms)}" if s == {0.0, 1.0} else "some"
-                 for s, k in zip(shares, kept)]
-        return " & ".join([rf"\quad {name}", "{} + {}".format(*counts(maps[arms[0]])), *marks, str(n)]) + r" \\"
+        marks = [KEEPS if s == {1.0} else MERGES if s == {0.0} else f"{c:.0f} of {len(arms)}" if s == {0.0, 1.0} else "some"
+                 for s, c in zip(shares, kept)]
+        return " & ".join([rf"\quad {name}", str(k.pop()), *marks, str(n)]) + r" \\"
 
     def block(title):
         return rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
+    gen = [row(GEN.NAMES[a], [a.removesuffix("_GEN")], len(ms)) for a, ms in GEN.RUNS.items()]
+    n_gen = sum(len(ms) for ms in GEN.RUNS.values())
     b = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccr@{}}", r"\toprule",
          r" & & \multicolumn{4}{c}{The labels tell apart} & \\ \cmidrule(lr){3-6}",
          r" & & & & $b$ from $c$ & & \\",
          r" & & & $X\to b\bar b$ & in decays to & flavors of & \\",
-         r"Pretraining & Classes & $e$ from $\mu$ & from $X\to c\bar c$ & four quarks & QCD jets & Runs \\",
-         r"\midrule", block("Nested label sets"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
-         r"\midrule", block("Random groupings"), row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"),
-         r"\midrule", block("Flavor-boundary groupings of the four-quark decays"),
-         *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
-         r"\midrule", block("Labels and a mass target"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
-         *([r"\midrule", block("No labels"), rf"\quad {SS.SSL_LABEL} & \multicolumn{{5}}{{c}}{{no labels}} & {ssl} \\"] if ssl else []),
-         r"\midrule", rf"Total &  &  &  &  &  & {total + ssl} \\", r"\bottomrule", r"\end{tabular*}"]
-    return _float(TABLE1_CAPTION % (TABLE1_SSL if ssl else ""), "tab:sets", b)
+         r"The network predicts & Labels & $e$ from $\mu$ & from $X\to c\bar c$ & four quarks & QCD jets & Runs \\",
+         r"\midrule", block("the label of the jet"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
+         row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"), *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
+         r"\midrule", block("the label and the match between jets and generated particles"), *gen,
+         *([r"\midrule", block("the hidden particles of the jet"), rf"\quad {SS.SSL_LABEL} & none & \multicolumn{{4}}{{c}}{{{MERGES}}} & {ssl} \\"] if ssl else []),
+         r"\midrule", block("the label and the mass of the jet"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
+         r"\midrule", rf"All models &  &  &  &  &  & {total + ssl + n_gen} \\", r"\bottomrule", r"\end{tabular*}"]
+    return _float(MODELS_CAPTION, "tab:models", b)
+
+
+MODELS_CAPTION = (r"\textbf{All pretrained models.} Each row is one objective. A check mark means that the labels tell the named jets apart, "
+                  r"a dash that they give them one label, and ``some'' that they separate a part of these classes. \CapNested{} "
+                  r"The random groupings sort the decays into \Kcoarse{} labels at random, and the table counts in how many of the "
+                  r"\VRandWord{} groupings a distinction survives. Three more sets of \Kcoarse{} labels treat the decays to four quarks differently "
+                  r"and give $X\to b\bar b$ and $X\to c\bar c$ one label. QCD jets come from single quarks or gluons. The last column counts the runs, "
+                  r"which are networks pretrained with different random seeds. The random groupings have one run each.")
+AWAITED_CELL = rf"\textit{{\textcolor{{gray}}{{{GEN.AWAITED}}}}}"
+BENCH = (("top", "top"), ("quark/gluon", "qg"))
+
+
+def table_benchmarks(got: dict, maps: dict) -> str:
+    """Table 2 of the paper: the six models fine-tuned on top tagging and quark-gluon discrimination."""
+    R, per = got["R"], got["summary"][3]
+    runs = R._pooled(got["summary"][4])
+    data = REPO / "experiments/FIGS/data/v2"
+    ssl = SS.shown(REPO, data)
+    own, scratch, sizes = SS.ssl_ft(R, data) if ssl else {}, "trained from scratch", {k: n for k, n, *_ in R.SUMMARY_PANELS}
+
+    def value(key, met):
+        def get(a):
+            if a in GEN.RUNS:
+                return [c[met] for c in GEN.fine_tuned(data, a, key) or []]
+            if a == scratch:
+                return R.summary_scratch(per, key, sizes[key], met)
+            return [R._ft(own if a == SS.SSL else per, key, m, sizes[key], met) for m in (ssl if a == SS.SSL else runs[a])]
+        return get
+    cols = [(f"{word} {what}", value(key, met)) for word, key in BENCH for what, met in (("accuracy", "accuracy"), ("Rej30%", "r30"))]
+    rows = [(name(maps, "L188"), "L188", 3), (GEN.NAMES["L188_GEN"], "L188_GEN", 3), (name(maps, "R16_Q1"), "R16_Q1", 3),
+            (GEN.NAMES["R16_Q1_GEN"], "R16_Q1_GEN", 3), *([(SS.SSL_LABEL, SS.SSL, len(ssl))] if ssl else []), (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
+    body, missing = value_table(cols, rows, AWAITED_CELL)
+    if late := [x for x in missing if x[0] not in GEN.NAMES.values()]:
+        raise SystemExit(f"FATAL: table 2 lacks {late}")
+    head = [r" & \multicolumn{2}{c}{Top quark against QCD} & \multicolumn{2}{c}{Quark against gluon} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
+            r"Pretraining & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\", r"\midrule"]
+    return _float(BENCH_CAPTION, "tab:benchmarks", [r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", *head, *body, r"\bottomrule", r"\end{tabular}"])
+
+
+def mass_files(data: pathlib.Path) -> list:
+    """The jet-mass fits from the mean particle token that are pulled (figure 4)."""
+    return sorted((data / "mass_meantoken").glob("*.json"))
+
+
+BENCH_CAPTION = (r"\textbf{Two public benchmarks after fine-tuning.} Every network is trained further, or from scratch in the last row, on the full training "
+                 r"sample of the benchmark and tested on its test sample. The signal is a jet from a top quark in the first and a jet from a quark in the second. "
+                 r"The accuracy counts the jets assigned to the correct one of the two types. The rejection is the inverse of the share "
+                 r"of background jets kept when 30\% of the signal jets are kept. Higher is better in all columns. \CapSixRows{} "
+                 r"Entries are the mean $\pm$ one standard deviation over \VRunsWord{} runs.\CapAwaited")
 
 
 def _float(caption: str, label: str, tabular: list, numbered: bool = True) -> str:
@@ -1702,8 +1755,9 @@ def main() -> int:
     if line := SS.status(REPO, data):
         print(line)
     print(XD.status(data))
-    out = {"table1.tex": table1(maps, {**runs, **{a: runs[a] + t for a, t in third.items()}},
-                                sum(len(t) for t in third.values()), len(ssl)), "table2.tex": t2, "table3.tex": t3,
+    out = {"table_models.tex": table_models(maps, {**runs, **{a: runs[a] + t for a, t in third.items()}},
+                                            sum(len(t) for t in third.values()), len(ssl)),
+           "table_benchmarks.tex": table_benchmarks(got, maps), "table2.tex": t2, "table3.tex": t3,
            "numbers.tex": numbers(got, lp_cols, ft_cols, maps, runs),
            "pending.txt": "".join(f"Table 3 | {r} | {c}\n" for r, c in pending),
            "results_generated.tex": built["results_generated.tex"],
@@ -1726,6 +1780,10 @@ def main() -> int:
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
     out["numbers.tex"] += mass_macros(mv) + cell_macros(out) + out.pop("size_macros.tex")
     out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in XD.macros(data).items())
+    late = GEN.awaited(data)
+    print("\n".join(f"AWAITED  {x}" for x in late))
+    out["numbers.tex"] += r"\newcommand{\CapAwaited}{%s}" % (r" Networks marked as awaited are still being trained." if late else "") + "\n"
+    out["numbers.tex"] += r"\newcommand{\CapMassLine}{%s}" % (r" The dashed line is the mass measured in the detector after soft drop." if mass_files(data) else "") + "\n"
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)
