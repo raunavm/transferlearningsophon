@@ -812,8 +812,8 @@ def rand_table(csv_text: str) -> str:
 
 # user 2026-12-12 (B2): the four-model ablation of the auxiliary mass regression, models as columns; the with-against-
 # without runs are paired (same seed, same initial trunk, same training jets in the same order: docs/ops/pair_check_1212)
-AUX_COLS = (("162 classes", "L162"), ("162 classes + mass target", "L162_MASS"), ("17 classes", "R16_Q1"),
-            ("17 classes + mass target", "R16_Q1_MASS"))
+AUX_COLS = (("162 classes", "L162"), ("162 classes + mass regression", "L162_MASS"), ("17 classes", "R16_Q1"),
+            ("17 classes + mass regression", "R16_Q1_MASS"))
 AUX_PAIRS = (("162 classes", "L162_MASS", "L162"), ("17 classes", "R16_Q1_MASS", "R16_Q1"))
 # one decimal place per row, the place its source table prints (user 2026-12-12; Tables 2, 3, C5, E1); a cell whose
 # spread rounds to zero there gets the digits of its spread (pm_digits). Rej90: "pdg", Table C3's formatter (fmt_pm;

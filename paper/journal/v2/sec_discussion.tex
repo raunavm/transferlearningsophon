@@ -29,7 +29,8 @@ These results have practical implications for the design of pretraining objectiv
 improve the performance on the distinctions that they include. They should therefore cover the distinctions that are expected to be important in later applications, in
 particular the flavors of the quarks. Increasing the number of classes is not beneficial in itself, since removing the flavors of QCD jets or the difference between electrons
 and muons from the labels did not change the charm rejection significantly. Quantities that vary within a class, such as an angle or a mass, require an objective that
-depends on them, which can be combined with the classification. In some studies, the combination with a self-supervised objective has already improved on labels
+depends on them, which can be added to the classification as an auxiliary task. The auxiliary mass regression, for example, improved the prediction of the mass and of the opening
+angle, although it did not improve the classification. In some studies, the combination with a self-supervised objective has already improved on labels
 alone~\cite{superjepa,objectives}.
 
 When an existing pretrained model is used, its pretraining objective should be taken into account, and the model should be evaluated on the distinction that is relevant for the
@@ -45,4 +46,4 @@ learning rate was not optimized. The accuracy of frozen networks that were pretr
 also used a single fine-tuning procedure, although training the new head before the other layers can preserve more of the pretrained
 information~\cite{kumar}. The models with matching were trained with smaller batches and for fewer epochs than the original ones. The random groupings are not typical random
 assignments, because they were chosen to separate many of the decays that are merged in the nested set. Finally, the variation between runs is estimated from three runs for most
-models, from one run of each random grouping, and from two runs for the models with a mass target.
+models, from one run of each random grouping, and from two runs for the models with mass regression.

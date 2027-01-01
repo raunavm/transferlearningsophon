@@ -52,8 +52,8 @@ M = C.M
 OUT = C.P.REPO / "paper/journal/v2/figures"
 # RW-5: one name each
 NAMES = {"RAND": "17 classes (random)",       # HANDOFF RWFIGS (2): one name in every legend and axis
-         "L162_MASS": "162 classes + mass target",
-         "R16_Q1_MASS": "17 classes + mass target", "SCRATCH": "trained from scratch", "SOPHON": "Sophon (released)",
+         "L162_MASS": "162 classes + mass regression",
+         "R16_Q1_MASS": "17 classes + mass regression", "SCRATCH": "trained from scratch", "SOPHON": "Sophon (released)",
          "INIT_BN": "random weights"}
 OUTPUT_SCORES = "(output scores)"        # Sophon's X->bb discriminant, summed from the network's output scores
 PERCENT = 100.0                          # PI 2026-11-25 (ledger 32.3): accuracy in percent on every accuracy axis

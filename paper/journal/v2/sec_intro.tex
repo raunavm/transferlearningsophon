@@ -33,8 +33,10 @@ masked particles from the visible ones~\cite{mpm,mpmtok}, to generate the partic
 methods learn similar representations for different views of the same jet~\cite{jetclr,rs3l,rieck}, predict the representation of one part of a jet from
 another part~\cite{hepjepa,jpjepa}, or align a network with a slowly updated copy of itself~\cite{jbot,rino}. Because these methods do not require labels, they can
 also be applied to recorded collision data. Supervised objectives have also been combined with the generation of jets~\cite{omnilearn,omnilearned} and with the
-prediction of one part of a jet from another~\cite{superjepa}. A further approach makes use of the additional information that is available in the simulation.
-Sophon++ adds a contrastive loss, similar to the one used for pairs of images and
+prediction of one part of a jet from another~\cite{superjepa}. A further approach makes use of the additional information that is available in the simulation
+by training the network on a second task alongside the classification. Such a task is called auxiliary if it is not required for the classification itself but is included to improve
+the representation that both tasks share~\cite{caruana,gntwo}. The GN2 tagger of the ATLAS experiment, for example, is also trained to predict the origin of each track~\cite{gntwo}, and
+taggers of the CMS experiment are also trained to predict the jet mass~\cite{cmspart,glopart,glopartdp}. Sophon++ adds a contrastive loss, similar to the one used for pairs of images and
 captions~\cite{clip}, which trains the network to match each jet to the particles that the simulation generated at its origin. The
 network thereby receives information about the momenta and identities of all decay products in addition to the class label~\cite{sophonpp}.
 
@@ -52,10 +54,11 @@ remains open how the comparison between objectives depends on the granularity of
 
 In this work, we study how the pretraining objective affects the information that a network learns about jets and its performance on downstream tasks. We vary both the
 granularity of the labels and the type of objective, while the training jets, the architecture and the length of the training are kept fixed. The models are
-pretrained with labels at four levels of detail, without labels by masked particle prediction, and with labels in combination with the contrastive matching objective of
-Sophon++. The most detailed labels are the \Kfull{} classes of the dataset, and the coarsest are \Kcoarse{} classes that do not distinguish the flavors of quarks. Two
+pretrained either with labels at four levels of detail or without labels by masked particle prediction. In addition, the classification is combined with one of two auxiliary
+objectives, which are the contrastive matching of Sophon++ and the regression of the jet mass. The most detailed labels are the \Kfull{} classes of the dataset, and the coarsest are \Kcoarse{} classes that do not distinguish the flavors of quarks. Two
 intermediate sets of \Kres{} and \Kmid{} classes show at which level of detail a distinction is lost, and further sets of \Kcoarse{} classes, in which the decays are grouped
-differently, show whether the number of classes or their composition is important. Matching is added to the most detailed and to the coarsest labels. A network trained from
+differently, show whether the number of classes or their composition is important. Matching is added to the most detailed and to the coarsest labels, and mass regression to the
+sets of \Kres{} and \Kcoarse{} classes. A network trained from
 scratch serves as the reference. We evaluate all models both with frozen
 weights and after fine-tuning, and we measure individual distinctions in addition to overall accuracy and standard benchmarks. The evaluation covers the classification of
 jets, the separation of bottom and charm jets, and three tasks that are not covered by any of the labels, namely the prediction of the angle between two quarks, the
@@ -67,7 +70,7 @@ significant difference on two standard benchmarks. When 90\% of the bottom jets 
 \mean{\VBigRatioFtBbFullCoarse} times as many charm jets. The two intermediate label sets, whose classes still separate bottom from charm decays, show no significant increase, so
 that the loss appears only when this distinction is removed from the labels. The self-supervised model has a lower accuracy than all of these models and separates bottom and
 charm jets less well, but it predicts the angle between two quarks and the jet mass better than all models pretrained on labels alone. For these two quantities, detailed labels have no
-advantage over coarse ones. \pending{what matching adds to detailed and to coarse labels}
+advantage over coarse ones, whereas an auxiliary mass regression improves the prediction of both. It does not improve the accuracy or the separation of bottom and charm. \pending{what matching adds to detailed and to coarse labels}
 
 The paper is organized as follows. Section~\ref{sec:objectives} describes the dataset, the network and the pretraining objectives, and section~\ref{sec:tests} describes the
 evaluation. Sections~\ref{sec:decay} and~\ref{sec:flavor} present the results for the classification of jets and for the separation of bottom and charm.

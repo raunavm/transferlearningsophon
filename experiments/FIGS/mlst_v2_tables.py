@@ -123,7 +123,7 @@ def name(maps: dict, arm: str) -> str:
     """A row's name (STYLE section 3), the class count read from the map."""
     for mass, base in MASS:
         if arm == mass:
-            return f"{len(set(maps[base].values()))} classes + mass target"
+            return f"{len(set(maps[base].values()))} classes + mass regression"
     if arm == RAND:
         n = {len(set(maps[c].values())) for c in maps if c.startswith("RAND2_p")}
         if len(n) != 1:
@@ -142,7 +142,7 @@ TABLE1_TOTAL = 27      # configs/arms/v2_paper_runs.txt; the flavor-boundary thi
 def short(maps: dict, arm: str) -> str:
     """A row's name in Tables 2 and 3 (PI 2026-11-24, GO-6: shorter row labels so that six columns fit); Table 1
     gives the full names."""
-    return name(maps, arm).replace(" + mass target", " + mass")
+    return name(maps, arm).replace(" + mass regression", " + mass")
 
 
 def _swap(k: str) -> str:
@@ -215,7 +215,7 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
 MODELS_CAPTION = (r"Summary of the pretrained models. The models are grouped by pretraining objective. The labels are based on the classes of JetClass-II, which describe decays of a heavy resonance $X$ "
                   r"and QCD jets. \CapNested{} \CapRandom{} The three sets listed below them also group most decays at random, but $X\to b\bar b$ and $X\to c\bar c$ always share a label. Their decays to "
                   r"four quarks share one label, are divided at random without separating decays that differ only in $b$ and $c$ quarks, or are divided according to whether they contain a $b$ quark. With "
-                  r"matching, the network is also trained to identify the generated particles of each jet, and the mass target is the jet mass before the detector simulation. The columns in the middle "
+                  r"matching, the network is also trained to identify the generated particles of each jet, and with mass regression, it is also trained to predict the jet mass before the detector simulation. The columns in the middle "
                   r"consider pairs of classes that differ only in the stated feature and show whether all (check mark), none (dash) or a percentage of these pairs have different labels. The column for decays "
                   r"to four quarks compares decays such as $b\bar bq\bar q$ and $c\bar cq\bar q$, where $q$ is a light quark. The last column gives the number of runs with different random seeds. Each "
                   r"random grouping has one run, and the percentages are averages over the groupings.")
@@ -393,7 +393,7 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
 
 
 RATES_COMPACT_CAPTION = (r"Learning rates and number of optimizer steps for fine-tuning. The third column gives the learning rate of the pretrained layers for all models that are pretrained with labels, including "
-                         r"those with matching or a mass target, and the fourth column gives the rate for the self-supervised model. The newly initialized head is trained with a learning rate of \FtHeadCap. For "
+                         r"those with matching or mass regression, and the fourth column gives the rate for the self-supervised model. The newly initialized head is trained with a learning rate of \FtHeadCap. For "
                          r"training from scratch, the table lists the learning rate at the first step. Each step uses a batch of \MlstFtBatch{} jets. The largest sample of JetClass-II contains \VProbeNTrain{} jets.")
 
 
@@ -1066,9 +1066,9 @@ def mass_macros(vals: dict) -> str:
             raise SystemExit(f"FATAL: table 4 row {block}, {label}: {len(hit)} matches")
         return hit[0][0]
     want = {"VResMlpFull": ("mlp", r"\Kfull{} classes"), "VResMlpRes": ("mlp", r"\Kres{} classes"),
-            "VResMlpResMass": ("mlp", r"\Kres{} classes + mass target"), "VResMlpCoarse": ("mlp", r"\Kcoarse{} classes"),
-            "VResMlpCoarseMass": ("mlp", r"\Kcoarse{} classes + mass target"),
-            "VResHeadResMass": ("head", r"\Kres{} classes + mass target"), "VResSoftDrop": ("sd", "soft-drop mass")}
+            "VResMlpResMass": ("mlp", r"\Kres{} classes + mass regression"), "VResMlpCoarse": ("mlp", r"\Kcoarse{} classes"),
+            "VResMlpCoarseMass": ("mlp", r"\Kcoarse{} classes + mass regression"),
+            "VResHeadResMass": ("head", r"\Kres{} classes + mass regression"), "VResSoftDrop": ("sd", "soft-drop mass")}
     v = {m: res(*k) for m, k in want.items()}
     for a, b in (("VResMlpRes", "VResMlpResMass"), ("VResMlpCoarse", "VResMlpCoarseMass")):
         gain = 1 - v[b] / v[a]
@@ -1103,7 +1103,7 @@ def cell_macros(out: dict) -> str:
     """The numbers the appendix text quotes from Tables D8 and E1 (editor's marks 85, 87, 88 on draft 8f085fe)."""
     mlp, pub = out["table_mlp.tex"], out["table_published.tex"]
     ours, part = r"fine-tuned from \Kfull{} classes (this work)", r"ParT, fine-tuned~\cite{part}"
-    v = {"VMlpTopRejCoarseMass": table_cell(mlp, 0, None, r"\Kcoarse{} classes + mass target", 3),
+    v = {"VMlpTopRejCoarseMass": table_cell(mlp, 0, None, r"\Kcoarse{} classes + mass regression", 3),
          "VMlpTopRejFull": table_cell(mlp, 0, None, r"\Kfull{} classes", 3),
          # RW-C 4: Table D1 in one block per benchmark (published_blocks): parameters, accuracy, AUC, Rej50, Rej30
          "VPubQgAccOurs": table_cell(pub, 0, QG_BLOCK, ours, 2, False),
@@ -1113,7 +1113,7 @@ def cell_macros(out: dict) -> str:
          "VPubTopRejOurs": table_cell(pub, 0, TOP_BLOCK, ours, 5),
          "VMlpTopRejCoarse": table_cell(mlp, 0, None, r"\Kcoarse{} classes", 3),
          "VMlpTopRejRes": table_cell(mlp, 0, None, r"\Kres{} classes", 3),
-         "VMlpTopRejResMass": table_cell(mlp, 0, None, r"\Kres{} classes + mass target", 3)}
+         "VMlpTopRejResMass": table_cell(mlp, 0, None, r"\Kres{} classes + mass regression", 3)}
     grp = out["table_groups.tex"]
     for w, head in (("Lp", r"\textit{linear probe on the frozen features}"), ("Mlp", r"\textit{MLP probe on the frozen features}")):
         for a, lab in (("Full", r"\Kfull{} classes"), ("Coarse", r"\Kcoarse{} classes")):
@@ -1262,7 +1262,7 @@ def strip_bold(t: str) -> str:
     return t
 
 
-RENAME = ((r" classes + mass ", " classes + mass target "), ("released Sophon checkpoint", "Sophon (released)"),
+RENAME = ((r" classes + mass ", " classes + mass regression "), ("released Sophon checkpoint", "Sophon (released)"),
           ("from scratch (this work)", "trained from scratch (this work)"), ("random partitions", "17 classes (random)"),
           (r"\textit{17-class partitions}", r"\textit{17 classes, other groupings}"), ("17-class partitions", "17 classes, other groupings"),
           (r"$^{\S}$", ""), ("multilayer-perceptron probe", "MLP probe"), ("of the pretraining head", "of the pretrained network"), ("$R_{30}$", r"Rej$_{30\%}$"), ("$R_{50}$", r"Rej$_{50\%}$"))

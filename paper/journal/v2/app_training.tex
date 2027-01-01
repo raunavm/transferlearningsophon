@@ -36,10 +36,10 @@ released code of Sophon~\cite{sophoncode}.
 All models are trained in PyTorch~\cite{pytorch} for \DesignEpochs{} epochs of \DesignSamplesPerEpoch{} jets with a batch size of \DesignBatchSize, using the RAdam
 optimizer~\cite{radam} in combination with Lookahead~\cite{lookahead}. The learning rate is \DesignStartLr{} for the first \DesignLrFlatPercent{} of the training and then decreases
 exponentially to \DesignLrEndPercent{} of this value. These values of the batch size, the learning rate and the number of epochs are the same as for Sophon~\cite{sophon}. For each model we
-select one of the last ten epochs. The criterion is the highest validation accuracy on the pretraining labels for all models that are trained with labels, including those with matching or a
-mass target, and the lowest validation loss for the self-supervised model. Figure~\ref{fig:validation} shows that the accuracy has nearly converged at this stage.
+select one of the last ten epochs. The criterion is the highest validation accuracy on the pretraining labels for all models that are trained with labels, including those with an auxiliary
+objective, and the lowest validation loss for the self-supervised model. Figure~\ref{fig:validation} shows that the accuracy has nearly converged at this stage.
 
-The pretraining of the models with labels, including those with a mass target, required \ComputeTotalGpuHours{} hours on graphics processors (GPUs) of the types \ComputeGpuTypes. The
+The pretraining of the models with labels, including those with mass regression, required \ComputeTotalGpuHours{} hours on graphics processors (GPUs) of the types \ComputeGpuTypes. The
 self-supervised models required \VSslPreGpuHours{} hours on \VSslGpuTypes. \VTaGenHours{} Fine-tuning, including the search for the learning rates, required \MlstFtGpuHours{} hours for the
 supervised models and about \VSslFtGpuHours{} hours for the self-supervised model. The evaluation of the frozen networks required about \VFrozenGpuHours{} hours, and the training from scratch
 for the resonance samples about \VXbxScratchGpuHours{} hours.
@@ -84,7 +84,7 @@ the class-attention blocks start from random weights and are trained with the le
 The mass $\mgen$ is the soft-drop mass of the jet that is clustered from the generated particles before the detector simulation. It is available for jets that can be associated with such
 a generated jet, and only these jets are included in the set $\mathcal M$ of equation~\eqref{eq:mass}. The form of the loss and the weight $\lambda=\MlstMassLambda$ follow
 GloParT~\cite{glopart,glopartdp}, which predicts several masses, whereas our network has a single output for all classes. CMS has also trained networks for the regression of the jet mass
-alone~\cite{cmsmassreg} and jointly with jet classification~\cite{cmspart}. The value of $\lambda$ was not varied. The mass target is used in the pretraining of models with
+alone~\cite{cmsmassreg} and jointly with jet classification~\cite{cmspart}. The value of $\lambda$ was not varied. The mass regression is used in the pretraining of models with
 \Kres{} and with \Kcoarse{} classes, with \VMassRunsWord{} runs each.
 
 \subsection{Probes and fine-tuning}\label{app:probes}
@@ -112,7 +112,7 @@ head. Networks trained from scratch use the learning rate schedule of the pretra
 Because the optimal learning rate depends on the number of labeled jets, we compare several learning rates, separated by factors of three to ten, for each size of the sample and select the one with the
 highest validation accuracy (table~\ref{tab:rates}). Models pretrained with labels share the same learning rate, which is selected according to the mean accuracy of one run with \Kfull{} and
 one run with \Kcoarse{} classes. A separate choice for the two label sets would change the difference between their validation accuracies on JetClass-II by at most \VFtRateShiftMax{} percentage
-points. The models with matching or a mass target use the same learning rate. Separate searches are performed for the self-supervised model and for training from scratch.
+points. The models with matching or mass regression use the same learning rate. Separate searches are performed for the self-supervised model and for training from scratch.
 
 The settings for the two benchmarks follow Ref.~\cite{part} without a search for the learning rate. All models are fine-tuned for \LitPartFtEpochs{} epochs with a learning rate of \MlstFtLr{}
 for the pretrained layers and a rate that is \MlstFtHeadMult{} times as large for the head. The initial learning rate for training from scratch is \MlstFtRefLr. In the published top-tagging dataset,
@@ -131,7 +131,7 @@ high momentum are close to each other. We therefore also train the same network 
 For the jet mass, a network with one hidden layer of \VMlpHidden{} units is trained to predict $\theta_j$ from a token of the frozen network. It minimizes the squared error with the AdamW
 optimizer, and the training is stopped when the error on the validation jets has not improved for \EvMassPatience{} epochs. The predictions of \VMlpSeedsWord{} trainings are averaged. Three
 fifths of the jets are used for training and one fifth each for validation and testing. The mean particle token is evaluated on JetClass-II jets with equal numbers of jets in each class as
-far as possible. The class token, which is used only for the mass target in appendix~\ref{app:massresults}, is evaluated on jets in the natural proportions of the dataset. Because the resolution
+far as possible. The class token, which is used only for the auxiliary mass regression in appendix~\ref{app:massresults}, is evaluated on jets in the natural proportions of the dataset. Because the resolution
 of the soft-drop mass differs between these two samples, the two sets of values cannot be compared with each other. The definition of $\sigma_r$ follows ATLAS~\cite{atlasregression}.
 
 \subsection{Resonance samples}\label{app:resonances}

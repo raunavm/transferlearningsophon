@@ -70,7 +70,7 @@ jets contain no $b$, $c$ or $s$ quark. The rows below the jets give their labels
 labels that are merged. For the set of \Kmid{} classes, a plus sign is followed by further decays that have the same label.
 The symbol $q$ denotes an up or down quark and $\ell$ an electron or a muon. Only some of the classes are shown.}
 \newcommand{\CapFigValidation}{Validation accuracy during pretraining. Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The values cannot be compared between
-label sets, because the classification is easier with fewer classes. Dashed lines show models with the same labels and an additional mass target. The three label sets that are named after the treatment of decays to four
+label sets, because the classification is easier with fewer classes. Dashed lines show models with the same labels and an auxiliary mass regression. The three label sets that are named after the treatment of decays to four
 quarks are the flavor-boundary groupings described in appendix~\ref{app:flavor}. The final network is taken from the best of the last ten epochs, which are shaded. Lines show the mean over the runs of a model, and bands show one
 standard deviation.\CapAwaited}
 \newcommand{\CapFigLabelCurves}{Charm rejection as a function of the bottom efficiency for all label sets. All models were pretrained with labels only. Panels (a,b) show the nested label sets and the random
@@ -81,6 +81,6 @@ fraction of $X\to c\bar c$ jets that are selected, so that higher values are bet
 \newcommand{\CapFigUmap}{Projection of the class tokens for the nested label sets. Each dot represents one test jet, and the same jets are shown in all panels. The UMAP algorithm places jets with similar class tokens close to each
 other. The colors denote decays of a heavy particle $X$ to two quarks, where $q$ is an up or down quark, and QCD jets are shown in gray. The networks are frozen and differ only in the labels used for pretraining, which are given
 above each panel. Each panel shows one run. The axes have no units, and the position and orientation of the groups have no meaning.}
-\newcommand{\CapFigUmapMass}{Projection of the class tokens with and without a mass target. Each dot represents one test jet, and the same jets are shown in all panels. The UMAP algorithm places jets with similar class tokens close
+\newcommand{\CapFigUmapMass}{Projection of the class tokens with and without an auxiliary mass regression. Each dot represents one test jet, and the same jets are shown in all panels. The UMAP algorithm places jets with similar class tokens close
 to each other. The colors denote decays of a heavy particle $X$ to two quarks, where $q$ is an up or down quark, and QCD jets are shown in gray. The networks are frozen. They were pretrained with labels only in (a,c) and with the same
-labels and the jet mass as an additional target in (b,d). Each panel shows one run. The axes have no units, and the position and orientation of the groups have no meaning.}
+labels and an auxiliary regression of the jet mass in (b,d). Each panel shows one run. The axes have no units, and the position and orientation of the groups have no meaning.}

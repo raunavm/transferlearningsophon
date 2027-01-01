@@ -2,9 +2,9 @@
 \section{Pretraining objectives}\label{sec:objectives}
 
 All models in this study have the same architecture and are pretrained on the same jets, so that they differ only in the training objective.
-We consider four objectives, which are classification with labels of different granularity, classification combined with
-the matching of each jet to its generated particles, the prediction of masked particles without labels, and classification
-combined with the regression of the jet mass. Table~\ref{tab:models} lists the models.
+We consider four objectives. The first two are the classification with labels of different granularity and the prediction of masked particles without labels. In the other
+two, the classification is combined with an auxiliary task, which is trained at the same time and shares the representation of the network~\cite{caruana}. The auxiliary task is either
+the matching of each jet to its generated particles or the regression of the jet mass. Table~\ref{tab:models} lists the models.
 
 
 \subsection{Dataset}
@@ -55,7 +55,7 @@ grouped differently.
 \subsection{Classification with contrastive matching}
 The simulation provides more information about a jet than its class. It also records the heavy particle and all of its decay products with their momenta and identities or,
 for a QCD jet, the quarks and gluons before the formation of hadrons. We refer to these particles as the generated particles of the jet. Following the strategy of
-Sophon++~\cite{sophonpp}, we use them as a second training target in addition to the label. A small encoder network maps the generated particles of jet $k$ to
+Sophon++~\cite{sophonpp}, we use them for an auxiliary objective in addition to the classification. A small encoder network maps the generated particles of jet $k$ to
 a vector $\mathbf g_k$ of unit length, and a separate branch of the main network maps the measured particles of jet $j$ to a unit vector $\mathbf u_j$. The
 similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly the loss favors the most similar pairs. As in contrastive training on pairs of images and
 captions~\cite{clip}, the network is trained to identify which generated particles belong to which jet in the batch by minimizing
@@ -97,12 +97,13 @@ value $\rho_a$ for particle $a$. The network $\mathbf v$ is trained to predict t
 where $\mathcal H$ is the set of masked particles in the batch and $C_a$ is the cross-entropy for the type and charge of particle $a$. The class-attention blocks are not
 used by this objective and keep their random initial weights (appendix~\ref{app:masked}).
 
-\subsection{Mass regression}
-A pretraining objective can also include the regression of a physical quantity. The ATLAS tagger GN2 is trained to predict the origin of each track together with the
-flavor of the jet~\cite{gntwo}, and CMS has trained networks to correct the mass of a jet, both separately~\cite{cmsmassreg} and jointly with the classification of
-jets~\cite{cmspart,glopart,glopartdp}. We study the effect of such a mass target by adding it to some of the supervised models. The measured mass $\msd$ of a jet is computed
+\subsection{Classification with mass regression}
+The second auxiliary objective is the regression of a physical quantity. Auxiliary objectives of this kind are well established in jet tagging. The ATLAS tagger GN2 is also trained to
+predict the origin of each track and to identify tracks from a common vertex, and its performance decreases when both of these objectives are removed~\cite{gntwo}. CMS has trained
+networks to correct the mass of a jet, both separately~\cite{cmsmassreg} and jointly with the classification of jets~\cite{cmspart,glopart,glopartdp}. We add an auxiliary mass
+regression to the classification with \Kres{} and with \Kcoarse{} classes. The measured mass $\msd$ of a jet is computed
 after soft drop, a procedure that removes soft radiation at wide angles~\cite{softdrop}, and $\mgen$ denotes the mass of the same jet before the detector simulation. As in
-the GloParT taggers of CMS~\cite{glopart,glopartdp}, an additional output of the network predicts the correction $\theta_j=\ln(\mgen/\msd)$ of jet $j$. The prediction
+the GloParT taggers of CMS~\cite{glopart,glopartdp}, a second head of the network, the mass head, predicts the correction $\theta_j=\ln(\mgen/\msd)$ of jet $j$. The prediction
 $\hat\theta_j$ is trained jointly with the classification by minimizing
 \begin{equation}
   L=\Lcls+\frac{\lambda}{|\mathcal M|}\sum_{j\in\mathcal M}\ln\cosh\big(\hat\theta_j-\theta_j\big),\label{eq:mass}

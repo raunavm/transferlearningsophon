@@ -66,14 +66,14 @@ of labeled jets, and the difference is largest for small samples. Detailed pretr
 
 \input{tables/table_sizes}
 
-\subsection{Effect of the mass target}\label{app:massresults}
-Table~\ref{tab:masstarget} compares the models with and without the mass target in all tasks. The mass target increases the information about the mass in the class token. A small network predicts the mass
+\subsection{Effect of the auxiliary mass regression}\label{app:massresults}
+Table~\ref{tab:masstarget} compares the models with and without the auxiliary mass regression in all tasks. The regression increases the information about the mass in the class token. A small network predicts the mass
 from this token with a resolution of \VResMlpCoarseMass\% instead of \VResMlpCoarse\% for \Kcoarse{} classes, which is close to the resolution of the output that was trained for this purpose during pretraining.
 The prediction of the opening angle also improves, although this angle is not part of the pretraining objective. This can be explained by the relation between the two quantities, since jets of a given
 momentum have a larger mass when their decay products are further apart.
 
-The mass target does not improve the classification performance. The mean of the models with the mass target is not higher than that of the models without it in any of the measurements of the accuracy, of
-the separation of bottom and charm, or of the two benchmarks. The effect of the mass target is thus limited to the mass itself and to quantities that are closely related to it. Since only
+The mass regression does not improve the classification performance. The mean of the models with mass regression is not higher than that of the models without it in any of the measurements of the accuracy, of
+the separation of bottom and charm, or of the two benchmarks. The effect of the mass regression is thus limited to the mass itself and to quantities that are closely related to it. Since only
 \VMassRunsWord{} runs are available for each of these models, we do not quote the significance of the differences.
 
 \input{tables/table_masstarget}
@@ -110,7 +110,7 @@ Figure~\ref{fig:umap} illustrates the effect of merging labels on the representa
 algorithm~\cite{umap}, which places jets with similar tokens close to each other. The decays to two bottom, two charm and two light quarks form separate groups as long as they have separate labels. They
 overlap for the model with \Kcoarse{} classes, in which the three decays share a label.
 
-Figure~\ref{fig:umapmass} shows the same jets for two of these models and for the corresponding models with the mass target. The mass target changes the shape of the projection but not the separation of the
+Figure~\ref{fig:umapmass} shows the same jets for two of these models and for the corresponding models with mass regression. The regression changes the shape of the projection but not the separation of the
 decays. The three groups remain separate for \Kres{} classes and overlap for \Kcoarse{} classes.
 
 \vfig{figC_umap}{\CapFigUmap}{fig:umap}

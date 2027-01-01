@@ -334,11 +334,11 @@ def mass_target(V: Values) -> str:
     tex = [rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{n}}}}} \\" if c is None else rf"\quad {n} & " + " & ".join(c) + r" \\" for n, c in rows]
     tex = [x if i == 0 or not x.startswith(r"\multicolumn") else r"\addlinespace " + x for i, x in enumerate(tex)]
     head = [r" & \multicolumn{2}{c}{\Kres{} classes} & \multicolumn{2}{c}{\Kcoarse{} classes} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
-            r" & labels only & with mass target & labels only & with mass target \\"]
-    cap = (r"Comparison of models pretrained on the same label set with and without the mass target of equation~\eqref{eq:mass}. Higher values are better except for the "
+            r" & labels only & + mass regression & labels only & + mass regression \\"]
+    cap = (r"Comparison of models pretrained on the same label set with and without the auxiliary mass regression of equation~\eqref{eq:mass}. Higher values are better except for the "
            r"resolution (equation~\eqref{eq:resolution}). For comparison, the soft-drop mass has a resolution of \VResSoftDrop\% on the same test jets, which are sampled in the natural "
            r"proportions of JetClass-II. The set with \Kres{} classes combines all QCD jets, and the set with \Kcoarse{} classes also does not distinguish quark flavors. All values are given as the mean $\pm$ one standard "
-           r"deviation over \VRunsWord{} runs without and \VMassRunsWord{} runs with the mass target. A dash indicates that the model has no mass output.")
+           r"deviation over \VRunsWord{} runs without and \VMassRunsWord{} runs with mass regression. A dash indicates that the model has no mass output.")
     return table(cap, "tab:masstarget", "lcccc", head, tex)
 
 

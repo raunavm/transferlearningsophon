@@ -36,9 +36,9 @@ than the measured mass, and the comparison between them is similar to that for t
 pretrained on labels alone, while the models with \Kfull{} and \Kcoarse{} classes do not differ significantly. The differences between the pretrained models are small compared
 with their improvement over the measured mass. \pending{mass resolution of both models with matching}
 
-The mass can also be included directly in the pretraining objective. In a separate evaluation based on the class token, the mass target described in
-section~\ref{sec:objectives} improves the resolution of the model with \Kcoarse{} classes from \VResMlpCoarse\% to \VResMlpCoarseMass\%. It does not improve the
-accuracy after fine-tuning (appendix~\ref{app:massresults}).
+The mass can also be included directly in the pretraining objective. In a separate evaluation based on the class token, the auxiliary mass regression described in
+section~\ref{sec:objectives} improves the resolution of the model with \Kcoarse{} classes from \VResMlpCoarse\% to \VResMlpCoarseMass\%. It also improves the prediction of the
+opening angle, which is related to the mass, but not the accuracy after fine-tuning (appendix~\ref{app:massresults}).
 
 The third task is the selection of the decay $X\to bs$, for which a linear classifier is trained to separate signal jets from QCD jets. Figure~\ref{fig:unnamed}(c) shows the signal efficiency at a background efficiency
 of \VXbxEpsB\%. In contrast to the opening angle and the mass, this task favors the supervised models. All models pretrained on labels alone select more than twice as many signal

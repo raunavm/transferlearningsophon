@@ -54,7 +54,7 @@ def test_the_models_table_has_one_row_per_objective():
         "four-quark decays split by $b$ quarks": ["17", most, n, y, n, "2"],
         "188 classes + matching": [*full, "3"], "17 classes + matching": [*coarse, "3"],
         "self-supervised": ["none", "", "", "", "", "3"],
-        "162 classes + mass target": ["162", y, y, y, n, "2"], "17 classes + mass target": [*coarse, "2"],
+        "162 classes + mass regression": ["162", y, y, y, n, "2"], "17 classes + mass regression": [*coarse, "2"],
         "Total": [""] * 5 + ["36"]}
     with pytest.raises(SystemExit):
         V.table_models(MAPS, {**runs, "L188": ["a", "b"]})
