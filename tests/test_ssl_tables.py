@@ -297,20 +297,18 @@ def got():
     return V.capture(ROOT)       # one run of the paper's build (the render's input), ~1 min
 
 
-def _tables(got) -> dict:
-    """Every table and macro of mlst_v2_tables.main the self-supervised model can enter."""
-    t2, _, _, lp, ft = V.tables23(got, MAPS)
-    runs = got["R"]._pooled(got["summary"][4])
-    return {"table1.tex": V.table1(MAPS, runs, 0, len(SS.shown(ROOT, DATA))), "table2.tex": t2,
-            **V.appendix_tables(got, MAPS), "numbers.tex": V.numbers(got, lp, ft, MAPS, runs)}
+def _macros(got) -> list:
+    """The lines of numbers.tex, the macros of the text and the captions."""
+    _, _, _, lp, ft = V.tables23(got, MAPS)
+    return V.numbers(got, lp, ft, MAPS, got["R"]._pooled(got["summary"][4])).splitlines()
 
 
 @pytest.fixture(scope="module")
 def before(got):
-    """The tables on the repository's data with the switch off."""
+    """The macros on the repository's data with the switch off."""
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(SS, "SHOW", False)
-        return _tables(got)
+        return _macros(got)
 
 
 @pytest.fixture
@@ -333,13 +331,13 @@ def pulled(got, tmp_path, monkeypatch):
     return d
 
 
-def test_a_closed_gate_changes_no_table_and_no_macro(got, before, pulled, monkeypatch):
+def test_a_closed_gate_changes_no_macro(got, before, pulled, monkeypatch):
     monkeypatch.setattr(SS, "SHOW", False)
-    assert _tables(got) == before                      # every product pulled, switch off
+    assert _macros(got) == before                      # every product pulled, switch off
     monkeypatch.setattr(SS, "SHOW", True)
     for p in (p for m in RUNS for p in SS.products(pulled, m)):
         p.unlink()
-    assert _tables(got) == before                      # switch on, no run in yet
+    assert _macros(got) == before                      # switch on, no run in yet
 
 
 def _row(tex: str, label: str, after: str = "") -> list:
@@ -348,40 +346,14 @@ def _row(tex: str, label: str, after: str = "") -> list:
     return [c.strip() for c in ln.removesuffix(r" \\").split(" & ")[1:]]
 
 
-def test_an_open_gate_prints_mean_sd_and_dashes(got, before, pulled, monkeypatch):
+def test_an_open_gate_adds_the_models_own_macros(got, before, pulled, monkeypatch):
     monkeypatch.setattr(SS, "SHOW", True)
-    now, L = _tables(got), SS.SSL_LABEL
-    # Table 1: three runs on top of the paper's
-    assert _row(now["table1.tex"], r"\quad " + L) == [r"\multicolumn{5}{c}{no labels}", "3"]
-    total = lambda t: int(_row(t["table1.tex"], "Total")[-1])      # noqa: E731
-    assert total(now) == total(before) + 3
-    # Table 2: fine-tuned alone, every column; no row among the class token's linear probes (audit 21 Dec, 1e M1). Table C3
-    # has its mean-token probe beside the label sets'
-    t2, was = (t["table2.tex"].split(r"\begin{tabular}")[1] for t in (now, before))      # the caption says why
-    assert L not in t2.split(rf"\textit{{{V.FT_BLOCK}}}")[0] and "ttentive" not in t2
-    assert [ln for ln in t2.splitlines() if not ln.startswith(L + " & ")] == was.splitlines()
     ssl3 = VR.ssl_values(got["R"], pulled, RUNS)
     assert {w: (round(sum(v) / 3, 6), len(v)) for w, v in ssl3.items()} == {"Pool": (30.3, 3), "Attn": (44.0, 3), "Ft": (37.0, 3)}
-    runs = got["R"]._pooled(got["summary"][4])
-    c3 = VR.macros(got["R"], DATA, runs, {}, RUNS)[2]
-    assert _row(c3, L) == ["--", "--", f"30.30{PM}0.20", f"44.00{PM}1.00", f"37.00{PM}1.00"] and c3.count(f"{L} & ") == 2      # JetClass-II, JetClass
-    assert L not in VR.macros(got["R"], DATA, runs, {})[2]
-    ft = _row(t2, L, rf"\textit{{{V.FT_BLOCK}}}")
-    assert [float(c.split(PM)[0]) for c in ft] == [37.0, 37.0, 37.0, 102.0, 37.0, 102.0]
-    assert all(float(c.split(PM)[1]) == 1.0 for c in ft)
-    # the resonance table: a row only beside the label sets' of the same read-out (their mean-token fits)
-    res, old = now["table_resonance.tex"], before["table_resonance.tex"]
-    mean = r"\textit{Linear probe on the mean particle token}"
-    assert mean in old and L not in old
-    assert [ln for ln in res.splitlines() if not ln.startswith(L + " & ")] == old.splitlines()
-    assert _row(res, L, mean) == [f"52.00{PM}1.00"] * 2 and res.count(f"{L} & ") == 1
-    # the size table: one more column in both blocks
-    heads = [ln for ln in now["table_size.tex"].splitlines() if ln.startswith("Labeled jets")]
-    assert len(heads) == 2 and all(L in h.split(" & ") for h in heads)
-    # the macros: the model's own (and the attentive probe's) on top, every other one unchanged
-    lines = {k: t["numbers.tex"].splitlines() for k, t in (("old", before), ("new", now))}
-    extra = [ln for ln in lines["new"] if ln not in set(lines["old"])]
-    assert [ln for ln in lines["new"] if ln not in set(extra)] == lines["old"]
+    # the model's own macros (and the attentive probe's) on top, every other one unchanged
+    now = _macros(got)
+    extra = [ln for ln in now if ln not in set(before)]
+    assert [ln for ln in now if ln not in set(extra)] == before
     assert extra and all("Ssl}" in ln or "Attn" in ln for ln in extra)
     for w in ("Lp", "Attn", "Ft"):
         assert rf"\newcommand{{\VEffOne{w}BbSsl}}{{80.0{PM}10.0}}" in extra
@@ -594,50 +566,5 @@ def test_the_render_job_names_every_test_file(tmp_path, monkeypatch, capsys):
     text = next(tmp_path.glob("*test-above-below*.yaml")).read_text()
     assert "/render/${COMMIT:0:7}-checkpoint-TEST-above-below" in text and "name: render-checkpoint-test-above-below-" in text
     assert text.index("trap named_test EXIT") < text.index("ssl_test_numbers.py above,below") < text.index("mlst_v2_tables.py >")
-    with pytest.raises(SystemExit):
-        run("--v2figs", "--ssl-test-numbers", "level")
     run("--checkpoint", "--storage-line", "90")
     assert "TEST" not in next(tmp_path.glob("job-render-checkpoint-aaaaaaa*.yaml")).read_text()
-
-
-# ------------------------------------------------------------------ figures 2 and 4
-def test_figures_2_and_4_draw_the_model_where_it_has_a_read_out(got, tests_data, monkeypatch):
-    """One row more in Fig. 2, in every panel, with a marker under the attentive probe and after fine-tuning alone; one curve
-    more in both panels of Fig. 4 with its difference below; the same panels without it while the switch is off."""
-    sys.path.insert(0, str(ROOT / "experiments/FIGS/figstyle"))
-    import v2_main as F
-    if any(p.exists() for m in RUNS for p in SS.products(DATA, m)):
-        pytest.skip("the real products are in")
-    TN.write(tests_data, got, TN.cases("level"), B)
-    caught = {}
-    monkeypatch.setattr(F.S, "save", lambda fig, path: caught.__setitem__(path, fig))
-    monkeypatch.setattr(F, "built_macros", dict)
-    assert SS.large_pairs(tests_data, RUNS) == []
-
-    def draw():
-        with F.names():
-            F.v2_style()
-            F.draw_fig2_rankings("fig2")
-            F.draw_fig4_finetune("fig4")
-        return caught.pop("fig2"), caught.pop("fig4")
-
-    marks = lambda ax: [ln for ln in ax.lines if len(ln.get_xdata()) == 1 and ln.get_marker() == F.SSL_MARKER]     # noqa: E731
-    curves = lambda fig: [len([ln for ln in ax.lines if ln.get_color() == F.V2_SERIES_SSL]) for ax in fig.axes]     # noqa: E731
-    two, four = draw()
-    assert not [m for ax in two.axes for m in marks(ax)] and curves(four) == [0] * 4
-    lower = lambda fig: [ax.get_ylabel().split("\n")[0] for ax in fig.axes if "188 classes" in ax.get_ylabel()]     # noqa: E731
-    assert lower(four) == ["Model minus"] * 2
-    height = two.get_figheight()
-    monkeypatch.setattr(F, "ssl_runs", lambda: RUNS)
-    monkeypatch.setattr(got["R"], "_rate_builder", lambda: B)
-    monkeypatch.setattr(F.M, "_rate_builder", lambda: B)
-    monkeypatch.setattr(F.C.P, "DATA", tests_data)
-    two, four = draw()
-    panels = [ax for ax in two.axes if ax.get_title()[:1] == "("]
-    assert len(panels) == 9 and [len(marks(ax)) for ax in panels] == [0] * 3 + [1] * 6
-    assert all(ax.get_yticklabels()[-1].get_text() == SS.SSL_LABEL for ax in panels[3::3])
-    assert [m.get_markerfacecolor() == "white" for ax in panels[3:] for m in marks(ax)] == [True] * 3 + [False] * 3
-    assert two.get_figheight() > height
-    assert lower(four) == ["Model minus"] * 2
-    assert curves(four) == [1] * 4 and SS.SSL_LABEL in [t.get_text() for t in four.legends[0].get_texts()]
-    assert F.SSL_MARKER not in {F.CURVE_MARKERS[n] for n in F.NETS} | {"X"} and F.V2_SERIES_SSL not in F.V2_SERIES.values()

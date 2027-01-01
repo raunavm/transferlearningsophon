@@ -25,6 +25,11 @@ SET = {"L188_GEN": "188m", "R16_Q1_GEN": "17m"}
 PRETRAIN = {"L188_GEN": [f"mtx-l188gen-s{k}" for k in (1, 2, 3)], "R16_Q1_GEN": [f"mtx-r16q1gen-s{k}" for k in (1, 2, 3)]}      # the pretraining runs
 GPU_HOURS = None                       # (hours, "types of GPU") of the six pretraining runs, metered when all have ended
 AWAITED = "awaited"
+# The untrained networks of the paper have the running averages of their normalization recomputed (app:probes). The files of their
+# opening angle (bb_angle/) and of their resonances (meantoken/xbx/) still come from networks without this step, so the paper
+# prints AWAITED there. True once the new files have replaced them; nothing else changes.
+UNTRAINED_BN = False
+UNTRAINED = [f"init-s{k}" for k in (1, 2, 3)]
 LEG = {"jc2": "leg_jc2b", "jc1": "leg2", "top": "leg_top", "qg": "leg_qg"}
 LARGEST = {"jc2": 1_000_000, "jc1": 1_000_000, "top": 1_200_000, "qg": 1_600_000}
 CURVES = {"curves_frozen": "large_attentive", "curves_ft": "large_ft"}
@@ -100,6 +105,12 @@ def runs_of(data: pathlib.Path, arm: str, readout: str) -> list | None:
     return [100 * d["signals"][readout]["linear"]["eps_s_at_star"] for d in docs]
 
 
+def untrained_late(data: pathlib.Path) -> list:
+    """The readouts of the untrained networks that the paper still waits for."""
+    mass = all((data / f"mass_meantoken/{m}.json").exists() for m in UNTRAINED)
+    return [*(() if UNTRAINED_BN else ("angle", "xbb", "xbs")), *(() if mass else ("mass",))]
+
+
 def awaited(data: pathlib.Path) -> list:
     """['188 classes + matching: attn', ...]: what the paper still waits for, for the build log and the list of open places."""
     late = [f"{NAMES[a]}: {r}" for a in RUNS for r in (*READOUTS, *FILES) if runs_of(data, a, r) is None]
@@ -109,4 +120,5 @@ def awaited(data: pathlib.Path) -> list:
 
 
 if __name__ == "__main__":
-    print("\n".join(awaited(pathlib.Path(__file__).resolve().parent / "data/v2")) or "nothing awaited")
+    here = pathlib.Path(__file__).resolve().parent / "data/v2"
+    print("\n".join([*awaited(here), *(f"untrained network: {r}" for r in untrained_late(here))]) or "nothing awaited")

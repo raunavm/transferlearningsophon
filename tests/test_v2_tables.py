@@ -35,27 +35,29 @@ def test_classes_and_the_class_of_xbb():
     assert V.bb_class(MAPS["R16_Q1"]) == "every decay to two quarks or gluons"
 
 
-def test_table1_rows():
-    """User 29 Dec: one row per label set, the flavor-boundary groupings one by one, each with what its labels tell apart,
-    read from the label maps, and a total the builder checks against 27; a wrong count stops the build."""
+def test_the_models_table_has_one_row_per_objective():
+    """Table 1: the nested label sets, the random groupings, the groupings of the four-quark decays, the models with matching, the
+    self-supervised model and those with the mass target, each with what its labels tell apart, read from the label maps, and the
+    number of runs; a wrong count stops the build."""
     runs = {**{a: ["a", "b", "c"] for a in V.NESTED}, **{m: ["a", "b"] for m, _ in V.MASS},
             **{c: ["a"] for c in MAPS if c.startswith("RAND2_p")}, **{c: ["a", "b"] for c in V.FLAV}}
-    tex = V.table1(MAPS, runs)
+    tex = V.table_models(MAPS, runs, ssl=3)
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
-    rows = {c[0].removeprefix(r"\quad ").strip(): c[1:] for ln in tex.splitlines() if ln.startswith((r"\quad", "Total"))
+    rows = {c[0].removeprefix(r"\quad ").strip(): c[1:] for ln in tex.splitlines() if ln.startswith((r"\quad", "All models"))
             for c in [ln.removesuffix(r" \\").split(" & ")]}
     y, n = r"\checkmark", "--"
+    full, coarse = ["188", y, y, y, y], ["17", n, n, n, n]
     assert rows == {
-        "188 classes": ["161 + 27", y, y, y, y, "3"], "162 classes": ["161 + 1", y, y, y, n, "3"],
-        "43 classes": ["42 + 1", n, y, y, n, "3"], "17 classes": ["16 + 1", n, n, n, n, "3"],
-        "17 classes (random)": ["16 + 1", "some", "2 of 5", "some", n, r"5\,$\times$\,1"],
-        "four-quark decays in one label": ["16 + 1", "some", n, n, n, "2"],
-        "four-quark decays split at random": ["16 + 1", "some", n, n, n, "2"],
-        "four-quark decays split by $b$ quarks": ["16 + 1", "some", n, y, n, "2"],
-        "162 classes + mass target": ["161 + 1", y, y, y, n, "2"], "17 classes + mass target": ["16 + 1", n, n, n, n, "2"],
-        "Total": ["", "", "", "", "", "27"]}
+        "188 classes": [*full, "3"], "162 classes": ["162", y, y, y, n, "3"], "43 classes": ["43", n, y, y, n, "3"], "17 classes": [*coarse, "3"],
+        "17 classes (random)": ["17", "some", "2 of 5", "some", n, r"5\,$\times$\,1"],
+        "four-quark decays in one label": ["17", "some", n, n, n, "2"], "four-quark decays split at random": ["17", "some", n, n, n, "2"],
+        "four-quark decays split by $b$ quarks": ["17", "some", n, y, n, "2"],
+        "188 classes + matching": [*full, "3"], "17 classes + matching": [*coarse, "3"],
+        "self-supervised": ["none", r"\multicolumn{4}{c}{--}", "3"],
+        "162 classes + mass target": ["162", y, y, y, n, "2"], "17 classes + mass target": [*coarse, "2"],
+        "All models": [""] * 5 + ["36"]}
     with pytest.raises(SystemExit):
-        V.table1(MAPS, {**runs, "L188": ["a", "b"]})
+        V.table_models(MAPS, {**runs, "L188": ["a", "b"]})
 
 
 def test_a_bound_in_a_percent_column_is_scaled():
@@ -171,8 +173,8 @@ def test_table4_resolution_in_percent_one_decimal_response_three():
 
 def test_generated_tables_float_to_the_top():
     """PI 2026-11-26 (LEDGER 34.4): tables float to the top of a page."""
-    for f in ("experiments/FIGS/mlst_v2_tables.py", "experiments/FIGS/perclass_jc1_table.py"):
-        assert "[htbp]" not in (ROOT / f).read_text()
+    for f in ("mlst_v2_tables", "app_tables"):
+        assert "[htbp]" not in (ROOT / f"experiments/FIGS/{f}.py").read_text()
 
 
 def test_a_power_of_ten_macro_keeps_the_space_after_it():
@@ -186,10 +188,7 @@ def test_a_power_of_ten_macro_keeps_the_space_after_it():
     assert out[1] == r"\newcommand{\VMlpLr}{$10^{-3}$\xspace}  % lr {x}"
     assert out[2] == r"\newcommand{\VLr}{\ensuremath{5\times10^{-4}}\xspace}"
     assert out[3] == r"\newcommand{\VAcc}{43.48}" and out[4] == r"\newcommand{\VDone}{\ensuremath{10^{5}}\xspace}"
-    for doc in ("checkpoint.tex", "figures_sheet.tex"):
-        src = (ROOT / "paper/journal/v2" / doc).read_text()
-        if "tables/numbers" in src or "tables/results_generated" in src:
-            assert re.search(r"^\\usepackage\{xspace\}", src, re.M), doc
+    assert re.search(r"^\\usepackage\{xspace\}", (ROOT / "paper/journal/v2/checkpoint.tex").read_text(), re.M)
 
 
 @pytest.mark.parametrize("mean, sd, places, want", [(84.31817, 0.00029, 3, r"84.318\,$\pm$\,0.000"),
@@ -226,12 +225,12 @@ def test_table4_differences_are_measured_and_a_significant_one_never_stops_the_b
 
 
 def test_the_inputs_table_has_the_layout_of_the_particle_transformer_paper():
-    """RW-C 4: Table B1 is category, variable, definition, then a mark for JetClass-II, top tagging and quark-gluon,
+    """RW-C 4: Table B1 is the input and its meaning in three groups, then a mark for JetClass-II, top tagging and quark-gluon,
     built from the reused table's marks; an input it does not know stops the build."""
     rows = [f"{v} & $\\bullet$ & -- \\\\" for _c, v, _d in V.INPUT_ROWS]
     tex = V.table_inputs("\n".join([r"input & top & quark/gluon \\"] + rows))
-    assert "Category & Variable & Definition &" in tex and all(x in tex for x in ("JetClass, \\mbox{JetClass-II}", "Top tagging", "Quark--gluon"))
-    assert tex.index("Kinematics") < tex.index("Particle identification") < tex.index("Track displacement")
+    assert r"Input & Meaning & JetClass-II & tagging & gluon \\" in tex
+    assert tex.index("Kinematics") < tex.index("Type of the particle") < tex.index("Displacement of the track")
     assert r"& \checkmark & \checkmark & -- \\" in tex
     with pytest.raises(SystemExit):
         V.table_inputs("\n".join([r"input & top & quark/gluon \\"] + rows[1:]))

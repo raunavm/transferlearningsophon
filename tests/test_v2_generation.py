@@ -1,5 +1,5 @@
-"""The checkpoint's table and macro generation as the render runs it (PI 2026-11-26): mlst_v2_tables.py and
-perclass_jc1_table.py at this commit, so that a build stop (FATAL) appears in the GT-8 gate and not in the render."""
+"""The paper's tables and numbers as the render writes them (mlst_v2_tables.py), so that a build stop (FATAL) appears in the tests
+and not in the render."""
 import pathlib
 import subprocess
 import sys
@@ -8,9 +8,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_v2_tables_and_macros_build():
-    for script in ("experiments/FIGS/mlst_v2_tables.py", "experiments/FIGS/perclass_jc1_table.py"):
-        p = subprocess.run([sys.executable, script], cwd=ROOT, capture_output=True, text=True)
-        assert p.returncode == 0, f"{script}:\n{(p.stdout + p.stderr)[-3000:]}"
+    p = subprocess.run([sys.executable, "experiments/FIGS/mlst_v2_tables.py"], cwd=ROOT, capture_output=True, text=True)
+    assert p.returncode == 0, (p.stdout + p.stderr)[-3000:]
     assert (ROOT / "paper/journal/v2/tables/numbers.tex").exists()
 
 
@@ -33,10 +32,10 @@ def test_every_build_macro_the_text_uses_is_defined():
         # text behind \ifdefined\X is printed only when the build writes X (the self-supervised runs)
         text = re.sub(r"\\ifdefined\\([A-Za-z]+)(.*?)\\fi\b", lambda m: m[2] if m[1] in defined else "", text,
                       flags=re.S)
-        todo += re.findall(r"\\input\{([^}]+)\}", text)
+        todo += re.findall(r"\\(?:input|InputIfFileExists)\{([^}]+)\}", text)
         used |= set(re.findall(r"\\((?:V|Rev|Mlst|Design|Lit|Ft|Fill|Lp|JcBal|Xbx|Xbb|Xbs|Rand|K)[A-Za-z]*)", text))
     missing = sorted(u for u in used if u not in defined)
     if "VSslName" not in defined:                     # written with the self-supervised runs (mlst_v2_tables, the same rule)
         missing = [u for u in missing if not (u.startswith("VSsl") or u.endswith("Ssl"))]
-    assert {"methods_labels", "results_labels", "appendix"} <= {p.stem for p in seen}
+    assert {"sec_intro", "sec_conclusion", "app_symbols", "app_results", "captions"} <= {p.stem for p in seen}
     assert not missing, missing

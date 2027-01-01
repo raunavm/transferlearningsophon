@@ -1,4 +1,4 @@
-"""The bibliography of the v2 draft (PI 2026-11-26): every key the text cites is in paper/journal/refs.bib, no key is
+"""The bibliography of the paper: every key the text cites is in paper/journal/refs.bib, no key is
 defined twice, and every entry has balanced braces and an author (or key), a title and a year, so BibTeX can build it."""
 import pathlib
 import re
@@ -19,8 +19,8 @@ def test_every_cited_key_is_defined_once():
     dup = sorted({k for k in keys if keys.count(k) > 1})
     assert not dup, dup
     cited = set()
-    for f in ["abstract", "intro", "related", "methods", "results", "discussion", "appendix", "endmatter"]:
-        for c in re.findall(r"\\cite(?:\[[^]]*\])?\{([^}]*)\}", (V2 / f"{f}.tex").read_text()):
+    for f in sorted(V2.glob("*.tex")):
+        for c in re.findall(r"\\cite(?:\[[^]]*\])?\{([^}]*)\}", f.read_text()):
             cited |= {k.strip() for k in c.split(",")}
     assert not cited - set(keys), sorted(cited - set(keys))
 

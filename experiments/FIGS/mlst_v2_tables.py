@@ -1752,16 +1752,21 @@ def main() -> int:
     arms = [a for a in GEN.RUNS if any(x.startswith(GEN.NAMES[a] + ":") for x in late)]
     who = "models with matching" if len(arms) == 2 else rf"model with {AT.NAME[arms[0]].replace(' + ', ' and ')}" if arms else ""
     small = bool(ssl) and bool(SZ.builder().SSL_NOT_READ)
+    wait = set(GEN.untrained_late(data))
+    print("\n".join(f"AWAITED  untrained network: {x}" for x in sorted(wait)))
+    init = f" {'Those' if arms else 'The results'} of the untrained network are not available yet{' either' if arms else ''}."
     out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in (
         ("CapAwaited", rf" The results of the {who} are not available yet and are marked as awaited." if arms else ""),
         ("CapAwaitedSsl", r" So are those of the self-supervised model on the smaller samples." if small and arms else r" The results of the self-supervised model on the smaller samples are not available yet." if small else ""),
-        ("CapAwaitedMass", "" if all((data / f"mass_meantoken/{m}.json").exists() for m in AT.INIT) else r" The mass resolution of the untrained network is not available yet either.")))
+        ("CapAwaitedUntrained", "" if not wait else init if wait >= {"angle", "mass"} else " The mass resolution of the untrained network is not available yet."
+         if "mass" in wait else " For the untrained network, only the mass resolution is available so far."),
+        ("CapAwaitedResonance", init if wait & {"xbb", "xbs"} else "")))
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)
         print("\n".join(case_lines))
         out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in {**SS.settings(REPO), **case}.items())
-    # the probes on smaller samples (appendix C.5) and fine-tuning from random class-attention layers (appendix_ssl.tex)
+    # the probes on smaller samples (appendix C.5) and fine-tuning from random class-attention layers (appendix app:fresh)
     small = CK.small(data, {**{a: runs[a] for a in NESTED}, "INIT": R.INIT_BN_MODELS})
     ft = lambda m: R._ft(got["summary"][3], "jc2", m, 1_000_000, "accuracy")      # noqa: E731
     out["table_attnsmall.tex"] = CK.small_table(small)

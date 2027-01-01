@@ -64,7 +64,7 @@ def ssl_runs(root: pathlib.Path) -> list:
 
 
 def settings(root: pathlib.Path) -> dict:
-    """The settings the Methods paragraph and appendix_ssl.tex quote, from the training code and run 1's job."""
+    """The settings appendix app:masked quotes, from the training code and run 1's job."""
     code = {f: (root / "experiments/MTX" / f).read_text() for f in ("mpm.py", "mpm_cfm.py")}
     num = lambda f, k: float(re.search(rf"^{k} = ([\d.]+)", code[f], re.M)[1])                      # noqa: E731
     lr = float(re.search(r"--start-lr[ =]+([\d.e-]+)", (root / SSL_SPEC).read_text())[1])
@@ -275,7 +275,7 @@ def attn_accuracy(data: pathlib.Path) -> dict:
     return {m: d["test_accuracy"] for m, d in docs.items()}
 
 
-# ------------------------------------------------------------------ the case the text states (paper/journal/v2/ssl_cases.tex)
+# ------------------------------------------------------------------ where this model stands between the label sets
 CASES = ("below", "level", "above", "full")
 SIGMA = 3.0                                   # v2_sizes.SIGMA: an effect is above three times its uncertainty
 EFF_KEY, BB = "eps_s_at_eps_b_0.01", "bb_vs_cc"
@@ -286,14 +286,14 @@ EFF_BOOT = f"{BOOT}/eff_test_spread.json"
 
 def case(coarse: tuple, full: tuple) -> str:
     """The case of (difference, uncertainty) to the nested 17-class and to the 188-class model: below or level with the
-    17-class model, above it, or above it and not resolved from the 188-class model (full). No sentence of ssl_cases.tex
-    says that this model is above the 188-class one: that stops the build."""
+    17-class model, above it, or above it and not resolved from the 188-class model (full). The paper says
+    nowhere that this model is above the 188-class one: that stops the build."""
     if abs(coarse[0]) <= SIGMA * coarse[1]:
         return "level"
     if coarse[0] < 0:
         return "below"
     if full[0] > SIGMA * full[1]:
-        raise SystemExit(f"FATAL: v2_ssl: {full[0]:+.3g} above the 188-class model, uncertainty {full[1]:.3g}: ssl_cases.tex has no "
+        raise SystemExit(f"FATAL: v2_ssl: {full[0]:+.3g} above the 188-class model, uncertainty {full[1]:.3g}: the paper has no "
                          "sentence for it")
     return "above" if full[0] < -SIGMA * full[1] else "full"
 

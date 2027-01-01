@@ -5,7 +5,7 @@
                           table once every size has all its runs.
   fresh_cls/points.json   fine-tuning on the largest sample with the class token, the class-attention blocks and the final
                           normalization starting from random values, as they do for the self-supervised model: one run each
-                          of the 188- and the nested 17-class model (appendix_ssl.tex)
+                          of the 188- and the nested 17-class model (appendix app:fresh)
   fresh_cls/jetclass.json the same on the largest JetClass sample, three runs of the nested 17-class model
 """
 from __future__ import annotations
@@ -86,7 +86,7 @@ def fresh_macros(data: pathlib.Path, ft: dict) -> dict:
     pretrained class-attention layers (Stored) and from random ones (Fresh). ft: {model: fine-tuned accuracy} of table C3."""
     models = _read(data / FRESH)["models"]
     if set(models) != {"mtx-l188-s1", "mtx-r16q1-s1"}:
-        raise SystemExit(f"FATAL: v2_checks: {FRESH} holds {sorted(models)}; appendix_ssl.tex reports one run of each model")
+        raise SystemExit(f"FATAL: v2_checks: {FRESH} holds {sorted(models)}; appendix app:fresh reports one run of each model")
     out, acc = {}, {}
     for m, a in (("mtx-l188-s1", "Full"), ("mtx-r16q1-s1", "Coarse")):
         if abs(models[m]["stored"]["accuracy"] - ft[m]) > 1e-9:

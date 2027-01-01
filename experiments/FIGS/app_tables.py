@@ -31,7 +31,7 @@ STEM = {"L188": "188", "L162": "162", "R42_Q1": "43", "R16_Q1": "17", "RAND": "r
 LABELS = ("L188", "L188_GEN", "L162", "R42_Q1", "R16_Q1", "R16_Q1_GEN", "RAND")
 ROWS = (*LABELS, SSL)                                  # and the network without pretraining
 FLAV_HEAD = r"\Kcoarse{} classes, four-quark decays & "
-INIT = [f"init-s{k}" for k in (1, 2, 3)]
+INIT = GEN.UNTRAINED
 # the supplement's words for what reads a network
 CLASS, MEAN, ATTN, TUNED = "linear probe, class token", "linear probe, mean particle token", "attentive probe", "fine-tuned"
 SMALL = "small network, {}"
@@ -106,7 +106,8 @@ class Values:
         return get
 
     def angle(self, token: str, what: str = "accuracy"):
-        sets = _json("bb_angle/summary.json")[token]["sets"]
+        """None for the untrained network while its new files are awaited (gen_third.UNTRAINED_BN)."""
+        sets = {k: s for k, s in _json("bb_angle/summary.json")[token]["sets"].items() if k != "untrained" or GEN.UNTRAINED_BN}
         key = {**STEM, BASE: "untrained", "L162_MASS": "162mass", "R16_Q1_MASS": "17mass"}
         return lambda a: GEN.angle(DATA, a, token, what) if a in MATCH else [100 * x for x in sets[key[a]][what]] if key[a] in sets else None
 
@@ -245,14 +246,15 @@ def unnamed(V: Values) -> str:
         (V.angle("class"), angle, "class token"), (V.angle("pooled"), angle, "mean particle token"),
         (V.angle("pooled", "within_one_bin"), "opening angle of X->bb, jets within one interval (%)", "mean particle token"),
         (V.mass, "jet mass resolution, equal numbers of jets per class (%)", "mean particle token"))]
-    late = {(a, 3) for a in (*ROWS, BASE) if a not in MATCH and V.mass(a) is None}
+    wait = GEN.untrained_late(DATA)
+    late = {(BASE, k) for k, r in enumerate(("angle", "angle", "angle", "mass")) if r in wait}
     head = [r" & \multicolumn{3}{c}{Opening angle of $X\to b\bar b$} & Jet mass \\", r"\cmidrule(lr){2-4}", r" & \multicolumn{2}{c}{correct interval} & within one interval & resolution \\",
             r"\cmidrule(lr){2-3}", r"Pretraining & class token & mean token & mean token & mean token \\"]
     cap = (r"\textbf{Questions that no label names, for every label set.} All entries are in percent, and all networks are frozen. The first two columns give the share of $X\to b\bar b$ jets "
            r"for which a small network finds the right one of ten intervals of the opening angle, from the class token or from the mean particle token. The third column also counts the "
            r"two neighboring intervals. Higher is better in these columns. The last column gives the resolution of the jet mass predicted from the mean particle token (equation~\eqref{eq:resolution}), where "
            r"lower is better. It is measured on jets drawn evenly from the \Kfull{} classes, for which the mass after soft drop alone has a resolution of \VTaSoftDrop\%. " + SETS +
-           r" The self-supervised model has no trained class token. " + SAME + ALL + r"\CapAwaitedMass")
+           r" The self-supervised model has no trained class token. " + SAME + ALL + r"\CapAwaitedUntrained")
     return table(cap, "tab:unnamed", "lcccc", head, body(ROWS, cols, "untrained network", {(SSL, 0)}, late))
 
 
@@ -287,7 +289,8 @@ def resonances(V: Values) -> str:
     def pooled(sig):
         eff = RO.meantoken_eff(DATA, mem, sig)
         linear = lambda m: 100 * json.loads((XD.path(DATA, "meantoken/xbx") / sig / f"{m}.json").read_text())["signals"][sig]["linear"]["eps_s_at_star"]      # noqa: E731
-        return lambda a: GEN.runs_of(DATA, a, sig) if a in MATCH else SS.resonance(DATA, V.ssl, sig) if a == SSL else [linear(m) for m in INIT] if a == BASE else eff[a]
+        init = None if sig in GEN.untrained_late(DATA) else [linear(m) for m in INIT]
+        return lambda a: GEN.runs_of(DATA, a, sig) if a in MATCH else SS.resonance(DATA, V.ssl, sig) if a == SSL else init if a == BASE else eff[a]
     name = {s: f"X->{s[1:]} resonance, signal efficiency at 1% QCD (%)" for s in ("xbb", "xbs")}
     cols = [x for sig in ("xbb", "xbs") for x in ((V.named(V.file(f"{sig}_class"), name[sig], SMALL.format("class token")), 1), (V.named(pooled(sig), name[sig], MEAN), 1))]
     alone = lambda sig: lambda a: [100 * _json(f"{XD.path(DATA, 'xbx_scratch').relative_to(DATA)}/{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)]      # noqa: E731
@@ -296,8 +299,9 @@ def resonances(V: Values) -> str:
     cap = (r"\textbf{Finding a resonance in QCD jets.} Entries give the share (\%) of resonance jets kept when \VXbxEpsB\% of the QCD jets are kept, for jets with a soft-drop mass between "
            r"\XbxWindowLo{} and \XbxWindowHi~GeV. The pretrained networks are frozen. A small network reads their class token, or a linear classifier their mean particle token, so the two columns of a "
            r"signal also differ in the classifier. In the last row, the whole network is trained from scratch on the same resonance and QCD jets. Higher is better. "
-           + SETS + r" The self-supervised and the untrained network have no trained class token. " + SAME + ALL)
-    rows = body(ROWS, cols, "untrained network", {(SSL, 0), (SSL, 2), (BASE, 0), (BASE, 2)})
+           + SETS + r" The self-supervised model has no trained class token, and that of the untrained network was not tested. " + SAME + ALL + r"\CapAwaitedResonance")
+    rows = body(ROWS, cols, "untrained network", {(SSL, 0), (SSL, 2), (BASE, 0), (BASE, 2)},
+                {(BASE, k) for k, r in ((1, "xbb"), (3, "xbs")) if r in GEN.untrained_late(DATA)})
     return table(cap, "tab:resonance", "lcccc", head, [*rows, r"\addlinespace",
                                                      rf"trained from scratch & \multicolumn{{2}}{{c}}{{{scratch[0]}}} & \multicolumn{{2}}{{c}}{{{scratch[1]}}} \\"], 7)
 

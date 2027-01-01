@@ -82,7 +82,7 @@ self-supervised model is below all of them. The small network on the class token
 also for $X\to bs$, which none of these sets contains.
 
 The last row shows what the whole network reaches when it learns from the same \VXbxNTrainMillion{} million signal and QCD jets without pretraining. The small network on the class token of the models with \Kfull{} and \Kres{} classes
-is significantly better than this for both signals. Pretraining on other decays is therefore worth more here than training every layer on the signal itself. With \Kcoarse{} classes there is no significant difference.
+is significantly better than this for both signals. Pretraining on many kinds of decay is therefore worth more here than training every layer on the signal itself. With \Kcoarse{} classes there is no significant difference.
 
 \input{tables/table_resonance}
 
@@ -100,6 +100,10 @@ With many labeled jets, the missing blocks therefore do not explain the lower ac
 
 \subsection{Maps of the class tokens}\label{app:umap}
 Figure~\ref{fig:umap} gives a picture of what merging labels does to a network. It shows the class tokens of the same test jets in the plane, arranged by the UMAP algorithm~\cite{umap}, which places jets with similar tokens near each other. The decays
-to two bottom, two charm and two light quarks form groups of their own as long as they have labels of their own. With \Kcoarse{} classes, where the three share a label, they overlap. The mass target does not change this.
+to two bottom, two charm and two light quarks form groups of their own as long as they have labels of their own. With \Kcoarse{} classes, where the three share a label, they overlap.
+
+Figure~\ref{fig:umapmass} shows the same jets for two of these networks and for their counterparts with the mass target. The target changes the shape of the map, but not which decays lie apart. With \Kres{} classes the three groups remain, and with \Kcoarse{} classes they still overlap.
 
 \vfig{figC_umap}{\CapFigUmap}{fig:umap}
+
+\vfig{figC_umapmass}{\CapFigUmapMass}{fig:umapmass}

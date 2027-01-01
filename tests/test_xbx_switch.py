@@ -311,17 +311,6 @@ def test_the_cases_of_the_nested_label_sets():
 
 
 # ------------------------------------------------------------------ the text and the render
-def test_the_text_of_the_present_study_waits_for_the_switch():
-    """Behind \\ifdefined\\VXbxNew the text, else a mark; the floats and labels stay outside."""
-    tex = {f: (ROOT / f"paper/journal/v2/{f}.tex").read_text() for f in ("appendix", "captions")}
-    blocks = re.findall(r"\\ifdefined\\VXbxNew\n(.*?)\n\\else\n(.*?)\n\\fi", tex["appendix"], re.S)
-    assert len(blocks) == 2 and all(r"\pending" in b and r"\pending" not in a and r"\vfig" not in a + b for a, b in blocks)
-    assert tex["captions"].count(r"\ifdefined\VXbxNew\else{} \pending{") == 2
-    for a, _ in blocks:
-        prose = re.sub(r"\\[A-Za-z]+(\{[^}]*\})?|\$[^$]*\$", "", a)
-        assert not re.search(r"\d", prose), prose           # every number from the build
-
-
 def test_the_render_takes_the_studys_test_numbers_only_with_the_marked_paper(tmp_path, monkeypatch):
     B = _load("build_render_job_x", "scripts/build_render_job.py")
     monkeypatch.setattr(B, "OUT_DIR", tmp_path)

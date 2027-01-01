@@ -91,7 +91,8 @@ GENERATED = {"results_generated.tex",
 
 # Directories of paper/journal that hold no compiled manuscript: draft 89, kept as a source of facts
 # only (PI, 2026-11-02), is never compiled, so its typed numbers are not the paper's.
-NOT_COMPILED = ("archive/",)
+# v2/tables/ holds only what the build writes.
+NOT_COMPILED = ("archive/", "v2/tables/")
 
 # Numbers allowed in prose, each with the reason it is not a result.
 # A number earns a line here only if it cannot change when a job finishes.
@@ -117,6 +118,28 @@ ALLOWED = {
            "not a result",
 }
 
+# The phrases of the paper that state a setting of the method, each with the place that fixes it. Only the whole phrase passes.
+SETTINGS = {
+    # the networks and their training: experiments/MTX/{ParT_sophon_arch_gen,gen_match,mpm_cfm}.py
+    r"of 128 numbers": "the width of the particle tokens", r"makes 128 numbers": "the class token of the matching branch",
+    r"three hidden layers of 512 units": "the head of the matching branch", r"Its output of 64 numbers": "the encoder of the generated particles",
+    r"one hidden layer of 256 units": "its head", r"have 512 outputs": "both heads", r"at most 20 for each jet": "the generated particles of a jet",
+    r"$\tau=0.07$": "the matching loss", r"$w=0.4$": "the matching loss", r"$\beta=0.5$": "the matching loss",
+    r"\frac17": "the seven continuous features of a hidden particle",
+    r"2{,}048 jets": "the batch of Sophon++ (arXiv 2612.37540, App. B 1)", r"for 160 epochs in batches of": "the same",
+    # the tests: experiments/XBS/bb_angle.py
+    r"hidden layers of 256, 512 and 256 units": "the readout of the opening angle", r"for 20 epochs in batches of 1{,}024": "the same",
+    r"learning rate of $10^{-3}$": "the same", r"$0.1,0.2,\dots,0.9$": "the borders of its ten intervals",
+    r"(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)": "the indices of the two bottom quarks",
+    # the criterion for a significant difference between two models, 1 and 2
+    r"We call the difference between two models, 1 and 2,": "the indices of the two models", r">3\,s_\Delta": "the criterion", r"s_1^2+s_2^2+s_{\mathrm{test}}^2": "its squares",
+    # the samples
+    r"between 200 and 2{,}500~GeV": "the momenta of the JetClass-II jets", r"the jet radius of 0.8": "the jet radius of both datasets",
+    r"5{,}000 test jets of each type": "the test jets of one of the 188 classes (experiments/FT/roc_points.py)",
+    r"from 80\% to 99\%": "the range of bottom efficiencies in which the curves are compared (v2_readouts.big_range)",
+    r"10{,}000": "a training size", r"100{,}000": "a training size", r"A rejection of 1{,}000": "the example that explains a rejection",
+}
+
 # Contexts whose digits are never claims about data.
 STRIP = [
     (re.compile(r"(?<!\\)%.*$", re.M), ""),                 # comments
@@ -129,6 +152,7 @@ STRIP = [
     (re.compile(r"\\[a-zA-Z]+\s*\{[^{}]*\}\s*=\s*[-0-9.]+\s*(?:pt|em|ex|cm|mm|in)"), " "),
     (re.compile(r"-?[0-9.]+\s*(?:pt|em|ex|cm|mm|in|bp|sp)\b"), " "),  # lengths
     (re.compile(r"\[[0-9.]+\\(?:linewidth|textwidth)\]"), " "),   # a figure's printed width, [0.8\linewidth]
+    (re.compile(r"\\fontsize\{[\d.]+\}\{[\d.]+\}"), " "),
     (re.compile(r"\\multicolumn\{\d+\}"), " "),                     # a table's column count
     (re.compile(r"\bCIFAR-\d+\b"), " "),                    # dataset names (CIFAR-10, CIFAR-100)
     (re.compile(r"\bGPT-\d\b"), " "),                       # model names (GPT-3)
@@ -148,30 +172,20 @@ RATIO_OF_MEANS = re.compile(r"\\(\w*OmaRatio\w*|Rand(?:Sem)?CostFactor\w*|VcbFac
 # Drawings: their digits are TikZ coordinates and lengths, not numbers about data; every count
 # they print is a generated macro.
 DRAWINGS = {"fig_design.tex", "fig_f1.tex"}   # TikZ coordinates are not results
-# The checkpoint's outline page (PI 2026-11-24, LEDGER RW-10): a plan whose digits are section numbers, paragraph
-# numbers and word budgets; its results are macros like every other file's
-PLANS = {"v2/outline.tex",
-         # the user's first installment's page of headings and claims (RW-T 8): section numbers, not results
-         "v2/installment_outline.tex",
-         # the PI's prose as received (LEDGER 29): the source the sections are installed from, never compiled into the paper
-         "v2/pi_prose_1125.tex",
-         # the PI's prose of 2026-11-26 (LEDGER 34), the same role
-         "v2/pi_prose_1126.tex",
-         # the figures agent's caption sheet for the PI's look at the five figures (2026-11-25): a review page, never
-         # compiled into the paper; its captions reach the paper through the sections, which are checked
-         "v2/figures_sheet.tex"}
 
 
 def manuscript_files() -> list[pathlib.Path]:
     if not JOURNAL.is_dir():
         return []
     return sorted(p for p in JOURNAL.rglob("*.tex")
-                  if p.relative_to(JOURNAL).as_posix() not in GENERATED | DRAWINGS | PLANS
+                  if p.relative_to(JOURNAL).as_posix() not in GENERATED | DRAWINGS
                   and not p.relative_to(JOURNAL).as_posix().startswith(NOT_COMPILED))
 
 
 def prose_of(path: pathlib.Path) -> str:
     text = path.read_text()
+    for phrase in sorted(SETTINGS, key=len, reverse=True):
+        text = text.replace(phrase, " ")
     for pattern, repl in STRIP:
         text = pattern.sub(repl, text)
     return text
@@ -239,6 +253,12 @@ def test_every_macro_the_manuscript_uses_is_one_the_generator_defines(path):
         f"define: {undefined}. Regenerate, or correct the name.")
 
 
+def test_every_setting_is_still_in_the_paper():
+    """A phrase that has left the paper leaves the list."""
+    text = "".join(p.read_text() for p in manuscript_files())
+    assert not [x for x in SETTINGS if x not in text]
+
+
 def test_the_guard_would_catch_a_typed_number(tmp_path):
     """A guard nobody has seen fail is a guard nobody should trust."""
     f = tmp_path / "fake.tex"
@@ -267,7 +287,7 @@ def test_the_archived_draft_is_not_scanned_and_everything_else_is():
     assert not any(r.startswith("archive/") for r in rels)
     assert not rels & GENERATED
     on_disk = {p.relative_to(JOURNAL).as_posix() for p in JOURNAL.rglob("*.tex")} if JOURNAL.is_dir() else set()
-    assert rels == {r for r in on_disk if r not in GENERATED | DRAWINGS | PLANS and not r.startswith(NOT_COMPILED)}
+    assert rels == {r for r in on_disk if r not in GENERATED | DRAWINGS and not r.startswith(NOT_COMPILED)}
 
 
 def test_every_table_the_generator_writes_is_listed_as_generated():

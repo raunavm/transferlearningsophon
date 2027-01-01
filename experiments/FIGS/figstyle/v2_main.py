@@ -11,7 +11,8 @@
   fig1_design         appendix: how the nested label sets merge the classes, over eight simulated jets
   figB1_validation    appendix: validation accuracy during pretraining
   figC_labelcurves    appendix: charm rejection against bottom efficiency for every label set
-  figC_umap           appendix: maps of the class tokens of six networks
+  figC_umap           appendix: maps of the class tokens, the nested label sets
+  figC_umapmass       appendix: the same maps for two label sets, without and with the mass target
 
 Rules. 15 cm wide, every letter at least 9 pt. A model has one color and one marker everywhere (the six models of the main text: SIX). Open
 markers are frozen networks, filled ones fine-tuned. One marker for each position. Every bar and band is the mean +- one standard deviation
@@ -414,11 +415,11 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
 UMAP_SET = "two_prong"
 # pretraining run 1, as the gallery's (L12); HANDOFF RWCUMAP (user RW-C, 16 Dec): the four nested sets in one row
 UMAP_MODELS = (("mtx-l188-s1", "L188"), ("mtx-l162-s1", "L162"), ("mtx-r42q1-s1", "R42_Q1"), ("mtx-r16q1-s1", "R16_Q1"))
-# the same label sets with the mass target
-UMAP_MASS_MODELS = (("mtx-l162mass-s1", "L162_MASS"), ("mtx-r16q1mass-s1", "R16_Q1_MASS"))
+# without and with the mass target
+UMAP_MASS_MODELS = (("mtx-l162-s1", "L162"), ("mtx-l162mass-s1", "L162_MASS"), ("mtx-r16q1-s1", "R16_Q1"), ("mtx-r16q1mass-s1", "R16_Q1_MASS"))
 UMAP_SHOWN = ("bb", "cc", "qq")  # HANDOFF FIGFIX: the three decays in colour, QCD (27 classes) grey under them
 UMAP_GREY = "#C8C8C8"
-UMAP_DOT = 0.6                   # pt^2: 8,000 jets on a 3.5 cm panel (1.0 on the 6.6 cm panels before)
+UMAP_DOT, UMAP_MASS_DOT = 0.6, 0.9        # pt^2: 8,000 jets on a 3.4 cm and on a 4.9 cm panel
 
 
 def umap_points(stem: str) -> dict:
@@ -462,12 +463,22 @@ def _umap_panels(fig, models: tuple, place, dot: float) -> list:
 
 
 def draw_figC_umap(path: pathlib.Path) -> None:
-    """Appendix (1 Jan 2027): (a-d) the UMAP of the frozen class token of the four nested sets' models and (e, f) of the two with
-    the mass target, run 1 of each, the same test jets (_umap_panels); two rows of three, a picture without numbers."""
-    gap, left, top, row = 0.45, 0.3, 1.25, 0.75                    # row: the next titles
-    w = (S.PRINT_W - 2 * left - 2 * gap) / 3
+    """Appendix: the UMAP of the frozen class token of the four nested sets' models, run 1 of each, the same test jets (_umap_panels); one row,
+    a picture without numbers."""
+    gap, left, top = 0.35, 0.15, 1.3
+    w = (S.PRINT_W - 2 * left - 3 * gap) / 4
+    fig = S.figure_cm(S.PRINT_W, top + w + 0.15)
+    _umap_panels(fig, UMAP_MODELS, lambda i: (left + i * (w + gap), top, w), UMAP_DOT)
+    S.save(fig, path)
+
+
+def draw_figC_umapmass(path: pathlib.Path) -> None:
+    """Appendix (the author, 1 Jan 2027: both figures stay): the same jets for 162 classes (upper row) and 17 classes (lower row), without (left)
+    and with (right) the mass target."""
+    gap, w, top, row = 0.8, 4.9, 1.3, 0.75                          # row: the next titles
+    left = (S.PRINT_W - 2 * w - gap) / 2
     fig = S.figure_cm(S.PRINT_W, top + 2 * w + row + 0.15)
-    _umap_panels(fig, UMAP_MODELS + UMAP_MASS_MODELS, lambda i: (left + (i % 3) * (w + gap), top + (i // 3) * (w + row), w), UMAP_DOT)
+    _umap_panels(fig, UMAP_MASS_MODELS, lambda i: (left + (i % 2) * (w + gap), top + (i // 2) * (w + row), w), UMAP_MASS_DOT)
     S.save(fig, path)
 
 
@@ -811,7 +822,7 @@ def _boundary(path: pathlib.Path, rows: list) -> None:
     classes (_pair_curves: only where every run lets at least MIN_BKG background jets through); a set in refs a thin line
     of its mean. rows: (heading or None, two panels (title, curves[, nets, refs]), the row's nets, its refs); every row
     its heading, its own legend and two panels; one y range and one ratio range for all."""
-    w, h, rh, gap, left = 6.1, 3.9, 1.7, 1.25, 1.2
+    w, h, rh, gap, left = 6.1, 3.9, 1.7, 1.2, 1.32
     head, leg, foot = 0.42, 0.95, 1.15                  # cm: a heading, a 9-pt legend's two rows, the x labels
     tops, y = [], 0.12
     leg_of = lambda nets: leg + 0.42 * (BOUND_NETS[0] in nets)       # noqa: E731 - the flavor boundaries' long names: three rows
@@ -900,10 +911,12 @@ def six_values(readout: str) -> dict:
         out |= {"L188": eff["L188"], "R16_Q1": eff["R16_Q1"], SS.SSL: SS.resonance(data, ssl, readout),
                 BASE: [PERCENT * d["signals"][readout]["linear"]["eps_s_at_star"] for d in docs]}
     elif readout == "mass":
-        runs = {"L188": mem["L188"], "R16_Q1": mem["R16_Q1"], SS.SSL: ssl, BASE: [f"init-s{k}" for k in (1, 2, 3)]}
+        runs = {"L188": mem["L188"], "R16_Q1": mem["R16_Q1"], SS.SSL: ssl, BASE: GEN.UNTRAINED}
         out |= {n: mass_runs(r) for n, r in runs.items()}
     else:
         raise SystemExit(f"FATAL: six_values: no readout {readout}")
+    if readout in GEN.untrained_late(data):
+        out[BASE] = None
     return {n: out[n] for n in SIX}
 
 
@@ -1323,11 +1336,12 @@ MAIN = ("fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_label
 FIGURES = (("fig_objectives", draw_fig_objectives, 15.0, 3.3), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
            ("fig_charm", draw_fig_charm, 15.0, 5.0), ("fig_unnamed", draw_fig_unnamed, 15.0, 3.3), ("fig_labels", draw_fig_labels, 15.0, 4.5),
            ("fig1_design", draw_fig1, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
-           ("figC_labelcurves", draw_figC_labelcurves, 15.0, 6.1), ("figC_umap", draw_figC_umap, 15.0, 3.4))
+           ("figC_labelcurves", draw_figC_labelcurves, 15.0, 6.1), ("figC_umap", draw_figC_umap, 15.0, 3.3),
+           ("figC_umapmass", draw_figC_umapmass, 15.0, 4.8))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig_objectives": "fig:objectives", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
                 "fig_labels": "fig:labels", "fig1_design": "fig:design", "figB1_validation": "fig:validation",
-                "figC_labelcurves": "fig:labelcurves", "figC_umap": "fig:umap"}
+                "figC_labelcurves": "fig:labelcurves", "figC_umap": "fig:umap", "figC_umapmass": "fig:umapmass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig_accuracy": (0.3, 1.3), "fig_charm": (0.3, 1.3), "fig_unnamed": (0.5, 1.3), "fig_labels": (0.5, 1.3), "figC_labelcurves": (0.5, 1.3)}
 
