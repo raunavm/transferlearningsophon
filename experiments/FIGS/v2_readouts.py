@@ -524,10 +524,11 @@ def ratio_table(data: pathlib.Path) -> str:
             raise SystemExit(f"FATAL: v2_readouts: the ratio table at 90%: {body[-1]}, table C2 {big['VBigRatioFtBbFullCoarse']}")
     return "\n".join((
         r"\begin{table}\centering",
-        r"\caption{\textbf{How much more charm the model with \Kcoarse{} classes accepts.} Both models are fine-tuned on JetClass-II with the number of labeled jets in the first column, and "
-        r"each row fixes the share of $X\to b\bar b$ jets kept. The rejection is the inverse of the share of $X\to c\bar c$ jets kept, and higher is better. The last column divides the two "
-        r"rejections and thus says how many times as many charm jets the model with \Kcoarse{} classes accepts. Rejections are the mean $\pm$ one standard deviation over \CapRuns. The "
-        r"uncertainty of the ratio combines the standard errors of both means with that from the test jets.}\label{tab:charmratio}",
+        r"\caption{Charm rejection of the models with \Kfull{} and \Kcoarse{} classes at different bottom efficiencies. Both models are fine-tuned on JetClass-II with the number of labeled "
+        r"jets in the first column. The bottom efficiency is the fraction of $X\to b\bar b$ jets that are selected, and the rejection is the inverse of the fraction of $X\to c\bar c$ jets that "
+        r"are selected. Higher values are better. The last column gives the ratio of the two rejections, which is the number of charm jets accepted by the model with \Kcoarse{} classes relative "
+        r"to the model with \Kfull{} classes. The rejections are given as the mean $\pm$ one standard deviation over \CapRuns. The uncertainty of the ratio combines the standard errors of both "
+        r"means with the uncertainty due to the test samples.}\label{tab:charmratio}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{6pt}", r"\begin{tabular}{@{}rcccc@{}}", r"\toprule",
         r"Labeled & Bottom & \multicolumn{2}{c}{Rejection of $X\to c\bar c$, pretrained with} & \\ \cmidrule(lr){3-4}",
         r"jets & efficiency (\%) & \Kfull{} classes & \Kcoarse{} classes & Ratio \\", r"\midrule", *body[:2], r"\midrule", *body[2:],
