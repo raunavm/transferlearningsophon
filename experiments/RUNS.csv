@@ -4957,3 +4957,10 @@ mtx2-r16q1gen-s2-h200opp-raunav,2026-12-31T21:49Z,running,"Sophon++ r16q1gen-s2,
 gen-badjet-raunav,2026-12-31T22:09Z,running,"length of the jet with the bad generator particle (CPU)",experiments/MTX/k8s/v2/gen/job-gen-badjet-raunav.yaml
 gen-badbatch-raunav,2026-12-31T22:11Z,running,"failing batch of seed 2 through the saved networks with and without the repair (CPU)",experiments/MTX/k8s/v2/gen/job-gen-badbatch-raunav.yaml
 mtx2-r16q1gen-s2-v100-raunav,2026-12-31T22:40Z,running,"Sophon++ r16q1gen-s2, V100 or A5000, 4 CPUs instead of 2 (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s2-v100-raunav.yaml
+mtx2-r16q1gen-s3-a100-raunav,2027-01-01T01:02Z,running,"Sophon++ r16q1gen-s3, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-a100-raunav.yaml
+mtx2-r16q1gen-s3-a100opp-raunav,2027-01-01T01:02Z,running,"Sophon++ r16q1gen-s3, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-a100opp-raunav.yaml
+mtx2-r16q1gen-s3-gpu-raunav,2027-01-01T01:02Z,running,"Sophon++ r16q1gen-s3, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-gpu-raunav.yaml
+mtx2-r16q1gen-s3-gpu-raunav,2027-01-01T01:03Z,running,"Sophon++ r16q1gen-s3, resumes after epoch 21 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-gpu-raunav.yaml
+mtx2-r16q1gen-s3-v100-raunav,2027-01-01T01:03Z,running,"Sophon++ r16q1gen-s3, resumes after epoch 21 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-v100-raunav.yaml
+mtx2-r16q1gen-s3-h100opp-raunav,2027-01-01T01:03Z,running,"Sophon++ r16q1gen-s3, resumes after epoch 21 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-h100opp-raunav.yaml
+mtx2-r16q1gen-s3-h200opp-raunav,2027-01-01T01:03Z,running,"Sophon++ r16q1gen-s3, resumes after epoch 21 with the repaired rapidity (GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-h200opp-raunav.yaml
