@@ -37,6 +37,7 @@ CLAIMS = [
     *(("angle", "ssl", b, True) for b in ("188", "162", "43", "17", "random")), ("angle", "188", "17", None),
     *(("near", "ssl", b, False) for b in ("188", "162", "43", "17", "random")),
     *(("angle", "17", b, True) for b in ("162", "43")),
+    *((m, a, "untrained", m != "mass") for m in ("angle", "mass", "xbs_mean") for a in MODELS),                     # every pretrained model is better
     *(("mass", "ssl", b, False) for b in ("188", "162", "43", "17", "random")), ("mass", "188", "17", None),      # a smaller resolution is better
     *((f"{s}_mean", a, "ssl", True) for s in ("xbs", "xbb") for a in ("188", "17")),
     *((f"{s}_mean", "188", "17", None) for s in ("xbs", "xbb")), *((f"{s}_class", "188", "17", True) for s in ("xbs", "xbb")),
@@ -120,8 +121,8 @@ def resonance(data: pathlib.Path, signal: str, token: str) -> tuple[dict, callab
         slope = (s[i + 1] - s[i - 1]) / (b[i + 1] - b[i - 1])
         return 100 * e, 1e4 * (e * (1 - e) / rec["n_s"] + slope ** 2 * 0.01 * 0.99 / rec["n_b"])
     values, var = {}, {}
-    for k, ms in MODELS.items():
-        if k == "ssl" and token == "class":
+    for k, ms in {**MODELS, "untrained": [f"init-s{k}" for k in (1, 2, 3)]}.items():
+        if k in ("ssl", "untrained") and token == "class":
             continue
         folder = "class" if token == "class" else "ssl" if k == "ssl" else "pooled"
         docs = [json.loads((data / f"xbx_v3/{folder}/{signal}/{m}.json").read_text())["signals"][signal] for m in ms]

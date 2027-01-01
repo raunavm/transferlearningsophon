@@ -7,7 +7,8 @@ bottom quarks in $X\to b\bar b$ decays and of the jet mass, which both vary from
 no class in JetClass-II and is absent from the pretraining data.
 
 All results in this section are obtained with frozen networks, because our aim is to determine which information is acquired during pretraining. Since the self-supervised model
-has no trained class token, the input is the mean of the particle tokens of a jet (equation~\eqref{eq:tokens}) for all models.
+has no trained class token, the input is the mean of the particle tokens of a jet (equation~\eqref{eq:tokens}) for all models. Every pretrained model performs significantly better than the
+network with random weights in all three tasks, which shows that pretraining contributes to each of them.
 
 \providecommand{\CapFigUnnamed}{\pending{caption}}
 \vfig{fig_unnamed}{\CapFigUnnamed}{fig:unnamed}
@@ -33,7 +34,8 @@ this improvement depends on the granularity of the labels with which matching is
 The measured mass of a jet is affected by the resolution of the detector and by particles from additional collisions, and the experiments train dedicated networks to
 correct it~\cite{cmsmassreg,atlasregression}. We train a small network on the frozen representation to predict the mass of the jet before the detector simulation and
 compare the resolution defined in equation~\eqref{eq:resolution}. As shown in figure~\ref{fig:unnamed}(b), all pretrained models achieve a better resolution
-than the measured mass, and more detailed labels again bring no improvement. The self-supervised model has a significantly better
+than the measured mass, and more detailed labels again bring no improvement. Part of this improvement is also obtained with the network with random weights, because its tokens still
+contain information about the individual particles of the jet. The self-supervised model has a significantly better
 resolution than all models pretrained on labels alone, although the differences between the pretrained models are smaller than their improvement over the measured mass. In a comparison of self-supervised
 methods, masked particle modeling and the prediction of representations were found to capture the jet mass equally well~\cite{hepjepatwo}, which suggests that this information is not specific to one
 self-supervised objective. \pending{mass resolution of both models with matching}
