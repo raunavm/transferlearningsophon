@@ -2,7 +2,7 @@
 \newcommand{\CapSixRows}{Each row is a network with a different pretraining on JetClass-II. The \Kfull{} classes specify the decay of a heavy
 particle $X$ including the flavors of the quarks, or the type of a QCD jet, whereas the \Kcoarse{} classes do not distinguish
 quark flavors. With matching, the network is also trained to identify the generated particles from which each jet originated.
-The self-supervised model is trained without labels to predict masked particles.}
+The self-supervised model is trained without labels by masked particle modeling, in which masked particles of a jet are predicted from the remaining ones.}
 \newcommand{\CapSixColors}{The colors denote the pretraining on JetClass-II as in the rows above.}
 \newcommand{\CapNested}{The \Kfull{} classes are all classes of JetClass-II. In the \Kres{} classes all QCD jets are combined, in the \Kmid{} classes electrons and muons are also combined and each decay is
 described only by its heaviest quark ($b$, $c$ or light), and in the \Kcoarse{} classes quark flavors are not distinguished.}

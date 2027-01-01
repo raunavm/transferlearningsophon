@@ -63,7 +63,7 @@ label set. With \Kfull{} classes, a batch contains about ten jets with the same 
 target. With \Kcoarse{} classes, there are about eighty such jets, and the generated particles of the jet itself receive only about one fifteenth. In this case the matching loss is dominated by the
 identification of jets with the same label. The fraction of correctly identified partners can therefore not be compared between the two models.
 
-\subsection{Masked particle prediction}\label{app:masked}
+\subsection{Masked particle modeling}\label{app:masked}
 The self-supervised model follows the second version of masked particle modeling~\cite{mpmtok}. In each jet, \VSslMaskPct\% of the particles are masked at random, and the
 particle-attention blocks process only the remaining particles. The decoder consists of \VSslDecLayersWord{} attention blocks with a width of \VSslDecDim{} and \VSslDecHeadsWord{} attention
 heads. Its inputs are the tokens of the visible particles and, for each masked particle, a learned vector that depends only on the rank of this particle in $p_{\mathrm T}$ among the

@@ -25,7 +25,7 @@ model pretrained on \Kcoarse{} classes is about \VTxFtGapWord{} points less accu
 model lies between that of the model with \Kcoarse{} classes and that of a network trained from scratch. The same order is found on JetClass (figure~\ref{fig:accuracy}(c)), where
 only ten classes have to be distinguished and the accuracies of all models lie within little more than \VTxJcSpanWord{} points. All of these
 differences are significant. Pretraining thus improves the classification for each of these objectives, and supervised pretraining leads to a larger improvement than masked particle
-prediction.
+modeling.
 
 A possible reason for the lower accuracy of the self-supervised model is that its class-attention blocks are not pretrained and start the fine-tuning from random weights. This
 alone does not explain the result on JetClass, where the model with \Kcoarse{} classes remains significantly more accurate than the self-supervised model even if its own

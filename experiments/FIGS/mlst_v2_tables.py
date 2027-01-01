@@ -206,7 +206,7 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
          r"\midrule", block("Classification"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
          row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"), *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
          r"\midrule", block("Classification with matching"), *gen,
-         *([r"\midrule", block("Masked particle prediction"), rf"\quad {SS.SSL_LABEL} & none & & & & & {ssl} \\"] if ssl else []),
+         *([r"\midrule", block("Masked particle modeling"), rf"\quad {SS.SSL_LABEL} & none & & & & & {ssl} \\"] if ssl else []),
          r"\midrule", block("Classification with mass regression"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
          r"\midrule", rf"Total &  &  &  &  &  & {total + ssl + n_gen} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(MODELS_CAPTION, "tab:models", b)

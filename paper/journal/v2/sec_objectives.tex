@@ -2,7 +2,7 @@
 \section{Pretraining objectives}\label{sec:objectives}
 
 All models in this study have the same architecture and are pretrained on the same jets, so that they differ only in the training objective.
-We consider four objectives. The first two are the classification with labels of different granularity and the prediction of masked particles without labels. In the other
+We consider four objectives. The first two are the classification with labels of different granularity and self-supervised masked particle modeling, which requires no labels. In the other
 two, the classification is combined with a second task, which is trained at the same time and shares the representation of the network~\cite{caruana}. This task is either
 the matching of each jet to its generated particles or the regression of the jet mass. Table~\ref{tab:models} lists the models.
 
@@ -78,7 +78,7 @@ Matching is combined with both the \Kfull{} and the \Kcoarse{} classes. Our batc
 each matching step and for twice as many epochs. The results therefore show the effect of matching under the training conditions of this study and not
 the best performance that the method can achieve (appendix~\ref{app:matching}).
 
-\subsection{Masked particle prediction}
+\subsection{Masked particle modeling}
 The self-supervised model is trained without labels by masked particle modeling~\cite{mpm}, for which we follow the second version of the method~\cite{mpmtok}. In each jet,
 \VSslMaskPct\% of the particles are masked at random, and the network is trained to predict them from the remaining ones. The particle-attention blocks process only the
 visible particles, and a decoder converts their output into a vector $\mathbf d_a$ for each masked particle $a$. This vector is the input to two small networks. One

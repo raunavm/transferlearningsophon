@@ -2,7 +2,7 @@
 \section{Discussion}\label{sec:discussion}
 
 Our results do not support a single ranking of the pretraining objectives. For the classification of decays, the separation of bottom and charm, and the selection of a decay that
-is absent from the labels, supervised pretraining is more effective than masked particle prediction, even when the labels are coarse. For the opening angle between two quarks and
+is absent from the labels, supervised pretraining is more effective than masked particle modeling, even when the labels are coarse. For the opening angle between two quarks and
 the jet mass, the self-supervised model performs best. In each case, the better model is the one whose pretraining objective required similar information. The
 quality of a pretraining objective can therefore be assessed only with respect to a specific task. Matching jets to their generated particles may combine the advantages
 of both approaches, because the generated particles carry information about the flavors of the quarks as well as about their directions. \pending{what matching adds to each of the

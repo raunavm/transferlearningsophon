@@ -1,12 +1,12 @@
 % At most 200 words. The first sentence is the author's. Numbers: experiments/FIGS/v2_text.py, tables/numbers.tex.
 % For a reader from machine learning without physics (user, 31 Dec 2026). Names the LHC, the four levels of detail and every pretraining objective (user, 1 Jan 2027).
 Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model only for the distinctions its labels make.
-We study how pretraining objectives affect what a neural network learns about jets, sprays of particles produced in high-energy collisions at the Large
-Hadron Collider (LHC). The same transformer is pretrained on simulated jets to predict masked particles or class labels at four levels of detail, the
-coarsest of which omits quark types. Classification is also combined with an auxiliary jet mass regression or with contrastive matching of
-each jet to the simulated particles that produced it. After fine-tuning on many labeled jets, models with the finest and coarsest labels differ by about
-\VTxFtGapWord{} percentage points in accuracy and not significantly on standard benchmarks. When jets from bottom quarks are selected, however, the coarsest
-labels yield \mean{\VBigRatioFtBbFullCoarse} times as many wrongly accepted jets from charm quarks. Intermediate labels, which distinguish these quarks,
-show no significant increase. The self-supervised model classifies jets less accurately but predicts continuous properties such as jet mass better. Mass
-regression improves such predictions but not accuracy, and matching \pending{what matching adds}. Models should therefore be evaluated on the distinctions
-their application requires, not on accuracy alone.
+We study how pretraining objectives affect what neural networks learn about jets, sprays of particles produced in high-energy collisions at the Large
+Hadron Collider (LHC). The same transformer is pretrained on simulated jets, either without labels by self-supervised masked particle modeling or by
+classification with labels at four levels of detail, the coarsest of which omits quark types. Classification is also combined with auxiliary jet mass
+regression or contrastive matching of each jet to the simulated particles that produced it. After fine-tuning on many labeled jets, models with the
+finest and coarsest labels differ by about \VTxFtGapWord{} percentage points in accuracy and not significantly on standard benchmarks. When bottom-quark
+jets are selected, however, the coarsest labels yield \mean{\VBigRatioFtBbFullCoarse} times as many wrongly accepted charm-quark jets, whereas
+intermediate labels, which distinguish these quarks, show no significant increase. The self-supervised model classifies jets less accurately but predicts
+continuous properties such as jet mass better. Mass regression improves such predictions but not accuracy, and matching \pending{what matching adds}.
+Models should therefore be evaluated on the distinctions their application requires, not on accuracy alone.
