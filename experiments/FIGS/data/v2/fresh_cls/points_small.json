@@ -1,0 +1,30 @@
+{
+ "script": "experiments/EVAL/gpu_check_points.py",
+ "sizes": {
+  "N1000": {
+   "mtx-l188-s1": {
+    "stored": 0.30797015671706185,
+    "fresh": 0.20499998893709856,
+    "fresh_minus_stored": -0.10297016777996329
+   },
+   "mtx-r16q1-s1": {
+    "stored": 0.1774666398206925,
+    "fresh": 0.16998922473399253,
+    "fresh_minus_stored": -0.007477415086699968
+   }
+  },
+  "N10000": {
+   "mtx-l188-s1": {
+    "stored": 0.39392779465484856,
+    "fresh": 0.3757835299948447,
+    "fresh_minus_stored": -0.01814426466000385
+   },
+   "mtx-r16q1-s1": {
+    "stored": 0.3246353114538644,
+    "fresh": 0.3357059569299121,
+    "fresh_minus_stored": 0.011070645476047747
+   }
+  }
+ },
+ "n_test_jets": 903922
+}
