@@ -47,9 +47,23 @@ spec:
           }
           D=/data/results/eval/v2_pooled_bal/init-s${K}/jc2bal/test
           if [ ! -f ${D}/init_bn/manifest.json ]; then
+            # the loader reads a file whole: four consecutive pieces, the same stream of jets
+            python3 -c '
+          import pyarrow as pa, pyarrow.parquet as pq
+          f = pq.ParquetFile("/data/finetune/jc2_bal/test.parquet"); n = f.metadata.num_rows; k = -(-n // 4); i = seen = 0
+          w = None
+          for b in f.iter_batches(batch_size=20000):
+              b = pa.Table.from_batches([b])
+              while b.num_rows:
+                  w = w or pq.ParquetWriter(f"/workspace/test_{i}.parquet", b.schema)
+                  m = min(b.num_rows, k * (i + 1) - seen); w.write_table(b.slice(0, m)); b = b.slice(m); seen += m
+                  if seen == k * (i + 1) or seen == n: w.close(); w = None; i += 1
+          assert seen == n and i == 4, (seen, n, i)
+          print(f"{n:,} jets in {i} pieces")
+          ' || exit 1
             python3 experiments/EVAL/extract_v2.py ${COMMON} --data-config configs/data/JetClassII_massreg.yaml --max-jets 0 --feature-classes \
-              --prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 --data-test /data/finetune/jc2_bal/test.parquet --out /workspace/out || exit 1
-            keep ${D} -e features.npy
+              --prefix-features 2000000000 --head-prefix 0 --no-anomaly-rows --diag-stride 0 --data-test $(ls /workspace/test_[0-3].parquet | sort) --out /workspace/out || exit 1
+            keep ${D} -e features.npy; rm /workspace/test_0.parquet /workspace/test_1.parquet /workspace/test_2.parquet /workspace/test_3.parquet
           fi
           xbx () { # split, files that stay behind, then the jets
             D=/data/results/eval/xbx_v3/initbn/init-s${K}/$1; LEAVE=$2; shift 2
