@@ -5039,3 +5039,7 @@ mtx2-tests-xa2-fe6c04b-raunav,2027-01-01T10:12Z,running,paper after the audit,ex
 mtx2-tests-xa3-fe6c04b-raunav,2027-01-01T10:12Z,running,paper after the audit,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xa3-fe6c04b-raunav.yaml
 mtx2-tests-xb1-1a91a5d-raunav,2027-01-01T10:21Z,running,repaired checks,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xb1-1a91a5d-raunav.yaml
 mtx2-tests-xb2-1a91a5d-raunav,2027-01-01T10:21Z,running,repaired checks,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xb2-1a91a5d-raunav.yaml
+mass-meantoken-init-raunav,2027-01-01T10:25Z,running,"CPU fits for the untrained networks at init_bn",experiments/EVAL/k8s/v2/job-mass-meantoken-init-raunav.yaml
+untrained-fit-raunav,2027-01-01T10:25Z,running,"CPU fits for the untrained networks at init_bn",experiments/XBS/k8s/ext/job-untrained-fit-raunav.yaml
+mtx2-tests-xc1-d81bb77-raunav,2027-01-01T10:37Z,running,loader of the resonance fits,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xc1-d81bb77-raunav.yaml
+untrained-fit2-raunav,2027-01-01T10:39Z,running,"CPU, tag mtx-pt.2: X->bb and X->bs linear probes of the random-weights networks at init_bn on the mean particle token (untrained-fit-raunav does the opening angle only)",experiments/XBS/k8s/ext/job-untrained-fit2-raunav.yaml
