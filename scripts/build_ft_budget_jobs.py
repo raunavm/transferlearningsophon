@@ -867,16 +867,17 @@ SSL_SEARCH_START = _ssl_start()
 # SIZES_ROW_RATE were: (task, n): (rate, ...) past an edge, appended (job indices of a launched ssl-ext part follow it);
 # (task, n): rate once settled.
 SSL_SEARCH_EXT = {("jc2b", 1_000_000): ("3e-4", "1e-3"), ("jc2b", 300_000): ("3e-4", "1e-3"), ("jc1", 100_000): ("3e-3",),
-                  ("jc1", 1_000): ("3e-4",), ("jc1", 3_000): ("1e-2",), ("jc1", 30_000): ("3e-3", "1e-2", "3e-2", "1e-1"),
+                  ("jc1", 1_000): ("3e-4",), ("jc1", 3_000): ("1e-2",), ("jc1", 30_000): ("3e-3", "1e-2", "3e-2"),
                   ("jc1", 300_000): ("3e-4", "1e-3"), ("jc1", 10_000): ("3e-4",),
                   ("jc1", 1_000_000): ("3e-4",), ("jc2b", 100_000): ("3e-3",),
-                  ("jc2b", 3_000): ("1e-2", "3e-2", "1e-1"), ("jc2b", 1_000): ("1e-2", "3e-2"),
-                  ("jc2b", 10_000): ("1e-2",), ("jc2b", 30_000): ("3e-3",)}
-SSL_ROW_RATE = {("jc1", 1_000): "1e-3", ("jc1", 3_000): "3e-3", ("jc1", 10_000): "1e-3", ("jc1", 100_000): "1e-3",
+                  ("jc2b", 3_000): ("1e-2", "3e-2"), ("jc2b", 1_000): ("1e-2", "3e-2"),
+                  ("jc2b", 10_000): ("1e-2",), ("jc2b", 30_000): ("3e-3", "1e-2", "3e-2")}
+SSL_ROW_RATE = {("jc1", 1_000): "1e-3", ("jc1", 3_000): "3e-3", ("jc1", 10_000): "1e-3", ("jc1", 30_000): "1e-2", ("jc1", 100_000): "1e-3",
                 ("jc1", 300_000): "3e-4", ("jc1", 1_000_000): "1e-4", ("jc2b", 1_000_000): "3e-4", ("jc2b", 100_000): "1e-3",
-                ("jc2b", 300_000): "3e-4", ("jc2b", 10_000): "3e-3"}
+                ("jc2b", 300_000): "3e-4", ("jc2b", 10_000): "3e-3", ("jc2b", 1_000): "3e-3", ("jc2b", 3_000): "1e-2",
+                ("jc2b", 30_000): "3e-3"}
 # rows the read-out leaves out while their cells run; () for the paper. With any, the read-out is SSL_METRICS' draft file
-SSL_NOT_READ = tuple(row for row in SSL_SEARCH_START if row[1] != 1_000_000)
+SSL_NOT_READ = ()
 # The rehearsal of the self-supervised path on small samples (scripts/ssl_rehearsal.py, configs/arms/ssl_rehearsal.json):
 # SSL_REHEARSAL_ENV names a file with fewer steps, checks and validation jets for the self-supervised cells alone, and
 # its own later rates and row rates. Unset, as everywhere else, nothing here changes.
