@@ -1,0 +1,41 @@
+% Section 5. Numbers: tables/numbers.tex; the statements are checked by experiments/FIGS/v2_text.py and v2_readouts.py.
+\section{Bottom from charm}\label{sec:flavor}
+
+A network can be accurate on average and still fail at one distinction. We test this on the decays $X\to b\bar b$ and $X\to c\bar c$. Both leave
+two streams of particles in the jet, and what tells them apart is mostly the tracks, because a hadron with a bottom quark travels farther before it
+decays than one with a charm quark~\cite{cmsbtag}. A search for Higgs bosons that decay to bottom quarks needs exactly this distinction to keep
+other decays out of its sample. The \Kfull{} classes name it, the \Kcoarse{} classes give both decays one label, and the self-supervised
+model was never told about either.
+
+We take the networks as the tests of section~\ref{sec:decay} left them, with their probabilities for the \Kfull{} classes of JetClass-II, and
+combine these probabilities as in equation~\eqref{eq:discriminant} with $X\to b\bar b$ as the signal and $X\to c\bar c$ as the background. Nothing is trained
+for this purpose. The measure is the charm rejection at 90\% bottom efficiency, that is, when nine out of ten bottom jets are kept.
+
+\providecommand{\CapFigCharm}{\pending{caption}}
+\vfig{fig_charm}{\CapFigCharm}{fig:charm}
+
+Models that were close in accuracy now lie far apart (figure~\ref{fig:charm}). After fine-tuning, the model pretrained on \Kcoarse{} classes
+accepts \mean{\VBigRatioFtBbFullCoarse} times as much charm as the model pretrained on \Kfull{} classes. With the networks frozen the factor is
+\mean{\VBigRatioAttnBbFullCoarse}, so training the whole network on almost a million labeled jets has not removed the difference. These labeled
+jets do tell bottom from charm. Nevertheless, the network that learned to do so during pretraining keeps a large lead.
+
+Both findings are true of the same networks because the two measures look at different jets. The accuracy counts all jets and all \Kfull{}
+classes, whereas the rejection counts only the few charm jets that look most like bottom. Of the charm jets, the fine-tuned model with \Kfull{}
+classes accepts one in about \VTxOneInFull{} and the model with \Kcoarse{} classes one in about \VTxOneInCoarse. Such a change concerns
+so few jets that the accuracy hardly registers it, but it multiplies the charm background of a search. With a looser selection the difference is less dramatic.
+If one charm jet in a hundred may pass, the two fine-tuned models keep similar shares of the bottom jets
+(appendix~\ref{app:charm}). Even so, the model with \Kfull{} classes stays significantly ahead at every bottom efficiency from 80\% to 99\%
+(figure~\ref{fig:charm}(d)).
+
+Without labels, the distinction suffers more. The frozen self-supervised model accepts \mean{\VSslBigMoreAttnBb} times as much charm as the model
+with \Kcoarse{} classes, whose labels did not name the distinction either. Fine-tuning reduces this factor to \mean{\VSslBigMoreFtBb}, and both
+differences are significant. Self-supervised pretraining is not useless here, since after fine-tuning its rejection is significantly higher than
+that of a network trained from scratch. Part of what it was asked to predict is the displacement of hidden tracks, and this may
+be what helps. As a preparation for separating bottom from charm, however, it was weaker than sorting jets by their decay, even into classes that
+ignore flavor. For a simpler question, whether a QCD jet contains a bottom quark or only light particles, the two models do not differ
+significantly (appendix~\ref{app:light}).
+
+This leaves the question whether a network can learn the distinction from a source other than its labels. The generated particles name the bottom
+and charm quarks of every jet, and matching shows them to a network whose labels do not. If the charm rejection of the model with
+\Kcoarse{} classes rises with matching, the generator record can make up for labels that were too coarse.
+\pending{charm rejection of both models with matching, frozen and fine-tuned}
