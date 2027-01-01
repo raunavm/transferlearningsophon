@@ -4968,3 +4968,4 @@ gen-rap-replay3-raunav,2027-01-01T01:04Z,running,"which generator record made th
 mtx2-tests-pt1-a665309-raunav,2027-01-01T03:42Z,running,mean particle token in atlas_resolution,experiments/MTX/k8s/v2/tests/job-mtx2-tests-pt1-a665309-raunav.yaml
 mass-meantoken-raunav,2027-01-01T03:43Z,running,"jet mass from the mean particle token of 20 frozen networks, one cell first (self-supervised run 1), CPU; tag mtx-pt.1",experiments/EVAL/k8s/v2/job-mass-meantoken-raunav.yaml
 large-pairs-curves-ssl-raunav,2027-01-01T03:43Z,running,"charm curves of every network on the large samples, self-supervised runs included, CPU; tag mtx-pt.1",experiments/EVAL/k8s/v2/job-large-pairs-curves-ssl-raunav.yaml
+large-pairs-curves-ssl-raunav,2027-01-01T03:45Z,complete,"curves of every network written to large_pairs/curves_ssl; the 58 already in the paper unchanged, 6 new ones of the self-supervised runs",experiments/EVAL/k8s/v2/job-large-pairs-curves-ssl-raunav.yaml
