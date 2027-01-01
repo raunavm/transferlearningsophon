@@ -128,7 +128,8 @@ def test_the_self_supervised_fits_come_from_the_study_the_paper_prints(both):
 BAD = {"another model's file": ("class/xbb/mtx-l162-s1.json", lambda d: d.update(model="mtx-l188-s1")),
        "two trainings of the classifier": ("class/xbs/mtx-l162-s1.json", lambda d: d["signals"]["xbs"]["head"].pop()),
        "other test jets": ("class/xbs/mtx-r16q1-s2.json", lambda d: d["signals"]["xbs"].update(n_sig_in_window=11926)),
-       "a read-out on other jets": ("class/xbb/init-s2.json", lambda d: d["signals"]["xbb"]["linear"].update(n_b=5)),
+       "a read-out on other jets": ("pooled/xbb/init-s2.json", lambda d: d["signals"]["xbb"]["linear"].update(n_b=5)),
+       "random weights without recomputed averages": ("pooled/xbs/init-s1.json", lambda d: d.update(checkpoint="init")),
        "the first study's training sample": ("scratch/xbb/s2.json", lambda d: d["training"].update(n_train_per_class=50645)),
        "a class-token fit among the mean-token ones": ("pooled/xbb/mtx-l188-s2.json", lambda d: d.pop("readout")),
        "another network behind the mean token": ("pooled/xbb/mtx-l188-s2.json", lambda d: d.update(checkpoint_sha256="x"))}
@@ -272,7 +273,7 @@ def test_the_comparisons_agree_with_the_builds_own(both, monkeypatch):
             assert (p[a, b]["difference"], p[a, b]["uncertainty"]) == (pytest.approx(row["delta"]), pytest.approx(row["sigma"]))
         assert len(res[sig][XC.CLASSIFIER]["values"]["17 (random)"]) == 5 and p["162 + mass", "162"]["significant"] is None
         assert all(len(res[sig][XC.CLASSIFIER]["values"][f]) == 3 for f in XC.FLAV)
-        assert not any("untrained" in k for k in p) and ("188", "untrained") in res[sig][XC.LINEAR]["pairs"]
+        assert not any("untrained" in k for k in p) and ("188", "untrained") in res[sig][XC.MEAN]["pairs"]
 
 
 def _ssl(both, scale) -> None:
