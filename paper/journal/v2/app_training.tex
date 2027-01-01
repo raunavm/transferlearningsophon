@@ -88,28 +88,23 @@ alone~\cite{cmsmassreg} and jointly with jet classification~\cite{cmspart}. The 
 \Kres{} and with \Kcoarse{} classes, with \VMassRunsWord{} runs each.
 
 \subsection{Probes and fine-tuning}\label{app:probes}
-\paragraph{Labeled jets.}
 The labeled samples contain the same number of jets for each class as far as possible, and each smaller sample is contained in the larger ones. Because some classes of JetClass-II do not
 have enough jets, the largest sample contains \VProbeNTrain{} instead of one million jets. The accuracies are measured on \JcBalNTest{} test jets of JetClass-II, \VTestNJcOne{} of JetClass,
 \VTestNTop{} of the top-tagging benchmark and \VTestNQg{} of the quark--gluon benchmark.
 
-\paragraph{Attentive probe.}
-The input to the attentive probe~\cite{attentiveprobing} are the particle tokens after the last particle-attention block. A learned vector determines the weight of each token separately in
+The attentive probe~\cite{attentiveprobing} takes as input the particle tokens after the last particle-attention block. A learned vector determines the weight of each token separately in
 \VAttnHeads{} attention heads. The weighted sum is normalized and passed to a linear layer with \Kfull{} outputs, which results in a total of \VAttnParams{} parameters. The probe is
 trained for \VAttnEpochs{} epochs with the AdamW optimizer~\cite{adamw}, a learning rate of \VAttnLr, a weight decay of \VAttnWd{} and a batch size of \VAttnBatch. We select the epoch with
 the lowest cross-entropy on one tenth of the labeled jets, which are not used for the training of the probe.
 
-\paragraph{Linear probe.}
 A linear classifier on the output of a frozen network is a common measure of the quality of a representation~\cite{alain,kornblithtransfer,simclr}. For the class token and for the mean particle
 token, we fit it as a multinomial logistic regression with an $L_2$ penalty using the L-BFGS algorithm~\cite{lbfgs}. The inputs are first standardized to zero mean and unit standard
 deviation. The inverse strength of the penalty is varied between \LpVfiveCMin{} and \LpVfiveCMax{} in powers of ten, and we select the strongest penalty for which the cross-entropy on
 separate validation jets is within \LpPlateauTol{} of the lowest value.
 
-\paragraph{Untrained networks.}
 The untrained networks have random weights. Only the running averages in their normalization layers are computed from data, for which \DesignBnJets{} pretraining jets are used.
 
-\paragraph{Fine-tuning.}
-The pretrained layers and the new head are trained together with RAdam and Lookahead, a weight decay of \MlstFtWeightDecay{} and a batch size of \MlstFtBatch. For $N$ labeled jets of
+In fine-tuning, the pretrained layers and the new head are trained together with RAdam and Lookahead, a weight decay of \MlstFtWeightDecay{} and a batch size of \MlstFtBatch. For $N$ labeled jets of
 JetClass-II or JetClass, the training consists of $\max(\VSzStepsFloor,\,\VSzStepsPerJet\,N)$ optimizer steps. The learning rate is constant for the pretrained layers and is \FtHeadCap{} for the
 head. Networks trained from scratch use the learning rate schedule of the pretraining instead. We select the weights with the highest accuracy on \FtValJetsFixed{} validation jets.
 
@@ -156,12 +151,10 @@ Our results cannot be compared directly with those of Ref.~\cite{sophon} for two
 test background was a mixture of all Standard Model processes, from which the statistical significance of a signal was derived.
 
 \subsection{Uncertainties}\label{app:uncertainties}
-\paragraph{Variation between runs.}
 The standard deviation of $n$ runs is $s=[\sum_i(x_i-\bar x)^2/(n-1)]^{1/2}$. Since each random grouping is represented by one run, its standard deviation also includes the differences between
 the groupings. In the lower panels of figure~\ref{fig:accuracy}, the difference is computed for each pair of runs with the same seed, and the mean and standard deviation of these differences
 are shown. In the lower panels of figures with curves of the charm rejection, the mean and standard deviation are divided by the mean of the model with \Kfull{} classes.
 
-\paragraph{Finite test samples.}
 The contribution $s_{\mathrm{test}}$ in equation~\eqref{eq:significance} accounts for the finite number of test jets. Where the predictions for individual jets are available, we resample the test jets with
 replacement and repeat the comparison~\cite{efron}, which takes into account that both models are evaluated on the same jets. In all other cases we add the variances of the two models, which
 overestimates the uncertainty. The variance of an accuracy or efficiency $\varepsilon$ measured on $N$ jets is $\varepsilon(1-\varepsilon)/N$. The resulting uncertainties on the accuracy of a
@@ -174,8 +167,8 @@ $X\to c\bar c$ jets, and the separation of bottom and light QCD jets with \VBigN
 most \VBigTestFt\% to the uncertainty on a mean charm rejection after fine-tuning. Models that are fine-tuned on fewer jets are evaluated with \VBigNSizes{} $X\to c\bar c$ jets, which
 contribute up to \VBigTestSizes\%. For the ratio of two rejections, we combine the relative standard errors of both means with the contribution of the test sample.
 
-\paragraph{Resonances.}
-For the signal efficiency at a fixed background efficiency, the finite number of QCD jets also leads to an uncertainty of the threshold. If $f(\epsB)$ is the signal efficiency as a function of the
+For the signal efficiency of the resonance samples at a fixed background efficiency, the finite number of QCD jets also leads to an
+uncertainty of the threshold. If $f(\epsB)$ is the signal efficiency as a function of the
 background efficiency, the variance of $\epsS=f(\epsB)$ for $N_S$ signal and $N_B$ background jets is approximately
 \begin{equation}
  v=\frac{\epsS(1-\epsS)}{N_S}+\left[f'(\epsB)\right]^2\frac{\epsB(1-\epsB)}{N_B},\label{eq:resonancevariance}

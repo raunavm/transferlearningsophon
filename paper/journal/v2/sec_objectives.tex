@@ -2,12 +2,12 @@
 \section{Pretraining objectives}\label{sec:objectives}
 
 All models in this study have the same architecture and are pretrained on the same jets, so that they differ only in the training objective.
-Figure~\ref{fig:objectives} illustrates the objectives for a single jet, and table~\ref{tab:models} lists the models.
+We consider four objectives, which are classification with labels of different granularity, classification combined with
+the matching of each jet to its generated particles, the prediction of masked particles without labels, and classification
+combined with the regression of the jet mass. Table~\ref{tab:models} lists the models.
 
-\providecommand{\CapFigObjectives}{\pending{caption}}
-\vfig{fig_objectives}{\CapFigObjectives}{fig:objectives}
 
-\paragraph{Dataset.}
+\subsection{Dataset}
 We use JetClass-II~\cite{sophon,jetclasstwo}, a public dataset of simulated jets in which the process that produced each jet is known. Most of its \Kfull{} classes
 correspond to decays of a heavy resonance $X$, either directly to two particles or through two lighter intermediate particles, and are defined by the
 decay products contained in the jet. The remaining classes describe QCD jets, which originate from single quarks or gluons and are by far the most common
@@ -15,7 +15,7 @@ type of jet at a hadron collider. The classes distinguish the flavors of the qua
 \VNTrainMillion{} million jets with transverse momenta $p_{\mathrm T}$ between 200 and 2{,}500~GeV are used for pretraining. They are sampled such that resonance decays and
 QCD jets have similar distributions of $p_{\mathrm T}$ and mass, which prevents the network from separating them by these two quantities alone.
 
-\paragraph{Network.}
+\subsection{Network architecture}
 The network takes as input the momentum, type and charge of each particle in a jet, together with the displacement of each charged particle, which is the distance between
 its track and the collision point. Hadrons that contain a bottom or charm quark travel a short distance before they decay, and the displaced tracks of
 their decay products are the main signature of these two flavors~\cite{cmsbtag,deepjet,gntwo,hfreview}. The architecture is the Particle Transformer~\cite{part} in the
@@ -28,7 +28,7 @@ Each model is pretrained for \DesignEpochs{} epochs of about ten million jets. N
 perform differently~\cite{multiberts}, and we therefore repeat each pretraining with several seeds and refer to the resulting models as runs. Models with the same seed
 are trained on the same jets in the same order and start from the same weights in all layers that they have in common (appendix~\ref{app:training}).
 
-\paragraph{Classification.}
+\subsection{Classification}
 In supervised pretraining, the network is trained to predict the label of each jet. Let $y_j$ be the original class of jet $j$, and let the label map $h$ assign each
 original class to one of $K$ labels. For a batch $\mathcal B$ of $|\mathcal B|$ jets, we minimize the cross-entropy loss
 \begin{equation}
@@ -37,10 +37,16 @@ original class to one of $K$ labels. For a batch $\mathcal B$ of $|\mathcal B|$ 
 where $p_{jm}$ is the predicted probability that jet $j$ has label $m$. This loss does not reward the network for distinguishing two decays that are assigned to the
 same label. We compare two label sets in most of this paper. The first consists of all \Kfull{} classes of JetClass-II. The second consists of \Kcoarse{} classes that do not
 distinguish the flavors of quarks, combine electrons and muons, and assign all QCD jets to a single class, so that, for example, $X\to b\bar b$ and
-$X\to c\bar c$ have the same label. The label map changes only the labels and leaves the composition of the training sample unchanged. Further label sets are introduced in
-section~\ref{sec:labels}.
+$X\to c\bar c$ have the same label. The label map changes only the labels and leaves the composition of the training sample unchanged. Figure~\ref{fig:design} shows for
+eight jets how the \Kcoarse{} classes are obtained from the \Kfull{} classes by merging labels in three steps. The two
+intermediate sets in this figure have \Kres{} and \Kmid{} classes and are studied in section~\ref{sec:labels} together with
+further label sets.
 
-\paragraph{Classification with matching.}
+\providecommand{\CapFigDesign}{\pending{caption}}
+\vfig{fig1_design}{\CapFigDesign}{fig:design}
+
+
+\subsection{Classification with matching to generated particles}
 The simulation provides more information about a jet than its class. It also records the heavy particle and all of its decay products with their momenta and identities or,
 for a QCD jet, the quarks and gluons before the formation of hadrons. We refer to these particles as the generated particles of the jet. Following the strategy of
 Sophon++~\cite{sophonpp}, we use them as a second training target in addition to the label. A small encoder network maps the generated particles of jet $k$ to
@@ -67,7 +73,7 @@ Matching is combined with both the \Kfull{} and the \Kcoarse{} classes. Our batc
 each matching step and for twice as many epochs. The results therefore show the effect of matching under the training conditions of this study and not
 the best performance that the method can achieve (appendix~\ref{app:matching}).
 
-\paragraph{Masked particle prediction.}
+\subsection{Masked particle prediction}
 The self-supervised model is trained without labels by masked particle modeling~\cite{mpm}, for which we follow the second version of the method~\cite{mpmtok}. In each jet,
 \VSslMaskPct\% of the particles are masked at random, and the network is trained to predict them from the remaining ones. The particle-attention blocks process only the
 visible particles, and a decoder converts their output into a vector $\mathbf d_a$ for each masked particle $a$. This vector is the input to two small networks. One
@@ -86,7 +92,7 @@ value $\rho_a$ for particle $a$. The network $\mathbf v$ is trained to predict t
 where $\mathcal H$ is the set of masked particles in the batch and $C_a$ is the cross-entropy for the type and charge of particle $a$. The class-attention blocks are not
 used by this objective and keep their random initial weights (appendix~\ref{app:masked}).
 
-\paragraph{Mass regression.}
+\subsection{Mass regression}
 A pretraining objective can also include the regression of a physical quantity. The ATLAS tagger GN2 is trained to predict the origin of each track together with the
 flavor of the jet~\cite{gntwo}, and CMS has trained networks to correct the mass of a jet, both separately~\cite{cmsmassreg} and jointly with the classification of
 jets~\cite{cmspart,glopart,glopartdp}. We study the effect of such a mass target by adding it to some of the supervised models. The measured mass $\msd$ of a jet is computed

@@ -26,53 +26,50 @@ evaluated on the same classes as in its pretraining.}
 1{,}000 means that one in a thousand charm jets is accepted, and higher values are better}
 
 % ------------------------------------------------------------------ the five main figures
-\newcommand{\CapFigObjectives}{\textbf{Pretraining objectives for one jet.} The large circle shows a simulated jet from the decay of a heavy particle $X$ to two bottom quarks. Each dot represents a particle at its
-angular position relative to the jet axis, and larger dots correspond to larger transverse momenta. The circle indicates the jet radius of 0.8, and the jet is rotated such that the two quarks lie side by
-side. Each row shows one objective with its training target and the value of this target for the jet on the left. The \Kfull{} classes specify the flavors of the quarks, whereas the \Kcoarse{} classes
-distinguish neither the flavors of quarks nor quarks from gluons. For the matching objective, the network has to identify the generated particles that belong to the jet among those of all jets in the same training batch. The
-two dots in this row show the directions of the generated quarks, and their size has no meaning. For the self-supervised objective, only the particles shown as filled dots are given to the network, which is trained to predict the
-particles shown as open circles. The symbol $\mgen$ in the last row denotes the soft-drop mass of this jet before the detector simulation, which excludes soft radiation at wide angles. Matching and
-the mass target are always combined with class labels, whereas the self-supervised objective is used alone (table~\ref{tab:models}).}
-\newcommand{\CapFigAccuracy}{\textbf{Classification accuracy of the pretrained models.} \CapSixRows{} The accuracy is the fraction of test jets that are classified correctly, and higher values are better. The
+\newcommand{\CapFigAccuracy}{Classification accuracy of the pretrained models. \CapSixRows{} The accuracy is the fraction of test jets that are classified correctly, and higher values are better. The
 task is the classification into the \Kfull{} classes of JetClass-II in (a,b,d) and into the ten classes of JetClass in (c,e). All models are trained for each task on the same labeled jets, so that the model pretrained on
 \Kfull{} classes is evaluated in (a,b,d) on the same classes as in its pretraining. The upper panels show the results for the largest samples, with \VProbeNTrain{} jets of JetClass-II and \FtSizeESix{} jets of
 JetClass. In (a), the network is frozen and only an attentive probe, a small classifier on its particle tokens, is trained (open symbols). In (b,c), the entire network is fine-tuned (filled symbols).
 \CapLastRow, which has random weights in (a) and is trained from scratch in (b,c). The accuracy axes of (a,b,c) have different ranges. Panels (d,e) show the accuracy after fine-tuning as a function
 of the number of labeled jets. The panels below them show the difference to the model pretrained on \Kfull{} classes in percentage points, where the solid line at zero represents this model.
 \CapRunsMean\CapAwaitedSizes}
-\newcommand{\CapFigCharm}{\textbf{Separation of bottom and charm by the pretrained models.} \CapSixRows{} The signal is the decay $X\to b\bar b$, and the background is the decay $X\to c\bar c$. \CapCharm. \CapSameTask{}
+\newcommand{\CapFigCharm}{Separation of bottom and charm by the pretrained models. \CapSixRows{} The signal is the decay $X\to b\bar b$, and the background is the decay $X\to c\bar c$. \CapCharm. \CapSameTask{}
 Jets are selected by the predicted probability for $X\to b\bar b$ divided by the sum of the probabilities for $X\to b\bar b$ and $X\to c\bar c$ (equation~\eqref{eq:discriminant}). The networks are frozen and
 evaluated with an attentive probe in (a,c, open symbols), and they are fine-tuned in (b,d, filled symbols). \CapLastRow, which has random weights in (a,c) and is trained from scratch in (b,d).
 Panels (a,b) show the charm rejection at a bottom efficiency of 90\%, which is indicated by the vertical line in (c,d). The lower panels of (c,d) show each curve divided by the mean for \Kfull{} classes, where a
 value of one half corresponds to twice as many accepted charm jets. \CapCurveStart{} \CapRunsMean\CapAwaited}
-\newcommand{\CapFigUnnamed}{\textbf{Performance on tasks beyond the labels.} \CapSixRows{} All networks are frozen, and the input in all tasks is the mean particle token, which is the average of the vectors by which the
+\newcommand{\CapFigUnnamed}{Performance on tasks beyond the labels. \CapSixRows{} All networks are frozen, and the input in all tasks is the mean particle token, which is the average of the vectors by which the
 network represents the particles of a jet. It is evaluated with a small network with hidden layers in (a,b) and with a linear classifier in (c). Panel (a) shows the fraction of $X\to b\bar b$ jets for which
 the opening angle between the two bottom quarks is assigned to the correct one of ten intervals. The dashed line shows the result obtained from the transverse momentum and mass of the jet alone. Panel (b) shows the
 resolution with which the mass of the jet before the detector simulation is predicted. The resolution is half the width of the central 68\% of the ratio of predicted to true mass, divided by the median of this ratio
 (equation~\eqref{eq:resolution}), for jets sampled evenly from the \Kfull{} classes of JetClass-II. The dashed line shows the resolution of the measured mass after soft drop, which does not involve a network. Both dashed lines
 represent single values and not means over runs. Panel (c) shows the signal efficiency for the decay $X\to bs$, which is absent from the pretraining data, at a background efficiency of \VXbxEpsB\% for QCD jets. Higher values are better in
 (a,c), and lower values are better in (b). \CapRunsPoints\CapAwaitedUnnamed}
-\newcommand{\CapFigLabels}{\textbf{Accuracy and charm rejection for all label sets.} All models were pretrained with labels only, and the rows show the label set. The labels are the classes of JetClass-II, which describe decays of a
+\newcommand{\CapFigLabels}{Accuracy and charm rejection for all label sets. All models were pretrained with labels only, and the rows show the label set. The labels are the classes of JetClass-II, which describe decays of a
 heavy particle $X$ and QCD jets, or groups of these classes. \CapNested{} \CapRandom{} \CapFlavor{} \CapSameTask{} The left panels show the accuracy of this classification. The right panels show the charm rejection at a
 bottom efficiency of 90\%, which is the inverse of the fraction of $X\to c\bar c$ jets that are accepted when 90\% of the $X\to b\bar b$ jets are selected. The networks are frozen and evaluated with an attentive probe in
 (a,b, open symbols), and they are fine-tuned in (c,d, filled symbols). Higher values are better, and the scale of the right panels is logarithmic. \CapRunsPointsRandom}
 
 % ------------------------------------------------------------------ the figures of the appendix
-\newcommand{\CapFigDesign}{\textbf{Construction of the nested label sets from the classes of JetClass-II.} The top row shows one simulated jet for each of several classes. Each dot represents a particle at its angular position
-relative to the jet axis, larger dots correspond to larger transverse momenta, and each jet is rotated about its axis for clarity. Each of the rows below represents one label set and shows the class to which these jets
-belong. Lines that join indicate classes that are merged in the next label set.}
-\newcommand{\CapFigValidation}{\textbf{Validation accuracy during pretraining.} Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The values cannot be compared between
+\newcommand{\CapFigDesign}{Construction of the nested label sets from the classes of JetClass-II. The circles show eight simulated jets
+from different classes and indicate the jet radius of 0.8. Each dot represents a particle at its angular position relative to
+the jet axis, and larger dots correspond to larger transverse momenta. The symbol $X$ denotes a heavy resonance, and its jets
+are rotated such that the two decay products lie side by side. QCD jets originate from a single quark or gluon, and light QCD
+jets contain no $b$, $c$ or $s$ quark. The rows below the jets give their labels in each set, and lines that join indicate
+labels that are merged. For the set of \Kmid{} classes, a plus sign is followed by further decays that have the same label.
+The symbol $q$ denotes an up or down quark and $\ell$ an electron or a muon. Only some of the classes are shown.}
+\newcommand{\CapFigValidation}{Validation accuracy during pretraining. Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The values cannot be compared between
 label sets, because the classification is easier with fewer classes. Dashed lines show models with the same labels and an additional mass target. The three label sets that are named after the treatment of decays to four
 quarks are the flavor-boundary groupings described in appendix~\ref{app:flavor}. The final network is taken from the best of the last ten epochs, which are shaded. Lines show the mean over the runs of a model, and bands show one
 standard deviation.\CapAwaited}
-\newcommand{\CapFigLabelCurves}{\textbf{Charm rejection as a function of the bottom efficiency for all label sets.} All models were pretrained with labels only. Panels (a,b) show the nested label sets and the random
+\newcommand{\CapFigLabelCurves}{Charm rejection as a function of the bottom efficiency for all label sets. All models were pretrained with labels only. Panels (a,b) show the nested label sets and the random
 groupings, and panels (c,d) show the three flavor-boundary groupings described in appendix~\ref{app:flavor}, with the \Kfull{} and \Kcoarse{} classes as thin lines for reference. The networks are frozen and evaluated with an attentive
 probe in (a,c), and they are fine-tuned in (b,d), in all cases on \VProbeNTrain{} labeled jets. The bottom efficiency is the fraction of $X\to b\bar b$ jets that are selected, and the charm rejection is the inverse of the
 fraction of $X\to c\bar c$ jets that are selected, so that higher values are better. The vertical line indicates a bottom efficiency of 90\%. The lower panels show each curve divided by the mean for \Kfull{} classes.
 \CapCurveStart{} Lines show the mean over \CapRunsRandom, and bands show one standard deviation.}
-\newcommand{\CapFigUmap}{\textbf{Projection of the class tokens for the nested label sets.} Each dot represents one test jet, and the same jets are shown in all panels. The UMAP algorithm places jets with similar class tokens close to each
+\newcommand{\CapFigUmap}{Projection of the class tokens for the nested label sets. Each dot represents one test jet, and the same jets are shown in all panels. The UMAP algorithm places jets with similar class tokens close to each
 other. The colors denote decays of a heavy particle $X$ to two quarks, where $q$ is an up or down quark, and QCD jets are shown in gray. The networks are frozen and differ only in the labels used for pretraining, which are given
 above each panel. Each panel shows one run. The axes have no units, and the position and orientation of the groups have no meaning.}
-\newcommand{\CapFigUmapMass}{\textbf{Projection of the class tokens with and without a mass target.} Each dot represents one test jet, and the same jets are shown in all panels. The UMAP algorithm places jets with similar class tokens close
+\newcommand{\CapFigUmapMass}{Projection of the class tokens with and without a mass target. Each dot represents one test jet, and the same jets are shown in all panels. The UMAP algorithm places jets with similar class tokens close
 to each other. The colors denote decays of a heavy particle $X$ to two quarks, where $q$ is an up or down quark, and QCD jets are shown in gray. The networks are frozen. They were pretrained with labels only in (a,c) and with the same
 labels and the jet mass as an additional target in (b,d). Each panel shows one run. The axes have no units, and the position and orientation of the groups have no meaning.}

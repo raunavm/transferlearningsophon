@@ -12,7 +12,6 @@ has no trained class token, the input is the mean of the particle tokens of a je
 \providecommand{\CapFigUnnamed}{\pending{caption}}
 \vfig{fig_unnamed}{\CapFigUnnamed}{fig:unnamed}
 
-\paragraph{Opening angle.}
 Figure~\ref{fig:unnamed}(a) shows the fraction of jets for which a small network predicts the correct interval of the opening angle. Part of the information about this angle is
 already contained in the transverse momentum and the mass of the jet, because the decay products of heavier or slower particles are emitted at larger angles. The line in
 the figure indicates the accuracy that is obtained from these two quantities alone, and all pretrained models exceed it. In contrast to the results of the previous
@@ -30,7 +29,6 @@ This test was introduced for Sophon++, where matching considerably improved the 
 classes~\cite{sophonpp}. Because the angle can be computed from the generated particles, the matching loss rewards the network for retaining it. We examine whether
 this improvement depends on the granularity of the labels with which matching is combined. \pending{opening angle for both models with matching}
 
-\paragraph{Jet mass.}
 The measured mass of a jet is affected by the resolution of the detector and by particles from additional collisions, and the experiments train dedicated networks to
 correct it~\cite{cmsmassreg,atlasregression}. We train a small network on the frozen representation to predict the mass of the jet before the detector simulation and
 compare the resolution defined in equation~\eqref{eq:resolution}. As shown in figure~\ref{fig:unnamed}(b), all pretrained models achieve a better resolution
@@ -42,8 +40,7 @@ The mass can also be included directly in the pretraining objective. In a separa
 section~\ref{sec:objectives} improves the resolution of the model with \Kcoarse{} classes from \VResMlpCoarse\% to \VResMlpCoarseMass\%. It does not improve the
 accuracy after fine-tuning (appendix~\ref{app:massresults}).
 
-\paragraph{A decay that is absent from the pretraining data.}
-For the decay $X\to bs$, a linear classifier is trained to separate signal jets from QCD jets. Figure~\ref{fig:unnamed}(c) shows the signal efficiency at a background efficiency
+The third task is the selection of the decay $X\to bs$, for which a linear classifier is trained to separate signal jets from QCD jets. Figure~\ref{fig:unnamed}(c) shows the signal efficiency at a background efficiency
 of \VXbxEpsB\%. In contrast to the opening angle and the mass, this task favors the supervised models. All models pretrained on labels alone select more than twice as many signal
 jets as the self-supervised model, although $X\to bs$ is not among their classes, and the models with \Kfull{} and \Kcoarse{} classes do not differ
 significantly. \pending{$X\to bs$ for both models with matching}

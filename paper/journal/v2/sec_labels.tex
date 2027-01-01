@@ -8,7 +8,6 @@ sections~\ref{sec:decay} and~\ref{sec:flavor}. The results are shown in figure~\
 \providecommand{\CapFigLabels}{\pending{caption}}
 \vfig{fig_labels}{\CapFigLabels}{fig:labels}
 
-\paragraph{Nested label sets.}
 Two intermediate label sets lie between the \Kfull{} and the \Kcoarse{} classes, and each of them is obtained by merging classes of the previous one. The first combines all
 QCD jets into a single class, which leaves \Kres{} classes. This step changes neither the accuracy nor the charm rejection significantly. The second contains
 \Kmid{} classes, in which electrons and muons are combined and each decay is described only by its heaviest quark. The accuracy decreases significantly in this step, as
@@ -16,7 +15,6 @@ expected when the labels no longer include distinctions that are needed for the 
 the charm rejection is found only in the last step, in which quark flavor is removed from the labels and $X\to b\bar b$ and $X\to c\bar c$ are assigned to the same
 class. The charm rejection therefore depends on whether the labels include this particular distinction rather than on the number of classes.
 
-\paragraph{Random groupings.}
 The role of the number of classes can be examined further with random groupings, which also have \Kcoarse{} classes but assign the decays to them at random. We use five
 groupings that were chosen to separate many of the decays that are merged in the nested set of \Kcoarse{} classes (appendix~\ref{app:random}). Although their classes have no
 physical meaning, the models pretrained on them perform better than the model pretrained on the nested set. The accuracy is significantly higher both with
@@ -26,7 +24,6 @@ label, and this information remains useful when the original classes have to be 
 class are separated better when they are dissimilar~\cite{yang,subclassclusters}. The number of classes alone therefore does not determine the quality of the learned
 representation.
 
-\paragraph{Flavor-boundary groupings.}
 The flavor-boundary groupings test whether information about bottom quarks that is learned from one type of decay can be transferred to another. They consist of three sets of
 \Kcoarse{} classes in which $X\to b\bar b$ and $X\to c\bar c$ always share a label, so that none of them separates these two decays directly. The sets differ in
 the treatment of decays to four quarks. In the first set, all of these decays have the same label. In the second, they are divided between two labels at

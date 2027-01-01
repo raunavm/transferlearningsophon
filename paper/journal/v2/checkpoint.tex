@@ -40,6 +40,10 @@
 \renewcommand{\textfraction}{0.035}
 \renewcommand{\floatpagefraction}{0.82}
 \makeatletter\setlength{\@fptop}{0pt}\makeatother   % float pages fill from the top (ledger 35)
+% Subsections in italics, as in the journals of IOP (user 31 Dec 2026: no bold one-phrase subtitles).
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.2ex \@plus .2ex}{\normalfont\normalsize\itshape}}
+\makeatother
 \usepackage[hidelinks]{hyperref}
 
 % Symbols the build's tables use (as in main.tex).

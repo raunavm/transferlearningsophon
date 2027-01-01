@@ -2,8 +2,9 @@
 \section{Comparison with published networks}\label{app:published}
 The two benchmarks allow a comparison of our network and training procedure with published results. Table~\ref{tab:published} includes ParticleNet~\cite{particlenet}, the Particle Transformer
 (ParT)~\cite{part}, OmniLearned~\cite{omnilearned} and, for top tagging, MIParT-L~\cite{mipart} and L-GATr~\cite{lgatr}. When trained from scratch, our network is slightly less accurate than the published
-ParT on top tagging and agrees with it on quark--gluon discrimination. After fine-tuning, it also agrees with the published result on quark--gluon discrimination, whereas the published fine-tuned networks are
-more accurate than ours on top tagging. One possible reason is the difference in the input features. The top-tagging dataset contains only momenta, and the version of ParT used for this benchmark was pretrained on JetClass
+ParT on top tagging and
+reaches a similar accuracy on quark--gluon discrimination. After fine-tuning, its accuracy on quark--gluon discrimination
+is again similar to the published one, whereas the published fine-tuned networks are more accurate than ours on top tagging. One possible reason is the difference in the input features. The top-tagging dataset contains only momenta, and the version of ParT used for this benchmark was pretrained on JetClass
 with momenta alone. Our networks were pretrained with all features in table~\ref{tab:inputs}, and the types and displacements of the particles are set to zero for this benchmark. Since this applies to
 all our models, it does not affect the comparisons between them.
 

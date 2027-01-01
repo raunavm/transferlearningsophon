@@ -49,8 +49,9 @@ whether a network can learn from the generated particles what is missing from it
 
 Table~\ref{tab:benchmarks} compares the fine-tuned models on two public benchmarks, the separation of top quark jets from QCD jets and the separation of quark jets from gluon
 jets. The models pretrained on \Kfull{} and on \Kcoarse{} classes do not differ significantly on either benchmark. Pretraining on \Kfull{} classes leads to a significant
-improvement over training from scratch on both, but this improvement amounts to only a few tenths of a percentage point. Self-supervised pretraining does not improve
-on training from scratch. Its accuracy on top tagging is slightly but significantly lower, although we did not optimize the learning rate for these benchmarks.
+improvement over training from scratch on both, but this improvement amounts to only a few tenths of a percentage point. Self-supervised pretraining does not improve on training from scratch,
+and its accuracy on top tagging is slightly but significantly lower. The learning rates were not optimized for these
+benchmarks.
 \pending{both models with matching on the two benchmarks}
 
 The small differences on these benchmarks can be understood from the tasks and from the information in the datasets. Each benchmark tests a single broad distinction, and neither

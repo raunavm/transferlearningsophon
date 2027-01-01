@@ -4,7 +4,7 @@
 We evaluate all pretrained models on the same downstream tasks and with the same labeled jets, none of which were used for pretraining. This section describes how the
 models are adapted to these tasks and defines the quantities that we report.
 
-\paragraph{Frozen networks and fine-tuning.}
+\subsection{Frozen networks and fine-tuning}
 Each model is evaluated in two ways, as is common in computer vision~\cite{kornblithtransfer,simclr}. In the first, all weights of the pretrained network are kept frozen, and
 a small classifier, called a probe~\cite{alain}, is trained on its tokens. The performance of a probe measures how much of the relevant information is directly available in
 the pretrained representation. We mainly use an attentive probe~\cite{attentiveprobing}, which assigns a learned weight to each particle token, sums the weighted tokens
@@ -24,7 +24,7 @@ bosons~\cite{vigl}. The reference for fine-tuning is the same architecture train
 The two evaluations provide complementary information. For networks pretrained by masked image modeling, for example, the accuracy of a linear classifier on the frozen
 features is largely uncorrelated with the accuracy after fine-tuning~\cite{mae}.
 
-\paragraph{Classification tasks.}
+\subsection{Classification tasks}
 The main classification task uses the \Kfull{} classes of JetClass-II. The accuracy is the fraction of jets for which the correct class receives the highest predicted
 probability. We also fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets with ten classes, and on two widely used benchmarks with two classes
 each, top tagging~\cite{toptag,topdata} and quark--gluon discrimination~\cite{efn,qgpythia}.
@@ -43,7 +43,7 @@ This working point retains most of the signal, while enough background jets pass
 the signal from $X\to c\bar c$ as the background, we refer to the bottom efficiency and the charm rejection. Since the rejection is the inverse of the background
 efficiency, a model with half the charm rejection of another accepts twice as many charm jets, and we compare models in the text by this factor.
 
-\paragraph{Tasks beyond the labels.}
+\subsection{Tasks beyond the labels}
 We also consider three tasks that are not covered by the labels. The first is the prediction of the opening angle in the decay $X\to b\bar b$. This angle is
 computed from the directions $(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)$ of the two generated bottom quarks as
 \begin{equation}
@@ -64,7 +64,7 @@ The third task is the selection of a resonance decay in a background of QCD jets
 contained in JetClass-II, and the decay $X\to b\bar b$ is used for comparison. We report the signal efficiency at a background efficiency of \VXbxEpsB\%
 (appendix~\ref{app:resonances}).
 
-\paragraph{Uncertainties and significance.}
+\subsection{Uncertainties and significance}
 All results are given as the mean $\bar x$ and the standard deviation $s$ over the runs of a model, which are evaluated on the same test jets. Each of the models in
 sections~\ref{sec:decay} to~\ref{sec:unnamed} has three runs, and the random groupings of section~\ref{sec:labels} are represented by one run of each of five
 groupings. The difference between two models, denoted by 1 and 2, is called significant if
