@@ -1,4 +1,106 @@
+% Appendix A. Symbols of every equation; the label sets (configs/arms, scripts behind the \RandV and \VFlav macros).
 \section{Symbols and label sets}\label{app:symbols}
+
+Table~\ref{tab:symbols} lists the symbols of this paper in the order of the main text, with the equation or section that defines them.
+
+\begin{table}\centering
+\caption{\textbf{Symbols used in this paper.} The last column names the equation or the section in which a symbol is defined. Vectors are printed in bold.}\label{tab:symbols}
+\fontsize{9}{10.6}\selectfont\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.2cm}l@{}}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Jets and the network}} \\
+$X$, $Y$ & heavy particle whose decay makes the jet, and lighter particle in its decay chain & section~\ref{sec:objectives} \\
+$p_{\mathrm T}$, $\eta$, $\phi$ & momentum transverse to the beam, pseudorapidity, angle around the beam & section~\ref{sec:objectives}, \eqref{eq:angle} \\
+$j$, $k$, $l$ & jets of a batch & \eqref{eq:classification}, \eqref{eq:matching} \\
+$\mathcal B$, $|\mathcal B|$ & batch of jets and the number of jets in it & \eqref{eq:classification} \\
+$\mathbf t_{ji}$, $\mathbf c_j$ & particle token of particle $i$ in jet $j$, and class token of jet $j$ & section~\ref{sec:objectives} \\
+$n_j$, $\bar{\mathbf t}_j$ & number of particles of jet $j$, and the mean of its particle tokens & \eqref{eq:tokens} \\
+\addlinespace
+\multicolumn{3}{@{}l}{\textit{Objectives}} \\
+$y_j$, $h$, $K$ & original class of jet $j$, label map, number of labels & \eqref{eq:classification} \\
+$p_{jm}$, $\Lcls$ & probability of label $m$ for jet $j$, and the loss for labels & \eqref{eq:classification} \\
+$\mathbf u_j$, $\mathbf g_k$ & unit vectors for the measured particles of jet $j$ and for the generated particles of jet $k$ & section~\ref{sec:objectives} \\
+$S_{jk}$, $\tau$ & similarity of $\mathbf u_j$ and $\mathbf g_k$, and the constant that scales it & \eqref{eq:matching} \\
+$Q_{jk}$, $w$ & target for the pair of jets $j$ and $k$, and the weight of another jet with the same label & \eqref{eq:weights} \\
+$N_j$, $\delta_{jk}$, $\mathbf 1[\cdot]$ & number of jets in the batch with the label of jet $j$, one for $j=k$, one if the statement is true & \eqref{eq:weights} \\
+$L_{\mathrm{match}}$, $\beta$ & loss for matching and its weight & \eqref{eq:matching} \\
+$a$, $\mathcal H$ & hidden particle, and the set of all hidden particles in a batch & \eqref{eq:masked} \\
+$\mathbf z_a$, $\boldsymbol\xi_a$, $\rho_a$ & features of a hidden particle, random noise, and the share of the noise in their mixture $\mathbf z_a^{(\rho)}$ & \eqref{eq:masked} \\
+$\mathbf d_a$, $\mathbf v$ & output of the decoder for particle $a$, and the network that predicts the direction from $\mathbf z_a$ to $\boldsymbol\xi_a$ & \eqref{eq:masked} \\
+$C_a$, $L_{\mathrm{mask}}$ & cross-entropy for type and charge, and the loss for hidden particles & \eqref{eq:masked} \\
+$\msd$, $\mgen$ & jet mass after soft drop, measured and before the detector simulation & section~\ref{sec:objectives} \\
+$\theta_j$, $\hat\theta_j$ & logarithm of $\mgen/\msd$, and its prediction & \eqref{eq:mass} \\
+$\mathcal M$, $\lambda$ & jets of the batch with known $\mgen$, and the weight of the mass target & \eqref{eq:mass} \\
+\addlinespace
+\multicolumn{3}{@{}l}{\textit{Tests}} \\
+$S$, $B$ & signal classes and background classes & \eqref{eq:discriminant} \\
+$p_m$, $P_S$, $P_B$ & probability of class $m$, and its sum over the signal and over the background classes & \eqref{eq:discriminant} \\
+$D_{S,B}$ & share of the signal classes in $P_S+P_B$ & \eqref{eq:discriminant} \\
+$\epsS$, $\epsB$, $R_{90}$ & shares of signal and background jets kept, and $1/\epsB$ at $\epsS=90\%$ & \eqref{eq:rejection} \\
+$\Delta R_{bb}$ & opening angle of the two bottom quarks & \eqref{eq:angle} \\
+$m_{\mathrm{est}}$, $r$ & estimated mass, and its ratio to $\mgen$ & \eqref{eq:resolution} \\
+$q_x$, $\sigma_r$ & value of $r$ below which $x$ percent of the jets lie, and the mass resolution & \eqref{eq:resolution} \\
+$\bar x$, $s$ & mean and standard deviation over the runs of a model & \eqref{eq:significance} \\
+$s_\Delta$, $s_{\mathrm{test}}$ & uncertainty of a difference, and its part from the finite number of test jets & \eqref{eq:significance} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{The label sets}\label{app:labelsets}
+JetClass-II has \Kfull{} classes, \LitJetClassTwoNResonantClasses{} for decays of a heavy resonance and \LitJetClassTwoNQcdClasses{} for QCD jets. Our nested label sets are made
+from them by three mergers, each applied to the result of the one before (figure~\ref{fig:design}). The first puts all QCD jets into one class and leaves \Kres{} classes.
+The second drops the difference between electrons and muons and describes the quarks of a decay only by the heaviest one, which is a bottom quark, a charm quark or anything lighter, a gluon
+included. This leaves \Kmid{} classes. The third ignores quark flavor and leaves the \Kcoarse{} classes of the main text. The decays
+$X\to b\bar b$ and $X\to c\bar c$ keep separate labels until this last step. Table~\ref{tab:classmap} gives the full assignment.
+
+\vfig{fig1_design}{\CapFigDesign}{fig:design}
+
+\input{tables/table_classmap}
+
 \subsection{The random groupings}\label{app:random}
+A set with fewer labels differs from a detailed one in two ways. It has fewer classes, and it decides which decays share one. The random groupings keep the first and
+change the second. Each of them sorts the \LitJetClassTwoNResonantClasses{} resonance classes at random into \RandVtwoNResGroups{} groups and keeps one
+class for all QCD jets, which again makes \Kcoarse{} classes. We use \VRandWord{} such groupings and pretrain one model on each.
+
+Two conditions make them comparable with the nested set. The groups have to be as large as those of the nested set, measured by how often jets are drawn from them, to
+within \RandVtwoShareTol. Moreover, we want few decays to share a label in both. We therefore generate \RandVtwoTrials{} candidates at a time and
+keep the one that has the fewest pairs of classes in common with the nested set. Of \RandVtwoPoolDraws{} groupings found in this way, \RandVtwoPoolPass{} also
+have the right sizes.
+
+From these we draw the \VRandWord{} at random, with one more condition. We selected \RandVtwoNPairs{} pairs of classes, such as $bb$ and $cc$ or $ee$ and
+$\mu\mu$, and ask that each pair shares a label in two or three of the groupings. For $X\to b\bar b$ and $X\to c\bar c$ these are
+\VRejNinetyRandBbMergedWord. The mean over the groupings thus mixes cases in which the two decays share a label with cases in which they do not.
+
 \subsection{The flavor-boundary groupings}\label{app:flavor}
+The last three label sets ask whether a boundary between two flavors in one kind of decay helps with the same flavors in another. All have \Kcoarse{} classes, and
+$X\to b\bar b$ and $X\to c\bar c$ share the same label in each of them. What changes is the treatment of the \VFlavOrbitN{} decays to four quarks without gluons.
+
+In the first set, ``in one label'', all of them share a label. To build it, we treat decays that differ only by an exchange of quark flavors as one unit and assign each unit as a whole, so
+that no label depends on flavor. In the second set, ``split at random'', \VFlavOneRMovedN{} of the \VFlavOrbitN{} decays, chosen at random, receive a second label. Decays that differ only in
+$b$ and $c$ quarks stay together. In the third set, ``split by $b$ quarks'', the second label goes to the \VFlavOneMovedBN{} decays that contain a $b$ quark. Table~\ref{tab:flavmaps} shows which flavors these sets tell
+apart.
+
+A split makes one class smaller and another larger. To undo this, \VFlavOneBackN{} classes without four quarks move the opposite way, the same ones in both splits. They are $X\to\mu\mu$ and decays to two
+quarks and either two muons or two $\tau$ leptons that decay to hadrons. The sizes of all classes then agree between the two splits to within \VFlavOneRShareTol, and the
+two differ from each other in the four-quark decays alone.
+
+\begin{table}\centering
+\caption{\textbf{Flavors that the flavor-boundary groupings tell apart in decays to four quarks.} The first row counts the pairs of classes that differ only by an exchange
+of the two flavors above the column, for example $bbqq$ and $ccqq$ in the first. The other rows count the pairs whose two classes have different labels in the three
+groupings. Light quarks are $s$, $u$ and $d$.}\label{tab:flavmaps}
+\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & $b$ and $c$ & $b$ and light & $c$ and light \\
+\midrule
+all pairs & \VFlavOrbitPairsBC & \VFlavOrbitPairsBLight & \VFlavOrbitPairsCLight \\
+\addlinespace
+\multicolumn{4}{@{}l}{pairs with different labels} \\
+\quad in one label & 0 & 0 & 0 \\
+\quad split at random & 0 & \VFlavOneRSplitBl & \VFlavOneRSplitCl \\
+\quad split by $b$ quarks & \VFlavOneSplitBc & \VFlavOneSplitBl & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -524,13 +524,10 @@ def ratio_table(data: pathlib.Path) -> str:
             raise SystemExit(f"FATAL: v2_readouts: the ratio table at 90%: {body[-1]}, table C2 {big['VBigRatioFtBbFullCoarse']}")
     return "\n".join((
         r"\begin{table}\centering",
-        r"\caption{\textbf{Charm rejection after detailed and after coarse pretraining, at other sample sizes and efficiencies.} The networks are "
-        r"pretrained on JetClass-II with \Kfull{} classes or with \Kcoarse{} classes, which ignore quark flavor and give $X\to b\bar b$ and "
-        r"$X\to c\bar c$ one label. They are then fine-tuned on the given number of labeled jets to recognize the \Kfull{} classes. The bottom "
-        r"efficiency is the share of $X\to b\bar b$ jets kept, and the rejection is the inverse of the share of $X\to c\bar c$ jets kept, so "
-        r"higher is better. The ratio says how many times as many charm jets pass after pretraining on \Kcoarse{} classes. Rejections are the mean $\pm$ one standard "
-        r"deviation over \CapRuns. The uncertainty of the ratio combines the standard errors of both means with that of the "
-        r"test sample.}\label{tab:charmratio}",
+        r"\caption{\textbf{How much more charm the model with \Kcoarse{} classes accepts.} Both models are fine-tuned on JetClass-II with the number of labeled jets in the first column, and "
+        r"each row fixes the share of $X\to b\bar b$ jets kept. The rejection is the inverse of the share of $X\to c\bar c$ jets kept, and higher is better. The last column divides the two "
+        r"rejections and thus says how many times as many charm jets the model with \Kcoarse{} classes accepts. Rejections are the mean $\pm$ one standard deviation over \CapRuns. The "
+        r"uncertainty of the ratio combines the standard errors of both means with that from the test jets.}\label{tab:charmratio}",
         r"\fontsize{9}{11}\selectfont\setlength{\tabcolsep}{6pt}", r"\begin{tabular}{@{}rcccc@{}}", r"\toprule",
         r"Labeled & Bottom & \multicolumn{2}{c}{Rejection of $X\to c\bar c$, pretrained with} & \\ \cmidrule(lr){3-4}",
         r"jets & efficiency (\%) & \Kfull{} classes & \Kcoarse{} classes & Ratio \\", r"\midrule", *body[:2], r"\midrule", *body[2:],

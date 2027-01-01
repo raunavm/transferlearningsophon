@@ -704,9 +704,8 @@ def _pair_legend(fig, nets: tuple = NETS, markers: bool = False) -> None:
 UMAP_SET = "two_prong"
 # pretraining run 1, as the gallery's (L12); HANDOFF RWCUMAP (user RW-C, 16 Dec): the four nested sets in one row
 UMAP_MODELS = (("mtx-l188-s1", "L188"), ("mtx-l162-s1", "L162"), ("mtx-r42q1-s1", "R42_Q1"), ("mtx-r16q1-s1", "R16_Q1"))
-# HANDOFF RWCUMAP: Fig. E5, without and with the mass regression, a row per label set
-UMAP_MASS_MODELS = (("mtx-l162-s1", "L162"), ("mtx-l162mass-s1", "L162_MASS"),
-                    ("mtx-r16q1-s1", "R16_Q1"), ("mtx-r16q1mass-s1", "R16_Q1_MASS"))
+# the same label sets with the mass target
+UMAP_MASS_MODELS = (("mtx-l162mass-s1", "L162_MASS"), ("mtx-r16q1mass-s1", "R16_Q1_MASS"))
 UMAP_SHOWN = ("bb", "cc", "qq")  # HANDOFF FIGFIX: the three decays in colour, QCD (27 classes) grey under them
 UMAP_GREY = "#C8C8C8"
 UMAP_DOT = 0.6                   # pt^2: 8,000 jets on a 3.5 cm panel (1.0 on the 6.6 cm panels before)
@@ -762,12 +761,13 @@ def draw_fig4_umap(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-def draw_figE5_umap_mass(path: pathlib.Path) -> None:
-    """Fig. E5 (HANDOFF RWCUMAP): as Fig. C2 for 162 classes without (a) and with (b) the mass regression, and 17
-    classes without (c) and with (d), run 1 of each, the same jets (_umap_panels); two rows of two."""
-    w, gap, left, top, row = 6.6, 0.6, 0.6, 1.25, 0.75             # Fig. C2's earlier panels; row: the next titles
+def draw_figC_umap(path: pathlib.Path) -> None:
+    """Appendix (1 Jan 2027): (a-d) the UMAP of the frozen class token of the four nested sets' models and (e, f) of the two with
+    the mass target, run 1 of each, the same test jets (_umap_panels); two rows of three, a picture without numbers."""
+    gap, left, top, row = 0.45, 0.3, 1.25, 0.75                    # row: the next titles
+    w = (S.PRINT_W - 2 * left - 2 * gap) / 3
     fig = S.figure_cm(S.PRINT_W, top + 2 * w + row + 0.15)
-    _umap_panels(fig, UMAP_MASS_MODELS, lambda i: (left + (i % 2) * (w + gap), top + (i // 2) * (w + row), w), 1.0)
+    _umap_panels(fig, UMAP_MODELS + UMAP_MASS_MODELS, lambda i: (left + (i % 3) * (w + gap), top + (i // 3) * (w + row), w), UMAP_DOT)
     S.save(fig, path)
 
 
@@ -1751,8 +1751,8 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
     chosen_epochs()                     # the build's checkpoints are the best of the last ten epochs
     docs, runs = M._load(C.P.DATA / "compute"), M._pooled(C.RUNS)
     runs = {**runs, **{net: [*runs[net], *flavor_third(net)] for net in BOUND_NETS}}
-    w, left, top = 11.0, 2.4, 2.2             # top: the legend's four rows (RWGFIGS 6: no empty band)
-    h = 0.7 * w
+    w, left, top = 11.0, 2.4, 2.65            # top: the legend's five rows
+    h = 0.58 * w
     fig = S.figure_cm(S.PRINT_W, top + h + 1.25)
     ax = S.axes_cm(fig, left, top, w, h)
     S.fine_grid(ax)
@@ -1766,13 +1766,22 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
         x = np.arange(1, have.shape[1] + 1)
         base = row[:-len("_MASS")] if row.endswith("_MASS") else row     # A36: + mass regression dashed, same colour
         if row in flav:                       # Fig. 3's colours (names()), their curve line styles
-            look = {"color": S.SERIES[row], "linestyle": CURVE_LS[row], "linewidth": S.LW_CURVE, "label": S.LEGEND[row]}
+            look = {"color": S.SERIES[row], "linestyle": CURVE_LS[row], "linewidth": S.LW_CURVE,
+                    "label": "17 classes, " + LABEL_NAMES[row]}
         else:
             look = {**S.look(base), "linestyle": "--" if base != row else "-", "linewidth": S.LW_CURVE,
                     "label": S.LEGEND[row]}
         m, s = _band(ax, x, have.T, look["color"], line=look)
         low.append(float(np.min(m - s)))
         high.append(float(np.max(m + s)))
+    late = []
+    for arm in GEN_ARMS:                     # the models with matching: their accuracy on the same labels, or the word
+        have = GEN.runs_of(C.P.DATA, arm, "validation")
+        look = {"color": V2_SERIES[arm], "linestyle": ":", "linewidth": S.LW_CURVE, "label": GEN.NAMES[arm] + ("" if have else f" ({GEN.AWAITED})")}
+        late.append(Line2D([], [], **look))
+        if have:
+            m, s = _band(ax, np.arange(1, len(have[0]) + 1), np.array(have).T, look["color"], line=look)
+            low, high = low + [float(np.min(m - s))], high + [float(np.max(m + s))]
     n_ep = len(next(iter(docs.values()))["epochs"])
     ax.axvspan(n_ep - LAST + 0.5, n_ep + 0.5, color=S.GREY_LIGHT, alpha=0.5, linewidth=0, zorder=0.6)
     ax.set_xlim(0, n_ep + 1)
@@ -1783,7 +1792,7 @@ def draw_figB1_validation(path: pathlib.Path) -> None:
     ax.set_ylabel("Validation accuracy on the pretraining labels (%)", fontsize=S.LABEL_PT5)
     handles = ax.get_legend_handles_labels()[0][:len(SUMMARY_ROWS) + len(flav)]
     handles.insert(len(SUMMARY_ROWS), Patch(facecolor=S.GREY_LIGHT, alpha=0.5, linewidth=0, label=f"last {LAST} epochs"))
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, columnspacing=1.0, handlelength=1.8)
+    _grey_awaited(S.fig_legend(fig, handles + late, top_cm=S.LEGEND_TOP, ncol=3, columnspacing=1.0, handlelength=1.8))
     S.save(fig, path)
 
 
@@ -2024,11 +2033,12 @@ def draw_fig3_boundary(path: pathlib.Path) -> None:
     _boundary(path, [(NESTED_TITLE, tests, NETS, ()), (BOUND_TITLE, tests, BOUND_NETS + BOUND_REFS, BOUND_REFS)])
 
 
-def draw_figC_boundary_attentive(path: pathlib.Path) -> None:
-    """Appendix (29 Dec): Fig. 3 for the attentive probe on the particle tokens of the frozen networks."""
-    docs = big_curves("attentive")
-    _boundary(path, [(None, (("Nested label sets, random groupings", docs, NETS, ()),
-                             ("Four-quark decays treated differently", docs, BOUND_NETS + BOUND_REFS, BOUND_REFS)), NETS + BOUND_NETS, ())])
+def draw_figC_labelcurves(path: pathlib.Path) -> None:
+    """Appendix (1 Jan 2027): the curves behind Fig. 5 for every label set, columns the frozen networks read with the attentive
+    probe and the fine-tuned ones, (a, b) the nested label sets and the random groupings, (c, d) the flavor-boundary groupings
+    with 188 and 17 classes as thin references (_boundary)."""
+    tests = (("frozen", big_curves("attentive")), ("fine-tuned", big_curves("fine-tuned")))
+    _boundary(path, [(NESTED_TITLE, tests, NETS, ()), (BOUND_TITLE, tests, BOUND_NETS + BOUND_REFS, BOUND_REFS)])
 
 
 def _boundary(path: pathlib.Path, rows: list) -> None:
@@ -2054,8 +2064,8 @@ def _boundary(path: pathlib.Path, rows: list) -> None:
             ax, rx, v = _pair_curves(fig, left + k * (w + gap), top + leg_of(nets) + 0.6, w, h, rh, docs, BBCC, nets=n,
                                       refs=f)
             S.title(ax, title)
-            S.labels(ax, ylabel=None if k else r"Rejection of $X\to c\bar{c}$")
-            S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=None if k else PAIR_RLABEL)
+            S.labels(ax, ylabel=None if k else "Charm rejection")
+            S.labels(rx, xlabel="Bottom efficiency", ylabel=None if k else "Ratio to\n188 classes")
             axes, raxes, vals = axes + [ax], raxes + [rx], vals + v
         keys = [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=REF_LW if n in refs else S.LW_CURVE,
                        label=S.LEGEND[n] + (" (reference)" if n in refs else "")) for n in nets]
@@ -2272,13 +2282,13 @@ def mass_runs(runs: list) -> list | None:
     return [PERCENT * json.loads(p.read_text())["estimators"]["mlp"]["all"]["inclusive"]["resolution"] for p in ps]
 
 
-def soft_drop_resolution() -> float | None:
-    """The resolution (%) of the measured soft-drop mass on the same test jets, or None until a file is pulled."""
+def soft_drop_resolution() -> float:
+    """The resolution (%) of the measured soft-drop mass on the same test jets; FATAL when a model was tested on others."""
     got = {round(json.loads(p.read_text())["estimators"]["groomed"]["all"]["inclusive"]["resolution"], 9)
-           for p in sorted((C.P.DATA / MASS_DIR).glob("*.json"))}
-    if len(got) > 1:
+           for p in sorted((C.P.DATA / MASS_DIR).glob("*.json")) if p.stem != "summary"}
+    if len(got) != 1:
         raise SystemExit(f"FATAL: {MASS_DIR}: {len(got)} values of the soft-drop mass, so the runs' test jets differ")
-    return PERCENT * got.pop() if got else None
+    return PERCENT * got.pop()
 
 
 def _awaited(ax, y: float) -> None:
@@ -2387,9 +2397,9 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
     hidden = np.random.default_rng(OBJ_SEED).permutation(n)[:round(OBJ_HIDDEN * n)]
     rows = (("188 classes", "Which of 188 decays and\nquark flavors is it?", r"$X\to b\bar b$", 1.0),
             ("17 classes", "Which of 17 decays is it, if\nquark flavor does not count?", "$X\\to$ two quarks\nor gluons", 1.0),
-            ("generator matching", "Which generated particles\nbelong to this jet?", "record", 2.05),
+            ("matching", "Which generated particles\nbelong to this jet?", "record", 2.05),
             ("self-supervised", "What are the hidden\nparticles of this jet?", "masked", 2.05),
-            ("mass target", "What mass did the jet have\nbefore the detector?", r"$m_\mathrm{gen}$", 1.0))
+            ("mass target", "What mass did the jet have\nbefore the detector?", r"$m^\mathrm{gen}_\mathrm{SD}$", 1.0))
     head, W = 0.62, S.PRINT_W
     H = head + sum(h for *_, h in rows) + 0.08
     fig = S.figure_cm(W, H)
@@ -2585,9 +2595,8 @@ def draw_fig_unnamed(path: pathlib.Path) -> None:
     fig = S.figure_cm(S.PRINT_W, top + unit * (SIX_Y[-1] + 1.2) + 1.45)
     kin = json.loads((C.P.DATA / "bb_angle/summary.json").read_text())["class"]["sets"]["kinematics"]["accuracy"]
     dashed = {"color": S.GREY_DARK, "linestyle": "--"}
-    drop = soft_drop_resolution()
     panels = (("angle", "opening angle", "Jets in the correct\ninterval (%)", ((PERCENT * float(np.mean(kin)), dashed),)),
-              ("mass", "jet mass", "Resolution (%),\nlower is better", ((drop, dashed),) if drop else ()),
+              ("mass", "jet mass", "Resolution (%),\nlower is better", ((soft_drop_resolution(), dashed),)),
               ("xbs", r"$X\to bs$ against QCD", "Signal efficiency at 1%\nbackground efficiency (%)", ()))
     axes = [_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, six_values(key), False, title, xl, "frozen", labels=not k, lines=lines, span=MASS_SPAN)
             for k, (key, title, xl, lines) in enumerate(panels)]
@@ -2680,15 +2689,8 @@ MAIN = ("fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_label
 # them (RWD2FIGS, user RW-D2; -ca 16 Dec)
 FIGURES = (("fig_objectives", draw_fig_objectives, 15.0, 3.3), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
            ("fig_charm", draw_fig_charm, 15.0, 5.0), ("fig_unnamed", draw_fig_unnamed, 15.0, 3.3), ("fig_labels", draw_fig_labels, 15.0, 4.5),
-           ("fig1_design", draw_fig1, 15.0, 6.1), ("fig2_rankings", draw_fig2_rankings, 15.0, 3.3),
-           ("fig3_boundary", draw_fig3_boundary, 15.0, 6.1), ("fig4_finetune", draw_fig4_finetune, 15.0, 6.0),
-           ("fig5_transfer", draw_fig5_transfer, 15.0, 5.2),
-           ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
-           ("figE4_probe_scaling", draw_figE4_probe_scaling, 15.0, 6.0),     # user 18 Dec: back in the appendix
-           ("figC_boundary_attentive", draw_figC_boundary_attentive, 15.0, 6.1),       # 29 Dec: Fig. 3 for the attentive probe
-           ("figC1_pairs", draw_figC1_pairs, 15.0, 3.8), ("fig4_umap", draw_fig4_umap, 15.0, 3.4),
-           ("fig7_resonance", draw_fig7_resonance, 15.0, 6.1),       # 29 Dec: the curves behind Fig. 5(a, b)
-           ("figE3_mass_size", draw_figE3_mass_size, 15.0, 6.1), ("figE5_umap_mass", draw_figE5_umap_mass, 15.0, 6.1))
+           ("fig1_design", draw_fig1, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
+           ("figC_labelcurves", draw_figC_labelcurves, 15.0, 6.1), ("figC_umap", draw_figC_umap, 15.0, 3.4))
 # not in the paper; still drawn, after the paper's: HANDOFF RWFIGS (user RW-T 4) C3 and E2; -ca 15 Dec (user RW-C 2c)
 # C8, its runs below the full sets on the mid-November step rule; HANDOFF RWD2FIGS (user RW-D2) the earlier Fig. 2s,
 # Fig. 7 (now Fig. 5a, b), Fig. 9 (Fig. 4a, b) and Fig. 8 (Fig. 5c); HANDOFF RWEFIGS (user RW-E) C2 (now Fig. 3b);
@@ -2702,11 +2704,8 @@ RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdif
            ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig_objectives": "fig:objectives", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
-                "fig_labels": "fig:labels", "fig1_design": "fig:design", "fig2_rankings": "fig:rankings", "fig3_boundary": "fig:boundary",
-                "fig4_finetune": "fig:finetune", "fig5_transfer": "fig:transfer", "figB1_validation": "fig:validation",
-                "figE4_probe_scaling": "fig:probescaling", "figC_boundary_attentive": "fig:attentiveboundary",
-                "figC1_pairs": "fig:otherpairs", "fig4_umap": "fig:umap",
-                "fig7_resonance": "fig:resonancecurves", "figE3_mass_size": "fig:masssize", "figE5_umap_mass": "fig:umapmass"}
+                "fig_labels": "fig:labels", "fig1_design": "fig:design", "figB1_validation": "fig:validation",
+                "figC_labelcurves": "fig:labelcurves", "figC_umap": "fig:umap"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig_accuracy": (0.3, 1.3), "fig_charm": (0.3, 1.3), "fig_unnamed": (0.5, 1.3), "fig_labels": (0.5, 1.3),
              "fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),

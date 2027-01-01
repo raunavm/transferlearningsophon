@@ -24,6 +24,7 @@ import numpy as np
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import app_tables as AT  # noqa: E402
 import flav_third as FT  # noqa: E402
 import gen_third as GEN  # noqa: E402
 import make_tables as MT  # noqa: E402
@@ -387,7 +388,7 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
     pretrained models and for the network trained from scratch, and the optimizer steps, from the job builder (the
     same records table_rates checks against the search; the full grid of rates tried is in the data release). ssl: a column
     for the self-supervised model's own rates (SSL_ROW_RATE); a row without one stops the build; a TEST NUMBERS build (test)
-    and a row still training (SSL_NOT_READ) print a dash."""
+    and a row still training (SSL_NOT_READ) say that they are awaited."""
     bfb = SZ.builder()
     body = []
     for t, title in [(t, x) for t, x in RATE_TASKS if t in ("jc2b", "jc1")]:      # RW-C 2c: JetClass-II, JetClass
@@ -401,7 +402,7 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
                 rate = bfb.ssl_row_rate(t, n)
                 if rate is None and not test and (t, n) not in bfb.SSL_NOT_READ:
                     raise SystemExit(f"FATAL: tab:rates: {t} {n} has no recorded rate for the self-supervised model")
-                own = f"{_rate_tex(rate) if rate else MERGES} & "
+                own = f"{_rate_tex(rate) if rate else AT.AWAITED} & "
             steps = bfb.sizes_steps(n) if t in ("jc2b", "jc1") else bfb.FIXED_STEPS[n]
             body.append(f"{title if k == 0 else ''} & {SZ.power(n)} & {_rate_tex(pre)} & {own}{_rate_tex(scr)} & "
                         f"{MT.fmt_int(steps)} \\\\")
@@ -414,10 +415,9 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
                    r"\end{tabular}"])
 
 
-RATES_COMPACT_CAPTION = (r"\textbf{Settings of the fine-tuning.} Each row gives the learning rates and the number of optimizer steps for "
-                         r"one number of labeled jets. All models pretrained with labels share one rate for their pretrained layers. "
-                         r"The new classification head of every pretrained network trains at \FtHeadCap. For networks trained from "
-                         r"scratch the rate is the initial one. The largest JetClass-II sample holds \VProbeNTrain{} jets.")
+RATES_COMPACT_CAPTION = (r"\textbf{Learning rates and length of the fine-tuning.} Each row is one number of labeled jets. The rate in the third column holds for the pretrained layers of all models pretrained with "
+                         r"labels, including those with matching or a mass target, and the next one for those of the self-supervised model. New heads are trained at \FtHeadCap. The rate for training from scratch is "
+                         r"that of the first step. The last column counts the steps of the optimizer, each on \MlstFtBatch{} jets. The largest sample of JetClass-II holds \VProbeNTrain{} jets.\CapAwaitedSsl")
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
@@ -1782,8 +1782,13 @@ def main() -> int:
     out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in XD.macros(data).items())
     late = GEN.awaited(data)
     print("\n".join(f"AWAITED  {x}" for x in late))
-    out["numbers.tex"] += r"\newcommand{\CapAwaited}{%s}" % (r" Networks marked as awaited are still being trained." if late else "") + "\n"
-    out["numbers.tex"] += r"\newcommand{\CapMassLine}{%s}" % (r" The dashed line is the mass measured in the detector after soft drop." if mass_files(data) else "") + "\n"
+    arms = [a for a in GEN.RUNS if any(x.startswith(GEN.NAMES[a] + ":") for x in late)]
+    who = "The models with matching are" if len(arms) == 2 else rf"The model with {AT.NAME[arms[0]].replace(' + ', ' and ')} is" if arms else ""
+    small = bool(ssl) and bool(SZ.builder().SSL_NOT_READ)
+    out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in (
+        ("CapAwaited", rf" {who} still being trained and marked as awaited." if arms else ""),
+        ("CapAwaitedSsl", r" The self-supervised model is awaited for the smaller samples." if small else ""),
+        ("CapAwaitedMass", "" if all((data / f"mass_meantoken/{m}.json").exists() for m in AT.INIT) else r" The mass resolution of the untrained network is awaited.")))
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)
@@ -1804,6 +1809,7 @@ def main() -> int:
         print(CK.control_line(data, RO.ssl_values(R, data, ssl)["Ft"],
                               {a: [100 * ft(m) for m in ms] for a, ms in RO.members(R, runs).items()},
                               SS.TEST_MARK in (data / SS.SSL_FT).read_text()))
+    sizes = SZ.Sizes(R, per, runs, ssl=SS.ssl_ft(R, data) if ssl else {})
     out["table_published.tex"] = no_empty_rows(out["table_published.tex"])
     # ledger 35 (audit V4, A1): the table of the stated differences, the A1 separation CSV and its macros
     rv_files, rv_macros = RV.build()
@@ -1815,6 +1821,9 @@ def main() -> int:
     out["pairs_rej50.csv"] = got["rej50_csv"]
     out["pairs_rej90.csv"], out["pairs_rej90_runs.csv"] = got["rej90_csv"], got["rej90_runs_csv"]
     out.update(got.get("extra_files", {}))       # ledger 38 evidence (v2_rev38): rev38.txt and its CSVs
+    V = AT.Values(got)                           # the appendix of January 2027: its tables, numbers and checks
+    out |= AT.tables(V, mv, sizes)
+    out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in AT.macros(V, sizes).items())
     out["numbers.tex"] += text_macros(out["numbers.tex"] + out["results_generated.tex"])
     for f, text in out.items():
         if f.endswith(".tex"):
@@ -1827,8 +1836,7 @@ def main() -> int:
     for f, text in out.items():
         (d / f).write_text(text)
     import v2_supplement
-    v2_supplement.write(R, data, runs, lp_cols, ft_cols, SZ.Sizes(R, got["summary"][3], runs, ssl=SS.ssl_ft(R, data) if ssl else {}),
-                        third, ssl)
+    v2_supplement.write(R, data, runs, lp_cols, ft_cols, sizes, third, ssl)
     print("V2 TABLES COMPLETE")
     return 0
 
@@ -1836,31 +1844,11 @@ def main() -> int:
 # User 2026-12-15 (RW-T 4): a caption says first what is shown, then each encoding once; no results, no repeat of the
 # mean +- SD convention (section 3.5), at most 70 words. The reused tables' captions, replaced by label.
 CAPTIONS = {
-    "tab:resonance": r"\textbf{Selecting resonance jets from QCD jets with the frozen networks.} Entries give the share (\%) of $X\to b\bar b$ or "
-                     r"$X\to bs$ jets kept when \VXbxEpsB\% of the QCD jets pass, for jets with a mass of \XbxWindowLo{} to \XbxWindowHi~GeV. "
-                     r"Higher is better. Rows give the labels used in pretraining on JetClass-II. \CapNested{} \CapRandom\CapSsl{} "
-                     r"The first block trains a small network on the class token. "
-                     r"Networks trained from scratch learn from the same resonance and QCD jets as a whole. The output probabilities of the "
-                     r"pretrained classes need no further training, and those of $X\to bq$ replace the missing class for $X\to bs$ jets. "
-                     r"The two lower blocks train linear probes, which should be compared only within their block. Entries are the mean $\pm$ one standard "
-                     r"deviation over \CapRunsRandom.",
-    "tab:size": r"\textbf{Accuracy after fine-tuning for each number of labeled jets.} Columns give the labels used in pretraining on JetClass-II. "
-                r"\CapNested\CapSsl{} Each network gets a new classification head and is trained on the given number of labeled jets, and "
-                r"networks trained from scratch see only these jets. Entries give the accuracy (\%) on the \Kfull{} classes of JetClass-II or the ten classes of JetClass, "
-                r"as the mean $\pm$ one standard deviation over \CapRuns. Higher is better. The JetClass-II samples of \VSzShortN{} and "
-                r"\FtSizeESix{} jets hold \VSzJcTwoShortJets{} and \VProbeNTrain{} jets because some classes have fewer jets.",
-    "tab:mass": r"\textbf{Precision of the estimated jet mass.} All values compare an estimated with the true jet mass on JetClass-II test jets. The resolution is half the central "
-                r"68\% range of the ratio of the two, relative to its median, and lower is better. The median response is the median of that ratio, "
-                r"and one is best. Rows give the labels used in pretraining and whether the network also learned the jet mass. The upper block "
-                r"uses the mass output learned in pretraining. The middle block trains a small network on the frozen class token. "
-                r"The soft-drop mass is the reconstructed mass without a correction. Entries are the mean $\pm$ one standard deviation over "
-                r"\VRunsWord{} pretraining seeds without and \VMassRunsWord{} with the mass target.",
-    "tab:published": r"\textbf{Comparison with published taggers.} Entries give the accuracy, the area under the receiver operating characteristic curve (AUC) and the background "
-                     r"rejection at 50\% and 30\% signal efficiency, which is the inverse of the share of background jets kept. Higher is better. The "
-                     r"signal is a top-quark jet in the upper and a quark jet in the lower block. Rows marked as fine-tuned start from a pretrained "
-                     r"network, and the others are trained from scratch. Our entries are the mean $\pm$ one standard deviation over \CapRuns{} or "
-                     r"\VScratchRunsWord{} runs from scratch. The published uncertainties cover repeated training or fine-tuning. "
-                     r"Quark--gluon models that use particle identities distinguish charged hadrons, neutral hadrons, photons, electrons and muons.",
+    "tab:published": r"\textbf{Our networks beside published ones on the two benchmarks.} The signal is a top-quark jet in the upper block and a quark jet in the lower one. The accuracy is the share of jets "
+                     r"assigned to the right class. The AUC is the area under the curve of signal efficiency against background efficiency, and one would be perfect. The last two columns give the inverse of the "
+                     r"share of background jets kept when 50\% or 30\% of the signal jets are kept. Higher is better in all columns but the first. Networks named as fine-tuned were pretrained on other jets, and the "
+                     r"others were trained on the benchmark alone. Our entries are the mean $\pm$ one standard deviation over \CapRuns. The uncertainties of the published values come from repeated trainings "
+                     r"as described in the cited papers.",
 }
 LINEAR_PROBE = r"\textit{Linear probe on the"
 
@@ -1973,8 +1961,8 @@ INPUT_ROWS = (
     ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
     ("", r"$d_z$", "longitudinal impact parameter of the track"),
     ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
-INPUTS_CAPTION_PART = (r"\textbf{The inputs of the network for each particle.} A check mark means that the dataset provides the input and "
-                       r"a dash that it does not. All models use the same \FillNFeatures{} inputs, and missing ones are filled in.")
+INPUTS_CAPTION_PART = (r"\textbf{What the network is told about each particle.} Each row is one of the \FillNFeatures{} inputs. A check mark means that a dataset contains it. A dash means that it does not, "
+                       r"and the input is then set to zero.")
 
 
 def table_inputs(tex: str) -> str:
@@ -1993,7 +1981,7 @@ def table_inputs(tex: str) -> str:
         body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\small\setlength{\tabcolsep}{3pt}",
-                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm} l >{\raggedright\arraybackslash}p{5.3cm}"
+                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm} l >{\raggedright\arraybackslash}p{5.2cm}"
                       r" >{\centering\arraybackslash}p{1.6cm} *{2}{>{\centering\arraybackslash}p{1.2cm}}@{}}", r"\toprule",
                       r"Category & Variable & Definition & {\footnotesize JetClass, \mbox{JetClass-II}} & {\footnotesize Top tagging} & "
                       r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,
@@ -2042,7 +2030,8 @@ def published_blocks(tex: str) -> str:
             body.append(f"{n} & " + " & ".join(cells) + r" \\")
         blocks += [r"\midrule", rf"\multicolumn{{6}}{{@{{}}l}}{{\textit{{{label}}}}} \\", *body]
     t = "\n".join([r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}ccccc@{}}", r"\toprule",
-                   r" & Parameters & Accuracy (\%) & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", *blocks, r"\bottomrule",
+                   r" & & & & \multicolumn{2}{c}{Rejection at} \\ \cmidrule(l){5-6}",
+                   r" & Parameters & Accuracy (\%) & AUC & 50\% signal & 30\% signal \\", *blocks, r"\bottomrule",
                    r"\end{tabular}"])
     return "\n".join([r"\begin{table}[t]", r"\centering",
                       r"\caption{" + PUBLISHED_CAPTION_BLOCKS + r"}\label{tab:published}",

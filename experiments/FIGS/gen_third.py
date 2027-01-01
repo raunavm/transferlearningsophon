@@ -10,6 +10,8 @@ AWAITED and a table as the word. No value is ever filled in by hand.
   angle          bb_angle/summary.json                        opening angle, accuracy in ten intervals (%), mean particle token
   xbb, xbs       xbx_v3/pooled/<signal>/<run>.json            signal efficiency at 1% background (%), mean particle token
   mass           mass_meantoken/<run>.json                    jet-mass resolution (%), mean particle token
+  validation     compute/<pretraining run>.json               accuracy on the validation jets after each epoch (figB1), its epochs
+  FILES          one file a run each, as for every other model: the readouts of the appendix alone (app_tables.py)
 """
 from __future__ import annotations
 
@@ -20,12 +22,27 @@ import pathlib
 NAMES = {"L188_GEN": "188 classes + matching", "R16_Q1_GEN": "17 classes + matching"}
 RUNS = {"L188_GEN": [f"mtx-l188gcont-s{k}" for k in (1, 2, 3)], "R16_Q1_GEN": [f"mtx-r16q1gcont-s{k}" for k in (1, 2, 3)]}
 SET = {"L188_GEN": "188m", "R16_Q1_GEN": "17m"}
+PRETRAIN = {"L188_GEN": [f"mtx-l188gen-s{k}" for k in (1, 2, 3)], "R16_Q1_GEN": [f"mtx-r16q1gen-s{k}" for k in (1, 2, 3)]}      # the pretraining runs
+GPU_HOURS = None                       # (hours, "types of GPU") of the six pretraining runs, metered when all have ended
 AWAITED = "awaited"
 LEG = {"jc2": "leg_jc2b", "jc1": "leg2", "top": "leg_top", "qg": "leg_qg"}
 LARGEST = {"jc2": 1_000_000, "jc1": 1_000_000, "top": 1_200_000, "qg": 1_600_000}
 CURVES = {"curves_frozen": "large_attentive", "curves_ft": "large_ft"}
 CHARM = {"charm_frozen": "attentive", "charm_ft": "fine-tuned"}
-READOUTS = ("attn", *LEG, *CHARM, *CURVES, "angle", "xbb", "xbs", "mass")
+READOUTS = ("attn", *LEG, *CHARM, *CURVES, "angle", "xbb", "xbs", "mass", "validation")
+RATE = {"charm": "bb_vs_cc", "light": "qcd_b_vs_light"}                      # pairs of jet types, large samples
+LOW = "eps_s_at_eps_b_0.01"                                                 # signal efficiency at 1% background
+_pairs = lambda pair: (lambda d: d["curves"][pair][LOW])                     # noqa: E731
+_head = lambda s: (lambda d: sum(x["eps_s_at_star"] for x in d["signals"][s]["head"]) / len(d["signals"][s]["head"]))      # noqa: E731
+# {readout: (file of a run, its value as a share)}: class token (lin, mlp), mean particle token, pairs at 1% background
+FILES = {"lin": ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"]),
+         "lin_jc1": ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["best70"]["jc1"]["1000000"]["accuracy"]),
+         "mlp": ("linprobe/fits_v5_mlp/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["accuracy"]),
+         "mean": ("linprobe/pooled/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"]),
+         "mean_jc1": ("meantoken/jc1/{}.json", lambda d: d["cells"]["best70"]["jc1"]["1000000"]["accuracy"]),
+         **{f"low_{p}_{w}": (f"curves_v2/pairs188_{x}/{{}}.json", _pairs(p)) for w, x in (("attn", "attn"), ("ft", "ft_rwc")) for p in
+            ("bb_vs_cc", "qcd_b_vs_light", "bbqq_vs_ccqq", "ee_vs_mm", "qcd_c_vs_light", "gg_vs_qq", "bb_vs_bbbb")},
+         **{f"{s}_class": (f"xbx_v3/class/{s}/{{}}.json", _head(s)) for s in ("xbb", "xbs")}}
 
 
 def _json(p: pathlib.Path):
@@ -39,6 +56,18 @@ def fine_tuned(data: pathlib.Path, arm: str, task: str, n: int | None = None) ->
     return None if None in got else got
 
 
+def rejection(data: pathlib.Path, arm: str, pair: str, test: str) -> list | None:
+    """The runs' background rejection at 90% signal efficiency on the large samples: pair a key of RATE, test linear, attentive or fine-tuned."""
+    s = ((_json(data / "large_pairs/rejection_gen.json") or {}).get(RATE[pair], {}).get(test, {}).get("0.9", {}).get("sets", {}).get(SET[arm]))
+    return s["rejection"] if s and s["runs"] == len(RUNS[arm]) else None
+
+
+def angle(data: pathlib.Path, arm: str, token: str, what: str = "accuracy") -> list | None:
+    """The opening angle (%), token "pooled" (the mean particle token) or "class", what accuracy or within_one_bin."""
+    s = (_json(data / "bb_angle/summary.json") or {}).get(token, {}).get("sets", {}).get(SET[arm])
+    return [100 * x for x in s[what]] if s and s["models"] == RUNS[arm] else None
+
+
 def runs_of(data: pathlib.Path, arm: str, readout: str) -> list | None:
     """The three runs' values of one readout, run 1 first, or None while one of them is not pulled."""
     runs = RUNS[arm]
@@ -46,15 +75,18 @@ def runs_of(data: pathlib.Path, arm: str, readout: str) -> list | None:
         cells = fine_tuned(data, arm, readout)
         return cells and [100 * c["accuracy"] for c in cells]
     if readout in CHARM:
-        s = ((_json(data / "large_pairs/rejection_gen.json") or {}).get("bb_vs_cc", {}).get(CHARM[readout], {}).get("0.9", {})
-             .get("sets", {}).get(SET[arm]))
-        return s["rejection"] if s and s["runs"] == len(runs) else None
+        return rejection(data, arm, "charm", CHARM[readout])
     if readout in CURVES:
         ps = [data / "curves_v2" / CURVES[readout] / f"{m}.json" for m in runs]
         return ps if all(p.exists() for p in ps) else None
     if readout == "angle":
-        s = (_json(data / "bb_angle/summary.json") or {}).get("pooled", {}).get("sets", {}).get(SET[arm])
-        return [100 * x for x in s["accuracy"]] if s and s["models"] == runs else None
+        return angle(data, arm, "pooled")
+    if readout in FILES:
+        docs = [_json(data / FILES[readout][0].format(m)) for m in runs]
+        return None if None in docs else [100 * FILES[readout][1](d) for d in docs]
+    if readout == "validation":
+        docs = [_json(data / f"compute/{m}.json") for m in PRETRAIN[arm]]
+        return None if None in docs else [[100 * e["val_acc"] for e in d["epochs"]] for d in docs]
     if readout not in READOUTS:
         raise SystemExit(f"FATAL: gen_third: no readout {readout}")
     where = {"attn": "attn", "mass": "mass_meantoken"}.get(readout, f"xbx_v3/pooled/{readout}")
@@ -70,7 +102,10 @@ def runs_of(data: pathlib.Path, arm: str, readout: str) -> list | None:
 
 def awaited(data: pathlib.Path) -> list:
     """['188 classes + matching: attn', ...]: what the paper still waits for, for the build log and the list of open places."""
-    return [f"{NAMES[a]}: {r}" for a in RUNS for r in READOUTS if runs_of(data, a, r) is None]
+    late = [f"{NAMES[a]}: {r}" for a in RUNS for r in (*READOUTS, *FILES) if runs_of(data, a, r) is None]
+    late += [f"{NAMES[a]}: {p} rejection, {w}" for a in RUNS for p in RATE for w in ("linear", "attentive", "fine-tuned")
+             if (p, w) not in {("charm", x) for x in CHARM.values()} and rejection(data, a, p, w) is None]
+    return late + [f"{NAMES[a]}: opening angle, class token" for a in RUNS if angle(data, a, "class") is None]
 
 
 if __name__ == "__main__":

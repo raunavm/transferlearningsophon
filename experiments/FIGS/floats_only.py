@@ -4,18 +4,9 @@ Same preamble as checkpoint.tex; every float of the sections in their order; fig
 are read from checkpoint.aux, so they print as in the paper. Run after checkpoint.tex is compiled with -k.
 """
 import re
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import xbx_data as XD  # noqa: E402
-
 V2 = Path(__file__).resolve().parents[2] / "paper/journal/v2"
-
-
-# (a caption, the same with a note): on the sheet only, never in the figure or the paper (user 29 Dec)
-SHEET_NOTE = (r"{\FigFiveCaption}", r"{\FigFiveCaption\ \textcolor{red}{The resonance numbers in (a) to (d) are to be replaced "
-              r"when the running study is complete.}}")
 
 
 def group(s: str, i: int, o: str = "{", c: str = "}") -> int:
@@ -40,12 +31,14 @@ def expand(name: str) -> str:
 
 def floats(name: str, appendix: bool) -> list[str]:
     s = expand(name)
-    pat = re.compile(r"\\input\{tables/[^}]+\}|\\begin\{table\}|\\vfig\b|\\section\{")
+    pat = re.compile(r"\\(?:input|InputIfFileExists)\{tables/[^}]+\}|\\begin\{table\}|\\vfig\b|\\section\{")
     out, i = [], 0
     while m := pat.search(s, i):
         k, t = m.start(), m.group()
-        if t.startswith(r"\input"):
-            j = m.end()
+        if "{tables/" in t:
+            out.append(t.replace("InputIfFileExists", "input"))
+            i = m.end()
+            continue
         elif t == r"\begin{table}":
             j = s.index(r"\end{table}", k) + len(r"\end{table}")
         elif t == r"\vfig":
@@ -69,7 +62,9 @@ def main() -> None:
     cp = (V2 / "checkpoint.tex").read_text()
     pre, body = cp.split(r"\begin{document}", 1)
     main_in = re.findall(r"\\input\{(\w+)\}", body.split(r"\appendix", 1)[0])
-    app_setup = body.split(r"\appendix", 1)[1].split(r"\input{appendix}", 1)[0]
+    appendix = body.split(r"\appendix", 1)[1]
+    app_in = re.findall(r"\\InputIfFileExists\{(app_\w+)\}", appendix)
+    app_setup = appendix.split(r"\InputIfFileExists{app_", 1)[0]
     doc = [pre,
            "\\makeatletter\\let\\@writefile\\@gobbletwo\\providecommand\\hyper@newdestlabel[2]{}"
            "\\InputIfFileExists{checkpoint.aux}{}{}\\makeatother\n",
@@ -78,10 +73,9 @@ def main() -> None:
         if n != "abstract":
             doc += floats(n, False)
     doc += ["\\clearpage\n\\appendix\n", app_setup]
-    doc += floats("appendix", True)
+    for n in app_in:
+        doc += floats(n, True)
     doc.append("\\end{document}\n")
-    if not XD.new(Path(__file__).resolve().parent / "data/v2"):
-        doc = [x.replace(*SHEET_NOTE) for x in doc]
     (V2 / "floats.tex").write_text("".join(doc))
 
 

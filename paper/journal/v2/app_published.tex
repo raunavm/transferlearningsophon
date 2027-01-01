@@ -1,1 +1,12 @@
+% Appendix D. Published values: experiments/FIGS/mlst_v2_tables.published_blocks.
 \section{Comparison with published networks}\label{app:published}
+The two benchmarks let us check our network and its training against published work (table~\ref{tab:published}). Trained from scratch, our network comes close to the published Particle
+Transformer~\cite{part} on top tagging and agrees with it on quark--gluon discrimination. After fine-tuning it also agrees on quark--gluon discrimination. On top tagging, the published fine-tuned networks
+have a higher accuracy than ours. One reason may be the inputs. The top-tagging files contain only momenta, and the Particle Transformer was pretrained on JetClass for this purpose with momenta alone. Our networks were
+pretrained with all inputs of table~\ref{tab:inputs}, and here they receive zeros where the types and displacements of the particles are missing. This concerns all our models in the same way and does not change the
+comparisons between them.
+
+For quark--gluon discrimination we list only results that use the same five kinds of particles as our inputs, namely charged hadrons, neutral hadrons, photons, electrons and muons. Results with the exact type of
+each hadron are higher~\cite{part}, but detectors cannot measure it for every particle.
+
+\input{tables/table_published}

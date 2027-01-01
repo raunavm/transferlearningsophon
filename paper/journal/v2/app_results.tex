@@ -1,10 +1,105 @@
+% Appendix C. Numbers: tables/numbers.tex; tables: experiments/FIGS/app_tables.py, whose CLAIMS check the statements of this file.
 \section{Further results}
+
 \subsection{Where the information sits in the network}\label{app:readouts}
+What a frozen network seems to know depends on the part of it that one reads. Table~\ref{tab:readouts} compares the class token, the mean particle token, an attentive probe on all
+particle tokens and the whole network after fine-tuning. The class token is the last step before the labels of the pretraining, and it keeps mostly what these labels asked
+for. There the model with \Kcoarse{} classes is \VDLpJcTwoCoarse{} percentage points behind the one with \Kfull{} classes. The particle tokens come earlier in the network, and
+with the attentive probe the difference shrinks to \VTaGapAttn{} points. Fine-tuning leaves \VTaGapFt{} points.
+
+The mean particle token needs no training of its own and is therefore our choice in section~\ref{sec:unnamed}, but it misses part of what the tokens contain. The
+self-supervised model loses most by it. An attentive probe raises its accuracy by \VTaMeanGainSsl{} points above that of the mean token, and the accuracy of the model with \Kfull{} classes by \VTaMeanGainFull. The
+model with \Kfull{} classes, the one with \Kcoarse{} and the self-supervised one nevertheless keep their order in every column.
+
+The linear classifier is not what limits the class token. A network with one hidden layer of \VMlpHidden{} units in its place reduces the difference between \Kfull{} and \Kcoarse{}
+classes only from \VDLpJcTwoCoarse{} to \VTaGapMlp{} points.
+
+\input{tables/table_readouts}
+
 \subsection{Bottom from charm}\label{app:charm}
+Table~\ref{tab:charm} lists the charm rejections of figures~\ref{fig:charm} and~\ref{fig:labels} and adds two views of the same question. One is the class token, on which the
+label sets differ most. The other turns the question around and fixes the share of charm jets at 1\%. At this loose selection most models keep more than nine in ten bottom jets, so that large
+differences in rejection appear as a few percentage points of bottom efficiency.
+
+Figure~\ref{fig:labelcurves} shows the charm rejection of every label set at all bottom efficiencies, and table~\ref{tab:charmratio} compares \Kfull{} with \Kcoarse{} classes in numbers. After fine-tuning
+on the largest sample, the model with \Kcoarse{} classes accepts between \VBigRangeLo{} and \VBigRangeHi{} times as much charm for bottom efficiencies from 80\% to 99\%. The factor
+is larger for tight selections, where few charm jets pass. With fewer labeled jets, both models reject less charm, and the model with \Kcoarse{} classes stays behind by a factor of
+\VTaRatioTen{} at 10{,}000 and \VTaRatioHundred{} at 100{,}000 jets.
+
+\input{tables/table_charm}
+
+\vfig{figC_labelcurves}{\CapFigLabelCurves}{fig:labelcurves}
+
+\input{tables/table_charmratio}
+
 \subsection{Bottom from light quarks in QCD jets}\label{app:light}
+The second pair of jet types asks whether a QCD jet contains a bottom quark or only gluons and the lightest quarks (table~\ref{tab:light}). Of our label sets, only the one with
+\Kfull{} classes names the flavor of QCD jets. The others put all QCD jets into one class, as does every set of \Kcoarse{} classes.
+
+The label sets differ much less here than for bottom and charm. After fine-tuning, the model with \Kfull{} classes has about \VTaLightRatio{} times the rejection of the model with \Kcoarse{} classes, and the latter,
+the self-supervised model and training from scratch do not differ significantly. A likely reason is that the question is easier. A light jet contains hardly any displaced
+tracks, whereas a charm jet contains them as a bottom jet does.
+
+\input{tables/table_light}
+
 \subsection{All label sets on all datasets}\label{app:allsets}
+Table~\ref{tab:datasets} gives the accuracy after fine-tuning for every label set. On top tagging and on quark--gluon discrimination, no two of the label sets differ significantly.
+Table~\ref{tab:otherpairs} adds \VTaPairsWord{} further pairs of jet types on the frozen networks. The first asks for bottom and charm again, now in decays to four quarks, and the
+self-supervised model keeps significantly fewer signal jets than the models with \Kfull{} and with \Kcoarse{} classes. In the other pairs its mean is the lowest of all pretrained models as well, but
+with only 5{,}000 test jets of each type these values are less certain.
+
+Table~\ref{tab:unnamed} completes the tests of the opening angle and of the jet mass in section~\ref{sec:unnamed}. More detail in the labels does not bring a better answer to either question. On the mean particle
+token, the models with \Kres{} and \Kmid{} classes are significantly worse at the opening angle than the one with \Kcoarse{} classes, and in the resolution of the jet mass no two label sets
+differ significantly. The self-supervised model is significantly better than every label set in both.
+
+\input{tables/table_datasets}
+
+\input{tables/table_otherpairs}
+
+\input{tables/table_unnamed}
+
 \subsection{Fewer labeled jets}\label{app:sizes}
+Table~\ref{tab:sizes} holds the values of figure~\ref{fig:accuracy}(d,e) and two more label sets. On JetClass-II, merging the QCD jets costs no significant accuracy at any number of labeled jets, as the
+model with \Kres{} classes shows. The model with \Kmid{} classes is significantly less accurate than the one with \Kfull{} at every number, and the difference is largest for small samples. The detail
+in the labels thus matters most when there are few labeled jets to make up for it.
+
+\input{tables/table_sizes}
+
 \subsection{The mass target}\label{app:massresults}
+Table~\ref{tab:masstarget} compares models with and without the mass target in every test. With it, the class token contains the mass. A small network reads it from there with a resolution of \VResMlpCoarseMass\% instead of
+\VResMlpCoarse\% for \Kcoarse{} classes, almost as well as the output that was trained for it. The opening angle also becomes easier to read, although the target does not mention it. The two are related, since at a given
+momentum a jet is heavier when its decay products are further apart.
+
+For naming a class, the target brings no gain. In none of the tests of accuracy, of bottom against charm or of the two benchmarks is the mean of the models with the mass target higher than that of the models
+without it. Asking for a quantity thus puts this quantity and what is close to it into the network, and little else. Each of these models has only \VMassRunsWord{} runs, and we do not
+quote the significance of these differences.
+
+\input{tables/table_masstarget}
+
 \subsection{Resonances}\label{app:resonanceresults}
+Table~\ref{tab:resonance} gives the results of the resonance search for both signals. On the mean particle token, the label sets do not differ significantly from each other, and the
+self-supervised model is below all of them. The small network on the class token separates the label sets. With it, \Kfull, \Kres{} and \Kmid{} classes are significantly better than \Kcoarse{} classes for both signals,
+also for $X\to bs$, which none of these sets contains.
+
+The last row shows what the whole network reaches when it learns from the same \VXbxNTrainMillion{} million signal and QCD jets without pretraining. The small network on the class token of the models with \Kfull{} and \Kres{} classes
+is significantly better than this for both signals. Pretraining on other decays is therefore worth more here than training every layer on the signal itself. With \Kcoarse{} classes there is no significant difference.
+
+\input{tables/table_resonance}
+
 \subsection{New class-attention layers}\label{app:fresh}
+In the self-supervised model, the two class-attention blocks start fine-tuning from random weights, because its objective never used them. To see how much this costs, we gave models pretrained with labels the same handicap. Their
+particle-attention blocks keep the pretrained weights, and their class-attention blocks start from random ones (table~\ref{tab:fresh}).
+
+With \VSzSmallestNum{} labeled jets the cost is large for \Kfull{} classes. About a third of the accuracy is lost, which means that much of what this model knows about the classes sits in its last two blocks. It is
+\VTaFreshTenFull{} points at 10{,}000 jets and \VTaFreshLargestFull{} at the largest sample. For \Kcoarse{} classes the change is about one point or less at each size. These are single runs without an uncertainty. On the largest sample of JetClass
+we repeated the test for all \VRunsWord{} runs with \Kcoarse{} classes. New blocks change the accuracy from \VFreshJcStored\% to \VFreshJcFresh\%, and the self-supervised model is still significantly below.
+
+With many labeled jets, the missing blocks therefore do not explain the lower accuracy of the self-supervised model. With few labeled jets they may explain a part of it.
+
+\input{tables/table_fresh}
+
 \subsection{Maps of the class tokens}\label{app:umap}
+Figure~\ref{fig:umap} gives a picture of what merging labels does to a network. It shows the class tokens of the same test jets in the plane, arranged by the UMAP algorithm~\cite{umap}, which places jets with similar tokens near each other. The decays
+to two bottom, two charm and two light quarks form groups of their own as long as they have labels of their own. With \Kcoarse{} classes, where the three share a label, they overlap. The mass target does not change this.
+
+\vfig{figC_umap}{\CapFigUmap}{fig:umap}
