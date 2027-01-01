@@ -35,6 +35,8 @@ CLAIMS = [
     # section 6
     *(("angle", "ssl", b, True) for b in ("188", "162", "43", "17", "random")), ("angle", "188", "17", None),
     *(("near", "ssl", b, False) for b in ("188", "162", "43", "17", "random")),
+    *(("angle", "17", b, True) for b in ("162", "43")),
+    *(("mass", "ssl", b, False) for b in ("188", "162", "43", "17", "random")), ("mass", "188", "17", None),      # a smaller resolution is better
     *((f"{s}_mean", a, "ssl", True) for s in ("xbs", "xbb") for a in ("188", "17")),
     *((f"{s}_mean", "188", "17", None) for s in ("xbs", "xbb")), *((f"{s}_class", "188", "17", True) for s in ("xbs", "xbb")),
     # section 7
@@ -133,6 +135,9 @@ def measures(data: pathlib.Path) -> dict:
     for name, pair in (("charm", "bb_vs_cc"), ("light", "qcd_b_vs_light")):
         out |= {f"{name}_{w}": rejection(data, pair, r) for w, r in (("frozen", "attentive"), ("ft", "fine-tuned"))}
     out |= {"angle": (a["sets"], lambda x, y: a["test"][f"{x}/{y}"]), "near": (a["near"], lambda x, y: binomial(a["n"])(a["near"][x], a["near"][y]))}
+    mass = json.loads((data / "mass_meantoken/summary.json").read_text())          # experiments/EVAL/mass_meantoken_summary.py, paired resampling
+    t = {**mass["test_difference"], **{"/".join(k.split("/")[::-1]): v for k, v in mass["test_difference"].items()}}
+    out["mass"] = ({k: v["resolution"] for k, v in mass["sets"].items()}, lambda x, y: t[f"{x}/{y}"])
     return out | {f"{s}_{t}": resonance(data, s, t) for s in ("xbb", "xbs") for t in ("mean", "class")}
 
 
@@ -148,9 +153,11 @@ def macros(data: pathlib.Path) -> dict:
         print(hold(f"{name}, {a} - {b}", v[a], v[b], test(a, b), above))
     mean = lambda name, k: float(np.mean(m[name][0][k]))                                      # noqa: E731
     gap = lambda name, a, b: round(mean(name, a) - mean(name, b))                             # noqa: E731
+    soft = json.loads((data / "mass_meantoken/summary.json").read_text())["soft_drop"]["resolution"]
     facts = {  # statements with no uncertainty of their own
         "section 4: pretraining on 188 classes gains a few tenths of a point on the benchmarks": all(mean(t, "188") - mean(t, "scratch") < 0.5 for t in PAIRED),
         "section 6: more than twice as many X->bs jets": min(mean("xbs_mean", k) for k in ("188", "17")) > 2 * mean("xbs_mean", "ssl"),
+        "section 6: the lead in the mass is small against the gain of every model over the measured mass": mean("mass", "17") - mean("mass", "ssl") < 0.5 * (soft - max(mean("mass", k) for k in MODELS)),
         "section 4: JetClass, all models within little more than the stated points": 0 < mean("jc1", "188") - mean("jc1", "scratch") - gap("jc1", "188", "scratch") < 0.2,
     }
     if bad := [k for k, ok in facts.items() if not ok]:

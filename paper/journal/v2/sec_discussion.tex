@@ -3,17 +3,16 @@
 
 The tests give no single ranking of the objectives. For naming a decay, separating bottom from charm and finding a resonance that no
 label mentions, a network pretrained on labels is better prepared than the self-supervised one, even when its labels are coarse. For the angle
-between two quarks the order is turned around. Each time, the better network is the one whose objective had asked for something similar. To say that one kind of
+between two quarks and for the mass of a jet the order is turned around. Each time, the better network is the one whose objective had asked for something similar. To say that one kind of
 pretraining is better than another is therefore incomplete without the question for which it is better. The models with matching test whether one
 objective can serve both kinds of questions, since the generated particles contain the flavor of the quarks as much as their directions.
 \pending{what matching adds to each of the two label sets, and whether it serves both kinds of questions}
 
 What an objective leaves out is not always missing from the network. The particle tokens of the model with \Kcoarse{} classes still hold much of the
 information that its labels ignored, and with many labeled jets its accuracy comes close to that of the model with \Kfull{} classes. For the
-separation of bottom from charm, the lead of the detailed labels remains large even then. A likely reason is the number of examples. Once a network has
-been fine-tuned, it rarely mistakes a charm jet for a bottom jet, so that only few of the labeled jets can still teach it to avoid the mistake, and
-pretraining offers about a hundred times as many jets as our largest labeled sample. We have not tested this explanation. If it is right,
-fine-tuning repairs common mistakes first and rare ones last.
+separation of bottom from charm, the lead of the detailed labels is large at every size of the labeled sample that we
+tested (appendix~\ref{app:charm}). Even the largest of these samples is about a hundred times smaller than the pretraining sample, in which the network with detailed
+labels was asked for this distinction all along.
 
 This helps to reconcile our results with the view that the choice of objective hardly matters once a network is fine-tuned. A study of images reached
 this conclusion for a range of losses~\cite{kornblith}, and the two networks that were compared for Sophon++ also performed similarly after fine-tuning on
@@ -22,7 +21,7 @@ charm rejection shows that networks with similar scores can still differ by a la
 
 Other comparisons of labels with self-supervised pretraining fit into the same picture. On top tagging, labels came out ahead when many labeled jets
 were available for fine-tuning~\cite{hepjepa,objectives}, and for images their lead was found to grow with the detail of the classes that the
-test asks for~\cite{cole}. Our test with \Kfull{} classes is of this kind. The reason that we gave for the opening angle has also been given for the decay angle of
+test asks for~\cite{cole}. Our test with \Kfull{} classes is of this kind. The reason that we gave for the angle between two quarks has also been given for the decay angle of
 polarized $W$ bosons, namely that a network pretrained on classes is not rewarded for keeping an angle that does not help to tell the classes
 apart~\cite{wpolpretrain}.
 

@@ -19,7 +19,7 @@ This needs no labels and can therefore use recorded collisions. A third possibil
 decay and not only its name, and Sophon++ uses them by training a network to match each jet to the particles it came from~\cite{sophonpp}.
 
 It is difficult to learn from published networks which of these questions is the best one to ask, because the networks also differ in their jets, their architecture and the
-length of their training. Two studies avoid this. Sophon++ was compared with a network that had the same architecture and the same jets but only labels. Matching
+length of their training. Two recent studies avoid this. Sophon++ was compared with a network that had the same architecture and the same jets but only labels. Matching
 did not change the accuracy on the \Kfull{} classes, yet it made properties that vary within a class, such as the angle between two quarks, easier
 to read from the network. The other study pretrained one architecture on the ten classes of JetClass by classification, by generating jets and by predicting
 hidden particles, and judged the results after fine-tuning by top tagging and by the generation of jets~\cite{objectives}. With many labeled jets, classification did best in top
@@ -34,6 +34,6 @@ from charm, and end with what no label names, which is the angle between two qua
 We find that the objective of the pretraining decides what a network can tell apart later, and that the usual measures hide this. After
 fine-tuning on many labeled jets, the models with detailed and with coarse labels lie about \VTxFtGapWord{} percentage points apart in accuracy and do not differ significantly on two standard
 benchmarks. Yet when both keep nine out of ten bottom jets, the model with coarse labels accepts \mean{\VBigRatioFtBbFullCoarse} times as much charm. The
-model that was pretrained without labels falls behind both in accuracy and in this separation. It nevertheless knows the angle between two quarks better than any model pretrained on
-labels alone, and detailed labels are of no help there.
+model that was pretrained without labels falls behind both in accuracy and in this separation. It nevertheless knows the angle between two quarks and the mass of a jet better than any model pretrained on
+labels alone, and for these two detailed labels are no better than coarse ones.
 \pending{what matching adds to detailed and to coarse labels}

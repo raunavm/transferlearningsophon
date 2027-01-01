@@ -2,8 +2,7 @@
 \section{Recognizing the decay}\label{sec:decay}
 
 Most jet networks are built to name the decay behind a jet. We begin with this task, because it is the one the labels themselves pose, and ask
-every model which of the \Kfull{} decays of JetClass-II produced a given jet. All models learn the answer from the same labeled jets, none of which
-they saw in pretraining. At first the network stays frozen and only an attentive probe on its particle tokens is trained, so that the result
+every model which of the \Kfull{} decays of JetClass-II produced a given jet. At first the network stays frozen and only an attentive probe on its particle tokens is trained, so that the result
 shows what pretraining has left in the network. Then the whole network is trained further. The same architecture trained from scratch tells us how
 much the labeled jets can teach without any pretraining.
 

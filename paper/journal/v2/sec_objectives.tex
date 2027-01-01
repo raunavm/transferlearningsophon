@@ -70,20 +70,20 @@ best that it can reach (appendix~\ref{app:matching}).
 \paragraph{No labels.}
 The self-supervised model never sees a label. We hide \VSslMaskPct\% of the particles of each jet, and the network has to predict them from the
 others. This is masked particle modeling~\cite{mpm}, and we follow its second version~\cite{mpmtok}. The particle-attention blocks see only the
-visible particles, and a decoder turns their output into a vector $\mathbf d_m$ for each hidden particle $m$. From $\mathbf d_m$, one small
+visible particles, and a decoder turns their output into a vector $\mathbf d_a$ for each hidden particle $a$. From $\mathbf d_a$, one small
 network predicts the type and charge of the particle. Another, $\mathbf v$, predicts seven further features, which are its transverse momentum, its two angular
 distances from the jet axis, and its two displacements with their uncertainties. We map each of them to a standard normal distribution and collect them in
-the vector $\mathbf z_m$.
+the vector $\mathbf z_a$.
 
-The visible particles do not determine the hidden ones, so a single best guess of $\mathbf z_m$ would be a poor target. Flow
-matching~\cite{lipman} trains $\mathbf v$ to describe the whole distribution of possible values instead. We mix $\mathbf z_m$ with standard normal noise
-$\boldsymbol\xi_m$ to $\mathbf z_m^{(s)}=(1-s)\,\mathbf z_m+s\,\boldsymbol\xi_m$, where the share $s$ of the noise is drawn at random between zero and one for
-each particle and written $s_m$, and ask $\mathbf v$ for the direction from the particle to the noise,
+The visible particles do not determine the hidden ones, so a single best guess of $\mathbf z_a$ would be a poor target. Flow
+matching~\cite{lipman} trains $\mathbf v$ to describe the whole distribution of possible values instead. We mix $\mathbf z_a$ with standard normal noise
+$\boldsymbol\xi_a$ to $\mathbf z_a^{(\rho)}=(1-\rho)\,\mathbf z_a+\rho\,\boldsymbol\xi_a$, where the share $\rho$ of the noise is drawn at random between zero and one for
+each particle and written $\rho_a$, and ask $\mathbf v$ for the direction from the particle to the noise,
 \begin{equation}
-  L_{\mathrm{mask}}=\frac{1}{|\mathcal H|}\sum_{m\in\mathcal H}\left[\frac17\left|\mathbf v\big(\mathbf z_m^{(s_m)},s_m,\mathbf d_m\big)-(\boldsymbol\xi_m-\mathbf z_m)\right|^2
-  +\VSslIdWeight\,C_m\right].\label{eq:masked}
+  L_{\mathrm{mask}}=\frac{1}{|\mathcal H|}\sum_{a\in\mathcal H}\left[\frac17\left|\mathbf v\big(\mathbf z_a^{(\rho_a)},\rho_a,\mathbf d_a\big)-(\boldsymbol\xi_a-\mathbf z_a)\right|^2
+  +\VSslIdWeight\,C_a\right].\label{eq:masked}
 \end{equation}
-Here $\mathcal H$ is the set of hidden particles in the batch, and $C_m$ is the cross-entropy for the type and charge of particle $m$. The class-attention
+Here $\mathcal H$ is the set of hidden particles in the batch, and $C_a$ is the cross-entropy for the type and charge of particle $a$. The class-attention
 blocks take no part in this objective and keep their random weights (appendix~\ref{app:masked}).
 
 \paragraph{A mass target.}

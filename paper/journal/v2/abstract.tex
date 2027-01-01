@@ -5,6 +5,6 @@ with detailed labels, with coarse labels that ignore quark flavor, with either o
 without labels by predicting hidden particles. After fine-tuning on many labeled jets, detailed and coarse labels lead to accuracies about
 \VTxFtGapWord{} points apart and to no significant difference on standard benchmarks. But when jets with bottom quarks are selected, the network pretrained
 on coarse labels lets \mean{\VBigRatioFtBbFullCoarse} times as many charm jets pass. The network pretrained without labels is less accurate and lets even more
-pass, yet it knows the angle between two quarks better than those pretrained on labels alone. \pending{what matching adds} Pretraining thus decides
+pass, yet it knows the angle between two quarks and the mass of a jet better than those pretrained on labels alone. \pending{what matching adds} Pretraining thus decides
 what a network can distinguish, and its overall accuracy does not reveal this. Labels should name the distinctions that later tasks need, and a pretrained network
 should be tested on the distinction for which it will be used.
