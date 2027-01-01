@@ -5028,3 +5028,7 @@ render-checkpoint-72ef33b-raunav,2027-01-01T09:33Z,running,"draft 5 of the new p
 mtx2-tests-wr1-72ef33b-raunav,2027-01-01T09:33Z,running,text after the correction of the mass output,experiments/MTX/k8s/v2/tests/job-mtx2-tests-wr1-72ef33b-raunav.yaml
 render-checkpoint-b2ea340-raunav,2027-01-01T09:36Z,running,"draft 5 of the new paper, auxiliary mass regression",experiments/FIGS/k8s/job-render-checkpoint-b2ea340-raunav.yaml
 mtx2-tests-ws1-b2ea340-raunav,2027-01-01T09:36Z,running,auxiliary only for the mass regression,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ws1-b2ea340-raunav.yaml
+render-checkpoint-cdbccb4-raunav,2027-01-01T09:41Z,running,"PDF of the paper (masked particle modeling named)",experiments/FIGS/k8s/job-render-checkpoint-cdbccb4-raunav.yaml
+mtx2-r16q1gen-s3-a100-raunav,2027-01-01T09:52Z,running,"Sophon++ r16q1gen-s3, waiting copy after its V100 node was drained (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-a100-raunav.yaml
+mtx2-r16q1gen-s3-a100opp-raunav,2027-01-01T09:52Z,running,"Sophon++ r16q1gen-s3, waiting copy after its V100 node was drained (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-a100opp-raunav.yaml
+mtx2-r16q1gen-s3-gpu-raunav,2027-01-01T09:52Z,running,"Sophon++ r16q1gen-s3, waiting copy after its V100 node was drained (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-r16q1gen-s3-gpu-raunav.yaml
