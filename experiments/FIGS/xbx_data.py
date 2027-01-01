@@ -34,8 +34,8 @@ def _runs(name: str) -> list[str]:
 
 
 def class_models() -> list[str]:
-    """The paper's runs, the third flavor-boundary runs and the untrained networks."""
-    return _runs("v2_paper_runs.txt") + _runs("v2_flav_runs.txt") + list(INIT)
+    """The paper's runs and the third flavor-boundary runs. The networks with random weights are evaluated on the mean particle token only."""
+    return _runs("v2_paper_runs.txt") + _runs("v2_flav_runs.txt")
 
 
 def pooled_models() -> list[str]:
@@ -98,7 +98,7 @@ def check(data: pathlib.Path) -> None:
                 if d["model"] != name or pooled != ("/class/" not in rel):
                     bad.append(f"{rel}: {d['model']}, read-out {d.get('readout')}")
                 heads = v.get("head") or []
-                if ("/class/" in rel and not name.startswith("init")) != (len(heads) == 3):
+                if ("/class/" in rel) != (len(heads) == 3):
                     bad.append(f"{rel}: {len(heads)} trainings of the classifier")
                 got = (v["window"], v["n_sig_in_window"], v["n_qcd_in_window"], v["n_train_per_class"], v["eps_b_star"])
                 if any((r["n_s"], r["n_b"]) != got[1:3] for r in [v["linear"], *heads]):
@@ -107,6 +107,10 @@ def check(data: pathlib.Path) -> None:
             if got != ref or got[3] != n:
                 bad.append(f"{rel}: window, test jets, training jets {got}, not {ref} with {n}")
         for m in pooled_models():
+            if m in INIT:               # the running averages of their normalization are recomputed (app:probes)
+                if (c := read(f"{ROOT}/pooled/{s}/{m}.json")["checkpoint"]) != "init_bn":
+                    bad.append(f"{s} {m}: checkpoint {c}, not init_bn")
+                continue
             a, b = (read(f"{ROOT}/{k}/{s}/{m}.json").get("checkpoint_sha256") for k in ("class", "pooled"))
             if a != b:
                 bad.append(f"{s} {m}: the two tokens come from different networks")

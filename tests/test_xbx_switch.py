@@ -62,7 +62,7 @@ def _edit(p: pathlib.Path, change) -> None:
 def test_the_repository_holds_the_present_study_whole_or_not_at_all():
     there = [p for p in XD.products() + XD.ssl_products() if (DATA / p).exists()]
     assert not there or not XD.missing(DATA)
-    assert len(XD.class_models()) == 33 and len(XD.pooled_models()) == 20 and len(XD.products()) == 2 * (33 + 20 + 3) + 2
+    assert len(XD.class_models()) == 30 and len(XD.pooled_models()) == 20 and len(XD.products()) == 2 * (30 + 20 + 3) + 2
 
 
 def test_one_missing_file_keeps_every_number_of_the_first_study(both):

@@ -56,7 +56,7 @@ def write(data: pathlib.Path, scale: float = SCALE) -> list[pathlib.Path]:
         for m in XD.pooled_models():
             old = f"meantoken/xbx/{s}/{m}.json"
             doc = read(old if (data / old).exists() else f"xbx_v5/{s}/{m}.json")
-            new[f"{XD.ROOT}/pooled/{s}/{m}.json"] = {**_fit(doc, s, m, scale), "readout": "pooled (test)"}
+            new[f"{XD.ROOT}/pooled/{s}/{m}.json"] = {**_fit(doc, s, m, scale), "readout": "pooled (test)", **({"checkpoint": "init_bn"} if m in XD.INIT else {})}
         for m in [pathlib.Path(p).stem for p in XD.ssl_products() if f"/{s}/" in p]:
             old, rel = f"xbx_ssl_v5/{s}/{m}.json", f"{XD.ROOT}/ssl/{s}/{m}.json"
             if (data / old).exists() and not (data / rel).exists():

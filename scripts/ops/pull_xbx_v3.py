@@ -25,7 +25,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "experiments/FIGS"))
 import xbx_data as XD  # noqa: E402
 
-FITS, SCRATCH, STAGE = "/data/results/eval/xbx_v3/fits", "/data/results/xbx/scratch_v3", "/data/xbx/v3"
+FITS, FITS_INIT, SCRATCH, STAGE = "/data/results/eval/xbx_v3/fits", "/data/results/eval/xbx_v3/initbn/fits", "/data/results/xbx/scratch_v3", "/data/xbx/v3"
 MANIFEST = ("batch_size", "ft_seed", "gpu_device_name", "init", "lr", "lr_schedule", "epochs", "weight_decay", "n_train",
             "node_name", "repo_commit")
 EPOCHS = 50
@@ -37,7 +37,7 @@ def sources() -> dict[str, str]:
     for rel in XD.products() + XD.ssl_products():
         _, kind, *rest = rel.split("/")
         if kind in ("class", "pooled", "ssl"):
-            out[rel] = "/".join([FITS, "pooled" if kind == "ssl" else kind, *rest])
+            out[rel] = "/".join([FITS_INIT if rest[-1].startswith("init") else FITS, "pooled" if kind == "ssl" else kind, *rest])
         elif kind == "scratch":
             out[rel] = f"{SCRATCH}/{rest[0]}/{rest[1].removesuffix('.json')}/endpoints.json"
     return out

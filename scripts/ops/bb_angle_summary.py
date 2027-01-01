@@ -37,6 +37,8 @@ for readout in ("pooled", "class"):
         if not fs:
             continue
         ds = [json.loads(f.read_text()) for f in fs]
+        if name == "untrained" and {d["checkpoint"] for d in ds} != {"init_bn"}:
+            raise SystemExit(f"FATAL: {readout} {name}: not the networks with recomputed running averages")
         sha |= {d["labels_sha256"] for d in ds}
         runs[name] = {"models": [f.stem for f in fs], "accuracy": [d["accuracy"] for d in ds], "within_one_bin": [d["within_one_bin"] for d in ds],
                       "distance": [distance(d["confusion"])[0] for d in ds], "distance_sd": [distance(d["confusion"])[1] for d in ds]}
