@@ -40,7 +40,7 @@ spec:
           [ "${USED}" -le 90 ] || { echo "FATAL: /data at ${USED}%"; exit 42; }
           python3 experiments/FT/gpu_probe.py || { sleep 120; exit 43; }
           T0=$(date +%s)
-          export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
+          export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
           python3 experiments/EVAL/extract_v2.py --run-dir ${RUN_DIR} --rung none --num-classes 0 --num-reg 0 --checkpoints init \
             --data-config configs/data/JetClassII_massreg.yaml --max-jets 0 --feature-classes --prefix-features 2000000000 --head-prefix 0 \
             --no-anomaly-rows --diag-stride 0 --data-test /data/finetune/jc2_bal/test.parquet --out /workspace/out || exit 1
@@ -49,8 +49,8 @@ spec:
           mkdir -p ${DEST}; for F in $(ls | grep -v -x -e features.npy -e manifest.json) manifest.json; do cp ${F} ${DEST}/; done
           echo "PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unknown)"; echo "POOLED X ${MODEL} COMPLETE $(( $(date +%s) - T0 )) s"
         resources:
-          requests: { memory: "32Gi", cpu: "2", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
-          limits:   { memory: "32Gi", cpu: "2", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+          requests: { memory: "19Gi", cpu: "1", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
+          limits:   { memory: "19Gi", cpu: "1", nvidia.com/gpu: "1", ephemeral-storage: "20Gi" }
         volumeMounts:
         - { name: data, mountPath: /data }
         - { name: dshm, mountPath: /dev/shm }
