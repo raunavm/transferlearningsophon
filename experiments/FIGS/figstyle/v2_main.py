@@ -114,11 +114,11 @@ def v2_style() -> None:
     S.use_style5(simplify=True)
 
 
-def _heading(fig, top: float, text: str, x: float = 0.5) -> None:
-    """A bold heading over the rows of panels that belong together, its top edge top cm from the figure's top, centred
+def _heading(fig, top: float, text: str, x: float = 0.5, weight: str = "bold") -> None:
+    """A heading over the rows of panels that belong together, its top edge top cm from the figure's top, centred
     at the share x of the width."""
     fig.text(x, 1 - top / (fig.get_figheight() / S.CM), text, ha="center", va="top", fontsize=S.LABEL_PT5,
-             fontweight="bold")
+             fontweight=weight)
 
 
 # ------------------------------------------------------------------ ledger 37, 1.1: the one source of every bar
@@ -838,7 +838,7 @@ def _boundary(path: pathlib.Path, rows: list) -> None:
     axes, raxes, vals = [], [], [10 ** 0.25]                        # room above 1: its label clear of the curve panel
     for (heading, panels, nets, refs), top in zip(rows, tops):
         if heading:
-            _heading(fig, top - head, heading)
+            _heading(fig, top - head, heading, weight="normal")
         for k, (title, docs, *own) in enumerate(panels):
             n, f = own or (nets, refs)
             ax, rx, v = _pair_curves(fig, left + k * (w + gap), top + leg_of(nets) + 0.6, w, h, rh, docs, BBCC, nets=n,
