@@ -303,9 +303,9 @@ OBJ_KEY = "X_qq"                         # the jet of Fig. 1 whose empty circles
 OBJ_MASK, OBJ_SEED = 0.4, 1              # the share of the particles that are masked, and the random draw that is shown
 OBJ_QUARK = {1: "$q$", -1: r"$\bar q$"}   # by particle code
 OBJ_RED = V2_SERIES_SSL                  # the masked particles, in the color of the self-supervised model
-OBJ_JET = ("#E4EAF1", "#6F87A3")         # fill and outline of the networks that read jets, and of their vectors
-OBJ_GEN = ("#F2EDE1", "#A39878")         # the same for the generator-level particles
-OBJ_PAIR = ("#DCDCDC", "#8C8C8C")        # the matching pairs
+OBJ_JET = ("#E6E6E6", "#555555")         # fill and outline of the networks that read jets, and of their vectors: plain gray
+OBJ_GEN = ("#CFE3E4", "#1F6F78")         # the same for the generator-level particles, which are drawn in the second color
+OBJ_PAIR = ("#CDCDCD", "#8C8C8C")        # the matching pairs
 OBJ_EDGE = "#B0B0B0"                     # outline of the discs and of the other pairs
 OBJ_R, OBJ_STACK = 0.76, (0.07, 0.14)    # cm: radius of a disc, and the offsets of the discs behind it
 OBJ_NET = (1.56, 1.96, 1.32)             # cm: length of a network, its height at the wide and at the narrow end
@@ -388,7 +388,7 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
         line((x_disc + r, y), (x_net, y))
         network(x_net, y, words, look)
     for p in jet["products"]:
-        ax.scatter(x_disc + sc * p["x"], up + sc * p["y"], s=22, color=FIG1_PARTICLE, linewidths=0, zorder=4)
+        ax.scatter(x_disc + sc * p["x"], up + sc * p["y"], s=22, color=OBJ_GEN[1], linewidths=0, zorder=4)
         text(x_disc + sc * p["x"], up + 0.3, OBJ_QUARK[p["pid"]])
     particles(x_disc, low, slice(None), color=FIG1_PARTICLE, linewidths=0, zorder=4)
     line((x_net + length, low), (x_b, low), head=False)
