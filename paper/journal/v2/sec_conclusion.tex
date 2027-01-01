@@ -6,7 +6,8 @@ has to answer in pretraining leaves a mark that even fine-tuning on almost a mil
 many classes shows only a faint trace of this, and the standard benchmarks show hardly any. It becomes plain when one asks for a single distinction that the objective did or did
 not contain, such as the one between bottom and charm.
 
-Detailed labels prepared the network best for naming a decay and for separating bottom from charm. They did not help with the angle between two quarks, which no
+For naming a decay and for separating bottom from charm, detailed labels prepared the network better than coarse ones, and coarse ones better than none. Detail in the labels
+did not help with the angle between two quarks, which no
 label names and which a network pretrained without labels knows better. Neither kind of pretraining therefore replaces the other. The particles that a simulation generates contain
 the answers to both kinds of questions, and matching jets to them is one way to put these into a single objective.
 \pending{whether matching succeeds in this for detailed and for coarse labels}

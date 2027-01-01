@@ -34,8 +34,8 @@ question is whether this gain depends on the detail of the labels, or whether \K
 The detector and the soft particles of other collisions blur the measured mass of a jet. We ask how well the frozen networks can correct it, by
 training a small network to predict the mass that the same jet had before the detector simulation (equation~\eqref{eq:resolution}).
 \pending{mass resolution of all six models from the mean particle token} An objective can also ask for the mass directly, as the mass
-target of section~\ref{sec:objectives} does. Read from the class token, the resolution of the model with \Kcoarse{} classes is
-\VResMlpCoarse\% without this target and \VResMlpCoarseMass\% with it. Asking for the mass thus brings it into the network, but it does not raise the accuracy
+target of section~\ref{sec:objectives} does. In a separate test that reads the class token, the resolution of the model with \Kcoarse{} classes
+is \VResMlpCoarse\% without this target and \VResMlpCoarseMass\% with it. Asking for the mass thus brings it into the network, but it does not raise the accuracy
 after fine-tuning (appendix~\ref{app:massresults}).
 
 \paragraph{A decay without a class.}
