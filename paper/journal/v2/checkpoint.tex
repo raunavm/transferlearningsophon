@@ -1,8 +1,7 @@
-% The rewritten paper, draft (PI 2026-11-24/25, LEDGER 26-31). Class and page layout as paper/journal/main.tex.
-% Every number is a macro of tables/numbers.tex or tables/results_generated.tex, or a cell of a table of tables/,
-% all written by experiments/FIGS/mlst_v2_tables.py from the paper's build, which stops when a clause of the text
-% has no passing tested row. Build: scripts/build_render_job.py --checkpoint. The five main figures are drawn by
-% the figure code into figures/; a figure not there yet prints a labelled box.
+% The paper (structure and text of January 2027, written new: LEDGER 1 Jan 2027). Every number is a macro of tables/numbers.tex or
+% tables/results_generated.tex, or a cell of a table of tables/, all written by experiments/FIGS/mlst_v2_tables.py from the data.
+% The text's own numbers and the checks of its statements: experiments/FIGS/v2_text.py. Results still awaited: experiments/FIGS/gen_third.py.
+% Build: scripts/build_render_job.py --checkpoint. A figure not there yet prints a labelled box.
 \documentclass[12pt]{article}
 \usepackage{flafter}
 \usepackage[a4paper,textwidth=15cm,top=2.5cm,bottom=2.5cm]{geometry}
@@ -60,7 +59,6 @@
 \input{tables/results_generated}
 \input{tables/numbers}
 \input{captions}
-\ifdefined\VSslName\input{ssl_cases}\fi
 
 % A figure by its name: figures/<name>.pdf when the figure code has drawn it, a labelled box until then.
 \NewDocumentCommand{\vfig}{O{\linewidth} m}{%
@@ -69,11 +67,7 @@
   \vfigtail}
 \NewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
 
-\ifdefined\VSslName
 \title{Pretraining objectives for\\jet representation learning}
-\else
-\title{Label granularity in supervised pretraining\\for jet tagging}
-\fi
 \author{} % Author names and affiliations to be supplied.
 \date{}
 
@@ -82,22 +76,24 @@
 \begin{abstract}
 \noindent\input{abstract}
 
-\medskip\emergencystretch=2em\noindent\textit{Keywords}: \ifdefined\VSslName pretraining objectives, representation learning, self-supervised learning,
-label granularity, jet tagging, foundation models, particle physics\else supervised pretraining, label granularity, jet tagging,
-transfer learning, foundation models, particle physics\fi
+\medskip\emergencystretch=2em\noindent\textit{Keywords}: pretraining objectives, representation learning, self-supervised learning,
+label granularity, jet tagging, foundation models, particle physics
 \end{abstract}
 
-\input{intro}
-\input{related}
-\input{methods}
-\input{results}
-% the last figure of the results may stand at the top of a page of the discussion (user 2026-12-21: no half-empty page)
+\input{sec_intro}         % 1
+\input{sec_objectives}    % 2, figure 1, table 1
+\input{sec_tests}         % 3
+\input{sec_decay}         % 4, figure 2, table 2
+\input{sec_flavor}        % 5, figure 3
+\input{sec_unnamed}       % 6, figure 4
+\input{sec_labels}        % 7, figure 5
+% the last figure of the results may stand at the top of a page of the discussion
 \let\OrigFloatBarrier\FloatBarrier
 \let\FloatBarrier\relax
-\input{discussion}
+\input{sec_discussion}    % 8
 \let\FloatBarrier\OrigFloatBarrier
 \par\goodbreak
-\input{conclusion}
+\input{sec_conclusion}    % 9
 
 \FloatBarrier
 \input{endmatter}
@@ -119,7 +115,10 @@ transfer learning, foundation models, particle physics\fi
 \RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
 \renewcommand{\topfraction}{0.96}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.82}
-\input{appendix}
+\input{app_symbols}   % A, symbols and label sets
+\input{app_training}  % B, data, training of every objective, tests, uncertainties
+\input{app_results}   % C, further results
+\input{app_published} % D, published networks
 
 \let\FloatBarrier\OrigFloatBarrier
 \clearpage

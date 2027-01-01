@@ -29,6 +29,7 @@ import make_tables as MT  # noqa: E402
 import rev35_stats as RV  # noqa: E402
 import v2_sizes as SZ  # noqa: E402
 import v2_ssl as SS  # noqa: E402
+import v2_text as VT  # noqa: E402
 import v2_checks as CK  # noqa: E402
 import v2_readouts as RO  # noqa: E402
 import xbx_data as XD  # noqa: E402
@@ -1750,6 +1751,8 @@ def main() -> int:
     rv_files, rv_macros = RV.build()
     out.update(rv_files)
     out["numbers.tex"] += rv_macros
+    # the numbers of the text of January 2027 and the checks of its statements (the build stops when one fails)
+    out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in VT.macros(data).items())
     out["rev35.txt"] = "\n".join(got["rev35"]) + "\n"
     out["pairs_rej50.csv"] = got["rej50_csv"]
     out["pairs_rej90.csv"], out["pairs_rej90_runs.csv"] = got["rej90_csv"], got["rej90_runs_csv"]
