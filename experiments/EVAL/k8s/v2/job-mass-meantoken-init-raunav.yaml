@@ -40,7 +40,7 @@ spec:
           export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
           IDX=${JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}
           MODELS=(init-s1 init-s2 init-s3)
-          MODEL=${MODELS[${IDX}]}; OBS=/data/results/eval/v2_pooled_bal/${MODEL}/jc2bal/test/init; FEAT=${OBS}
+          MODEL=${MODELS[${IDX}]}; OBS=/data/results/eval/v2_pooled_bal/${MODEL}/jc2bal/test/init_bn; FEAT=${OBS}
           OUT=/data/results/eval/atlas_res_meantoken
           if [ -f ${OUT}/${MODEL}.json ]; then
             echo "${MODEL} done"
