@@ -307,10 +307,10 @@ OBJ_JET = ("#E4EAF1", "#6F87A3")         # fill and outline of the networks that
 OBJ_GEN = ("#F2EDE1", "#A39878")         # the same for the generator-level particles
 OBJ_PAIR = ("#DCDCDC", "#8C8C8C")        # the matching pairs
 OBJ_EDGE = "#B0B0B0"                     # outline of the discs and of the other pairs
-OBJ_R, OBJ_STACK = 0.8, (0.09, 0.18)     # cm: radius of a disc, and the offsets of the discs behind it
-OBJ_NET = (1.6, 1.96, 1.32)              # cm: length of a network, its height at the wide and at the narrow end
-OBJ_CELL = (1.0, 0.66)                   # cm: width and height of a cell
-OBJ_GAP, OBJ_SEP = 0.34, 0.12            # cm: length of the short arrows; distance of the vectors from the matrix
+OBJ_R, OBJ_STACK = 0.76, (0.07, 0.14)    # cm: radius of a disc, and the offsets of the discs behind it
+OBJ_NET = (1.56, 1.96, 1.32)             # cm: length of a network, its height at the wide and at the narrow end
+OBJ_CELL = (0.97, 0.66)                  # cm: width and height of a cell
+OBJ_GAP, OBJ_SEP = 0.32, 0.12            # cm: length of the short arrows; distance of the vectors from the matrix
 OBJ_BATCH = ("1", "2", "3", None, "N")   # the jets of the batch, None for the dots
 
 
