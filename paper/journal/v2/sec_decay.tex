@@ -1,7 +1,8 @@
 % Section 4. Numbers: tables/numbers.tex; the statements are checked by experiments/FIGS/v2_text.py.
 \section{Jet classification}\label{sec:decay}
 
-We begin with the classification of jets into the \Kfull{} classes of JetClass-II, which is the task most closely related to supervised pretraining. We first compare the
+We begin with the classification of jets into the \Kfull{} classes of JetClass-II, which is the task most closely related to supervised pretraining. It is also the pretraining
+task of the model with \Kfull{} classes, which therefore has an advantage in this comparison. We first compare the
 models with frozen weights, where an attentive probe measures the information that is available directly after pretraining. We then compare them after fine-tuning, which
 shows how much of the remaining differences can be removed with labeled jets.
 
@@ -12,13 +13,14 @@ Figure~\ref{fig:accuracy}(a) shows the accuracy of the frozen networks. The mode
 pretrained on \Kcoarse{} classes, whose accuracy is lower by about \VTxAttnGapWord{} percentage points. The self-supervised model is significantly less accurate than both
 supervised models, but it is far more accurate than a network with random weights.
 
-The accuracy of the model pretrained on \Kcoarse{} classes is high in view of the information that is missing from its labels. These labels do not specify the flavors of
+The model pretrained on \Kcoarse{} classes reaches an accuracy of \VTxAttnCoarse\%, although much of the information that is needed for this task is missing from its labels. These labels do not specify the flavors of
 quarks or distinguish electrons from muons, while most of the \Kfull{} classes have a counterpart that differs only in such details. The particle tokens of this
 model must therefore contain information that was not required by its pretraining objective. Much less of this information is available in the class token, from which the network
 predicts its pretraining labels. When a linear probe is trained on the class token, the accuracy of the model with \Kcoarse{} classes is \VDLpJcTwoCoarse{} points
 lower than that of the model with \Kfull{} classes (appendix~\ref{app:readouts}). Similar behavior has been observed for images, where details that are
 missing from the final output of a network are still present in earlier layers~\cite{zhao}, and for jets, where the particle tokens retained much of the
-information about classes that had been left out of pretraining~\cite{superjepa}. The following comparisons of frozen networks are therefore based on the particle tokens.
+information about classes that had been left out of pretraining~\cite{superjepa}. The following comparisons of frozen networks are based on the particle tokens, which retain this information and are trained by every
+objective.
 
 Fine-tuning reduces the differences between the models but does not change their order, as shown in figure~\ref{fig:accuracy}(b). With the largest sample of labeled jets, the
 model pretrained on \Kcoarse{} classes is about \VTxFtGapWord{} points less accurate than the model pretrained on \Kfull{} classes, and the accuracy of the self-supervised
@@ -31,27 +33,32 @@ A possible reason for the lower accuracy of the self-supervised model is that it
 alone does not explain the result on JetClass, where the model with \Kcoarse{} classes remains significantly more accurate than the self-supervised model even if its own
 class-attention blocks are replaced by randomly initialized ones before fine-tuning (appendix~\ref{app:fresh}).
 
-The benefit of pretraining is largest when only a small number of labeled jets is available, as was also found in earlier studies of jets~\cite{mpmtok,objectives}.
+The benefit of pretraining is largest when only a small number of labeled jets is available, as was also found in earlier studies of masked particle modeling~\cite{mpmtok} and of
+classification~\cite{objectives}.
 Figure~\ref{fig:accuracy}(d,e) shows the accuracy after fine-tuning as a function of the number of labeled jets. With only \VSzSmallestNum{} labeled jets of JetClass-II, the
 model with \Kcoarse{} classes is \absmean{\VSzJcTwoCoarseFullSmallest} points less accurate than the model with \Kfull{} classes, and this difference decreases steadily as the
 sample grows. Most of the accuracy that is lost by pretraining on coarse labels can therefore be recovered with a large labeled sample, but not with a small one. Small labeled
-samples are also the case in which self-supervised pretraining is expected to be most useful, because it reduces the need for labels. \pending{accuracy after
-fine-tuning on fewer labeled jets for the self-supervised model and for both models with matching}
+samples are also the case in which self-supervised pretraining is expected to be most useful, because it reduces the need for labels. With \VSzSmallestNum{} labeled jets of JetClass, it
+indeed improves the accuracy by about \VSzJcOneSslGain{} points compared with training from scratch, and the improvement is significant for every size of the labeled sample on both datasets. The
+self-supervised model nevertheless remains significantly less accurate than the model with \Kcoarse{} classes, even for the smallest samples. In this case, the random initial weights of its class-attention blocks may
+contribute to the difference, since the accuracy of the model with \Kfull{} classes for \VSzSmallestNum{} labeled jets of JetClass-II also decreases by about one third when these blocks are
+reinitialized (appendix~\ref{app:fresh}). \pending{accuracy after fine-tuning on fewer labeled jets for both models with matching}
 
-The effect of matching jets to their generated particles may depend on the labels with which it is combined. The \Kfull{} classes already specify the decay, and the
+The effect of matching jets to their generator-level particles may depend on the labels with which it is combined. The \Kfull{} classes already specify the decay, and the
 authors of Sophon++ found that matching does not change the accuracy on these classes~\cite{sophonpp}. The \Kcoarse{} classes do not specify the flavors of the
-quarks, whereas the generated particles do. In computer vision, an additional objective that distinguishes individual examples was found to improve the recognition of
+quarks, whereas the generator-level particles do. In computer vision, an additional objective that distinguishes individual examples was found to improve the recognition of
 finer classes by networks trained on coarse labels~\cite{grafit,xucoarse,bukchin}. The accuracy of the model with \Kcoarse{} classes and matching therefore tests
-whether a network can learn from the generated particles what is missing from its labels. \pending{accuracy of both models with matching, frozen and fine-tuned}
+whether a network can learn from the generator-level particles what is missing from its labels. \pending{accuracy of both models with matching, frozen and fine-tuned}
 
 \providecommand{\TabBenchmarks}{\InputIfFileExists{tables/table_benchmarks}{}{\pending{table of the benchmarks}}}
 \TabBenchmarks
 
 Table~\ref{tab:benchmarks} compares the fine-tuned models on two public benchmarks, the separation of top quark jets from QCD jets and the separation of quark jets from gluon
-jets. The models pretrained on \Kfull{} and on \Kcoarse{} classes do not differ significantly on either benchmark. Pretraining on \Kfull{} classes leads to a significant
-improvement over training from scratch on both, but this improvement amounts to only a few tenths of a percentage point. Self-supervised pretraining does not improve on training from scratch,
-and its accuracy on top tagging is slightly but significantly lower. The learning rates were not optimized for these
-benchmarks.
+jets. The models pretrained on \Kfull{} and on \Kcoarse{} classes do not differ significantly on either benchmark. Pretraining on \Kfull{} classes leads to a significantly higher accuracy
+than training from scratch on both, but the gain is only about \VTxGainTop{} percentage points for top tagging and \VTxGainQg{} percentage points for quark--gluon discrimination. The self-supervised
+model is slightly but significantly less accurate than training from scratch on top tagging, and the two do not differ significantly on quark--gluon discrimination. An earlier study found a better background
+rejection on top tagging after masked particle modeling than after training from scratch~\cite{objectives}, so that this result may depend on the network and the training procedure. The learning
+rates were not optimized for these benchmarks.
 \pending{both models with matching on the two benchmarks}
 
 The small differences on these benchmarks can be understood from the tasks and from the information in the datasets. Each benchmark tests a single broad distinction, and neither

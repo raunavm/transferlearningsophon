@@ -37,8 +37,9 @@ between 80\% and 99\%. This factor is larger for tighter selections, in which fe
 Table~\ref{tab:light} shows the separation of QCD jets that contain a bottom quark from QCD jets that contain only gluons and light quarks. Only the set of \Kfull{} classes distinguishes the flavors of
 QCD jets. All other label sets considered here assign all QCD jets to a single class.
 
-The differences between the label sets are much smaller than for the separation of bottom and charm. After fine-tuning, the rejection of the model with \Kfull{} classes is about \VTaLightRatio{} times
-that of the model with \Kcoarse{} classes. The model with \Kcoarse{} classes, the self-supervised model and the network trained from scratch do not differ significantly. A likely reason is that
+The differences between the label sets are smaller than for the separation of bottom and charm. After fine-tuning, the rejection of the model with \Kfull{} classes is about \VTaLightRatio{} times
+that of the model with \Kcoarse{} classes. The model with \Kres{} classes, in which all QCD jets share a label, also has a significantly lower rejection than the model with \Kfull{} classes. The model
+with \Kcoarse{} classes, the self-supervised model and the network trained from scratch do not differ significantly at a signal efficiency of 90\%. A likely reason is that
 this task is easier, because light jets contain hardly any displaced tracks, whereas charm jets contain displaced tracks similar to those of bottom jets.
 
 \input{tables/table_light}
@@ -51,7 +52,9 @@ but these values are less precise because only 5{,}000 test jets of each type ar
 
 Table~\ref{tab:unnamed} gives the results for the opening angle and the jet mass for all label sets. More detailed labels do not improve the prediction of either quantity. With the mean particle token, the
 models with \Kres{} and \Kmid{} classes predict the opening angle significantly less accurately than the model with \Kcoarse{} classes, and no two label sets differ significantly in the resolution
-of the jet mass. The self-supervised model performs significantly better than all label sets for both quantities.
+of the jet mass. The self-supervised model has a significantly better mass resolution than all label sets. It predicts the correct interval of the opening angle significantly more often, but its prediction
+lies significantly less often within one interval of the correct one. Averaged over the test jets, the predicted interval differs from the correct one by \VTaAngleDistSsl{} intervals for the self-supervised
+model and by \VTaAngleDistLo{} to \VTaAngleDistHi{} intervals for the label sets, and none of these differences is significant.
 
 \input{tables/table_datasets}
 
@@ -61,7 +64,7 @@ of the jet mass. The self-supervised model performs significantly better than al
 
 \subsection{Size of the labeled sample}\label{app:sizes}
 Table~\ref{tab:sizes} gives the values shown in figure~\ref{fig:accuracy}(d,e) together with those of two additional label sets. The model with \Kres{} classes shows that combining all QCD jets in one class
-does not reduce the accuracy on JetClass-II significantly for any number of labeled jets. The model with \Kmid{} classes is significantly less accurate than the model with \Kfull{} classes for all numbers
+does not reduce the accuracy on JetClass-II significantly for any number of labeled jets. On this dataset, the model with \Kmid{} classes is significantly less accurate than the model with \Kfull{} classes for all numbers
 of labeled jets, and the difference is largest for small samples. Detailed pretraining labels are therefore most beneficial when only few labeled jets are available for fine-tuning.
 
 \input{tables/table_sizes}
@@ -72,15 +75,15 @@ from this token with a resolution of \VResMlpCoarseMass\% instead of \VResMlpCoa
 The prediction of the opening angle also improves, although this angle is not part of the pretraining objective. This can be explained by the relation between the two quantities, since jets of a given
 momentum have a larger mass when their decay products are further apart.
 
-The mass regression does not improve the classification performance. The mean of the models with mass regression is not higher than that of the models without it in any of the measurements of the accuracy, of
-the separation of bottom and charm, or of the two benchmarks. The effect of the mass regression is thus limited to the mass itself and to quantities that are closely related to it. Since only
+The mass regression does not improve the classification performance. In none of the measurements of the accuracy, of the separation of bottom and charm and of the background rejection on the benchmarks that are
+listed in the table is the mean of the models with mass regression higher than that of the models without it. The effect of the mass regression is thus limited to the mass itself and to quantities that are closely related to it. Since only
 \VMassRunsWord{} runs are available for each of these models, we do not quote the significance of the differences.
 
 \input{tables/table_masstarget}
 
 \subsection{Resonance decays}\label{app:resonanceresults}
-Table~\ref{tab:resonance} gives the signal efficiencies for both resonance decays. With the mean particle token, the label sets do not differ significantly from each other, and the self-supervised model has a
-lower efficiency than all of them. Differences between the label sets are found when a small network is trained on the class token. In this case, the models with \Kfull, \Kres{} and \Kmid{} classes perform
+Table~\ref{tab:resonance} gives the signal efficiencies for both resonance decays. With the mean particle token, no significant difference is found between the label sets, whose mean
+efficiencies lie within \VTaMeanSpan{} percentage points for each signal, and the self-supervised model has a lower efficiency than all of them. Differences between the label sets are found when a small network is trained on the class token. In this case, the models with \Kfull, \Kres{} and \Kmid{} classes perform
 significantly better than the model with \Kcoarse{} classes for both signals, including $X\to bs$, which is not contained in any of these label sets.
 
 The last row of the table gives the result of training the entire network from scratch on the same \VXbxNTrainMillion{} million signal and QCD jets. For both signals, the models with \Kfull{} and \Kres{} classes

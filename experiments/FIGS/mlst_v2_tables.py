@@ -205,8 +205,8 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
          r"Pretraining & Classes & $e$ and $\mu$ & and $X\to c\bar c$ & four quarks & QCD jets & Runs \\",
          r"\midrule", block("Classification"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
          row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"), *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
-         r"\midrule", block("Classification with matching"), *gen,
          *([r"\midrule", block("Masked particle modeling"), rf"\quad {SS.SSL_LABEL} & none & & & & & {ssl} \\"] if ssl else []),
+         r"\midrule", block("Classification with matching"), *gen,
          r"\midrule", block("Classification with mass regression"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
          r"\midrule", rf"Total &  &  &  &  &  & {total + ssl + n_gen} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(MODELS_CAPTION, "tab:models", b)
@@ -215,9 +215,10 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
 MODELS_CAPTION = (r"Summary of the pretrained models. The models are grouped by pretraining objective. The labels are based on the classes of JetClass-II, which describe decays of a heavy resonance $X$ "
                   r"and QCD jets. \CapNested{} \CapRandom{} The three sets listed below them also group most decays at random, but $X\to b\bar b$ and $X\to c\bar c$ always share a label. Their decays to "
                   r"four quarks share one label, are divided at random without separating decays that differ only in $b$ and $c$ quarks, or are divided according to whether they contain a $b$ quark. With "
-                  r"matching, the network is also trained to identify the generated particles of each jet, and with mass regression, it is also trained to predict the jet mass before the detector simulation. The columns in the middle "
+                  r"matching, the network is also trained to identify the generator-level particles of each jet, and with mass regression, it is also trained to predict the jet mass before the detector simulation. The columns in the middle "
                   r"consider pairs of classes that differ only in the stated feature and show whether all (check mark), none (dash) or a percentage of these pairs have different labels. The column for decays "
-                  r"to four quarks compares decays such as $b\bar bq\bar q$ and $c\bar cq\bar q$, where $q$ is a light quark. The last column gives the number of runs with different random seeds. Each "
+                  r"to four quarks considers only decays with $b$ and without $c$ quarks and compares each of them with the decay in which every $b$ is replaced by a $c$, for example $b\bar bq\bar q$ with "
+                  r"$c\bar cq\bar q$, where $q$ is a light quark. The column for electrons and muons does not include pairs that differ only in the decay of a $\tau$ lepton. The last column gives the number of runs with different random seeds. Each "
                   r"random grouping has one run, and the percentages are averages over the groupings.")
 
 
@@ -1823,7 +1824,7 @@ CAPTIONS = {
                      r"fraction of correctly classified jets, and the AUC is the area under the curve of signal efficiency against background efficiency, which is one for a perfect separation. The last two columns "
                      r"give the inverse of the background efficiency at signal efficiencies of 50\% and 30\%. Higher values are better for all of these quantities. Networks labeled as fine-tuned were pretrained on "
                      r"other jets, which are the \Kfull{} classes of JetClass-II for our network, and all others were trained on the benchmark alone. Our results are given as the mean $\pm$ one standard deviation over \CapRuns. The uncertainties of the published results are "
-                     r"derived from repeated trainings and are taken from the cited papers.",
+                     r"taken from the cited papers. They describe the variation between repeated trainings and do not all follow the same definition.",
 }
 LINEAR_PROBE = r"\textit{Linear probe on the"
 
@@ -1964,8 +1965,10 @@ PUBLISHED_CAPTION_BLOCKS = CAPTIONS["tab:published"]
 PUBLISHED_SINGLE_RUN = "kinematic inputs only"
 
 
-# this work's two rows, named shortly enough to stand on one line; the caption says what the fine-tuned one was pretrained on
-THIS_WORK = {"trained from scratch (this work)": "this work", r"fine-tuned from \Kfull{} classes (this work)": "this work, fine-tuned"}
+# rows of Table D1 under another name: this work's two, shortly enough to stand on one line (the caption says what the fine-tuned
+# one was pretrained on), and OmniLearned's, which were fine-tuned on each benchmark (arXiv 2510.24066, section IV)
+THIS_WORK = {"trained from scratch (this work)": "this work", r"fine-tuned from \Kfull{} classes (this work)": "this work, fine-tuned",
+             **{rf"OmniLearned-{x}~\cite{{omnilearned}}": rf"OmniLearned-{x}, fine-tuned~\cite{{omnilearned}}" for x in "lm"}}
 
 
 def published_blocks(tex: str) -> str:

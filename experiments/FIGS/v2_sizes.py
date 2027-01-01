@@ -199,6 +199,15 @@ def text_macros(S: Sizes) -> tuple:
     g, h = gap["jc2b", small], gap["jc2b", six]
     clause(f"jc2b: the 17 - 188 gap at N={small} is larger than at N={six}",
            None if g is None or h is None else (g[0], g[1] ** 2), None if g is None or h is None else (h[0], h[1] ** 2))
+    # section 4: the self-supervised model lies between training from scratch and the 17-class model at every size
+    for t, *_ in TASKS:
+        for n in S.sizes(t):
+            s, base, coarse = (S.records(t, n, k) for k in (SSL, "SCRATCH", "R16_Q1"))
+            ok = _complete(s, base, coarse)
+            clause(f"{t} N={n}: self-supervised above training from scratch", side(s) if ok else None, side(base) if ok else None, "above")
+            clause(f"{t} N={n}: self-supervised below 17 classes", side(s) if ok else None, side(coarse) if ok else None)
+            if (t, n) == ("jc1", small):
+                out["VSzJcOneSslGain"] = f"{test(side(s), side(base))[0]:.0f}" if ok else DRAFT_MACRO
     return out, lines, bad
 
 

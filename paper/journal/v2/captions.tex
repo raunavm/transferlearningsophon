@@ -1,11 +1,11 @@
 % Captions of every figure, and the sentences that several captions and tables share. Each sentence stands once, here.
 \newcommand{\CapSixRows}{Each row is a network with a different pretraining on JetClass-II. The \Kfull{} classes specify the decay of a heavy
 particle $X$ including the flavors of the quarks, or the type of a QCD jet, whereas the \Kcoarse{} classes do not distinguish
-quark flavors. With matching, the network is also trained to identify the generated particles from which each jet originated.
+quark flavors. With matching, the network is also trained to identify the simulated particles from which each jet originated.
 The self-supervised model is trained without labels by masked particle modeling, in which masked particles of a jet are predicted from the remaining ones.}
 \newcommand{\CapSixColors}{The colors denote the pretraining on JetClass-II as in the rows above.}
-\newcommand{\CapNested}{The \Kfull{} classes are all classes of JetClass-II. In the \Kres{} classes all QCD jets are combined, in the \Kmid{} classes electrons and muons are also combined and each decay is
-described only by its heaviest quark ($b$, $c$ or light), and in the \Kcoarse{} classes quark flavors are not distinguished.}
+\newcommand{\CapNested}{The \Kfull{} classes are all classes of JetClass-II. In the \Kres{} classes all QCD jets are combined, in the \Kmid{} classes electrons and muons are also combined and the quarks
+of each decay are described only by the flavor of the heaviest one ($b$, $c$ or light), and in the \Kcoarse{} classes quark flavors are not distinguished.}
 \newcommand{\CapRandom}{In the \VRandWord{} random groupings, denoted by \Kcoarse{} classes (random), the decays are assigned to \Kcoarse{}
 classes at random.}
 \newcommand{\CapSsl}{ The self-supervised model is trained without labels.}
@@ -69,7 +69,8 @@ are rotated such that the two decay products lie side by side. QCD jets originat
 jets contain no $b$, $c$ or $s$ quark. The rows below the jets give their labels in each set, and lines that join indicate
 labels that are merged. For the set of \Kmid{} classes, a plus sign is followed by further decays that have the same label.
 The symbol $q$ denotes an up or down quark and $\ell$ an electron or a muon. Only some of the classes are shown.}
-\newcommand{\CapFigValidation}{Validation accuracy during pretraining. Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The values cannot be compared between
+\newcommand{\CapFigValidation}{Validation accuracy during pretraining. Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The jets are weighted as in the training sample, whereas the other figures and tables
+use test jets with equal numbers of jets in each class as far as possible. The values cannot be compared between
 label sets, because the classification is easier with fewer classes. Dashed lines show models with the same labels and an auxiliary mass regression. The three label sets that are named after the treatment of decays to four
 quarks are the flavor-boundary groupings described in appendix~\ref{app:flavor}. The final network is taken from the best of the last ten epochs, which are shaded. Lines show the mean over the runs of a model, and bands show one
 standard deviation.\CapAwaited}

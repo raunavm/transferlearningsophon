@@ -177,14 +177,12 @@ PAIR = {"bb_vs_cc": "X->bb vs X->cc", "qcd_b_vs_light": "QCD b vs light", "bbqq_
 def pair_table(V: Values, pair: str) -> str:
     """One pair of jet types for every model: rejection at 90% signal efficiency, signal efficiency at 1% background."""
     stem = GEN.RATE[pair]
-    low = lambda w: V.file(f"low_{stem}_{w}", {BASE: (f"curves_v2/pairs188_{'attn' if w == 'attn' else 'ft_rwc'}/{{}}.json",      # noqa: E731
-                                                       lambda d: d["curves"][stem][GEN.LOW]),
-                                                SSL: (f"curves_v2/pairs188_{'attn' if w == 'attn' else 'ft_ssl'}/{{}}.json", lambda d: d["curves"][stem][GEN.LOW])})
+    low = lambda w: V.file(f"big_{stem}_{w}")                                                                    # noqa: E731
 
     def base(get, names):
         return lambda a: [100 * _json(names[0].format(m))["curves"][stem][GEN.LOW] for m in names[1]] if a == BASE else get(a)
-    frozen = base(low("attn"), ("curves_v2/pairs188_attn/{}.json", V.R.INIT_BN_MODELS))
-    tuned = base(low("ft"), ("curves_v2/pairs188_ft_rwc/{}.json", [f"scratch-s{k}" for k in (1, 2, 3)]))
+    frozen = base(low("attn"), ("curves_v2/large_attentive/{}.json", V.R.INIT_BN_MODELS))
+    tuned = base(low("ft"), ("curves_v2/large_ft/{}.json", [f"scratch-s{k}" for k in (1, 2, 3)]))
     last = lambda how: "SCRATCH" if how == TUNED else "INIT"      # noqa: E731
     cols = [(V.named(V.rejection(pair, w), f"{PAIR[stem]}, background rejection at 90% signal efficiency", how, 1_000_000, last(how)), -1)
             for w, how in (("Lin", CLASS), ("Attn", ATTN), ("Ft", TUNED))]
@@ -192,7 +190,7 @@ def pair_table(V: Values, pair: str) -> str:
     signal, background, words = {"charm": ("bottom", "charm", r"The signal is the decay $X\to b\bar b$ of a heavy resonance $X$, and the background is the decay $X\to c\bar c$."),
                                  "light": ("signal", "background", r"The signal consists of QCD jets with at least one $b$ quark, and the background consists of light QCD jets, which contain no $b$, "
                                            r"$c$ or $s$ quark.")}[pair]
-    title = {"charm": r"Separation of $X\to b\bar b$ and $X\to c\bar c$ for all pretrained models", "light": r"Separation of QCD jets with bottom quarks from light QCD jets for all pretrained models"}[pair]
+    title = {"charm": r"Separation of $X\to b\bar b$ and $X\to c\bar c$ for the pretrained models", "light": r"Separation of QCD jets with bottom quarks from light QCD jets for the pretrained models"}[pair]
     head = [rf" & \multicolumn{{3}}{{c}}{{{background.capitalize()} rejection at 90\% {signal} efficiency}} & \multicolumn{{2}}{{c}}{{{signal.capitalize()} efficiency (\%) at 1\% {background}}} \\",
             r"\cmidrule(lr){2-4}\cmidrule(l){5-6}", r"Pretraining & linear probe & attentive probe & fine-tuned & attentive probe & fine-tuned \\"]
     cap = (rf"{title}. {words} The jets are selected with the discriminant of equation~\eqref{{eq:discriminant}}, which is computed from the predicted probabilities for the \Kfull{{}} classes of "
@@ -230,7 +228,7 @@ def datasets(V: Values) -> str:
         ("jc2", "accuracy", 2), ("jc1", "accuracy", 2), ("top", "accuracy", 2), ("top", "r30", -1), ("qg", "accuracy", 2), ("qg", "r30", 1))]
     head = [r" & JetClass-II & JetClass & \multicolumn{2}{c}{Top tagging} & \multicolumn{2}{c}{Quark--gluon} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
             r"Pretraining & Accuracy (\%) & Accuracy (\%) & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\"]
-    cap = (r"Performance of all pretrained models after fine-tuning on \VProbeNTrain{} labeled jets of JetClass-II, \FtSizeESix{} jets of JetClass and the full training samples of the two benchmarks. The accuracy "
+    cap = (r"Performance of the pretrained models after fine-tuning on \VProbeNTrain{} labeled jets of JetClass-II, \FtSizeESix{} jets of JetClass and the full training samples of the two benchmarks. The accuracy "
            r"is the fraction of correctly classified jets for the \Kfull{} classes of JetClass-II, the ten classes of JetClass and the two classes of each benchmark. The rejection is the inverse of the background "
            r"efficiency at a signal efficiency of 30\%, where the signal consists of top quark jets or of quark jets. Higher values are better. " + SETS + " " + SAME + ALL)
     return table(cap, "tab:datasets", "lcccccc", head, body(ROWS, cols, "trained from scratch"), 3)
@@ -337,7 +335,7 @@ def mass_target(V: Values) -> str:
             r" & labels only & + mass regression & labels only & + mass regression \\"]
     cap = (r"Comparison of models pretrained on the same label set with and without the auxiliary mass regression of equation~\eqref{eq:mass}. Higher values are better except for the "
            r"resolution (equation~\eqref{eq:resolution}). For comparison, the soft-drop mass has a resolution of \VResSoftDrop\% on the same test jets, which are sampled in the natural "
-           r"proportions of JetClass-II. The set with \Kres{} classes combines all QCD jets, and the set with \Kcoarse{} classes also does not distinguish quark flavors. All values are given as the mean $\pm$ one standard "
+           r"proportions of JetClass-II. The bottom efficiencies are measured with 5{,}000 jets of each type, a smaller sample than in table~\ref{tab:charm}. The set with \Kres{} classes combines all QCD jets, and the set with \Kcoarse{} classes also does not distinguish quark flavors. All values are given as the mean $\pm$ one standard "
            r"deviation over \VRunsWord{} runs without and \VMassRunsWord{} runs with mass regression. A dash indicates that the model has no mass output.")
     return table(cap, "tab:masstarget", "lcccc", head, tex)
 
@@ -351,7 +349,7 @@ def fresh(V: Values) -> str:
             for i, n in enumerate((r"1{,}000", r"10{,}000", r"\VProbeNTrain{}"))]
     rows += [r"JetClass & \FtSizeESix{} & \VRunsWord{} & " + rf"{NONE} & {NONE} & \VFreshJcStored{{}} & \VFreshJcFresh{{}} \\"]
     head = [r" & & & \multicolumn{2}{c}{\Kfull{} classes} & \multicolumn{2}{c}{\Kcoarse{} classes} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
-            r"Dataset & Labeled jets & Runs & pretrained & random & pretrained & random \\"]
+            r"Dataset & Labeled jets & Runs & pretrained & reinitialized & pretrained & reinitialized \\"]
     cap = (r"Accuracy (\%) after fine-tuning with pretrained and with randomly initialized class-attention blocks. The particle-attention blocks start from their pretrained weights in all cases, whereas the "
            r"two class-attention blocks start either from their pretrained weights or from random weights. The label set used for pretraining on JetClass-II is given at the top. The values for JetClass-II are "
            r"obtained from single runs, and those for JetClass are given as the mean $\pm$ one standard deviation over \VRunsWord{} runs. A dash indicates a combination that was not trained.")
@@ -362,7 +360,8 @@ def fresh(V: Values) -> str:
 SETS5 = ("188", "162", "43", "17", "random")                 # v2_text's names of the label sets
 PAIRS5 = [(a, b) for i, a in enumerate(SETS5) for b in SETS5[i + 1:]]
 # (measure, a, b, True: a significantly above b | None: no significant difference), as v2_text.CLAIMS
-CLAIMS = [*(("light_ft", a, b, None) for a, b in (("17", "ssl"), ("17", "scratch"), ("ssl", "scratch"))), ("light_ft", "188", "17", True),
+CLAIMS = [*(("light_ft", a, b, None) for a, b in (("17", "ssl"), ("17", "scratch"), ("ssl", "scratch"))), ("light_ft", "188", "17", True), ("light_ft", "188", "162", True),
+          *(("angle_distance", a, "ssl", None) for a in SETS5),
           *((t, a, b, None) for t in ("top", "qg") for a, b in PAIRS5), *(("bbqq_vs_ccqq", a, "ssl", True) for a in ("188", "17")),
           *((f"{s}_mean", a, b, None) for s in ("xbb", "xbs") for a, b in PAIRS5), *((f"{s}_mean", a, "ssl", True) for s in ("xbb", "xbs") for a in SETS5),
           *((f"{s}_class", a, "17", True) for s in ("xbb", "xbs") for a in ("188", "162", "43")),
@@ -425,7 +424,7 @@ def macros(V: Values, S) -> dict:
                  (V.file("lin"), 0), (token, 1), (attn, 1), (V.tuned("jc2"), 1), (V.file("lin_jc1"), 0), (V.file("mean_jc1"), 1), (V.tuned("jc1"), 1))),
              "C.1: the self-supervised model loses most by the mean token": gain[SSL] == max(gain.values()),
              "C.2: every label set keeps more than nine in ten bottom jets at 1% charm": all(
-                 mean(V.file(f"low_bb_vs_cc_{w}"), a) > 90 for w in ("attn", "ft") for a in (*sets, *(f[0] for f in FLAV))),
+                 mean(V.file(f"big_bb_vs_cc_{w}"), a) > 90 for w in ("attn", "ft") for a in (*sets, *(f[0] for f in FLAV))),
              "C.6: no gain from the mass target in naming a class": all(mean(g, a + "_MASS") <= mean(g, a) for g in naming for a in ("L162", "R16_Q1")),
              "C.6: the opening angle is easier to read with the mass target": all(
                  mean(V.angle("class"), a + "_MASS") > mean(V.angle("class"), a) for a in ("L162", "R16_Q1")),
@@ -436,6 +435,8 @@ def macros(V: Values, S) -> dict:
     if bad := [k for k, ok in facts.items() if not ok]:
         raise SystemExit(f"FATAL: app_tables: {bad}")
     light = V.rejection("light", "Ft")
+    far = {k: float(np.mean(v)) for k, v in m["angle_distance"][0].items()}
+    span = max(np.ptp([np.mean(m[f"{s}_mean"][0][k]) for k in SETS5]) for s in ("xbb", "xbs"))
     ratio = _json("large_pairs/sizes.json")["bb_vs_cc"]["fine-tuned"]["0.9"]["ratios"]
 
     def bench(key):
@@ -450,6 +451,8 @@ def macros(V: Values, S) -> dict:
             "VTaMeanGainFull": f"{gain['L188']:.1f}", "VTaLightRatio": f"{mean(light, 'L188') / mean(light, 'R16_Q1'):.1f}", "VTaPairsWord": VT.WORDS[len(OTHER)],
             "VTaRatioTen": f"{ratio['188_N10000/17_N10000']['ratio']:.1f}", "VTaRatioHundred": f"{ratio['188_N100000/17_N100000']['ratio']:.1f}",
             "VTaFreshTenFull": f"{cost(small['N10000'], full):.1f}", "VTaFreshLargestFull": f"{cost(big, full):.1f}",
+            "VTaTestJcTwoPts": f"{VT.binomial(VT.N_TEST['jc2'])(attn('L188'), [0]):.2f}", "VTaMeanSpan": VT.WORDS[int(np.ceil(span))],
+            "VTaAngleDistSsl": f"{far['ssl']:.2f}", "VTaAngleDistLo": f"{min(far[k] for k in SETS5):.2f}", "VTaAngleDistHi": f"{max(far[k] for k in SETS5):.2f}",
             "VTaRejTop": bench("top"), "VTaRejQg": bench("qg"),
             "VTaSoftDrop": f"{_json('mass_meantoken/summary.json')['soft_drop']['resolution']:.1f}", "VTaAngleTest": f"{_json('bb_angle/summary.json')['pooled']['n_test']:,}".replace(",", "{,}"), "VTaGenHours": hours}
 

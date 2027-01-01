@@ -2,47 +2,47 @@
 \section{Discussion}\label{sec:discussion}
 
 Our results do not support a single ranking of the pretraining objectives. For the classification of decays, the separation of bottom and charm, and the selection of a decay that
-is absent from the labels, supervised pretraining is more effective than masked particle modeling, even when the labels are coarse. For the opening angle between two quarks and
-the jet mass, the self-supervised model performs best. In each case, the better model is the one whose pretraining objective required similar information. The
-quality of a pretraining objective can therefore be assessed only with respect to a specific task. Matching jets to their generated particles may combine the advantages
-of both approaches, because the generated particles carry information about the flavors of the quarks as well as about their directions. \pending{what matching adds to each of the
+is absent from the labels, supervised pretraining is more effective than masked particle modeling, even when the labels are coarse. The self-supervised model, in contrast, predicts the jet mass more precisely, and it predicts the exact interval of the opening angle between two quarks more
+often, although its mean error for the angle is not smaller. In each case, the better model is the one whose pretraining objective is closer to the task, which is the prediction of class labels for the
+classification tasks and the prediction of particle momenta for the mass. Which objective is better therefore depends on the task. Matching jets to their generator-level particles may combine the advantages
+of both approaches, because the generator-level particles carry information about the flavors of the quarks as well as about their directions. \pending{what matching adds to each of the
 two label sets, and whether it serves both kinds of tasks}
 
 Information that is not required by the pretraining objective is not necessarily lost. The particle tokens of the model with \Kcoarse{} classes retain much of the information that
 is ignored by its labels, and its accuracy approaches that of the model with \Kfull{} classes when many labeled jets are available for fine-tuning. For the
-separation of bottom and charm, in contrast, the model with \Kfull{} classes has a large advantage for all sizes of the labeled sample that we studied
-(appendix~\ref{app:charm}). A possible reason is that even the largest labeled sample is about a hundred times smaller than the pretraining sample, in which the detailed labels
-provide this distinction throughout the training.
+separation of bottom and charm, in contrast, the model with \Kfull{} classes has a large advantage for each of the three sizes of the labeled sample for which we measured the charm rejection
+(appendix~\ref{app:charm}).
 
-These findings also help to interpret earlier results according to which the choice of the pretraining objective has little effect after fine-tuning. This was found for a range of
-classification losses in computer vision~\cite{kornblith}, and the two models compared in the study of Sophon++ also performed similarly after fine-tuning on two tasks with many
-labeled jets~\cite{sophonpp}. Our measurements of the accuracy and of the performance on standard benchmarks would lead to a similar conclusion. The charm rejection
-shows, however, that models with similar overall performance can still differ by a large factor in a distinction that is important for searches.
+Earlier studies found that the choice of the pretraining objective has little effect after fine-tuning. This was observed for a range of classification losses in computer
+vision~\cite{kornblith}, and the two models compared in the study of Sophon++ also performed similarly after fine-tuning on two tasks with many labeled jets~\cite{sophonpp}. Our measurements of the
+accuracy and of the performance on standard benchmarks would lead to a similar conclusion. The charm rejection shows, however, that models with similar overall performance can still differ by a large factor in a distinction that is important for searches.
 
-Other comparisons between supervised and self-supervised pretraining are consistent with this picture. Supervised pretraining performed better on top tagging when many
-labeled jets were available for fine-tuning~\cite{hepjepa,objectives}, and for images its advantage was found to increase with the granularity of the downstream
-classes~\cite{cole}. The classification into \Kfull{} classes is a task of this kind. On most downstream tasks for images, however, the best self-supervised models
+Earlier comparisons between supervised and self-supervised pretraining have also led to different conclusions for different tasks. Supervised pretraining performed better on top tagging when many
+labeled jets were available for fine-tuning~\cite{hepjepa,objectives}. For images, the advantage of training with labels over a linear classifier on a frozen self-supervised network was found to
+increase with the granularity of the classes~\cite{cole}, and our \Kfull{} classes are a fine-grained task in this sense. On most downstream tasks for images, however, the best self-supervised models
 outperformed supervised ones~\cite{ericsson}. For the decay angle of polarized $W$ bosons, it was argued that a model pretrained on classes is not rewarded for
-retaining an angle that does not help to distinguish the classes~\cite{wpolpretrain}, which agrees with our explanation of the results for the opening angle.
+retaining an angle that does not help to distinguish the classes~\cite{wpolpretrain}. In the measurements of that study, however, models pretrained on classes separated the polarizations better than models
+pretrained without labels to generate jets. Which objective retains more information about such a quantity may thus depend on the self-supervised method and on the quantity itself.
 
 These results have practical implications for the design of pretraining objectives for jets. Detailed labels are available in simulation at no additional cost, and they
 improve the performance on the distinctions that they include. They should therefore cover the distinctions that are expected to be important in later applications, in
-particular the flavors of the quarks. Increasing the number of classes is not beneficial in itself, since removing the flavors of QCD jets or the difference between electrons
-and muons from the labels did not change the charm rejection significantly. Quantities that vary within a class, such as an angle or a mass, require an objective that
+particular the flavors of the quarks. Additional classes are useful mainly for the distinctions that they add. Assigning all QCD jets to a single class, for example, did not change the charm rejection significantly, although
+it reduced the separation of bottom and light quarks in QCD jets (appendix~\ref{app:light}). Quantities that vary within a class, such as an angle or a mass, require an objective that
 depends on them, which can be added to the classification as an auxiliary task. The auxiliary mass regression, for example, improved the prediction of the mass and of the opening
 angle, although it did not improve the classification. In some studies, the combination with a self-supervised objective has already improved on labels
-alone~\cite{superjepa,objectives}.
+alone, in particular when few labeled jets were available for fine-tuning~\cite{superjepa,objectives}.
 
 When an existing pretrained model is used, its pretraining objective should be taken into account, and the model should be evaluated on the distinction that is relevant for the
 analysis and at the intended efficiency. An overall accuracy or a standard benchmark cannot replace this evaluation, especially when the benchmark data lack the inputs on
-which the distinction depends. The choice between supervised and self-supervised pretraining also involves an aspect that we did not study. Labels as detailed as ours exist only
+which the distinction depends. We did not study one potential advantage of self-supervised pretraining. Labels as detailed as ours exist only
 in simulation, whereas masked particle modeling can be applied directly to recorded collisions~\cite{mpmtok} and then does not depend on the accuracy of the simulation.
 
-This study has several limitations. We considered a single architecture of one size, pretrained it on one simulated dataset, and did not evaluate the models on recorded data. The
-classification into \Kfull{} classes favors the model that was pretrained on the same classes, which is one reason for including tasks beyond the labels. These tasks were
-studied with frozen networks only, and the differences between the models may be smaller after fine-tuning. The standard benchmarks lack some of the inputs that were
-used in pretraining, most importantly the displacements of the tracks. Self-supervised pretraining is represented by one method with one set of hyperparameters, and its
-learning rate was not optimized. The accuracy of frozen networks that were pretrained with other self-supervised methods can vary widely~\cite{lejepajets}. We
+This study has several limitations. We considered a single architecture of one size, pretrained it on one simulated dataset, and did not evaluate the models on recorded data. The classification into \Kfull{} classes, on which the charm rejection is also based, favors the model that was pretrained on the same classes, which is one reason for including tasks beyond the
+labels. These tasks were
+studied with frozen networks only, and the differences between the models may be smaller after fine-tuning. They were also studied with the mean of the particle tokens, which retains less of the
+information in the self-supervised model than an attentive probe (appendix~\ref{app:readouts}). The standard benchmarks lack some of the inputs that were
+used in pretraining, most importantly the displacements of the tracks. Self-supervised pretraining is represented by one method with one set of hyperparameters. Its learning rate was not optimized, and longer training may improve it further, as was found for masked
+modeling of images~\cite{mae}. The accuracy of frozen networks that were pretrained with other self-supervised methods can vary widely~\cite{lejepajets}. We
 also used a single fine-tuning procedure, although training the new head before the other layers can preserve more of the pretrained
 information~\cite{kumar}. The models with matching were trained with smaller batches and for fewer epochs than the original ones. The random groupings are not typical random
 assignments, because they were chosen to separate many of the decays that are merged in the nested set. Finally, the variation between runs is estimated from three runs for most

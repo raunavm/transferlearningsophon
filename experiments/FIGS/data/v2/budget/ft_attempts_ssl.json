@@ -84,6 +84,48 @@
     "task": null
    }
   ],
+  "ssl/leg2/mpmcfm-s2/N1000/s1": [
+   {
+    "end": "2026-12-30T14:39:05Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L40",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "n_train": "1000",
+    "node": "rci-tide-gpu-01.sdsu.edu",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-4-rlnfk",
+    "start": "2026-12-30T13:33:40Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s2/N10000/s1": [
+   {
+    "end": "2026-12-30T20:10:51Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "n_train": "10000",
+    "node": "nautilus-it-gpu01.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-8-d5mjv",
+    "start": "2026-12-30T17:48:45Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s2/N100000/s1": [
+   {
+    "end": "2026-12-30T12:17:35Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "n_train": "100000",
+    "node": "knuron.calit2.optiputer.net",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-2-nvtns",
+    "start": "2026-12-30T10:26:16Z",
+    "task": "jc1"
+   }
+  ],
   "ssl/leg2/mpmcfm-s2/N1000000/s1": [
    {
     "end": "2026-12-29T02:54:42Z",
@@ -95,6 +137,90 @@
     "node": "gp-engine.usd.edu",
     "pod": "ft-budget-ssl-rows-jc1-1e6-raunav-0-4kwxg",
     "start": "2026-12-28T22:29:44Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s2/N3000/s1": [
+   {
+    "end": "2026-12-30T17:48:29Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "n_train": "3000",
+    "node": "nautilus-it-gpu01.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-6-v86f8",
+    "start": "2026-12-30T15:26:11Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s2/N30000/s1": [
+   {
+    "end": "2026-12-30T16:34:11Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s2",
+    "lr": "1e-2",
+    "n_train": "30000",
+    "node": "hcc-nrp-shor-c5821.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc1-3e4-raunav-0-cmf96",
+    "start": "2026-12-30T14:20:58Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s2/N300000/s1": [
+   {
+    "end": "2026-12-30T10:39:39Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s2",
+    "lr": "3e-4",
+    "n_train": "300000",
+    "node": "nautilus-it-gpu05.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-0-wzlnb",
+    "start": "2026-12-30T06:00:04Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s3/N1000/s1": [
+   {
+    "end": "2026-12-30T16:14:45Z",
+    "end_kind": "done",
+    "gpu": "Quadro RTX 6000",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "n_train": "1000",
+    "node": "k8s-gen4-05.calit2.optiputer.net",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-5-k7vgj",
+    "start": "2026-12-30T14:37:11Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s3/N10000/s1": [
+   {
+    "end": "2026-12-30T20:34:46Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "n_train": "10000",
+    "node": "nautilus-it-gpu01.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-9-kx5fd",
+    "start": "2026-12-30T18:10:58Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s3/N100000/s1": [
+   {
+    "end": "2026-12-30T14:27:54Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "n_train": "100000",
+    "node": "suncave-12",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-3-9mvq8",
+    "start": "2026-12-30T11:48:23Z",
     "task": "jc1"
    }
   ],
@@ -112,6 +238,90 @@
     "task": "jc1"
    }
   ],
+  "ssl/leg2/mpmcfm-s3/N3000/s1": [
+   {
+    "end": "2026-12-30T17:55:07Z",
+    "end_kind": "done",
+    "gpu": "Quadro RTX 6000",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "n_train": "3000",
+    "node": "k8s-gen4-05.calit2.optiputer.net",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-7-m4z4l",
+    "start": "2026-12-30T16:15:23Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s3/N30000/s1": [
+   {
+    "end": "2026-12-30T16:27:38Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s3",
+    "lr": "1e-2",
+    "n_train": "30000",
+    "node": "nautilus-it-gpu02.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc1-3e4-raunav-1-bstnq",
+    "start": "2026-12-30T14:03:16Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg2/mpmcfm-s3/N300000/s1": [
+   {
+    "end": "2026-12-30T10:25:46Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "init": "mpmcfm-s3",
+    "lr": "3e-4",
+    "n_train": "300000",
+    "node": "knuron.calit2.optiputer.net",
+    "pod": "ft-budget-ssl-rows-jc1-small-raunav-1-sdjsw",
+    "start": "2026-12-30T07:55:52Z",
+    "task": "jc1"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s2/N1000/s1": [
+   {
+    "end": "2026-12-30T18:33:10Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "n_train": "1000",
+    "node": "hcc-nrp-shor-c5913.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-1e3-raunav-0-c84xq",
+    "start": "2026-12-30T16:03:55Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s2/N10000/s1": [
+   {
+    "end": "2026-12-30T16:03:02Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "n_train": "10000",
+    "node": "nautilus-it-gpu03.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-fin-raunav-2-5jjbd",
+    "start": "2026-12-30T12:33:34Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s2/N100000/s1": [
+   {
+    "end": "2026-12-30T12:32:56Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "n_train": "100000",
+    "node": "nautilus-it-gpu03.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-fin-raunav-0-66tm4",
+    "start": "2026-12-30T07:23:44Z",
+    "task": "jc2b"
+   }
+  ],
   "ssl/leg_jc2b/mpmcfm-s2/N1000000/s1": [
    {
     "end": "2026-12-28T23:55:05Z",
@@ -126,17 +336,99 @@
     "task": "jc2b"
    }
   ],
+  "ssl/leg_jc2b/mpmcfm-s2/N3000/s1": [
+   {
+    "end": "2026-12-30T17:52:56Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s2",
+    "lr": "1e-2",
+    "n_train": "3000",
+    "node": "hcc-nrp-shor-c5917.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-3e3-raunav-0-2tm27",
+    "start": "2026-12-30T15:21:54Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s2/N30000/s1": [
+   {
+    "end": "2027-01-01T09:27:44Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "n_train": "30000",
+    "node": "hcc-nrp-shor-c5905.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-3e4-raunav-0-rpxmr",
+    "start": "2027-01-01T06:56:00Z",
+    "task": "jc2b"
+   }
+  ],
   "ssl/leg_jc2b/mpmcfm-s2/N300000/s1": [
    {
-    "end": "2026-12-29T19:41:11Z",
-    "end_kind": "last write",
+    "end": "2026-12-30T02:50:04Z",
+    "end_kind": "done",
     "gpu": "NVIDIA A10",
     "init": "mpmcfm-s2",
     "lr": "3e-4",
     "n_train": "300000",
-    "node": "hcc-nrp-shor-c5805.unl.edu",
-    "pod": "ft-budget-ssl-rows-jc2b-small-raunav-0-6gp56",
-    "start": "2026-12-29T19:39:13Z",
+    "node": "nautilus-it-gpu05.fullerton.edu",
+    "pod": "ft-budget-jc2b-score-raunav-0-gb9dz",
+    "start": "2026-12-30T02:39:28Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s3/N1000/s1": [
+   {
+    "end": "2026-12-30T18:55:43Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "n_train": "1000",
+    "node": "hcc-nrp-shor-c5921.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-1e3-raunav-1-cgqsr",
+    "start": "2026-12-30T16:26:29Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s3/N10000/s1": [
+   {
+    "end": "2026-12-30T17:59:59Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "n_train": "10000",
+    "node": "nautilus-it-gpu03.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-fin-raunav-3-9l5z5",
+    "start": "2026-12-30T14:31:41Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s3/N100000/s1": [
+   {
+    "end": "2026-12-30T20:35:07Z",
+    "end_kind": "next",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "n_train": "100000",
+    "node": "hcc-nrp-shor-c6017.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-fin-raunav-1-xtsm7",
+    "start": "2026-12-30T07:20:57Z",
+    "task": "jc2b"
+   },
+   {
+    "end": "2026-12-31T01:43:18Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "n_train": "100000",
+    "node": "nautilus-it-gpu01.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-fin-raunav-1-wfn5z",
+    "start": "2026-12-30T20:35:08Z",
     "task": "jc2b"
    }
   ],
@@ -154,6 +446,34 @@
     "task": "jc2b"
    }
   ],
+  "ssl/leg_jc2b/mpmcfm-s3/N3000/s1": [
+   {
+    "end": "2026-12-30T19:02:54Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s3",
+    "lr": "1e-2",
+    "n_train": "3000",
+    "node": "hcc-nrp-shor-c5917.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-3e3-raunav-1-p47z5",
+    "start": "2026-12-30T16:32:32Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl/leg_jc2b/mpmcfm-s3/N30000/s1": [
+   {
+    "end": "2027-01-01T09:55:43Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "n_train": "30000",
+    "node": "hcc-nrp-shor-c5821.unl.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-3e4-raunav-1-89kp6",
+    "start": "2027-01-01T07:22:44Z",
+    "task": "jc2b"
+   }
+  ],
   "ssl/leg_jc2b/mpmcfm-s3/N300000/s1": [
    {
     "end": "2026-12-29T05:55:41Z",
@@ -166,6 +486,20 @@
     "pod": "ft-budget-ssl-rows-jc2b-small-raunav-1-jpwpd",
     "start": "2026-12-29T01:06:33Z",
     "task": "jc2b"
+   }
+  ],
+  "ssl_search/leg2/mpmcfm-s1_lr1e-1/N30000/s1": [
+   {
+    "end": "2026-12-30T12:09:01Z",
+    "end_kind": "last write",
+    "gpu": "NVIDIA A10",
+    "init": "mpmcfm-s1",
+    "lr": "1e-1",
+    "n_train": "30000",
+    "node": "hcc-nrp-shor-c5913.unl.edu",
+    "pod": "ft-budget-ssl-ext-jc1-retry-l-raunav-1-8jbrx",
+    "start": "2026-12-30T12:07:55Z",
+    "task": "jc1"
    }
   ],
   "ssl_search/leg2/mpmcfm-s1_lr1e-2/N3000/s1": [
@@ -336,6 +670,20 @@
     "task": "jc1"
    }
   ],
+  "ssl_search/leg2/mpmcfm-s1_lr3e-2/N30000/s1": [
+   {
+    "end": "2026-12-30T13:21:21Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s1",
+    "lr": "3e-2",
+    "n_train": "30000",
+    "node": "nautilus-it-gpu05.fullerton.edu",
+    "pod": "ft-budget-ssl-ext-jc1-retry-l-raunav-0-qjpkz",
+    "start": "2026-12-30T10:59:08Z",
+    "task": "jc1"
+   }
+  ],
   "ssl_search/leg2/mpmcfm-s1_lr3e-3/N1000/s1": [
    {
     "end": "2026-12-28T05:36:55Z",
@@ -490,6 +838,20 @@
     "task": "jc1"
    }
   ],
+  "ssl_search/leg_jc2b/mpmcfm-s1_lr1e-2/N1000/s1": [
+   {
+    "end": "2026-12-30T05:19:26Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L40S",
+    "init": "mpmcfm-s1",
+    "lr": "1e-2",
+    "n_train": "1000",
+    "node": "nautilus-it-gpu03.fullerton.edu",
+    "pod": "ft-budget-jc2b-score-raunav-2-7jjxs",
+    "start": "2026-12-30T05:08:12Z",
+    "task": "jc2b"
+   }
+  ],
   "ssl_search/leg_jc2b/mpmcfm-s1_lr1e-2/N10000/s1": [
    {
     "end": "2026-12-29T02:14:49Z",
@@ -515,6 +877,20 @@
     "node": "nautilus-it-gpu01.fullerton.edu",
     "pod": "ft-budget-ssl-ext-jc2b-3e3-raunav-0-m2xnn",
     "start": "2026-12-28T20:09:40Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl_search/leg_jc2b/mpmcfm-s1_lr1e-2/N30000/s1": [
+   {
+    "end": "2027-01-01T06:47:48Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA TITAN RTX",
+    "init": "mpmcfm-s1",
+    "lr": "1e-2",
+    "n_train": "30000",
+    "node": "k8s-haosu-24.sdsc.optiputer.net",
+    "pod": "ft-budget-ssl-ext-jc2b-3e4-raunav-0-c7tc8",
+    "start": "2027-01-01T00:29:48Z",
     "task": "jc2b"
    }
   ],
@@ -602,15 +978,15 @@
   ],
   "ssl_search/leg_jc2b/mpmcfm-s1_lr1e-3/N30000/s1": [
    {
-    "end": "2026-12-29T19:26:32Z",
-    "end_kind": "last write",
+    "end": "2026-12-30T08:18:55Z",
+    "end_kind": "done",
     "gpu": "NVIDIA L4",
     "init": "mpmcfm-s1",
     "lr": "1e-3",
     "n_train": "30000",
-    "node": "nautilus-it-gpu05.fullerton.edu",
-    "pod": "ft-budget-ssl-search-jc2b-3e4-raunav-0-hcsdt",
-    "start": "2026-12-29T19:26:02Z",
+    "node": "suncave-6",
+    "pod": "ft-budget-jc2b-score-raunav-1-mcx79",
+    "start": "2026-12-30T07:55:59Z",
     "task": "jc2b"
    }
   ],
@@ -686,29 +1062,43 @@
   ],
   "ssl_search/leg_jc2b/mpmcfm-s1_lr3e-2/N1000/s1": [
    {
-    "end": "2026-12-29T19:37:39Z",
-    "end_kind": "last write",
+    "end": "2026-12-30T07:55:02Z",
+    "end_kind": "done",
     "gpu": "NVIDIA L40S",
     "init": "mpmcfm-s1",
     "lr": "3e-2",
     "n_train": "1000",
-    "node": "hcc-nrp-pki-c1703.unl.edu",
-    "pod": "ft-budget-ssl-ext-jc2b-retry-l-raunav-2-v9fwz",
-    "start": "2026-12-29T19:36:33Z",
+    "node": "suncave-6",
+    "pod": "ft-budget-jc2b-score-raunav-0-l2cv9",
+    "start": "2026-12-30T07:31:07Z",
     "task": "jc2b"
    }
   ],
   "ssl_search/leg_jc2b/mpmcfm-s1_lr3e-2/N3000/s1": [
    {
-    "end": "2026-12-29T19:26:43Z",
-    "end_kind": "last write",
+    "end": "2026-12-30T06:43:53Z",
+    "end_kind": "done",
     "gpu": "NVIDIA L4",
     "init": "mpmcfm-s1",
     "lr": "3e-2",
     "n_train": "3000",
-    "node": "nautilus-it-gpu02.fullerton.edu",
-    "pod": "ft-budget-ssl-ext-jc2b-retry-l-raunav-0-fjblz",
-    "start": "2026-12-29T19:26:20Z",
+    "node": "uicnrp-fiona.evl.uic.edu",
+    "pod": "ft-budget-jc2b-score-raunav-1-fbtbg",
+    "start": "2026-12-30T06:29:42Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl_search/leg_jc2b/mpmcfm-s1_lr3e-2/N30000/s1": [
+   {
+    "end": "2027-01-01T03:48:18Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s1",
+    "lr": "3e-2",
+    "n_train": "30000",
+    "node": "nautilus-it-gpu04.fullerton.edu",
+    "pod": "ft-budget-ssl-ext-jc2b-3e4-raunav-1-rpjwm",
+    "start": "2027-01-01T00:15:48Z",
     "task": "jc2b"
    }
   ],
@@ -779,6 +1169,20 @@
     "node": "nautilus-it-gpu06.fullerton.edu",
     "pod": "ft-budget-ssl-search-jc2b-small-raunav-3-h4wt7",
     "start": "2026-12-28T15:38:34Z",
+    "task": "jc2b"
+   }
+  ],
+  "ssl_search/leg_jc2b/mpmcfm-s1_lr3e-3/N30000/s1": [
+   {
+    "end": "2026-12-30T18:15:24Z",
+    "end_kind": "done",
+    "gpu": "NVIDIA L4",
+    "init": "mpmcfm-s1",
+    "lr": "3e-3",
+    "n_train": "30000",
+    "node": "nautilus-it-gpu01.fullerton.edu",
+    "pod": "ft-budget-ssl-rows-jc2b-fin-raunav-4-rpc9z",
+    "start": "2026-12-30T14:43:33Z",
     "task": "jc2b"
    }
   ],

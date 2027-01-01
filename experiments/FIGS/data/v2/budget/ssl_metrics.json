@@ -1,5 +1,212 @@
 {
  "cells": {
+  "leg2/mpmcfm-s1/N1000/s1": {
+   "accuracy": 0.678095,
+   "dir": "/data/results/ft_v2/ssl_search/leg2/mpmcfm-s1_lr1e-3/N1000/s1",
+   "early_stop": {
+    "best_epoch": 15,
+    "best_metric": 0.6792718349358975,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s1",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N1000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "e768efae65cde14e999129ee3390e02c51443375f9f40516178aaddd23d8f7af",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s1/N10000/s1": {
+   "accuracy": 0.76893,
+   "dir": "/data/results/ft_v2/ssl_search/leg2/mpmcfm-s1_lr1e-3/N10000/s1",
+   "early_stop": {
+    "best_epoch": 9,
+    "best_metric": 0.7696614583333333,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s1",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N10000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "e24378f8dc7b4cc27f563b4b0615eee3629c40d41970bb7555a4cd2a73b5813b",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s1/N100000/s1": {
+   "accuracy": 0.808605,
+   "dir": "/data/results/ft_v2/ssl_search/leg2/mpmcfm-s1_lr1e-3/N100000/s1",
+   "early_stop": {
+    "best_epoch": 28,
+    "best_metric": 0.8084585336538461,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s1",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "50",
+    "subset": "/data/finetune/jc1/train_N100000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "25600",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "f6104942c7184c0ae827944c1365c5c3d991814343b02877956cee721c6bdac3",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
   "leg2/mpmcfm-s1/N1000000/s1": {
    "accuracy": 0.835802,
    "dir": "/data/results/ft_v2/ssl_search/leg2/mpmcfm-s1_lr1e-4/N1000000/s1",
@@ -54,6 +261,420 @@
     "samples_per_epoch": "256000",
     "samples_per_epoch_val": "199680",
     "subset_sha256": "aacd107d8690e7c4f6198d86328840ccb5139cc117f2c6df7695ba58a0591d77",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s1/N3000/s1": {
+   "accuracy": 0.7334375,
+   "dir": "/data/results/ft_v2/ssl_search/leg2/mpmcfm-s1_lr3e-3/N3000/s1",
+   "early_stop": {
+    "best_epoch": 3,
+    "best_metric": 0.7348557692307692,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s1",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N3000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "016451711691a761e993b575f225f1d915982265d72abc9a01da82ea061d9aef",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s1/N30000/s1": {
+   "accuracy": 0.7939765,
+   "dir": "/data/results/ft_v2/ssl_search/leg2/mpmcfm-s1_lr1e-2/N30000/s1",
+   "early_stop": {
+    "best_epoch": 8,
+    "best_metric": 0.7928936298076923,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "0.5",
+    "init": "mpmcfm-s1",
+    "lr": "1e-2",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N30000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "2ea89eeecf06abebf2e5920a9a2c2adbf11c019f064b00195a2867dad822d99d",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s1/N300000/s1": {
+   "accuracy": 0.8231625,
+   "dir": "/data/results/ft_v2/ssl_search/leg2/mpmcfm-s1_lr3e-4/N300000/s1",
+   "early_stop": {
+    "best_epoch": 53,
+    "best_metric": 0.825575921474359,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "16.666666666666668",
+    "init": "mpmcfm-s1",
+    "lr": "3e-4",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "150",
+    "subset": "/data/finetune/jc1/train_N300000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "76800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "64e5a5fa9c0457d49d9bb20429eb7e7267d567541b4bd778a95b356bd6a0376f",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s2/N1000/s1": {
+   "accuracy": 0.670671,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s2/N1000/s1",
+   "early_stop": {
+    "best_epoch": 39,
+    "best_metric": 0.6692558092948718,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L40",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N1000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "e768efae65cde14e999129ee3390e02c51443375f9f40516178aaddd23d8f7af",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s2/N10000/s1": {
+   "accuracy": 0.765204,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s2/N10000/s1",
+   "early_stop": {
+    "best_epoch": 6,
+    "best_metric": 0.7659905849358974,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N10000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "e24378f8dc7b4cc27f563b4b0615eee3629c40d41970bb7555a4cd2a73b5813b",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s2/N100000/s1": {
+   "accuracy": 0.8107395,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s2/N100000/s1",
+   "early_stop": {
+    "best_epoch": 18,
+    "best_metric": 0.8105168269230769,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA GeForce RTX 3090",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "50",
+    "subset": "/data/finetune/jc1/train_N100000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "25600",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "f6104942c7184c0ae827944c1365c5c3d991814343b02877956cee721c6bdac3",
     "torch_version": "2.5.1+cu121",
     "training_code_sha256": {
      "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
@@ -138,6 +759,420 @@
     "weaver_version": "0.4.17"
    }
   },
+  "leg2/mpmcfm-s2/N3000/s1": {
+   "accuracy": 0.7340515,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s2/N3000/s1",
+   "early_stop": {
+    "best_epoch": 3,
+    "best_metric": 0.7341346153846153,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N3000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "016451711691a761e993b575f225f1d915982265d72abc9a01da82ea061d9aef",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s2/N30000/s1": {
+   "accuracy": 0.7830925,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s2/N30000/s1",
+   "early_stop": {
+    "best_epoch": 10,
+    "best_metric": 0.7839793669871795,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "0.5",
+    "init": "mpmcfm-s2",
+    "lr": "1e-2",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N30000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "2ea89eeecf06abebf2e5920a9a2c2adbf11c019f064b00195a2867dad822d99d",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s2/N300000/s1": {
+   "accuracy": 0.8238175,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s2/N300000/s1",
+   "early_stop": {
+    "best_epoch": 68,
+    "best_metric": 0.8256360176282052,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "16.666666666666668",
+    "init": "mpmcfm-s2",
+    "lr": "3e-4",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "150",
+    "subset": "/data/finetune/jc1/train_N300000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "76800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "64e5a5fa9c0457d49d9bb20429eb7e7267d567541b4bd778a95b356bd6a0376f",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s3/N1000/s1": {
+   "accuracy": 0.6710975,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s3/N1000/s1",
+   "early_stop": {
+    "best_epoch": 65,
+    "best_metric": 0.6722055288461538,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "Quadro RTX 6000",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N1000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "e768efae65cde14e999129ee3390e02c51443375f9f40516178aaddd23d8f7af",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s3/N10000/s1": {
+   "accuracy": 0.76591,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s3/N10000/s1",
+   "early_stop": {
+    "best_epoch": 8,
+    "best_metric": 0.7666716746794872,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N10000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "e24378f8dc7b4cc27f563b4b0615eee3629c40d41970bb7555a4cd2a73b5813b",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s3/N100000/s1": {
+   "accuracy": 0.8092195,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s3/N100000/s1",
+   "early_stop": {
+    "best_epoch": 24,
+    "best_metric": 0.8097956730769231,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA GeForce RTX 3090",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "50",
+    "subset": "/data/finetune/jc1/train_N100000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "25600",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "f6104942c7184c0ae827944c1365c5c3d991814343b02877956cee721c6bdac3",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
   "leg2/mpmcfm-s3/N1000000/s1": {
    "accuracy": 0.836026,
    "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s3/N1000000/s1",
@@ -204,6 +1239,420 @@
     "val": "/data/finetune/jc1/val_fixed.parquet",
     "val_rule": "fixed-set-in-memory",
     "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s3/N3000/s1": {
+   "accuracy": 0.7306145,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s3/N3000/s1",
+   "early_stop": {
+    "best_epoch": 3,
+    "best_metric": 0.7315354567307693,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "Quadro RTX 6000",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N3000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "016451711691a761e993b575f225f1d915982265d72abc9a01da82ea061d9aef",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s3/N30000/s1": {
+   "accuracy": 0.7847985,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s3/N30000/s1",
+   "early_stop": {
+    "best_epoch": 8,
+    "best_metric": 0.7846304086538461,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "0.5",
+    "init": "mpmcfm-s3",
+    "lr": "1e-2",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc1/train_N30000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "2ea89eeecf06abebf2e5920a9a2c2adbf11c019f064b00195a2867dad822d99d",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg2/mpmcfm-s3/N300000/s1": {
+   "accuracy": 0.8226505,
+   "dir": "/data/results/ft_v2/ssl/leg2/mpmcfm-s3/N300000/s1",
+   "early_stop": {
+    "best_epoch": 63,
+    "best_metric": 0.8242237580128206,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA GeForce RTX 3090",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 2000000,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "16.666666666666668",
+    "init": "mpmcfm-s3",
+    "lr": "3e-4",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "150",
+    "subset": "/data/finetune/jc1/train_N300000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassI_sophon_noweight.yaml",
+    "network": "experiments/E1/ParT_sophon_arch_10c.py",
+    "num_classes": "10",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "76800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "64e5a5fa9c0457d49d9bb20429eb7e7267d567541b4bd778a95b356bd6a0376f",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassI_sophon_noweight.yaml": "e701906b4628b87d4cfe3ea87b879e54eb351d7b6c9d04725bb554a14e892906",
+     "experiments/E1/ParT_sophon_arch_10c.py": "5793faa7d55a8b0d7fe83962e9a824c4ace7485fd99a214b118dc014cdd25912",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8"
+    },
+    "val": "/data/finetune/jc1/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "127107e28f1c188ad377adbf9c64ae5079a3dd4324ea0ca5144a5fc0136598c7",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s1/N1000/s1": {
+   "accuracy": 0.09360542170674019,
+   "dir": "/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr3e-3/N1000/s1",
+   "early_stop": {
+    "best_epoch": 96,
+    "best_metric": 0.09670973557692308,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s1",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N1000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "f2cf2cf58c3923cb9abfd33466465c77b805e3786837608eed0416710f378a4e",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s1/N10000/s1": {
+   "accuracy": 0.24336723743862856,
+   "dir": "/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr3e-3/N10000/s1",
+   "early_stop": {
+    "best_epoch": 7,
+    "best_metric": 0.2495392628205128,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA RTX 5000 Ada Generation",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s1",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N10000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "ba6a7b1c40245139dfd5ac295d0cc4b1d9a8922531c5fbe04c48ff8e0d288deb",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s1/N100000/s1": {
+   "accuracy": 0.34432506344573977,
+   "dir": "/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr1e-3/N100000/s1",
+   "early_stop": {
+    "best_epoch": 36,
+    "best_metric": 0.3517878605769231,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s1",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "50",
+    "subset": "/data/finetune/jc2_bal/train_N100000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "25600",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "4fdf5512e31093785da8e3b0e6aa3b84d38be8e07da2da76bcabf79881d067e5",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
     "weaver_version": "0.4.17"
    }
   },
@@ -1427,6 +2876,420 @@
     "samples_per_epoch": "256000",
     "samples_per_epoch_val": "199680",
     "subset_sha256": "4ad76730cd930de05f31f8bb5be5d3982645b741a33d837627f7b612896f1f21",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s1/N3000/s1": {
+   "accuracy": 0.17374729235487132,
+   "dir": "/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr1e-2/N3000/s1",
+   "early_stop": {
+    "best_epoch": 5,
+    "best_metric": 0.17802483974358974,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "0.5",
+    "init": "mpmcfm-s1",
+    "lr": "1e-2",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N3000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "69d3dbd644c694cfd077f2b63e2a38b3ca1dab97b40267748ec731ceca6b3558",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s1/N30000/s1": {
+   "accuracy": 0.3006929801465171,
+   "dir": "/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr3e-3/N30000/s1",
+   "early_stop": {
+    "best_epoch": 23,
+    "best_metric": 0.30649038461538464,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s1",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N30000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "c3a8b648303415d15884ed35b8fcb457aae0bb5a4c4820c4948e8b717495f878",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s1/N300000/s1": {
+   "accuracy": 0.3710541396270917,
+   "dir": "/data/results/ft_v2/ssl_search/leg_jc2b/mpmcfm-s1_lr3e-4/N300000/s1",
+   "early_stop": {
+    "best_epoch": 55,
+    "best_metric": 0.37739883814102565,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "Quadro RTX 6000",
+   "init_checkpoint": {
+    "epoch": 78,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s1/net_epoch-78_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s1",
+    "sha256": "d18396b106270e74ed036d86946b4d361aad802ef3c2f4bce3700ca564939c31",
+    "value": -1.6830345022420576,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s1.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "16.666666666666668",
+    "init": "mpmcfm-s1",
+    "lr": "3e-4",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "150",
+    "subset": "/data/finetune/jc2_bal/train_N300000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "c149e2c08c79fb7a421a4822b5105356ff52d3e6",
+    "samples_per_epoch": "76800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "79fa0d355ef3e18e70cf3118e3d1c4d70a16552098911f62653a0249004ba7d2",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s2/N1000/s1": {
+   "accuracy": 0.0784481404368961,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s2/N1000/s1",
+   "early_stop": {
+    "best_epoch": 115,
+    "best_metric": 0.08118990384615385,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N1000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "f2cf2cf58c3923cb9abfd33466465c77b805e3786837608eed0416710f378a4e",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s2/N10000/s1": {
+   "accuracy": 0.25031031438553325,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s2/N10000/s1",
+   "early_stop": {
+    "best_epoch": 8,
+    "best_metric": 0.25650540865384613,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N10000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "ba6a7b1c40245139dfd5ac295d0cc4b1d9a8922531c5fbe04c48ff8e0d288deb",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s2/N100000/s1": {
+   "accuracy": 0.3442974061921272,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s2/N100000/s1",
+   "early_stop": {
+    "best_epoch": 27,
+    "best_metric": 0.35249899839743587,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s2",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "50",
+    "subset": "/data/finetune/jc2_bal/train_N100000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "25600",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "4fdf5512e31093785da8e3b0e6aa3b84d38be8e07da2da76bcabf79881d067e5",
     "torch_version": "2.5.1+cu121",
     "training_code_sha256": {
      "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
@@ -2677,6 +4540,420 @@
     "weaver_version": "0.4.17"
    }
   },
+  "leg_jc2b/mpmcfm-s2/N3000/s1": {
+   "accuracy": 0.1766701109166499,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s2/N3000/s1",
+   "early_stop": {
+    "best_epoch": 7,
+    "best_metric": 0.18053385416666667,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "0.5",
+    "init": "mpmcfm-s2",
+    "lr": "1e-2",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N3000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "69d3dbd644c694cfd077f2b63e2a38b3ca1dab97b40267748ec731ceca6b3558",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s2/N30000/s1": {
+   "accuracy": 0.3042187268370501,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s2/N30000/s1",
+   "early_stop": {
+    "best_epoch": 20,
+    "best_metric": 0.312099358974359,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s2",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N30000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "c3a8b648303415d15884ed35b8fcb457aae0bb5a4c4820c4948e8b717495f878",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s2/N300000/s1": {
+   "accuracy": 0.37225888959445613,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s2/N300000/s1",
+   "early_stop": {
+    "best_epoch": 51,
+    "best_metric": 0.37896634615384617,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 76,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s2/net_epoch-76_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s2",
+    "sha256": "55159b0e0d894b5fc69f990db49a99da878ad24fee8c1cdb426dd075870d20a3",
+    "value": -1.6838671673360583,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s2.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "16.666666666666668",
+    "init": "mpmcfm-s2",
+    "lr": "3e-4",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "150",
+    "subset": "/data/finetune/jc2_bal/train_N300000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "76800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "79fa0d355ef3e18e70cf3118e3d1c4d70a16552098911f62653a0249004ba7d2",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s3/N1000/s1": {
+   "accuracy": 0.08053239106914092,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s3/N1000/s1",
+   "early_stop": {
+    "best_epoch": 119,
+    "best_metric": 0.08296274038461539,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N1000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "f2cf2cf58c3923cb9abfd33466465c77b805e3786837608eed0416710f378a4e",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s3/N10000/s1": {
+   "accuracy": 0.24794949121716253,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s3/N10000/s1",
+   "early_stop": {
+    "best_epoch": 7,
+    "best_metric": 0.25423677884615387,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N10000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "ba6a7b1c40245139dfd5ac295d0cc4b1d9a8922531c5fbe04c48ff8e0d288deb",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s3/N100000/s1": {
+   "accuracy": 0.3418237414290171,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s3/N100000/s1",
+   "early_stop": {
+    "best_epoch": 36,
+    "best_metric": 0.3503505608974359,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA L4",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "5.0",
+    "init": "mpmcfm-s3",
+    "lr": "1e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "50",
+    "subset": "/data/finetune/jc2_bal/train_N100000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "25600",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "4fdf5512e31093785da8e3b0e6aa3b84d38be8e07da2da76bcabf79881d067e5",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
   "leg_jc2b/mpmcfm-s3/N1000000/s1": {
    "accuracy": 0.3939665148099062,
    "accuracy_on_auc_subsample": 0.3939665148099062,
@@ -3912,6 +6189,213 @@
     "weaver_version": "0.4.17"
    }
   },
+  "leg_jc2b/mpmcfm-s3/N3000/s1": {
+   "accuracy": 0.16419337066693807,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s3/N3000/s1",
+   "early_stop": {
+    "best_epoch": 7,
+    "best_metric": 0.167588141025641,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "0.5",
+    "init": "mpmcfm-s3",
+    "lr": "1e-2",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N3000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "69d3dbd644c694cfd077f2b63e2a38b3ca1dab97b40267748ec731ceca6b3558",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s3/N30000/s1": {
+   "accuracy": 0.29863749305802934,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s3/N30000/s1",
+   "early_stop": {
+    "best_epoch": 24,
+    "best_metric": 0.3063151041666667,
+    "diverged": false,
+    "epochs_completed": 120,
+    "first_nonfinite_check": null,
+    "last_epoch": 119,
+    "max_epochs": 120,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "1.6666666666666667",
+    "init": "mpmcfm-s3",
+    "lr": "3e-3",
+    "lr_schedule": "constant",
+    "max_epochs": "120",
+    "steps_per_epoch": "25",
+    "subset": "/data/finetune/jc2_bal/train_N30000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "12800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "c3a8b648303415d15884ed35b8fcb457aae0bb5a4c4820c4948e8b717495f878",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
+  "leg_jc2b/mpmcfm-s3/N300000/s1": {
+   "accuracy": 0.3697752682200455,
+   "dir": "/data/results/ft_v2/ssl/leg_jc2b/mpmcfm-s3/N300000/s1",
+   "early_stop": {
+    "best_epoch": 55,
+    "best_metric": 0.37669270833333335,
+    "diverged": false,
+    "epochs_completed": 160,
+    "first_nonfinite_check": null,
+    "last_epoch": 159,
+    "max_epochs": 160,
+    "patience": 1000000,
+    "patience_from": 0,
+    "rule": "best validation metric (weaver's, on ft_weaver.py's exact values); stop after 1000000 epochs without improvement",
+    "stopped_early": false
+   },
+   "gpu": "NVIDIA A10",
+   "init_checkpoint": {
+    "epoch": 77,
+    "metric": "-val.loss",
+    "path": "/data/results/mtx_v2/mtx-mpmcfm-s3/net_epoch-77_state.pt",
+    "rule": "best70",
+    "run_dir": "/data/results/mtx_v2/mtx-mpmcfm-s3",
+    "sha256": "fbd7f77cb5b57a2ce3dd5349ad59b933a9fe1356f2e82e3bd775a2e602e46203",
+    "value": -1.6827063096745998,
+    "window": [
+     70,
+     79
+    ]
+   },
+   "n_jets": 903922,
+   "outputs": "lean",
+   "recipe": {
+    "checkpoint": "/workspace/ckpt/mpmcfm-s3.pt",
+    "early_stop_patience": "1000000",
+    "head_lr_mult": "16.666666666666668",
+    "init": "mpmcfm-s3",
+    "lr": "3e-4",
+    "lr_schedule": "constant",
+    "max_epochs": "160",
+    "steps_per_epoch": "150",
+    "subset": "/data/finetune/jc2_bal/train_N300000_s1.parquet",
+    "weight_decay": "0.01"
+   },
+   "setup": {
+    "batch_size": "512",
+    "ckpt_rule": "best70",
+    "data_config": "configs/finetune/JetClassII_L188_noweight.yaml",
+    "network": "experiments/MTX/ParT_sophon_arch_mtx.py",
+    "num_classes": "188",
+    "repo_commit": "707e9ca49c965304e61a688ef5b68db225ae6d7e",
+    "samples_per_epoch": "76800",
+    "samples_per_epoch_val": "199680",
+    "subset_sha256": "79fa0d355ef3e18e70cf3118e3d1c4d70a16552098911f62653a0249004ba7d2",
+    "torch_version": "2.5.1+cu121",
+    "training_code_sha256": {
+     "configs/finetune/JetClassII_L188_noweight.yaml": "78b307e40a45210b04d2700b78a8b12b4c3ec34fce15ac26ee8a6d25bd30d466",
+     "experiments/E1/seed_weaver.py": "48a3ce7ccc4834aee2ffc314368410cfdffe75abe985a162b6dd81e3dbcdd2b5",
+     "experiments/FT/early_stop.py": "465a8c372e449ddff99df2b619e0d5fca43a02f0584266d53125c207019a2ce8",
+     "experiments/FT/fill_config.py": "de9d5ac8227795a7312e3028d3ba4a93ef6aa9508f4603dbf7ec0afcd28a8423",
+     "experiments/FT/ft_weaver.py": "1475105036e30bebdb94b2f228cbdb86e43e1ac335a9fbb94b3ffc07040e2be8",
+     "experiments/MTX/ParT_sophon_arch_mtx.py": "3b9d765d053c3862f40498520ced1e2baa0339a14706c8541a540d2d74827334"
+    },
+    "val": "/data/finetune/jc2_bal/val_fixed.parquet",
+    "val_rule": "fixed-set-in-memory",
+    "val_sha256": "36076ac8be68022de28f943bfa20521d4505662429139064023d6dafc5903822",
+    "weaver_version": "0.4.17"
+   }
+  },
   "leg_qg/mpmcfm-s1/N1600000/s1": {
    "accuracy": 0.839855,
    "auc": 0.9123003747,
@@ -3987,7 +6471,7 @@
     ]
    },
    "label188_sha256": "f24fb4b7f4e59382fec9e345cefc54f7fc92d7b6137a46648b0deec45f0dfa8a",
-   "log1m_auc": -2.4338376521330813,
+   "log1m_auc": -2.433837652133082,
    "log1m_auc_censored": false,
    "n_background": 100000,
    "n_jets": 200000,
@@ -4126,7 +6610,7 @@
     ]
    },
    "label188_sha256": "f24fb4b7f4e59382fec9e345cefc54f7fc92d7b6137a46648b0deec45f0dfa8a",
-   "log1m_auc": -2.442267383091532,
+   "log1m_auc": -2.4422673830915325,
    "log1m_auc_censored": false,
    "n_background": 100000,
    "n_jets": 200000,
@@ -4222,7 +6706,7 @@
      ]
     },
     "label188_sha256": "49b5a0dc0c23f95d8faea0d68dd674d08193796b29ab3695525bbee95025bd23",
-    "log1m_auc": -1.6517204550669153,
+    "log1m_auc": -1.6517204550669156,
     "log1m_auc_censored": false,
     "n_background": 100000,
     "n_jets": 200000,
@@ -4447,7 +6931,7 @@
     ]
    },
    "label188_sha256": "b9a6f5fc3a18e2465e3f33a57f13ff5c12bfa0ec8329ffec5429e7390107524e",
-   "log1m_auc": -4.203211331074236,
+   "log1m_auc": -4.203211331074237,
    "log1m_auc_censored": false,
    "n_background": 201914,
    "n_jets": 404000,
@@ -4603,7 +7087,7 @@
    "train_subset": "/data/finetune/top_sub/train_N1200000_s1.parquet"
   }
  },
- "expected": 12,
+ "expected": 48,
  "missing": [],
  "root": "/data/results/ft_v2/ssl",
  "script": "experiments/FT/budget_metrics.py",

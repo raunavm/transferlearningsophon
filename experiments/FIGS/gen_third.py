@@ -45,6 +45,8 @@ FILES = {"lin": ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["best70"]["jc2
          "mlp": ("linprobe/fits_v5_mlp/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["accuracy"]),
          "mean": ("linprobe/pooled/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"]),
          "mean_jc1": ("meantoken/jc1/{}.json", lambda d: d["cells"]["best70"]["jc1"]["1000000"]["accuracy"]),
+         **{f"big_{p}_{w}": (f"curves_v2/{x}/{{}}.json", _pairs(p)) for w, x in (("attn", "large_attentive"), ("ft", "large_ft")) for p in
+            ("bb_vs_cc", "qcd_b_vs_light")},                                 # the same pairs on the large samples
          **{f"low_{p}_{w}": (f"curves_v2/pairs188_{x}/{{}}.json", _pairs(p)) for w, x in (("attn", "attn"), ("ft", "ft_rwc")) for p in
             ("bb_vs_cc", "qcd_b_vs_light", "bbqq_vs_ccqq", "ee_vs_mm", "qcd_c_vs_light", "gg_vs_qq", "bb_vs_bbbb")},
          **{f"{s}_class": (f"xbx_v3/class/{s}/{{}}.json", _head(s)) for s in ("xbb", "xbs")}}

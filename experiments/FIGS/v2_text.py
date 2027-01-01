@@ -40,9 +40,11 @@ CLAIMS = [
     *(("mass", "ssl", b, False) for b in ("188", "162", "43", "17", "random")), ("mass", "188", "17", None),      # a smaller resolution is better
     *((f"{s}_mean", a, "ssl", True) for s in ("xbs", "xbb") for a in ("188", "17")),
     *((f"{s}_mean", "188", "17", None) for s in ("xbs", "xbb")), *((f"{s}_class", "188", "17", True) for s in ("xbs", "xbb")),
+    *(("angle_distance", "ssl", b, None) for b in ("188", "162", "43", "17", "random")),
+    ("charm_frozen", "43", "random", True), ("charm_ft", "43", "random", True),
     # section 7
     *((m, "188", "162", None) for m in ("attn", "jc2", "charm_frozen", "charm_ft")),
-    *((m, "188", "43", v) for m, v in (("attn", True), ("jc2", True), ("charm_frozen", None), ("charm_ft", None))),
+    *((m, "188", "43", v) for m, v in (("attn", True), ("jc2", True), ("charm_frozen", None), ("charm_ft", True))),
     *((m, "162", "43", v) for m, v in (("attn", True), ("jc2", True), ("charm_frozen", None), ("charm_ft", None))),
     *((m, "43", "17", True) for m in ("attn", "jc2", "charm_frozen", "charm_ft")),
     *((m, "random", "17", v) for m, v in (("attn", True), ("jc2", True), ("charm_frozen", True), ("charm_ft", None))),
@@ -77,6 +79,7 @@ def angle(data: pathlib.Path) -> dict:
     test = {k: 100 * v for k, v in d["test_difference"].items()}
     return {"sets": {k: [100 * x for x in v["accuracy"]] for k, v in d["sets"].items()},
             "near": {k: [100 * x for x in v["within_one_bin"]] for k, v in d["sets"].items()}, "n": d["n_test"],
+            "distance": {k: v["distance"] for k, v in d["sets"].items()}, "distance_sd": {k: float(np.mean(v["distance_sd"])) for k, v in d["sets"].items()},
             "test": {**test, **{"/".join(k.split("/")[::-1]): v for k, v in test.items()}}}
 
 
@@ -97,9 +100,9 @@ def accuracy(data: pathlib.Path) -> dict:
 
 def rejection(data: pathlib.Path, pair: str, readout: str) -> tuple[dict, callable]:
     """({model: rejection of each run at 90% signal efficiency}, the test sample's error of the difference of two of them)."""
-    docs = [json.loads((data / f"large_pairs/{f}.json").read_text())[pair][readout]["0.9"] for f in ("rejection", "rejection_ssl")]
+    docs = [json.loads((data / f"large_pairs/{f}.json").read_text())[pair][readout]["0.9"] for f in ("rejection", "rejection_ssl", "rejection_188_43")]
     sets = {**docs[0]["sets"], "ssl": docs[1]["sets"]["ssl"]}
-    ratios = {**docs[0]["ratios"], **docs[1]["ratios"]}
+    ratios = {k: r for d in docs for k, r in d["ratios"].items()}
 
     def test(a: str, b: str) -> float:
         r = ratios.get(f"{a}/{b}") or ratios.get(f"{b}/{a}")
@@ -135,7 +138,8 @@ def measures(data: pathlib.Path) -> dict:
     out |= {m: (acc[m], lambda x, y, m=m: PAIRED[m]) for m in PAIRED}
     for name, pair in (("charm", "bb_vs_cc"), ("light", "qcd_b_vs_light")):
         out |= {f"{name}_{w}": rejection(data, pair, r) for w, r in (("frozen", "attentive"), ("ft", "fine-tuned"))}
-    out |= {"angle": (a["sets"], lambda x, y: a["test"][f"{x}/{y}"]), "near": (a["near"], lambda x, y: binomial(a["n"])(a["near"][x], a["near"][y]))}
+    far = lambda x, y: math.hypot(a["distance_sd"][x], a["distance_sd"][y]) / math.sqrt(a["n"])      # noqa: E731
+    out |= {"angle_distance": (a["distance"], far), "angle": (a["sets"], lambda x, y: a["test"][f"{x}/{y}"]), "near": (a["near"], lambda x, y: binomial(a["n"])(a["near"][x], a["near"][y]))}
     mass = json.loads((data / "mass_meantoken/summary.json").read_text())          # experiments/EVAL/mass_meantoken_summary.py, paired resampling
     t = {**mass["test_difference"], **{"/".join(k.split("/")[::-1]): v for k, v in mass["test_difference"].items()}}
     out["mass"] = ({k: v["resolution"] for k, v in mass["sets"].items()}, lambda x, y: t[f"{x}/{y}"])
@@ -154,15 +158,19 @@ def macros(data: pathlib.Path) -> dict:
         print(hold(f"{name}, {a} - {b}", v[a], v[b], test(a, b), above))
     mean = lambda name, k: float(np.mean(m[name][0][k]))                                      # noqa: E731
     gap = lambda name, a, b: round(mean(name, a) - mean(name, b))                             # noqa: E731
+    low = {k: float(np.mean([100 * json.loads((data / f"curves_v2/large_ft/{r}.json").read_text())["curves"]["bb_vs_cc"]["eps_s_at_eps_b_0.01"] for r in MODELS[k]])) for k in ("188", "17")}
     soft = json.loads((data / "mass_meantoken/summary.json").read_text())["soft_drop"]["resolution"]
     facts = {  # statements with no uncertainty of their own
-        "section 4: pretraining on 188 classes gains a few tenths of a point on the benchmarks": all(mean(t, "188") - mean(t, "scratch") < 0.5 for t in PAIRED),
+        "section 7: every random grouping rejects less charm than every run of 43 classes": all(max(m[c][0]["random"]) < min(m[c][0]["43"]) for c in ("charm_frozen", "charm_ft")),
         "section 6: more than twice as many X->bs jets": min(mean("xbs_mean", k) for k in ("188", "17")) > 2 * mean("xbs_mean", "ssl"),
-        "section 6: the lead in the mass is small against the gain of every model over the measured mass": mean("mass", "17") - mean("mass", "ssl") < 0.5 * (soft - max(mean("mass", k) for k in MODELS)),
+        "section 6: the spread of the models in the mass is smaller than the gain of every model over the measured mass": max(mean("mass", k) for k in MODELS) - mean("mass", "ssl") < 0.5 * (soft - max(mean("mass", k) for k in MODELS)),
         "section 4: JetClass, all models within little more than the stated points": 0 < mean("jc1", "188") - mean("jc1", "scratch") - gap("jc1", "188", "scratch") < 0.2,
     }
     if bad := [k for k, ok in facts.items() if not ok]:
         raise SystemExit(f"FATAL: v2_text: {bad}")
     return {"VTxAttnGapWord": WORDS[gap("attn", "188", "17")], "VTxFtGapWord": WORDS[gap("jc2", "188", "17")],
-            "VTxJcSpanWord": WORDS[gap("jc1", "188", "scratch")], "VTxOneInFull": two_digits(mean("charm_ft", "188")),
+            "VTxJcSpanWord": WORDS[gap("jc1", "188", "scratch")], "VTxAttnCoarse": f"{mean('attn', '17'):.0f}",
+            "VTxGainTop": f"{mean('top', '188') - mean('top', 'scratch'):.1f}", "VTxGainQg": f"{mean('qg', '188') - mean('qg', 'scratch'):.1f}",
+            "VTxMidRatio": f"{max(mean('charm_ft', '188') / mean('charm_ft', k) for k in ('162', '43')):.1f}", "VTxLowGapWord": WORDS[round(low["188"] - low["17"])],
+            "VTxOneInFull": two_digits(mean("charm_ft", "188")),
             "VTxOneInCoarse": two_digits(mean("charm_ft", "17"))}

@@ -34,7 +34,7 @@ MORE = {"untrained": [f"initbn-s{k}" for k in (1, 2, 3)],
 # --ssl: the self-supervised runs (configs/arms/v2_ssl_runs.txt); their class token is untrained, so no linear probe
 SSL = {"ssl": [f"mtx-mpmcfm-s{k}" for k in (1, 2, 3)]}
 ONLY = {"scratch": ("fine-tuned",), "untrained": ("linear", "attentive"), "ssl": ("attentive", "fine-tuned")}      # their readouts
-RATIOS = (("188", "17"), ("188", "random"), ("43", "17"), ("random", "17"))
+RATIOS = (("188", "17"), ("188", "random"), ("43", "17"), ("random", "17"), ("188", "43"))      # 188/43 added 1 Jan 2027: rejection_188_43.json
 MORE_RATIOS = (("flavf1", "flavf0"), ("flavf1r", "flavf0"), ("flavf1", "flavf1r"),
                ("188", "162"), ("162", "43"), ("43", "random"), ("17", "scratch"), ("17", "untrained"))
 SSL_RATIOS = (("ssl", "17"), ("188", "ssl"))

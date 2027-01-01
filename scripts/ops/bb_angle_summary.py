@@ -17,6 +17,16 @@ import numpy as np
 SETS = {"188": "mtx-l188-s", "162": "mtx-l162-s", "43": "mtx-r42q1-s", "17": "mtx-r16q1-s", "random": "mtx-rand2p", "ssl": "mtx-mpmcfm-s",
         "188m": "mtx-l188gcont-s", "17m": "mtx-r16q1gcont-s", "untrained": "init-s", "162mass": "mtx-l162mass-s", "17mass": "mtx-r16q1mass-s",
         "flavf0": "mtx-flavf0-s", "flavf1": "mtx-flavf1-s", "flavf1r": "mtx-flavf1r-s", "kinematics": "kinematics"}
+
+
+def distance(confusion: list) -> tuple[float, float]:
+    """Mean and SD over the test jets of the distance between the predicted and the correct interval, in intervals."""
+    n = np.array(confusion, float)
+    d = abs(np.subtract(*np.indices(n.shape)))
+    m = (n * d).sum() / n.sum()
+    return float(m), float(((n * (d - m) ** 2).sum() / n.sum()) ** 0.5)
+
+
 src = pathlib.Path(sys.argv[1])
 out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else pathlib.Path(__file__).resolve().parents[2] / "experiments/FIGS/data/v2/bb_angle/summary.json")
 doc, sha = {"script": "experiments/XBS/bb_angle.py", "bins": 10}, set()
@@ -28,7 +38,8 @@ for readout in ("pooled", "class"):
             continue
         ds = [json.loads(f.read_text()) for f in fs]
         sha |= {d["labels_sha256"] for d in ds}
-        runs[name] = {"models": [f.stem for f in fs], "accuracy": [d["accuracy"] for d in ds], "within_one_bin": [d["within_one_bin"] for d in ds]}
+        runs[name] = {"models": [f.stem for f in fs], "accuracy": [d["accuracy"] for d in ds], "within_one_bin": [d["within_one_bin"] for d in ds],
+                      "distance": [distance(d["confusion"])[0] for d in ds], "distance_sd": [distance(d["confusion"])[1] for d in ds]}
         right[name] = np.mean([np.load(f.parent / f"{f.stem}.correct.npy").astype(float) for f in fs], axis=0)
         if abs(right[name].mean() - np.mean(runs[name]["accuracy"])) > 1e-9:
             raise SystemExit(f"FATAL: {readout} {name}: the jets' record does not give the accuracy")

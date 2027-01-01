@@ -1,7 +1,7 @@
 % Section 3. Definitions as in the code: experiments/FIGS/v2_text.py (significance), experiments/XBS/bb_angle.py (angle), experiments/EVAL (probes, mass).
 \section{Evaluation}\label{sec:tests}
 
-We evaluate all pretrained models on the same downstream tasks and with the same labeled jets, none of which were used for pretraining. This section describes how the
+We evaluate all pretrained models on the same downstream tasks and with the same labeled jets, which are taken from files that were not used for pretraining. This section describes how the
 models are adapted to these tasks and defines the quantities that we report.
 
 \subsection{Frozen networks and fine-tuning}
@@ -19,19 +19,21 @@ In the second way, called fine-tuning, the head is replaced by a new one for the
 starting from the pretrained weights. Fine-tuning is the standard procedure for adapting a pretrained network to a new task. It has been used, for example, to adapt a
 $W$ boson tagger to top quarks with a small number of labeled jets~\cite{dreyertransfer} and to optimize a bottom tagger jointly with a search for pairs of Higgs
 bosons~\cite{vigl}. The reference for fine-tuning is the same architecture trained from scratch on the same labeled jets. We vary the number of labeled jets between
-\VSzSmallestNum{} and about one million and choose the learning rate separately for each size of the sample (appendix~\ref{app:probes}).
+\VSzSmallestNum{} and about one million and choose the learning rate separately for each size of the sample. The choice is based on
+\FtValJetsFixed{} additional labeled jets for all sizes (appendix~\ref{app:probes}).
 
 The two evaluations provide complementary information. For networks pretrained by masked image modeling, for example, the accuracy of a linear classifier on the frozen
 features is largely uncorrelated with the accuracy after fine-tuning~\cite{mae}.
 
 \subsection{Classification tasks}
 The main classification task uses the \Kfull{} classes of JetClass-II. The accuracy is the fraction of jets for which the correct class receives the highest predicted
-probability. We also fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets with ten classes, and on two widely used benchmarks with two classes
+probability. We also fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets whose ten classes consist of QCD jets and of decays of Higgs
+bosons, top quarks and $W$ and $Z$ bosons, and on two widely used benchmarks with two classes
 each. The first is top tagging, which separates jets that contain the decay of a top quark, the heaviest known quark, from QCD jets~\cite{toptag,topdata}. The
 second is quark--gluon discrimination, which separates jets that originate from quarks from jets that originate from gluons~\cite{efn,qgpythia}.
 
 Because the accuracy is an average over many classes, we also measure the separation of individual classes. For this purpose we use the probabilities $p_m$ that a model assigns
-to the \Kfull{} classes of a jet. For a set $S$ of signal classes and a set $B$ of background classes, we define the discriminant
+to the \Kfull{} classes for a given jet. For a set $S$ of signal classes and a set $B$ of background classes, we define the discriminant
 \begin{equation}
   D_{S,B}=\frac{P_S}{P_S+P_B},\qquad P_S=\sum_{m\in S}p_m,\qquad P_B=\sum_{m\in B}p_m,\label{eq:discriminant}
 \end{equation}
@@ -47,7 +49,7 @@ efficiency, a model with half the charm rejection of another accepts twice as ma
 
 \subsection{Tasks beyond the labels}
 We also consider three tasks that are not covered by the labels. The first is the prediction of the opening angle in the decay $X\to b\bar b$. This angle is
-computed from the directions $(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)$ of the two generated bottom quarks as
+computed from the directions $(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)$ of the two bottom quarks in the simulated decay as
 \begin{equation}
   \Delta R_{bb}=\sqrt{(\eta_1-\eta_2)^2+(\phi_1-\phi_2)^2},\label{eq:angle}
 \end{equation}
@@ -56,7 +58,8 @@ azimuthal angle around the beam. We divide the range of $\Delta R_{bb}$ at $0.1,
 small network to predict the correct interval from $\bar{\mathbf t}_j$ (appendix~\ref{app:angle}).
 
 The second task is the prediction of the jet mass. A small network is trained to predict the correction $\theta_j$ defined in section~\ref{sec:objectives}, which yields the
-estimate $m_{\mathrm{est}}=\msd\,e^{\hat\theta_j}$ of the mass. The performance is measured by the resolution of the ratio $r=m_{\mathrm{est}}/\mgen$,
+estimate $m_{\mathrm{est}}=\msd\,e^{\hat\theta_j}$ of the mass. The performance is measured by the relative width of the distribution of the ratio $r=m_{\mathrm{est}}/\mgen$, which
+is called the resolution,
 \begin{equation}
   \sigma_r=\frac{q_{84.1}-q_{15.9}}{2\,q_{50}},\label{eq:resolution}
 \end{equation}
@@ -68,11 +71,10 @@ contained in JetClass-II, and the decay $X\to b\bar b$ is used for comparison. W
 (appendix~\ref{app:resonances}).
 
 \subsection{Uncertainties and significance}
-All results are given as the mean $\bar x$ and the standard deviation $s$ over the runs of a model, which are evaluated on the same test jets. Each of the models in
-sections~\ref{sec:decay} to~\ref{sec:unnamed} has three runs, and the random groupings of section~\ref{sec:labels} are represented by one run of each of five
-groupings. The difference between two models, denoted by 1 and 2, is called significant if
+All results are given as the mean $\bar x$ and the standard deviation $s$ over the runs of a model, which are evaluated on the same test jets. Each model has three runs,
+except for the random groupings of section~\ref{sec:labels}, which are represented by one run of each of five groupings, and the models with mass regression, which have two runs each. The difference between two models, denoted by 1 and 2, is called significant if
 \begin{equation}
   |\bar x_1-\bar x_2|>3\,s_\Delta,\qquad s_\Delta^2=s_1^2+s_2^2+s_{\mathrm{test}}^2,\label{eq:significance}
 \end{equation}
-where $s_{\mathrm{test}}$ is the uncertainty of the difference due to the finite number of test jets (appendix~\ref{app:uncertainties}). The models with mass regression have only
-two runs each, and we report their values without a statement about significance.
+where $s_{\mathrm{test}}$ is the uncertainty of the difference due to the finite number of test jets (appendix~\ref{app:uncertainties}). For the models with mass regression, we report the values without
+a statement about significance.

@@ -24,9 +24,9 @@ $y_j$, $h$, $K$ & original class of jet $j$, label map, number of labels & \eqre
 $p_{jm}$, $\Lcls$ & predicted probability of label $m$ for jet $j$, and the classification loss & \eqref{eq:classification} \\
 $a$, $\mathcal H$ & masked particle, and the set of all masked particles in a batch & \eqref{eq:masked} \\
 $\mathbf z_a$, $\boldsymbol\xi_a$, $\rho_a$ & features of a masked particle, random noise, and the noise fraction in their mixture $\mathbf z_a^{(\rho)}$ & \eqref{eq:masked} \\
-$\mathbf d_a$, $\mathbf v$ & output of the decoder for particle $a$, and the network that predicts the direction from $\mathbf z_a$ to $\boldsymbol\xi_a$ & \eqref{eq:masked} \\
+$\mathbf d_a$, $\mathbf v$ & output of the decoder for particle $a$, and the network that predicts the velocity $\boldsymbol\xi_a-\mathbf z_a$ & \eqref{eq:masked} \\
 $C_a$, $L_{\mathrm{mask}}$ & cross-entropy for type and charge, and the loss for masked particles & \eqref{eq:masked} \\
-$\mathbf u_j$, $\mathbf g_k$ & unit vectors for the measured particles of jet $j$ and for the generated particles of jet $k$ & section~\ref{sec:objectives} \\
+$\mathbf u_j$, $\mathbf g_k$ & unit vectors for the measured particles of jet $j$ and for the generator-level particles of jet $k$ & section~\ref{sec:objectives} \\
 $S_{jk}$, $\tau$ & similarity of $\mathbf u_j$ and $\mathbf g_k$, and the temperature & \eqref{eq:matching} \\
 $Q_{jk}$, $w$ & target for the pair of jets $j$ and $k$, and the relative weight of other jets with the same label & \eqref{eq:weights} \\
 $N_j$, $\delta_{jk}$, $\mathbf 1[\cdot]$ & number of jets in the batch with the label of jet $j$, one for $j=k$, one if the statement is true & \eqref{eq:weights} \\

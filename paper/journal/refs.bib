@@ -130,7 +130,7 @@
   pages  = {025075},
   year   = {2024},
   doi    = {10.1088/2632-2153/ad55a3},
-  note   = {arXiv:2401.13536}
+  note   = {doi:10.1088/2632-2153/ad55a3, arXiv:2401.13536}
 }
 
 @article{pecm,
@@ -141,7 +141,7 @@
   pages   = {P08006},
   year    = {2026},
   doi     = {10.1088/1748-0221/21/08/P08006},
-  note    = {arXiv:2412.10665},
+  note    = {doi:10.1088/1748-0221/21/08/P08006, arXiv:2412.10665},
 }
 
 % ---- Added 2026-09-27 for the journal draft. INSPIRE records (fetched by arXiv id or
@@ -210,7 +210,7 @@
 @article{rieck,
     author = "Rieck, Patrick and Cranmer, Kyle and Dreyer, Etienne and Gross, Eilam and Kakati, Nilotpal and Kobylianskii, Dmitrii and Merz, Garrett W. and Soybelman, Nathalie",
     title = "{Self-supervised learning strategies for jet physics}",
-    note = "arXiv:2503.11632",
+    note = "doi:10.1088/2632-2153/ae1100, arXiv:2503.11632",
     eprint = "2503.11632",
     archivePrefix = "arXiv",
     primaryClass = "hep-ph",
@@ -245,6 +245,15 @@
     archivePrefix = "arXiv",
     primaryClass = "cs.LG",
     year = "2025"
+}
+
+@misc{hepjepatwo,
+    author = "Neeraj, Cyrin and Bardhan, Jai and Tilak, Abhiram and Mitra, Subhadip",
+    title = "{HEP-JEPA2: Dissecting Self-supervised Latent Prediction for Collider Physics}",
+    eprint = "2612.48890",
+    note = "arXiv:2612.48890",
+    archivePrefix = "arXiv",
+    year = "2026"
 }
 
 @misc{jpjepa,
@@ -318,7 +327,7 @@
 @article{aspen,
     author = {Amram, Oz and Anzalone, Luca and Birk, Joschka and Faroughy, Darius A. and Hallin, Anna and Kasieczka, Gregor and Kr{\"a}mer, Michael and Pang, Ian and Reyes-Gonzalez, Humberto and Shih, David},
     title = "{Aspen Open Jets: unlocking LHC data for foundation models in particle physics}",
-    note = "arXiv:2412.10504",
+    note = "doi:10.1088/2632-2153/ade58f, arXiv:2412.10504",
     eprint = "2412.10504",
     archivePrefix = "arXiv",
     primaryClass = "hep-ph",
@@ -424,7 +433,7 @@
 @article{cmshbb,
     author = "{CMS Collaboration}",
     title = "{Inclusive search for a highly boosted Higgs boson decaying to a bottom quark-antiquark pair}",
-    note = "arXiv:1709.05543",
+    note = "doi:10.1103/PhysRevLett.120.071802, arXiv:1709.05543",
     eprint = "1709.05543",
     archivePrefix = "arXiv",
     primaryClass = "hep-ex",
@@ -751,7 +760,7 @@
 }
 @article{kogler,
   author  = {Kogler, Roman and others},
-  title   = {Jet Substructure at the {Large Hadron Collider}: Experimental Review},
+  title   = {Jet substructure at the {Large Hadron Collider}},
   journal = {Rev. Mod. Phys.}, volume = {91}, number = {4}, pages = {045003}, year = {2019},
   doi     = {10.1103/RevModPhys.91.045003}, note = {doi:10.1103/RevModPhys.91.045003, arXiv:1803.06991}
 }
@@ -763,7 +772,7 @@
 }
 @article{particlenet,
   author  = {Qu, Huilin and Gouskos, Loukas},
-  title   = {{ParticleNet}: Jet Tagging via Particle Clouds},
+  title   = {{ParticleNet}: Jet tagging via particle clouds},
   journal = {Phys. Rev. D}, volume = {101}, number = {5}, pages = {056019}, year = {2020},
   doi     = {10.1103/PhysRevD.101.056019}, note = {doi:10.1103/PhysRevD.101.056019, arXiv:1902.08570}
 }
@@ -1045,9 +1054,12 @@
   title   = {Foundation model for particle collision data analysis},
   author  = {Hsu, Ting-Hsiang and others},
   journal = {Nat. Mach. Intell.},
+  volume  = {8},
+  number  = {11},
+  pages   = {1682--1696},
   year    = {2026},
   doi     = {10.1038/s42256-026-01322-9},
-  note    = {arXiv:2601.17126}
+  note    = {doi:10.1038/s42256-026-01322-9, arXiv:2601.17126}
 }
 
 @article{cmshhbbbb,
@@ -1066,16 +1078,16 @@
 }
 
 @article{cmshcc,
-    author = "Tumasyan, Armen and others",
-    collaboration = "CMS",
+    author = "{CMS Collaboration}",
     title = "{Search for Higgs Boson and Observation of Z Boson through their Decay into a Charm Quark-Antiquark Pair in Boosted Topologies in Proton-Proton Collisions at $\sqrt{s}=13$ TeV}",
-    note = "arXiv:2211.14181",
+    note = "doi:10.1103/PhysRevLett.131.041801, arXiv:2211.14181",
     eprint = "2211.14181",
     archivePrefix = "arXiv",
     primaryClass = "hep-ex",
     doi = "10.1103/PhysRevLett.131.041801",
     journal = "Phys. Rev. Lett.",
     volume = "131",
+    number = "4",
     pages = "041801",
     year = "2023"
 }
@@ -1277,8 +1289,9 @@
     year = "2022"
 }
 
-@misc{rino,
+@inproceedings{rino,
     author = "Hao, Zichun and Kansal, Raghav and Gandrakota, Abhijith and Sun, Chang and Li, Haoyang and Zhao, Zihan and Ngadiuba, Jennifer and Duarte, Javier and Spiropulu, Maria",
+    booktitle = "Advances in Neural Information Processing Systems",
     title = "{RINO: Renormalization Group Distillation with No Labels}",
     eprint = "2610.15919",
     archivePrefix = "arXiv",
@@ -1526,6 +1539,8 @@
   author        = {Sohoni, Nimit S. and Dunnmon, Jared A. and Angus, Geoffrey and Gu, Albert and R{\'e}, Christopher},
   title         = {No Subclass Left Behind: Fine-Grained Robustness in Coarse-Grained Classification Problems},
   booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {33},
+  pages         = {19339--19352},
   year          = {2020},
   eprint        = {2011.12945},
   archivePrefix = {arXiv},

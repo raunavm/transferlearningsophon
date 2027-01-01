@@ -2,16 +2,15 @@
 \section{Conclusion}\label{sec:conclusion}
 
 We have studied how the pretraining objective affects what a neural network learns about jets and how well it performs on downstream tasks. Using the same architecture and the
-same simulated jets, we compared supervised pretraining with labels at four levels of detail, its combination with matching to the generated particles or with an auxiliary mass regression, and
+same simulated jets, we compared supervised pretraining with labels at four levels of detail, the same classification with an additional matching or mass-regression loss, and
 self-supervised pretraining by masked particle modeling. The objective has a strong influence on individual distinctions, such as the separation of bottom and
 charm, and this influence persists after fine-tuning on almost one million labeled jets. It has a much smaller effect on the accuracy for a large number of classes and is hardly
 visible in standard benchmarks.
 
-For the classification of decays and the separation of bottom and charm, detailed labels are the most effective, followed by coarse labels and by self-supervised pretraining. The
-separation of bottom and charm deteriorates significantly only at the coarsest level, at which the labels no longer distinguish the two. For the opening angle between two quarks and the jet mass, which are not described by the labels, more detailed labels bring no improvement, and the self-supervised
-model performs better than all models pretrained on labels alone. The two approaches are therefore complementary. An auxiliary regression of the jet mass
-improves the prediction of these two quantities but not the classification. Matching jets to the particles generated in the simulation
-provides both types of information within a single objective. \pending{whether matching combines the advantages of both for detailed and for coarse labels}
+For the classification of decays and the separation of bottom and charm, detailed labels are the most effective, followed by coarse labels and by self-supervised pretraining. The separation of bottom and charm deteriorates strongly only at the coarsest level, at which the labels no longer distinguish the two. For the opening angle between two quarks and the jet mass, which
+are not described by the labels, more detailed labels bring no improvement. The self-supervised model predicts the mass more precisely than all models pretrained on labels alone, and the exact interval of the angle
+more often, but it also makes large errors in the angle more often. An auxiliary regression of the jet mass improves the prediction of both quantities but not the classification. Matching adds a loss that
+depends on the momenta and identities of all decay products. \pending{whether matching combines the advantages of both for detailed and for coarse labels}
 
 Two extensions of this work would be particularly informative. Fine-tuning the models on quantities that vary within a class would show whether the differences found with frozen
 networks remain. Pretraining without labels on recorded collisions would extend the comparison to data for which no simulated labels exist and for which the choice between the

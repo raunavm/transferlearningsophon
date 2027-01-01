@@ -9,48 +9,49 @@ heavy particles with high momentum, and identifying their origin, known as jet t
 (LHC)~\cite{lhc,larkoski,kogler}. From the perspective of machine learning, a jet is an unordered set of particles, each described by a few features such as
 its momentum and type, and jet tagging is the classification of such sets. Neural networks that process the individual particles of a jet~\cite{particlenet,part,gntwo,atlasgnx} have greatly improved
 the performance of jet tagging~\cite{plehn}, and searches for Higgs boson decays and for new particles now rely on
-them~\cite{cmshcc,cmshhbbbb,cmsxyh,cmshwwboost}. Since each of these analyses needs to distinguish different types of jets, a single pretrained model that can be adapted to
-all of them would be of great value.
+them~\cite{cmshcc,cmshhbbbb,cmsxyh,cmshwwboost}. Each of these analyses needs to distinguish different types of jets, which motivates the development of
+pretrained models that can be adapted to all of them.
 
 The usefulness of a pretrained model for a downstream task depends on the objective with which it was pretrained. Many jet models are pretrained as supervised
 classifiers, with labels that are taken from the simulation in which the jets were generated. Such an objective rewards the network for separating jets with
 different labels, but not for separating jets that share a label~\cite{superjepa,sophonpp}. The Higgs boson, for example, can
 decay to two bottom quarks or to two charm quarks, where bottom and charm are two of the six types of quarks, known as flavors. The resulting jets are
 similar, and if both decays are assigned to the same class, the network has no incentive to learn the difference between them, even though a later
-analysis may depend on exactly this separation. The number of classes in published models ranges from ten~\cite{part} to \Kfull{}~\cite{sophon} and more~\cite{omnilearned,glopartdp}, but it is not
-well understood how this choice affects the performance on downstream tasks.
+analysis may depend on exactly this separation. The number of classes differs widely between published models, from ten or fewer~\cite{part,superjepa} to \Kfull{}~\cite{sophon} and more~\cite{omnilearned,glopartdp}, but
+it is not well understood how this choice affects the performance on downstream tasks.
 
 The effect of the level of detail of the labels, often called label granularity, has mainly been studied in computer vision. Networks trained on broad classes can
-retain part of the structure within each class~\cite{huh,sohoni}, although the features of a class become increasingly concentrated during
-training~\cite{papyan,yang}, which tends to make them less useful for other tasks~\cite{hui}. Pretraining on finer labels was found to improve the transfer to other
-tasks up to a certain granularity, especially when the pretrained network is kept frozen~\cite{hong}, and to increase the robustness of fine-tuned
-networks~\cite{ramanujan}. Finer labels can also improve the classification of the broad classes themselves~\cite{chen}, although this is not always the
-case~\cite{pirovano}. In addition to the number of classes, the similarity between the pretraining labels and the downstream task~\cite{mahajan} and the choice of
+retain part of the structure within each class~\cite{huh,sohoni,yang}, although the features of a class become increasingly concentrated during
+training~\cite{papyan}, which tends to make them less useful for other tasks~\cite{hui}. Pretraining on finer labels was found to improve the transfer to other
+image datasets, and more so for frozen networks than after fine-tuning~\cite{hong}. It can also increase the robustness of fine-tuned networks~\cite{ramanujan} and improve the
+classification of the broad classes themselves~\cite{chen}, although the latter does not always benefit from the finest labels~\cite{hong,pirovano}. In addition to the number of classes, the similarity between the pretraining labels and the downstream task~\cite{mahajan} and the choice of
 examples that share a label~\cite{subclassclusters} have been shown to be important.
 
 Self-supervised pretraining removes the dependence on labels by defining the training target from the jets themselves. In masked particle modeling, some of the particles in a jet are
 masked and the network is trained to predict them from the visible ones~\cite{mpm,mpmtok}. Other methods train a network to generate the particles of a jet one
 after another~\cite{omnijet} or combine both objectives~\cite{omnijetmpm}. Further
 methods learn similar representations for different views of the same jet~\cite{jetclr,rs3l,rieck}, predict the representation of one part of a jet from
-another part~\cite{hepjepa,jpjepa}, or align a network with a slowly updated copy of itself~\cite{jbot,rino}. Because these methods do not require labels, they can
-also be applied to recorded collision data. Supervised objectives have also been combined with the generation of jets~\cite{omnilearn,omnilearned} and with the
+another part~\cite{hepjepa,jpjepa,hepjepatwo}, or align a network with a slowly updated copy of itself~\cite{jbot,rino}. Because these methods do not require labels, most of them can
+also be applied to recorded collision data~\cite{aspen}. Only those that compare repeated simulations of the same jet~\cite{rs3l,rieck} are restricted to simulated jets. Supervised objectives have also been combined with the generation of jets~\cite{omnilearn,omnilearned} and with the
 prediction of one part of a jet from another~\cite{superjepa}. A further approach makes use of the additional information that is available in the simulation
 by training the network on a second task alongside the classification. Such a task is called auxiliary if it is not required for the classification itself but is included to improve
 the representation that both tasks share~\cite{caruana,gntwo}. The GN2 tagger of the ATLAS experiment, for example, is also trained to predict the origin of each track~\cite{gntwo}, and
 taggers of the CMS experiment are also trained to predict the jet mass~\cite{cmspart,glopart,glopartdp}. Sophon++ combines the classification with a contrastive objective, similar to the one used for pairs of images and
-captions~\cite{clip}, which trains the network to match each jet to the particles that the simulation generated at its origin. The
+captions~\cite{clip}, which trains the network to match each jet to the particles from which it originated, as they are recorded in the simulation. The
 network thereby receives information about the momenta and identities of all decay products in addition to the class label~\cite{sophonpp}.
 
 It is difficult to determine the effect of the pretraining objective from published models, because these models also differ in their training data, architecture, size
-and training length, all of which affect the performance~\cite{scaling,viglscaling,datacomp}. Several studies of jets varied the number of classes, but
-they changed the training jets at the same time~\cite{sophon,glopartdp,superjepa,ildpart}. Other recent studies compared different objectives on a common
-dataset. For entire collision events, two types of labels were compared~\cite{pecm}. For jets, supervised and
-self-supervised objectives were compared on a part of JetClass-II~\cite{reprlearn}, and classification was compared with the prediction of one part of a jet from another on two standard benchmarks~\cite{hepjepa} and with the generation of jets for the polarization of $W$ bosons~\cite{wpolpretrain}. Another study
-pretrained one architecture on the ten classes of the JetClass dataset by classification, by jet generation and by masked particle modeling, and evaluated the
+and training length, all of which affect the performance~\cite{part,scaling,viglscaling,datacomp}. Several studies of jets varied the number of classes, but
+they changed the training jets at the same time~\cite{sophon,glopartdp,superjepa,ildpart,datacomp}. Other recent studies compared different objectives on a common
+dataset. For entire collision events, two types of labels were compared~\cite{pecm}, and self-supervised pretraining was compared with its combination with supervised
+objectives~\cite{evenet}. For jets, several self-supervised objectives were compared with each other~\cite{lejepajets,hepjepatwo}, supervised and self-supervised objectives were compared on a part
+of JetClass-II~\cite{reprlearn}, and classification was compared with the prediction of one part of a jet from another on two standard benchmarks~\cite{hepjepa} and with the generation of jets for the polarization of $W$ bosons~\cite{wpolpretrain}. Another study
+pretrained one architecture on the JetClass dataset, which contains ten classes, by classification, by jet generation and by masked particle modeling, and evaluated the
 fine-tuned models on top tagging and on jet generation~\cite{objectives}. Classification performed best for top tagging with many labeled jets, whereas the combination
 of classification and masked particle modeling performed best with few. Finally, Sophon++ was compared with a model of the same architecture that was
 trained on the same jets with labels only~\cite{sophonpp}. The accuracy on the \Kfull{} classes was unchanged, but properties that vary within a class, such as
-the angle between two quarks, could be predicted more accurately from the representation of Sophon++. Each of these studies of jets used a single set of classes, and it therefore
+the angle between two quarks, could be predicted more accurately from the representation of Sophon++. Each of these studies of jets used a
+single set of classes. SuperJEPA was compared with classification alone for four and for ten classes, but the two cases also differed in the number of training jets~\cite{superjepa}. It therefore
 remains open how the comparison between objectives depends on the granularity of the labels.
 
 In this work, we study how the pretraining objective affects the information that a network learns about jets and its performance on downstream tasks. We vary both the
@@ -67,11 +68,11 @@ prediction of the jet mass and the selection of a decay that is absent from the 
 
 We find that models with similar accuracies can differ substantially in individual distinctions, and that these differences reflect the pretraining objective. After fine-tuning
 on many labeled jets, the models pretrained on \Kfull{} and on \Kcoarse{} classes differ by about \VTxFtGapWord{} percentage points in accuracy and show no
-significant difference on two standard benchmarks. When 90\% of the bottom jets are selected, however, the model pretrained on \Kcoarse{} classes wrongly accepts
-\mean{\VBigRatioFtBbFullCoarse} times as many charm jets. The two intermediate label sets, whose classes still separate bottom from charm decays, show no significant increase, so
-that the loss appears only when this distinction is removed from the labels. The self-supervised model has a lower accuracy than all of these models and separates bottom and
-charm jets less well, but it predicts the angle between two quarks and the jet mass better than all models pretrained on labels alone. For these two quantities, detailed labels have no
-advantage over coarse ones, whereas an auxiliary mass regression improves the prediction of both. It does not improve the accuracy or the separation of bottom and charm. \pending{what matching adds to detailed and to coarse labels}
+significant difference on two standard benchmarks. When 90\% of the jets from decays to bottom quarks are selected, however, the model pretrained on \Kcoarse{} classes wrongly accepts
+\mean{\VBigRatioFtBbFullCoarse} times as many jets from decays to charm quarks as the model pretrained on \Kfull{} classes. For the two intermediate label sets, whose classes still separate
+bottom from charm decays, this factor is at most \VTxMidRatio, so that most of the loss appears only when the distinction is removed from the labels. The self-supervised model has a lower accuracy
+than all of these models and separates bottom and charm less well, but it predicts the jet mass more precisely than all models pretrained on labels alone. For this prediction, detailed
+labels have no advantage over coarse ones. An auxiliary mass regression improves it as well, but not the accuracy or the separation of bottom and charm. \pending{what matching adds to detailed and to coarse labels}
 
 The paper is organized as follows. Section~\ref{sec:objectives} describes the dataset, the network and the pretraining objectives, and section~\ref{sec:tests} describes the
 evaluation. Sections~\ref{sec:decay} and~\ref{sec:flavor} present the results for the classification of jets and for the separation of bottom and charm.
