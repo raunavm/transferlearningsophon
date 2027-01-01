@@ -1,4 +1,10 @@
-Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model only for the distinctions its labels make. We study what this means for jets at the Large Hadron Collider. We pretrain one transformer on the same simulated jets and change only what it predicts. The targets are \Kfull{} detailed classes, fewer classes grouped in different ways, the jet mass in addition to the class, or, without labels, hidden particles. Coarse labels make a network less accurate. With few labeled jets most of this loss remains after fine-tuning. With many, most of it disappears, but a network
-pretrained on \Kcoarse{} classes without quark flavor still accepts \mean{\VBigRatioFtBbFullCoarse} times as much charm as one pretrained on all \Kfull{} when both keep 90\% of bottom jets. After fine-tuning for top tagging and quark--gluon
-discrimination, the choice of labels makes no significant difference. The mass target improves the mass resolution but not the fine-tuned classification. The network pretrained without labels becomes better at the detailed classes than one trained from scratch,
-but remains behind networks pretrained on even the coarsest labels. Detailed labels are therefore worth keeping, and a pretrained network should be tested on the distinction an analysis needs.
+% At most 200 words. The first sentence is the author's. Numbers: experiments/FIGS/v2_text.py, tables/numbers.tex.
+Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model only for the distinctions its labels make.
+We ask how this choice affects what a network for particle jets can tell apart later. One network is pretrained on the same simulated jets
+with detailed labels, with coarse labels that ignore quark flavor, with either of these while also matching each jet to the particles it came from, or
+without labels by predicting hidden particles. After fine-tuning on many labeled jets, detailed and coarse labels lead to accuracies about
+\VTxFtGapWord{} points apart and to no significant difference on standard benchmarks. But when jets with bottom quarks are selected, the network pretrained
+on coarse labels lets \mean{\VBigRatioFtBbFullCoarse} times as many charm jets pass. The network pretrained without labels is less accurate and lets even more
+pass, yet it knows the angle between two quarks better than those pretrained on labels alone. \pending{what matching adds} Pretraining thus decides
+what a network can distinguish, and its overall accuracy does not reveal this. Labels should name the distinctions that later tasks need, and a pretrained network
+should be tested on the distinction for which it will be used.

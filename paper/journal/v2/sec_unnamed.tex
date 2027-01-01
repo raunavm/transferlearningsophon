@@ -16,13 +16,13 @@ has no trained class token, so we give all models the same simple input, the mea
 A small network has to say in which of ten intervals the opening angle of the two bottom quarks lies (equation~\eqref{eq:angle}). Part of the
 answer follows from the transverse momentum and the mass of the jet alone, because the decay products of a heavier or slower particle fly further apart. The
 line in figure~\ref{fig:unnamed}(a) marks this part, and all pretrained models know more than that. Here the order of the earlier sections
-is turned around. The self-supervised model finds the right interval significantly more often than any model trained on labels. Detailed labels
+is turned around. The self-supervised model finds the right interval significantly more often than any model trained on labels alone. Detailed labels
 bring no advantage, as the models with \Kfull{} and \Kcoarse{} classes do not differ significantly.
 
 This is what one should expect from the objectives. All jets of the class $X\to b\bar b$ have the same label at every angle, so the loss gives a network no reason to
 keep the angle, and detail in the labels does not change that. A network that has to predict the momenta of hidden particles, on the other hand, has to know
 how the particles of a jet are arranged. The advantage has a limit, though. When the self-supervised model misses the right interval, it
-misses it by more, and it places significantly fewer jets within one interval of the right one than the models trained on labels do. It knows
+misses it by more, and it places significantly fewer jets within one interval of the right one than the models trained on labels alone. It knows
 the angle more sharply for most jets and less reliably for a few.
 
 The authors of Sophon++ introduced this test and found that matching improves the answer of a frozen network with \Kfull{} classes
@@ -40,7 +40,7 @@ increase (appendix~\ref{app:massresults}).
 
 \paragraph{A decay without a class.}
 For $X\to bs$ we ask how many signal jets a linear classifier keeps when one QCD jet in a hundred passes, with training jets of both
-kinds (figure~\ref{fig:unnamed}(c)). One might think that this decay is as foreign to labels as the angle is, but the result is the opposite. The models trained on labels
+kinds (figure~\ref{fig:unnamed}(c)). One might think that this decay is as foreign to labels as the angle is, but the result is the opposite. The models trained on labels alone
 keep more than twice as many signal jets as the self-supervised model, although $X\to bs$ is not among their classes. The
 models with \Kfull{} and \Kcoarse{} classes do not differ significantly. \pending{$X\to bs$ for both models with matching}
 

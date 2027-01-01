@@ -1,0 +1,45 @@
+% Section 8. No number of its own; the statements repeat those of sections 4 to 7, which experiments/FIGS/v2_text.py checks.
+\section{Discussion}\label{sec:discussion}
+
+The tests give no single ranking of the objectives. For naming a decay, separating bottom from charm and finding a resonance that no
+label mentions, a network pretrained on labels is better prepared than the self-supervised one, even when its labels are coarse. For the angle
+between two quarks the order is turned around. Each time, the better network is the one whose objective had asked for something similar. To say that one kind of
+pretraining is better than another is therefore incomplete without the question for which it is better. The models with matching test whether one
+objective can serve both kinds of questions, since the generated particles contain the flavor of the quarks as much as their directions.
+\pending{what matching adds to each of the two label sets, and whether it serves both kinds of questions}
+
+What an objective leaves out is not always missing from the network. The particle tokens of the model with \Kcoarse{} classes still hold much of the
+information that its labels ignored, and with many labeled jets its accuracy comes close to that of the model with \Kfull{} classes. For the
+separation of bottom from charm, the lead of the detailed labels remains large even then. A likely reason is the number of examples. Once a network has
+been fine-tuned, it rarely mistakes a charm jet for a bottom jet, so that only few of the labeled jets can still teach it to avoid the mistake, and
+pretraining offers about a hundred times as many jets as our largest labeled sample. We have not tested this explanation. If it is right,
+fine-tuning repairs common mistakes first and rare ones last.
+
+This helps to reconcile our results with the view that the choice of objective hardly matters once a network is fine-tuned. A study of images reached
+this conclusion for a range of losses~\cite{kornblith}, and the two networks that were compared for Sophon++ also performed similarly after fine-tuning on
+two tasks with many labeled jets~\cite{sophonpp}. If we had looked only at accuracy and at the two benchmarks, we would have said much the same. The
+charm rejection shows that networks with similar scores can still differ by a large factor where it counts for a search.
+
+Other comparisons of labels with self-supervised pretraining fit into the same picture. On top tagging, labels came out ahead when many labeled jets
+were available for fine-tuning~\cite{hepjepa,objectives}, and for images their lead was found to grow with the detail of the classes that the
+test asks for~\cite{cole}. Our test with \Kfull{} classes is of this kind. The reason that we gave for the opening angle has also been given for the decay angle of
+polarized $W$ bosons, namely that a network pretrained on classes is not rewarded for keeping an angle that does not help to tell the classes
+apart~\cite{wpolpretrain}.
+
+For someone who builds a network for jets, the practical consequence concerns what to ask. In simulation, detailed labels cost nothing, and they helped
+with the distinctions that they make. They should therefore name every distinction that later users may need, with quark flavor first among
+them. A large number of classes is not a goal in itself, since neither the flavor of QCD jets nor the difference between electrons and muons in the
+labels changed the charm rejection significantly. Quantities that vary within a class, such as an angle or a mass, need an objective that asks for them.
+
+Someone who picks a published network should first find out what it was asked during pretraining, and then test it on the distinction that matters, at the
+efficiency at which it will be used. An overall accuracy or a benchmark cannot replace this test, least of all a benchmark whose files lack the inputs on
+which the distinction rests. The comparison between labels and no labels also has a side that we did not study. Labels like ours exist only in simulation, whereas
+masked particle modeling can be trained directly on recorded collisions~\cite{mpmtok}, so that it does not depend on how well the simulation describes them.
+
+Our conclusions have limits. We studied one architecture of one size, pretrained on one simulated dataset, and tested nothing on recorded data. The test on \Kfull{} classes favors
+the model that was pretrained on them, which is one reason why we also tested questions that no label names. Those questions were put to frozen networks only, so we do not
+know how much fine-tuning would change there. The standard benchmarks lack some of the inputs, above all the displacement of the tracks. The
+self-supervised model stands for one method with one set of settings, and we did not tune its learning rate in pretraining. Our models with matching compare fewer jets at a
+time and train for fewer epochs than the original. The random groupings are not typical random draws, because we chose them such that they separate many of the decays
+that the nested set merges. Finally, the spread between runs rests on three runs for most models, on one run for each random grouping and on two for the
+models with a mass target.

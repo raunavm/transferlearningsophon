@@ -24,7 +24,20 @@ def test_every_statement_holds_and_every_number_is_printed():
     out = VT.macros(ROOT / "experiments/FIGS/data/v2")
     assert all(out.values())
     used = set()
-    for s in SECTIONS:
-        p = ROOT / f"paper/journal/v2/sec_{s}.tex"
+    for s in ("abstract", *(f"sec_{s}" for s in SECTIONS)):
+        p = ROOT / f"paper/journal/v2/{s}.tex"
         used |= set(re.findall(r"\\(VTx[A-Za-z]+)", p.read_text())) if p.exists() else set()
     assert used == set(out)
+
+
+def test_every_citation_of_the_main_text_is_in_the_bibliography():
+    keys = set(re.findall(r"^@\w+\{([^,\s]+),", (ROOT / "paper/journal/refs.bib").read_text(), re.M))
+    for s in SECTIONS:
+        cited = re.findall(r"\\cite(?:\[[^]]*\])?\{([^}]*)\}", (ROOT / f"paper/journal/v2/sec_{s}.tex").read_text())
+        assert not {k.strip() for c in cited for k in c.split(",")} - keys, s
+
+
+def test_the_abstract_has_at_most_200_words():
+    t = re.sub(r"(?m)^%.*$", "", (ROOT / "paper/journal/v2/abstract.tex").read_text())
+    t = re.sub(r"\\(abs)?mean\{[^}]*\}|\\V\w+(\{\})?", " N ", t).replace("\\pending", "")
+    assert len([w for w in t.split() if re.search(r"\w", w)]) <= 200
