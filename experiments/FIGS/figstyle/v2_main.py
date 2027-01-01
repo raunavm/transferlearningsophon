@@ -347,8 +347,8 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
     cell, r = 1.12, 0.51
     x0, y0 = 10.1, 0.12                                      # the lower left corner of the squares
     R, ya = 1.42, 2.85
-    _jet_disc(ax, R + 0.05, ya, R, jet, 42.0, masked=masked)
-    _jet_disc(ax, 7.75 - R, ya, R, jet, 42.0, color="#C4C4C4", masked=masked, target=True)
+    _jet_disc(ax, R + 0.05, ya, R, jet, 32.0, masked=masked)
+    _jet_disc(ax, 7.75 - R, ya, R, jet, 32.0, color="#C4C4C4", masked=masked, target=True)
     bx = (2 * R + 0.05 + 7.75 - 2 * R) / 2
     ax.add_patch(matplotlib.patches.FancyBboxPatch((bx - 0.68, ya - 0.4), 1.36, 0.8, boxstyle="round,pad=0,rounding_size=0.1",
                                                    facecolor="white", edgecolor=FIG1_INK, linewidth=0.8))
@@ -366,7 +366,7 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
         _jet_disc(ax, x0 - r - 0.1, yi, r, jets[key], 15.0)
         ax.add_patch(matplotlib.patches.Circle((xi, top + r + 0.08), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0))
         for q in jets[key]["products"]:
-            ax.text(xi + 1.05 * r / FIG1_DR * q["x"], top + r + 0.08 + 1.05 * r / FIG1_DR * q["y"], f"${OBJ_LETTER[q['pid']]}$", ha="center", **txt)
+            ax.text(xi + r / FIG1_DR * q["x"], top + r + 0.08 + r / FIG1_DR * q["y"], f"${OBJ_LETTER[q['pid']]}$", ha="center", **txt)
         for k in range(4):
             ax.add_patch(matplotlib.patches.Rectangle((x0 + k * cell, yi - cell / 2), cell, cell, edgecolor="#BBBBBB", linewidth=0.6,
                                                       facecolor=OBJ_MATCH if k == i else "white", zorder=1))

@@ -70,10 +70,12 @@ jets contain no $b$, $c$ or $s$ quark. The rows below the jets give their labels
 labels that are merged. For the set of \Kmid{} classes, a plus sign is followed by further decays that have the same label.
 The symbol $q$ denotes an up or down quark and $\ell$ an electron or a muon. Only some of the classes are shown.}
 \newcommand{\CapFigObjectives}{Masked particle modeling and contrastive matching, illustrated with simulated jets drawn as in figure~\ref{fig:design}. (a) In masked particle modeling,
-some of the particles of a jet are masked at random, and the network is trained to predict them from the remaining ones. In the input, filled circles show the
-visible particles and empty circles the masked ones, whose positions are not provided to the network. The target shows the masked particles in red. (b) In contrastive matching,
-the network is trained to identify which generator-level particles belong to which jet. The rows are four jets of a batch, and the columns are the
-generator-level particles of the same jets, of which only the quarks are shown, with $q$ for an up or down quark. Each square represents the similarity between a jet and a set of generator-level particles. Training increases the
+some of the particles of a jet are masked at random, and the network is trained to predict their momenta, types and displacements from the remaining ones. In the input, filled circles
+show the visible particles. Empty circles indicate the masked ones only for the reader and are not provided to the network. In the target, the masked particles are shown in
+red and the visible ones in gray. (b) In contrastive matching, the network is trained to identify which generator-level particles belong to which jet. These are the particles from
+which a jet originated, as recorded in the simulation. Only the quarks among them are shown, at their angular positions, where $b$ and $c$ denote bottom and charm quarks, $q$ an up
+or down quark and a bar an antiquark. The rows are four jets of a batch, the last of which originated from a single quark, and the columns are the generator-level particles of the same
+jets. Each square represents the similarity between two vectors, which are computed by one network from the jet and by another from the generator-level particles. Training increases the
 similarity of the matching pairs, shown as filled squares, relative to that of all other pairs.}
 \newcommand{\CapFigValidation}{Validation accuracy during pretraining. Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The jets are weighted as in the training sample, whereas the other figures and tables
 use test jets with equal numbers of jets in each class as far as possible. The values cannot be compared between
