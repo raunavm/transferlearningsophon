@@ -352,7 +352,7 @@ def fresh(V: Values) -> str:
     rows += [r"JetClass & \FtSizeESix{} & \VRunsWord{} & " + rf"{NONE} & {NONE} & \VFreshJcStored{{}} & \VFreshJcFresh{{}} \\"]
     head = [r" & & & \multicolumn{2}{c}{\Kfull{} classes} & \multicolumn{2}{c}{\Kcoarse{} classes} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
             r"Dataset & Labeled jets & Runs & pretrained & random & pretrained & random \\"]
-    cap = (r"Accuracy (\%) after fine-tuning with pretrained and with randomly initialized class-attention layers. The particle-attention blocks start from their pretrained weights in all cases, whereas the "
+    cap = (r"Accuracy (\%) after fine-tuning with pretrained and with randomly initialized class-attention blocks. The particle-attention blocks start from their pretrained weights in all cases, whereas the "
            r"two class-attention blocks start either from their pretrained weights or from random weights. The label set used for pretraining on JetClass-II is given at the top. The values for JetClass-II are "
            r"obtained from single runs, and those for JetClass are given as the mean $\pm$ one standard deviation over \VRunsWord{} runs. A dash indicates a combination that was not trained.")
     return table(cap, "tab:fresh", "lcccccc", head, rows, 6)

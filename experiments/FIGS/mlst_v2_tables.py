@@ -212,11 +212,13 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
     return _float(MODELS_CAPTION, "tab:models", b)
 
 
-MODELS_CAPTION = (r"Summary of the pretrained models. The models are grouped by their pretraining objective, and the label sets consist of classes of JetClass-II, which describe decays of a heavy "
-                  r"resonance $X$ and QCD jets. \CapNested{} \CapRandom{} In the three label sets listed below them, most decays are also grouped at random, and the decays to four quarks have a single "
-                  r"label, are split at random or are split by whether they contain a $b$ quark. The columns in the middle are based on all pairs of classes that differ only in the feature given at the "
-                  r"top. A check mark indicates that all of these pairs have different labels, a dash that none of them has, and a percentage gives the fraction of pairs with different labels. The fifth "
-                  r"column refers to decays such as $b\bar bq\bar q$ and $c\bar cq\bar q$, where $q$ is a light quark. The last column gives the number of training runs with different random seeds.")
+MODELS_CAPTION = (r"Summary of the pretrained models. The models are grouped by pretraining objective. The labels are based on the classes of JetClass-II, which describe decays of a heavy resonance $X$ "
+                  r"and QCD jets. \CapNested{} \CapRandom{} The three sets listed below them also group most decays at random, but $X\to b\bar b$ and $X\to c\bar c$ always share a label. Their decays to "
+                  r"four quarks share one label, are divided at random without separating decays that differ only in $b$ and $c$ quarks, or are divided according to whether they contain a $b$ quark. With "
+                  r"matching, the network is also trained to identify the generated particles of each jet, and the mass target is the jet mass before the detector simulation. The columns in the middle "
+                  r"consider pairs of classes that differ only in the stated feature and show whether all (check mark), none (dash) or a percentage of these pairs have different labels. The column for decays "
+                  r"to four quarks compares decays such as $b\bar bq\bar q$ and $c\bar cq\bar q$, where $q$ is a light quark. The last column gives the number of runs with different random seeds. Each "
+                  r"random grouping has one run, and the percentages are averages over the groupings.")
 
 
 def awaited_sentence(whose: list) -> str:
