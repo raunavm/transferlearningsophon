@@ -298,78 +298,115 @@ def draw_fig1(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. 2: the two objectives beside the classification
-OBJ_JETS_JSON = C.P.DATA / "fig1b_jets.json"           # jets with four prongs, chosen as those of Fig. 1
-OBJ_JET = "X_YY_ccqq"                    # (a): a jet of four prongs, whose particles lie far enough apart to be told from each other
-OBJ_MASKED, OBJ_SEED = 0.4, 3            # the share of the particles that are masked (the objective's own)
-OBJ_BATCH = ("X_bb", "X_cc", "X_YY_ccqq", "QCD_c")      # (b): four jets of a batch and their generator-level particles
-OBJ_LETTER = {5: "b", -5: r"\bar b", 4: "c", -4: r"\bar c", 1: "q", -1: r"\bar q"}      # by particle code
-OBJ_MATCH = "#4D4D4D"                    # the matching pairs: no model's color
-
-
-def _jet_disc(ax, x: float, y: float, r: float, jet: dict, size: float, color=FIG1_PARTICLE, masked=(), target: bool = False) -> None:
-    """The particles of a jet in the disc of the jet radius, as in Fig. 1; the masked ones in the color of the self-supervised
-    model, as empty circles or, as the target, filled."""
-    disc = matplotlib.patches.Circle((x, y), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0)
-    ax.add_patch(disc)
-    px, py, pt = (np.asarray(jet[c], float) for c in ("x", "y", "pt"))
-    sc, n = r / FIG1_DR, np.arange(len(pt))
-    hide, red = np.isin(n, list(masked)), S.SERIES[SS.SSL]
-    area = size * np.sqrt(pt / jet["jet_pt"]) + 0.04 * size
-    for which, kw in ((~hide, dict(color=color, linewidths=0)),
-                      (hide, dict(facecolor=red if target else "white", edgecolor=red, linewidths=0 if target else 0.9))):
-        o = np.flatnonzero(which)[np.argsort(pt[which])]
-        ax.scatter(x + sc * px[o], y + sc * py[o], s=area[o], zorder=2, **kw).set_clip_path(disc)
+# ------------------------------------------------------------------ Fig. 2: masked particle modeling and contrastive matching
+OBJ_KEY = "X_qq"                         # the jet of Fig. 1 whose empty circles are told apart best
+OBJ_MASK, OBJ_SEED = 0.4, 1              # the share of the particles that are masked, and the random draw that is shown
+OBJ_QUARK = {1: "$q$", -1: r"$\bar q$"}   # by particle code
+OBJ_RED = V2_SERIES_SSL                  # the masked particles, in the color of the self-supervised model
+OBJ_JET = ("#E4EAF1", "#6F87A3")         # fill and outline of the networks that read jets, and of their vectors
+OBJ_GEN = ("#F2EDE1", "#A39878")         # the same for the generator-level particles
+OBJ_PAIR = ("#DCDCDC", "#8C8C8C")        # the matching pairs
+OBJ_EDGE = "#B0B0B0"                     # outline of the discs and of the other pairs
+OBJ_R, OBJ_STACK = 0.8, (0.09, 0.18)     # cm: radius of a disc, and the offsets of the discs behind it
+OBJ_NET = (1.6, 1.96, 1.32)              # cm: length of a network, its height at the wide and at the narrow end
+OBJ_CELL = (1.0, 0.66)                   # cm: width and height of a cell
+OBJ_GAP, OBJ_SEP = 0.34, 0.12            # cm: length of the short arrows; distance of the vectors from the matrix
+OBJ_BATCH = ("1", "2", "3", None, "N")   # the jets of the batch, None for the dots
 
 
 def draw_fig_objectives(path: pathlib.Path) -> None:
-    """(a) Masked particle modeling: a jet with its masked particles as empty circles, the network, the same jet with the
-    masked particles filled in. (b) Contrastive matching: the jets of a batch against the generator-level particles of the
-    same jets, the squares of the matching pairs filled."""
-    jets = json.loads(FIG1_JETS_JSON.read_text()) | json.loads(OBJ_JETS_JSON.read_text())
-    W, H = S.PRINT_W, 6.7
+    """In the manner of CLIP's Fig. 1, on a grid of two rows. (b): a batch of generator-level particles (upper row) and of jets (lower row), their
+    encoders, vectors and products. (a): a jet with masked particles and, below it, the same jet with these particles predicted."""
+    P, jet = matplotlib.patches, json.loads(FIG1_JETS_JSON.read_text())[OBJ_KEY]
+    r, (length, wide, narrow), (cw, ch), gap, edge = OBJ_R, OBJ_NET, OBJ_CELL, OBJ_GAP, 0.05
+    n, W, sc = len(OBJ_BATCH), S.PRINT_W, r / FIG1_DR
+    low = edge + n * ch / 2                                       # the lower row, centered on the matrix
+    y_g = edge + n * ch + OBJ_SEP                                 # the vectors g
+    up = y_g + ch + gap                                           # the upper row
+    H = up + wide / 2 + 0.55
+    x_m = W - edge - n * cw                                       # the matrix, then from right to left: the vectors u, the branches, the networks, the discs
+    x_u = x_m - OBJ_SEP - cw
+    x_b = x_u - gap
+    x_net = x_b - 0.3 - length
+    x_disc = x_net - gap - OBJ_STACK[-1] - r
+    x_a = edge + r                                                # (a): the discs, the networks
+    x_anet = x_a + r + gap
+
     fig = S.figure_cm(W, H)
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, W)
-    ax.set_ylim(0, H)
-    ax.axis("off")
     fig.exact_size = True
-    txt = dict(fontsize=MAIN_PT, va="center", color="black")
-    ax.text(0.05, H - 0.2, "(a) Masked particle modeling", ha="left", **txt)
-    ax.text(8.45, H - 0.2, "(b) Contrastive matching", ha="left", **txt)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set(xlim=(0, W), ylim=(0, H))
+    ax.axis("off")
 
-    def arrow(x0, x1, y):
-        ax.annotate("", (x1, y), (x0, y), arrowprops=dict(arrowstyle="-|>", color=FIG1_LINK, linewidth=FIG1_LW, shrinkA=0, shrinkB=0, mutation_scale=7))
+    def text(x, y, words, height=0.216, **kw):
+        """Words whose letters, height cm tall, are centered at y."""
+        ax.text(x, y - height / 2, words, **{**dict(fontsize=MAIN_PT, ha="center", va="baseline", color=FIG1_INK, zorder=5), **kw})
 
-    jet = jets[OBJ_JET]
-    n = len(jet["pt"])
-    masked = np.random.default_rng(OBJ_SEED).permutation(n)[:round(OBJ_MASKED * n)]
-    cell, r = 1.12, 0.51
-    x0, y0 = 10.1, 0.12                                      # the lower left corner of the squares
-    R, ya = 1.42, 2.85
-    _jet_disc(ax, R + 0.05, ya, R, jet, 32.0, masked=masked)
-    _jet_disc(ax, 7.75 - R, ya, R, jet, 32.0, color="#C4C4C4", masked=masked, target=True)
-    bx = (2 * R + 0.05 + 7.75 - 2 * R) / 2
-    ax.add_patch(matplotlib.patches.FancyBboxPatch((bx - 0.68, ya - 0.4), 1.36, 0.8, boxstyle="round,pad=0,rounding_size=0.1",
-                                                   facecolor="white", edgecolor=FIG1_INK, linewidth=0.8))
-    ax.text(bx, ya, "Network", ha="center", **txt)
-    arrow(2 * R + 0.1, bx - 0.73, ya)
-    arrow(bx + 0.73, 7.75 - 2 * R - 0.05, ya)
-    ax.text(R + 0.05, ya + R + 0.28, "Input", ha="center", **txt)
-    ax.text(7.75 - R, ya + R + 0.28, "Target", ha="center", **txt)
+    def line(*points, head=True):
+        ax.plot(*zip(*points), color=FIG1_INK, linewidth=FIG1_LW, solid_capstyle="butt", solid_joinstyle="miter", zorder=1)
+        if head:
+            ax.add_patch(P.FancyArrowPatch(*points[-2:], arrowstyle="-|>,head_length=2.8,head_width=1.5", mutation_scale=1, linewidth=FIG1_LW, color=FIG1_INK,
+                                           shrinkA=0, shrinkB=0, joinstyle="miter", capstyle="butt", zorder=1))
 
-    top = y0 + 4 * cell
-    ax.text(x0 + 2 * cell, top + 2 * r + 0.34, "Generator-level particles", ha="center", **txt)
-    ax.text(x0 - 2 * r - 0.38, y0 + 2 * cell, "Jets", ha="center", rotation=90, **txt)
-    for i, key in enumerate(OBJ_BATCH):
-        yi, xi = top - (i + 0.5) * cell, x0 + (i + 0.5) * cell
-        _jet_disc(ax, x0 - r - 0.1, yi, r, jets[key], 15.0)
-        ax.add_patch(matplotlib.patches.Circle((xi, top + r + 0.08), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0))
-        for q in jets[key]["products"]:
-            ax.text(xi + r / FIG1_DR * q["x"], top + r + 0.08 + r / FIG1_DR * q["y"], f"${OBJ_LETTER[q['pid']]}$", ha="center", **txt)
-        for k in range(4):
-            ax.add_patch(matplotlib.patches.Rectangle((x0 + k * cell, yi - cell / 2), cell, cell, edgecolor="#BBBBBB", linewidth=0.6,
-                                                      facecolor=OBJ_MATCH if k == i else "white", zorder=1))
+    def discs(x, y, offsets=()):
+        for d in (*offsets[::-1], 0):
+            ax.add_patch(P.Circle((x + d, y - d), r, facecolor="#F4F4F4", edgecolor=OBJ_EDGE, linewidth=0.6, zorder=2))
+
+    def network(x, y, words, look):
+        corners = [(x, y - wide / 2), (x, y + wide / 2), (x + length, y + narrow / 2), (x + length, y - narrow / 2)]
+        ax.add_patch(P.Polygon(corners, facecolor=look[0], edgecolor=look[1], linewidth=FIG1_LW, joinstyle="miter", zorder=2))
+        for i, word in enumerate(words):
+            text(x + length / 2, y + 0.37 * ((len(words) - 1) / 2 - i), word)
+
+    def cell(x, y, words, look=("white", OBJ_EDGE), z=2):
+        ax.add_patch(P.Rectangle((x, y), cw, ch, facecolor=look[0], edgecolor=look[1], linewidth=0.6, zorder=z))
+        text(x + cw / 2, y + ch / 2, words, height=0.16)
+
+    px, py, pt = (np.asarray(jet[c], float) for c in ("x", "y", "pt"))
+    size = 20 * np.sqrt(pt / jet["jet_pt"]) + 1.8
+    masked = np.zeros(len(pt), bool)
+    masked[np.random.default_rng(OBJ_SEED).choice(len(pt), round(OBJ_MASK * len(pt)), replace=False)] = True
+
+    def particles(x, y, which, **kw):
+        ax.scatter(x + sc * px[which], y + sc * py[which], s=size[which], **kw).set_clip_path(P.Circle((x, y), r, transform=ax.transData))
+
+    # (a)
+    for y, words in ((up, ["Encoder"]), (low, ["Decoder"])):
+        discs(x_a, y)
+        network(x_anet, y, words, OBJ_JET)
+    line((x_a + r, up), (x_anet, up))
+    line((x_anet + length, up), (x_anet + length + gap, up), (x_anet + length + gap, low), (x_anet + length, low))
+    line((x_anet, low), (x_a + r, low))
+    particles(x_a, up, ~masked, color=FIG1_PARTICLE, linewidths=0, zorder=3)
+    particles(x_a, up, masked, facecolor="white", edgecolor=OBJ_RED, linewidths=0.6, zorder=4)
+    particles(x_a, low, ~masked, color="#B5B5B5", linewidths=0, zorder=3)
+    particles(x_a, low, masked, color=OBJ_RED, linewidths=0, zorder=4)
+
+    # (b)
+    for y, words, look in ((up, ["Generator", "encoder"], OBJ_GEN), (low, ["Jet", "encoder"], OBJ_JET)):
+        discs(x_disc, y, OBJ_STACK)
+        line((x_disc + r, y), (x_net, y))
+        network(x_net, y, words, look)
+    for p in jet["products"]:
+        ax.scatter(x_disc + sc * p["x"], up + sc * p["y"], s=22, color=FIG1_PARTICLE, linewidths=0, zorder=4)
+        text(x_disc + sc * p["x"], up + 0.3, OBJ_QUARK[p["pid"]])
+    particles(x_disc, low, slice(None), color=FIG1_PARTICLE, linewidths=0, zorder=4)
+    line((x_net + length, low), (x_b, low), head=False)
+    line((x_u, edge + ch / 2), (x_b, edge + ch / 2), (x_b, edge + (n - 0.5) * ch), (x_u, edge + (n - 0.5) * ch), head=False)
+    line((x_net + length, up), (x_m + (n - 0.5) * cw, up), (x_m + (n - 0.5) * cw, y_g + ch))
+    for j, a in enumerate(OBJ_BATCH):
+        x, y = x_m + j * cw, edge + (n - 1 - j) * ch
+        cell(x, y_g, rf"$\mathbf{{g}}_{a}$" if a else r"$\cdots$", OBJ_GEN)
+        cell(x_u, y, rf"$\mathbf{{u}}_{a}$" if a else r"$\vdots$", OBJ_JET)
+        if a:
+            line((x + cw / 2, up), (x + cw / 2, y_g + ch))
+            line((x_b, y + ch / 2), (x_u, y + ch / 2))
+        for k, b in enumerate(OBJ_BATCH):
+            words = rf"$\mathbf{{u}}_{a}\!\cdot\!\mathbf{{g}}_{b}$" if a and b else r"$\cdots$" if a else r"$\vdots$" if b else r"$\ddots$"
+            cell(x_m + k * cw, y, words, *((OBJ_PAIR, 3) if j == k else ()))
+
+    for x, words in ((x_a, "(a) Masked particle modeling"), (x_disc, "(b) Contrastive matching")):
+        text(x - r, H - 0.2, words, ha="left", color="black")
     S.save(fig, path)
 
 

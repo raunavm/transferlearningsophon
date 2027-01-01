@@ -84,7 +84,7 @@ for a QCD jet, the quarks and gluons before the formation of hadrons. We refer t
 particles, which are recorded before the simulation of the detector, as the generator-level particles of the jet. Following the strategy of
 Sophon++~\cite{sophonpp}, we use them in a contrastive objective. A small encoder network maps the generator-level particles of jet $k$ to
 a vector $\mathbf g_k$ of unit length, and a separate branch of the main network maps the measured particles of jet $j$ to a unit vector $\mathbf u_j$. The
-similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly the loss favors the most similar pairs. As in CLIP for images and captions~\cite{clip}, the network is trained to identify which generator-level particles belong to which jet in the batch (figure~\ref{fig:objectives}(b)). This is achieved
+similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly the loss favors the most similar pairs. As in CLIP for images and captions~\cite{clip}, the network is trained to identify which generator-level particles belong to which jet in the batch (figure~\ref{fig:objectives}(b), after the illustration in Ref.~\cite{clip}). This is achieved
 with a generalized form of the InfoNCE loss~\cite{infonce}, which increases the similarity of matching pairs relative to all other pairs,
 \begin{equation}
   L_{\mathrm{match}}=-\frac{1}{|\mathcal B|}\sum_{j,k\in\mathcal B}Q_{jk}\left[\ln\frac{e^{S_{jk}}}{\sum_{l}e^{S_{jl}}}+\ln\frac{e^{S_{kj}}}{\sum_{l}e^{S_{lj}}}\right],
