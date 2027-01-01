@@ -36,8 +36,8 @@ released code of Sophon~\cite{sophoncode}.
 All models are trained in PyTorch~\cite{pytorch} for \DesignEpochs{} epochs of \DesignSamplesPerEpoch{} jets with a batch size of \DesignBatchSize, using the RAdam
 optimizer~\cite{radam} in combination with Lookahead~\cite{lookahead}. The learning rate is \DesignStartLr{} for the first \DesignLrFlatPercent{} of the training and then decreases
 exponentially to \DesignLrEndPercent{} of this value. These values of the batch size, the learning rate and the number of epochs are the same as for Sophon~\cite{sophon}. For each model we
-select one of the last ten epochs. The criterion is the highest validation accuracy on the pretraining labels for all models that are trained with labels, including those with an auxiliary
-objective, and the lowest validation loss for the self-supervised model. Figure~\ref{fig:validation} shows that the accuracy has nearly converged at this stage.
+select one of the last ten epochs. The criterion is the highest validation accuracy on the pretraining labels for all models that are trained with labels, including those with
+matching or mass regression, and the lowest validation loss for the self-supervised model. Figure~\ref{fig:validation} shows that the accuracy has nearly converged at this stage.
 
 The pretraining of the models with labels, including those with mass regression, required \ComputeTotalGpuHours{} hours on graphics processors (GPUs) of the types \ComputeGpuTypes. The
 self-supervised models required \VSslPreGpuHours{} hours on \VSslGpuTypes. \VTaGenHours{} Fine-tuning, including the search for the learning rates, required \MlstFtGpuHours{} hours for the

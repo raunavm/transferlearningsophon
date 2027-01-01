@@ -36,7 +36,7 @@ also be applied to recorded collision data. Supervised objectives have also been
 prediction of one part of a jet from another~\cite{superjepa}. A further approach makes use of the additional information that is available in the simulation
 by training the network on a second task alongside the classification. Such a task is called auxiliary if it is not required for the classification itself but is included to improve
 the representation that both tasks share~\cite{caruana,gntwo}. The GN2 tagger of the ATLAS experiment, for example, is also trained to predict the origin of each track~\cite{gntwo}, and
-taggers of the CMS experiment are also trained to predict the jet mass~\cite{cmspart,glopart,glopartdp}. Sophon++ adds a contrastive loss, similar to the one used for pairs of images and
+taggers of the CMS experiment are also trained to predict the jet mass~\cite{cmspart,glopart,glopartdp}. Sophon++ combines the classification with a contrastive objective, similar to the one used for pairs of images and
 captions~\cite{clip}, which trains the network to match each jet to the particles that the simulation generated at its origin. The
 network thereby receives information about the momenta and identities of all decay products in addition to the class label~\cite{sophonpp}.
 
@@ -54,8 +54,8 @@ remains open how the comparison between objectives depends on the granularity of
 
 In this work, we study how the pretraining objective affects the information that a network learns about jets and its performance on downstream tasks. We vary both the
 granularity of the labels and the type of objective, while the training jets, the architecture and the length of the training are kept fixed. The models are
-pretrained either with labels at four levels of detail or without labels by masked particle prediction. In addition, the classification is combined with one of two auxiliary
-objectives, which are the contrastive matching of Sophon++ and the regression of the jet mass. The most detailed labels are the \Kfull{} classes of the dataset, and the coarsest are \Kcoarse{} classes that do not distinguish the flavors of quarks. Two
+pretrained either with labels at four levels of detail or without labels by masked particle prediction. In addition, the classification is combined either with the contrastive
+matching of Sophon++ or with an auxiliary regression of the jet mass. The most detailed labels are the \Kfull{} classes of the dataset, and the coarsest are \Kcoarse{} classes that do not distinguish the flavors of quarks. Two
 intermediate sets of \Kres{} and \Kmid{} classes show at which level of detail a distinction is lost, and further sets of \Kcoarse{} classes, in which the decays are grouped
 differently, show whether the number of classes or their composition is important. Matching is added to the most detailed and to the coarsest labels, and mass regression to the
 sets of \Kres{} and \Kcoarse{} classes. A network trained from

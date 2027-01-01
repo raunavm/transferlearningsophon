@@ -3,7 +3,7 @@
 
 All models in this study have the same architecture and are pretrained on the same jets, so that they differ only in the training objective.
 We consider four objectives. The first two are the classification with labels of different granularity and the prediction of masked particles without labels. In the other
-two, the classification is combined with an auxiliary task, which is trained at the same time and shares the representation of the network~\cite{caruana}. The auxiliary task is either
+two, the classification is combined with a second task, which is trained at the same time and shares the representation of the network~\cite{caruana}. This task is either
 the matching of each jet to its generated particles or the regression of the jet mass. Table~\ref{tab:models} lists the models.
 
 
@@ -55,7 +55,7 @@ grouped differently.
 \subsection{Classification with contrastive matching}
 The simulation provides more information about a jet than its class. It also records the heavy particle and all of its decay products with their momenta and identities or,
 for a QCD jet, the quarks and gluons before the formation of hadrons. We refer to these particles as the generated particles of the jet. Following the strategy of
-Sophon++~\cite{sophonpp}, we use them for an auxiliary objective in addition to the classification. A small encoder network maps the generated particles of jet $k$ to
+Sophon++~\cite{sophonpp}, we use them for a second objective in addition to the classification. A small encoder network maps the generated particles of jet $k$ to
 a vector $\mathbf g_k$ of unit length, and a separate branch of the main network maps the measured particles of jet $j$ to a unit vector $\mathbf u_j$. The
 similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly the loss favors the most similar pairs. As in contrastive training on pairs of images and
 captions~\cite{clip}, the network is trained to identify which generated particles belong to which jet in the batch by minimizing
@@ -98,7 +98,8 @@ where $\mathcal H$ is the set of masked particles in the batch and $C_a$ is the 
 used by this objective and keep their random initial weights (appendix~\ref{app:masked}).
 
 \subsection{Classification with mass regression}
-The second auxiliary objective is the regression of a physical quantity. Auxiliary objectives of this kind are well established in jet tagging. The ATLAS tagger GN2 is also trained to
+The classification can also be combined with the regression of a physical quantity. Objectives that are not required for the classification itself but provide additional physical
+information are called auxiliary and are well established in jet tagging. The ATLAS tagger GN2 is also trained to
 predict the origin of each track and to identify tracks from a common vertex, and its performance decreases when both of these objectives are removed~\cite{gntwo}. CMS has trained
 networks to correct the mass of a jet, both separately~\cite{cmsmassreg} and jointly with the classification of jets~\cite{cmspart,glopart,glopartdp}. We add an auxiliary mass
 regression to the classification with \Kres{} and with \Kcoarse{} classes. The measured mass $\msd$ of a jet is computed
