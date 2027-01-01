@@ -132,6 +132,9 @@ def mean_sd(runs) -> tuple:
     return float(v.mean()), float(v.std(ddof=1))
 
 
+STAR = 1.2 * S.STAR_SCALE            # the star's size over the other shapes' at the same look
+
+
 def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=BAR, bar_alpha=1.0, z=2.7,
          bar_z=None, mew=0.9) -> tuple:
     """A point at the mean of its runs with a bar of their standard deviation: x and y each a number (exact, no bar) or
@@ -142,7 +145,7 @@ def _bar(ax, x, y, colour, *, filled=True, marker="o", size=DOT, caps=0.0, elw=B
     if xs is not None or ys is not None:
         ax.errorbar(xm, ym, xerr=xs, yerr=ys, fmt="none", ecolor=colour, elinewidth=elw, capsize=caps,
                     capthick=elw, alpha=bar_alpha, zorder=z - 0.2 if bar_z is None else bar_z)
-    size = size * (S.STAR_SCALE if marker == "*" else 1.0)
+    size = size * (STAR if marker == "*" else 1.0)
     ax.plot([xm], [ym], linestyle="none", marker=marker, markersize=size, markeredgecolor=colour,
             markeredgewidth=mew, zorder=z, markerfacecolor=colour if filled else "white")
     return xm, ym
@@ -749,14 +752,16 @@ def _rows(ax, labels: list, ys: list, rules: list = ()) -> None:
         ax.axhline(y, color=S.GREY_MID, linewidth=0.5, zorder=0.6)
 
 
-def _log_ticks(ax, lo: float, hi: float, steps=(1, 2, 5)) -> None:
-    """A log x axis from lo to hi, labelled at steps x 10^k in plain numbers (thousands with a comma)."""
+def _log_ticks(ax, lo: float, hi: float, steps=(1, 2, 5), minor: bool = False) -> None:
+    """A log x axis from lo to hi, labelled at steps x 10^k in plain numbers (thousands with a comma); minor: a small tick
+    at every other whole multiple of a power of ten, by which a log scale is known."""
     ax.set_xscale("log")
     ax.set_xlim(lo, hi)
     ticks = [m * 10 ** k for k in range(-1, 5) for m in steps if lo <= m * 10 ** k <= hi]
     ax.xaxis.set_major_locator(ticker.FixedLocator(ticks))
     ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: f"{t:,.0f}" if t >= 1 else f"{t:g}"))
-    ax.xaxis.set_minor_locator(ticker.NullLocator())
+    ax.xaxis.set_minor_locator(ticker.LogLocator(subs=range(1, 10), numticks=100) if minor else ticker.NullLocator())
+    ax.xaxis.set_minor_formatter(ticker.NullFormatter())
 
 
 RANK_ROWS = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes",
@@ -968,7 +973,7 @@ def _six_panel(fig, x: float, top: float, w: float, unit: float, vals: dict, fil
     ends = [m + k * s for v in have for m, s in [mean_sd(v)] for k in (-1, 1)] + [v for v, _ in lines]
     if ends and log:
         pad = (max(ends) / min(ends)) ** 0.1
-        _log_ticks(ax, min(ends) / pad, max(ends) * pad, steps=(1,))
+        _log_ticks(ax, min(ends) / pad, max(ends) * pad, steps=(1,), minor=True)
     elif ends:
         pad = 0.1 * (max(ends) - min(ends))
         ax.set_xlim(min(ends) - pad, max(ends) + pad)
@@ -1003,7 +1008,7 @@ def _six_keys(awaited: dict, filled: bool = True, lines: bool = True, markers: b
         name = _six_name(net, base)
         out.append(Line2D([], [], color=colour, linestyle=CURVE_LS[net] if lines else "none", linewidth=S.LW_CURVE,
                           label=name + (f" ({awaited[net]})" if net in awaited else ""),
-                          **(dict(marker=marker, markersize=(G.MARKER + 0.8) * (S.STAR_SCALE if marker == "*" else 1.0),
+                          **(dict(marker=marker, markersize=(G.MARKER + 0.8) * (STAR if marker == "*" else 1.0),
                                   markerfacecolor=colour if filled else "white", markeredgecolor=colour) if markers else {})))
     return out
 
@@ -1027,14 +1032,14 @@ OBJ_HIDDEN, OBJ_SEED = 0.4, 3            # the share of the particles hidden in 
 
 def _jet_disc(ax, x: float, y: float, r: float, jet: dict, size: float, hidden=()) -> None:
     """A jet's particles in the disc of the jet radius: a dot each, its area growing with the square root of pT; those
-    in hidden are empty circles."""
+    in hidden are empty circles in the color of the self-supervised model."""
     disc = matplotlib.patches.Circle((x, y), r, facecolor="#F6F6F6", edgecolor="#BBBBBB", linewidth=0.7, zorder=0)
     ax.add_patch(disc)
     px, py, pt = (np.asarray(jet[c], float) for c in ("x", "y", "pt"))
     sc, hide = r / FIG1_DR, np.isin(np.arange(len(pt)), list(hidden))
     area = size * np.sqrt(pt / jet["jet_pt"]) + 0.035 * size
     for which, kw in ((~hide, dict(color=FIG1_PARTICLE, linewidths=0)),
-                      (hide, dict(facecolor="white", edgecolor="#666666", linewidths=0.6))):
+                      (hide, dict(facecolor="white", edgecolor=S.SERIES[SS.SSL], linewidths=1.0))):
         o = np.flatnonzero(which)[np.argsort(pt[which])]
         ax.scatter(x + sc * px[o], y + sc * py[o], s=area[o], zorder=2, **kw).set_clip_path(disc)
 
@@ -1045,10 +1050,10 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
     jet = json.loads(FIG1_JETS_JSON.read_text())[OBJ_JET]
     n = len(jet["pt"])
     hidden = np.random.default_rng(OBJ_SEED).permutation(n)[:round(OBJ_HIDDEN * n)]
-    rows = (("188 classes", "Which of 188 decays and\nquark flavors is it?", r"$X\to b\bar b$", 1.0),
-            ("17 classes", "Which of 17 decays is it, if\nquark flavor does not count?", "$X\\to$ two quarks\nor gluons", 1.0),
-            ("matching", "Which generated particles\nbelong to this jet?", "record", 2.05),
-            ("self-supervised", "What are the hidden\nparticles of this jet?", "masked", 2.05),
+    rows = (("188 classes", "Which of 188 detailed\nclasses is it?", r"$X\to b\bar b$", 1.0),
+            ("17 classes", "Which of 17 broader\nclasses is it?", "$X\\to$ two quarks\nor gluons", 1.0),
+            ("matching", "Which of the decays in the\nbatch produced this jet?", "record", 2.05),
+            ("self-supervised", "What are the hidden\nparticles of this jet?", "masked", 2.75),
             ("mass target", "What mass did the jet have\nbefore the detector?", r"$m^\mathrm{gen}_\mathrm{SD}$", 1.0))
     head, W = 0.62, S.PRINT_W
     H = head + sum(h for *_, h in rows) + 0.08
@@ -1071,7 +1076,7 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
         mid = y - h / 2
         ax.text(xn, mid, name, ha="left", **txt)
         ax.text(xq, mid, question, ha="left", linespacing=1.15, **txt)
-        r = 0.92
+        r = 1.27 if answer == "masked" else 0.92
         if answer == "record":
             disc = matplotlib.patches.Circle((xa, mid), r, facecolor="#F6F6F6", edgecolor="#BBBBBB", linewidth=0.7, zorder=0)
             ax.add_patch(disc)
@@ -1080,7 +1085,7 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
                 ax.scatter([qx], [qy], s=16, color="black", linewidths=0, zorder=2)
                 ax.text(qx, qy + 0.27, r"$b$" if q["pid"] > 0 else r"$\bar b$", ha="center", **txt)
         elif answer == "masked":
-            _jet_disc(ax, xa, mid, r, jet, 30.0, hidden)
+            _jet_disc(ax, xa, mid, r, jet, 45.0, hidden)
         else:
             ax.text(xa, mid, answer, ha="center", linespacing=1.15, **txt)
         y -= h
@@ -1092,7 +1097,7 @@ def draw_fig_accuracy(path: pathlib.Path) -> None:
     """Top, points at the largest labeled samples: (a) JetClass-II, attentive probe on the frozen network, (b) JetClass-II
     and (c) JetClass, fine-tuned. Below, fine-tuned accuracy against the number of labeled jets, (d) JetClass-II and
     (e) JetClass, over the difference to the 188-class model of the same seed."""
-    unit, gap, top = 0.46, 0.4, 1.15
+    unit, gap, top = 0.46, 0.4, 1.5
     w = (S.PRINT_W - SIX_LEFT - 2 * gap - 0.25) / 3
     hp = unit * (SIX_Y[-1] + 1.2)
     y_leg = top + hp + 1.15                       # the curves' legend, three rows
@@ -1102,15 +1107,15 @@ def draw_fig_accuracy(path: pathlib.Path) -> None:
     panels = (("attn", False, "frozen", "Accuracy (%)"), ("jc2", True, "fine-tuned", "Accuracy (%)"), ("jc1", True, "fine-tuned", "Accuracy (%)"))
     axes = [_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, six_values(key), filled, title, xl,
                        "untrained (a) or\ntrained from scratch (b, c)", labels=not k) for k, (key, filled, title, xl) in enumerate(panels)]
-    _rows_heading(fig, SIX_LEFT, 0.1)
-    _span_heading(fig, (axes[0], axes[1]), 0.1, "JetClass-II, 188 classes")
-    _span_heading(fig, (axes[2],), 0.1, "JetClass, 10 classes")
+    _rows_heading(fig, SIX_LEFT, top - 0.62)
+    _span_heading(fig, (axes[0], axes[1]), 0.1, "Task: 188 classes\nof JetClass-II")
+    _span_heading(fig, (axes[2],), 0.1, "Task: 10 classes\nof JetClass")
     partial, curves = {}, []
     for k, (task, key, title) in enumerate((("JetClass-II", "jc2", "JetClass-II, fine-tuned"), ("JetClass", "jc1", "JetClass, fine-tuned"))):
         by_net = six_sizes(task, key)
         ns = sorted({n for v in by_net.values() for n in (v or {})})
         ax, rx = _size_axes(fig, cl + k * (cw + cg), ctop, cw, ch, lh, title, (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), False)
-        S.labels(rx, "Number of labeled jets", "Difference to\n188 classes")
+        S.labels(rx, "Number of labeled jets", "Difference\n(points)")
         for net in reversed(SIX):
             if by_net[net] is None or len(by_net[net]) < len(ns):
                 partial[net] = GEN.AWAITED if by_net[net] is None else f"fewer jets {GEN.AWAITED}"
@@ -1118,7 +1123,8 @@ def draw_fig_accuracy(path: pathlib.Path) -> None:
                 continue
             colour, marker = _six_look(net)
             look = {"color": colour, "linestyle": CURVE_LS[net], "linewidth": S.LW_CURVE, "marker": marker, "markeredgecolor": colour,
-                    "markersize": (G.MARKER + 0.5) * (S.STAR_SCALE if marker == "*" else 1.0), "markerfacecolor": colour, "zorder": 2.6}
+                    "markersize": (G.MARKER + 0.5) * (STAR if marker == "*" else 1.0), "markerfacecolor": colour,
+                    "zorder": 2.8 if marker == "*" else 2.6}
             _size_curve(ax, by_net[net], colour, look)
             if net != "L188":
                 diffs = paired_diffs(by_net, net)
@@ -1199,7 +1205,7 @@ def draw_fig_charm(path: pathlib.Path) -> None:
     w = (S.PRINT_W - SIX_LEFT - gap - 0.3) / 2
     hp = unit * (SIX_Y[-1] + 1.2)
     y_leg = top + hp + 1.2
-    cw, ch, cl, cg, rh = 5.75, 3.6, 1.6, 1.6, 1.9
+    cw, ch, cl, cg, rh = 5.75, 3.2, 1.6, 1.6, 1.7
     ctop = y_leg + 1.95
     fig = S.figure_cm(S.PRINT_W, ctop + ch + 0.1 + rh + 1.05)
     vals = [six_values("charm_frozen"), six_values("charm_ft")]
@@ -1209,7 +1215,7 @@ def draw_fig_charm(path: pathlib.Path) -> None:
                                "untrained (a) or\ntrained from scratch (b)", labels=not k, log=True))
     lo, hi = (f(a.get_xlim()[i] for a in axes) for i, f in enumerate((min, max)))      # one range: the two tests side by side
     for a in axes:
-        _log_ticks(a, lo, hi, steps=(1,))
+        _log_ticks(a, lo, hi, steps=(1,), minor=True)
     fig.text((SIX_LEFT + w + gap / 2) / S.PRINT_W, 1 - (top + hp + 0.55) / (fig.get_figheight() / S.CM),
              "Charm rejection at 90% bottom efficiency", ha="center", va="top", fontsize=S.LABEL_PT5)
     _rows_heading(fig, SIX_LEFT, top - 0.62)
@@ -1313,7 +1319,7 @@ def draw_fig_labels(path: pathlib.Path) -> None:
         ax = cols[quantity][0]
         if quantity == "charm":
             pad = (max(ends) / min(ends)) ** 0.08
-            _log_ticks(ax, min(ends) / pad, max(ends) * pad, steps=(1, 2, 5))
+            _log_ticks(ax, min(ends) / pad, max(ends) * pad, steps=(1, 2, 5), minor=True)
         else:
             pad = 0.08 * (max(ends) - min(ends))
             ax.set_xlim(min(ends) - pad, max(ends) + pad)

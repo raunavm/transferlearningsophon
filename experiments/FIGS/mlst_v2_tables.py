@@ -190,12 +190,8 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
         k = {sum(counts(maps[a])) for a in arms}
         if len(k) != 1:
             raise SystemExit(f"FATAL: Table 1: {name}: {k} labels")
-        shares = [set(s) for s in zip(*(told_apart(maps[a]) for a in arms))]      # a count: whole properties, in some groupings
-        kept = [sum(told_apart(maps[a])[c] for a in arms) for c in range(len(shares))]
-        if any(len(s) > 1 and s != {0.0, 1.0} and not s.isdisjoint({0.0, 1.0}) for s in shares):
-            raise SystemExit(f"FATAL: Table 1: ``some'' does not hold in every grouping of {name}: {shares}")
-        marks = [KEEPS if s == {1.0} else MERGES if s == {0.0} else f"{c:.0f} of {len(arms)}" if s == {0.0, 1.0} else "some"
-                 for s, c in zip(shares, kept)]
+        shares = [sum(s) / len(arms) for s in zip(*(told_apart(maps[a]) for a in arms))]      # the random groupings: their mean
+        marks = [KEEPS if s == 1 else MERGES if s == 0 else rf"{100 * s:.0f}\%" for s in shares]
         return " & ".join([rf"\quad {name}", str(k.pop()), *marks, str(n)]) + r" \\"
 
     def block(title):
@@ -210,18 +206,28 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
          r"\midrule", block("the label of the jet"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
          row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"), *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
          r"\midrule", block("the label and the match between jets and generated particles"), *gen,
-         *([r"\midrule", block("the hidden particles of the jet"), rf"\quad {SS.SSL_LABEL} & none & \multicolumn{{4}}{{c}}{{{MERGES}}} & {ssl} \\"] if ssl else []),
+         *([r"\midrule", block("the hidden particles of the jet"), rf"\quad {SS.SSL_LABEL} & no labels & & & & & {ssl} \\"] if ssl else []),
          r"\midrule", block("the label and the mass of the jet"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
-         r"\midrule", rf"All models &  &  &  &  &  & {total + ssl + n_gen} \\", r"\bottomrule", r"\end{tabular*}"]
+         r"\midrule", rf"All runs &  &  &  &  &  & {total + ssl + n_gen} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(MODELS_CAPTION, "tab:models", b)
 
 
-MODELS_CAPTION = (r"\textbf{All pretrained models.} Each row is one objective. A check mark means that the labels tell the named jets apart, "
-                  r"a dash that they give them one label, and ``some'' that they separate a part of these classes. \CapNested{} "
-                  r"The random groupings sort the decays into \Kcoarse{} labels at random, and the table counts in how many of the "
-                  r"\VRandWord{} groupings a distinction survives. Three more sets of \Kcoarse{} labels treat the decays to four quarks differently "
-                  r"and give $X\to b\bar b$ and $X\to c\bar c$ one label. QCD jets come from single quarks or gluons. The last column counts the runs, "
-                  r"which are networks pretrained with different random seeds. The random groupings have one run each.")
+MODELS_CAPTION = (r"\textbf{All pretrained models.} The slanted lines say what the networks below them predict. The label of a jet is its class in JetClass-II, which is a decay of a "
+                  r"heavy particle $X$ or a kind of QCD jet from a single quark or gluon, or the group to which a label set assigns this class. Matching means finding, among "
+                  r"the generated particles of many simulated jets, those from which a given jet was made. Hidden particles are removed from a jet, and the network predicts them from "
+                  r"the others. The mass target is the mass of the jet before the detector simulation. \CapNested{} "
+                  r"The columns in the middle take pairs of classes that differ only in the feature named above them. A check mark means that all these pairs have different labels, a "
+                  r"dash that none has, and a percentage gives the share of pairs that have. The fifth column compares decays such as $b\bar bq\bar q$ and $c\bar cq\bar q$, where $q$ is a light quark. "
+                  r"Their heaviest quarks differ, so that the \Kmid{} classes still separate them. \CapRandom{} Their percentages are means over the \VRandWord{} groupings. The three sets below them "
+                  r"treat the decays to four quarks in different ways. They sort the other kinds of decay at random, which puts most decays to electrons and to muons under different labels. The "
+                  r"self-supervised model has no labels, and its columns are empty. The last column counts the runs, which differ only in the random seed. The random groupings have one run each.")
+
+
+def awaited_sentence(whose: list) -> str:
+    """The last sentence of a caption: whose results the figure or table marks as awaited; empty when nobody's."""
+    return f" The results of {' and of '.join(whose)} are not available yet and are marked as awaited." if whose else ""
+
+
 AWAITED_CELL = rf"\textit{{\textcolor{{gray}}{{{GEN.AWAITED}}}}}"
 BENCH = (("top", "top"), ("quark/gluon", "qg"))
 
@@ -244,7 +250,8 @@ def table_benchmarks(got: dict, maps: dict) -> str:
         return get
     cols = [(f"{word} {what}", value(key, met)) for word, key in BENCH for what, met in (("accuracy", "accuracy"), ("Rej30%", "r30"))]
     rows = [(name(maps, "L188"), "L188", 3), (GEN.NAMES["L188_GEN"], "L188_GEN", 3), (name(maps, "R16_Q1"), "R16_Q1", 3),
-            (GEN.NAMES["R16_Q1_GEN"], "R16_Q1_GEN", 3), *([(SS.SSL_LABEL, SS.SSL, len(ssl))] if ssl else []), (scratch, scratch, len(R.FT_SCRATCH_MODELS))]
+            (GEN.NAMES["R16_Q1_GEN"], "R16_Q1_GEN", 3), *([(SS.SSL_LABEL, SS.SSL, len(ssl))] if ssl else []), None,
+            ("none (from scratch)", scratch, len(R.FT_SCRATCH_MODELS))]
     body, missing = value_table(cols, rows, AWAITED_CELL)
     if late := [x for x in missing if x[0] not in GEN.NAMES.values()]:
         raise SystemExit(f"FATAL: table 2 lacks {late}")
@@ -253,11 +260,13 @@ def table_benchmarks(got: dict, maps: dict) -> str:
     return _float(BENCH_CAPTION, "tab:benchmarks", [r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", *head, *body, r"\bottomrule", r"\end{tabular}"])
 
 
-BENCH_CAPTION = (r"\textbf{Two public benchmarks after fine-tuning.} Every network is trained further, or from scratch in the last row, on the full training "
-                 r"sample of the benchmark and tested on its test sample. The signal is a jet from a top quark in the first and a jet from a quark in the second. "
-                 r"The accuracy counts the jets assigned to the correct one of the two types. The rejection is the inverse of the share "
+BENCH_CAPTION = (r"\textbf{Two public benchmarks after fine-tuning.} In top tagging~\cite{toptag,topdata}, the signal is a jet from a top quark and the background a QCD jet. In "
+                 r"quark--gluon discrimination~\cite{efn,qgpythia}, the signal is a jet from a quark and the background a jet from a gluon. Every network is trained further on "
+                 r"the full training sample of the benchmark, or from scratch in the last row, and tested on \VTestNTop{} jets of the first and \VTestNQg{} of the second. "
+                 r"The accuracy is the share of jets classified correctly. The rejection is the inverse of the share "
                  r"of background jets kept when 30\% of the signal jets are kept. Higher is better in all columns. \CapSixRows{} "
-                 r"Entries are the mean $\pm$ one standard deviation over \VRunsWord{} runs.\CapAwaited")
+                 r"Entries are the mean $\pm$ one standard deviation over \VRunsWord{} runs, which differ only in the random seed. This is the spread of the runs. The uncertainty from the finite "
+                 r"test samples is given in appendix~\ref{app:uncertainties}.\CapAwaited")
 
 
 def _float(caption: str, label: str, tabular: list, numbered: bool = True) -> str:
@@ -1755,13 +1764,10 @@ def main() -> int:
     small = bool(ssl) and bool(SZ.builder().SSL_NOT_READ)
     wait = set(GEN.untrained_late(data))
     print("\n".join(f"AWAITED  untrained network: {x}" for x in sorted(wait)))
-    init = f" {'Those' if arms else 'The results'} of the untrained network are not available yet{' either' if arms else ''}."
-    out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in (
-        ("CapAwaited", rf" The results of the {who} are not available yet and are marked as awaited." if arms else ""),
-        ("CapAwaitedSsl", r" So are those of the self-supervised model on the smaller samples." if small and arms else r" The results of the self-supervised model on the smaller samples are not available yet." if small else ""),
-        ("CapAwaitedUntrained", "" if not wait else init if wait >= {"angle", "mass"} else " The mass resolution of the untrained network is not available yet."
-         if "mass" in wait else " For the untrained network, only the mass resolution is available so far."),
-        ("CapAwaitedResonance", init if wait & {"xbb", "xbs"} else "")))
+    out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{awaited_sentence([f'the {who}'] * bool(arms) + more)}}}" + "\n" for k, more in (
+        ("CapAwaited", []), ("CapAwaitedSizes", ["the self-supervised model on the smaller samples"] * small),
+        ("CapAwaitedUnnamed", ["the untrained network" + ("" if wait >= {"angle", "mass"} else " in some tests")] * bool(wait)),
+        ("CapAwaitedResonance", ["the untrained network"] * bool(wait & {"xbb", "xbs"}))))
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)

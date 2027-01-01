@@ -43,19 +43,19 @@ def test_the_models_table_has_one_row_per_objective():
             **{c: ["a"] for c in MAPS if c.startswith("RAND2_p")}, **{c: ["a", "b"] for c in V.FLAV}}
     tex = V.table_models(MAPS, runs, ssl=3)
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
-    rows = {c[0].removeprefix(r"\quad ").strip(): c[1:] for ln in tex.splitlines() if ln.startswith((r"\quad", "All models"))
-            for c in [ln.removesuffix(r" \\").split(" & ")]}
-    y, n = r"\checkmark", "--"
+    rows = {c[0].removeprefix(r"\quad ").strip(): c[1:] for ln in tex.splitlines() if ln.startswith((r"\quad", "All runs"))
+            for c in [re.split(r"\s*&\s*", ln.removesuffix(r" \\"))]}
+    y, n, most = r"\checkmark", "--", r"91\%"      # 20 of the 22 pairs that differ in e and mu
     full, coarse = ["188", y, y, y, y], ["17", n, n, n, n]
     assert rows == {
         "188 classes": [*full, "3"], "162 classes": ["162", y, y, y, n, "3"], "43 classes": ["43", n, y, y, n, "3"], "17 classes": [*coarse, "3"],
-        "17 classes (random)": ["17", "some", "2 of 5", "some", n, r"5\,$\times$\,1"],
-        "four-quark decays in one label": ["17", "some", n, n, n, "2"], "four-quark decays split at random": ["17", "some", n, n, n, "2"],
-        "four-quark decays split by $b$ quarks": ["17", "some", n, y, n, "2"],
+        "17 classes (random)": ["17", r"72\%", r"40\%", r"44\%", n, r"5\,$\times$\,1"],
+        "four-quark decays in one label": ["17", most, n, n, n, "2"], "four-quark decays split at random": ["17", most, n, n, n, "2"],
+        "four-quark decays split by $b$ quarks": ["17", most, n, y, n, "2"],
         "188 classes + matching": [*full, "3"], "17 classes + matching": [*coarse, "3"],
-        "self-supervised": ["none", r"\multicolumn{4}{c}{--}", "3"],
+        "self-supervised": ["no labels", "", "", "", "", "3"],
         "162 classes + mass target": ["162", y, y, y, n, "2"], "17 classes + mass target": [*coarse, "2"],
-        "All models": [""] * 5 + ["36"]}
+        "All runs": [""] * 5 + ["36"]}
     with pytest.raises(SystemExit):
         V.table_models(MAPS, {**runs, "L188": ["a", "b"]})
 

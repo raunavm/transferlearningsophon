@@ -5,7 +5,7 @@
 JetClass-II was produced by the authors of Sophon~\cite{sophon,jetclasstwo}. MadGraph~\cite{madgraph} generates the resonances, and Pythia~\cite{pythia} generates the QCD jets and
 simulates the radiation and the formation of hadrons for all jets. Delphes~\cite{delphes} then simulates a detector modeled on CMS~\cite{cmsdet}. On average \LitJetClassTwoPileupMean{} further
 proton collisions overlap with each event, and the PUPPI algorithm~\cite{puppi,cmspu} gives particles from them a low weight. The anti-$k_{\mathrm T}$
-algorithm~\cite{antikt,fastjet} combines the particles into jets of radius \LitJetClassTwoJetRadius, and soft drop~\cite{softdrop,mmdt} with $z_{\mathrm{cut}}=\LitCmsSdZcut$ and
+algorithm~\cite{antikt,fastjet} combines the particles into jets of radius \LitJetClassTwoJetRadius, and soft drop~\cite{softdrop,mmdt,cmsmlid} with $z_{\mathrm{cut}}=\LitCmsSdZcut$ and
 $\beta_{\mathrm{SD}}=\LitCmsSdBeta$ gives their mass. The class of a jet belongs to the dataset. It names the visible decay products that lie inside the jet. For a QCD jet it records
 whether the jet contains no, one or at least two bottom, charm and strange quarks with a transverse momentum above 10~GeV.
 
@@ -17,9 +17,10 @@ The dataset comes in files for training, validation and testing in the proportio
 the best epoch of each pretraining. The rest of them supplies the labeled jets for our tests, which are then scored on the test files. The simulation used some QCD events more than once, so that \VSplitTwinPct\% of
 the labeled jets share their generated jet with one in the pretraining files. None of the test jets does.
 
-A jet enters the network as a set of up to \DesignMaxParticles{} particles with the \FillNFeatures{} inputs of table~\ref{tab:inputs}. We scale the momenta so that each jet has $p_{\mathrm T}=\DesignRescalePt$~GeV.
-JetClass~\cite{part,jetclassdata} has the same inputs as JetClass-II, but no additional collisions and a narrower range of $p_{\mathrm T}$. The two benchmarks lack some of them. The top-tagging files give only momenta, and
-the quark--gluon files lack the displacements. We set missing inputs to zero.
+A jet enters the network as a set of up to \DesignMaxParticles{} particles with the \FillNFeatures{} inputs of table~\ref{tab:inputs}. The displacements among them carry much of what is known about heavy flavor, because
+hadrons with a bottom or charm quark travel a measurable distance before they decay~\cite{cmsbtag,deepjet,gntwo,hfreview}. We scale the momenta so that each jet has $p_{\mathrm T}=\DesignRescalePt$~GeV.
+JetClass~\cite{part,jetclassdata} has the same inputs as JetClass-II, but no additional collisions and a narrower range of $p_{\mathrm T}$. The two benchmarks lack some of them. The top-tagging files~\cite{toptag,topdata} give only momenta, and
+the quark--gluon files~\cite{efn,qgpythia} lack the displacements. We set missing inputs to zero.
 
 \input{tables/table_inputs}
 
@@ -58,7 +59,7 @@ The self-supervised model follows the second version of masked particle modeling
 blocks of width \VSslDecDim{} with \VSslDecHeadsWord{} heads. It receives the tokens of the visible particles and, for each hidden particle, a learned vector that depends only on the rank of this particle in
 $p_{\mathrm T}$ among the hidden ones. Its output for the hidden particle $a$ is the vector $\mathbf d_a$ of equation~\eqref{eq:masked}.
 
-Type and charge together form \VSslIdClassesWord{} classes. Their cross-entropy $C_a$ uses targets smoothed by \VSslSmoothing~\cite{inception}. The network $\mathbf v$ has \VSslFlowLayersWord{} blocks of \VSslHidden{} units. The seven features in
+Type and charge together form \VSslIdClassesWord{} classes. Their cross-entropy $C_a$ uses targets smoothed by \VSslSmoothing~\cite{inception}. The network $\mathbf v$ of the flow matching~\cite{lipman} has \VSslFlowLayersWord{} blocks of \VSslHidden{} units. The seven features in
 $\mathbf z_a$ are the transverse momentum relative to the jet, the distances $\Delta\eta$ and $\Delta\phi$ from the jet axis, and the transverse and longitudinal displacements $d_0$ and $d_z$ with their uncertainties. We replace each value by the value of a standard normal
 variable at the same rank in the training sample, so that all seven have the same scale. The displacement is positive when the track crosses the jet axis in the direction of flight. Neutral particles have no track, and
 noise takes the place of their displacements. The share $\rho_a$ of the noise is the logistic function of a normal random number, which makes values near one half more frequent than those near zero or one.
@@ -68,7 +69,8 @@ Jets, their order and the initial weights are those of the model with \Kfull{} c
 
 \subsection{The mass target}\label{app:mass}
 The mass $\mgen$ is that of the jet built from the generated particles before the detector simulation, after the same soft-drop procedure. It is known for jets that have such a partner, and only these enter the set $\mathcal M$ of equation~\eqref{eq:mass}.
-The form of the loss and the weight $\lambda=\MlstMassLambda$ follow GloParT~\cite{glopart,glopartdp}, which predicts several masses, whereas our network has one output for all classes. We did not vary $\lambda$. Two label sets were pretrained
+The form of the loss and the weight $\lambda=\MlstMassLambda$ follow GloParT~\cite{glopart,glopartdp}, which predicts several masses, whereas our network has one output for all classes. CMS has also trained networks for the jet mass alone~\cite{cmsmassreg} and together with
+the class of the jet~\cite{cmspart}. We did not vary $\lambda$. Two label sets were pretrained
 with this target, the one with \Kres{} and the one with \Kcoarse{} classes, in \VMassRunsWord{} runs each.
 
 \subsection{Probes and fine-tuning}\label{app:probes}
@@ -77,12 +79,13 @@ We divide the labeled jets as evenly as possible among the classes. Each smaller
 million. Accuracies are measured on \JcBalNTest{} test jets of JetClass-II, \VTestNJcOne{} of JetClass, \VTestNTop{} of the top-tagging and \VTestNQg{} of the quark--gluon benchmark.
 
 \paragraph{Attentive probe.}
-The probe reads the particle tokens behind the last particle-attention block. One learned vector asks each token for its weight, separately in \VAttnHeads{} attention heads. The weighted sum passes a normalization and a linear layer with \Kfull{}
+The attentive probe~\cite{attentiveprobing} reads the particle tokens behind the last particle-attention block. One learned vector asks each token for its weight, separately in \VAttnHeads{} attention heads. The weighted sum passes a normalization and a linear layer with \Kfull{}
 outputs, which makes \VAttnParams{} parameters in total. We train them for \VAttnEpochs{} epochs with AdamW~\cite{adamw}, a learning rate of \VAttnLr, a weight decay of \VAttnWd{} and batches of \VAttnBatch{} jets, and keep the epoch with the lowest
 cross-entropy on a tenth of the jets that we hold out.
 
 \paragraph{Linear probe.}
-For the class token and for the mean particle token we fit a multinomial logistic regression with an $L_2$ penalty by the L-BFGS algorithm~\cite{lbfgs}. The inputs are first scaled to mean zero and standard deviation one. We scan the inverse strength
+A linear classifier on the output of a frozen network is a common measure of what the network has learned~\cite{alain,kornblithtransfer,simclr}. For the class token and for the mean particle token we fit it as a multinomial
+logistic regression with an $L_2$ penalty by the L-BFGS algorithm~\cite{lbfgs}. The inputs are first scaled to mean zero and standard deviation one. We scan the inverse strength
 of the penalty from \LpVfiveCMin{} to \LpVfiveCMax{} in powers of ten and take the strongest penalty whose cross-entropy on separate validation jets is within \LpPlateauTol{} of the lowest one.
 
 \paragraph{Untrained networks.}
@@ -137,7 +140,8 @@ The part $s_{\mathrm{test}}$ of equation~\eqref{eq:significance} comes from the 
 that both models are tested on the same jets. Otherwise we add the variances of the two models, which overestimates the error. An accuracy or efficiency $\varepsilon$ measured on $N$ jets has the variance $\varepsilon(1-\varepsilon)/N$. The errors are small for
 accuracies, about \EvTestSdLpJcTwoPts{} percentage points for one model on JetClass-II, \VTestSdTopPts{} for top tagging and \VTestSdQgPts{} for quark--gluon discrimination. For the difference of two models on the last two they are \VTestDiffTopPts{} and \VTestDiffQgPts{} points.
 
-They matter more for rejections, because few background jets pass. We measure the charm rejection with \VBigNSigBb{} $X\to b\bar b$ and \VBigNBkgBb{} $X\to c\bar c$ jets, and use \VBigNSigQb{} QCD jets with a bottom quark and \VBigNBkgQb{} light QCD jets for
+They matter more for rejections, because few background jets pass. On the two benchmarks, the test sample contributes up to \VTaRejTop\% to a mean rejection in top tagging and up to \VTaRejQg\% in quark--gluon
+discrimination. We measure the charm rejection with \VBigNSigBb{} $X\to b\bar b$ and \VBigNBkgBb{} $X\to c\bar c$ jets, and use \VBigNSigQb{} QCD jets with a bottom quark and \VBigNBkgQb{} light QCD jets for
 the other comparison. The test sample then contributes at most \VBigTestFt\% to a mean charm rejection after fine-tuning. Models that were fine-tuned on fewer jets are tested with \VBigNSizes{} $X\to c\bar c$ jets, which contribute up to \VBigTestSizes\%. For the ratio of two rejections we combine the
 relative standard errors of both means with the contribution of the test sample.
 

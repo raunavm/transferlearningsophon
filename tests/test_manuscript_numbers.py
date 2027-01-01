@@ -138,6 +138,7 @@ SETTINGS = {
     r"5{,}000 test jets of each type": "the test jets of one of the 188 classes (experiments/FT/roc_points.py)",
     r"from 80\% to 99\%": "the range of bottom efficiencies in which the curves are compared (v2_readouts.big_range)",
     r"10{,}000": "a training size", r"100{,}000": "a training size", r"A rejection of 1{,}000": "the example that explains a rejection",
+    r"central 68\%": "the share of a normal distribution within one standard deviation, as in the resolution's equation",
 }
 
 # Contexts whose digits are never claims about data.
