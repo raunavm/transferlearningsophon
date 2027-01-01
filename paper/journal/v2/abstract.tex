@@ -1,12 +1,12 @@
 % At most 200 words. The first sentence is the author's. Numbers: experiments/FIGS/v2_text.py, tables/numbers.tex.
 % For a reader from machine learning without physics (user, 31 Dec 2026). Names the LHC, the four levels of detail and every pretraining objective (user, 1 Jan 2027).
 Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model only for the distinctions its labels make.
-We study how pretraining objectives affect what neural networks learn about jets, sprays of particles produced in collisions at the Large
+We study how pretraining objectives affect what neural networks learn about jets, sprays of particles from collisions at the Large
 Hadron Collider (LHC). The same transformer is pretrained on simulated jets, either without labels by self-supervised masked particle modeling or by
-classification with labels at four levels of detail, the coarsest of which omits quark types. Classification is also combined with auxiliary mass
-regression or contrastive matching of jets to the simulated particles that produced them. After fine-tuning on many labeled jets, models with the
+classification with labels at four levels of detail, the coarsest omitting quark types. Classification is also combined with auxiliary mass
+regression or contrastive matching, in which the network learns which simulated particles produced which jet. After fine-tuning on many labeled jets, models with the
 finest and coarsest labels differ by about \VTxFtGapWord{} percentage points in accuracy and not significantly on standard benchmarks. When selecting
 bottom-quark jets, however, the model with the coarsest labels accepts \mean{\VBigRatioFtBbFullCoarse} times as many charm-quark jets as that with the
 finest, compared with at most \VTxMidRatio{} times for intermediate labels, which distinguish these quarks. The self-supervised model is less accurate
 but predicts the jet mass slightly better. Mass regression improves this prediction but not accuracy, and matching \pending{what matching adds}.
-Models should therefore be evaluated on the distinctions their application requires, not accuracy alone.
+Models should therefore be evaluated on the distinctions their application requires, not on accuracy alone.

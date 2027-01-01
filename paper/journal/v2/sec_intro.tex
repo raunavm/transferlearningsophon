@@ -27,7 +27,7 @@ image datasets, and more so for frozen networks than after fine-tuning~\cite{hon
 classification of the broad classes themselves~\cite{chen}, although the latter does not always benefit from the finest labels~\cite{hong,pirovano}. In addition to the number of classes, the similarity between the pretraining labels and the downstream task~\cite{mahajan} and the choice of
 examples that share a label~\cite{subclassclusters} have been shown to be important.
 
-Self-supervised pretraining removes the dependence on labels by defining the training target from the jets themselves. In masked particle modeling, some of the particles in a jet are
+Self-supervised pretraining removes the dependence on labels by defining the training target from the jets themselves. In masked particle modeling, which is analogous to the masked language modeling of BERT~\cite{bert}, some of the particles in a jet are
 masked and the network is trained to predict them from the visible ones~\cite{mpm,mpmtok}. Other methods train a network to generate the particles of a jet one
 after another~\cite{omnijet} or combine both objectives~\cite{omnijetmpm}. Further
 methods learn similar representations for different views of the same jet~\cite{jetclr,rs3l,rieck}, predict the representation of one part of a jet from
@@ -36,8 +36,8 @@ also be applied to recorded collision data~\cite{aspen}. Only those that compare
 prediction of one part of a jet from another~\cite{superjepa}. A further approach makes use of the additional information that is available in the simulation
 by training the network on a second task alongside the classification. Such a task is called auxiliary if it is not required for the classification itself but is included to improve
 the representation that both tasks share~\cite{caruana,gntwo}. The GN2 tagger of the ATLAS experiment, for example, is also trained to predict the origin of each track~\cite{gntwo}, and
-taggers of the CMS experiment are also trained to predict the jet mass~\cite{cmspart,glopart,glopartdp}. Sophon++ combines the classification with a contrastive objective, similar to the one used for pairs of images and
-captions~\cite{clip}, which trains the network to match each jet to the particles from which it originated, as they are recorded in the simulation. The
+taggers of the CMS experiment are also trained to predict the jet mass~\cite{cmspart,glopart,glopartdp}. Sophon++ combines the classification with contrastive learning. Its objective follows CLIP, a model for images and text
+that learns which caption belongs to which image~\cite{clip}. Sophon++ learns in the same way which particles in the record of the simulation produced which jet. The
 network thereby receives information about the momenta and identities of all decay products in addition to the class label~\cite{sophonpp}.
 
 It is difficult to determine the effect of the pretraining objective from published models, because these models also differ in their training data, architecture, size
