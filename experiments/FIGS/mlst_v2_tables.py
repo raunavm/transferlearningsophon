@@ -376,7 +376,8 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
             steps = bfb.sizes_steps(n) if t in ("jc2b", "jc1") else bfb.FIXED_STEPS[n]
             body.append(f"{title if k == 0 else ''} & {SZ.power(n)} & {_rate_tex(pre)} & {own}{_rate_tex(scr)} & "
                         f"{MT.fmt_int(steps)} \\\\")
-    return _float(RATES_COMPACT_CAPTION, "tab:rates",
+    late = " The rates marked as awaited are not settled yet." if any(AT.AWAITED in row for row in body) else ""
+    return _float(RATES_COMPACT_CAPTION + late, "tab:rates",
                   [r"\begin{tabular}{@{}ll" + "c" * (2 + ssl) + "r@{}}", r"\toprule",
                    rf" & Labeled & \multicolumn{{{2 + ssl}}}{{c}}{{Learning rate}} & Optimizer \\",
                    rf"\cmidrule(lr){{3-{4 + ssl}}}",
@@ -387,7 +388,7 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
 
 RATES_COMPACT_CAPTION = (r"\textbf{Learning rates and length of the fine-tuning.} Each row is one number of labeled jets. The rate in the third column holds for the pretrained layers of all models pretrained with "
                          r"labels, including those with matching or a mass target, and the next one for those of the self-supervised model. New heads are trained at \FtHeadCap. The rate for training from scratch is "
-                         r"that of the first step. The last column counts the steps of the optimizer, each on \MlstFtBatch{} jets. The largest sample of JetClass-II holds \VProbeNTrain{} jets.\CapAwaitedSsl")
+                         r"that of the first step. The last column counts the steps of the optimizer, each on \MlstFtBatch{} jets. The largest sample of JetClass-II holds \VProbeNTrain{} jets.")
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
