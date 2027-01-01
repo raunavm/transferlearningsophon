@@ -29,7 +29,7 @@ classes.}
 \newcommand{\CapCharm}{The bottom efficiency is the fraction of $X\to b\bar b$ jets that are selected, and the charm rejection is the inverse of the fraction of $X\to c\bar c$ jets that are selected. A rejection of
 1{,}000 means that one in a thousand charm jets is accepted, and higher values are better}
 
-% ------------------------------------------------------------------ the five main figures
+% ------------------------------------------------------------------ the six main figures
 \newcommand{\CapFigAccuracy}{Classification accuracy of the pretrained models. \CapSixRows{} \CapLastRow. The networks are trained on labeled
 jets to distinguish the \Kfull{} classes of JetClass-II in (a,b,d) and the ten classes of JetClass in (c,e). In (a), the
 pretrained network is frozen and only an attentive probe, a small classifier on its particle tokens, is trained (open symbols).
@@ -69,6 +69,12 @@ are rotated such that the two decay products lie side by side. QCD jets originat
 jets contain no $b$, $c$ or $s$ quark. The rows below the jets give their labels in each set, and lines that join indicate
 labels that are merged. For the set of \Kmid{} classes, a plus sign is followed by further decays that have the same label.
 The symbol $q$ denotes an up or down quark and $\ell$ an electron or a muon. Only some of the classes are shown.}
+\newcommand{\CapFigObjectives}{Masked particle modeling and contrastive matching, illustrated with simulated jets drawn as in figure~\ref{fig:design}. (a) In masked particle modeling,
+some of the particles of a jet are masked at random, and the network is trained to predict them from the remaining ones. In the input, filled circles show the
+visible particles and empty circles the masked ones, whose positions are not provided to the network. The target shows the masked particles in red. (b) In contrastive matching,
+the network is trained to identify which generator-level particles belong to which jet. The rows are four jets of a batch, and the columns are the
+generator-level particles of the same jets, of which only the quarks are shown, with $q$ for an up or down quark. Each square represents the similarity between a jet and a set of generator-level particles. Training increases the
+similarity of the matching pairs, shown as filled squares, relative to that of all other pairs.}
 \newcommand{\CapFigValidation}{Validation accuracy during pretraining. Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The jets are weighted as in the training sample, whereas the other figures and tables
 use test jets with equal numbers of jets in each class as far as possible. The values cannot be compared between
 label sets, because the classification is easier with fewer classes. Dashed lines show models with the same labels and an auxiliary mass regression. The three label sets that are named after the treatment of decays to four

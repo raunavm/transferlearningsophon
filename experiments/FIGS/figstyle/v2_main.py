@@ -4,10 +4,11 @@
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
   fig1_design         Fig. 1: how the nested label sets merge the classes, over eight simulated jets
-  fig_accuracy        Fig. 2: the 188 classes of JetClass-II, frozen (a) and fine-tuned (b), and JetClass (c), (d, e) against the number of labeled jets
-  fig_charm           Fig. 3: charm rejection against bottom efficiency, frozen (a) and fine-tuned (b)
-  fig_unnamed         Fig. 4: opening angle (a), jet mass (b), the X->bs resonance (c), all frozen
-  fig_labels          Fig. 5: the label sets and the two kinds of grouping, accuracy and charm rejection
+  fig_objectives      Fig. 2: masked particle modeling (a) and contrastive matching (b), drawn with simulated jets
+  fig_accuracy        Fig. 3: the 188 classes of JetClass-II, frozen (a) and fine-tuned (b), and JetClass (c), (d, e) against the number of labeled jets
+  fig_charm           Fig. 4: charm rejection against bottom efficiency, frozen (a) and fine-tuned (b)
+  fig_unnamed         Fig. 5: opening angle (a), jet mass (b), the X->bs resonance (c), all frozen
+  fig_labels          Fig. 6: the label sets and the two kinds of grouping, accuracy and charm rejection
   figB1_validation    appendix: validation accuracy during pretraining
   figC_labelcurves    appendix: charm rejection against bottom efficiency for every label set
   figC_umap           appendix: maps of the class tokens, the nested label sets
@@ -297,7 +298,82 @@ def draw_fig1(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. 2: accuracy of each label set
+# ------------------------------------------------------------------ Fig. 2: the two objectives beside the classification
+OBJ_JETS_JSON = C.P.DATA / "fig1b_jets.json"           # jets with four prongs, chosen as those of Fig. 1
+OBJ_JET = "X_YY_ccqq"                    # (a): a jet of four prongs, whose particles lie far enough apart to be told from each other
+OBJ_MASKED, OBJ_SEED = 0.4, 3            # the share of the particles that are masked (the objective's own)
+OBJ_BATCH = ("X_bb", "X_cc", "X_YY_ccqq", "QCD_c")      # (b): four jets of a batch and their generator-level particles
+OBJ_LETTER = {5: "b", -5: r"\bar b", 4: "c", -4: r"\bar c", 1: "q", -1: r"\bar q"}      # by particle code
+OBJ_MATCH = "#4D4D4D"                    # the matching pairs: no model's color
+
+
+def _jet_disc(ax, x: float, y: float, r: float, jet: dict, size: float, color=FIG1_PARTICLE, masked=(), target: bool = False) -> None:
+    """The particles of a jet in the disc of the jet radius, as in Fig. 1; the masked ones in the color of the self-supervised
+    model, as empty circles or, as the target, filled."""
+    disc = matplotlib.patches.Circle((x, y), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0)
+    ax.add_patch(disc)
+    px, py, pt = (np.asarray(jet[c], float) for c in ("x", "y", "pt"))
+    sc, n = r / FIG1_DR, np.arange(len(pt))
+    hide, red = np.isin(n, list(masked)), S.SERIES[SS.SSL]
+    area = size * np.sqrt(pt / jet["jet_pt"]) + 0.04 * size
+    for which, kw in ((~hide, dict(color=color, linewidths=0)),
+                      (hide, dict(facecolor=red if target else "white", edgecolor=red, linewidths=0 if target else 0.9))):
+        o = np.flatnonzero(which)[np.argsort(pt[which])]
+        ax.scatter(x + sc * px[o], y + sc * py[o], s=area[o], zorder=2, **kw).set_clip_path(disc)
+
+
+def draw_fig_objectives(path: pathlib.Path) -> None:
+    """(a) Masked particle modeling: a jet with its masked particles as empty circles, the network, the same jet with the
+    masked particles filled in. (b) Contrastive matching: the jets of a batch against the generator-level particles of the
+    same jets, the squares of the matching pairs filled."""
+    jets = json.loads(FIG1_JETS_JSON.read_text()) | json.loads(OBJ_JETS_JSON.read_text())
+    W, H = S.PRINT_W, 6.7
+    fig = S.figure_cm(W, H)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(0, H)
+    ax.axis("off")
+    fig.exact_size = True
+    txt = dict(fontsize=MAIN_PT, va="center", color="black")
+    ax.text(0.05, H - 0.2, "(a) Masked particle modeling", ha="left", **txt)
+    ax.text(8.45, H - 0.2, "(b) Contrastive matching", ha="left", **txt)
+
+    def arrow(x0, x1, y):
+        ax.annotate("", (x1, y), (x0, y), arrowprops=dict(arrowstyle="-|>", color=FIG1_LINK, linewidth=FIG1_LW, shrinkA=0, shrinkB=0, mutation_scale=7))
+
+    jet = jets[OBJ_JET]
+    n = len(jet["pt"])
+    masked = np.random.default_rng(OBJ_SEED).permutation(n)[:round(OBJ_MASKED * n)]
+    cell, r = 1.12, 0.51
+    x0, y0 = 10.1, 0.12                                      # the lower left corner of the squares
+    R, ya = 1.42, 2.85
+    _jet_disc(ax, R + 0.05, ya, R, jet, 42.0, masked=masked)
+    _jet_disc(ax, 7.75 - R, ya, R, jet, 42.0, color="#C4C4C4", masked=masked, target=True)
+    bx = (2 * R + 0.05 + 7.75 - 2 * R) / 2
+    ax.add_patch(matplotlib.patches.FancyBboxPatch((bx - 0.68, ya - 0.4), 1.36, 0.8, boxstyle="round,pad=0,rounding_size=0.1",
+                                                   facecolor="white", edgecolor=FIG1_INK, linewidth=0.8))
+    ax.text(bx, ya, "Network", ha="center", **txt)
+    arrow(2 * R + 0.1, bx - 0.73, ya)
+    arrow(bx + 0.73, 7.75 - 2 * R - 0.05, ya)
+    ax.text(R + 0.05, ya + R + 0.28, "Input", ha="center", **txt)
+    ax.text(7.75 - R, ya + R + 0.28, "Target", ha="center", **txt)
+
+    top = y0 + 4 * cell
+    ax.text(x0 + 2 * cell, top + 2 * r + 0.34, "Generator-level particles", ha="center", **txt)
+    ax.text(x0 - 2 * r - 0.38, y0 + 2 * cell, "Jets", ha="center", rotation=90, **txt)
+    for i, key in enumerate(OBJ_BATCH):
+        yi, xi = top - (i + 0.5) * cell, x0 + (i + 0.5) * cell
+        _jet_disc(ax, x0 - r - 0.1, yi, r, jets[key], 15.0)
+        ax.add_patch(matplotlib.patches.Circle((xi, top + r + 0.08), r, facecolor="#F4F4F4", edgecolor="#BBBBBB", linewidth=0.6, zorder=0))
+        for q in jets[key]["products"]:
+            ax.text(xi + 1.05 * r / FIG1_DR * q["x"], top + r + 0.08 + 1.05 * r / FIG1_DR * q["y"], f"${OBJ_LETTER[q['pid']]}$", ha="center", **txt)
+        for k in range(4):
+            ax.add_patch(matplotlib.patches.Rectangle((x0 + k * cell, yi - cell / 2), cell, cell, edgecolor="#BBBBBB", linewidth=0.6,
+                                                      facecolor=OBJ_MATCH if k == i else "white", zorder=1))
+    S.save(fig, path)
+
+
+# ------------------------------------------------------------------ Fig. 3: accuracy of each label set
 # User 2026-12-11 (reverses ledger 38's C-F2 "differences"): plain accuracy, not the change from 188 classes; rows the
 # linear probe and fine-tuned, columns JetClass-II and JetClass; the two panels of a dataset share their y axis and every
 # panel spans the same number of points; one marker a label set at its tick, no offsets, no connectors.
@@ -1024,7 +1100,7 @@ def _span_heading(fig, axes: tuple, top: float, text: str) -> None:
     _heading(fig, top, text, (x0 + x1) / 2)
 
 
-# ------------------------------------------------------------------ Fig. 2: recognizing the decay
+# ------------------------------------------------------------------ Fig. 3: recognizing the decay
 def draw_fig_accuracy(path: pathlib.Path) -> None:
     """Top, points at the largest labeled samples: (a) JetClass-II, attentive probe on the frozen network, (b) JetClass-II
     and (c) JetClass, fine-tuned. Below, fine-tuned accuracy against the number of labeled jets, (d) JetClass-II and
@@ -1083,7 +1159,7 @@ def six_sizes(task: str, key: str) -> dict:
     return {n: out[n] for n in SIX}
 
 
-# ------------------------------------------------------------------ Fig. 3: bottom from charm
+# ------------------------------------------------------------------ Fig. 4: bottom from charm
 def six_curves(readout: str) -> dict:
     """{model of SIX: (bottom efficiency, the runs' charm rejection), or None while awaited} on the large samples."""
     docs, mem = big_curves(readout), _members()
@@ -1174,7 +1250,7 @@ def draw_fig_charm(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. 4: tasks beyond the labels
+# ------------------------------------------------------------------ Fig. 5: tasks beyond the labels
 def draw_fig_unnamed(path: pathlib.Path) -> None:
     """Three tasks beyond the labels, from the mean of the frozen networks' particle tokens: (a) the opening angle of
     the two b quarks of X->bb in ten intervals, (b) the jet mass, (c) X->bs against QCD at 1% background."""
@@ -1193,7 +1269,7 @@ def draw_fig_unnamed(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. 5: what in the labels matters
+# ------------------------------------------------------------------ Fig. 6: what in the labels matters
 LABEL_ROWS = (*NETS, *BOUND_NETS)
 LABEL_MARKERS = {"FLAV_F0": "p", "FLAV_F1R": "h", "FLAV_F1": "d"}        # no shape of another model of the paper
 LABEL_Y = (0.0, 1.0, 2.0, 3.0, 4.0, 6.0, 7.0, 8.0)      # the flavor-boundary groupings under their heading at 5
@@ -1269,15 +1345,15 @@ def draw_fig_labels(path: pathlib.Path) -> None:
 # bottom margins (24.7 cm), less five 12 pt caption lines and the caption skips (about 3.1 cm); figcheck sets a taller
 # figure at this height (as it does at the results book's 18.5 cm), so its text would print smaller
 PAPER_MAX_H_CM = 21.6
-MAIN = ("fig1_design", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels")
+MAIN = ("fig1_design", "fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels")
 # (file stem, its drawing, printed width in cm, figcheck's least panel width in cm), in the paper's order
-FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
+FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig_objectives", draw_fig_objectives, 15.0, 6.1), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
            ("fig_charm", draw_fig_charm, 15.0, 5.0), ("fig_unnamed", draw_fig_unnamed, 15.0, 3.3), ("fig_labels", draw_fig_labels, 15.0, 4.5),
            ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
            ("figC_labelcurves", draw_figC_labelcurves, 15.0, 6.1), ("figC_umap", draw_figC_umap, 15.0, 3.3),
            ("figC_umapmass", draw_figC_umapmass, 15.0, 4.8))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
-FIGURE_NAMES = {"fig1_design": "fig:design", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
+FIGURE_NAMES = {"fig1_design": "fig:design", "fig_objectives": "fig:objectives", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
                 "fig_labels": "fig:labels", "figB1_validation": "fig:validation",
                 "figC_labelcurves": "fig:labelcurves", "figC_umap": "fig:umap", "figC_umapmass": "fig:umapmass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels

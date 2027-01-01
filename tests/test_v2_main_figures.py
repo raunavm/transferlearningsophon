@@ -23,9 +23,9 @@ import gen_third as GEN  # noqa: E402
 import style_v5 as S  # noqa: E402
 import v2_main as V  # noqa: E402
 
-STEMS = ["fig1_design", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels",
+STEMS = ["fig1_design", "fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels",
          "figB1_validation", "figC_labelcurves", "figC_umap", "figC_umapmass"]
-LABELS = ["fig:design", "fig:accuracy", "fig:charm", "fig:unnamed", "fig:labels",
+LABELS = ["fig:design", "fig:objectives", "fig:accuracy", "fig:charm", "fig:unnamed", "fig:labels",
           "fig:validation", "fig:labelcurves", "fig:umap", "fig:umapmass"]
 SIX_NAMES = ["188 classes", "188 classes + matching", "17 classes", "17 classes + matching", "self-supervised"]
 # words of the code and of earlier drafts that no reader knows
@@ -85,7 +85,7 @@ def _luminance(h: str) -> float:
 
 # ------------------------------------------------------------------ the list and the rules
 def test_the_figures_of_the_list_and_their_names():
-    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == STEMS[:5]
+    assert [stem for stem, *_ in V.FIGURES] == STEMS and list(V.MAIN) == STEMS[:6]
     assert list(V.FIGURE_NAMES) == STEMS and list(V.FIGURE_NAMES.values()) == LABELS
     tex = "\n".join(p.read_text() for p in sorted((ROOT / "paper/journal/v2").glob("*.tex")) if p.name != "floats.tex")
     used = re.findall(r"\\vfig\{(\w+)\}\{\\(Cap\w+)\}\{(fig:\w+)\}", tex)
