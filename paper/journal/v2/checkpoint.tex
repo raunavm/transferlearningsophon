@@ -82,14 +82,14 @@ label granularity, jet tagging, foundation models, particle physics
 
 \input{sec_intro}         % 1
 \input{sec_objectives}    % 2, figure 1, table 1
+% a float may stand at the top of a page of the next section, so that no page stays half empty
+\let\OrigFloatBarrier\FloatBarrier
+\let\FloatBarrier\relax
 \input{sec_tests}         % 3
 \input{sec_decay}         % 4, figure 2, table 2
 \input{sec_flavor}        % 5, figure 3
 \input{sec_unnamed}       % 6, figure 4
 \input{sec_labels}        % 7, figure 5
-% the last figure of the results may stand at the top of a page of the discussion
-\let\OrigFloatBarrier\FloatBarrier
-\let\FloatBarrier\relax
 \input{sec_discussion}    % 8
 \let\FloatBarrier\OrigFloatBarrier
 \par\goodbreak
