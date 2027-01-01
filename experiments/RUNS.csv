@@ -5043,3 +5043,7 @@ mass-meantoken-init-raunav,2027-01-01T10:25Z,running,"CPU fits for the untrained
 untrained-fit-raunav,2027-01-01T10:25Z,running,"CPU fits for the untrained networks at init_bn",experiments/XBS/k8s/ext/job-untrained-fit-raunav.yaml
 mtx2-tests-xc1-d81bb77-raunav,2027-01-01T10:37Z,running,loader of the resonance fits,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xc1-d81bb77-raunav.yaml
 untrained-fit2-raunav,2027-01-01T10:39Z,running,"CPU, tag mtx-pt.2: X->bb and X->bs linear probes of the random-weights networks at init_bn on the mean particle token (untrained-fit-raunav does the opening angle only)",experiments/XBS/k8s/ext/job-untrained-fit2-raunav.yaml
+render-checkpoint-7577f8a-raunav,2027-01-01T11:37Z,running,"render of the new paper: random-weights networks in every test",experiments/FIGS/k8s/job-render-checkpoint-7577f8a-raunav.yaml
+mtx2-tests-xd1-7577f8a-raunav,2027-01-01T11:37Z,running,random-weights rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xd1-7577f8a-raunav.yaml
+mtx2-tests-xd2-7577f8a-raunav,2027-01-01T11:37Z,running,random-weights rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xd2-7577f8a-raunav.yaml
+mtx2-tests-xd3-7577f8a-raunav,2027-01-01T11:37Z,running,random-weights rows,experiments/MTX/k8s/v2/tests/job-mtx2-tests-xd3-7577f8a-raunav.yaml
