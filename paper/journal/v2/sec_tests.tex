@@ -1,0 +1,67 @@
+% Section 3. Definitions as in the code: experiments/FIGS/v2_text.py (significance), experiments/XBS/bb_angle.py (angle), experiments/EVAL (probes, mass).
+\section{How we test it}\label{sec:tests}
+
+After pretraining, a network can answer only the question it was trained on. To compare networks that were asked different questions, we give all of
+them the same new tasks and the same labeled jets, none of which were used in pretraining.
+
+\paragraph{Frozen networks and fine-tuning.}
+We use the labeled jets in two ways. In the first, the pretrained network stays frozen. None of its weights change, and we train only a small classifier
+on its tokens, called a probe. A probe shows what pretraining has already put into the network. Ours is mostly the attentive
+probe~\cite{attentiveprobing}, which learns how much weight to give to each particle token, adds up the weighted tokens and applies a linear
+classifier to the sum. For some questions we use a simpler input, the mean of the $n_j$ particle tokens of jet $j$,
+\begin{equation}
+  \bar{\mathbf t}_j=\frac{1}{n_j}\sum_{i=1}^{n_j}\mathbf t_{ji},\label{eq:tokens}
+\end{equation}
+which has nothing to train. Both read the particle tokens and not the class token, because the self-supervised model never trained its
+class token. The reference for these tests is an untrained network with random weights.
+
+In the second way, called fine-tuning, the pretrained weights are only the starting point. We replace the head by a new one for the classes of the task
+and train all layers, so that the network can also learn from the labeled jets what it did not know before. Fine-tuning is how a pretrained
+network is normally used. Its reference is the same architecture trained from scratch on the same labeled jets. We
+vary their number from \VSzSmallestNum{} to about one million, with a separate choice of the learning rate at each size (appendix~\ref{app:probes}).
+
+\paragraph{Tasks with classes.}
+The first task is to name the class of a jet among the \Kfull{} of JetClass-II. The accuracy is the share of jets for which the right class receives
+the highest probability. We also fine-tune the networks on JetClass~\cite{part,jetclassdata}, which has ten classes of simulated jets, and on two common
+benchmarks with two classes each, top tagging~\cite{topdata} and quark--gluon discrimination~\cite{qgpythia}.
+
+An accuracy averages over many distinctions. To test a single one, we use the probabilities $p_m$ that the network gives to the \Kfull{} classes of a jet.
+For a set $S$ of signal classes and a set $B$ of background classes we form
+\begin{equation}
+  D_{S,B}=\frac{P_S}{P_S+P_B},\qquad P_S=\sum_{m\in S}p_m,\qquad P_B=\sum_{m\in B}p_m,\label{eq:discriminant}
+\end{equation}
+and keep the jets for which $D_{S,B}$ lies above a threshold. This keeps a share $\epsS$ of the signal jets and a share $\epsB$ of the background jets. A
+good network lets little background pass, so we choose the threshold at which $\epsS$ is 90\% and quote the background rejection
+\begin{equation}
+  R_{90}=\frac{1}{\epsB}\quad\text{at}\quad\epsS=90\%.\label{eq:rejection}
+\end{equation}
+At this efficiency most of the signal is kept, and enough background jets still pass to be counted. When the signal is $X\to b\bar b$ and the
+background $X\to c\bar c$, we speak of bottom efficiency and charm rejection. A network with half the charm rejection of another accepts twice as much
+charm, and this is how we compare two networks in the text.
+
+\paragraph{Tasks without classes.}
+Some properties of a jet are in no label. One is the opening angle of the decay $X\to b\bar b$. From the directions $(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)$
+of the two generated bottom quarks, with $\eta$ the pseudorapidity and $\phi$ the angle around the beam, we compute
+\begin{equation}
+  \Delta R_{bb}=\sqrt{(\eta_1-\eta_2)^2+(\phi_1-\phi_2)^2}\label{eq:angle}
+\end{equation}
+and divide its range at $0.1,0.2,\dots,0.9$ into ten intervals. A small network then has to find the right interval from $\bar{\mathbf t}_j$
+(appendix~\ref{app:angle}). Another property is the mass. Here a small network predicts the correction $\theta_j$ of section~\ref{sec:objectives}, which gives the
+estimate $m_{\mathrm{est}}=\msd\,e^{\hat\theta_j}$. We describe the spread of the ratio $r=m_{\mathrm{est}}/\mgen$ by the resolution
+\begin{equation}
+  \sigma_r=\frac{q_{84.1}-q_{15.9}}{2\,q_{50}},\label{eq:resolution}
+\end{equation}
+where $q_x$ is the value of $r$ below which $x$ percent of the jets lie. For a normal distribution this is the standard deviation divided by the mean, and a
+smaller value is better. Finally, we search for resonances in a background of QCD jets, as was done for Sophon~\cite{sophon}. The signal is either
+$X\to b\bar b$ or $X\to bs$, a decay that JetClass-II does not contain, and we quote the share of signal jets that is kept when \VXbxEpsB\% of the QCD jets
+pass (appendix~\ref{app:resonances}).
+
+\paragraph{When a difference is significant.}
+We give every result as the mean $\bar x$ and the standard deviation $s$ over the runs of a model, all tested on the same jets. Each of the
+models in sections~\ref{sec:decay} to~\ref{sec:unnamed} has three runs. We call the difference between two models, 1 and 2, significant when
+\begin{equation}
+  |\bar x_1-\bar x_2|>3\,s_\Delta,\qquad s_\Delta^2=s_1^2+s_2^2+s_{\mathrm{test}}^2,\label{eq:significance}
+\end{equation}
+where $s_{\mathrm{test}}$ is the uncertainty of the difference that comes from the finite number of test jets. The uncertainty $s_\Delta$ thus covers
+both the chance in training and the chance in testing (appendix~\ref{app:uncertainties}). Models with a mass target have only two runs, and for them we give values
+without calling a difference significant.
