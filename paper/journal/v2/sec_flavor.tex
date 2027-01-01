@@ -1,10 +1,10 @@
 % Section 5. Numbers: tables/numbers.tex; the statements are checked by experiments/FIGS/v2_text.py and v2_readouts.py.
 \section{Bottom from charm}\label{sec:flavor}
 
-A network can be accurate on average and still fail at one distinction. We test this on the decays $X\to b\bar b$ and $X\to c\bar c$. Both leave
-two streams of particles in the jet, and what tells them apart is mostly the tracks, because a hadron with a bottom quark travels farther before it
-decays than one with a charm quark~\cite{cmsbtag}. A search for Higgs bosons that decay to bottom quarks needs exactly this distinction to keep
-other decays out of its sample. The \Kfull{} classes name it, the \Kcoarse{} classes give both decays one label, and the self-supervised
+A network can be accurate on average and still fail at one distinction. We test this on the decays $X\to b\bar b$ and $X\to c\bar c$. Both leave two streams of
+particles in the jet, and what tells them apart is mostly the tracks, because a hadron with a bottom quark travels farther before it decays than one with a
+charm quark~\cite{cmsbtag}. Searches for Higgs bosons that decay to bottom quarks~\cite{cmshbb,cmshhbbbb} or to charm quarks~\cite{cmshcc} need exactly this
+distinction to keep other decays out of their samples. The \Kfull{} classes name it, the \Kcoarse{} classes give both decays one label, and the self-supervised
 model was never told about either.
 
 We take the networks as the tests of section~\ref{sec:decay} left them, with their probabilities for the \Kfull{} classes of JetClass-II, and
@@ -27,12 +27,12 @@ If one charm jet in a hundred may pass, the two fine-tuned models keep similar s
 (appendix~\ref{app:charm}). Even so, the model with \Kfull{} classes stays significantly ahead at every bottom efficiency from 80\% to 99\%
 (figure~\ref{fig:charm}(d)).
 
-Without labels, the distinction suffers more. The frozen self-supervised model accepts \mean{\VSslBigMoreAttnBb} times as much charm as the model
-with \Kcoarse{} classes, whose labels did not name the distinction either. Fine-tuning reduces this factor to \mean{\VSslBigMoreFtBb}, and both
-differences are significant. Self-supervised pretraining is not useless here, since after fine-tuning its rejection is significantly higher than
-that of a network trained from scratch. Part of what it was asked to predict is the displacement of hidden tracks, and this may
-be what helps. As a preparation for separating bottom from charm, however, it was weaker than sorting jets by their decay, even into classes that
-ignore flavor. For a simpler question, whether a QCD jet contains a bottom quark or only light particles, the two models do not differ
+Without labels, the distinction suffers more. The frozen self-supervised model accepts \mean{\VSslBigMoreAttnBb} times as much charm as the model with
+\Kcoarse{} classes, whose labels did not name the distinction either. Fine-tuning reduces this factor to \mean{\VSslBigMoreFtBb}, and both differences are
+significant. Self-supervised pretraining is not useless here, since after fine-tuning its rejection is significantly higher than that of a network trained from
+scratch. Predicting hidden particles has improved flavor tagging before~\cite{mpmtok}. Part of what our model was asked to predict is the displacement of hidden
+tracks, and this may be what helps. As a preparation for separating bottom from charm, however, it was weaker than sorting jets by their decay, even into
+classes that ignore flavor. For a simpler question, whether a QCD jet contains a bottom quark or only light particles, the two models do not differ
 significantly (appendix~\ref{app:light}).
 
 This leaves the question whether a network can learn the distinction from a source other than its labels. The generated particles name the bottom

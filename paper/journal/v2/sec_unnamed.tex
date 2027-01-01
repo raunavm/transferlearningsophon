@@ -32,11 +32,12 @@ question is whether this gain depends on the detail of the labels, or whether \K
 \pending{opening angle for both models with matching}
 
 \paragraph{The mass of the jet.}
-The detector and the soft particles of other collisions blur the measured mass of a jet. We ask how well the frozen networks can correct it, by
-training a small network to predict the mass that the same jet had before the detector simulation (equation~\eqref{eq:resolution}).
-All pretrained models improve on the measured mass, and their order resembles that for the angle (figure~\ref{fig:unnamed}(b)). The self-supervised model corrects the mass significantly better than
-any model trained on labels alone, while the models with \Kfull{} and \Kcoarse{} classes do not differ significantly. The lead is small, though, compared with what every pretrained model
-gains over the measured mass. \pending{mass resolution of both models with matching}
+The detector and the soft particles of other collisions blur the measured mass of a jet. The experiments train networks of their own to correct
+it~\cite{cmsmassreg,atlasregression}. We ask how well our frozen networks can do this, by training a small network to predict the mass that the same jet had
+before the detector simulation (equation~\eqref{eq:resolution}). All pretrained models improve on the measured mass, and their order resembles that for the
+angle (figure~\ref{fig:unnamed}(b)). The self-supervised model corrects the mass significantly better than any model trained on labels alone, while the models
+with \Kfull{} and \Kcoarse{} classes do not differ significantly. The lead is small, though, compared with what every pretrained model gains over the measured
+mass. \pending{mass resolution of both models with matching}
 
 An objective that asks for the mass directly does more. In a separate test that reads the class token, the resolution of the model with \Kcoarse{} classes
 is \VResMlpCoarse\% without the mass target of section~\ref{sec:objectives} and \VResMlpCoarseMass\% with it. The target does not raise the accuracy

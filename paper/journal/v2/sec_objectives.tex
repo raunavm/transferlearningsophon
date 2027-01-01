@@ -19,15 +19,15 @@ quantities alone.
 \paragraph{Network.}
 The network receives the particles of a jet with their momenta, types and charges. For charged particles it also receives the displacement, the
 distance by which the track misses the point of the collision. Hadrons with a bottom or charm quark fly a short way before they decay, so
-displaced tracks are the main sign of these two flavors~\cite{part}. We use the Particle Transformer~\cite{part} in the form that was
+displaced tracks are the main sign of these two flavors~\cite{cmsbtag,deepjet,gntwo,hfreview}. We use the Particle Transformer~\cite{part} in the form that was
 built for Sophon~\cite{sophon}. In its particle-attention blocks, each particle collects information from all others. They turn particle $i$ of jet $j$
 into a vector $\mathbf t_{ji}$ of 128 numbers, its particle token. Two further blocks, the class-attention blocks, combine the particle
 tokens of a jet into one vector of the same length, the class token $\mathbf c_j$. From the class token a small network at the end, the head,
 computes the answer.
 
-Every model is pretrained for \DesignEpochs{} epochs, that is, rounds of about ten million jets each. We repeat each pretraining with different random
-seeds and call the results runs. Models with the same seed see the same jets in the same order and start from the same weights in all layers
-that they share (appendix~\ref{app:training}).
+Every model is pretrained for \DesignEpochs{} epochs, that is, rounds of about ten million jets each. Since two networks that differ only in the random seed can
+perform differently~\cite{multiberts}, we repeat each pretraining with other seeds and call the results runs. Models with the same seed see the same jets in the
+same order and start from the same weights in all layers that they share (appendix~\ref{app:training}).
 
 \paragraph{Labels.}
 Let $y_j$ be the original class of jet $j$. A label map $h$ assigns each original class to one of $K$ labels, and the network predicts the probability
@@ -63,9 +63,9 @@ sum to one. Another jet with the same label thus counts as a partial partner wit
 labels~\cite{supcon}. In the total loss $L$, matching has the weight $\beta=0.5$.
 
 The generated particles are never an input to the main network, so the finished model needs only measured particles, like all others. Our tests read its
-particle tokens, which both losses have trained, and fine-tune the branch that learned the matching. We add matching to the \Kfull{} and to the \Kcoarse{} classes. Our batches have \DesignBatchSize{} jets, whereas the authors of Sophon++ matched among 2{,}048 jets
-and trained for twice as many epochs. Our models therefore show what matching adds under the conditions of this study and not the
-best that it can reach (appendix~\ref{app:matching}).
+particle tokens, which both losses have trained, and fine-tune the branch that learned the matching. We add matching to the \Kfull{} and to the \Kcoarse{}
+classes. Our batches have \DesignBatchSize{} jets, whereas the authors of Sophon++ matched among 2{,}048 jets and trained for twice as many epochs. Our models
+therefore show what matching adds under the conditions of this study and not the best that it can reach (appendix~\ref{app:matching}).
 
 \paragraph{No labels.}
 The self-supervised model never sees a label. We hide \VSslMaskPct\% of the particles of each jet, and the network has to predict them from the
@@ -87,9 +87,10 @@ Here $\mathcal H$ is the set of hidden particles in the batch, and $C_a$ is the 
 blocks take no part in this objective and keep their random weights (appendix~\ref{app:masked}).
 
 \paragraph{A mass target.}
-An objective can also ask for a physical quantity. The mass of a jet is measured after soft drop, a procedure that removes soft radiation at wide
-angles~\cite{softdrop}. We call this measured mass $\msd$ and the mass of the same jet before the detector simulation $\mgen$. As in the GloParT taggers of
-the CMS experiment~\cite{glopart,glopartdp}, one more output of the network predicts the correction $\theta_j=\ln(\mgen/\msd)$ of jet $j$. Its
+An objective can also ask for a physical quantity, as some taggers of the experiments already do. The ATLAS tagger GN2 learns the origin of each track together with the
+flavor of the jet~\cite{gntwo}, and CMS has trained networks to correct the mass of a jet, both alone~\cite{cmsmassreg} and together with its class~\cite{cmspart,glopart,glopartdp}. We use the
+second of these targets. The mass of a jet is measured after soft drop, a procedure that removes soft radiation at wide
+angles~\cite{softdrop}. We call this measured mass $\msd$ and the mass of the same jet before the detector simulation $\mgen$. As in the GloParT taggers of CMS~\cite{glopart,glopartdp}, one more output of the network predicts the correction $\theta_j=\ln(\mgen/\msd)$ of jet $j$. Its
 prediction $\hat\theta_j$ is trained together with the labels,
 \begin{equation}
   L=\Lcls+\frac{\lambda}{|\mathcal M|}\sum_{j\in\mathcal M}\ln\cosh\big(\hat\theta_j-\theta_j\big),\label{eq:mass}

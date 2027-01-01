@@ -5,8 +5,8 @@ After pretraining, a network can answer only the question it was trained on. To 
 them the same new tasks and the same labeled jets, none of which were used in pretraining.
 
 \paragraph{Frozen networks and fine-tuning.}
-We use the labeled jets in two ways. In the first, the pretrained network stays frozen. None of its weights change, and we train only a small classifier
-on its tokens, called a probe. A probe shows what pretraining has already put into the network. Ours is mostly the attentive
+We use the labeled jets in two ways, as is common for images~\cite{kornblithtransfer,simclr}. In the first, the pretrained network stays frozen. None of its weights change, and we train only a small classifier
+on its tokens, called a probe~\cite{alain}. A probe shows what pretraining has already put into the network. Ours is mostly the attentive
 probe~\cite{attentiveprobing}, which learns how much weight to give to each particle token, adds up the weighted tokens and applies a linear
 classifier to the sum. For some questions we use a simpler input, the mean of the $n_j$ particle tokens of jet $j$,
 \begin{equation}
@@ -15,15 +15,20 @@ classifier to the sum. For some questions we use a simpler input, the mean of th
 which has nothing to train. Both read the particle tokens and not the class token, because the self-supervised model never trained its
 class token. The reference for these tests is an untrained network with random weights.
 
-In the second way, called fine-tuning, the pretrained weights are only the starting point. We replace the head by a new one for the classes of the task
-and train all layers, so that the network can also learn from the labeled jets what it did not know before. Fine-tuning is how a pretrained
-network is normally used. Its reference is the same architecture trained from scratch on the same labeled jets. We
-vary their number from \VSzSmallestNum{} to about one million, with a separate choice of the learning rate at each size (appendix~\ref{app:probes}).
+In the second way, called fine-tuning, the pretrained weights are only the starting point. We replace the head by a new one for the classes of the task and
+train all layers, so that the network can also learn from the labeled jets what it did not know before. Fine-tuning is how a pretrained network is normally
+used. In this way, a tagger for $W$ bosons was adapted to top quarks with few labeled jets~\cite{dreyertransfer}, and a tagger for bottom quarks was improved
+together with the search for pairs of Higgs bosons that used it~\cite{vigl}. The reference for fine-tuning is the same architecture trained from scratch on the
+same labeled jets. We vary their number from \VSzSmallestNum{} to about one million, with a separate choice of the learning rate at each size
+(appendix~\ref{app:probes}).
+
+Neither way can replace the other. For images, objectives that differ clearly with frozen networks can differ little after fine-tuning~\cite{kornblith}, and for networks that were
+trained to predict hidden parts of an image, the accuracy of a linear classifier says little about the accuracy after fine-tuning~\cite{mae}.
 
 \paragraph{Tasks with classes.}
 The first task is to name the class of a jet among the \Kfull{} of JetClass-II. The accuracy is the share of jets for which the right class receives
 the highest probability. We also fine-tune the networks on JetClass~\cite{part,jetclassdata}, which has ten classes of simulated jets, and on two common
-benchmarks with two classes each, top tagging~\cite{topdata} and quark--gluon discrimination~\cite{qgpythia}.
+benchmarks with two classes each, top tagging~\cite{toptag,topdata} and quark--gluon discrimination~\cite{efn,qgpythia}.
 
 An accuracy averages over many distinctions. To test a single one, we use the probabilities $p_m$ that the network gives to the \Kfull{} classes of a jet.
 For a set $S$ of signal classes and a set $B$ of background classes we form

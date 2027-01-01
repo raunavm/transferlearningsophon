@@ -17,14 +17,13 @@ It falls by a large factor only in the last step, when quark flavor disappears f
 charm rejection thus follows the loss of one particular distinction and not the number of classes that remain.
 
 \paragraph{The same number of labels, sorted at random.}
-The random groupings test this from the other side. They also have \Kcoarse{} classes, but the decays are sorted into them at random. We chose five
-such groupings that separate many of the decays that the nested set merges (appendix~\ref{app:random}). Their labels mean
-nothing to a physicist, and yet they train a better network than the nested set with the same number of classes. The accuracy is significantly higher
-with frozen networks and after fine-tuning. The charm rejection is significantly higher with frozen networks, whereas after
-fine-tuning the difference is no longer significant. We think that the random labels help because they put unlike decays into one class. To give
-the right label, the network then has to recognize the decays one by one, and what it learns for this remains useful when the real classes are asked for.
-A similar effect is known from images, where networks separate the hidden subclasses of their labels better when the subclasses are
-unlike each other~\cite{subclassclusters}. The number of labels alone therefore does not determine what a network learns.
+The random groupings test this from the other side. They also have \Kcoarse{} classes, but the decays are sorted into them at random. We chose five such
+groupings that separate many of the decays that the nested set merges (appendix~\ref{app:random}). Their labels mean nothing to a physicist, and yet they train
+a better network than the nested set with the same number of classes. The accuracy is significantly higher with frozen networks and after fine-tuning. The charm
+rejection is significantly higher with frozen networks, whereas after fine-tuning the difference is no longer significant. We think that the random labels help
+because they put unlike decays into one class. To give the right label, the network then has to recognize the decays one by one, and what it learns for this
+remains useful when the real classes are asked for. A similar effect is known from images, where networks separate the hidden subclasses of their labels better
+when the subclasses are unlike each other~\cite{yang,subclassclusters}. The number of labels alone therefore does not determine what a network learns.
 
 \paragraph{From one decay to another.}
 The flavor-boundary groupings ask a narrower question, namely whether a network that learns to recognize bottom quarks in one kind of decay can use this in
@@ -38,5 +37,6 @@ nothing but the four-quark decays (appendix~\ref{app:flavor}). A distinction tha
 they do not draw it. After fine-tuning, the three sets no longer differ significantly at 90\% bottom efficiency, so we can claim this only for what pretraining
 leaves in the network.
 
-The label sets together answer the question of this section. The number of classes does not by itself decide how good a pretrained network
-is, because a small set of labels can be a good or a poor teacher. What counts is which decays the labels force the network to separate.
+The label sets together answer the question of this section. The number of classes does not by itself decide how good a pretrained network is, because a small
+set of labels can be a good or a poor teacher. For images, too, the labels closest to the later task were found to prepare a network best~\cite{mahajan}. What
+counts is which decays the labels force the network to separate.
