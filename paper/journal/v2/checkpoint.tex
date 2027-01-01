@@ -115,10 +115,10 @@ label granularity, jet tagging, foundation models, particle physics
 \RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
 \renewcommand{\topfraction}{0.96}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.82}
-\input{app_symbols}   % A, symbols and label sets
-\input{app_training}  % B, data, training of every objective, tests, uncertainties
-\input{app_results}   % C, further results
-\input{app_published} % D, published networks
+\InputIfFileExists{app_symbols}{}{\pending{symbols appendix}}   % A, symbols and label sets
+\InputIfFileExists{app_training}{}{\pending{training appendix}}  % B, data, training of every objective, tests, uncertainties
+\InputIfFileExists{app_results}{}{\pending{results appendix}}   % C, further results
+\InputIfFileExists{app_published}{}{\pending{published appendix}} % D, published networks
 
 \let\FloatBarrier\OrigFloatBarrier
 \clearpage
