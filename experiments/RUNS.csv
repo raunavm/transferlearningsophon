@@ -5000,3 +5000,7 @@ mtx2-tests-wk1-3655665-raunav,2027-01-01T06:30Z,running,"new paper: text, refere
 mtx2-tests-wk2-3655665-raunav,2027-01-01T06:30Z,running,"new paper: figures, matching, readouts, checks",experiments/MTX/k8s/v2/tests/job-mtx2-tests-wk2-3655665-raunav.yaml
 mtx2-tests-wk3-3655665-raunav,2027-01-01T06:30Z,running,"new paper: self-supervised tables, supplement, resonances",experiments/MTX/k8s/v2/tests/job-mtx2-tests-wk3-3655665-raunav.yaml
 render-checkpoint-3655665-raunav,2027-01-01T06:30Z,running,"draft 2 of the new paper",experiments/FIGS/k8s/job-render-checkpoint-3655665-raunav.yaml
+mtx2-tests-wl1-5034e89-raunav,2027-01-01T06:41Z,running,"captions after the fresh readers: text, references, tables, numbers",experiments/MTX/k8s/v2/tests/job-mtx2-tests-wl1-5034e89-raunav.yaml
+mtx2-tests-wl2-5034e89-raunav,2027-01-01T06:41Z,running,"captions after the fresh readers: figures, matching, readouts, checks",experiments/MTX/k8s/v2/tests/job-mtx2-tests-wl2-5034e89-raunav.yaml
+mtx2-tests-wl3-5034e89-raunav,2027-01-01T06:41Z,running,"captions after the fresh readers: self-supervised tables, supplement, resonances",experiments/MTX/k8s/v2/tests/job-mtx2-tests-wl3-5034e89-raunav.yaml
+render-checkpoint-5034e89-raunav,2027-01-01T06:41Z,running,"draft 3 of the new paper, captions after the fresh readers",experiments/FIGS/k8s/job-render-checkpoint-5034e89-raunav.yaml
