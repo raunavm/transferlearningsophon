@@ -15,7 +15,6 @@ from __future__ import annotations
 import csv
 import decimal
 import json
-import math
 import pathlib
 import re
 import sys
@@ -120,18 +119,6 @@ def bb_class(m: dict) -> str:
     raise SystemExit(f"FATAL: no name for the class of X->bb: {with_bb}")
 
 
-def merged_words(maps: dict, arm: str) -> str:
-    """Version B's phrase: the distinctions the label set merges and the next finer one keeps."""
-    i = NESTED.index(arm)
-    if i == 0:
-        return "nothing (Sophon's classes)"
-    now, before = marks(maps, arm), marks(maps, NESTED[i - 1])
-    new = [d[1] for d, a, b in zip(DISTINCTIONS, now, before) if b and not a]
-    if any(a and not b for a, b in zip(now, before)):
-        raise SystemExit(f"FATAL: {arm} keeps a distinction {NESTED[i - 1]} merges; the label sets are not nested")
-    return ("" if i == 1 else "also ") + "; ".join(new)
-
-
 def name(maps: dict, arm: str) -> str:
     """A row's name (STYLE section 3), the class count read from the map."""
     for mass, base in MASS:
@@ -145,18 +132,6 @@ def name(maps: dict, arm: str) -> str:
     return f"{len(set(maps[arm].values()))} classes"
 
 
-# user 29 Dec: what each label set tells apart, read from the label maps, one row per flavor-boundary grouping
-TABLE1_CAPTION = (r"\textbf{The pretraining label sets and what they tell apart.} Each row is one way to pretrain the same "
-                  r"network on JetClass-II. The second column gives the number of labels for resonance decays plus that for QCD jets. A check "
-                  r"mark means that the labels separate all jet types that differ only in the property above the column, ``some'' that "
-                  r"they separate part of them, and a dash that they separate none. The random groupings sort the decays into classes at "
-                  r"random. In their row, ``some'' holds for each grouping, and a count gives how many separate the "
-                  r"two decays. For decays to four quarks, each decay with $b$ and without $c$ quarks is compared with the same "
-                  r"decay with $c$ quarks instead. The flavor-boundary groupings differ in how they treat these decays. "
-                  r"The split at random never separates decays that differ only in $b$ and $c$. Both splits also move the same "
-                  r"\VFlavOneBackN{} other classes to keep the labels similar in size. "
-                  r"The mass target adds the jet mass as a second quantity to predict.%s The last column counts the trained networks.")
-TABLE1_SSL = (r" The self-supervised model predicts hidden particles of a jet from the others.")
 FLAV_ROWS = (("FLAV_F0", "four-quark decays in one label"), ("FLAV_F1R", "four-quark decays split at random"),
              ("FLAV_F1", "four-quark decays split by $b$ quarks"))
 FT_BLOCK = "Whole network trained"      # Table 2's lower block: fine-tuned, and from scratch
@@ -276,11 +251,6 @@ def table_benchmarks(got: dict, maps: dict) -> str:
     head = [r" & \multicolumn{2}{c}{Top quark against QCD} & \multicolumn{2}{c}{Quark against gluon} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
             r"Pretraining & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\", r"\midrule"]
     return _float(BENCH_CAPTION, "tab:benchmarks", [r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", *head, *body, r"\bottomrule", r"\end{tabular}"])
-
-
-def mass_files(data: pathlib.Path) -> list:
-    """The jet-mass fits from the mean particle token that are pulled (figure 4)."""
-    return sorted((data / "mass_meantoken").glob("*.json"))
 
 
 BENCH_CAPTION = (r"\textbf{Two public benchmarks after fine-tuning.} Every network is trained further, or from scratch in the last row, on the full training "
@@ -1229,8 +1199,6 @@ def class_name(k: str) -> str:
     return "$X\\to " + ("YY\\to " if k.startswith("X_YY_") else "") + body[1:]
 
 
-
-
 def classmap_rows(maps: dict) -> list:
     """Table A1's rows (PI's request, 2026-11-25): (number of the class among the 188, its name, its class number in
     the 162-, 43- and 17-class sets), ordered so the nesting reads (by 17, then 43, then 162, then 188)."""
@@ -1732,7 +1700,6 @@ def table_head(got: dict, runs: dict) -> str:
                                 r"\bottomrule", r"\end{tabular}"])
 
 
-
 def main() -> int:
     maps = class_maps(REPO)
     got = capture(REPO)
@@ -1774,7 +1741,7 @@ def main() -> int:
                                                          "tab:published", r"\footnotesize", ovo=load_ovo(),
                                                          drop=("JetClass",))),
            "table_mlp.tex": reuse(built, "tables/mlst_mlp.tex", MLP_CAPTION, "tab:mlp", r"\fontsize{8}{10}\selectfont"),
-           "table_bigrejection.tex": RO.big_table(data, ssl), "table_charmratio.tex": RO.ratio_table(data),
+           "table_charmratio.tex": RO.ratio_table(data),
            "table_rates.tex": table_rates(),
            "table_rates_compact.tex": table_rates_compact(bool(ssl), bool(ssl) and SS.TEST_MARK in (data / SS.SSL_FT).read_text()),
            "table_groups.tex": two_decimals(reuse(built, "tables/mlst_coarse.tex", GROUPS_CAPTION, "tab:groups"), 1)}
@@ -1783,12 +1750,12 @@ def main() -> int:
     late = GEN.awaited(data)
     print("\n".join(f"AWAITED  {x}" for x in late))
     arms = [a for a in GEN.RUNS if any(x.startswith(GEN.NAMES[a] + ":") for x in late)]
-    who = "The models with matching are" if len(arms) == 2 else rf"The model with {AT.NAME[arms[0]].replace(' + ', ' and ')} is" if arms else ""
+    who = "models with matching" if len(arms) == 2 else rf"model with {AT.NAME[arms[0]].replace(' + ', ' and ')}" if arms else ""
     small = bool(ssl) and bool(SZ.builder().SSL_NOT_READ)
     out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in (
-        ("CapAwaited", rf" {who} still being trained and marked as awaited." if arms else ""),
-        ("CapAwaitedSsl", r" The self-supervised model is awaited for the smaller samples." if small else ""),
-        ("CapAwaitedMass", "" if all((data / f"mass_meantoken/{m}.json").exists() for m in AT.INIT) else r" The mass resolution of the untrained network is awaited.")))
+        ("CapAwaited", rf" The results of the {who} are not available yet and are marked as awaited." if arms else ""),
+        ("CapAwaitedSsl", r" So are those of the self-supervised model on the smaller samples." if small and arms else r" The results of the self-supervised model on the smaller samples are not available yet." if small else ""),
+        ("CapAwaitedMass", "" if all((data / f"mass_meantoken/{m}.json").exists() for m in AT.INIT) else r" The mass resolution of the untrained network is not available yet either.")))
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)
@@ -1822,7 +1789,7 @@ def main() -> int:
     out["pairs_rej90.csv"], out["pairs_rej90_runs.csv"] = got["rej90_csv"], got["rej90_runs_csv"]
     out.update(got.get("extra_files", {}))       # ledger 38 evidence (v2_rev38): rev38.txt and its CSVs
     V = AT.Values(got)                           # the appendix of January 2027: its tables, numbers and checks
-    out |= AT.tables(V, mv, sizes)
+    out |= AT.tables(V, sizes)
     out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{x}}}" + "\n" for k, x in AT.macros(V, sizes).items())
     out["numbers.tex"] += text_macros(out["numbers.tex"] + out["results_generated.tex"])
     for f, text in out.items():
@@ -1836,7 +1803,7 @@ def main() -> int:
     for f, text in out.items():
         (d / f).write_text(text)
     import v2_supplement
-    v2_supplement.write(R, data, runs, lp_cols, ft_cols, sizes, third, ssl)
+    v2_supplement.write(V, data)
     print("V2 TABLES COMPLETE")
     return 0
 
@@ -1941,28 +1908,27 @@ def space_after_powers(tex: str) -> str:
     return MACRO_LINE.sub(fix, tex)
 
 
-# RW-C 4 (user 2026-12-15): Table B1 as table 2 of the Particle Transformer paper, kinematics first. Each input of the
-# reused table: (category, variable as printed there, definition)
+# Table B1, the inputs of one particle: (group or "", variable as in the reused table, meaning)
 INPUT_ROWS = (
-    ("Kinematics", r"$\Delta\eta$", r"difference in pseudorapidity between the particle and the jet axis"),
-    ("", r"$\Delta\phi$", r"difference in azimuthal angle between the particle and the jet axis"),
-    ("", r"$\log p_{\mathrm{T}}$, rescaled", r"logarithm of the particle's $p_{\mathrm T}$, the jet rescaled to $p_{\mathrm T} = \DesignRescalePt$~GeV"),
-    ("", r"$\log E$, rescaled", r"logarithm of the particle's energy, the jet rescaled as above"),
-    ("", r"$\log(p_{\mathrm{T}}/p_{\mathrm{T}}^{\mathrm{jet}})$", r"logarithm of the particle's $p_{\mathrm T}$ relative to the jet $p_{\mathrm T}$"),
-    ("", r"$\log(E/E^{\mathrm{jet}})$", r"logarithm of the particle's energy relative to the jet energy"),
-    ("", r"$\Delta R$", r"angular separation between the particle and the jet axis, $\sqrt{(\Delta\eta)^2 + (\Delta\phi)^2}$"),
-    ("Particle identification", "electric charge", "electric charge of the particle"),
-    ("", "charged hadron", "whether the particle is a charged hadron"),
-    ("", "neutral hadron", "whether the particle is a neutral hadron"),
-    ("", "photon", "whether the particle is a photon"),
-    ("", "electron", "whether the particle is an electron"),
-    ("", "muon", "whether the particle is a muon"),
-    ("Track displacement", r"$d_0$", "transverse impact parameter of the track"),
+    ("Kinematics", r"$\Delta\eta$", "pseudorapidity relative to the jet axis"),
+    ("", r"$\Delta\phi$", "azimuthal angle relative to the jet axis"),
+    ("", r"$\log p_{\mathrm{T}}$, rescaled", r"$p_{\mathrm T}$ when the jet is scaled to \DesignRescalePt~GeV"),
+    ("", r"$\log E$, rescaled", "energy with the same scaling"),
+    ("", r"$\log(p_{\mathrm{T}}/p_{\mathrm{T}}^{\mathrm{jet}})$", r"share of the $p_{\mathrm T}$ of the jet"),
+    ("", r"$\log(E/E^{\mathrm{jet}})$", "share of the energy of the jet"),
+    ("", r"$\Delta R$", r"distance $[(\Delta\eta)^2 + (\Delta\phi)^2]^{1/2}$ to the jet axis"),
+    ("Type of the particle", "electric charge", "in units of the elementary charge"),
+    ("", "charged hadron", "one for a charged hadron, otherwise zero"),
+    ("", "neutral hadron", "one for a neutral hadron, otherwise zero"),
+    ("", "photon", "one for a photon, otherwise zero"),
+    ("", "electron", "one for an electron, otherwise zero"),
+    ("", "muon", "one for a muon, otherwise zero"),
+    ("Displacement of the track", r"$d_0$", "closest transverse distance to the collision"),
     ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
-    ("", r"$d_z$", "longitudinal impact parameter of the track"),
+    ("", r"$d_z$", "longitudinal distance at that point"),
     ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
 INPUTS_CAPTION_PART = (r"\textbf{What the network is told about each particle.} Each row is one of the \FillNFeatures{} inputs. A check mark means that a dataset contains it. A dash means that it does not, "
-                       r"and the input is then set to zero.")
+                       r"and the input is then set to zero. The logarithms are shifted and scaled by constants, and $d_0$ and $d_z$ enter as their hyperbolic tangents.")
 
 
 def table_inputs(tex: str) -> str:
@@ -1976,15 +1942,12 @@ def table_inputs(tex: str) -> str:
         raise SystemExit(f"FATAL: Table B1: inputs {sorted(marks)} are not INPUT_ROWS")
     body = []
     for cat, var, d in INPUT_ROWS:
-        if cat and body:
-            body.append(r"\midrule")
-        body.append(f"{cat} & {var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
+        if cat:
+            body += [r"\addlinespace"] * bool(body) + [rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{cat}}}}} \\"]
+        body.append(f"{var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
-                      r"\small\setlength{\tabcolsep}{3pt}",
-                      r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm} l >{\raggedright\arraybackslash}p{5.2cm}"
-                      r" >{\centering\arraybackslash}p{1.6cm} *{2}{>{\centering\arraybackslash}p{1.2cm}}@{}}", r"\toprule",
-                      r"Category & Variable & Definition & {\footnotesize JetClass, \mbox{JetClass-II}} & {\footnotesize Top tagging} & "
-                      r"{\footnotesize Quark--gluon} \\", r"\midrule", *body,
+                      r"\footnotesize\setlength{\tabcolsep}{5pt}", r"\begin{tabular}{@{}llccc@{}}", r"\toprule",
+                      r" & & JetClass, & Top & Quark-- \\", r"Input & Meaning & JetClass-II & tagging & gluon \\", r"\midrule", *body,
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 

@@ -83,17 +83,6 @@ def defined() -> set:
     return {m for f in MACROS for m in re.findall(r"\\newcommand\{\\(\w+)\}", (V2 / f"tables/{f}.tex").read_text())}
 
 
-def case_text(tex: str) -> str:
-    """Every \\sslcase{<key>}{\\<case macro>} (ssl_cases.tex) replaced by the sentence of the build's case."""
-    def sentence(m):
-        case = re.search(rf"\\newcommand\{{\\{m[2]}\}}\{{(\w+)\}}", (V2 / "tables/numbers.tex").read_text())[1]
-        return re.search(rf"(?ms)^\\newcommand\{{\\Ssl{m[1]}{case}\}}\{{(.*?)\}}$(?=\n\\newcommand|\n%|\s*\Z)",
-                         (V2 / "ssl_cases.tex").read_text())[1]
-    while (new := re.sub(r"\\sslcase\{(\w+)\}\{\\(\w+)\}", sentence, tex)) != tex:      # a sentence can hold another
-        tex = new
-    return tex
-
-
 def branches(tex: str, macros: set) -> str:
     """Every \\ifdefined\\X ... \\else ... \\fi replaced by the branch that is printed. TeX skips the space or line end after
     each of the three words; a line end that belongs to an empty line stays."""
@@ -108,11 +97,12 @@ def title(macros: set) -> str:
 
 
 def inline(tex: str, macros: set) -> str:
-    """Every \\input replaced by its file, every conditional part by its printed branch (branches)."""
-    tex = case_text(branches(tex, macros))
+    """Every \\input (also the root's \\InputIfFileExists{x}{}{\\pending{..}}) replaced by its file, every conditional part by
+    its printed branch (branches)."""
+    tex = branches(tex, macros)
 
     def put(m):
-        key = m[1]
+        key = m[1] or m[2]
         if key.removeprefix("tables/") in MACROS:
             return rf"\input{{{key.split('/')[1]}}}"
         t = (V2 / f"{key}.tex").read_text()
@@ -121,7 +111,7 @@ def inline(tex: str, macros: set) -> str:
             t = once(t, "\\section*{Acknowledgments}\n", "}\n\n\\ack{\n").rstrip() + "\n}\n"
         t = inline(clean(t), macros).strip()
         return t if key == "abstract" else "\n" + t + "\n"
-    return re.sub(r"\\input\{([^}]+)\}", put, tex)
+    return re.sub(r"\\input\{([^}]+)\}|\\InputIfFileExists\{([^}]+)\}\{\}\{\\pending\{[^}]*\}\}", put, tex)
 
 
 def manuscript(macros: set) -> str:
@@ -131,13 +121,10 @@ def manuscript(macros: set) -> str:
         s = once(s, p, "")
     s = once(s, r"\usepackage[font=small,labelsep=period]{caption}", CAPTION)
     words = re.search(r"\\textit\{Keywords\}: (.*?)\n\\end\{abstract\}", s, re.S)[1]
-    head, tail = s[:s.index("% A result whose input")], s[s.index(r"\input{intro}"):]
+    head, tail = s[:s.index("% A result whose input")], s[s.index(r"\input{sec_intro}"):]
     s = head + "\n" + BODY.replace("@KEYWORDS@", " ".join(words.split())) + once(tail, "../refs", "refs")
     s = clean(inline(once(s, "\\clearpage\n\\appendix", "\\appendix"), macros)).replace("@AUTHORS@", AUTHORS)
-    s = s.replace("@TITLE@", title(macros))
-    # IOP's page: the floats of the results drift across subsections (the barriers suit the draft's page only)
-    i, j = s.index(r"\section{Results}"), s.index(r"\section{Discussion}")
-    return s[:i] + re.sub(r"(?m)^\\FloatBarrier\n", "", s[i:j]) + s[j:]
+    return s.replace("@TITLE@", title(macros))
 
 
 def used_macros(tex: str) -> dict:

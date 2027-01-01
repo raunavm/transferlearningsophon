@@ -17,8 +17,6 @@ failure is read, not retried).
                                                    # paper/mockups/mockups.tex) into render/<commit>-mockups/
     python3 scripts/build_render_job.py --release  # the data release (experiments/FIGS/data_release.py) into
                                                    # render/<commit>-release/release/; may run from a pushed branch
-    python3 scripts/build_render_job.py --v2figs   # the rewrite's five main figures (experiments/FIGS/figstyle/
-                                                   # v2_main.py) and their sheet into render/<commit>-v2figs/
     python3 scripts/build_render_job.py --checkpoint --ssl-test-numbers above,below
                                                    # the checkpoint with TEST NUMBERS for the self-supervised model
                                                    # (experiments/FIGS/ssl_test_numbers.py), the words on every page and
@@ -193,8 +191,6 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
           python3 experiments/FIGS/mlst_v2_tables.py > ${OUT}/tables.txt 2>&1; echo "tables rc=$?"
           tail -n 60 ${OUT}/tables.txt
           grep -q "^V2 TABLES COMPLETE" ${OUT}/tables.txt || exit 3
-          # ledger 33, 2(a): the per-class JetClass appendix table (v2/tables/perclass_jc1.tex)
-          python3 experiments/FIGS/perclass_jc1_table.py >> ${OUT}/tables.txt 2>&1 || exit 3
           # the main figures as the figure code draws them now; one it does not draw prints a labelled box in the draft
           python3 experiments/FIGS/figstyle/v2_main.py > ${OUT}/figures.txt 2>&1; echo "figures rc=$?"
           tail -n 8 ${OUT}/figures.txt
@@ -213,20 +209,6 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
           cp -f paper/journal/v2/floats.pdf ${OUT}/floats.pdf 2>/dev/null \\
             || { echo "FATAL: no floats.pdf (tectonic did not compile it)"; exit 6; }
           # user 2026-12-12 (A4): the text of every PDF beside it, for grep; layout is judged from rendered pages only
-          # RW-T 8 (user 2026-12-15): the rewrite's installment, numbered as the paper (experiments/FIGS/installment.py)
-          if false; then   # RW-D2: the installment of RW-T is retired (its sections were folded into the paper)
-            (cd paper/journal/v2 && python3 ../../../experiments/FIGS/installment.py \\
-              && /workspace/tectonic/tectonic -X compile installment.tex > ${OUT}/tectonic_installment.txt 2>&1; echo "installment rc=$?")
-            cp -f paper/journal/v2/installment.pdf ${OUT}/installment.pdf 2>/dev/null || echo "no installment.pdf"
-          fi
-          # RW-D (user 2026-12-16): the stage-1 review extract, its own references (experiments/FIGS/review.py)
-          if [ -f paper/journal/v2/review_notes.tex ]; then
-            (cd paper/journal/v2 && python3 ../../../experiments/FIGS/review.py \\
-              && /workspace/tectonic/tectonic -X compile review.tex > ${OUT}/tectonic_review.txt 2>&1; echo "review rc=$?")
-            grep -i -E 'undefined|overfull|warning' ${OUT}/tectonic_review.txt | head -20
-            cp -f paper/journal/v2/review.pdf ${OUT}/review.pdf 2>/dev/null && pdftotext -layout ${OUT}/review.pdf ${OUT}/review.txt \\
-              || echo "no review.pdf"
-          fi
           for f in checkpoint floats; do pdftotext -layout ${OUT}/${f}.pdf ${OUT}/${f}.txt || exit 7; done
           # user 2026-12-21, item 5: the numerical supplement (experiments/FIGS/v2_supplement.py)
           python3 experiments/FIGS/v2_supplement.py --aux paper/journal/v2/checkpoint.aux --text ${OUT}/checkpoint.txt \\
@@ -242,24 +224,6 @@ CHECKPOINT = {"what": "rewrite checkpoint", "suffix": "-checkpoint", "texdir": "
           cat ${OUT}/overfull.txt
           [ "${rc}" -eq 0 ] || { echo "FATAL: the checkpoint build stops on an overfull float (overfull.txt)"; exit 4; }
 """}
-
-
-# the rewrite's five main figures (PI 2026-11-24, LEDGER RW-3, GO-10): experiments/FIGS/figstyle/v2_main.py with
-# figcheck's measured findings, then paper/journal/v2/figures_sheet.tex, the five at their printed widths with their
-# draft captions; no table is built (the figures read the committed data through the gallery's loaders)
-V2FIGS = {"what": "rewrite's main figures", "suffix": "-v2figs", "texdir": "paper/journal/v2", "texfile": "figures_sheet",
-          "draw": """          pip install --no-cache-dir -q pymupdf==1.26.7 || exit 1
-          python3 experiments/FIGS/figstyle/v2_main.py --check > ${OUT}/figures.txt 2>&1; echo "figures rc=$?"
-          tail -n 25 ${OUT}/figures.txt
-          grep -q "^V2 FIGURES COMPLETE" ${OUT}/figures.txt || exit 3
-""",
-          "collect": """          mkdir -p ${OUT}/figures
-          cp -f paper/journal/v2/figures/* ${OUT}/figures/ 2>/dev/null
-          # 2026-12-12: a compile that failed (a DNS error fetching tectonic's bundle at 82a15b7) fails the job
-          cp -f paper/journal/v2/figures_sheet.pdf ${OUT}/figures_sheet.pdf 2>/dev/null \\
-            || { echo "FATAL: no figures_sheet.pdf (tectonic did not compile it)"; exit 6; }
-""",
-          "check": ""}
 
 
 # after the clone, before the tables: the numbers and the words; at the end, whatever happens, TEST in every file name and
@@ -280,7 +244,6 @@ def main() -> int:
     ap.add_argument("--book", action="store_true", help="the results book (main text and appendix) instead of the paper")
     ap.add_argument("--release", action="store_true", help="the data release (experiments/FIGS/data_release.py)")
     ap.add_argument("--checkpoint", action="store_true", help="the rewrite's checkpoint PDF (paper/journal/v2/checkpoint.tex)")
-    ap.add_argument("--v2figs", action="store_true", help="the rewrite's five main figures (figstyle/v2_main.py) and their sheet")
     ap.add_argument("--preview", action="store_true", help="today's partial results (MLST_FT_PREVIEW=1), the book, the paper or the release")
     ap.add_argument("--ssl-test-numbers", metavar="CASE", default="",
                     help="with --checkpoint: test numbers for the self-supervised model (ssl_test_numbers.py)")
@@ -288,11 +251,10 @@ def main() -> int:
                     help="with --ssl-test-numbers: test numbers of the present resonance study too (xbx_test_numbers.py)")
     storage_line.add_argument(ap)
     a = ap.parse_args()
-    mode = (MOCKUPS if a.mockups else BOOK if a.book else RELEASE if a.release else CHECKPOINT if a.checkpoint
-            else V2FIGS if a.v2figs else PAPER)
+    mode = (MOCKUPS if a.mockups else BOOK if a.book else RELEASE if a.release else CHECKPOINT if a.checkpoint else PAPER)
     release = mode is RELEASE
     if a.preview:
-        if mode is MOCKUPS or mode is V2FIGS:
+        if mode is MOCKUPS:
             raise SystemExit("FATAL: --preview is for the book, the paper or the release")
         # PI 2026-11-22: the paper read end to end while the reruns run: its tables from the partial read-out
         mode = {**mode, "suffix": ("-bookpreview" if mode is BOOK else "-releasepreview" if release
@@ -317,7 +279,7 @@ def main() -> int:
                             capture_output=True, text=True).stdout
     # the pod clones every branch, so the release and the paper (user 2026-12-21: the framing branch) may run from a
     # pushed branch before it reaches main
-    if "origin/main" not in remote and not ((release or mode["suffix"].startswith(("-checkpoint", "-v2figs")))
+    if "origin/main" not in remote and not ((release or mode["suffix"].startswith("-checkpoint"))
                                             and "origin/" in remote):
         raise SystemExit(f"FATAL: {commit[:7]} is not pushed; the pod clones it from GitHub")
     out = OUT_DIR / f"job-render{mode['suffix'].lower()}-{commit[:7]}-raunav.yaml"

@@ -32,6 +32,9 @@ LABELS = ("L188", "L188_GEN", "L162", "R42_Q1", "R16_Q1", "R16_Q1_GEN", "RAND")
 ROWS = (*LABELS, SSL)                                  # and the network without pretraining
 FLAV_HEAD = r"\Kcoarse{} classes, four-quark decays & "
 INIT = [f"init-s{k}" for k in (1, 2, 3)]
+# the supplement's words for what reads a network
+CLASS, MEAN, ATTN, TUNED = "linear probe, class token", "linear probe, mean particle token", "attentive probe", "fine-tuned"
+SMALL = "small network, {}"
 MERGED = ("merged_accuracy/mean_token__{}.json", lambda d: d["188 classes"] / 100)      # the mean token's probe of the label models
 SIZES = (1_000, 3_000, 10_000, 30_000, 100_000, 300_000, 1_000_000)
 
@@ -59,6 +62,16 @@ class Values:
         self.runs = {**{a: list(runs[a]) for a in ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "L162_MASS", "R16_Q1_MASS")},
                      **{a: [*runs[a], *third.get(a, [])] for a, *_ in FLAV}, SSL: self.ssl, **GEN.RUNS}
         self.own = SS.ssl_ft(self.R, DATA) if self.ssl else {}
+        self.printed: dict = {}                       # {(quantity, readout, labeled jets, model): its runs' values}, for the supplement
+
+    def named(self, get, quantity: str, readout: str, n="", last: str = "INIT"):
+        """get, and every value it gives goes into the supplement under this name; last: the supplement's name of BASE."""
+        def both(a):
+            v = get(a)
+            if v is not None:
+                self.printed[quantity, readout, n, last if a == BASE else a] = list(v)
+            return v
+        return both
 
     def file(self, readout: str, where: dict | None = None, share: bool = True):
         """One file a run (gen_third.FILES); where: {model: (file of a run, its value)} for the models stored elsewhere."""
@@ -141,8 +154,10 @@ def readouts(V: Values) -> str:
     init = lambda part: ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["init_bn"][part]["1000000"]["accuracy"])      # noqa: E731
     attn = lambda a: GEN.runs_of(DATA, a, "attn") if a in MATCH else [100 * SS.attn_accuracy(DATA)[m] for m in (      # noqa: E731
         V.R.INIT_BN_MODELS if a == BASE else V.runs[a])]
-    cols = [(V.file("lin", {BASE: init("jc2bal")}), 1), (V.file("mean", {a: MERGED for a in LABELS if a not in MATCH}), 1), (attn, 1), (V.tuned("jc2"), 1),
-            (V.file("lin_jc1", {BASE: init("jc1")}), 1), (V.file("mean_jc1"), 1), (V.tuned("jc1"), 1)]
+    cols = [(V.named(get, f"{data} accuracy (%)", how, 1_000_000, "SCRATCH" if how == TUNED else "INIT"), 1) for get, data, how in (
+        (V.file("lin", {BASE: init("jc2bal")}), "JetClass-II", CLASS), (V.file("mean", {a: MERGED for a in LABELS if a not in MATCH}), "JetClass-II", MEAN),
+        (attn, "JetClass-II", ATTN), (V.tuned("jc2"), "JetClass-II", TUNED), (V.file("lin_jc1", {BASE: init("jc1")}), "JetClass", CLASS),
+        (V.file("mean_jc1"), "JetClass", MEAN), (V.tuned("jc1"), "JetClass", TUNED))]
     dash = {(SSL, 0), (SSL, 4), (BASE, 1), (BASE, 5)}
     head = [r" & \multicolumn{4}{c}{JetClass-II, \Kfull{} classes} & \multicolumn{3}{c}{JetClass, 10 classes} \\", r"\cmidrule(lr){2-5}\cmidrule(l){6-8}",
             r" & class & mean & all & whole & class & mean & whole \\", r"Pretraining & token & token & tokens & network & token & token & network \\"]
@@ -152,6 +167,11 @@ def readouts(V: Values) -> str:
            r" The self-supervised model has no trained class token, and the mean particle token of the untrained network was not tested. In the last row, the frozen "
            r"network has random weights, and the whole network is trained from scratch. Higher is better. " + SAME + ALL)
     return table(cap, "tab:readouts", "lccccccc", head, body(ROWS, cols, "no pretraining", dash))
+
+
+# the supplement's names of the pairs of jet types
+PAIR = {"bb_vs_cc": "X->bb vs X->cc", "qcd_b_vs_light": "QCD b vs light", "bbqq_vs_ccqq": "X->bbqq vs X->ccqq", "qcd_c_vs_light": "QCD c vs light",
+        "gg_vs_qq": "X->gg vs X->qq", "bb_vs_bbbb": "X->bb vs X->bbbb"}
 
 
 def pair_table(V: Values, pair: str) -> str:
@@ -165,7 +185,10 @@ def pair_table(V: Values, pair: str) -> str:
         return lambda a: [100 * _json(names[0].format(m))["curves"][stem][GEN.LOW] for m in names[1]] if a == BASE else get(a)
     frozen = base(low("attn"), ("curves_v2/pairs188_attn/{}.json", V.R.INIT_BN_MODELS))
     tuned = base(low("ft"), ("curves_v2/pairs188_ft_rwc/{}.json", [f"scratch-s{k}" for k in (1, 2, 3)]))
-    cols = [(V.rejection(pair, w), -1) for w in ("Lin", "Attn", "Ft")] + [(frozen, 1), (tuned, 1)]
+    last = lambda how: "SCRATCH" if how == TUNED else "INIT"      # noqa: E731
+    cols = [(V.named(V.rejection(pair, w), f"{PAIR[stem]}, background rejection at 90% signal efficiency", how, 1_000_000, last(how)), -1)
+            for w, how in (("Lin", CLASS), ("Attn", ATTN), ("Ft", TUNED))]
+    cols += [(V.named(get, f"{PAIR[stem]}, signal efficiency at 1% background (%)", how, 1_000_000, last(how)), 1) for get, how in ((frozen, ATTN), (tuned, TUNED))]
     signal, background, words = {"charm": ("bottom", "charm", r"The signal is $X\to b\bar b$ and the background $X\to c\bar c$."),
                                  "light": ("signal", "background", r"The signal is a QCD jet with at least one $b$ quark and the background a light QCD jet, which contains no $b$, $c$ or $s$ "
                                            r"quark.")}[pair]
@@ -193,12 +216,19 @@ def other_pairs(V: Values) -> str:
     cap = (r"\textbf{Further pairs of jet types on the frozen networks.} Entries give the share (\%) of signal jets kept when 1\% of the background jets are kept, from the probabilities "
            r"that an attentive probe on the particle tokens gives to the \Kfull{} classes. The names list the decay products of $X$, with $q$ for an up or down quark and $g$ for a gluon. A QCD jet with $c$ "
            r"contains at least one charm and no bottom quark, and a light one contains no $b$, $c$ or $s$ quark. Higher is better. " + SETS + " " + SAME + ALL)
-    return table(cap, "tab:otherpairs", "lcccc", head, body(ROWS, [(get(p), 1) for p, *_ in OTHER], "untrained network"))
+    return table(cap, "tab:otherpairs", "lcccc", head, body(ROWS, [
+        (V.named(get(p), f"{PAIR[p]}, signal efficiency at 1% background (%)", ATTN, 1_000_000), 1) for p, *_ in OTHER], "untrained network"))
+
+
+DATASET = {"jc2": "JetClass-II", "jc1": "JetClass", "top": "top tagging", "qg": "quark-gluon"}
+METRIC = {"accuracy": "accuracy (%)", "r30": "rejection at 30% signal efficiency", "r50": "rejection at 50% signal efficiency", "auc": "AUC"}
 
 
 def datasets(V: Values) -> str:
     """Every label set fine-tuned on the four datasets."""
-    cols = [(V.tuned("jc2"), 2), (V.tuned("jc1"), 2), (V.tuned("top"), 2), (V.tuned("top", "r30"), -1), (V.tuned("qg"), 2), (V.tuned("qg", "r30"), 1)]
+    size = {k: n for k, n, *_ in V.R.SUMMARY_PANELS}
+    cols = [(V.named(V.tuned(k, met), f"{DATASET[k]} {METRIC[met]}", TUNED, size[k], "SCRATCH"), places) for k, met, places in (
+        ("jc2", "accuracy", 2), ("jc1", "accuracy", 2), ("top", "accuracy", 2), ("top", "r30", -1), ("qg", "accuracy", 2), ("qg", "r30", 1))]
     head = [r" & JetClass-II & JetClass & \multicolumn{2}{c}{Top quark against QCD} & \multicolumn{2}{c}{Quark against gluon} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
             r"Pretraining & Accuracy (\%) & Accuracy (\%) & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\"]
     cap = (r"\textbf{All pretrained models after fine-tuning on the four datasets.} Each network is trained further on \VProbeNTrain{} labeled jets of JetClass-II, \FtSizeESix{} of "
@@ -210,7 +240,11 @@ def datasets(V: Values) -> str:
 
 def unnamed(V: Values) -> str:
     """The three questions of section 6 for every label set."""
-    cols = [(V.angle("class"), 1), (V.angle("pooled"), 1), (V.angle("pooled", "within_one_bin"), 1), (V.mass, 1)]
+    angle = "opening angle of X->bb, jets in the correct interval (%)"
+    cols = [(V.named(get, q, SMALL.format(token)), 1) for get, q, token in (
+        (V.angle("class"), angle, "class token"), (V.angle("pooled"), angle, "mean particle token"),
+        (V.angle("pooled", "within_one_bin"), "opening angle of X->bb, jets within one interval (%)", "mean particle token"),
+        (V.mass, "jet mass resolution, equal numbers of jets per class (%)", "mean particle token"))]
     late = {(a, 3) for a in (*ROWS, BASE) if a not in MATCH and V.mass(a) is None}
     head = [r" & \multicolumn{3}{c}{Opening angle of $X\to b\bar b$} & Jet mass \\", r"\cmidrule(lr){2-4}", r" & \multicolumn{2}{c}{correct interval} & within one interval & resolution \\",
             r"\cmidrule(lr){2-3}", r"Pretraining & class token & mean token & mean token & mean token \\"]
@@ -237,7 +271,8 @@ def sizes(V: Values, S) -> str:
                 return v if len(v) == 3 else None
             return get
         late = {(SSL, k) for k, n in enumerate(ns) if (t, n) in S.B.SSL_NOT_READ}
-        out += [r"\midrule" if out else "", rf"\multicolumn{{{1 + len(ns)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\", *body(rows, [(col(n), 1) for n in ns], "trained from scratch", (), late)]
+        out += [r"\midrule" if out else "", rf"\multicolumn{{{1 + len(ns)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\", *body(rows, [
+            (V.named(col(n), f"{DATASET[key]} accuracy (%)", TUNED, n, "SCRATCH"), 1) for n in ns], "trained from scratch", (), late)]
     head = [r" & \multicolumn{7}{c}{Number of labeled jets} \\", r"\cmidrule(l){2-8}", "Pretraining & " + " & ".join(f"{n:,}".replace(",", "{,}") for n in ns) + r" \\"]
     cap = (r"\textbf{Accuracy (\%) after fine-tuning on fewer labeled jets.} Every network is trained further, or from scratch in the last row of each block, on the given number of labeled jets. "
            r"Some classes of JetClass-II run out of jets, so that its samples of \VSzShortN{} and \FtSizeESix{} jets hold \VSzJcTwoShortJets{} and \VProbeNTrain{} jets. Rows give the pretraining on JetClass-II. \CapNested{} "
@@ -253,8 +288,10 @@ def resonances(V: Values) -> str:
         eff = RO.meantoken_eff(DATA, mem, sig)
         linear = lambda m: 100 * json.loads((XD.path(DATA, "meantoken/xbx") / sig / f"{m}.json").read_text())["signals"][sig]["linear"]["eps_s_at_star"]      # noqa: E731
         return lambda a: GEN.runs_of(DATA, a, sig) if a in MATCH else SS.resonance(DATA, V.ssl, sig) if a == SSL else [linear(m) for m in INIT] if a == BASE else eff[a]
-    cols = [x for sig in ("xbb", "xbs") for x in ((V.file(f"{sig}_class"), 1), (pooled(sig), 1))]
-    scratch = [pm([100 * _json(f"{XD.path(DATA, 'xbx_scratch').relative_to(DATA)}/{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)], 1) for sig in ("xbb", "xbs")]
+    name = {s: f"X->{s[1:]} resonance, signal efficiency at 1% QCD (%)" for s in ("xbb", "xbs")}
+    cols = [x for sig in ("xbb", "xbs") for x in ((V.named(V.file(f"{sig}_class"), name[sig], SMALL.format("class token")), 1), (V.named(pooled(sig), name[sig], MEAN), 1))]
+    alone = lambda sig: lambda a: [100 * _json(f"{XD.path(DATA, 'xbx_scratch').relative_to(DATA)}/{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)]      # noqa: E731
+    scratch = [pm(V.named(alone(sig), name[sig], "whole network", "", "SCRATCH")(BASE), 1) for sig in ("xbb", "xbs")]
     head = [r" & \multicolumn{2}{c}{$X\to b\bar b$} & \multicolumn{2}{c}{$X\to bs$} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}", r"Pretraining & class token & mean token & class token & mean token \\"]
     cap = (r"\textbf{Finding a resonance in QCD jets.} Entries give the share (\%) of resonance jets kept when \VXbxEpsB\% of the QCD jets are kept, for jets with a soft-drop mass between "
            r"\XbxWindowLo{} and \XbxWindowHi~GeV. The pretrained networks are frozen. A small network reads their class token, or a linear classifier their mean particle token, so the two columns of a "
@@ -265,25 +302,35 @@ def resonances(V: Values) -> str:
                                                      rf"trained from scratch & \multicolumn{{2}}{{c}}{{{scratch[0]}}} & \multicolumn{{2}}{{c}}{{{scratch[1]}}} \\"], 7)
 
 
-def mass_target(V: Values, mv: dict) -> str:
-    """The models with and without the mass target in every test made with them: tests as rows (two runs with the target).
-    mv: mlst_v2_tables.mass_values, the jet mass of the network's own output and of the small network on the class token."""
-    res = {(b, a): mv[b, n][:2] for b, n, a in (("head", r"\Kres{} classes + mass target", "L162_MASS"), ("head", r"\Kcoarse{} classes + mass target", "R16_Q1_MASS"),
-                                               ("mlp", r"\Kres{} classes", "L162"), ("mlp", r"\Kres{} classes + mass target", "L162_MASS"),
-                                               ("mlp", r"\Kcoarse{} classes", "R16_Q1"), ("mlp", r"\Kcoarse{} classes + mass target", "R16_Q1_MASS"))}
+def mass_target(V: Values) -> str:
+    """The models with and without the mass target in every test made with them: tests as rows (two runs with the target)."""
     arms = ("L162", "L162_MASS", "R16_Q1", "R16_Q1_MASS")
-    fixed = lambda b: [rf"{100 * res[b, a][0]:.1f}\,$\pm$\,{100 * res[b, a][1]:.1f}" if (b, a) in res else NONE for a in arms]      # noqa: E731
-    line = lambda get, p: [pm(get(a), p) for a in arms]                                                               # noqa: E731
+    one, rate = "signal efficiency at 1% background (%)", "signal efficiency at 1% QCD (%)"
+    res = lambda est: lambda a: [100 * _json(f"head/atlas_res_v3/{m}.json")["estimators"][est]["all"]["inclusive"]["resolution"] for m in V.runs[a]]      # noqa: E731
     acc = SS.attn_accuracy(DATA)
-    rows = [(r"Resolution of the jet mass (\%, lower is better)", None), (r"own output of the network", fixed("head")), (r"small network on the class token", fixed("mlp")),
-            (r"Opening angle of $X\to b\bar b$, correct interval (\%)", None), (r"small network on the class token", line(V.angle("class"), 1)),
-            (r"Accuracy on the \Kfull{} classes of JetClass-II (\%)", None), (r"frozen, attentive probe", line(lambda a: [100 * acc[m] for m in V.runs[a]], 2)),
-            (r"fine-tuned", line(V.tuned("jc2"), 2)),
-            (r"Accuracy on the ten classes of JetClass (\%)", None), (r"fine-tuned", line(V.tuned("jc1"), 2)),
-            (r"Bottom efficiency at 1\% charm (\%)", None), (r"frozen, attentive probe", line(V.file("low_bb_vs_cc_attn"), 1)), (r"fine-tuned", line(V.file("low_bb_vs_cc_ft"), 1)),
-            (r"Resonance jets kept at \VXbxEpsB\% QCD (\%)", None), (r"$X\to b\bar b$, small network on the class token", line(V.file("xbb_class"), 1)),
-            (r"$X\to bs$, small network on the class token", line(V.file("xbs_class"), 1)),
-            (r"Rejection at 30\% signal efficiency, fine-tuned", None), (r"top quark against QCD", line(V.tuned("top", "r30"), -1)), (r"quark against gluon", line(V.tuned("qg", "r30"), 1))]
+
+    def line(get, places, *name, without=()):
+        get = V.named(get, *name)
+        return [NONE if a in without else pm(get(a), places) for a in arms]
+    mass, token, top, qg = "jet mass resolution, natural proportions (%)", SMALL.format("class token"), *(n for k, n, *_ in V.R.SUMMARY_PANELS if k in ("top", "qg"))
+    rows = [(r"Resolution of the jet mass (\%, lower is better)", None),
+            (r"own output of the network", line(res("regressed"), 1, mass, "mass output of the network", without=("L162", "R16_Q1"))),
+            (r"small network on the class token", line(res("mlp"), 1, mass, token)),
+            (r"Opening angle of $X\to b\bar b$, correct interval (\%)", None),
+            (r"small network on the class token", line(V.angle("class"), 1, "opening angle of X->bb, jets in the correct interval (%)", token)),
+            (r"Accuracy on the \Kfull{} classes of JetClass-II (\%)", None),
+            (r"frozen, attentive probe", line(lambda a: [100 * acc[m] for m in V.runs[a]], 2, "JetClass-II accuracy (%)", ATTN, 1_000_000)),
+            (r"fine-tuned", line(V.tuned("jc2"), 2, "JetClass-II accuracy (%)", TUNED, 1_000_000)),
+            (r"Accuracy on the ten classes of JetClass (\%)", None), (r"fine-tuned", line(V.tuned("jc1"), 2, "JetClass accuracy (%)", TUNED, 1_000_000)),
+            (r"Bottom efficiency at 1\% charm (\%)", None),
+            (r"frozen, attentive probe", line(V.file("low_bb_vs_cc_attn"), 1, f"{PAIR['bb_vs_cc']}, {one}", ATTN, 1_000_000)),
+            (r"fine-tuned", line(V.file("low_bb_vs_cc_ft"), 1, f"{PAIR['bb_vs_cc']}, {one}", TUNED, 1_000_000)),
+            (r"Resonance jets kept at \VXbxEpsB\% QCD (\%)", None),
+            (r"$X\to b\bar b$, small network on the class token", line(V.file("xbb_class"), 1, f"X->bb resonance, {rate}", token)),
+            (r"$X\to bs$, small network on the class token", line(V.file("xbs_class"), 1, f"X->bs resonance, {rate}", token)),
+            (r"Rejection at 30\% signal efficiency, fine-tuned", None),
+            (r"top quark against QCD", line(V.tuned("top", "r30"), -1, f"{DATASET['top']} {METRIC['r30']}", TUNED, top)),
+            (r"quark against gluon", line(V.tuned("qg", "r30"), 1, f"{DATASET['qg']} {METRIC['r30']}", TUNED, qg))]
     tex = [rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{n}}}}} \\" if c is None else rf"\quad {n} & " + " & ".join(c) + r" \\" for n, c in rows]
     tex = [x if i == 0 or not x.startswith(r"\multicolumn") else r"\addlinespace " + x for i, x in enumerate(tex)]
     head = [r" & \multicolumn{2}{c}{\Kres{} classes} & \multicolumn{2}{c}{\Kcoarse{} classes} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
@@ -399,7 +446,7 @@ def macros(V: Values, S) -> dict:
             "VTaSoftDrop": f"{_json('mass_meantoken/summary.json')['soft_drop']['resolution']:.1f}", "VTaAngleTest": f"{_json('bb_angle/summary.json')['pooled']['n_test']:,}".replace(",", "{,}"), "VTaGenHours": hours}
 
 
-def tables(V: Values, mv: dict, S) -> dict:
+def tables(V: Values, S) -> dict:
     return {"table_readouts.tex": readouts(V), "table_charm.tex": pair_table(V, "charm"), "table_light.tex": pair_table(V, "light"), "table_otherpairs.tex": other_pairs(V),
             "table_datasets.tex": datasets(V), "table_unnamed.tex": unnamed(V), "table_sizes.tex": sizes(V, S), "table_resonance.tex": resonances(V),
-            "table_masstarget.tex": mass_target(V, mv), "table_fresh.tex": fresh(V)}
+            "table_masstarget.tex": mass_target(V), "table_fresh.tex": fresh(V)}

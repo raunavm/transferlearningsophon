@@ -1,36 +1,22 @@
 #!/usr/bin/env python3
-"""The paper's main and appendix figures (PI 2026-11-30, ledger 36, part C: the figures of commit 8f73f2d1 restored with
-the listed fixes; PI 2026-12-01, ledger 37: one rule for every error bar; ledger 38, section C of
-docs/REVIEW_38_final_fb0166f.md: Figs. 1 and 2 redrawn, Fig. 3(c) as a ratio, probes in Fig. 5, Fig. A1 no longer drawn),
-drawn with the rewrite's names (RW-5):
+"""The figures of the paper (structure of January 2027, LEDGER 1 Jan 2027):
 
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
-  fig1_design         Fig. 1: the label sets as a tree over eight real jets, thin grey links (RW-G)
-  fig2_rankings       Fig. 2: 188-class accuracy, rejection at 90% for X->bb vs cc and QCD with b vs light; linear
-                      probe (a-c), attentive probe (d-f) and fine-tuned (g-i)
-  fig3_boundary       Fig. 3 (user 29 Dec): X->bb against X->cc, linear probe and fine-tuned; (a, b) nested and random, (c, d) flavor-boundary
-  fig4_finetune       Fig. 4 (RW-G): fine-tuned accuracy against size, the differences to 188 classes as bands below
-  fig5_transfer       Fig. 5 (user 29 Dec): X->bb and X->bs at 1% background efficiency, class token (a, b) and mean particle
-                      token (c, d); JetClass recall per class, 17 minus 188 classes, linear probe (e) and fine-tuned (f)
-  figB1_validation    Fig. B1: validation accuracy of the pretraining runs against epoch
-  figC_boundary_attentive  appendix: Fig. 3 for the attentive probe
-  fig7_resonance      appendix: the curves behind Fig. 5(a, b)
-  fig4_umap           appendix: UMAP of the frozen features of X->bb, X->cc, X->qq and QCD jets, the four nested sets
-  figE3_mass_size     appendix: JetClass-II and JetClass against training size, with and without the mass regression
-  figE5_umap_mass     appendix: the UMAP for 162 and 17 classes without and with the mass regression
-  RELEASE (drawn, not in the paper): figC3_confusion, figE2_massdiff, figC8_benchmarks_size, fig2_accuracy_pair,
-                      fig2_accuracy, figE1_mass, fig9_size, fig8_jetclass, figC2_flavor, and (RW-G) fig3_merges,
-                      fig5_bbcc (figC1_pairs, figE4_probe_scaling back in the paper, user 18 Dec)
+  fig_objectives      Fig. 1: one network, the objectives of its pretraining, what each of them sees and has to give
+  fig_accuracy        Fig. 2: the 188 classes of JetClass-II, frozen (a) and fine-tuned (b), and JetClass (c), (d, e) against the number of labeled jets
+  fig_charm           Fig. 3: charm rejection against bottom efficiency, frozen (a) and fine-tuned (b)
+  fig_unnamed         Fig. 4: opening angle (a), jet mass (b), the X->bs resonance (c), all frozen
+  fig_labels          Fig. 5: the label sets and the two kinds of grouping, accuracy and charm rejection
+  fig1_design         appendix: how the nested label sets merge the classes, over eight simulated jets
+  figB1_validation    appendix: validation accuracy during pretraining
+  figC_labelcurves    appendix: charm rejection against bottom efficiency for every label set
+  figC_umap           appendix: maps of the class tokens of six networks
 
-Ledger 37, part 1: every bar and band is the mean +- one standard deviation over runs (ddof 1), from mean_sd and from
-nothing else; it is drawn only by _bar, _band and _hband, which take the runs (user RW-E (a): no figure shows a
-single run). No min-max, single runs, per-run ticks,
-arrows, bounds, bootstrap or combined spreads; the random grouping is one entry whose runs are its five groupings; a
-quantity with one run is not drawn (mean_sd refuses it). tests/test_v2_main_figures.py checks this in the source.
-Rules of the five main figures (ledger 36): 15 cm wide, text at least 8 pt; colour the label set only; open or dashed
-the linear probe, filled or solid fine-tuned, dark grey dashed trained from scratch; a lower panel 40% of its panel's
-height (the upper and lower parts together).
+Rules. 15 cm wide, every letter at least 9 pt. A model has one color and one marker everywhere (the six models of the main text: SIX). Open
+markers are frozen networks, filled ones fine-tuned. One marker for each position. Every bar and band is the mean +- one standard deviation
+over the runs (ddof 1), from mean_sd, drawn by _bar and _band alone; no single runs. A model whose runs are not all there keeps its row or
+legend entry with the word "awaited" and nothing else (gen_third.py); the files that arrive fill it without a change here.
 --check: figcheck's measured findings per figure (<stem>_check.json) and its print-size rasters.
 """
 from __future__ import annotations
@@ -47,7 +33,6 @@ import re
 import matplotlib
 import matplotlib.patches
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402,F401
 import numpy as np  # noqa: E402
 from matplotlib import ticker  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
@@ -55,13 +40,11 @@ from matplotlib.patches import Patch  # noqa: E402
 
 import gallery_common as C  # noqa: E402
 import gallery_labelset as G  # noqa: E402
-import gallery_perclass as PC  # noqa: E402
 import gallery_physics as PH  # noqa: E402
 import gallery_roc as R  # noqa: E402
 import lines_v6 as L  # noqa: E402
 import style_v5 as S  # noqa: E402
 import gen_third as GEN  # noqa: E402
-import v2_sizes as VS  # noqa: E402
 import v2_ssl as SS  # noqa: E402
 import xbx_data as XD  # noqa: E402
 
@@ -73,19 +56,11 @@ NAMES = {"RAND": "17 classes (random)",       # HANDOFF RWFIGS (2): one name in 
          "R16_Q1_MASS": "17 classes + mass target", "SCRATCH": "trained from scratch", "SOPHON": "Sophon (released)",
          "INIT_BN": "untrained network"}
 OUTPUT_SCORES = "(output scores)"        # Sophon's X->bb discriminant, summed from the network's output scores
-REJ30 = r"$\mathrm{Rej}_{30\%}$"         # ParT's notation
 PERCENT = 100.0                          # PI 2026-11-25 (ledger 32.3): accuracy in percent on every accuracy axis
 SUMMARY_ROWS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "L162_MASS", "R16_Q1_MASS")     # Table 2's pretrained rows
 NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")       # the nested sets and the random grouping (its five groupings)
-XBX_NETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")      # ledger 38, E9: the random groupings in Fig. 4
-XBX_ASPECT = 0.62            # Fig. 4's upper panels, height over width; its ratio panels as tall (ledger 38: at least half)
-X_EPS_B = r"Background efficiency ($\varepsilon_B$)"
-LOWER = 0.4            # ledger 36: a lower panel 40% of its panel's height, upper and lower parts together
-LOWER_OF_UPPER = LOWER / (1 - LOWER)      # the same as a share of the upper part's height
 RATIO_LABEL = "<ratio>"                   # figcheck: a lower panel, part of the panel above it
-DIRECT = "direct label"                   # figcheck: a label of a line or marker, inside its panel
 DOT, BAR = 3.5, 0.8                       # pt: a mean's point and its standard-deviation bar (user 15 Dec: lighter)
-PT_DOT = 4.5                              # pt: the markers of the other point plots (user 15 Dec: was 5.0)
 PAPER_LW_CURVE, PAPER_MARKER = 1.1, 3.0   # user 15 Dec: curves and size-plot markers lighter in the paper (book: 1.3, 4)
 RAND_MARKER = "D"     # user 2026-12-11: a diamond (a plus reads as an error bar's caps)
 # user 2026-12-11 (Option A): the nested label sets dark to light in their order, the random groupings orange; nested
@@ -186,16 +161,6 @@ def _band(ax, x, runs_at, colour, *, ref_at=None, shift_at=None, line=None, z=1.
     ax.fill_between(x, m - s, m + s, color=colour, alpha=L.BAND, linewidth=0, zorder=z)
     if line is not None:
         ax.plot(x, m, **line)
-    return m, s
-
-
-def _hband(ax, runs, colour, vertical: bool = False) -> tuple:
-    """A horizontal (vertical: a vertical) dashed line at the mean of the runs with a band of their standard deviation
-    (trained from scratch)."""
-    m, s = mean_sd(runs)
-    span, line = (ax.axvspan, ax.axvline) if vertical else (ax.axhspan, ax.axhline)
-    span(m - s, m + s, color=colour, alpha=L.BAND, linewidth=0, zorder=0.9)
-    line(m, color=colour, linestyle="--", linewidth=S.LW_CURVE, zorder=1.0)
     return m, s
 
 
@@ -334,20 +299,8 @@ def draw_fig1(path: pathlib.Path) -> None:
 # linear probe and fine-tuned, columns JetClass-II and JetClass; the two panels of a dataset share their y axis and every
 # panel spans the same number of points; one marker a label set at its tick, no offsets, no connectors.
 ACC_SETS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND")
-ACC_X = (0.0, 1.0, 2.0, 3.0, 4.6)        # the random groupings apart, behind a dotted divider at ACC_DIVIDER
-ACC_DIVIDER = 3.8
-ACC_TICKS = ("188\nclasses", "162\nclasses", "43\nclasses", "17\nclasses", "17 classes\n(random)")    # RWFIGS (2)
-ACC_XLIM = (-0.5, 5.1)
 ACC_ROWS = (("probe", "linear probe", False), ("ft", "fine-tuned", True))     # (mode, its name, filled)
-ACC_TASKS = ("JetClass-II", "JetClass")
 ACC_N = 1_000_000            # Table 3's fine-tuning and Table 2's probes: 10^6 training jets
-ACC_W, ACC_H, ACC_LEFT, ACC_WGAP, ACC_TOP, ACC_HGAP, ACC_BOTTOM = 5.9, 3.55, 1.45, 1.4, 1.2, 1.75, 1.15
-ACC_FIG_H = ACC_TOP + 2 * ACC_H + ACC_HGAP + ACC_BOTTOM
-ACC_STEP = 2.0               # points between gridlines; a panel spans a whole number of steps
-ACC_PAD = 0.3                # points kept free between the outermost bar or line and the frame
-ACC_DOT, ACC_BAR, ACC_CAP, ACC_MEW = 5.0, 1.0, 2.0, 1.1      # pt: marker, bar width, cap length, marker edge (user 15 Dec)
-ACC_YLABEL = "Accuracy (%)"
-ACC_XLABEL = "Pretraining label set"
 
 
 def accuracy_runs(task: str) -> dict:
@@ -357,229 +310,6 @@ def accuracy_runs(task: str) -> dict:
     out = {mode: {net: list(runs[(task, name, ACC_N, net)].values()) for net in ACC_SETS} for mode, name, _ in ACC_ROWS}
     out["scratch"] = list(runs[(task, "fine-tuned", ACC_N, "SCRATCH")].values())
     return out
-
-
-def accuracy_ylims() -> dict:
-    """{task: (low, high)}: one span for every panel, a whole number of ACC_STEP, wide enough for the widest dataset;
-    each dataset's two panels share their range, which starts on a gridline."""
-    ext = {}
-    for task in ACC_TASKS:
-        d = accuracy_runs(task)
-        ends = [v for mode, _, _ in ACC_ROWS for net in ACC_SETS
-                for v in (lambda m, s: (m - s, m + s))(*mean_sd(d[mode][net]))]
-        m, s = mean_sd(d["scratch"])
-        ext[task] = (min(ends + [m - s]), max(ends + [m + s]))
-    span = ACC_STEP * math.ceil(max(hi - lo + 2 * ACC_PAD for lo, hi in ext.values()) / ACC_STEP)
-    out = {}
-    for task, (lo, hi) in ext.items():
-        low = ACC_STEP * math.floor(((lo + hi) / 2 - span / 2) / ACC_STEP)
-        if low > lo - ACC_PAD:
-            low -= ACC_STEP
-        if low + span < hi + ACC_PAD:
-            low += ACC_STEP
-        if not (low <= lo - ACC_PAD and hi + ACC_PAD <= low + span):
-            raise ValueError(f"Fig. 2: {task} does not fit a {span}-point span")
-        out[task] = (low, low + span)
-    return out
-
-
-def draw_fig2(path: pathlib.Path) -> None:
-    """User 2026-12-11: accuracy of each label set at 10^6 training jets, in percent; rows the linear probe (hollow
-    markers) and the fine-tuned models (filled), columns JetClass-II and JetClass. A marker the mean over runs, its bar
-    the SD (mean_sd; a bar shorter than the marker is hidden by it); trained from scratch the dashed line with its SD
-    band in both rows; the legend in a row above (coordinator 2026-12-11)."""
-    fig = S.figure_cm(S.PRINT_W, ACC_FIG_H)
-    ylims = accuracy_ylims()
-    axes = []
-    for r, (mode, mode_name, filled) in enumerate(ACC_ROWS):
-        for k, task in enumerate(ACC_TASKS):
-            d = accuracy_runs(task)
-            ax = S.axes_cm(fig, ACC_LEFT + k * (ACC_W + ACC_WGAP), ACC_TOP + r * (ACC_H + ACC_HGAP), ACC_W, ACC_H)
-            ax.set_ylim(*ylims[task])
-            ax.set_xlim(*ACC_XLIM)
-            ax.yaxis.set_major_locator(ticker.MultipleLocator(ACC_STEP))
-            ax.yaxis.grid(True, color=S.GREY_LIGHT, linewidth=0.5, zorder=0)
-            ax.xaxis.grid(False)
-            ax.axvline(ACC_DIVIDER, color="0.7", linewidth=0.6, linestyle=":", zorder=0.5)
-            _hband(ax, d["scratch"], S.GREY_DARK)
-            for x, net in zip(ACC_X, ACC_SETS):
-                _bar(ax, x, d[mode][net], S.SERIES[net], filled=filled, marker=S.MARKERS[net],
-                     size=ACC_DOT * (0.92 if S.MARKERS[net] == "D" else 1.0), caps=ACC_CAP, elw=ACC_BAR, z=2.7,
-                     mew=ACC_MEW)
-            ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
-            ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS))
-            ax.xaxis.set_minor_locator(ticker.NullLocator())
-            ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
-            S.title(ax, f"({'abcd'[2 * r + k]}) {task}, {mode_name}")
-            ax.set_xlabel(ACC_XLABEL, fontsize=S.LABEL_PT5)
-            if k == 0:
-                ax.set_ylabel(ACC_YLABEL, fontsize=S.LABEL_PT5)
-            axes.append(ax)
-    dot = dict(linestyle="none", marker="o", markersize=ACC_DOT, markeredgecolor=S.GREY_DARK, markeredgewidth=ACC_MEW)
-    handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
-               Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
-               Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"]),
-               Line2D([], [], linestyle="none", marker=S.MARKERS["RAND"], markersize=ACC_DOT * 0.92,
-                      markeredgecolor=S.SERIES["RAND"], markeredgewidth=ACC_MEW, markerfacecolor=S.SERIES["RAND"],
-                      fillstyle="left", markerfacecoloralt="white",
-                      label=S.LEGEND["RAND"])]           # blind read 1, A33: the diamond behind the dotted divider;
-    # blind read 2, A26: half filled, as it is open in the probe row and filled in the fine-tuned row
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=2.2, columnspacing=1.6)
-    S.save(fig, path)
-
-
-# HANDOFF RWFIGS (1), user RW-T 4: a two-panel draft beside the 2x2, both to the user. (a) JetClass-II, (b) JetClass;
-# the linear probe (open) and fine-tuned (filled) at each label set's tick, dodged by PAIR_DODGE in x (at 188 and 162 on
-# JetClass-II the two lie within 0.2 points); the 2x2's y-ranges, scratch line and divider.
-PAIR_DODGE = 0.17            # x units each side of the tick: probe left, fine-tuned right
-PAIR_W, PAIR_H, PAIR_LEFT, PAIR_WGAP, PAIR_TOP, PAIR_BOTTOM = ACC_W, 5.2, ACC_LEFT, ACC_WGAP, 1.2, 1.35
-
-
-def draw_fig2_pair(path: pathlib.Path) -> None:
-    """HANDOFF RWFIGS (1): Fig. 2 as two panels, (a) JetClass-II and (b) JetClass, accuracy at 10^6 training jets in
-    percent; per label set the linear probe (open, left of the tick) and the fine-tuned model (filled, right), each the
-    mean over runs with its SD bar (_bar); trained from scratch (fine-tuned) the dashed line with its SD band; the random
-    groupings right of the dotted divider; y-ranges as the 2x2 (accuracy_ylims)."""
-    fig = S.figure_cm(S.PRINT_W, PAIR_TOP + PAIR_H + PAIR_BOTTOM)
-    ylims = accuracy_ylims()
-    for k, task in enumerate(ACC_TASKS):
-        d = accuracy_runs(task)
-        ax = S.axes_cm(fig, PAIR_LEFT + k * (PAIR_W + PAIR_WGAP), PAIR_TOP, PAIR_W, PAIR_H)
-        ax.set_ylim(*ylims[task])
-        ax.set_xlim(*ACC_XLIM)
-        ax.yaxis.set_major_locator(ticker.MultipleLocator(ACC_STEP))
-        ax.yaxis.grid(True, color=S.GREY_LIGHT, linewidth=0.5, zorder=0)
-        ax.xaxis.grid(False)
-        ax.axvline(ACC_DIVIDER, color="0.7", linewidth=0.6, linestyle=":", zorder=0.5)
-        _hband(ax, d["scratch"], S.GREY_DARK)
-        for x, net in zip(ACC_X, ACC_SETS):
-            for (mode, _, filled), dx in zip(ACC_ROWS, (-PAIR_DODGE, PAIR_DODGE)):
-                _bar(ax, x + dx, d[mode][net], S.SERIES[net], filled=filled, marker=S.MARKERS[net],
-                     size=ACC_DOT * (0.92 if S.MARKERS[net] == "D" else 1.0), caps=ACC_CAP, elw=ACC_BAR, z=2.7,
-                     mew=ACC_MEW)
-        ax.xaxis.set_major_locator(ticker.FixedLocator(ACC_X))
-        ax.xaxis.set_major_formatter(ticker.FixedFormatter(ACC_TICKS))
-        ax.xaxis.set_minor_locator(ticker.NullLocator())
-        ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
-        S.title(ax, f"({'ab'[k]}) {task}")
-        ax.set_xlabel(ACC_XLABEL, fontsize=S.LABEL_PT5)
-        if k == 0:
-            ax.set_ylabel(ACC_YLABEL, fontsize=S.LABEL_PT5)
-    dot = dict(linestyle="none", marker="o", markersize=ACC_DOT, markeredgecolor=S.GREY_DARK, markeredgewidth=ACC_MEW)
-    handles = [Line2D([], [], **dot, markerfacecolor="white", label="linear probe"),
-               Line2D([], [], **dot, markerfacecolor=S.GREY_DARK, label="fine-tuned"),
-               Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=2.2, columnspacing=1.6)
-    S.save(fig, path)
-
-
-def _ylim(ax, vals: list, pad: float = 0.12) -> None:
-    lo, hi = min(vals), max(vals)
-    d = (hi - lo or 1.0) * pad
-    ax.set_ylim(lo - d, hi + d)
-    ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
-
-
-# ------------------------------------------------------------------ Fig. 3: classes and pairs of classes
-RECALL_JSON = C.P.DATA / "perclass_recall" / "probe_jc2.json"
-def recall_runs() -> tuple:
-    """({run: recall of each class in percent}, the merge type of a class under a label set): the build's per-class
-    recall of every linear probe (perclass_recall/probe_jc2.json) and the evidence build's merge types
-    (v2_rev38._kind, as E1 counts them)."""
-    import v2_rev38 as RV
-    doc = json.loads(RECALL_JSON.read_text())
-    rec = {m: PERCENT * np.asarray(d["recall"], float) for m, d in doc["models"].items()}
-    return rec, RV._kind(M, C.P.REPO)
-
-
-# the three flavour merges, then (after a divider) the classes with no flavour partner and the QCD jets
-MERGE_KINDS = (("Quark", "quark\nflavor"), ("Lepton", "lepton\nflavor"), ("Both", "quark +\nlepton"),
-               ("Neither", "no\nflavor\npartner"), ("Qcd", "QCD"))
-MERGE_DIVIDER = 2.5
-MERGE_ARMS = ("R42_Q1", "R16_Q1")
-
-
-def merge_change_runs(arm: str, rec: dict, kind) -> dict:
-    """{merge type: the per-seed mean recall change in points over the type's classes, arm less the 188-class run of
-    the same seed} (merge_summary's runs: E1, table eone)."""
-    runs = M._pooled(C.RUNS)
-    ref = {_seed(m): m for m in runs["L188"]}
-    out = {}
-    for k, _ in MERGE_KINDS:
-        cs = [c for c in range(188) if kind(arm, c) == k]
-        if cs:
-            out[k] = [float(np.mean(rec[m][cs] - rec[ref[_seed(m)]][cs])) for m in runs[arm]]
-    return out
-
-
-def draw_fig3_merges(path: pathlib.Path) -> None:
-    """Fig. 3 (coordinator 2026-12-11): where the accuracy is lost. Two panels, 43 and 17 classes, one y axis: per kind
-    of merge (table eone's kinds; X->gg with light quarks is "neither"), the mean recall change from the 188-class model
-    over the kind's classes, mean +- SD over the seeds; a line at zero; no text in the panels."""
-    rec, kind = recall_runs()
-    w, h, gap, left, top, bottom = 6.3, 5.0, 0.5, 1.5, 0.55, 2.3
-    fig = S.figure_cm(S.PRINT_W, top + h + bottom)
-    axes, vals = [], []
-    for i, arm in enumerate(MERGE_ARMS):
-        ax = S.axes_cm(fig, left + i * (w + gap), top, w, h, **({"sharey": axes[0]} if axes else {}))
-        S.fine_grid(ax)
-        ax.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_THIN, zorder=1.5)
-        ax.axvline(MERGE_DIVIDER, color="#c4c4c4", linewidth=0.6, zorder=1.4)
-        runs = merge_change_runs(arm, rec, kind)
-        for x, (k, _) in enumerate(MERGE_KINDS):
-            if k in runs:
-                _bar(ax, x, runs[k], S.SERIES[arm], marker=S.MARKERS[arm], size=PT_DOT, filled=False)   # rule i: probe
-                m, s = mean_sd(runs[k])
-                vals += [m - s, m + s]
-        ax.set_xlim(-0.5, len(MERGE_KINDS) - 0.5)
-        ax.xaxis.set_major_locator(ticker.FixedLocator(range(len(MERGE_KINDS))))
-        n = {k: sum(kind(arm, c) == k for c in range(188)) for k, _ in MERGE_KINDS}
-        ax.xaxis.set_major_formatter(ticker.FixedFormatter([f"{name}\n({n[k]})" for k, name in MERGE_KINDS]))
-        ax.xaxis.set_minor_locator(ticker.NullLocator())
-        ax.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
-        S.title(ax, f"pretrained on {S.LEGEND[arm]}")
-        if i:
-            ax.tick_params(labelleft=False)
-        axes.append(ax)
-    lo, hi = min(vals + [0.0]), max(vals + [0.0])
-    pad = 0.06 * (hi - lo)
-    axes[0].set_ylim(lo - pad, hi + pad)
-    axes[0].set_ylabel("Recall change from 188 classes (points)", loc="center", fontsize=S.LABEL_PT5)
-    fig.text((left + w + gap / 2) / S.PRINT_W, 0.2 / (top + h + bottom),
-             "Merged in pretraining with classes that differ in (number of classes)",
-             ha="center", va="bottom", fontsize=S.LABEL_PT5)
-    S.letter_panels(axes)
-    S.save(fig, path)
-
-
-# Fig. 3(c): the pairs, one row each; the three QCD pairs together at the end (ledger 38, C Fig. 3(c) 4)
-PAIRS_C = ("bb_vs_cc", "bc_vs_bq_cs", "bbqq_vs_ccqq", "gg_vs_qq", "qcd_bb_vs_cc", "qcd_b_vs_light", "qcd_c_vs_light")
-PAIRS_REJ90 = C.P.DATA / "pairs_rej90"      # ledger 37, 1.3: <pair>.json, Rej90 of every run from its probe scores
-MIN_BKG = 20                 # background jets that must pass at 90% signal efficiency (ledger 37, 1.3)
-def pair_rej90() -> dict:
-    """{pair: {label set: {run: Rej90}}} from the build's pairs_rej90/<pair>.json (each run of a label set by the
-    build's run lists; the random grouping: its five groupings); the build stops where a run lets fewer than MIN_BKG
-    background jets through at 90% signal efficiency (ledger 37, 1.3), or a run is not one of NETS'."""
-    runs = M._pooled(C.RUNS)
-    owner = {m: net for net in NETS for m in runs[net]}
-    out, few = {}, []
-    for k in PAIRS_C:
-        doc = json.loads((PAIRS_REJ90 / f"{k}.json").read_text())
-        if abs(doc["eps_s"] - 0.9) > 1e-12 or set(doc["models"]) != set(owner):
-            raise SystemExit(f"FATAL: pairs_rej90/{k}.json: not Rej90 of the runs of {NETS}")
-        for m, r in doc["models"].items():
-            if r["n_bkg_pass"] < MIN_BKG:
-                few.append(f"{k} {m}: {r['n_bkg_pass']}")
-            out.setdefault(k, {}).setdefault(owner[m], {})[m] = float(r["rej90"])
-    if few:
-        raise SystemExit(f"FATAL: fewer than {MIN_BKG} background jets pass at 90% signal efficiency: {few}")
-    return out
-
-
-def pair_bkg_pass() -> dict:
-    """{pair: {run: background jets passing at 90% signal efficiency}} (ledger 37, part 4.3's table)."""
-    return {k: {m: r["n_bkg_pass"] for m, r in json.loads((PAIRS_REJ90 / f"{k}.json").read_text())["models"].items()}
-            for k in PAIRS_C}
 
 
 # ------------------------------------------------------------------ Fig. C1: the pair curves
@@ -637,23 +367,11 @@ def _runs_curve(series: list):
     return (eps[ok], rej[:, ok]) if ok.sum() >= 2 else None
 
 
-PAIR_YLABEL, PAIR_XLABEL, PAIR_RLABEL = "Background rejection", "Signal efficiency", "Ratio to 188"
-# blind read 1, A34: in Fig. 3(c) each label set has its own marker shape, so that close colours are told apart where they
-# overlap and in greyscale (S.MARKERS gives every nested set a circle: Figs. 2, 5 and C8)
-CURVE_MARKERS = {"L188": "o", "L162": "s", "R42_Q1": "^", "R16_Q1": "v", "RAND": "D", "FLAV_F0": "P", "FLAV_F1": "X",
-                 "FLAV_F1R": "*"}
 # user 2026-12-12 (coordinator): no markers on the efficiency curves, which suggest measured points; each label set its
 # line style and colour, the convention for such curves
 CURVE_LS = {"L188": "-", "L162": "--", "R42_Q1": "-.", "R16_Q1": ":", "RAND": (0, (8, 3)), "FLAV_F0": (0, (10, 2, 2, 2)),
             "FLAV_F1": (0, (4, 1.5, 1, 1.5, 1, 1.5)), "FLAV_F1R": (0, (5, 2))}
 CURVE_REFERENCE = {"color": "#666666", "linestyle": "-", "linewidth": 0.8}     # the 1% line, unlike the dotted 17 (RWD2FIGS: darker)
-
-
-def _marker_key(net: str) -> dict:
-    """A legend key's marker for net's Fig. 3(c) shape."""
-    size = G.MARKER * (S.STAR_SCALE if CURVE_MARKERS[net] == "*" else 1.0)
-    return {"marker": CURVE_MARKERS[net], "markersize": size, "markerfacecolor": S.SERIES[net],
-            "markeredgecolor": S.SERIES[net]}
 
 
 def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs: dict, key: str,
@@ -690,14 +408,6 @@ def _pair_curves(fig, x: float, top: float, w: float, h: float, rh: float, docs:
         vals += list(m - s) + list(m + s)
     rx.tick_params(labelbottom=True)
     return ax, rx, vals
-
-
-def _pair_legend(fig, nets: tuple = NETS, markers: bool = False) -> None:
-    """The label sets in a row above the figure (coordinator 2026-12-11: legends in a row above); with markers each
-    key also carries the set's Fig. 3(c) shape."""
-    handles = [Line2D([], [], **S.look(n, linestyle=CURVE_LS[n]), linewidth=S.LW_CURVE, label=S.LEGEND[n],
-                      **(_marker_key(n) if markers else {})) for n in nets]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
 
 
 # ------------------------------------------------------------------ Fig. 4: X->bb and X->cc in the frozen features
@@ -751,16 +461,6 @@ def _umap_panels(fig, models: tuple, place, dot: float) -> list:
     return axes
 
 
-def draw_fig4_umap(path: pathlib.Path) -> None:
-    """Fig. C2 (coordinator 2026-12-11; HANDOFF RWCUMAP): the UMAP of the frozen class token of the four nested sets'
-    models (run 1, one fit each, umap_v3) for the same test jets, in one row (_umap_panels); a picture, no numbers."""
-    gap, side, top = 0.25, 0.15, 1.25
-    w = (S.PRINT_W - 2 * side - 3 * gap) / 4
-    fig = S.figure_cm(S.PRINT_W, top + w + 0.15)
-    _umap_panels(fig, UMAP_MODELS, lambda i: (side + i * (w + gap), top, w), UMAP_DOT)
-    S.save(fig, path)
-
-
 def draw_figC_umap(path: pathlib.Path) -> None:
     """Appendix (1 Jan 2027): (a-d) the UMAP of the frozen class token of the four nested sets' models and (e, f) of the two with
     the mass target, run 1 of each, the same test jets (_umap_panels); two rows of three, a picture without numbers."""
@@ -773,423 +473,6 @@ def draw_figC_umap(path: pathlib.Path) -> None:
 
 # ------------------------------------------------------------------ Fig. 5: X->bb against X->cc
 BBCC = "bb_vs_cc"
-QCD_B = "qcd_b_vs_light"        # Fig. 3(b) (coordinator 2026-12-12: moved from Fig. C4)
-QCD_BBCC = "qcd_bb_vs_cc"       # Fig. C3(c) (HANDOFF RWFIGS (3), with old C3)
-CURVE_LOOK = {BBCC: (r"$X\to b\bar{b}$ vs $c\bar{c}$", r"Rejection of $X\to c\bar{c}$", r"$X\to b\bar{b}$ efficiency"),
-              QCD_B: (r"QCD with $b$ vs light", "Rejection of light QCD", r"Efficiency of QCD with $b$"),
-              "bbqq_vs_ccqq": (R.PAIR_TITLE["bbqq_vs_ccqq"], PAIR_YLABEL, PAIR_XLABEL),
-              "bc_vs_bq_cs": (R.PAIR_TITLE["bc_vs_bq_cs"], PAIR_YLABEL, PAIR_XLABEL),
-              QCD_BBCC: (r"QCD $b\bar{b}$ vs $c\bar{c}$", PAIR_YLABEL, PAIR_XLABEL)}    # RWCFIGS: C1's shared y label
-
-
-def _curve_panel(fig, x: float, top: float, w: float, h: float, rh: float, docs: dict, key: str,
-                 nets: tuple = NETS, ratio_label: bool = True) -> tuple:
-    """One pair's rejection curves over the ratio to 188 classes (_pair_curves), with the pair's title and axis labels
-    (CURVE_LOOK) and its own y ranges. Returns (the curve axes, the ratio axes)."""
-    title, ylabel, xlabel = CURVE_LOOK[key]
-    ax, rx, vals = _pair_curves(fig, x, top, w, h, rh, docs, key, nets=nets)
-    S.title(ax, title)
-    S.labels(ax, ylabel=ylabel)
-    S.labels(rx, xlabel=xlabel, ylabel=PAIR_RLABEL if ratio_label else None)
-    R._y_range([ax])
-    R._ratio_axis([rx], vals, "log")
-    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
-    S.clear_edge_labels(ax, low=True)            # RWD2FIGS: its lowest label clear of the ratio panel at 9 pt
-    return ax, rx
-
-
-def draw_fig5_bbcc(path: pathlib.Path) -> None:
-    """Appendix (HANDOFF RWEFIGS 3, user RW-E: X->bb vs cc is Fig. 3(a) now): rejection of light QCD jets against the
-    efficiency for QCD jets with a bottom quark over its ratio to 188 classes (_pair_curves: curves only where every
-    run lets at least 20 background jets through); nested sets and random groupings; one legend above."""
-    docs = R._family("pairs")
-    w, h, rh, top = 7.6, 4.4, 1.9, 1.25                           # Fig. C2's earlier single panel, centred
-    left = (S.PRINT_W - w) / 2 + 0.4
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)       # top: the legend's two rows, no title
-    qx, _ = _curve_panel(fig, left, top, w, h, rh, docs, QCD_B)
-    S.title(qx, "(a)")                     # _start_at_188 finds a panel by its letter
-    _start_at_188(fig)
-    qx.set_title("")                       # one panel: no letter, no title (the axis labels name the pair)
-    _pair_legend(fig)
-    S.save(fig, path)
-
-
-# ------------------------------------------------------------------ Fig. C1: the other resonant pairs
-C1_PAIRS = ("bbqq_vs_ccqq", "bc_vs_bq_cs")
-
-
-def draw_figC1_pairs(path: pathlib.Path) -> None:
-    """HANDOFF RWFIGS (3): the pair-rejection curves not in Fig. 3 in one figure, old C3 and C4: (a) X->YY->bbqq against
-    ccqq, (b) X->bc against bq, cs, (c) QCD bb against cc, each over its ratio to 188 classes as Fig. 3(a, b)
-    (_curve_panel); HANDOFF RWCFIGS (user RW-C 5): the three in one row, the y labels on (a) only (one axis title for
-    all three: CURVE_LOOK); one legend above."""
-    docs = R._family("pairs")
-    h, rh, gap, left, top = 4.4, 1.9, 0.9, 1.2, 1.9             # Fig. 3's heights; gap: the next panel's tick labels
-    w = (S.PRINT_W - 0.35 - left - 2 * gap) / 3                    # the last panel's "1.00" inside the page, as Fig. 3
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
-    axes = []
-    for i, key in enumerate((*C1_PAIRS, QCD_BBCC)):
-        ax = _curve_panel(fig, left + i * (w + gap), top, w, h, rh, docs, key, ratio_label=i == 0)[0]
-        if i:
-            ax.set_ylabel("")
-        axes.append(ax)
-    S.letter_panels(axes)
-    _start_at_188(fig, step=0.1)                                   # 0.05 ticks touch at 3.9 cm
-    _pair_legend(fig)
-    S.save(fig, path)
-
-
-# ------------------------------------------------------------------ Fig. C2: the flavor-boundary groupings
-C2_NETS = ("L188", "FLAV_F1", "FLAV_F1R", "FLAV_F0", "R16_Q1")     # 188 and 17 classes for reference (R.PARTITIONS)
-
-
-def draw_figC2_flavor(path: pathlib.Path) -> None:
-    """Fig. C2 (coordinator 2026-12-11): X->bb against X->cc for the three flavor-boundary groupings with the 188- and 17-class models, the layout of one column of Fig. 6."""
-    docs = R._family("pairs")
-    w, h, rh, left, top = 7.6, 4.4, 1.9, (S.PRINT_W - 7.6) / 2 + 0.4, 1.55
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + rh + 1.15)
-    ax, rx, vals = _pair_curves(fig, left, top, w, h, rh, docs, BBCC, nets=C2_NETS)
-    S.labels(ax, ylabel=r"Rejection of $X\to c\bar{c}$")
-    S.labels(rx, xlabel=r"$X\to b\bar{b}$ efficiency", ylabel=PAIR_RLABEL)
-    R._y_range([ax])
-    # blind read 1, A38: the two-run bands reach near the axis's lower end; room of half a decade below the lowest edge,
-    # and as much above 1 as the extra decade takes from it, so that its label stays clear of the curve panel's 10^0
-    R._ratio_axis([rx], vals + [min(v for v in vals if v > 0) / 10 ** 0.5, 10 ** 0.25], "log")
-    S.clear_edge_labels(rx, low=True)          # RWD2FIGS: its lowest label clear of the first x tick at 9 pt
-    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
-    S.clear_edge_labels(ax, low=True)            # RWD2FIGS: its lowest label clear of the ratio panel at 9 pt
-    S.title(ax, "(a)")
-    _start_at_188(fig)
-    ax.set_title("")
-    _pair_legend(fig, C2_NETS)
-    S.save(fig, path)
-
-
-# ------------------------------------------------------------------ Fig. C3: the pre-registered confusion-share test
-CONFUSION = C.P.DATA / "stats" / "confusion_share.json"     # experiments/EVAL/confusion_share.py (PI 2026-11-21)
-CONFUSION_NET = {"17 classes": "R16_Q1", "no flavor boundary": "FLAV_F0", "b-quark boundary": "FLAV_F1",
-                 "random flavor boundary": "FLAV_F1R"}      # the random partitions: "RAND"
-
-
-def draw_figC3_confusion(path: pathlib.Path) -> None:
-    """Fig. C3 (DECISIONS 2026-11-23, coordinator 2026-12-11): the pre-registered test's two quantities and nothing else,
-    one point per 17-group grouping: the share S_g of the 188-class probe's confusion weight between resonant classes
-    that the grouping keeps in different groups (exact, no bar) against its JetClass-II linear-probe accuracy, mean +-
-    SD over its runs; the five random partitions one point, the mean +- SD over them in both (coordinator 2026-12-11,
-    ledger 37: their runs are the five groupings). The Spearman correlation stays over all nine groupings."""
-    doc = json.loads(CONFUSION.read_text())
-    w, h, top = 7.6, 6.0, 1.3
-    left = (S.PRINT_W - w) / 2 + 0.4
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.2)
-    ax = S.axes_cm(fig, left, top, w, h)
-    S.fine_grid(ax)
-    points = {}
-    for name, g in doc["groupings"].items():
-        net = CONFUSION_NET.get(name, "RAND")
-        acc = [PERCENT * v for v in g["accuracy_runs"].values()]
-        if net == "RAND":                         # one run each: the five groupings are the runs
-            xs, ys = points.setdefault(net, ([], []))
-            xs.append(PERCENT * g["share_apart"])
-            ys += acc
-        else:
-            points[net] = (PERCENT * g["share_apart"], acc)
-    if len(points.get("RAND", ([], []))[0]) != 5:
-        raise SystemExit(f"FATAL: {CONFUSION.name}: not five random partitions")
-    for net, (x, y) in points.items():
-        _bar(ax, x, y, S.SERIES[net], marker=S.MARKERS[net], size=PT_DOT)
-    nets = list(points)
-    ax.set_xlabel("Confusions kept in different groups (%)", loc="center", fontsize=S.LABEL_PT5)
-    ax.set_ylabel("Accuracy on the 188 classes (%)", loc="center", fontsize=S.LABEL_PT5)
-    handles = [Line2D([], [], linestyle="none", marker=S.MARKERS[n], markersize=PT_DOT, color=S.SERIES[n],
-                      label=S.LEGEND[n]) for n in nets]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
-    S.save(fig, path)
-
-
-# ------------------------------------------------------------------ Fig. E1: jet mass resolution
-MASS_RES = C.P.DATA / "head" / "mass_sd_boot_v5.json"      # experiments/EVAL/mass_sd_boot.py (ATLAS resolution)
-MASS_MODELS = (("188 classes", "L188"), ("162 classes", "L162"), ("43 classes", "R42_Q1"), ("17 classes", "R16_Q1"),
-               ("162 classes + mass", "L162_MASS"), ("17 classes + mass", "R16_Q1_MASS"))    # mass_sd_boot_v5's keys
-MASS_BIN = "all|inclusive"
-
-
-def _mass_ticks(names: list) -> list:
-    """The x tick labels of the mass panels: the paper's names, a word pair a line (9 pt at 1.5 cm a position)."""
-    return [S.LEGEND[n].replace(" classes", "\nclasses").replace(" + mass ", "\n+ mass\n") for n in names]
-
-
-def draw_figE1_mass(path: pathlib.Path) -> None:
-    """Fig. E1 (coordinator 2026-12-11): each model's jet-mass resolution (half the 68% range of m/m_gen over its median),
-    mean +- SD over runs, each in its label set's colour, in percent; RWFFIGS 3 (rule i): (a) an MLP probe on the frozen
-    features (open, all six models), (b) the mass regression output of the two networks pretrained with one (filled),
-    one y axis; the soft-drop mass's resolution a dashed line in both; a legend row above. No untrained network, no
-    linear probe (the text claims neither)."""
-    groups = json.loads(MASS_RES.read_text())["groups"]
-    h, top, left, gap, wb = 6.4, 1.45, 1.75, 0.35, 4.1       # top: the legend row above the titles
-    wa = S.PRINT_W - left - 0.3 - gap - wb
-    fig = S.figure_cm(S.PRINT_W, top + h + 2.3)
-    ax = S.axes_cm(fig, left, top, wa, h)
-    bx = S.axes_cm(fig, left + wa + gap, top, wb, h, sharey=ax)
-    softdrop = {g["mlp"][MASS_BIN]["softdrop"] for g in groups.values() if "mlp" in g}
-    if len(softdrop) != 1:
-        raise SystemExit(f"FATAL: {MASS_RES.name}: more than one soft-drop resolution {softdrop}")
-    softdrop = PERCENT * softdrop.pop()
-    vals = [softdrop]
-    regressed = [(name, net) for name, net in MASS_MODELS if "regressed" in groups[name]]
-    for panel, kind, filled, models in ((ax, "mlp", False, MASS_MODELS), (bx, "regressed", True, regressed)):
-        S.fine_grid(panel)
-        panel.axhline(softdrop, color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, zorder=1.5)
-        for x, (name, net) in enumerate(models):
-            base = net.removesuffix("_MASS")          # a mass network in its label set's colour
-            runs = [PERCENT * r for r in groups[name][kind][MASS_BIN]["runs"]]
-            _bar(panel, x, runs, S.SERIES[base], filled=filled, marker=S.MARKERS[base], size=PT_DOT)
-            m, sd = mean_sd(runs)
-            vals += [m - sd, m + sd]
-        panel.set_xlim(-0.5, len(models) - 0.5)
-        panel.xaxis.set_major_locator(ticker.FixedLocator(range(len(models))))
-        panel.xaxis.set_major_formatter(ticker.FixedFormatter(_mass_ticks([net for _, net in models])))
-        panel.xaxis.set_minor_locator(ticker.NullLocator())
-        panel.tick_params(axis="x", which="both", length=0, labelsize=S.TICK_PT5)
-    bx.tick_params(axis="y", labelleft=False)
-    pad = 0.08 * (max(vals) - min(vals))
-    ax.set_ylim(min(vals) - pad, max(vals) + pad)
-    S.title(ax, "MLP probe on the frozen features")
-    S.title(bx, "Mass regression output")
-    S.letter_panels([ax, bx])
-    fig.text((left + (S.PRINT_W - left - 0.3) / 2) / S.PRINT_W, 0.15 / (fig.get_figheight() / S.CM), ACC_XLABEL,
-             ha="center", va="bottom", fontsize=S.LABEL_PT5)
-    ax.set_ylabel(r"Mass resolution $\sigma_r$ (%)", loc="center", fontsize=S.LABEL_PT5)
-    handles = [Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=S.GREY_DARK, markerfacecolor="white",
-                      label="MLP probe on the frozen features"),
-               Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=S.GREY_DARK, label="mass regression output"),
-               Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="soft-drop mass")]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3)
-    S.save(fig, path)
-
-
-# ------------------------------------------------------------------ Fig. E2: every row of Table 4, relative change
-# user 2026-12-13 (HANDOFF MASSDIFF): drawn from the committed copy of the build's CSV (v2_rev38.aux_rel_csv); where the
-# build has just written its own (the checkpoint render, the tests after test_v2_generation), the two must agree
-MASSDIFF_COPY = C.P.DATA / "stats" / "massdiff_rel.csv"
-MASSDIFF_BUILT = C.P.REPO / "paper/journal/v2/tables/massdiff_rel.csv"
-MASSDIFF_SETS = {"162 classes": "L162", "17 classes": "R16_Q1"}
-MASSDIFF_LIN = 1.0           # %: the axis is linear within +-1% and logarithmic beyond (mass resolution +26%, rows <1%)
-
-
-def massdiff_rows() -> list:
-    """The CSV's records in Table 4's order; FATAL if the build's fresh CSV and the committed copy differ in a cell. With
-    the present resonance study in (xbx_data.new) the build's own is drawn: the copy still holds the first study's rows
-    until the first render's file is committed over it."""
-    def data(p):
-        return [ln for ln in p.read_text().splitlines() if not ln.startswith("#")]
-    copy = data(MASSDIFF_COPY)
-    if MASSDIFF_BUILT.exists() and data(MASSDIFF_BUILT) != copy:
-        if not XD.new(C.P.DATA):
-            raise SystemExit(f"FATAL: {MASSDIFF_COPY} is stale: the build's {MASSDIFF_BUILT.name} differs; copy it over")
-        return list(csv.DictReader(data(MASSDIFF_BUILT)))
-    return list(csv.DictReader(copy))
-
-
-def _massdiff_label(row: str) -> str:
-    """Table 4's row name (LaTeX) as matplotlib draws it: \\% stays only inside math."""
-    parts = row.replace(r"\FtSizeESix{}", "$10^6$").split("$")
-    return "$".join(s if k % 2 else s.replace(r"\%", "%") for k, s in enumerate(parts))
-
-
-def draw_figE2_massdiff(path: pathlib.Path) -> None:
-    """Fig. E2 (user 2026-12-13; two panels, HANDOFF FIGFIX 14 Dec): every row of Table 4 in its order, grouped by task,
-    as the relative change with the mass regression in percent of the value without it, positive = better (the CSV's
-    sign); (a) 162 and (b) 17 classes side by side, rows shared (named left of (a) only), one marker per row in the
-    panel's colour, filled where resolved, open where not; bars the combined standard deviation of Table E2 over the
-    value without (the user's rule for this figure, not a spread over runs); a zero line; the axis linear within
-    +-MASSDIFF_LIN % (shaded, marked "linear") and logarithmic beyond, the same symmetric range in both panels, out
-    to the decade past every bar end, ticks at the decades (+-30 labels would overlap +-10 at this width)."""
-    recs = massdiff_rows()
-    lines, ys, group = [], {}, None        # lines: (y, text, a group heading or not); ys: each row's y
-    for r in recs:
-        if r["group"] != group:
-            group = r["group"]
-            lines.append((len(lines), group, True))
-        if (group, r["row"]) not in ys:
-            ys[(group, r["row"])] = len(lines)
-            lines.append((len(lines), _massdiff_label(r["row"]), False))
-    y = len(lines)
-    step, top, w, gap, left = 0.42, 1.25, 4.1, 0.7, 5.8      # gap: (a)'s 100 clear of (b)'s -100
-    h = step * y
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.2)
-    end = max(abs(float(r["rel_pct"])) + float(r["rel_sd_pct"]) for r in recs)
-    edge = 10.0 ** math.ceil(math.log10(1.2 * end))     # FIGFIX: the decade past every bar end, symmetric
-    xlim = (-edge, edge)
-    axes = []
-    for j, (name, net) in enumerate(MASSDIFF_SETS.items()):
-        ax = S.axes_cm(fig, left + j * (w + gap), top, w, h)
-        ax.set_xscale("symlog", linthresh=MASSDIFF_LIN, linscale=1.0)
-        ax.axvspan(-MASSDIFF_LIN, MASSDIFF_LIN, color=S.GREY_LIGHT, alpha=0.45, linewidth=0, zorder=0.5)
-        shade = 0.55 + 0.45 * np.array(matplotlib.colors.to_rgb(S.GREY_LIGHT))      # the shading over white
-        ax.text(0.0, -0.45, "linear", ha="center", va="top", fontsize=S.TICK_PT5, color=S.GREY_DARK, zorder=1.6,
-                bbox=dict(facecolor=shade, edgecolor="none", pad=0.6))
-        ax.axvline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=1.5)
-        for r in recs:
-            if r["label_set"] != name:
-                continue
-            x, sd, yy = float(r["rel_pct"]), float(r["rel_sd_pct"]), ys[(r["group"], r["row"])]
-            ax.errorbar(x, yy, xerr=sd, fmt="none", ecolor=S.SERIES[net], elinewidth=BAR, capsize=0.0, zorder=2.5)
-            ax.plot([x], [yy], linestyle="none", marker="o", markersize=PT_DOT, markeredgecolor=S.SERIES[net],
-                    markeredgewidth=0.9, markerfacecolor=S.SERIES[net] if r["resolved"] == "True" else "white",
-                    zorder=2.7)
-        ax.set_xlim(*xlim)
-        ticks = [0.0] + [s_ * 10.0 ** k for k in range(round(math.log10(edge)) + 1) for s_ in (-1, 1)]
-        ax.xaxis.set_major_locator(ticker.FixedLocator(sorted(ticks)))
-        ax.xaxis.set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:g}".replace("-", "−")))
-        ax.xaxis.set_minor_locator(ticker.NullLocator())
-        ax.xaxis.grid(True, which="major", linestyle="--", linewidth=0.4)
-        ax.set_axisbelow(True)
-        ax.set_ylim(y - 0.5, -0.5)
-        ax.yaxis.set_major_locator(ticker.NullLocator())
-        ax.yaxis.set_minor_locator(ticker.NullLocator())
-        for yy, _, head in lines[1:]:
-            if head:
-                ax.axhline(yy - 0.5, color=S.GREY_MID, linewidth=0.5, zorder=0.6)
-        ax.tick_params(axis="x", labelsize=S.TICK_PT5)
-        ax.set_title(name, fontsize=S.TITLE_PT5, pad=4.0, color=S.SERIES[net])
-        axes.append(ax)
-    to = matplotlib.transforms.blended_transform_factory(fig.transFigure, axes[0].transData)
-    for yy, text, head in lines:
-        axes[0].text((0.25 if head else 0.55) / S.PRINT_W, yy, text, transform=to, ha="left", va="center",
-                     fontsize=S.TICK_PT5, style="italic" if head else "normal")
-    fig.text((left + w + gap / 2) / S.PRINT_W, 0.15 * S.CM / fig.get_figheight(),
-             "Change with the mass regression (%), positive is better", ha="center", va="bottom",
-             fontsize=S.LABEL_PT5)
-    S.letter_panels(axes)
-    grey = S.GREY_DARK
-    handles = [Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=grey, label="significant"),
-               Line2D([], [], linestyle="none", marker="o", markersize=PT_DOT, color=grey, markerfacecolor="white",
-                      label="not significant")]   # RWFIGS (5): no "resolved"
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=2)
-    S.save(fig, path)
-
-
-# ------------------------------------------------------------------ Fig. 8: JetClass class by class
-JC1_RECALL = (("probe_jc1.json", "linear probe", False), ("ft_jc1_N1000000.json", "fine-tuned", True))
-JC1_ARM = "R16_Q1"           # coordinator 2026-12-11: 17 against 188 classes only, as table perclass_jc1
-JC1_XLABEL = "Recall, 17 minus 188 classes (points)"
-JC1_TITLES = ("Linear probe (frozen)", r"Fine-tuned ($10^6$ jets)")     # RWFFIGS 2: Fig. 5(c, d), as Fig. 4's rows
-JC1_OFFSET = 0.17            # rows: the probe above, fine-tuned below the class's line
-
-
-def jc1_recall_change(fname: str, arm: str = JC1_ARM) -> list:
-    """Per JetClass class, the runs of arm's recall less the 188-class run of the same seed, in points
-    (perclass_recall/<fname>, the files of table perclass_jc1; the build stops if their classes change)."""
-    doc = json.loads((C.P.DATA / "perclass_recall" / fname).read_text())
-    if doc["classes"] != list(S.JC1_CLASSES):
-        raise SystemExit(f"FATAL: perclass_recall/{fname}: classes {doc['classes']} are not {S.JC1_CLASSES}")
-    runs = M._pooled(C.RUNS)
-    ref = {_seed(m): m for m in runs["L188"]}
-    rec = {m: PERCENT * np.asarray(d["recall"], float) for m, d in doc["models"].items()}
-    per = np.array([rec[m] - rec[ref[_seed(m)]] for m in runs[arm]])
-    return [list(per[:, c]) for c in range(len(S.JC1_CLASSES))]
-
-
-def draw_fig8_jetclass(path: pathlib.Path) -> None:
-    """Fig. 8 (coordinator 2026-12-11): each JetClass class's recall under the 17-class model less under the 188-class
-    one, a linear probe on the frozen features (open) and fine-tuned on 10^6 jets (filled), mean +- SD over the seeds
-    of the paired change; a line at zero; one legend above."""
-    w, h, left, top = 7.6, 7.2, 4.6, 1.0      # centred with its class names
-    fig = S.figure_cm(S.PRINT_W, top + h + 1.2)
-    ax = S.axes_cm(fig, left, top, w, h)
-    S.fig_legend(fig, _recall_panel(ax), top_cm=S.LEGEND_TOP, ncol=2)
-    S.save(fig, path)
-
-
-def _recall_panel(ax, size: float = PT_DOT, modes: tuple = JC1_RECALL, xlabel: bool = True,
-                  caps: float = 0.0) -> list:
-    """Fig. 8's panel on ax: per JetClass class the paired recall change, 17 minus 188 classes, for each read-out in
-    modes: linear probe (open, above the class's line) and fine-tuned (filled, below), or one read-out on the line (rule
-    i, Fig. 5(c, d)); mean +- SD over seeds; a line at zero. Returns the legend keys."""
-    S.fine_grid(ax)
-    ax.axvline(0.0, color=S.SERIES["L188"], linewidth=S.LW_THIN, zorder=1.5)
-    colour = S.SERIES[JC1_ARM]
-    handles = []
-    for k, (fname, name, filled) in enumerate(modes):
-        for c, runs in enumerate(jc1_recall_change(fname)):
-            _bar(ax, runs, c + (k - 0.5) * 2 * JC1_OFFSET * (len(modes) > 1), colour, filled=filled,
-                 marker=S.MARKERS[JC1_ARM], size=size, caps=caps)
-        handles.append(Line2D([], [], linestyle="none", marker=S.MARKERS[JC1_ARM], markersize=size, color=colour,
-                              markerfacecolor=colour if filled else "white", label=name))
-    ax.set_ylim(len(S.JC1_CLASSES) - 0.5, -0.5)
-    ax.yaxis.set_major_locator(ticker.FixedLocator(range(len(S.JC1_CLASSES))))
-    ax.yaxis.set_major_formatter(ticker.FixedFormatter([S.JC1_TEX[c] for c in S.JC1_CLASSES]))
-    ax.yaxis.set_minor_locator(ticker.NullLocator())
-    ax.tick_params(axis="y", which="both", length=0, labelsize=S.TICK_PT5)
-    ax.xaxis.set_major_locator(ticker.MaxNLocator(nbins=6, steps=[1, 2, 5, 10]))
-    if xlabel:
-        ax.set_xlabel(JC1_XLABEL, loc="center", fontsize=S.LABEL_PT5)
-    return handles
-
-
-# ------------------------------------------------------------------ Fig. 4: the resonance benchmark
-def draw_fig7_resonance(path: pathlib.Path) -> None:
-    """Signal efficiency against background efficiency (both logarithmic) of X->bb and X->bs, from the curves of
-    gallery_physics._xbx_series: the classifier on the frozen features of the four nested label sets, each curve the
-    mean over runs with a band of their SD (ledger 37, 1.4). Under each panel the ratio to the 188-class mean on a
-    linear scale, its band each curve's SD over the 188-class mean; a thin grey line at 1% background efficiency; the
-    legend in a row above (coordinator 2026-12-11)."""
-    fig, grid, rgrid = S.grid_cm(1, 2, w=6.1, aspect=XBX_ASPECT, ratio=1.0, top=1.8, left=1.25, wgap=1.45,
-                                 bottom=1.15)
-    axes = list(grid[0])
-    S.fig_legend(fig, _resonance(axes, list(rgrid[0])), top_cm=S.LEGEND_TOP, ncol=3)
-    S.save(fig, path)
-
-
-def _resonance(axes: list, raxes: list) -> list:
-    """Fig. 7's two panels and their ratio panels on the given axes (X->bb, X->bs); returns the legend keys."""
-    XR = C.P._xr()
-    panels = [PH._xbx_series(XR, sig, XBX_NETS, PH.CLASSIFIER, False, False) for sig, _ in XR.SIGNALS]
-    low, xs, rlo = [], [], []
-    for ax, rx, series in zip(axes, raxes, panels):
-        rx.set_label(RATIO_LABEL)
-        curves = {}
-        for key, label, style, rs in series:
-            x, y, _ = C.P.xbx_curves(M, rs)
-            curves[key] = (x, y * np.sqrt(x))                 # each run's signal efficiency at x
-        ref_x, ref_eff = curves["L188"]
-        for key, label, style, _ in reversed(series):
-            x, eff = curves[key]
-            look = {**style, "linewidth": S.LW_CURVE, "linestyle": CURVE_LS[key]}
-            m, s = _band(ax, x, eff.T, style["color"], line={**look, "label": label})
-            low.append(float(np.min(m - s)))
-            xs += [float(np.min(x)), float(np.max(x))]
-            common, i, j = np.intersect1d(np.round(x, 12), np.round(ref_x, 12), return_indices=True)
-            r, rs_ = _band(rx, common, eff[:, i].T, style["color"], ref_at=ref_eff[:, j].T,
-                           line=look)
-            rlo += list(r - rs_) + list(r + rs_)
-        for a in (ax, rx):
-            a.axvline(1e-2, **CURVE_REFERENCE, zorder=1.5)
-        rx.axhline(1.0, color="#000000", linewidth=S.LW_THIN, zorder=1.4)
-    for ax, rx, what in zip(axes, raxes, (r"$X\rightarrow b\bar{b}$", r"$X\rightarrow bs$")):
-        S.fine_grid(ax)
-        S.fine_grid(rx)
-        ax.set_xlim(min(xs) / 1.3, max(xs) * 1.3)
-        ax.set_yscale("log")
-        ax.set_ylim(min(v for v in low if v > 0) / 1.2, 1.25)
-        S.log_axis(ax, "x")
-        S.log_axis(ax, "y", fine=True)
-        S.clear_edge_labels(ax, low=True)            # its lowest label clear of the ratio panel under it
-        S.title(ax, what)
-        S.labels(ax, ylabel=S.X_EPS)
-        S.labels(rx, xlabel=X_EPS_B, ylabel=PAIR_RLABEL)
-        rx.tick_params(labelbottom=True)
-    v = np.array([x for x in rlo if np.isfinite(x)] + [1.0])
-    d = 0.08 * (v.max() - v.min())
-    for rx in raxes:
-        rx.set_ylim(v.min() - d, v.max() + d)
-        rx.yaxis.set_major_locator(ticker.MaxNLocator(nbins=3, steps=[1, 2, 2.5, 5, 10]))
-        S.clear_edge_labels(rx, high=True)
-    S.letter_panels(axes)
-    hs, ls = axes[0].get_legend_handles_labels()
-    order = [ls.index(S.LEGEND[n]) for n in XBX_NETS]
-    return [Line2D([], [], color=hs[i].get_color(), linestyle=CURVE_LS[n], linewidth=S.LW_CURVE, label=ls[i])
-            for n, i in zip(XBX_NETS, order)]
 
 
 # ------------------------------------------------------------------ Fig. 5: against training size
@@ -1197,9 +480,6 @@ SIZE_LOWER_Y = "Label set minus\n188 classes (points)"    # ledger 36; RWD2FIGS:
 SIZE_X_END = 1.5             # ledger 37, part 3: the x axis ends just past the largest training set (RWCFIGS: 1.3 ->
                              # 1.5, room for the dodged markers, SIZE_DODGE_CM)
 SIZE_SETS = ("L188", "L162", "R42_Q1", "R16_Q1")     # coordinator 2026-12-11: the nested sets only
-SIZE_TASKS = (("JetClass-II", "JetClass-II"), ("JetClass", "JetClass"))
-SCRATCH_LS = "--"            # trained from scratch grey dashed, as in Fig. 2
-SIZE_LEGEND_TOP = S.LEGEND_TOP + 0.45 * 2 + 0.6     # cm above the panels: the legend's two rows
 
 
 # HANDOFF SIZEFIGS (13 Dec): fine-tuning at every JetClass-II and JetClass size, the kept sizes (10^4, 10^6) from
@@ -1283,11 +563,6 @@ def ft_size_runs(task: str) -> tuple:
     return out, final
 
 
-def _size_nets() -> tuple:
-    """Fig. 4's pretrained curves: the nested sets and, when it is shown, the self-supervised model."""
-    return SIZE_SETS + ((SS.SSL,) if ssl_runs() else ())
-
-
 def _single_ok(runs) -> None:
     if len(runs) < 2 and not sizes_preview():
         raise SystemExit(f"FATAL: a point of {len(runs)} run(s) outside a draft ({SIZES_PREVIEW_ENV}=1)")
@@ -1310,133 +585,7 @@ def _size_curve(ax, by_n: dict, colour: str, look: dict) -> None:
             **{k: v for k, v in look.items() if k.startswith("marker") or k == "color"})
 
 
-def _draft_stamp(fig, stem: str) -> None:
-    fig.text(0.5, 0.5, DRAFT, ha="center", va="center", rotation=30, fontsize=72, color="#D55E00", alpha=0.18,
-             gid=DRAFT)
-    print(f"DRAFT FIGURE: {stem} (seed 1 where a row is not settled; {SIZES_PREVIEW_ENV}=1)")
-
-
 SIZE_YPAD = 1.0              # blind read 2, A28: pt added to the upper panels' y-label pad (2 puts Fig. C8(b)'s into (a))
-# blind read 1, A35 / 2, A28: the lower panels' markers and SD bars dodged in x between sets; HANDOFF RWCFIGS (user RW-C
-# 5): by SIZE_DODGE_CM in print (it was +-5% in x, about 0.06 cm, and the bars at one size overlapped)
-SIZE_DODGE_CM = 0.13        # neighbours' markers (0.12 cm) apart, the outer one inside SIZE_X_END's margin
-
-
-def size_dodge(rx) -> float:
-    """The factor in x that moves a marker SIZE_DODGE_CM in print on rx's log x axis (its range set)."""
-    lo, hi = rx.get_xlim()
-    return 10 ** (SIZE_DODGE_CM * math.log10(hi / lo) / (rx.get_position().width * rx.figure.get_figwidth() / S.CM))
-
-
-def _dodged_diffs(rx, runs_at: dict, net: str, filled: bool = True, j: float | None = None) -> None:
-    """A label set's difference in a lower panel: at each training size {n: the runs}, the mean as its marker with an
-    SD bar (_bar), dodged by SIZE_DODGE_CM in x (j; by default 162, 43, 17 classes at -1, 0, +1), joined by the means;
-    open markers for the linear probe (filled False). A draft's single run is its marker alone."""
-    j = SIZE_SETS.index(net) - 2 if j is None else j
-    ns = sorted(runs_at)
-    xs = [n * size_dodge(rx) ** j for n in ns]
-    for n in ns:
-        _single_ok(runs_at[n])
-    means = [_bar(rx, x_, runs_at[n] if len(runs_at[n]) > 1 else runs_at[n][0], S.SERIES[net], filled=filled,
-                  marker=S.MARKERS[net], size=G.MARKER + 0.5, z=2.7)[1] for x_, n in zip(xs, ns)]
-    rx.plot(xs, means, color=S.SERIES[net], linewidth=S.LW_CURVE, zorder=2.5)
-
-
-def _diff_band(rx, runs_at: dict, net: str) -> None:
-    """A label set's difference in a lower panel (RWGFIGS 3, rule i): at each training size {n: the runs}, the mean as a
-    solid line in the set's colour, as its upper curve (-ca 17 Dec), with a band of the runs' SD; no markers, no dodge.
-    A set read at one size alone is its marker with an SD bar."""
-    ns = sorted(runs_at)
-    if len(ns) == 1:
-        return _dodged_diffs(rx, runs_at, net, j=0)
-    for n in ns:
-        _single_ok(runs_at[n])
-    _band(rx, ns, [runs_at[n] for n in ns], S.SERIES[net],
-          line={"color": S.SERIES[net], "linestyle": "-", "linewidth": S.LW_CURVE, "zorder": 2.5})
-
-
-def _ft_look(net: str, dashed: bool = False, open_: bool = False) -> dict:
-    """A size curve's look: filled markers (fine-tuned), open with open_ (a linear probe; rule i)."""
-    base = net.removesuffix("_MASS")
-    return {"color": S.SERIES[base], "linestyle": "--" if dashed else "-", "linewidth": S.LW_CURVE,
-            "marker": S.MARKERS[base], "markersize": (G.MARKER + 0.5) * (S.STAR_SCALE if S.MARKERS[base] == "*" else 1.0),
-            "markeredgecolor": S.SERIES[base],
-            "markeredgewidth": 0.9, "markerfacecolor": "white" if open_ else S.SERIES[base], "zorder": 2.6}
-
-
-def draw_fig9_size(path: pathlib.Path) -> None:
-    """Fig. 5 (HANDOFF SIZEFIGS): fine-tuned accuracy on JetClass-II and JetClass against the number of training jets,
-    every size (ft_size_runs), the four nested sets and the network trained from scratch (grey, dashed), each the mean
-    over runs with a band of their SD; under each panel each label set's difference to 188 classes, paired by seed,
-    mean +- SD; one legend above both panels. No linear probes, no random grouping."""
-    w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
-    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.0)
-    axes, final = _ft_size_panels(fig, top, w, h, lh)
-    S.fig_legend(fig, _ft_size_keys(), top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
-    S.letter_panels(axes)
-    if not final:
-        _draft_stamp(fig, pathlib.Path(path).stem)
-    S.save(fig, path)
-
-
-def _ft_size_panels(fig, top: float, w: float, h: float, lh: float, left: float = G.SIZE_LEFT,
-                    tasks: tuple = SIZE_TASKS, gap: float = G.SIZE_WGAP) -> tuple:
-    """Fig. 9's two panels (JetClass-II, JetClass) with their lower panels, top cm from the figure's top; returns
-    (the upper axes, final)."""
-    axes, final, nets = [], True, _size_nets()
-    for k, (task, title) in enumerate(tasks):
-        by_net, ok = ft_size_runs(task)
-        final &= ok
-        ns = sorted({n for net in (*SIZE_SETS, "SCRATCH") for n in by_net[net]})     # every size drawn
-        ax, rx = _size_axes(fig, left + k * (w + gap), top, w, h, lh, title,
-                            (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), k == 0)
-        axes.append(ax)
-        _size_curve(ax, by_net["SCRATCH"], S.GREY_DARK, {"color": S.GREY_DARK, "linestyle": SCRATCH_LS,
-                                                         "linewidth": S.LW_CURVE, "marker": "X",
-                                                         "markersize": G.MARKER})
-        for net in reversed(nets):
-            _size_curve(ax, by_net[net], S.SERIES[net], _ft_look(net))
-            if net != "L188":            # RWGFIGS 3 (rule i): a line in the set's style with its SD band, no dodge
-                _diff_band(rx, paired_diffs(by_net, net), net)
-        rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
-        _size_ylims(ax, rx)
-    return axes, final
-
-
-def _ft_size_keys() -> list:
-    handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n],
-                      markersize=(G.MARKER + 0.5) * (S.STAR_SCALE if S.MARKERS[n] == "*" else 1.0),
-                      label=S.LEGEND[n]) for n in _size_nets()]
-    return handles + [Line2D([], [], color=S.GREY_DARK, linestyle=SCRATCH_LS, marker="X", markersize=G.MARKER,
-                             linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-
-
-# ------------------------------------------------------------------ Fig. E4: linear probes against training size
-# HANDOFF SIZEFIGS (13 Dec): experiments/EVAL/probe_scaling.py, 10^2 to 10^6 jets in half decades (top and q/g also at
-# their full training sets, Table 2's fits); Fig. 5's layout, two rows of two panels
-PROBE_SCALING = C.P.DATA / "probe_scaling"
-PROBE_TASKS = (("jc2bal", "JetClass-II, 188 classes"), ("jc1", "JetClass, 10 classes"), ("top", "Top tagging"),
-               ("qg", "Quark–gluon discrimination"))
-SIZE_ROW_GAP = 1.55          # cm between a row's lower panel and the next row's title: the x label and tick labels
-
-
-def probe_scaling_runs(task: str, nets: tuple = SIZE_SETS) -> dict:
-    """{label set: {n_train: {run: accuracy (%)}}} of the linear probes on task; FATAL if a run's file is missing, a fit
-    did not converge, or the runs do not share their training sizes (nothing is dropped)."""
-    runs, out, sizes = M._pooled(C.RUNS), {}, None
-    for net in nets:
-        for m in runs[net]:
-            cells = json.loads((PROBE_SCALING / f"{m}.json").read_text())["cells"][task]
-            if [n for n, c in cells.items() if not c["converged"]]:
-                raise SystemExit(f"FATAL: {m} {task}: probe fits that did not converge")
-            ns = sorted(int(n) for n in cells)
-            if sizes is not None and ns != sizes:
-                raise SystemExit(f"FATAL: {m} {task}: sizes {ns}, the other runs {sizes}")
-            sizes = ns
-            for n in ns:
-                out.setdefault(net, {}).setdefault(n, {})[m] = PERCENT * cells[str(n)]["accuracy"]
-    return out
 
 
 def paired_diffs(by_net: dict, net: str, ref: str = "L188") -> dict:
@@ -1487,234 +636,8 @@ def _size_ylims(ax, rx) -> None:
     rx.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, i, f=edge: f(v, i).replace("-", "\N{MINUS SIGN}")))
 
 
-def draw_figE4_probe_scaling(path: pathlib.Path) -> None:
-    """Fig. E4 (HANDOFF SIZEFIGS): linear-probe accuracy against the number of training jets on JetClass-II (188
-    classes), JetClass, top tagging and quark-gluon discrimination, the four nested sets, mean over the pretraining
-    runs with a band of their SD; under each panel each set's difference to 188 classes paired by seed as a line with an
-    SD band (RWGFIGS 3, rule i); one legend above."""
-    left = G.SIZE_LEFT + 0.25                       # RWD2FIGS: the lower y label's 9-pt ticks inside the page
-    w = (S.PRINT_W - left - G.SIZE_WGAP - G.SIZE_RIGHT) / 2
-    h = G.SIZE_ASPECT * w
-    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP + 0.95
-    cell = h + 0.1 + lh + SIZE_ROW_GAP
-    fig = S.figure_cm(S.PRINT_W, top + 2 * cell - SIZE_ROW_GAP + 1.0)
-    axes = []
-    for k, (task, title) in enumerate(PROBE_TASKS):
-        by_net = probe_scaling_runs(task)
-        ns = sorted(by_net["L188"])
-        ax, rx = _size_axes(fig, left + (k % 2) * (w + G.SIZE_WGAP), top + (k // 2) * cell, w, h, lh, title,
-                            (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), k % 2 == 0)
-        axes.append(ax)
-        for net in reversed(SIZE_SETS):
-            look = {"color": S.SERIES[net], "linestyle": "-", "linewidth": S.LW_CURVE, "marker": S.MARKERS[net],
-                    "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[net], "markeredgewidth": 0.9,
-                    "markerfacecolor": "white", "zorder": 2.5}
-            _band(ax, ns, [list(by_net[net][n].values()) for n in ns], S.SERIES[net], line=look)
-            if net != "L188":
-                _diff_band(rx, paired_diffs(by_net, net), net)       # RWGFIGS 3 (rule i), as Fig. 4
-        rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
-        _size_ylims(ax, rx)
-    handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
-                      markersize=G.MARKER + 0.5, markerfacecolor="white", label=S.LEGEND[n]) for n in SIZE_SETS]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6, title=ROWS_HEADING,
-                 title_fontproperties={"weight": "bold", "size": S.LEGEND_PT5})
-    _heading(fig, SIZE_LEGEND_TOP - 0.1, "Linear probe on the frozen network, trained on labeled jets of")
-    for a in fig.axes:
-        if a.get_xlabel() == G.X_JETS:
-            a.xaxis.label.set_text("Number of labeled jets")
-    S.letter_panels(axes)
-    S.save(fig, path)
-
-
 # ------------------------------------------------------------------ Fig. E3: with and without the mass regression
 E3_MASS = ("L162_MASS", "R16_Q1_MASS")
-E3_ROWS = ("fine-tuned", "linear probe")
-E3_LOWER_Y = "With minus\nwithout (points)"
-PROBE_OF = {"JetClass-II": "jc2bal", "JetClass": "jc1"}       # the probe-scaling task of a fine-tuning task
-
-
-def ft_test_jets(task: str) -> int:
-    """The test jets of every fine-tuned cell of task (the rows' read-out: one number, FATAL otherwise; the kept sizes'
-    cells, budget/fixed_metrics.json, have the same)."""
-    BF, t = M._rate_builder(), FT_TASKS[task]
-    rows, _ = _readout(SIZES_METRICS)
-    got = {rows[_cell_key(c)]["n_jets"] for c in BF.sizes_row_cells() if c["task"] == t and _cell_key(c) in rows}
-    if len(got) != 1:
-        raise SystemExit(f"FATAL: {task}: fine-tuned cells tested on {sorted(got)} jets, not one test set")
-    return got.pop()
-
-
-def probe_test_jets(task: str) -> int:
-    """The test jets of the probes' binomial term, as the build's (v2_sizes._probe_sides)."""
-    if task == "jc2bal":
-        return json.loads((VS.JC2BAL / "manifest.json").read_text())["outputs"]["test.parquet"]["rows"]
-    return VS.JC1_PROBE_TEST
-
-
-E3_E2_N = 1_000_000          # the size of Table E2's rows (massdiff_rel.csv): their paired test-jet bootstrap, rule L3
-E3_E2_KEY = {("fine-tuned", "JetClass-II"): "FtJcTwo", ("fine-tuned", "JetClass"): "FtJcOne",
-             ("linear probe", "JetClass-II"): "LpJcTwo", ("linear probe", "JetClass"): "LpJcOne"}
-
-
-def mass_tests(by_net: dict, net: str, n_test: int, e2_key: str) -> dict:
-    """HANDOFF E3LOWER (as Table E2): {n_train: (delta, sigma)} of net with the mass regression less net without, the
-    mean of the runs with less the mean of those without, in points. At E3_E2_N, Table E2's own delta and sigma (row
-    e2_key of massdiff_rows: the stored paired bootstrap; FATAL if its delta is not this one); at every other size,
-    where no paired bootstrap is stored, the build's unpaired substitute (v2_sizes.side, test: each side's run
-    variance plus its binomial term on n_test jets; DECISIONS SC-2)."""
-    def recs(runs):
-        return {m: {"accuracy": v / PERCENT} for m, v in runs.items()}
-    out = {n: VS.test(VS.side(recs(by_net[f"{net}_MASS"][n]), n_test), VS.side(recs(by_net[net][n]), n_test))
-           for n in sorted(by_net[net])}
-    name = {v: k for k, v in MASSDIFF_SETS.items()}[net]
-    row = next(r for r in massdiff_rows() if r["key"] == e2_key and r["label_set"] == name)
-    if abs(float(row["delta"]) - out[E3_E2_N][0]) > 1e-3:
-        raise SystemExit(f"FATAL: {e2_key} {name}: Table E2's delta {row['delta']}, the runs' {out[E3_E2_N][0]:.4f}")
-    out[E3_E2_N] = (float(row["delta"]), float(row["sigma"]))
-    return out
-
-
-def _test_band(rx, tests: dict, net: str) -> None:
-    """A lower panel's tests (mass_tests; RWGFIGS, rule i): delta at each training size as a solid line in the set's
-    colour with a band of the build's test sigma (TEST_BARS of tests/test_v2_error_bars.py); no markers, no dodge."""
-    ns = list(tests)                                  # mass_tests' sizes, in order
-    lo = [tests[n][0] - tests[n][1] for n in tests]
-    hi = [tests[n][0] + tests[n][1] for n in tests]
-    rx.fill_between(ns, y1=lo, y2=hi, color=S.SERIES[net], alpha=L.BAND, linewidth=0, zorder=1.0)
-    rx.plot(ns, [tests[n][0] for n in tests], color=S.SERIES[net], linestyle="-", linewidth=S.LW_CURVE, zorder=2.4)
-
-
-def draw_figE3_mass_size(path: pathlib.Path) -> None:
-    """Fig. E3 (HANDOFF SIZEFIGS): JetClass-II and JetClass accuracy against the number of training jets for 162 and
-    17 classes without (solid) and with the mass regression (dashed, the same colour, as Fig. B1), fine-tuned
-    (ft_size_runs) above, the linear probe (probe_scaling) below, mean over the three runs without and the two with;
-    under each panel the build's test of with less without (mass_tests, HANDOFF E3LOWER: difference of the means,
-    combined SD, Table E2's at 10^6) as a solid line with a band of that sigma (_test_band; RWGFIGS, rule i: no markers,
-    no dodge); RWFFIGS 4: the linear-probe rows' markers open, the fine-tuned rows' filled."""
-    w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
-    lh, top = LOWER_OF_UPPER * h, SIZE_LEGEND_TOP
-    cell = h + 0.1 + lh + SIZE_ROW_GAP
-    fig = S.figure_cm(S.PRINT_W, top + 2 * cell - SIZE_ROW_GAP + 1.0)
-    axes, final = [], True
-    nets = ("L162", "R16_Q1")
-    for r, mode in enumerate(E3_ROWS):
-        for k, (task, name) in enumerate(SIZE_TASKS):
-            if mode == "fine-tuned":
-                by_net, ok = ft_size_runs(task)
-                final &= ok
-                n_test = ft_test_jets(task)
-            else:
-                by_net = probe_scaling_runs(PROBE_OF[task], nets + E3_MASS)
-                n_test = probe_test_jets(PROBE_OF[task])
-            ns = sorted({n for net in nets + E3_MASS for n in by_net[net]})               # every size drawn
-            ax, rx = _size_axes(fig, G.SIZE_LEFT + k * (w + G.SIZE_WGAP), top + r * cell, w, h, lh,
-                                f"{name}, {mode}", (ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END), False)
-            if k == 0:
-                S.labels(rx, None, E3_LOWER_Y)
-            axes.append(ax)
-            for net in nets:
-                for m, dashed in ((net, False), (f"{net}_MASS", True)):
-                    _size_curve(ax, by_net[m], S.SERIES[net], _ft_look(m, dashed, open_=mode == "linear probe"))
-                _test_band(rx, mass_tests(by_net, net, n_test, E3_E2_KEY[(mode, task)]), net)   # rule i
-            rx.axhline(0.0, color=S.GREY_DARK, linewidth=S.LW_THIN, zorder=2.0)
-            _size_ylims(ax, rx)
-    handles = [Line2D([], [], color=S.SERIES[n], linestyle="-", linewidth=S.LW_CURVE, marker=S.MARKERS[n],
-                      markersize=G.MARKER + 0.5, label=S.LEGEND[n]) for n in nets]
-    handles += [Line2D([], [], color=S.GREY_DARK, linestyle="-", linewidth=S.LW_CURVE, label="without mass target"),
-                Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE, label="with mass target")]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=4, handlelength=1.8, columnspacing=1.6, title=ROWS_HEADING,
-                 title_fontproperties={"weight": "bold", "size": S.LEGEND_PT5})
-    for a in fig.axes:
-        if a.get_xlabel() == G.X_JETS:
-            a.xaxis.label.set_text("Number of labeled jets")
-    S.letter_panels(axes)
-    if not final:
-        _draft_stamp(fig, pathlib.Path(path).stem)
-    S.save(fig, path)
-
-
-# ------------------------------------------------------------------ Fig. C8: top and quark/gluon against training size
-BENCH_TASKS = (("top", "Top tagging"), ("qg", "Quark–gluon discrimination"))
-BENCH_SHIFT = 0.25           # cm from the gap to the left margin: the lower axis labels are decimals ("−0.5")
-BENCH_LOWER_STEP = 0.25      # the lower panels' tick step: three or four labels over their half-point range
-BENCH_LOWER = 1.0            # the lower panel as tall as the upper (Fig. 5: LOWER_OF_UPPER): three overlapping bands
-
-
-def bench_runs(key: str, n: int, net: str) -> dict:
-    """{run: fine-tuned accuracy (%)} of a label set, or {seed: ...} trained from scratch, on n training jets: Table
-    1's source (G._ft_value, G._scratch_value: mlst_results._ft and summary_scratch, as tab:size reads them)."""
-    if net == "SCRATCH":
-        return {str(i): PERCENT * v for i, v in enumerate(G._scratch_value(key, n, key, "accuracy"))}
-    value = G._ft_value(key, n, key, "accuracy")
-    return {m: PERCENT * value(m) for m in M._pooled(C.RUNS)[net]}
-
-
-def bench_diff(key: str, n: int, net: str) -> list:
-    """The runs of a nested set's accuracy less the 188-class run of the same pretraining seed, in points."""
-    a, b = bench_runs(key, n, net), {_seed(m): v for m, v in bench_runs(key, n, "L188").items()}
-    if {_seed(m) for m in a} != set(b):
-        raise SystemExit(f"FATAL: {key} N={n}: the seeds of {net} and the 188-class model differ")
-    return [v - b[_seed(m)] for m, v in a.items()]
-
-
-def draw_figC8_benchmarks_size(path: pathlib.Path) -> None:
-    """Fig. C8 (coordinator 2026-12-12): fine-tuned accuracy on top tagging and quark-gluon discrimination against the
-    number of training jets, 10^3 to 10^5 with one fixed schedule (the full training sets, fine-tuned with ParT's
-    recipe, are in tab:size only), the layout of Fig. 5 (draw_fig9_size): the four nested sets and the network trained
-    from scratch (grey, dashed), mean +- SD over the seeds; under each panel the nested sets' difference to 188 classes
-    paired by seed, as markers with SD bars dodged by BENCH_DODGE in x and joined by their means (blind read 1, A35)."""
-    per = G.I["per"]
-    w, h = G.SIZE_W, G.SIZE_ASPECT * G.SIZE_W
-    lh, top = BENCH_LOWER * h, SIZE_LEGEND_TOP
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.0)
-    axes = []
-    for k, (key, title) in enumerate(BENCH_TASKS):
-        ns = sorted({n for init, by_n in per[key].items() if init != M.SCRATCH for n in by_n} - {M.FULL_N[key]})
-        x = G.SIZE_LEFT + BENCH_SHIFT + k * (w + G.SIZE_WGAP - BENCH_SHIFT)
-        ax = S.axes_cm(fig, x, top, w, h)
-        rx = S.axes_cm(fig, x, top + h + 0.1, w, lh, sharex=ax)
-        rx.set_label(RATIO_LABEL)
-        ax.tick_params(labelbottom=False)
-        axes.append(ax)
-        ax.set_xscale("log")
-        ax.set_xlim(ns[0] / G.SIZE_PAD, ns[-1] * SIZE_X_END)
-        rx.xaxis.set_major_formatter(ticker.FuncFormatter(S.pow10))
-        rx.xaxis.set_minor_formatter(ticker.NullFormatter())
-        S.title(ax, title)
-        S.labels(ax, ylabel="Accuracy (%)")
-        ax.yaxis.labelpad += SIZE_YPAD
-        S.labels(rx, G.X_JETS, SIZE_LOWER_Y if k == 0 else None)
-        for a in (ax, rx):
-            S.fine_grid(a)
-        _band(ax, ns, [list(bench_runs(key, n, "SCRATCH").values()) for n in ns], S.GREY_DARK,
-              line={"color": S.GREY_DARK, "linestyle": SCRATCH_LS, "linewidth": S.LW_CURVE, "marker": "X",
-                    "markersize": G.MARKER})
-        for net in reversed(SIZE_SETS):
-            look = {"color": S.SERIES[net], "linestyle": "-", "linewidth": S.LW_CURVE, "marker": S.MARKERS[net],
-                    "markersize": G.MARKER + 0.5, "markeredgecolor": S.SERIES[net], "markeredgewidth": 0.9,
-                    "markerfacecolor": S.SERIES[net], "zorder": 2.6}
-            _band(ax, ns, [list(bench_runs(key, n, net).values()) for n in ns], S.SERIES[net], line=look)
-            if net != "L188":            # A35: markers with SD bars, dodged, joined by their means; no bands
-                _dodged_diffs(rx, {n: bench_diff(key, n, net) for n in ns}, net)
-        rx.axhline(0.0, color=S.SERIES["L188"], linewidth=S.LW_CURVE, zorder=2.0)
-        S.data_ylim(ax)
-        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
-        S.clear_edge_labels(ax, high=True)      # blind read 2, A28: no label at the top, where the y label ends
-        S.data_ylim(rx, pad=0.12)
-        lo_, hi_ = rx.get_ylim()
-        span = hi_ - lo_
-        rx.set_ylim(min(lo_, -0.1 * span), max(hi_, 0.1 * span))
-        rx.yaxis.set_major_locator(ticker.MultipleLocator(BENCH_LOWER_STEP))
-        S.clear_edge_labels(rx, high=True)
-        edge = rx.yaxis.get_major_formatter()
-        rx.yaxis.set_major_formatter(ticker.FuncFormatter(lambda v, i, f=edge: f(v, i).replace("-", "\N{MINUS SIGN}")))
-    handles = [Line2D([], [], color=S.SERIES[n], linestyle="none", marker=S.MARKERS[n], markersize=G.MARKER + 0.5,
-                      label=S.LEGEND[n]) for n in SIZE_SETS]
-    handles += [Line2D([], [], color=S.GREY_DARK, linestyle=SCRATCH_LS, marker="X", markersize=G.MARKER,
-                       linewidth=S.LW_CURVE, label=S.LEGEND["SCRATCH"])]
-    S.fig_legend(fig, handles, top_cm=S.LEGEND_TOP, ncol=3, handlelength=1.8, columnspacing=1.6)
-    S.letter_panels(axes)
-    S.save(fig, path)
 
 
 # ------------------------------------------------------------------ Fig. C2
@@ -1825,166 +748,16 @@ def _log_ticks(ax, lo: float, hi: float, steps=(1, 2, 5)) -> None:
     ax.xaxis.set_minor_locator(ticker.NullLocator())
 
 
-# Fig. 2: when do the rankings disagree? Three aligned dot plots, rows the label sets, the random grouping apart.
-RANK_Y = (0.0, 1.0, 2.0, 3.0, 4.4)
-RANK_DIVIDER = 3.7
 RANK_ROWS = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes",
              "RAND": "17 classes (random)"}      # RW-E (b): the paper's names
 ROWS_HEADING = "Pretraining"        # over the row names of Figs. 2 and 5 and the legend of Fig. 4
-RANK_SSL_Y, RANK_SSL_DIVIDER = 5.8, 5.1       # the self-supervised model's row, when it is shown
 RANK_DOT, RANK_CAP = 5.0, 1.6
-BIG_LABEL = "Background rejection at 90% signal efficiency"
-BETTER = "higher is better"
-RANK_COLS = ((None, "Accuracy, 188 classes", f"Accuracy (%)\n{BETTER}"),          # RWGFIGS 2: (column key, heading, x label)
-             (BBCC, r"$X\to b\bar b$ against $X\to c\bar c$", f"{BIG_LABEL}\n{BETTER}, logarithmic scale"),
-             (QCD_B, r"QCD, $b$ against light", f"{BIG_LABEL}\n{BETTER}, logarithmic scale"))
-# (macro word, name, filled): one row of panels per readout (user 21 Dec)
-EFF_MODES = (("Lp", "Linear probe", False), ("Attn", "Attentive probe", False), ("Ft", "Fine-tuned", True))
-EFF_MACRO = {"L188": "Full", "L162": "Res", "R42_Q1": "Mid", "R16_Q1": "Coarse", "RAND": "Rand", "SCRATCH": "Scratch",
-             SS.SSL: "Ssl"}
-NUMBERS_BUILT = C.P.REPO / "paper/journal/v2/tables/numbers.tex"     # the build's macros, where it has just run
-
-
-def built_macros() -> dict:
-    """{macro: value} of the build's numbers.tex where the build has just written it (the checkpoint render, the
-    tests after the generation); {} otherwise (as MASSDIFF_BUILT)."""
-    if not NUMBERS_BUILT.exists():
-        return {}
-    return dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*?)\}", NUMBERS_BUILT.read_text()))
-
-
-def big_rejections() -> dict:
-    """{(mode, pair): {label set: each run's rejection}} on the large pair samples (v2_readouts.big_sets); FATAL unless
-    each mean +- SD is the build's macro and prints as the cell of the table tab:bigrejection."""
-    import v2_readouts as RO
-    ssl, out = ssl_runs(), {}
-    built, table = {**RO.big_pairs(C.P.DATA, ssl), **built_macros()}, RO.big_table(C.P.DATA, ssl)
-    word = {"Lp": "Lin"}
-    for mode, *_ in EFF_MODES:
-        w = word.get(mode, mode)
-        for p, pair in RO.BIG_PAIRS:
-            sets = RO.big_sets(C.P.DATA, pair, w, ssl)
-            for net, a in EFF_MACRO.items():
-                if a not in sets:
-                    continue
-                v = sets[a]["rejection"]
-                m, sd = mean_sd(v)
-                if RO.raw(m, sd) != built[f"VBig{w}{p}{a}"] or RO.big_cell(m, sd) not in table:
-                    raise SystemExit(f"FATAL: Fig. 2 {mode} {pair} {net}: {m:.4f} +- {sd:.4f}, the build's "
-                                     f"{built[f'VBig{w}{p}{a}']}")
-                out.setdefault((mode, pair), {})[net] = v
-    return out
-
-
-def rank_values() -> dict:
-    """{(mode, column): {label set: runs (%)}} for Fig. 2's grid: the accuracy on the 188 JetClass-II classes at 10^6
-    jets (accuracy_runs: Table 2, the attentive probe's own test accuracy; checked against the build's VLpJcTwo*,
-    VReadAttnAcc* and VFtJcTwo* where it has just run) and the background rejection at 90% signal efficiency of the
-    188-way scores for X->bb vs cc and QCD with b vs light on the large samples (big_rejections: the table
-    tab:bigrejection); the fine-tuned mode with the networks trained from scratch (SCRATCH)."""
-    acc, built = dict(accuracy_runs("JetClass-II")), built_macros()
-    attn, runs_of = SS.attn_accuracy(C.P.DATA), M._pooled(C.RUNS)
-    acc["attn"] = {net: [PERCENT * attn[m] for m in runs_of[net]] for net in NETS}
-    ssl = ssl_runs()
-    ft = SS.ssl_ft(M, C.P.DATA)["jc2"] if ssl else {}
-    out = big_rejections()
-    for mode, key, w in (("Lp", "probe", "LpJcTwo"), ("Attn", "attn", "ReadAttnAcc"), ("Ft", "ft", "FtJcTwo")):
-        out[(mode, None)] = dict(acc[key])
-        if mode == "Ft":
-            out[(mode, None)]["SCRATCH"] = acc["scratch"]
-        if ssl and mode != "Lp":
-            out[(mode, None)][SS.SSL] = [PERCENT * (attn[m] if mode == "Attn" else
-                                                    ft[m.removeprefix("mtx-")][1_000_000][0]["accuracy"]) for m in ssl]
-        for net, runs in out[(mode, None)].items():
-            want = built.get(f"VSslAcc{mode}" if net == SS.SSL else f"V{w}{EFF_MACRO[net]}")
-            if want is not None and f"{np.mean(runs):.1f}" != want:
-                raise SystemExit(f"FATAL: Fig. 2 {mode} {net}: {np.mean(runs):.1f}, the build's {want}")
-    return out
 
 
 def _rows_heading(fig, left: float, top: float) -> None:
     """ROWS_HEADING over the row names that end left cm from the figure's left edge, its top edge top cm from the top."""
     W, H = fig.get_figwidth() / S.CM, fig.get_figheight() / S.CM
     fig.text((left - 0.12) / W, 1 - top / H, ROWS_HEADING, ha="right", va="top", fontsize=S.LABEL_PT5, fontweight="bold")
-
-
-def _mode_grid(fig, left: float, top: float, w: float, unit: float, gap_c: float, gap_r: float, cols: tuple,
-               vals: dict) -> list:
-    """One row of panels per test (EFF_MODES), one column per (key, heading, x label) of cols, x shared within a
-    column (RWFFIGS, rule i): the linear probe on the class token and the attentive probe on the particle tokens of the
-    frozen networks (open), then fine-tuned on 10^6 jets (filled) with the networks trained from scratch as a dashed
-    line and band; rows as NETS, unit cm apart, names on the left column; every panel named after its test, the quantity
-    of a column in its heading; mean +- SD over runs of vals[(mode, key)]. The self-supervised model, when it is shown,
-    is one more row of the tests that measure it, so not of the linear probe on the class token, which it does not
-    train. Returns the axes, top row first."""
-    grid, ssl, H = [], bool(ssl_runs()), fig.get_figheight() / S.CM
-    marker, y0 = {**CURVE_MARKERS, SS.SSL: SSL_MARKER}, top
-    for r, (mode, name, filled) in enumerate(EFF_MODES):
-        own = ssl and mode != "Lp"
-        nets, ys = (NETS + (SS.SSL,), RANK_Y + (RANK_SSL_Y,)) if own else (NETS, RANK_Y)
-        row, h = [], unit * (ys[-1] + 1.2)
-        for c, (key, *_) in enumerate(cols):
-            ax = S.axes_cm(fig, left + c * (w + gap_c), y0, w, h,
-                           **({"sharex": grid[0][c]} if r else {}), **({"sharey": row[0]} if c else {}))
-            _rows(ax, [{**RANK_ROWS, SS.SSL: SS.SSL_LABEL}[n] for n in nets], ys)
-            for y in (RANK_DIVIDER, RANK_SSL_DIVIDER)[:1 + own]:
-                ax.axhline(y, color="0.45", linewidth=0.7, linestyle=":", zorder=0.6)
-            for y, net in zip(ys, nets):
-                _bar(ax, vals[(mode, key)][net], y, S.SERIES[net], filled=filled, marker=marker[net],
-                     caps=RANK_CAP, size=RANK_DOT * (0.9 if marker[net] == "D" else 1.0))
-            if mode == "Ft":
-                _hband(ax, vals[(mode, key)]["SCRATCH"], S.GREY_DARK, vertical=True)
-            if c:
-                ax.tick_params(axis="y", labelleft=False)
-            S.title(ax, name)
-            if r < len(EFF_MODES) - 1:         # x shared: the numbers under the last row only, clear of the letters
-                ax.tick_params(axis="x", labelbottom=False)
-            row.append(ax)
-        grid.append(row)
-        y0 += h + gap_r
-    for ax, (_, heading, _) in zip(grid[0], cols):
-        box = ax.get_position()
-        fig.text((box.x0 + box.x1) / 2, 1 - (top - 0.95) / H, heading, ha="center", va="top", fontsize=S.LABEL_PT5,
-                 fontweight="bold")
-    _rows_heading(fig, left, top - 0.95)
-    for c, (key, *_) in enumerate(cols):        # x shared within a column: every mean +- SD and the scratch band
-        ends = [m + k * sd for mode, *_ in EFF_MODES for v in vals[(mode, key)].values()
-                for m, sd in [mean_sd(v)] for k in (-1, 1)]
-        if key:                                  # a rejection: a log scale
-            pad = (max(ends) / min(ends)) ** 0.08
-            lo, hi = min(ends) / pad, max(ends) * pad
-            _log_ticks(grid[0][c], lo, hi, steps=(1, 2, 5) if hi / lo < 12 else (1, 3))      # labels apart at 9 pt
-            continue
-        pad = 0.08 * (max(ends) - min(ends))
-        grid[0][c].set_xlim(min(ends) - pad, max(ends) + pad)
-        grid[0][c].xaxis.set_major_locator(ticker.MaxNLocator(4, steps=[1, 2, 4, 10]))
-        grid[0][c].xaxis.set_minor_locator(ticker.NullLocator())
-    S.letter_panels([ax for row in grid for ax in row])
-    c = 0                                     # one x label under each run of columns that share it
-    while c < len(cols):
-        e = c
-        while e + 1 < len(cols) and cols[e + 1][2] == cols[c][2]:
-            e += 1
-        x0, x1 = grid[-1][c].get_position().x0, grid[-1][e].get_position().x1
-        fig.text((x0 + x1) / 2, 1 - (y0 - gap_r + 0.6) / H, cols[c][2], ha="center", va="top", fontsize=S.LABEL_PT5)
-        c = e + 1
-    return grid
-
-
-def draw_fig2_rankings(path: pathlib.Path) -> None:
-    """User 21 Dec: three rows, one per read-out (_mode_grid), x three columns: (a, d, g) accuracy on the 188 JetClass-II
-    classes (Tables 2 and C3), (b, e, h) X->bb vs cc and (c, f, i) QCD with b vs light, background rejection at 90%
-    signal efficiency of the 188-way scores on the large samples (tab:bigrejection), log scales; the linear and the
-    attentive probe (open), fine-tuned on 10^6 jets (filled) with trained from scratch; one x label per column under the
-    bottom row, (b) and (c)'s shared."""
-    left, w, gap_c, gap_r, top, unit = 3.3, 3.62, 0.3, 0.75, 1.9, 0.45      # top: the key and the columns' headings
-    ys = [RANK_SSL_Y if ssl_runs() and mode != "Lp" else RANK_Y[-1] for mode, *_ in EFF_MODES]
-    fig = S.figure_cm(S.PRINT_W, top + sum(unit * (y + 1.2) + gap_r for y in ys) - gap_r + 1.5)
-    _mode_grid(fig, left, top, w, unit, gap_c, gap_r, RANK_COLS, rank_values())
-    S.fig_legend(fig, [Line2D([], [], color=S.GREY_DARK, linestyle="--", linewidth=S.LW_CURVE,
-                              label=S.LEGEND["SCRATCH"] + " (g\N{EN DASH}i)")], top_cm=S.LEGEND_TOP, ncol=1,
-                 handlelength=1.8)
-    S.save(fig, path)
 
 
 # Fig. 3 (user RW-E): X->bb against X->cc for every pretraining label set, as Fig. 5(a, b): (a) the nested label sets
@@ -2023,14 +796,6 @@ def big_curves(readout: str) -> dict:
 
 NESTED_TITLE = "Pretrained with the nested label sets or the random groupings"
 BOUND_TITLE = "Pretrained with the flavor-boundary groupings of the four-quark decays (17 classes)"
-
-
-def draw_fig3_boundary(path: pathlib.Path) -> None:
-    """Fig. 3 (user 29 Dec): the 188-class scores on the large pair samples, as in Fig. 2 and the table tab:bigrejection:
-    columns the linear probe on the class token and the fine-tuned networks, (a, b) the nested label sets and the random
-    groupings, (c, d) the flavor-boundary groupings with 188 and 17 classes as thin references (_boundary)."""
-    tests = (("Linear probe", big_curves("linear")), ("Fine-tuned", big_curves("fine-tuned")))
-    _boundary(path, [(NESTED_TITLE, tests, NETS, ()), (BOUND_TITLE, tests, BOUND_NETS + BOUND_REFS, BOUND_REFS)])
 
 
 def draw_figC_labelcurves(path: pathlib.Path) -> None:
@@ -2081,134 +846,6 @@ def _boundary(path: pathlib.Path, rows: list) -> None:
     _start_at_188(fig)
     for a in axes + raxes:               # RWHFIGS (user RW-H): 90% signal efficiency, as Fig. 5's 1% guide
         a.axvline(0.9, **CURVE_REFERENCE, zorder=1.5)
-    S.save(fig, path)
-
-
-# Fig. 4: what changes after fine-tuning? Fig. 9's panels.
-FIG4_TASKS = (("JetClass-II", "JetClass-II, 188 classes"), ("JetClass", "JetClass, 10 classes"))
-FIG4_HEADING = "Fine-tuned, or trained from scratch, on labeled jets of"
-
-
-def draw_fig4_finetune(path: pathlib.Path) -> None:
-    """HANDOFF RWDFIGS 4, RWGFIGS 3: Fig. 9's fine-tuned accuracy on JetClass-II and JetClass against the number of
-    training jets with the difference to 188 classes of the same seed below (_ft_size_panels: lines with SD bands, rule
-    i); the heavy-flavor panels moved to Fig. 2 (RWGFIGS 2)."""
-    left = gap = G.SIZE_LEFT + 0.25                 # the lower y labels' 9-pt ticks: inside the page and the gap
-    w = (S.PRINT_W - left - gap - G.SIZE_RIGHT) / 2
-    h = G.SIZE_ASPECT * w
-    head = SIZE_LEGEND_TOP + 0.25                   # the heading's top, under the legend with its title
-    lh, top = 0.5 * h, head + 1.0                   # RW-D: compact difference panels
-    fig = S.figure_cm(S.PRINT_W, top + h + 0.1 + lh + 1.15)
-    axes, final = _ft_size_panels(fig, top, w, h, lh, left, FIG4_TASKS, gap)
-    _heading(fig, head, FIG4_HEADING, (left + w + gap / 2) / S.PRINT_W)
-    for ax in axes:
-        S.clear_edge_labels(ax, low=True)          # the lowest label clear of the lower panel
-    for a in fig.axes:
-        for ln in a.lines:                         # 162 classes dashed over 188, whose curve it follows
-            if ln.get_color() == S.SERIES["L162"] and len(ln.get_xdata()) > 2:
-                ln.set(linestyle="--", zorder=2.8)
-        if a.get_label() == RATIO_LABEL:           # the self-supervised model has no label set
-            S.labels(a, ylabel=SIZE_LOWER_Y.replace("Label set", "Model"))
-            for ln in a.lines:                     # the shapes of the upper panel: two of the colours are alike
-                if len(ln.get_xdata()) > 2:
-                    ln.set(marker=next(S.MARKERS[n] for n in _size_nets() if S.SERIES[n] == ln.get_color()),
-                           markersize=G.MARKER)
-        if a.get_xlabel() == G.X_JETS:
-            a.xaxis.label.set_text("Number of labeled jets")
-    S.letter_panels(axes)
-    keys = _ft_size_keys()
-    for key, net in zip(keys, _size_nets()):       # each key as its curve
-        key.set(linestyle="--" if net == "L162" else "-", linewidth=S.LW_CURVE)
-    S.fig_legend(fig, keys, top_cm=S.LEGEND_TOP, ncol=3, handlelength=2.6, columnspacing=1.6, title=ROWS_HEADING,
-                 title_fontproperties={"weight": "bold", "size": S.LEGEND_PT5})
-    if not final:
-        _draft_stamp(fig, pathlib.Path(path).stem)
-    S.save(fig, path)
-
-
-# Fig. 5: which effects transfer? The resonance benchmark at its working point; Fig. 8's JetClass recall change.
-RES_SIGNALS = (("xbb", r"$X\to b\bar b$"), ("xbs", r"$X\to bs$"))
-RES_TESTS = (("class", "class token"), ("mean", "mean particle token"))
-RES_XLABEL = f"Signal efficiency at 1% background efficiency (%), {BETTER}"
-RECALL_HEADING = "Share of the jets of each JetClass class identified correctly (recall)"
-RECALL_XLABEL = "Recall after pretraining with 17 classes minus that with 188 classes (points)\n" + BETTER
-
-
-def resonance_values() -> dict:
-    """{(token, signal): {label set: runs (%)}}: signal efficiency at 1% background efficiency on the frozen networks, the
-    classifier on the class token (the table's) and the linear probe on the mean particle token (v2_readouts.meantoken_eff),
-    the only one of the two that measures the self-supervised model."""
-    import v2_readouts as RO
-    XR, mem, out = C.P._xr(), RO.members(M, C.RUNS), {}
-    for sig, _ in RES_SIGNALS:
-        out["class", sig] = {n: [PERCENT * r["eps_s_at_star"] for r in PH._xbx_runs(XR, sig, n, PH.CLASSIFIER)]
-                             for n in NETS}
-        out["mean", sig] = dict(RO.meantoken_eff(C.P.DATA, mem, sig))
-        if ssl := ssl_runs():
-            out["mean", sig][SS.SSL] = SS.resonance(C.P.DATA, ssl, sig)
-    return out
-
-
-def draw_fig5_transfer(path: pathlib.Path) -> None:
-    """User 29 Dec: (a-d) signal efficiency at 1% background efficiency of X->bb and X->bs, one row of panels per token of
-    the frozen network, so that a mean-token result never shares a panel with a class-token one (resonance_values);
-    (e, f) Fig. 8's recall change per JetClass class, 17 minus 188 classes of the same seed, linear probe (open) and
-    fine-tuned (filled), a line at zero (_recall_panel). Mean +- SD over runs; one heading per dataset."""
-    left, gap, unit, head = 3.3, 0.4, 0.42, 0.45
-    w = (S.PRINT_W - left - 0.3 - gap) / 2
-    vals = resonance_values()
-    rows = []
-    for tok, _ in RES_TESTS:
-        own = SS.SSL in vals[tok, "xbb"]
-        rows.append((NETS + (SS.SSL,), RANK_Y + (RANK_SSL_Y,)) if own else (NETS, RANK_Y))
-    hs, foot, key = [unit * (ys[-1] + 1.2) for _, ys in rows], 1.05, 0.5      # cm: a row's numbers and x label, a legend row
-    y_rec = 0.12 + head + sum(0.6 + h + foot for h in hs) + 0.3
-    h_rec = 4.6
-    fig = S.figure_cm(S.PRINT_W, y_rec + head + key + 0.6 + h_rec + 1.5)
-    H, mid = fig.get_figheight() / S.CM, (left + w + gap / 2) / S.PRINT_W
-    marker = {**CURVE_MARKERS, SS.SSL: SSL_MARKER}
-    _heading(fig, 0.12, "Resonance against QCD, frozen network", mid)
-    _rows_heading(fig, left, 0.12 + head + 0.12)
-    axes, top = [], 0.12 + head + 0.6
-    for (tok, token), (nets, ys), h in zip(RES_TESTS, rows, hs):
-        row = []
-        for k, (sig, name) in enumerate(RES_SIGNALS):
-            ax = S.axes_cm(fig, left + k * (w + gap), top, w, h, **({"sharex": row[0]} if row else {}))
-            _rows(ax, [{**RANK_ROWS, SS.SSL: SS.SSL_LABEL}[n] for n in nets], ys)
-            for y in (RANK_DIVIDER, RANK_SSL_DIVIDER)[:len(nets) - len(NETS) + 1]:
-                ax.axhline(y, color="0.45", linewidth=0.7, linestyle=":", zorder=0.6)
-            for y, net in zip(ys, nets):
-                _bar(ax, vals[tok, sig][net], y, S.SERIES[net], filled=False, marker=marker[net], caps=RANK_CAP,
-                     size=RANK_DOT * (0.9 if marker[net] == "D" else 1.0))
-            ax.tick_params(axis="y", labelleft=not k)
-            S.title(ax, f"{name}, {token}")
-            row.append(ax)
-        # one range a test: the models are compared within a panel, not across the two classifiers
-        ends = [m + j * sd for sig, _ in RES_SIGNALS for r in vals[tok, sig].values() for m, sd in [mean_sd(r)] for j in (-1, 1)]
-        pad = 0.08 * (max(ends) - min(ends))
-        row[0].set_xlim(min(ends) - pad, max(ends) + pad)
-        row[0].xaxis.set_major_locator(ticker.MaxNLocator(6, steps=[1, 2, 5, 10]))
-        row[0].xaxis.set_minor_locator(ticker.NullLocator())
-        fig.text(mid, 1 - (top + h + 0.5) / H, RES_XLABEL, ha="center", va="top", fontsize=S.LABEL_PT5)
-        axes += row
-        top += h + foot + 0.6
-    _heading(fig, y_rec, RECALL_HEADING, mid)
-    S.fig_legend(fig, [Line2D([], [], color=S.SERIES["L188"], linewidth=S.LW_THIN, label="188 classes (reference)"),
-                       *(Line2D([], [], linestyle="none", marker=S.MARKERS[JC1_ARM], markersize=RANK_DOT, color=S.SERIES[JC1_ARM],
-                                markerfacecolor=S.SERIES[JC1_ARM] if filled else "white", label=f"17 classes, {test}")
-                         for test, filled in (("linear probe", False), ("fine-tuned", True)))], top_cm=y_rec + head - 0.05, ncol=3)
-    cxs = []
-    for k, (mode, title) in enumerate(zip(JC1_RECALL, ("Linear probe", "Fine-tuned"))):    # rule i: one test a panel
-        cx = S.axes_cm(fig, left + k * (w + gap), y_rec + head + key + 0.6, w, h_rec,
-                       **({"sharex": cxs[0], "sharey": cxs[0]} if cxs else {}))
-        _recall_panel(cx, size=RANK_DOT, modes=(mode,), xlabel=False, caps=RANK_CAP)
-        S.title(cx, title)
-        if k:
-            cx.tick_params(axis="y", labelleft=False)
-        cxs.append(cx)
-    fig.text(mid, 1 - (y_rec + head + key + 0.6 + h_rec + 0.6) / H, RECALL_XLABEL, ha="center", va="top",
-             fontsize=S.LABEL_PT5)
-    S.letter_panels(axes + cxs)
     S.save(fig, path)
 
 
@@ -2683,35 +1320,16 @@ def draw_fig_labels(path: pathlib.Path) -> None:
 PAPER_MAX_H_CM = 21.6
 MAIN = ("fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels")
 # (file stem, its drawing, printed width in cm, figcheck's least panel width in cm), in the paper's order
-# (coordinator 2026-12-11: the five main figures of DECISIONS RW-3, then the appendix's in the order the text cites them;
-# the stems keep their earlier names)
-# HANDOFF RWDFIGS (user RW-D): the five figures of the MLST rebuild, then the appendix's in the order the text cites
-# them (RWD2FIGS, user RW-D2; -ca 16 Dec)
 FIGURES = (("fig_objectives", draw_fig_objectives, 15.0, 3.3), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
            ("fig_charm", draw_fig_charm, 15.0, 5.0), ("fig_unnamed", draw_fig_unnamed, 15.0, 3.3), ("fig_labels", draw_fig_labels, 15.0, 4.5),
            ("fig1_design", draw_fig1, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
            ("figC_labelcurves", draw_figC_labelcurves, 15.0, 6.1), ("figC_umap", draw_figC_umap, 15.0, 3.4))
-# not in the paper; still drawn, after the paper's: HANDOFF RWFIGS (user RW-T 4) C3 and E2; -ca 15 Dec (user RW-C 2c)
-# C8, its runs below the full sets on the mid-November step rule; HANDOFF RWD2FIGS (user RW-D2) the earlier Fig. 2s,
-# Fig. 7 (now Fig. 5a, b), Fig. 9 (Fig. 4a, b) and Fig. 8 (Fig. 5c); HANDOFF RWEFIGS (user RW-E) C2 (now Fig. 3b);
-# HANDOFF RWGFIGS 5 (user RW-G: "Keep just what we need"): C1 merges, C2 QCD pair, C4 pairs, E3 mass resolution (tables
-# C1, C2, E2 hold them) and C5 probe scaling (-ca's addendum)
-RELEASE = (("figC3_confusion", draw_figC3_confusion, 15.0, 6.1), ("figE2_massdiff", draw_figE2_massdiff, 15.0, 6.1),
-           ("figC8_benchmarks_size", draw_figC8_benchmarks_size, 15.0, 6.1),
-           ("fig2_accuracy_pair", draw_fig2_pair, 15.0, 6.1), ("fig2_accuracy", draw_fig2, 15.0, 6.1),
-           ("figE1_mass", draw_figE1_mass, 15.0, 4.0), ("fig9_size", draw_fig9_size, 15.0, 6.1),
-           ("fig8_jetclass", draw_fig8_jetclass, 15.0, 6.1), ("figC2_flavor", draw_figC2_flavor, 15.0, 6.1),
-           ("fig3_merges", draw_fig3_merges, 15.0, 6.1), ("fig5_bbcc", draw_fig5_bbcc, 15.0, 6.1))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
 FIGURE_NAMES = {"fig_objectives": "fig:objectives", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
                 "fig_labels": "fig:labels", "fig1_design": "fig:design", "figB1_validation": "fig:validation",
                 "figC_labelcurves": "fig:labelcurves", "figC_umap": "fig:umap"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
-ASPECT_OF = {"fig_accuracy": (0.3, 1.3), "fig_charm": (0.3, 1.3), "fig_unnamed": (0.5, 1.3), "fig_labels": (0.5, 1.3),
-             "fig5_bbcc": (0.5, 1.3), "fig5_transfer": (0.3, 1.3), "fig2_rankings": (0.3, 1.3),
-             "fig3_boundary": (0.5, 1.3), "figC_boundary_attentive": (0.5, 1.3), "fig4_finetune": (0.3, 1.3), "figE1_mass": (0.5, 1.7),      # RW-D: dot plots of rows, wide
-             "fig7_resonance": (0.5, 1.3), "figC1_pairs": (0.5, 1.3),
-             "figC2_flavor": (0.5, 1.3)}
+ASPECT_OF = {"fig_accuracy": (0.3, 1.3), "fig_charm": (0.3, 1.3), "fig_unnamed": (0.5, 1.3), "fig_labels": (0.5, 1.3), "figC_labelcurves": (0.5, 1.3)}
 
 
 def main() -> int:
@@ -2726,7 +1344,7 @@ def main() -> int:
         import style_v4
         figcheck.BOOK_MAX_H_CM = PAPER_MAX_H_CM      # the paper's page, not the results book's
         figcheck.ASPECT_OF.update(ASPECT_OF)
-        spec = {stem: (cm, least) for stem, _, cm, least in FIGURES + RELEASE}
+        spec = {stem: (cm, least) for stem, _, cm, least in FIGURES}
         original = style_v3.save
 
         def save(fig, path):
@@ -2741,7 +1359,7 @@ def main() -> int:
         for mod in (style_v3, style_v4, S):
             mod.save = save
     with names():
-        for stem, draw, _, _ in FIGURES + RELEASE:
+        for stem, draw, _, _ in FIGURES:
             v2_style()
             draw(a.outdir / stem)
             print(f"{stem}: drawn")

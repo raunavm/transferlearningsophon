@@ -1,8 +1,0 @@
-\section{Conclusion}\label{sec:conclusion}
-
-What a jet network is asked to tell apart during pretraining shapes what it can tell apart later. Our label sets differ in nothing but the labels, so the differences between them come from the labels
-themselves. How much of them remains visible depends on the question. An average over many classes suggests that fine-tuning on many labeled jets makes up for most of what coarse labels leave out, and standard benchmarks
-suggest that the labels hardly matter. The separation of bottom from charm shows that a network can still be much worse at the one distinction that an analysis needs. Simulated jets come with detailed labels at no extra cost, so we recommend using them, and
-testing a pretrained network on the distinction for which it will be used. Labels are not the only possible target. An additional target such as the jet mass improves the property it describes, while the self-supervised objective that we
-studied needs no labels at all and is a better start than random weights for the classes of JetClass-II and of JetClass, though not as good as any of our nested label sets. The next step is to combine detailed labels with targets that describe what no class can,
-and to test such networks on recorded data.
