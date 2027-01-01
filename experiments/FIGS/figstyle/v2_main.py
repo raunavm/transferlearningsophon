@@ -3,12 +3,11 @@
 
     python3 experiments/FIGS/figstyle/v2_main.py [--outdir paper/journal/v2/figures] [--check]
 
-  fig_objectives      Fig. 1: one network, the objectives of its pretraining, what each of them sees and has to give
+  fig1_design         Fig. 1: how the nested label sets merge the classes, over eight simulated jets
   fig_accuracy        Fig. 2: the 188 classes of JetClass-II, frozen (a) and fine-tuned (b), and JetClass (c), (d, e) against the number of labeled jets
   fig_charm           Fig. 3: charm rejection against bottom efficiency, frozen (a) and fine-tuned (b)
   fig_unnamed         Fig. 4: opening angle (a), jet mass (b), the X->bs resonance (c), all frozen
   fig_labels          Fig. 5: the label sets and the two kinds of grouping, accuracy and charm rejection
-  fig1_design         appendix: how the nested label sets merge the classes, over eight simulated jets
   figB1_validation    appendix: validation accuracy during pretraining
   figC_labelcurves    appendix: charm rejection against bottom efficiency for every label set
   figC_umap           appendix: maps of the class tokens, the nested label sets
@@ -55,7 +54,7 @@ OUT = C.P.REPO / "paper/journal/v2/figures"
 NAMES = {"RAND": "17 classes (random)",       # HANDOFF RWFIGS (2): one name in every legend and axis
          "L162_MASS": "162 classes + mass target",
          "R16_Q1_MASS": "17 classes + mass target", "SCRATCH": "trained from scratch", "SOPHON": "Sophon (released)",
-         "INIT_BN": "untrained network"}
+         "INIT_BN": "random weights"}
 OUTPUT_SCORES = "(output scores)"        # Sophon's X->bb discriminant, summed from the network's output scores
 PERCENT = 100.0                          # PI 2026-11-25 (ledger 32.3): accuracy in percent on every accuracy axis
 SUMMARY_ROWS = ("L188", "L162", "R42_Q1", "R16_Q1", "RAND", "L162_MASS", "R16_Q1_MASS")     # Table 2's pretrained rows
@@ -818,7 +817,7 @@ def draw_figC_labelcurves(path: pathlib.Path) -> None:
     """Appendix (1 Jan 2027): the curves behind Fig. 5 for every label set, columns the frozen networks read with the attentive
     probe and the fine-tuned ones, (a, b) the nested label sets and the random groupings, (c, d) the flavor-boundary groupings
     with 188 and 17 classes as thin references (_boundary)."""
-    tests = (("frozen", big_curves("attentive")), ("fine-tuned", big_curves("fine-tuned")))
+    tests = (("Frozen", big_curves("attentive")), ("Fine-tuned", big_curves("fine-tuned")))
     _boundary(path, [(NESTED_TITLE, tests, NETS, ()), (BOUND_TITLE, tests, BOUND_NETS + BOUND_REFS, BOUND_REFS)])
 
 
@@ -868,7 +867,7 @@ def _boundary(path: pathlib.Path, rows: list) -> None:
 # ================================================================== the five main figures (user 1 Jan 2027)
 # Six models in every figure, in one order, with one color, marker and line style each. A readout of a model with
 # generator matching is None until all three of its runs are pulled (gen_third): its row or key then says "awaited".
-BASE = "BASE"                     # the network without pretraining: untrained when frozen, trained from scratch when fine-tuned
+BASE = "BASE"                     # the network without pretraining: random weights when frozen, trained from scratch when fine-tuned
 SIX = ("L188", "L188_GEN", "R16_Q1", "R16_Q1_GEN", SS.SSL, BASE)
 GEN_ARMS = tuple(GEN.RUNS)
 V2_SERIES.update({"L188_GEN": "#A36FD0", "R16_Q1_GEN": "#3FB68B"})      # a lighter purple and a lighter green; CIEDE2000 at
@@ -877,7 +876,7 @@ CURVE_LS.update({"L188_GEN": "--", "R16_Q1_GEN": "-.", SS.SSL: (0, (5, 1.2, 1, 1
 AWAITED_INK = "#808080"
 ROW_NAMES = {"L188": "188 classes", "L188_GEN": GEN.NAMES["L188_GEN"], "R16_Q1": "17 classes", "R16_Q1_GEN": GEN.NAMES["R16_Q1_GEN"],
              SS.SSL: SS.SSL_LABEL}
-BASE_NAMES = {"frozen": "untrained network", "ft": "trained from scratch"}
+BASE_NAMES = {"frozen": "random weights", "ft": "trained from scratch"}
 SIX_Y = (0.0, 1.0, 2.0, 3.0, 4.0, 5.2)      # the last name may take two lines
 SIX_LEFT = 4.05                   # cm: the row names
 SIX_DOT = 5.2
@@ -1025,73 +1024,6 @@ def _span_heading(fig, axes: tuple, top: float, text: str) -> None:
     _heading(fig, top, text, (x0 + x1) / 2)
 
 
-# ------------------------------------------------------------------ Fig. 1: what each objective asks about one jet
-OBJ_JET = "X_bb"
-OBJ_HIDDEN, OBJ_SEED = 0.4, 3            # the share of the particles hidden in the masked row (the objective's own)
-
-
-def _jet_disc(ax, x: float, y: float, r: float, jet: dict, size: float, hidden=()) -> None:
-    """A jet's particles in the disc of the jet radius: a dot each, its area growing with the square root of pT; those
-    in hidden are empty circles in the color of the self-supervised model."""
-    disc = matplotlib.patches.Circle((x, y), r, facecolor="#F6F6F6", edgecolor="#BBBBBB", linewidth=0.7, zorder=0)
-    ax.add_patch(disc)
-    px, py, pt = (np.asarray(jet[c], float) for c in ("x", "y", "pt"))
-    sc, hide = r / FIG1_DR, np.isin(np.arange(len(pt)), list(hidden))
-    area = size * np.sqrt(pt / jet["jet_pt"]) + 0.035 * size
-    for which, kw in ((~hide, dict(color=FIG1_PARTICLE, linewidths=0)),
-                      (hide, dict(facecolor="white", edgecolor=S.SERIES[SS.SSL], linewidths=1.0))):
-        o = np.flatnonzero(which)[np.argsort(pt[which])]
-        ax.scatter(x + sc * px[o], y + sc * py[o], s=area[o], zorder=2, **kw).set_clip_path(disc)
-
-
-def draw_fig_objectives(path: pathlib.Path) -> None:
-    """One simulated X->bb jet, large, and beside it a row for each pretraining objective: its name, its question and the
-    answer for this jet, drawn where it is not a word (the generated quarks; the hidden particles)."""
-    jet = json.loads(FIG1_JETS_JSON.read_text())[OBJ_JET]
-    n = len(jet["pt"])
-    hidden = np.random.default_rng(OBJ_SEED).permutation(n)[:round(OBJ_HIDDEN * n)]
-    rows = (("188 classes", "Which of 188 detailed\nclasses is it?", r"$X\to b\bar b$", 1.0),
-            ("17 classes", "Which of 17 broader\nclasses is it?", "$X\\to$ two quarks\nor gluons", 1.0),
-            ("matching", "Which of the decays in the\nbatch produced this jet?", "record", 2.05),
-            ("self-supervised", "What are the hidden\nparticles of this jet?", "masked", 2.75),
-            ("mass target", "What mass did the jet have\nbefore the detector?", r"$m^\mathrm{gen}_\mathrm{SD}$", 1.0))
-    head, W = 0.62, S.PRINT_W
-    H = head + sum(h for *_, h in rows) + 0.08
-    fig = S.figure_cm(W, H)
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, W)
-    ax.set_ylim(0, H)
-    ax.axis("off")
-    R0, x0, xn, xq, xa = 2.0, 2.05, 4.55, 7.95, 13.35
-    txt = dict(fontsize=MAIN_PT, va="center", color="black")
-    yj = (H - head) / 2
-    _jet_disc(ax, x0, yj, R0, jet, 60.0)
-    top = H - head / 2
-    ax.text(x0, top, "One simulated jet", ha="center", fontweight="bold", **txt)
-    for x, name, ha in ((xn, "Objective", "left"), (xq, "Question", "left"), (xa, "Answer for this jet", "center")):
-        ax.text(x, top, name, ha=ha, fontweight="bold", **txt)
-    y = H - head
-    for name, question, answer, h in rows:
-        ax.plot([xn, W - 0.05], [y, y], color=S.GREY_MID, linewidth=0.5, zorder=0.5)
-        mid = y - h / 2
-        ax.text(xn, mid, name, ha="left", **txt)
-        ax.text(xq, mid, question, ha="left", linespacing=1.15, **txt)
-        r = 1.27 if answer == "masked" else 0.92
-        if answer == "record":
-            disc = matplotlib.patches.Circle((xa, mid), r, facecolor="#F6F6F6", edgecolor="#BBBBBB", linewidth=0.7, zorder=0)
-            ax.add_patch(disc)
-            for q in jet["products"]:
-                qx, qy = xa + r / FIG1_DR * q["x"], mid + r / FIG1_DR * q["y"]
-                ax.scatter([qx], [qy], s=16, color="black", linewidths=0, zorder=2)
-                ax.text(qx, qy + 0.27, r"$b$" if q["pid"] > 0 else r"$\bar b$", ha="center", **txt)
-        elif answer == "masked":
-            _jet_disc(ax, xa, mid, r, jet, 45.0, hidden)
-        else:
-            ax.text(xa, mid, answer, ha="center", linespacing=1.15, **txt)
-        y -= h
-    S.save(fig, path)
-
-
 # ------------------------------------------------------------------ Fig. 2: recognizing the decay
 def draw_fig_accuracy(path: pathlib.Path) -> None:
     """Top, points at the largest labeled samples: (a) JetClass-II, attentive probe on the frozen network, (b) JetClass-II
@@ -1104,12 +1036,12 @@ def draw_fig_accuracy(path: pathlib.Path) -> None:
     cw, ch, cl, cg, lh = 5.55, 3.6, 1.6, 1.95, 1.75
     ctop = y_leg + 1.95
     fig = S.figure_cm(S.PRINT_W, ctop + ch + 0.1 + lh + 1.05)
-    panels = (("attn", False, "frozen", "Accuracy (%)"), ("jc2", True, "fine-tuned", "Accuracy (%)"), ("jc1", True, "fine-tuned", "Accuracy (%)"))
+    panels = (("attn", False, "Frozen", "Accuracy (%)"), ("jc2", True, "Fine-tuned", "Accuracy (%)"), ("jc1", True, "Fine-tuned", "Accuracy (%)"))
     axes = [_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, six_values(key), filled, title, xl,
-                       "untrained (a) or\ntrained from scratch (b, c)", labels=not k) for k, (key, filled, title, xl) in enumerate(panels)]
+                       "random weights (a) or\ntrained from scratch (b, c)", labels=not k) for k, (key, filled, title, xl) in enumerate(panels)]
     _rows_heading(fig, SIX_LEFT, top - 0.62)
-    _span_heading(fig, (axes[0], axes[1]), 0.1, "Task: 188 classes\nof JetClass-II")
-    _span_heading(fig, (axes[2],), 0.1, "Task: 10 classes\nof JetClass")
+    _span_heading(fig, (axes[0], axes[1]), 0.1, "Task: JetClass-II\n(188 classes)")
+    _span_heading(fig, (axes[2],), 0.1, "Task: JetClass\n(10 classes)")
     partial, curves = {}, []
     for k, (task, key, title) in enumerate((("JetClass-II", "jc2", "JetClass-II, fine-tuned"), ("JetClass", "jc1", "JetClass, fine-tuned"))):
         by_net = six_sizes(task, key)
@@ -1211,8 +1143,8 @@ def draw_fig_charm(path: pathlib.Path) -> None:
     vals = [six_values("charm_frozen"), six_values("charm_ft")]
     axes = []
     for k in (0, 1):
-        axes.append(_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, vals[k], bool(k), ("frozen", "fine-tuned")[k], "",
-                               "untrained (a) or\ntrained from scratch (b)", labels=not k, log=True))
+        axes.append(_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, vals[k], bool(k), ("Frozen", "Fine-tuned")[k], "",
+                               "random weights (a) or\ntrained from scratch (b)", labels=not k, log=True))
     lo, hi = (f(a.get_xlim()[i] for a in axes) for i, f in enumerate((min, max)))      # one range: the two tests side by side
     for a in axes:
         _log_ticks(a, lo, hi, steps=(1,), minor=True)
@@ -1223,7 +1155,7 @@ def draw_fig_charm(path: pathlib.Path) -> None:
     cax, crx, cvals = [], [], [10 ** 0.25]
     for k in (0, 1):
         ax, rx, v = _six_curve_panel(fig, cl + k * (cw + cg), ctop, cw, ch, rh, curves[k])
-        S.title(ax, ("frozen", "fine-tuned")[k])
+        S.title(ax, ("Frozen", "Fine-tuned")[k])
         S.labels(ax, ylabel=None if k else "Charm rejection")
         S.labels(rx, xlabel="Bottom efficiency", ylabel=None if k else "Ratio to\n188 classes")
         cax, crx, cvals = cax + [ax], crx + [rx], cvals + v
@@ -1233,7 +1165,7 @@ def draw_fig_charm(path: pathlib.Path) -> None:
         a.set_ylim(bottom=0.5)
         a.yaxis.set_major_formatter(ticker.FuncFormatter(lambda t, _: S.pow10(t)))
     awaited = {n: GEN.AWAITED for n in SIX if any(c[n] is None for c in curves)}
-    _grey_awaited(S.fig_legend(fig, _six_keys(awaited, markers=False, base="untrained (c) or trained from scratch (d)"),
+    _grey_awaited(S.fig_legend(fig, _six_keys(awaited, markers=False, base="random weights (c) or trained from scratch (d)"),
                                top_cm=y_leg, ncol=2, handlelength=2.6, columnspacing=2.5))
     S.letter_panels(axes + cax)
     _start_at_188(fig)
@@ -1242,18 +1174,18 @@ def draw_fig_charm(path: pathlib.Path) -> None:
     S.save(fig, path)
 
 
-# ------------------------------------------------------------------ Fig. 4: what no label names
+# ------------------------------------------------------------------ Fig. 4: tasks beyond the labels
 def draw_fig_unnamed(path: pathlib.Path) -> None:
-    """Three quantities no label names, read from the mean particle token of the frozen networks: (a) the opening angle of
+    """Three tasks beyond the labels, from the mean of the frozen networks' particle tokens: (a) the opening angle of
     the two b quarks of X->bb in ten intervals, (b) the jet mass, (c) X->bs against QCD at 1% background."""
     unit, gap, top = 0.48, 0.4, 1.0
     w = (S.PRINT_W - SIX_LEFT - 2 * gap - 0.25) / 3
     fig = S.figure_cm(S.PRINT_W, top + unit * (SIX_Y[-1] + 1.2) + 1.45)
     kin = json.loads((C.P.DATA / "bb_angle/summary.json").read_text())["class"]["sets"]["kinematics"]["accuracy"]
     dashed = {"color": S.GREY_DARK, "linestyle": "--"}
-    panels = (("angle", "opening angle", "Jets in the correct\ninterval (%)", ((PERCENT * float(np.mean(kin)), dashed),)),
-              ("mass", "jet mass", "Resolution (%),\nlower is better", ((soft_drop_resolution(), dashed),)),
-              ("xbs", r"$X\to bs$ against QCD", "Signal efficiency at 1%\nbackground efficiency (%)", ()))
+    panels = (("angle", "Opening angle", "Accuracy (%)", ((PERCENT * float(np.mean(kin)), dashed),)),
+              ("mass", "Jet mass", "Resolution (%)\n(lower is better)", ((soft_drop_resolution(), dashed),)),
+              ("xbs", r"$X\to bs$", "Signal efficiency at 1%\nbackground efficiency (%)", ()))
     axes = [_six_panel(fig, SIX_LEFT + k * (w + gap), top, w, unit, six_values(key), False, title, xl, "frozen", labels=not k, lines=lines, span=MASS_SPAN)
             for k, (key, title, xl, lines) in enumerate(panels)]
     _rows_heading(fig, SIX_LEFT, top - 0.62)
@@ -1297,7 +1229,7 @@ def draw_fig_labels(path: pathlib.Path) -> None:
     h = unit * (LABEL_Y[-1] + 1.2)
     fig = S.figure_cm(S.PRINT_W, top + 2 * h + between + 1.4)
     vals, axes, cols = label_values(), [], {"accuracy": [], "charm": []}
-    for r, (test, name) in enumerate((("frozen", "frozen"), ("ft", "fine-tuned"))):
+    for r, (test, name) in enumerate((("frozen", "Frozen"), ("ft", "Fine-tuned"))):
         for c, quantity in enumerate(("accuracy", "charm")):
             ax = S.axes_cm(fig, left + c * (w + gap), top + r * (h + between), w, h, **({"sharex": cols[quantity][0]} if r else {}))
             _rows(ax, [LABEL_NAMES[n] for n in LABEL_ROWS], LABEL_Y)
@@ -1337,16 +1269,16 @@ def draw_fig_labels(path: pathlib.Path) -> None:
 # bottom margins (24.7 cm), less five 12 pt caption lines and the caption skips (about 3.1 cm); figcheck sets a taller
 # figure at this height (as it does at the results book's 18.5 cm), so its text would print smaller
 PAPER_MAX_H_CM = 21.6
-MAIN = ("fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels")
+MAIN = ("fig1_design", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels")
 # (file stem, its drawing, printed width in cm, figcheck's least panel width in cm), in the paper's order
-FIGURES = (("fig_objectives", draw_fig_objectives, 15.0, 3.3), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
+FIGURES = (("fig1_design", draw_fig1, 15.0, 6.1), ("fig_accuracy", draw_fig_accuracy, 15.0, 3.3),
            ("fig_charm", draw_fig_charm, 15.0, 5.0), ("fig_unnamed", draw_fig_unnamed, 15.0, 3.3), ("fig_labels", draw_fig_labels, 15.0, 4.5),
-           ("fig1_design", draw_fig1, 15.0, 6.1), ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
+           ("figB1_validation", draw_figB1_validation, 15.0, 6.1),
            ("figC_labelcurves", draw_figC_labelcurves, 15.0, 6.1), ("figC_umap", draw_figC_umap, 15.0, 3.3),
            ("figC_umapmass", draw_figC_umapmass, 15.0, 4.8))
 # the figure names for the text: \vfig{<stem>} with these labels (the writer's \label), in the paper's order
-FIGURE_NAMES = {"fig_objectives": "fig:objectives", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
-                "fig_labels": "fig:labels", "fig1_design": "fig:design", "figB1_validation": "fig:validation",
+FIGURE_NAMES = {"fig1_design": "fig:design", "fig_accuracy": "fig:accuracy", "fig_charm": "fig:charm", "fig_unnamed": "fig:unnamed",
+                "fig_labels": "fig:labels", "figB1_validation": "fig:validation",
                 "figC_labelcurves": "fig:labelcurves", "figC_umap": "fig:umap", "figC_umapmass": "fig:umapmass"}
 # figcheck's panel shapes where they differ from its default: the curve panels with their ratio panels
 ASPECT_OF = {"fig_accuracy": (0.3, 1.3), "fig_charm": (0.3, 1.3), "fig_unnamed": (0.5, 1.3), "fig_labels": (0.5, 1.3), "figC_labelcurves": (0.5, 1.3)}

@@ -106,7 +106,7 @@ class Values:
         return get
 
     def angle(self, token: str, what: str = "accuracy"):
-        """None for the untrained network while its new files are awaited (gen_third.UNTRAINED_BN)."""
+        """None for the network with random weights while its new files are awaited (gen_third.UNTRAINED_BN)."""
         sets = {k: s for k, s in _json("bb_angle/summary.json")[token]["sets"].items() if k != "untrained" or GEN.UNTRAINED_BN}
         key = {**STEM, BASE: "untrained", "L162_MASS": "162mass", "R16_Q1_MASS": "17mass"}
         return lambda a: GEN.angle(DATA, a, token, what) if a in MATCH else [100 * x for x in sets[key[a]][what]] if key[a] in sets else None
@@ -145,13 +145,13 @@ def table(caption: str, label: str, spec: str, head: list, rows: list, sep: floa
 
 
 # sentences that several captions share
-SETS = r"Rows give the pretraining on JetClass-II. \CapNested{} \CapRandom{}"
-SAME = r"Entries are the mean $\pm$ one standard deviation over \CapRunsRandom."
+SETS = r"The rows show the pretraining on JetClass-II with the label sets of table~\ref{tab:models}."
+SAME = r"All values are given as the mean $\pm$ one standard deviation over \CapRunsRandom."
 ALL = r"\CapAwaited"
 
 
 def readouts(V: Values) -> str:
-    """The same frozen networks read in four ways, and fine-tuned, on JetClass-II and JetClass."""
+    """The frozen networks with three inputs to the classifier, and fine-tuned, on JetClass-II and JetClass."""
     init = lambda part: ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["init_bn"][part]["1000000"]["accuracy"])      # noqa: E731
     attn = lambda a: GEN.runs_of(DATA, a, "attn") if a in MATCH else [100 * SS.attn_accuracy(DATA)[m] for m in (      # noqa: E731
         V.R.INIT_BN_MODELS if a == BASE else V.runs[a])]
@@ -161,12 +161,11 @@ def readouts(V: Values) -> str:
         (V.file("mean_jc1"), "JetClass", MEAN), (V.tuned("jc1"), "JetClass", TUNED))]
     dash = {(SSL, 0), (SSL, 4), (BASE, 1), (BASE, 5)}
     head = [r" & \multicolumn{4}{c}{JetClass-II, \Kfull{} classes} & \multicolumn{3}{c}{JetClass, 10 classes} \\", r"\cmidrule(lr){2-5}\cmidrule(l){6-8}",
-            r" & class & mean & all & whole & class & mean & whole \\", r"Pretraining & token & token & tokens & network & token & token & network \\"]
-    cap = (r"\textbf{Accuracy (\%) of the same networks when different parts of them are read.} The first three columns of JetClass-II and the first two of JetClass keep the "
-           r"network frozen. A linear classifier reads the class token or the mean particle token, and the attentive probe reads all particle tokens. In the "
-           r"columns named whole network, the network is fine-tuned. " + SETS +
-           r" The self-supervised model has no trained class token, and the mean particle token of the untrained network was not tested. In the last row, the frozen "
-           r"network has random weights, and the whole network is trained from scratch. Higher is better. " + SAME + ALL)
+            r" & class & mean & attentive & fine- & class & mean & fine- \\", r"Pretraining & token & token & probe & tuned & token & token & tuned \\"]
+    cap = (r"Accuracy (\%) for different inputs to the classifier and after fine-tuning. The frozen networks are evaluated with a linear classifier on the class token or on the mean of the particle "
+           r"tokens (mean token) and with the attentive probe, which uses all particle tokens. " + SETS +
+           r" The self-supervised model has no trained class token, and the mean token of the network with random weights was not evaluated. In the last row, the frozen network has random weights "
+           r"and the other one is trained from scratch. Higher values are better. " + SAME + ALL)
     return table(cap, "tab:readouts", "lccccccc", head, body(ROWS, cols, "no pretraining", dash))
 
 
@@ -190,17 +189,16 @@ def pair_table(V: Values, pair: str) -> str:
     cols = [(V.named(V.rejection(pair, w), f"{PAIR[stem]}, background rejection at 90% signal efficiency", how, 1_000_000, last(how)), -1)
             for w, how in (("Lin", CLASS), ("Attn", ATTN), ("Ft", TUNED))]
     cols += [(V.named(get, f"{PAIR[stem]}, signal efficiency at 1% background (%)", how, 1_000_000, last(how)), 1) for get, how in ((frozen, ATTN), (tuned, TUNED))]
-    signal, background, words = {"charm": ("bottom", "charm", r"The signal is the decay $X\to b\bar b$ of a heavy particle $X$ and the background $X\to c\bar c$."),
-                                 "light": ("signal", "background", r"The signal is a QCD jet with at least one $b$ quark and the background a light QCD jet, which contains no $b$, $c$ or $s$ "
-                                           r"quark.")}[pair]
-    title = {"charm": r"Keeping charm out of a bottom sample, for every pretrained model", "light": r"QCD jets with a bottom quark against light QCD jets, for every pretrained model"}[pair]
+    signal, background, words = {"charm": ("bottom", "charm", r"The signal is the decay $X\to b\bar b$ of a heavy resonance $X$, and the background is the decay $X\to c\bar c$."),
+                                 "light": ("signal", "background", r"The signal consists of QCD jets with at least one $b$ quark, and the background consists of light QCD jets, which contain no $b$, "
+                                           r"$c$ or $s$ quark.")}[pair]
+    title = {"charm": r"Separation of $X\to b\bar b$ and $X\to c\bar c$ for all pretrained models", "light": r"Separation of QCD jets with bottom quarks from light QCD jets for all pretrained models"}[pair]
     head = [rf" & \multicolumn{{3}}{{c}}{{{background.capitalize()} rejection at 90\% {signal} efficiency}} & \multicolumn{{2}}{{c}}{{{signal.capitalize()} efficiency (\%) at 1\% {background}}} \\",
-            r"\cmidrule(lr){2-4}\cmidrule(l){5-6}", r"Pretraining & class token & particle tokens & fine-tuned & particle tokens & fine-tuned \\"]
-    cap = (rf"\textbf{{{title}.}} {words} All values follow from the probabilities for the \Kfull{{}} classes of JetClass-II (equation~\eqref{{eq:discriminant}}), which each network learned from "
-           r"\VProbeNTrain{} labeled jets. A linear probe reads the class token of the frozen network, the attentive probe reads its particle tokens, and fine-tuning trains the whole network. "
-           rf"The {background} rejection is the inverse of the share of {background} jets kept. The right part fixes this share at 1\% and gives the share of signal jets kept. Higher is better. "
-           + SETS + r" The last three sets of \Kcoarse{} classes are the flavor-boundary groupings of appendix~\ref{app:flavor}. The self-supervised model has no trained class token. In the last row, the frozen network has random weights, and the "
-           r"fine-tuned one is trained from scratch. " + SAME + ALL)
+            r"\cmidrule(lr){2-4}\cmidrule(l){5-6}", r"Pretraining & linear probe & attentive probe & fine-tuned & attentive probe & fine-tuned \\"]
+    cap = (rf"{title}. {words} The jets are selected with the discriminant of equation~\eqref{{eq:discriminant}}, which is computed from the predicted probabilities for the \Kfull{{}} classes of "
+           rf"JetClass-II. The linear probe uses the class token of the frozen network and the attentive probe its particle tokens. The {background} rejection is the inverse of the fraction of {background} jets that "
+           rf"are selected at a {signal} efficiency of 90\%, and the two columns on the right give the {signal} efficiency for which this fraction is 1\%. Higher values are better. " + SETS +
+           r" The self-supervised model has no trained class token. In the last row, the frozen network has random weights and the other one is trained from scratch. " + SAME + ALL)
     return table(cap, f"tab:{pair}", "lccccc", head, body((*LABELS, *(a for a, *_ in FLAV), SSL), cols, "no pretraining", {(SSL, 0)}))
 
 
@@ -214,11 +212,11 @@ def other_pairs(V: Values) -> str:
         g = V.file(f"low_{pair}_attn")
         return lambda a: [100 * _json(f"curves_v2/pairs188_attn/{m}.json")["curves"][pair][GEN.LOW] for m in V.R.INIT_BN_MODELS] if a == BASE else g(a)
     head = ["Signal & " + " & ".join(s for _, s, _ in OTHER) + r" \\", "Background & " + " & ".join(b for *_, b in OTHER) + r" \\"]
-    cap = (r"\textbf{Further pairs of jet types on the frozen networks.} Entries give the share (\%) of signal jets kept when 1\% of the background jets are kept, from the probabilities "
-           r"that an attentive probe on the particle tokens gives to the \Kfull{} classes. The names list the decay products of a heavy particle $X$, with $q$ for an up or down quark and $g$ for a gluon. A QCD jet with $c$ "
-           r"contains at least one charm and no bottom quark, and a light one contains no $b$, $c$ or $s$ quark. Higher is better. " + SETS + " " + SAME + ALL)
+    cap = (r"Signal efficiency (\%) at a background efficiency of 1\% for further pairs of classes. The frozen networks are evaluated with an attentive probe for the \Kfull{} classes, and the jets are "
+           r"selected with the discriminant of equation~\eqref{eq:discriminant}. Signal and background are labeled by the decay products of a heavy resonance $X$, where $q$ denotes an up or down quark and $g$ a "
+           r"gluon. QCD jets with $c$ contain at least one charm quark and no bottom quark, and light QCD jets contain no $b$, $c$ or $s$ quark. Higher values are better. " + SETS + " " + SAME + ALL)
     return table(cap, "tab:otherpairs", "lcccc", head, body(ROWS, [
-        (V.named(get(p), f"{PAIR[p]}, signal efficiency at 1% background (%)", ATTN, 1_000_000), 1) for p, *_ in OTHER], "untrained network"))
+        (V.named(get(p), f"{PAIR[p]}, signal efficiency at 1% background (%)", ATTN, 1_000_000), 1) for p, *_ in OTHER], "random weights"))
 
 
 DATASET = {"jc2": "JetClass-II", "jc1": "JetClass", "top": "top tagging", "qg": "quark-gluon"}
@@ -230,17 +228,16 @@ def datasets(V: Values) -> str:
     size = {k: n for k, n, *_ in V.R.SUMMARY_PANELS}
     cols = [(V.named(V.tuned(k, met), f"{DATASET[k]} {METRIC[met]}", TUNED, size[k], "SCRATCH"), places) for k, met, places in (
         ("jc2", "accuracy", 2), ("jc1", "accuracy", 2), ("top", "accuracy", 2), ("top", "r30", -1), ("qg", "accuracy", 2), ("qg", "r30", 1))]
-    head = [r" & JetClass-II & JetClass & \multicolumn{2}{c}{Top quark against QCD} & \multicolumn{2}{c}{Quark against gluon} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
+    head = [r" & JetClass-II & JetClass & \multicolumn{2}{c}{Top tagging} & \multicolumn{2}{c}{Quark--gluon} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
             r"Pretraining & Accuracy (\%) & Accuracy (\%) & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\"]
-    cap = (r"\textbf{All pretrained models after fine-tuning on the four datasets.} Each network is trained further on \VProbeNTrain{} labeled jets of JetClass-II, \FtSizeESix{} of "
-           r"JetClass or the full training samples of the two benchmarks. The accuracy counts the jets that are assigned to the right one of \Kfull, ten or two classes. The "
-           r"rejection is the inverse of the share of background jets kept when 30\% of the signal jets are kept, with top quarks or quarks as the signal. Higher is better. " + SETS +
-           " " + SAME + ALL)
+    cap = (r"Performance of all pretrained models after fine-tuning on \VProbeNTrain{} labeled jets of JetClass-II, \FtSizeESix{} jets of JetClass and the full training samples of the two benchmarks. The accuracy "
+           r"is the fraction of correctly classified jets for the \Kfull{} classes of JetClass-II, the ten classes of JetClass and the two classes of each benchmark. The rejection is the inverse of the background "
+           r"efficiency at a signal efficiency of 30\%, where the signal consists of top quark jets or of quark jets. Higher values are better. " + SETS + " " + SAME + ALL)
     return table(cap, "tab:datasets", "lcccccc", head, body(ROWS, cols, "trained from scratch"), 3)
 
 
 def unnamed(V: Values) -> str:
-    """The three questions of section 6 for every label set."""
+    """The opening angle and the jet mass of section 6 for every label set."""
     angle = "opening angle of X->bb, jets in the correct interval (%)"
     cols = [(V.named(get, q, SMALL.format(token)), 1) for get, q, token in (
         (V.angle("class"), angle, "class token"), (V.angle("pooled"), angle, "mean particle token"),
@@ -248,14 +245,13 @@ def unnamed(V: Values) -> str:
         (V.mass, "jet mass resolution, equal numbers of jets per class (%)", "mean particle token"))]
     wait = GEN.untrained_late(DATA)
     late = {(BASE, k) for k, r in enumerate(("angle", "angle", "angle", "mass")) if r in wait}
-    head = [r" & \multicolumn{3}{c}{Opening angle of $X\to b\bar b$} & Jet mass \\", r"\cmidrule(lr){2-4}", r" & \multicolumn{2}{c}{correct interval} & within one interval & resolution \\",
+    head = [r" & \multicolumn{3}{c}{Opening angle of $X\to b\bar b$} & Jet mass \\", r"\cmidrule(lr){2-4}", r" & \multicolumn{2}{c}{accuracy} & within one interval & resolution \\",
             r"\cmidrule(lr){2-3}", r"Pretraining & class token & mean token & mean token & mean token \\"]
-    cap = (r"\textbf{Questions that no label names, for every label set.} All entries are in percent, and all networks are frozen. The first two columns give the share of jets from the decay $X\to b\bar b$ of a heavy particle $X$ "
-           r"for which a small network finds the right one of ten intervals of the opening angle, from the class token or from the mean particle token. The third column also counts the "
-           r"two neighboring intervals. Higher is better in these columns. The last column gives the resolution of the jet mass predicted from the mean particle token (equation~\eqref{eq:resolution}), where "
-           r"lower is better. It is measured on jets drawn evenly from the \Kfull{} classes, for which the mass after soft drop alone has a resolution of \VTaSoftDrop\%. " + SETS +
-           r" The self-supervised model has no trained class token. " + SAME + r"\CapAwaitedUnnamed")
-    return table(cap, "tab:unnamed", "lcccc", head, body(ROWS, cols, "untrained network", {(SSL, 0)}, late))
+    cap = (r"Opening angle in $X\to b\bar b$ decays and jet mass predicted from frozen networks, in percent. For the opening angle, a small network is trained to predict one of ten intervals from the class token or from "
+           r"the mean of the particle tokens (mean token). The first two columns give the fraction of jets assigned to the correct interval, and the third column also includes the two neighboring intervals. The last "
+           r"column gives the resolution of the jet mass (equation~\eqref{eq:resolution}) for equal numbers of jets from the \Kfull{} classes, for which the soft-drop mass alone has a resolution of \VTaSoftDrop\%. "
+           r"Lower values are better for the resolution and higher values for all other columns. " + SETS + r" The self-supervised model has no trained class token. " + SAME + r"\CapAwaitedUnnamed")
+    return table(cap, "tab:unnamed", "lcccc", head, body(ROWS, cols, "random weights", {(SSL, 0)}, late))
 
 
 def sizes(V: Values, S) -> str:
@@ -276,9 +272,9 @@ def sizes(V: Values, S) -> str:
         out += [r"\midrule" if out else "", rf"\multicolumn{{{1 + len(ns)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\", *body(rows, [
             (V.named(col(n), f"{DATASET[key]} accuracy (%)", TUNED, n, "SCRATCH"), 1) for n in ns], "trained from scratch", (), late)]
     head = [r" & \multicolumn{7}{c}{Number of labeled jets} \\", r"\cmidrule(l){2-8}", "Pretraining & " + " & ".join(f"{n:,}".replace(",", "{,}") for n in ns) + r" \\"]
-    cap = (r"\textbf{Accuracy (\%) after fine-tuning on fewer labeled jets.} Every network is trained further, or from scratch in the last row of each block, on the given number of labeled jets. "
-           r"Some classes of JetClass-II run out of jets, so that its samples of \VSzShortN{} and \FtSizeESix{} jets hold \VSzJcTwoShortJets{} and \VProbeNTrain{} jets. Rows give the pretraining on JetClass-II. \CapNested{} "
-           r"Higher is better. Entries are the mean $\pm$ one standard deviation over \CapRuns.\CapAwaitedSizes")
+    cap = (r"Accuracy (\%) after fine-tuning for different numbers of labeled jets. In the last row of each block, the network is trained from scratch on the same jets. Because some classes of JetClass-II contain "
+           r"fewer jets, its samples of \VSzShortN{} and \FtSizeESix{} jets consist of only \VSzJcTwoShortJets{} and \VProbeNTrain{} jets. " + SETS + r" "
+           r"Higher values are better. All values are given as the mean $\pm$ one standard deviation over \CapRuns.\CapAwaitedSizes")
     return table(cap, "tab:sizes", "lccccccc", head, [x for x in out if x], 3)
 
 
@@ -296,11 +292,11 @@ def resonances(V: Values) -> str:
     alone = lambda sig: lambda a: [100 * _json(f"{XD.path(DATA, 'xbx_scratch').relative_to(DATA)}/{sig}/s{k}.json")["eps_s_at_star"] for k in (1, 2, 3)]      # noqa: E731
     scratch = [pm(V.named(alone(sig), name[sig], "whole network", "", "SCRATCH")(BASE), 1) for sig in ("xbb", "xbs")]
     head = [r" & \multicolumn{2}{c}{$X\to b\bar b$} & \multicolumn{2}{c}{$X\to bs$} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}", r"Pretraining & class token & mean token & class token & mean token \\"]
-    cap = (r"\textbf{Finding a resonance $X$ in QCD jets.} Entries give the share (\%) of resonance jets kept when \VXbxEpsB\% of the QCD jets are kept, for jets with a soft-drop mass between "
-           r"\XbxWindowLo{} and \XbxWindowHi~GeV. The pretrained networks are frozen. A small network reads their class token, or a linear classifier their mean particle token, so the two columns of a "
-           r"signal also differ in the classifier. In the last row, the whole network is trained from scratch on the same resonance and QCD jets. Higher is better. "
-           + SETS + r" The self-supervised model has no trained class token, and that of the untrained network was not tested. " + SAME + r"\CapAwaitedResonance")
-    rows = body(ROWS, cols, "untrained network", {(SSL, 0), (SSL, 2), (BASE, 0), (BASE, 2)},
+    cap = (r"Signal efficiency (\%) for two decays of a heavy resonance $X$ at a background efficiency of \VXbxEpsB\% for QCD jets. All jets have a soft-drop mass between \XbxWindowLo{} and \XbxWindowHi~GeV. The "
+           r"pretrained networks are frozen and are evaluated with a small network on the class token or with a linear classifier on the mean of the particle tokens (mean token), so that the two columns for each "
+           r"decay also differ in the classifier. The network in the last row is trained from scratch on the same jets. Higher values are better. "
+           + SETS + r" The self-supervised model has no trained class token, and that of the network with random weights was not evaluated. " + SAME + r"\CapAwaitedResonance")
+    rows = body(ROWS, cols, "random weights", {(SSL, 0), (SSL, 2), (BASE, 0), (BASE, 2)},
                 {(BASE, k) for k, r in ((1, "xbb"), (3, "xbs")) if r in GEN.untrained_late(DATA)})
     return table(cap, "tab:resonance", "lcccc", head, [*rows, r"\addlinespace",
                                                      rf"trained from scratch & \multicolumn{{2}}{{c}}{{{scratch[0]}}} & \multicolumn{{2}}{{c}}{{{scratch[1]}}} \\"], 7)
@@ -317,32 +313,32 @@ def mass_target(V: Values) -> str:
         get = V.named(get, *name)
         return [NONE if a in without else pm(get(a), places) for a in arms]
     mass, token, top, qg = "jet mass resolution, natural proportions (%)", SMALL.format("class token"), *(n for k, n, *_ in V.R.SUMMARY_PANELS if k in ("top", "qg"))
-    rows = [(r"Resolution of the jet mass (\%, lower is better)", None),
-            (r"own output of the network", line(res("regressed"), 1, mass, "mass output of the network", without=("L162", "R16_Q1"))),
+    rows = [(r"Resolution of the jet mass (\%), lower is better", None),
+            (r"mass output of the network", line(res("regressed"), 1, mass, "mass output of the network", without=("L162", "R16_Q1"))),
             (r"small network on the class token", line(res("mlp"), 1, mass, token)),
-            (r"Opening angle of $X\to b\bar b$, correct interval (\%)", None),
+            (r"Accuracy for the opening angle of $X\to b\bar b$ (\%)", None),
             (r"small network on the class token", line(V.angle("class"), 1, "opening angle of X->bb, jets in the correct interval (%)", token)),
             (r"Accuracy on the \Kfull{} classes of JetClass-II (\%)", None),
             (r"frozen, attentive probe", line(lambda a: [100 * acc[m] for m in V.runs[a]], 2, "JetClass-II accuracy (%)", ATTN, 1_000_000)),
             (r"fine-tuned", line(V.tuned("jc2"), 2, "JetClass-II accuracy (%)", TUNED, 1_000_000)),
             (r"Accuracy on the ten classes of JetClass (\%)", None), (r"fine-tuned", line(V.tuned("jc1"), 2, "JetClass accuracy (%)", TUNED, 1_000_000)),
-            (r"Bottom efficiency at 1\% charm (\%)", None),
+            (r"Bottom efficiency at a charm efficiency of 1\% (\%)", None),
             (r"frozen, attentive probe", line(V.file("low_bb_vs_cc_attn"), 1, f"{PAIR['bb_vs_cc']}, {one}", ATTN, 1_000_000)),
             (r"fine-tuned", line(V.file("low_bb_vs_cc_ft"), 1, f"{PAIR['bb_vs_cc']}, {one}", TUNED, 1_000_000)),
-            (r"Resonance jets kept at \VXbxEpsB\% QCD (\%)", None),
+            (r"Signal efficiency at a background efficiency of \VXbxEpsB\% for QCD jets (\%)", None),
             (r"$X\to b\bar b$, small network on the class token", line(V.file("xbb_class"), 1, f"X->bb resonance, {rate}", token)),
             (r"$X\to bs$, small network on the class token", line(V.file("xbs_class"), 1, f"X->bs resonance, {rate}", token)),
-            (r"Rejection at 30\% signal efficiency, fine-tuned", None),
-            (r"top quark against QCD", line(V.tuned("top", "r30"), -1, f"{DATASET['top']} {METRIC['r30']}", TUNED, top)),
-            (r"quark against gluon", line(V.tuned("qg", "r30"), 1, f"{DATASET['qg']} {METRIC['r30']}", TUNED, qg))]
+            (r"Background rejection at a signal efficiency of 30\%, fine-tuned", None),
+            (r"top tagging", line(V.tuned("top", "r30"), -1, f"{DATASET['top']} {METRIC['r30']}", TUNED, top)),
+            (r"quark--gluon discrimination", line(V.tuned("qg", "r30"), 1, f"{DATASET['qg']} {METRIC['r30']}", TUNED, qg))]
     tex = [rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{n}}}}} \\" if c is None else rf"\quad {n} & " + " & ".join(c) + r" \\" for n, c in rows]
     tex = [x if i == 0 or not x.startswith(r"\multicolumn") else r"\addlinespace " + x for i, x in enumerate(tex)]
     head = [r" & \multicolumn{2}{c}{\Kres{} classes} & \multicolumn{2}{c}{\Kcoarse{} classes} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
             r" & labels only & with mass target & labels only & with mass target \\"]
-    cap = (r"\textbf{What a mass target adds to labels.} The same label sets are used for pretraining without and with the mass target of equation~\eqref{eq:mass}. Each row is one test, and higher is better "
-           r"except for the resolution. The resolution is defined in equation~\eqref{eq:resolution}, and for the mass measured after soft drop it is \VResSoftDrop\% on the same test jets, which occur in their natural proportions in JetClass-II. "
-           r"The \Kres{} classes merge all QCD jets, and the \Kcoarse{} classes also ignore quark flavor. Entries are the mean $\pm$ one standard deviation over \VRunsWord{} runs without and \VMassRunsWord{} runs "
-           r"with the mass target.")
+    cap = (r"Comparison of models pretrained on the same label set with and without the mass target of equation~\eqref{eq:mass}. Higher values are better except for the "
+           r"resolution (equation~\eqref{eq:resolution}). For comparison, the soft-drop mass has a resolution of \VResSoftDrop\% on the same test jets, which are sampled in the natural "
+           r"proportions of JetClass-II. The set with \Kres{} classes combines all QCD jets, and the set with \Kcoarse{} classes also does not distinguish quark flavors. All values are given as the mean $\pm$ one standard "
+           r"deviation over \VRunsWord{} runs without and \VMassRunsWord{} runs with the mass target. A dash indicates that the model has no mass output.")
     return table(cap, "tab:masstarget", "lcccc", head, tex)
 
 
@@ -355,10 +351,10 @@ def fresh(V: Values) -> str:
             for i, n in enumerate((r"1{,}000", r"10{,}000", r"\VProbeNTrain{}"))]
     rows += [r"JetClass & \FtSizeESix{} & \VRunsWord{} & " + rf"{NONE} & {NONE} & \VFreshJcStored{{}} & \VFreshJcFresh{{}} \\"]
     head = [r" & & & \multicolumn{2}{c}{\Kfull{} classes} & \multicolumn{2}{c}{\Kcoarse{} classes} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
-            r"Task & Labeled jets & Runs & pretrained & new & pretrained & new \\"]
-    cap = (r"\textbf{Accuracy (\%) after fine-tuning with pretrained and with new class-attention layers.} The particle-attention blocks start from their pretrained weights in all cases. The two "
-           r"class-attention blocks start either from pretrained or from random weights. Columns give the label set used in pretraining on JetClass-II. Entries for JetClass-II are single runs, and those for "
-           r"JetClass are the mean $\pm$ one standard deviation. A dash marks a case that was not trained.")
+            r"Dataset & Labeled jets & Runs & pretrained & random & pretrained & random \\"]
+    cap = (r"Accuracy (\%) after fine-tuning with pretrained and with randomly initialized class-attention layers. The particle-attention blocks start from their pretrained weights in all cases, whereas the "
+           r"two class-attention blocks start either from their pretrained weights or from random weights. The label set used for pretraining on JetClass-II is given at the top. The values for JetClass-II are "
+           r"obtained from single runs, and those for JetClass are given as the mean $\pm$ one standard deviation over \VRunsWord{} runs. A dash indicates a combination that was not trained.")
     return table(cap, "tab:fresh", "lcccccc", head, rows, 6)
 
 

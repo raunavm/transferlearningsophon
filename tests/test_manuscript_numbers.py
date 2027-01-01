@@ -121,24 +121,24 @@ ALLOWED = {
 # The phrases of the paper that state a setting of the method, each with the place that fixes it. Only the whole phrase passes.
 SETTINGS = {
     # the networks and their training: experiments/MTX/{ParT_sophon_arch_gen,gen_match,mpm_cfm}.py
-    r"of 128 numbers": "the width of the particle tokens", r"makes 128 numbers": "the class token of the matching branch",
+    r"with 128 components": "the width of the particle tokens", r"a vector of 128": "the class token of the matching branch",
     r"three hidden layers of 512 units": "the head of the matching branch", r"Its output of 64 numbers": "the encoder of the generated particles",
-    r"one hidden layer of 256 units": "its head", r"have 512 outputs": "both heads", r"at most 20 for each jet": "the generated particles of a jet",
+    r"one hidden layer of 256 units": "its head", r"have 512 components": "both heads", r"at most 20 are used for each": "the generated particles of a jet",
     r"$\tau=0.07$": "the matching loss", r"$w=0.4$": "the matching loss", r"$\beta=0.5$": "the matching loss",
-    r"\frac17": "the seven continuous features of a hidden particle",
-    r"2{,}048 jets": "the batch of Sophon++ (arXiv 2612.37540, App. B 1)", r"for 160 epochs in batches of": "the same",
+    r"\frac17": "the seven continuous features of a masked particle",
+    r"2{,}048 jets": "the batch of Sophon++ (arXiv 2612.37540, App. B 1)", r"for 160 epochs with a batch size of": "the same",
     # the tests: experiments/XBS/bb_angle.py
-    r"hidden layers of 256, 512 and 256 units": "the readout of the opening angle", r"for 20 epochs in batches of 1{,}024": "the same",
+    r"hidden layers of 256, 512 and 256 units": "the readout of the opening angle", r"for 20 epochs with a batch size of 1{,}024": "the same",
     r"learning rate of $10^{-3}$": "the same", r"$0.1,0.2,\dots,0.9$": "the borders of its ten intervals",
     r"(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)": "the indices of the two bottom quarks",
     # the criterion for a significant difference between two models, 1 and 2
-    r"We call the difference between two models, 1 and 2,": "the indices of the two models", r">3\,s_\Delta": "the criterion", r"s_1^2+s_2^2+s_{\mathrm{test}}^2": "its squares",
+    r"two models, denoted by 1 and 2,": "the indices of the two models", r">3\,s_\Delta": "the criterion", r"s_1^2+s_2^2+s_{\mathrm{test}}^2": "its squares",
     # the samples
     r"between 200 and 2{,}500~GeV": "the momenta of the JetClass-II jets", r"the jet radius of 0.8": "the jet radius of both datasets",
     r"5{,}000 test jets of each type": "the test jets of one of the 188 classes (experiments/FT/roc_points.py)",
-    r"from 80\% to 99\%": "the range of bottom efficiencies in which the curves are compared (v2_readouts.big_range)",
-    r"10{,}000": "a training size", r"100{,}000": "a training size", r"A rejection of 1{,}000": "the example that explains a rejection",
-    r"central 68\%": "the share of a normal distribution within one standard deviation, as in the resolution's equation",
+    r"between 80\% and 99\%": "the range of bottom efficiencies in which the curves are compared (v2_readouts.big_range)",
+    r"10{,}000": "a training size", r"100{,}000": "a training size", r"1{,}000 means that one in a thousand": "the example that explains a rejection",
+    r"in the ratio 4:1:1": "the files of JetClass-II for training, validation and testing",
 }
 
 # Contexts whose digits are never claims about data.

@@ -43,7 +43,7 @@ def test_the_models_table_has_one_row_per_objective():
             **{c: ["a"] for c in MAPS if c.startswith("RAND2_p")}, **{c: ["a", "b"] for c in V.FLAV}}
     tex = V.table_models(MAPS, runs, ssl=3)
     assert tex.count(r"\begin{table}") == 1 and "sideways" not in tex and "landscape" not in tex
-    rows = {c[0].removeprefix(r"\quad ").strip(): c[1:] for ln in tex.splitlines() if ln.startswith((r"\quad", "All runs"))
+    rows = {c[0].removeprefix(r"\quad ").strip(): c[1:] for ln in tex.splitlines() if ln.startswith((r"\quad", "Total"))
             for c in [re.split(r"\s*&\s*", ln.removesuffix(r" \\"))]}
     y, n, most = r"\checkmark", "--", r"91\%"      # 20 of the 22 pairs that differ in e and mu
     full, coarse = ["188", y, y, y, y], ["17", n, n, n, n]
@@ -53,9 +53,9 @@ def test_the_models_table_has_one_row_per_objective():
         "four-quark decays in one label": ["17", most, n, n, n, "2"], "four-quark decays split at random": ["17", most, n, n, n, "2"],
         "four-quark decays split by $b$ quarks": ["17", most, n, y, n, "2"],
         "188 classes + matching": [*full, "3"], "17 classes + matching": [*coarse, "3"],
-        "self-supervised": ["no labels", "", "", "", "", "3"],
+        "self-supervised": ["none", "", "", "", "", "3"],
         "162 classes + mass target": ["162", y, y, y, n, "2"], "17 classes + mass target": [*coarse, "2"],
-        "All runs": [""] * 5 + ["36"]}
+        "Total": [""] * 5 + ["36"]}
     with pytest.raises(SystemExit):
         V.table_models(MAPS, {**runs, "L188": ["a", "b"]})
 
@@ -229,8 +229,8 @@ def test_the_inputs_table_has_the_layout_of_the_particle_transformer_paper():
     built from the reused table's marks; an input it does not know stops the build."""
     rows = [f"{v} & $\\bullet$ & -- \\\\" for _c, v, _d in V.INPUT_ROWS]
     tex = V.table_inputs("\n".join([r"input & top & quark/gluon \\"] + rows))
-    assert r"Input & Meaning & JetClass-II & tagging & gluon \\" in tex
-    assert tex.index("Kinematics") < tex.index("Type of the particle") < tex.index("Displacement of the track")
+    assert r"Feature & Definition & JetClass-II & tagging & gluon \\" in tex
+    assert tex.index("Kinematics") < tex.index("Particle type") < tex.index("Track displacement")
     assert r"& \checkmark & \checkmark & -- \\" in tex
     with pytest.raises(SystemExit):
         V.table_inputs("\n".join([r"input & top & quark/gluon \\"] + rows[1:]))

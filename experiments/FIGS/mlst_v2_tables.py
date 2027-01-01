@@ -199,33 +199,29 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
     gen = [row(GEN.NAMES[a], [a.removesuffix("_GEN")], len(ms)) for a, ms in GEN.RUNS.items()]
     n_gen = sum(len(ms) for ms in GEN.RUNS.values())
     b = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccr@{}}", r"\toprule",
-         r" & & \multicolumn{4}{c}{The labels tell apart} & \\ \cmidrule(lr){3-6}",
-         r" & & & & $b$ from $c$ & & \\",
-         r" & & & $X\to b\bar b$ & in decays to & flavors of & \\",
-         r"The network predicts & Labels & $e$ from $\mu$ & from $X\to c\bar c$ & four quarks & QCD jets & Runs \\",
-         r"\midrule", block("the label of the jet"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
+         r" & & \multicolumn{4}{c}{Distinguished by the labels} & \\ \cmidrule(lr){3-6}",
+         r" & & & & $b$ and $c$ in & & \\",
+         r" & & & $X\to b\bar b$ & decays to & flavors of & \\",
+         r"Pretraining & Classes & $e$ and $\mu$ & and $X\to c\bar c$ & four quarks & QCD jets & Runs \\",
+         r"\midrule", block("Classification"), *(row(name(maps, a), [a], len(runs[a])) for a in NESTED),
          row(name(maps, RAND), rand, rf"{len(rand)}\,$\times$\,1"), *(row(word, [a], len(runs[a])) for a, word in FLAV_ROWS),
-         r"\midrule", block("the label and the match between jets and generated particles"), *gen,
-         *([r"\midrule", block("the hidden particles of the jet"), rf"\quad {SS.SSL_LABEL} & no labels & & & & & {ssl} \\"] if ssl else []),
-         r"\midrule", block("the label and the mass of the jet"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
-         r"\midrule", rf"All runs &  &  &  &  &  & {total + ssl + n_gen} \\", r"\bottomrule", r"\end{tabular*}"]
+         r"\midrule", block("Classification with matching"), *gen,
+         *([r"\midrule", block("Masked particle prediction"), rf"\quad {SS.SSL_LABEL} & none & & & & & {ssl} \\"] if ssl else []),
+         r"\midrule", block("Classification with mass regression"), *(row(name(maps, m), [base], len(runs[m])) for m, base in MASS),
+         r"\midrule", rf"Total &  &  &  &  &  & {total + ssl + n_gen} \\", r"\bottomrule", r"\end{tabular*}"]
     return _float(MODELS_CAPTION, "tab:models", b)
 
 
-MODELS_CAPTION = (r"\textbf{All pretrained models.} The slanted lines say what the networks below them predict. The label of a jet is its class in JetClass-II, which is a decay of a "
-                  r"heavy particle $X$ or a kind of QCD jet from a single quark or gluon, or the group to which a label set assigns this class. Matching means finding, among "
-                  r"the generated particles of many simulated jets, those from which a given jet was made. Hidden particles are removed from a jet, and the network predicts them from "
-                  r"the others. The mass target is the mass of the jet before the detector simulation. \CapNested{} "
-                  r"The columns in the middle take pairs of classes that differ only in the feature named above them. A check mark means that all these pairs have different labels, a "
-                  r"dash that none has, and a percentage gives the share of pairs that have. The fifth column compares decays such as $b\bar bq\bar q$ and $c\bar cq\bar q$, where $q$ is a light quark. "
-                  r"Their heaviest quarks differ, so that the \Kmid{} classes still separate them. \CapRandom{} Their percentages are means over the \VRandWord{} groupings. The three sets below them "
-                  r"treat the decays to four quarks in different ways. They sort the other kinds of decay at random, which puts most decays to electrons and to muons under different labels. The "
-                  r"self-supervised model has no labels, and its columns are empty. The last column counts the runs, which differ only in the random seed. The random groupings have one run each.")
+MODELS_CAPTION = (r"Summary of the pretrained models. The models are grouped by their pretraining objective, and the label sets consist of classes of JetClass-II, which describe decays of a heavy "
+                  r"resonance $X$ and QCD jets. \CapNested{} \CapRandom{} In the three label sets listed below them, most decays are also grouped at random, and the decays to four quarks have a single "
+                  r"label, are split at random or are split by whether they contain a $b$ quark. The columns in the middle are based on all pairs of classes that differ only in the feature given at the "
+                  r"top. A check mark indicates that all of these pairs have different labels, a dash that none of them has, and a percentage gives the fraction of pairs with different labels. The fifth "
+                  r"column refers to decays such as $b\bar bq\bar q$ and $c\bar cq\bar q$, where $q$ is a light quark. The last column gives the number of training runs with different random seeds.")
 
 
 def awaited_sentence(whose: list) -> str:
     """The last sentence of a caption: whose results the figure or table marks as awaited; empty when nobody's."""
-    return f" The results of {' and of '.join(whose)} are not available yet and are marked as awaited." if whose else ""
+    return f" The results for {' and for '.join(whose)} are not yet available and are marked as awaited." if whose else ""
 
 
 AWAITED_CELL = rf"\textit{{\textcolor{{gray}}{{{GEN.AWAITED}}}}}"
@@ -255,18 +251,17 @@ def table_benchmarks(got: dict, maps: dict) -> str:
     body, missing = value_table(cols, rows, AWAITED_CELL)
     if late := [x for x in missing if x[0] not in GEN.NAMES.values()]:
         raise SystemExit(f"FATAL: table 2 lacks {late}")
-    head = [r" & \multicolumn{2}{c}{Top quark against QCD} & \multicolumn{2}{c}{Quark against gluon} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
+    head = [r" & \multicolumn{2}{c}{Top tagging} & \multicolumn{2}{c}{Quark--gluon discrimination} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
             r"Pretraining & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\", r"\midrule"]
     return _float(BENCH_CAPTION, "tab:benchmarks", [r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", *head, *body, r"\bottomrule", r"\end{tabular}"])
 
 
-BENCH_CAPTION = (r"\textbf{Two public benchmarks after fine-tuning.} In top tagging~\cite{toptag,topdata}, the signal is a jet from a top quark and the background a QCD jet. In "
-                 r"quark--gluon discrimination~\cite{efn,qgpythia}, the signal is a jet from a quark and the background a jet from a gluon. Every network is trained further on "
-                 r"the full training sample of the benchmark, or from scratch in the last row, and tested on \VTestNTop{} jets of the first and \VTestNQg{} of the second. "
-                 r"The accuracy is the share of jets classified correctly. The rejection is the inverse of the share "
-                 r"of background jets kept when 30\% of the signal jets are kept. Higher is better in all columns. \CapSixRows{} "
-                 r"Entries are the mean $\pm$ one standard deviation over \VRunsWord{} runs, which differ only in the random seed. This is the spread of the runs. The uncertainty from the finite "
-                 r"test samples is given in appendix~\ref{app:uncertainties}.\CapAwaited")
+BENCH_CAPTION = (r"Performance on two public benchmarks after fine-tuning. The signal consists of top quark jets for top tagging~\cite{toptag,topdata} and of quark jets for quark--gluon "
+                 r"discrimination~\cite{efn,qgpythia}, and the background consists of QCD jets and of gluon jets, respectively. \CapSixRows{} The networks are fine-tuned on the full training samples, or trained from "
+                 r"scratch in the last row, and evaluated on \VTestNTop{} and \VTestNQg{} test jets. The accuracy is the fraction of correctly classified jets, and the rejection is the "
+                 r"inverse of the background efficiency at a signal efficiency of 30\%. Higher values are better. "
+                 r"All values are given as the mean $\pm$ one standard deviation over \VRunsWord{} runs, and the uncertainty due to the test samples is given in appendix~\ref{app:uncertainties}.\CapAwaited")
+
 
 
 def _float(caption: str, label: str, tabular: list, numbered: bool = True) -> str:
@@ -385,7 +380,7 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
             steps = bfb.sizes_steps(n) if t in ("jc2b", "jc1") else bfb.FIXED_STEPS[n]
             body.append(f"{title if k == 0 else ''} & {SZ.power(n)} & {_rate_tex(pre)} & {own}{_rate_tex(scr)} & "
                         f"{MT.fmt_int(steps)} \\\\")
-    late = " The rates marked as awaited are not settled yet." if any(AT.AWAITED in row for row in body) else ""
+    late = " Learning rates marked as awaited are not yet determined." if any(AT.AWAITED in row for row in body) else ""
     return _float(RATES_COMPACT_CAPTION + late, "tab:rates",
                   [r"\begin{tabular}{@{}ll" + "c" * (2 + ssl) + "r@{}}", r"\toprule",
                    rf" & Labeled & \multicolumn{{{2 + ssl}}}{{c}}{{Learning rate}} & Optimizer \\",
@@ -395,9 +390,9 @@ def table_rates_compact(ssl: bool = False, test: bool = False) -> str:
                    r"\end{tabular}"])
 
 
-RATES_COMPACT_CAPTION = (r"\textbf{Learning rates and length of the fine-tuning.} Each row is one number of labeled jets. The rate in the third column holds for the pretrained layers of all models pretrained with "
-                         r"labels, including those with matching or a mass target, and the next one for those of the self-supervised model. New heads are trained at \FtHeadCap. The rate for training from scratch is "
-                         r"that of the first step. The last column counts the steps of the optimizer, each on \MlstFtBatch{} jets. The largest sample of JetClass-II holds \VProbeNTrain{} jets.")
+RATES_COMPACT_CAPTION = (r"Learning rates and number of optimizer steps for fine-tuning. The third column gives the learning rate of the pretrained layers for all models that are pretrained with labels, including "
+                         r"those with matching or a mass target, and the fourth column gives the rate for the self-supervised model. The newly initialized head is trained with a learning rate of \FtHeadCap. For "
+                         r"training from scratch, the table lists the learning rate at the first step. Each step uses a batch of \MlstFtBatch{} jets. The largest sample of JetClass-II contains \VProbeNTrain{} jets.")
 
 
 PM = re.compile(r"^(?P<m>[\d{},.]+)\\,\$\\pm\$\\,(?P<s>[\d{},.]+)$")
@@ -540,7 +535,7 @@ def tables23(got: dict, maps: dict) -> tuple:
     note = (r" The self-supervised model uses no labels. Its class token is not trained, so table~\ref{tab:mlpgap} tests its frozen network "
             r"on the particle tokens.") if ssl_per else ""
     light = lambda rows: [r"\addlinespace" if x == r"\midrule" else x for x in rows]      # noqa: E731 - the references of a block
-    t2 = _float(r"\textbf{Performance on the four datasets.} The upper rows of each block give the labels used in pretraining on "
+    t2 = _float(r"Performance on the four datasets. The upper rows of each block give the labels used in pretraining on "
                 r"JetClass-II. \CapNested{} \CapRandom{}" + note + r" The untrained network keeps its random weights, and Sophon is one "
                 r"published network pretrained on the \Kfull{} classes. The "
                 r"whole network is trained from its pretrained weights (fine-tuning) or from scratch. The columns give the accuracy on the \Kfull{} classes of "
@@ -1242,12 +1237,11 @@ def table_classmap(maps: dict) -> str:
         members = (rf"all \LitJetClassTwoNQcdClasses{{}} QCD classes" if (n17, n43) == qcd[0] else ", ".join(x.replace("$X\\to ", "$") for x in names))
         body.append(f"{n17 if n17 != last17 else ''} & {n43} & {members} \\\\")
         last17 = n17
-    cap = (r"\caption{\textbf{The classes of the nested label sets.} Each row is one class of the \Kmid-class set and lists the original "
-           r"JetClass-II classes that it contains. Rows between two lines belong to the same class of the \Kcoarse-class set. The first two columns "
-           r"number the classes. The \Kres-class set keeps every decay of the last column apart and only merges the QCD jets. "
-           r"The resonance $X$ decays directly or through two lighter resonances $Y$. The symbol $g$ is a gluon, $q$ an up or down quark, $\nu$ a neutrino, and "
-           r"$\tau_h$, $\tau_e$ and $\tau_\mu$ are $\tau$ leptons that decay to hadrons, an electron or a muon. Antiquarks are not marked, "
-           r"so that $bb$ stands for $b\bar b$.}\label{tab:classmap}\\")
+    cap = (r"\caption{Classes of the nested label sets. Each row corresponds to one class of the set with \Kmid{} classes and lists the JetClass-II classes that are assigned to it. Horizontal lines "
+           r"separate the classes of the set with \Kcoarse{} classes, and the first two columns give the numbers of the classes in the two sets. The set with \Kres{} classes keeps all decays in the last column "
+           r"separate and merges only the QCD jets. The resonance $X$ decays either directly or through two lighter resonances $Y$. The symbols $g$, $q$ and $\nu$ denote a gluon, an up or down quark and "
+           r"a neutrino, and $\tau_h$, $\tau_e$ and $\tau_\mu$ denote $\tau$ leptons that decay to hadrons, to an electron and to a muon. Antiquarks are not indicated, so that $bb$ stands for "
+           r"$b\bar b$.}\label{tab:classmap}\\")
     head = [r"\toprule", r"\Kcoarse & \Kmid & JetClass-II classes \\", r"\midrule"]
     return "\n".join([r"\begin{longtable}{@{}rr>{\raggedright\arraybackslash}p{12.2cm}@{}}", cap, *head, r"\endfirsthead",
                       *head, r"\endhead", r"\bottomrule", r"\endlastfoot", *body, r"\end{longtable}", ""])
@@ -1766,8 +1760,8 @@ def main() -> int:
     print("\n".join(f"AWAITED  untrained network: {x}" for x in sorted(wait)))
     out["numbers.tex"] += "".join(rf"\newcommand{{\{k}}}{{{awaited_sentence([f'the {who}'] * bool(arms) + more)}}}" + "\n" for k, more in (
         ("CapAwaited", []), ("CapAwaitedSizes", ["the self-supervised model on the smaller samples"] * small),
-        ("CapAwaitedUnnamed", ["the untrained network" + ("" if wait >= {"angle", "mass"} else " in some tests")] * bool(wait)),
-        ("CapAwaitedResonance", ["the untrained network"] * bool(wait & {"xbb", "xbs"}))))
+        ("CapAwaitedUnnamed", ["the network with random weights" + ("" if wait >= {"angle", "mass"} else " in some tests")] * bool(wait)),
+        ("CapAwaitedResonance", ["the network with random weights"] * bool(wait & {"xbb", "xbs"}))))
     if ssl:
         out["numbers.tex"] += ssl_macros(out["numbers.tex"], data, ssl)
         case, case_lines = SS.case_macros(R, data, got["summary"][3], runs, ssl)
@@ -1823,11 +1817,11 @@ def main() -> int:
 # User 2026-12-15 (RW-T 4): a caption says first what is shown, then each encoding once; no results, no repeat of the
 # mean +- SD convention (section 3.5), at most 70 words. The reused tables' captions, replaced by label.
 CAPTIONS = {
-    "tab:published": r"\textbf{Our networks beside published ones on the two benchmarks.} The signal is a top-quark jet in the upper block and a quark jet in the lower one. The accuracy is the share of jets "
-                     r"assigned to the right class. The AUC is the area under the curve of signal efficiency against background efficiency, and one would be perfect. The last two columns give the inverse of the "
-                     r"share of background jets kept when 50\% or 30\% of the signal jets are kept. Higher is better in all columns but the first. Networks named as fine-tuned were pretrained on other jets, and the "
-                     r"others were trained on the benchmark alone. Our entries are the mean $\pm$ one standard deviation over \CapRuns. The uncertainties of the published values come from repeated trainings "
-                     r"as described in the cited papers.",
+    "tab:published": r"Comparison with published results on top tagging, where the signal consists of top quark jets, and on quark--gluon discrimination, where it consists of quark jets. The accuracy is the "
+                     r"fraction of correctly classified jets, and the AUC is the area under the curve of signal efficiency against background efficiency, which is one for a perfect separation. The last two columns "
+                     r"give the inverse of the background efficiency at signal efficiencies of 50\% and 30\%. Higher values are better for all of these quantities. Networks labeled as fine-tuned were pretrained on "
+                     r"other jets, and all others were trained on the benchmark alone. Our results are given as the mean $\pm$ one standard deviation over \CapRuns. The uncertainties of the published results are "
+                     r"derived from repeated trainings and are taken from the cited papers.",
 }
 LINEAR_PROBE = r"\textit{Linear probe on the"
 
@@ -1924,23 +1918,23 @@ def space_after_powers(tex: str) -> str:
 INPUT_ROWS = (
     ("Kinematics", r"$\Delta\eta$", "pseudorapidity relative to the jet axis"),
     ("", r"$\Delta\phi$", "azimuthal angle relative to the jet axis"),
-    ("", r"$\log p_{\mathrm{T}}$, rescaled", r"$p_{\mathrm T}$ when the jet is scaled to \DesignRescalePt~GeV"),
-    ("", r"$\log E$, rescaled", "energy with the same scaling"),
-    ("", r"$\log(p_{\mathrm{T}}/p_{\mathrm{T}}^{\mathrm{jet}})$", r"share of the $p_{\mathrm T}$ of the jet"),
-    ("", r"$\log(E/E^{\mathrm{jet}})$", "share of the energy of the jet"),
+    ("", r"$\log p_{\mathrm{T}}$, rescaled", r"$p_{\mathrm T}$ after scaling the jet to \DesignRescalePt~GeV"),
+    ("", r"$\log E$, rescaled", "energy after the same scaling"),
+    ("", r"$\log(p_{\mathrm{T}}/p_{\mathrm{T}}^{\mathrm{jet}})$", r"fraction of the $p_{\mathrm T}$ of the jet"),
+    ("", r"$\log(E/E^{\mathrm{jet}})$", "fraction of the energy of the jet"),
     ("", r"$\Delta R$", r"distance $[(\Delta\eta)^2 + (\Delta\phi)^2]^{1/2}$ to the jet axis"),
-    ("Type of the particle", "electric charge", "in units of the elementary charge"),
+    ("Particle type", "electric charge", "in units of the elementary charge"),
     ("", "charged hadron", "one for a charged hadron, otherwise zero"),
     ("", "neutral hadron", "one for a neutral hadron, otherwise zero"),
     ("", "photon", "one for a photon, otherwise zero"),
     ("", "electron", "one for an electron, otherwise zero"),
     ("", "muon", "one for a muon, otherwise zero"),
-    ("Displacement of the track", r"$d_0$", "closest transverse distance to the collision"),
+    ("Track displacement", r"$d_0$", "transverse impact parameter of the track"),
     ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
-    ("", r"$d_z$", "longitudinal distance at that point"),
+    ("", r"$d_z$", "longitudinal impact parameter of the track"),
     ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
-INPUTS_CAPTION_PART = (r"\textbf{What the network is told about each particle.} Each row is one of the \FillNFeatures{} inputs. A check mark means that a dataset contains it. A dash means that it does not, "
-                       r"and the input is then set to zero. The logarithms are shifted and scaled by constants, and $d_0$ and $d_z$ enter as their hyperbolic tangents.")
+INPUTS_CAPTION_PART = (r"The \FillNFeatures{} input features of each particle in a jet. A check mark indicates that a feature is available in a dataset. Features marked "
+                       r"by a dash are not available and are set to zero. The logarithmic features are shifted and scaled by constants, and $d_0$ and $d_z$ enter as their hyperbolic tangents.")
 
 
 def table_inputs(tex: str) -> str:
@@ -1959,7 +1953,7 @@ def table_inputs(tex: str) -> str:
         body.append(f"{var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\footnotesize\setlength{\tabcolsep}{5pt}", r"\begin{tabular}{@{}llccc@{}}", r"\toprule",
-                      r" & & JetClass, & Top & Quark-- \\", r"Input & Meaning & JetClass-II & tagging & gluon \\", r"\midrule", *body,
+                      r" & & JetClass, & Top & Quark-- \\", r"Feature & Definition & JetClass-II & tagging & gluon \\", r"\midrule", *body,
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 

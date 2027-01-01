@@ -153,7 +153,7 @@ def test_without_their_results_every_place_says_awaited(waiting):
             rows = _rows(tables[t], match)
             assert len(rows) == blocks and all(c == AT.AWAITED for r in rows for c in r), (t, rows)
             assert not any(AT.AWAITED in r for r in _rows(tables[t], plain)), t
-    assert "models with matching are not available yet" in re.search(r"\\newcommand\{\\CapAwaited\}\{(.*)\}", numbers)[1]
+    assert "models with matching are not yet available" in re.search(r"\\newcommand\{\\CapAwaited\}\{(.*)\}", numbers)[1]
     for f, text in figures.items():
         assert GEN.AWAITED in text, f
         assert all(n in " ".join(text.split()) for n in GEN.NAMES.values()), f
@@ -196,7 +196,7 @@ def test_the_untrained_networks_wait_for_their_switch(paper, monkeypatch):
     V, dash = paper[0], AT.NONE
     for state in (False, True):
         monkeypatch.setattr(GEN, "UNTRAINED_BN", state)
-        (angle,), (res,) = (_rows(t(V), "untrained network") for t in (AT.unnamed, AT.resonances))
+        (angle,), (res,) = (_rows(t(V), "random weights") for t in (AT.unnamed, AT.resonances))
         assert [c == AT.AWAITED for c in angle[:3]] == [not state] * 3
         assert res[0] == res[2] == dash and [res[k] == AT.AWAITED for k in (1, 3)] == [not state] * 2
         assert [(MF.six_values(r)[MF.BASE] is None) for r in ("angle", "xbb", "xbs")] == [not state] * 3

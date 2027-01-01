@@ -24,7 +24,7 @@ LABELS = REPO / "configs/labelmaps"
 NAME = {"L188": "188 classes", "L162": "162 classes", "R42_Q1": "43 classes", "R16_Q1": "17 classes",
         "RAND": "17 classes (random)", "FLAV_F0": "17 classes, four-quark decays in one label", "FLAV_F1R": "17 classes, four-quark decays split at random",
         "FLAV_F1": "17 classes, four-quark decays split by b quarks", "L162_MASS": "162 classes + mass target",
-        "R16_Q1_MASS": "17 classes + mass target", "SCRATCH": "trained from scratch", "INIT": "untrained network",
+        "R16_Q1_MASS": "17 classes + mass target", "SCRATCH": "trained from scratch", "INIT": "random weights",
         "MPM": "self-supervised", "L188_GEN": "188 classes + matching", "R16_Q1_GEN": "17 classes + matching"}
 FIELDS = ("quantity", "readout", "training_jets", "label_set", "run", "value")
 FILES = ("README.txt", "reproduce.py", "comparisons.txt", "measurements.csv", "pretraining_validation.csv",

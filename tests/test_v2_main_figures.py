@@ -23,13 +23,13 @@ import gen_third as GEN  # noqa: E402
 import style_v5 as S  # noqa: E402
 import v2_main as V  # noqa: E402
 
-STEMS = ["fig_objectives", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels",
-         "fig1_design", "figB1_validation", "figC_labelcurves", "figC_umap", "figC_umapmass"]
-LABELS = ["fig:objectives", "fig:accuracy", "fig:charm", "fig:unnamed", "fig:labels",
-          "fig:design", "fig:validation", "fig:labelcurves", "fig:umap", "fig:umapmass"]
+STEMS = ["fig1_design", "fig_accuracy", "fig_charm", "fig_unnamed", "fig_labels",
+         "figB1_validation", "figC_labelcurves", "figC_umap", "figC_umapmass"]
+LABELS = ["fig:design", "fig:accuracy", "fig:charm", "fig:unnamed", "fig:labels",
+          "fig:validation", "fig:labelcurves", "fig:umap", "fig:umapmass"]
 SIX_NAMES = ["188 classes", "188 classes + matching", "17 classes", "17 classes + matching", "self-supervised"]
 # words of the code and of earlier drafts that no reader knows
-INTERNAL = re.compile(r"partition|scheme|\(nested\)|reassign|checkpoint|one run|seed|\brun [123]\b|generator matching|Sophon|\bL1\d\d\b|R16|R42|(?<!\{)\bSD\b|mass regression", re.I)
+INTERNAL = re.compile(r"partition|scheme|\(nested\)|reassign|checkpoint|one run|seed|\brun [123]\b|generator matching|Sophon|\bL1\d\d\b|R16|R42|(?<!\{)\bSD\b|untrained|hidden|\?", re.I)
 
 
 @pytest.fixture(scope="module")
@@ -119,7 +119,7 @@ def test_a_model_has_one_color_and_one_marker():
         styles = [str(V.CURVE_LS[n]) for n in V.SIX]
     assert len({c for c, _ in looks.values()}) == len(looks) == len({m for _, m in looks.values()}) == 12
     assert len(set(styles)) == len(styles)
-    assert [V._six_name(n, "frozen") for n in V.SIX] == [*SIX_NAMES, "untrained network"]
+    assert [V._six_name(n, "frozen") for n in V.SIX] == [*SIX_NAMES, "random weights"]
 
 
 def test_the_colors_of_the_label_sets_run_from_dark_to_light():
@@ -178,20 +178,14 @@ def _six_check(ax, readout, filled, base):
     assert _awaited_rows(ax) == [y for y, n in zip(V.SIX_Y, V.SIX) if vals[n] is None], readout
 
 
-def test_fig1_asks_five_questions_about_one_jet(figures):
-    texts = [" ".join(t.split()) for t in _texts(figures["fig_objectives"])]
-    assert {"188 classes", "17 classes", "matching", "self-supervised", "mass target", "Objective", "Question", "Answer for this jet"} <= set(texts)
-    assert sum(t.endswith("?") for t in texts) == 5
-
-
 def test_figs_2_to_4_draw_each_readout_or_say_awaited(figures):
-    base = "untrained (a) or\ntrained from scratch (b, c)"
+    base = "random weights (a) or\ntrained from scratch (b, c)"
     p = _panels(figures["fig_accuracy"])
     for letter, readout in zip("abc", ("attn", "jc2", "jc1")):
         _six_check(p[letter], readout, letter != "a", base)
     p = _panels(figures["fig_charm"])
     for letter, readout in zip("ab", ("charm_frozen", "charm_ft")):
-        _six_check(p[letter], readout, letter == "b", "untrained (a) or\ntrained from scratch (b)")
+        _six_check(p[letter], readout, letter == "b", "random weights (a) or\ntrained from scratch (b)")
     p = _panels(figures["fig_unnamed"])
     for letter, readout in zip("abc", ("angle", "mass", "xbs")):
         _six_check(p[letter], readout, False, "frozen")
@@ -231,7 +225,7 @@ def test_fig5_the_label_sets(figures):
 
 
 # ------------------------------------------------------------------ the appendix figures
-def test_figure_a1_groups_come_from_the_label_maps(figures):
+def test_figure_1_groups_come_from_the_label_maps(figures):
     tree = V.fig1_tree()
     assert [col for col, _ in tree] == ["L188", "L162", "R42_Q1", "R16_Q1"]
     assert [[(a, b) for a, b, _ in g] for _, g in tree] == [
