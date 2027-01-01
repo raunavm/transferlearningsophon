@@ -1,10 +1,12 @@
 % At most 200 words. The first sentence is the author's. Numbers: experiments/FIGS/v2_text.py, tables/numbers.tex.
+% Written so that a reader from machine learning without physics can follow it (user, 31 Dec 2026).
 Foundation models often rely on self-supervised pretraining, whereas supervised pretraining rewards a model only for the distinctions its labels make.
-We study how the pretraining objective affects what a neural network learns about particle jets. The same transformer is pretrained on the same simulated jets
-with detailed class labels, with coarse labels that ignore quark flavor, with either of these label sets while also matching each jet to the particles that
-produced it, and without labels by predicting masked particles. After fine-tuning on many labeled jets, the models pretrained with detailed and with coarse labels
-differ by about \VTxFtGapWord{} percentage points in accuracy and show no significant difference on standard benchmarks. When bottom jets are selected, however,
-the model pretrained with coarse labels accepts \mean{\VBigRatioFtBbFullCoarse} times as many charm jets. Self-supervised pretraining leads to a lower accuracy and
-a weaker separation of bottom and charm than pretraining with labels, but to a better prediction of the jet mass and of the angle between two quarks. \pending{what
-matching adds} The pretraining objective thus determines which distinctions a model can make. Since overall accuracy does not reveal this, pretrained
-models should be evaluated on the distinctions that their application requires.
+We study how the pretraining objective affects what a neural network learns about jets, the sprays of particles produced in high-energy collisions. The
+same transformer is pretrained on simulated jets to predict detailed class labels, coarse labels that omit the types of quarks involved, or
+masked particles without any labels. For both label sets, we also add a contrastive loss that matches each jet to the simulated particles
+from which it originated. After fine-tuning on many labeled jets, models pretrained with detailed and coarse labels differ by about
+\VTxFtGapWord{} percentage points in accuracy and not significantly on standard benchmarks. When jets from bottom quarks are selected, however, the model
+with coarse labels wrongly accepts \mean{\VBigRatioFtBbFullCoarse} times as many of the similar jets from charm quarks. The self-supervised model is less
+accurate and separates these jets less well, but it predicts continuous properties such as the jet mass better. \pending{what matching adds} The
+pretraining objective thus determines which distinctions a model can make. Since overall accuracy does not reveal this, models should be evaluated on the distinctions
+that their application requires.

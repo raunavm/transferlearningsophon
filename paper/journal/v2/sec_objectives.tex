@@ -9,17 +9,19 @@ combined with the regression of the jet mass. Table~\ref{tab:models} lists the m
 
 \subsection{Dataset}
 We use JetClass-II~\cite{sophon,jetclasstwo}, a public dataset of simulated jets in which the process that produced each jet is known. Most of its \Kfull{} classes
-correspond to decays of a heavy resonance $X$, either directly to two particles or through two lighter intermediate particles, and are defined by the
-decay products contained in the jet. The remaining classes describe QCD jets, which originate from single quarks or gluons and are by far the most common
-type of jet at a hadron collider. The classes distinguish the flavors of the quarks, including bottom ($b$), charm ($c$) and strange ($s$) quarks. About
-\VNTrainMillion{} million jets with transverse momenta $p_{\mathrm T}$ between 200 and 2{,}500~GeV are used for pretraining. They are sampled such that resonance decays and
+correspond to decays of a heavy particle $X$ with a short lifetime, called a resonance, either directly to two particles or through two lighter intermediate particles, and are defined by the
+decay products contained in the jet. The remaining classes describe QCD jets, which are named after quantum chromodynamics, the
+theory of the strong interaction. They originate from single quarks or gluons and are by far the most common type of jet at a hadron collider. The classes distinguish the flavors of the quarks, including bottom ($b$), charm ($c$) and strange ($s$) quarks. About
+\VNTrainMillion{} million jets are used for pretraining. Their transverse momenta $p_{\mathrm T}$, which are the
+components of the momenta perpendicular to the colliding beams, lie between 200 and 2{,}500~GeV. The jets are sampled such that resonance decays and
 QCD jets have similar distributions of $p_{\mathrm T}$ and mass, which prevents the network from separating them by these two quantities alone.
 
 \subsection{Network architecture}
 The network takes as input the momentum, type and charge of each particle in a jet, together with the displacement of each charged particle, which is the distance between
-its track and the collision point. Hadrons that contain a bottom or charm quark travel a short distance before they decay, and the displaced tracks of
-their decay products are the main signature of these two flavors~\cite{cmsbtag,deepjet,gntwo,hfreview}. The architecture is the Particle Transformer~\cite{part} in the
-configuration of the Sophon model (Signature-Oriented Pre-training for Heavy-resonance ObservatioN)~\cite{sophon}. Its particle-attention blocks exchange information
+its track and the collision point. Quarks are not observed individually but only within
+composite particles called hadrons. Hadrons that contain a bottom or charm quark travel a short distance before they decay, and the displaced tracks of
+their decay products are the main signature of these two flavors~\cite{cmsbtag,deepjet,gntwo,hfreview}. The architecture is the Particle Transformer~\cite{part}, a transformer for
+unordered sets of particles, in the configuration of the Sophon model (Signature-Oriented Pre-training for Heavy-resonance ObservatioN)~\cite{sophon}. Its particle-attention blocks exchange information
 among all particles of a jet and represent particle $i$ of jet $j$ by a vector $\mathbf t_{ji}$ with 128 components, which we call the particle token. Two
 class-attention blocks then combine the particle tokens into a single vector of the same length, the class token $\mathbf c_j$, from which an output network, called the
 head, computes the prediction.
@@ -46,20 +48,19 @@ further label sets.
 \vfig{fig1_design}{\CapFigDesign}{fig:design}
 
 
-\subsection{Classification with matching to generated particles}
+\subsection{Classification with contrastive matching}
 The simulation provides more information about a jet than its class. It also records the heavy particle and all of its decay products with their momenta and identities or,
 for a QCD jet, the quarks and gluons before the formation of hadrons. We refer to these particles as the generated particles of the jet. Following the strategy of
 Sophon++~\cite{sophonpp}, we use them as a second training target in addition to the label. A small encoder network maps the generated particles of jet $k$ to
 a vector $\mathbf g_k$ of unit length, and a separate branch of the main network maps the measured particles of jet $j$ to a unit vector $\mathbf u_j$. The
-similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly the loss favors the most similar pairs. The
-network is trained to identify which generated particles belong to which jet in the batch by minimizing
+similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly the loss favors the most similar pairs. As in contrastive training on pairs of images and
+captions~\cite{clip}, the network is trained to identify which generated particles belong to which jet in the batch by minimizing
 \begin{equation}
   L_{\mathrm{match}}=-\frac{1}{|\mathcal B|}\sum_{j,k\in\mathcal B}Q_{jk}\left[\ln\frac{e^{S_{jk}}}{\sum_{l}e^{S_{jl}}}+\ln\frac{e^{S_{kj}}}{\sum_{l}e^{S_{lj}}}\right],
   \qquad L=\Lcls+\beta L_{\mathrm{match}},\label{eq:matching}
 \end{equation}
 where $l$ runs over all jets in the batch and $\beta=0.5$ is the weight of the matching loss in the total loss $L$. The first logarithm corresponds to the selection of the
-generated particles that belong to a given jet and the second to the selection of the jet that belongs to given generated particles, as in the matching of images
-and captions~\cite{clip}. The targets are
+generated particles that belong to a given jet and the second to the selection of the jet that belongs to given generated particles. The targets are
 \begin{equation}
   Q_{jk}=\frac{\delta_{jk}+w\,(1-\delta_{jk})\,\mathbf 1[h(y_j)=h(y_k)]}{1+w\,(N_j-1)},\label{eq:weights}
 \end{equation}

@@ -27,15 +27,17 @@ features is largely uncorrelated with the accuracy after fine-tuning~\cite{mae}.
 \subsection{Classification tasks}
 The main classification task uses the \Kfull{} classes of JetClass-II. The accuracy is the fraction of jets for which the correct class receives the highest predicted
 probability. We also fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets with ten classes, and on two widely used benchmarks with two classes
-each, top tagging~\cite{toptag,topdata} and quark--gluon discrimination~\cite{efn,qgpythia}.
+each. The first is top tagging, which separates jets that contain the decay of a top quark from QCD jets~\cite{toptag,topdata}. The
+second is quark--gluon discrimination, which separates jets that originate from quarks from jets that originate from gluons~\cite{efn,qgpythia}.
 
 Because the accuracy is an average over many classes, we also measure the separation of individual classes. For this purpose we use the probabilities $p_m$ that a model assigns
 to the \Kfull{} classes of a jet. For a set $S$ of signal classes and a set $B$ of background classes, we define the discriminant
 \begin{equation}
   D_{S,B}=\frac{P_S}{P_S+P_B},\qquad P_S=\sum_{m\in S}p_m,\qquad P_B=\sum_{m\in B}p_m,\label{eq:discriminant}
 \end{equation}
-and select the jets for which $D_{S,B}$ exceeds a threshold. The signal efficiency $\epsS$ and the background efficiency $\epsB$ are the fractions of signal and background
-jets that pass this selection. We choose the threshold for which $\epsS$ is 90\% and report the background rejection
+and select the jets for which $D_{S,B}$ exceeds a threshold. The signal efficiency $\epsS$ and the background
+efficiency $\epsB$, known in machine learning as the true and the false positive rate, are the fractions of signal and background jets that pass
+this selection. We choose the threshold for which $\epsS$ is 90\% and report the background rejection
 \begin{equation}
   R_{90}=\frac{1}{\epsB}\quad\text{at}\quad\epsS=90\%.\label{eq:rejection}
 \end{equation}
@@ -49,7 +51,8 @@ computed from the directions $(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)$ of the two 
 \begin{equation}
   \Delta R_{bb}=\sqrt{(\eta_1-\eta_2)^2+(\phi_1-\phi_2)^2},\label{eq:angle}
 \end{equation}
-where $\eta$ is the pseudorapidity and $\phi$ is the azimuthal angle around the beam. We divide the range of $\Delta R_{bb}$ at $0.1,0.2,\dots,0.9$ into ten intervals and train a
+where $\eta$ is the pseudorapidity, a measure of the angle to the beam, and $\phi$ is the
+azimuthal angle around the beam. We divide the range of $\Delta R_{bb}$ at $0.1,0.2,\dots,0.9$ into ten intervals and train a
 small network to predict the correct interval from $\bar{\mathbf t}_j$ (appendix~\ref{app:angle}).
 
 The second task is the prediction of the jet mass. A small network is trained to predict the correction $\theta_j$ defined in section~\ref{sec:objectives}, which yields the
