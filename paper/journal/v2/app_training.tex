@@ -102,7 +102,8 @@ token, we fit it as a multinomial logistic regression with an $L_2$ penalty usin
 deviation. The inverse strength of the penalty is varied between \LpVfiveCMin{} and \LpVfiveCMax{} in powers of ten, and we select the strongest penalty for which the cross-entropy on
 separate validation jets is within \LpPlateauTol{} of the lowest value.
 
-The untrained networks have random weights. Only the running averages in their normalization layers are computed from data, for which \DesignBnJets{} pretraining jets are used.
+For the networks with random weights, which serve as the reference for the frozen models, only the running averages in the
+normalization layers are computed from data, for which \DesignBnJets{} pretraining jets are used.
 
 In fine-tuning, the pretrained layers and the new head are trained together with RAdam and Lookahead, a weight decay of \MlstFtWeightDecay{} and a batch size of \MlstFtBatch. For $N$ labeled jets of
 JetClass-II or JetClass, the training consists of $\max(\VSzStepsFloor,\,\VSzStepsPerJet\,N)$ optimizer steps. The learning rate is constant for the pretrained layers and is \FtHeadCap{} for the
