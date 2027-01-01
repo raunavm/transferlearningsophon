@@ -1,42 +1,42 @@
 % Section 7. Numbers: tables/numbers.tex; the statements are checked by experiments/FIGS/v2_text.py and v2_readouts.py.
-\section{What in the labels matters}\label{sec:labels}
+\section{Dependence on the label set}\label{sec:labels}
 
-The models with \Kfull{} and with \Kcoarse{} classes differ in two ways at once. The second set has fewer labels, and it merges particular decays, above
-all those that differ only in quark flavor. To find out which of the two matters, we pretrain the same network on further label sets
-(table~\ref{tab:models}) and test the accuracy and the charm rejection as in sections~\ref{sec:decay} and~\ref{sec:flavor}.
+The sets of \Kfull{} and \Kcoarse{} classes differ both in the number of classes and in the decays that are merged, in particular those that differ only in quark flavor. To
+distinguish between these two effects, we pretrain the same network on additional label sets (table~\ref{tab:models}) and measure the accuracy and the charm rejection as in
+sections~\ref{sec:decay} and~\ref{sec:flavor}. The results are shown in figure~\ref{fig:labels}.
 
 \providecommand{\CapFigLabels}{\pending{caption}}
 \vfig{fig_labels}{\CapFigLabels}{fig:labels}
 
-\paragraph{Removing detail step by step.}
-Between \Kfull{} and \Kcoarse{} classes lie two nested sets, each of which merges classes of the one before. The first step puts all QCD jets into
-one class and leaves \Kres{} classes. It changes neither the accuracy nor the charm rejection significantly (figure~\ref{fig:labels}). The second
-step leaves \Kmid{} classes. They treat electrons and muons alike and describe a decay only by its heaviest quark. The accuracy
-falls significantly, as one expects when labels stop naming distinctions that the test asks for, but the charm rejection still does not change significantly.
-It falls by a large factor only in the last step, when quark flavor disappears from the labels and $X\to b\bar b$ and $X\to c\bar c$ become one class. The loss of
-charm rejection thus follows the loss of one particular distinction and not the number of classes that remain.
+\paragraph{Nested label sets.}
+Two intermediate label sets lie between the \Kfull{} and the \Kcoarse{} classes, and each of them is obtained by merging classes of the previous one. The first combines all
+QCD jets into a single class, which leaves \Kres{} classes. This step changes neither the accuracy nor the charm rejection significantly. The second contains
+\Kmid{} classes, in which electrons and muons are combined and each decay is described only by its heaviest quark. The accuracy decreases significantly in this step, as
+expected when the labels no longer include distinctions that are needed for the test, but the charm rejection still does not change significantly. A large decrease of
+the charm rejection is found only in the last step, in which quark flavor is removed from the labels and $X\to b\bar b$ and $X\to c\bar c$ are assigned to the same
+class. The charm rejection therefore depends on whether the labels include this particular distinction rather than on the number of classes.
 
-\paragraph{The same number of labels, sorted at random.}
-The random groupings test this from the other side. They also have \Kcoarse{} classes, but the decays are sorted into them at random. We chose five such
-groupings that separate many of the decays that the nested set merges (appendix~\ref{app:random}). Their labels mean nothing to a physicist, and yet they train
-a better network than the nested set with the same number of classes. The accuracy is significantly higher with frozen networks and after fine-tuning. The charm
-rejection is significantly higher with frozen networks, whereas after fine-tuning the difference is no longer significant. We think that the random labels help
-because they put unlike decays into one class. To give the right label, the network then has to recognize the decays one by one, and what it learns for this
-remains useful when the real classes are asked for. A similar effect is known from images, where networks separate the hidden subclasses of their labels better
-when the subclasses are unlike each other~\cite{yang,subclassclusters}. The number of labels alone therefore does not determine what a network learns.
+\paragraph{Random groupings.}
+The role of the number of classes can be examined further with random groupings, which also have \Kcoarse{} classes but assign the decays to them at random. We use five
+groupings that were chosen to separate many of the decays that are merged in the nested set of \Kcoarse{} classes (appendix~\ref{app:random}). Although their classes have no
+physical meaning, the models pretrained on them perform better than the model pretrained on the nested set. The accuracy is significantly higher both with
+frozen networks and after fine-tuning. The charm rejection is significantly higher with frozen networks, whereas the difference after fine-tuning is not significant. A
+likely explanation is that the random groupings combine dissimilar decays in the same class. The network then has to recognize the individual decays in order to predict the
+label, and this information remains useful when the original classes have to be distinguished. A similar effect has been observed for images, where the unlabeled subclasses of a
+class are separated better when they are dissimilar~\cite{yang,subclassclusters}. The number of classes alone therefore does not determine the quality of the learned
+representation.
 
-\paragraph{From one decay to another.}
-The flavor-boundary groupings ask a narrower question, namely whether a network that learns to recognize bottom quarks in one kind of decay can use this in
-another. In these three sets of \Kcoarse{} classes, the two decays of our test, $X\to b\bar b$ and $X\to c\bar c$, always
-share a label, so that no set ever names the distinction between them. The sets differ in how they treat the decays to four quarks. In the first,
-all of them are in one label. In the second they are split between two labels at random, with decays that differ only in bottom and charm kept together. In
-the third they are split by whether they contain bottom quarks, so that the network has to find bottom quarks in these decays, though not
-in the two decays of the test. With frozen networks, the split by bottom quarks gives a significantly higher charm rejection
-than either of the other two. The comparison with the random split is the cleaner one, because these two sets differ from each other in
-nothing but the four-quark decays (appendix~\ref{app:flavor}). A distinction that labels draw in one kind of decay can therefore carry over to another kind, where
-they do not draw it. After fine-tuning, the three sets no longer differ significantly at 90\% bottom efficiency, so we can claim this only for what pretraining
-leaves in the network.
+\paragraph{Flavor-boundary groupings.}
+The flavor-boundary groupings test whether information about bottom quarks that is learned from one type of decay can be transferred to another. They consist of three sets of
+\Kcoarse{} classes in which $X\to b\bar b$ and $X\to c\bar c$ always share a label, so that none of them separates these two decays directly. The sets differ in
+the treatment of decays to four quarks. In the first set, all of these decays have the same label. In the second, they are divided between two labels at
+random, while decays that differ only in bottom and charm quarks are kept together. In the third, they are divided according to whether they contain bottom quarks, so that the
+network has to identify bottom quarks in these decays but not in the two decays of the test. With frozen networks, the division by bottom quarks leads to a
+significantly higher charm rejection than either of the other two sets. The comparison with the random division is the more direct one, because these two sets differ only
+in the labels of the four-quark decays (appendix~\ref{app:flavor}). A distinction that is learned from the labels of one type of decay can therefore be transferred to another
+type for which the labels do not include it. After fine-tuning, the three sets do not differ significantly at a bottom efficiency of 90\%, so that this conclusion applies only
+to the frozen networks.
 
-The label sets together answer the question of this section. The number of classes does not by itself decide how good a pretrained network is, because a small
-set of labels can be a good or a poor teacher. For images, too, the labels closest to the later task were found to prepare a network best~\cite{mahajan}. What
-counts is which decays the labels force the network to separate.
+In summary, label sets with the same number of classes can lead to pretrained models of different quality, depending on which decays the network has to separate in order to
+predict the labels. This is consistent with the finding for images that pretraining is most effective when the labels are closely related to the downstream
+task~\cite{mahajan}.

@@ -1,12 +1,13 @@
 % Appendix D. Published values: experiments/FIGS/mlst_v2_tables.published_blocks.
 \section{Comparison with published networks}\label{app:published}
-The two benchmarks let us check our network and its training against published work. Table~\ref{tab:published} lists ParticleNet~\cite{particlenet}, the Particle Transformer (ParT)~\cite{part},
-OmniLearned~\cite{omnilearned} and, for top tagging, MIParT-L~\cite{mipart} and L-GATr~\cite{lgatr}. Trained from scratch, our network comes close to the published ParT on top tagging and agrees with it on quark--gluon discrimination. After fine-tuning it also agrees on quark--gluon discrimination. On top tagging, the published fine-tuned networks
-have a higher accuracy than ours. One reason may be the inputs. The top-tagging files contain only momenta, and ParT was pretrained on JetClass for this purpose with momenta alone. Our networks were
-pretrained with all inputs of table~\ref{tab:inputs}, and here they receive zeros where the types and displacements of the particles are missing. This concerns all our models in the same way and does not change the
-comparisons between them.
+The two benchmarks allow a comparison of our network and training procedure with published results. Table~\ref{tab:published} includes ParticleNet~\cite{particlenet}, the Particle Transformer
+(ParT)~\cite{part}, OmniLearned~\cite{omnilearned} and, for top tagging, MIParT-L~\cite{mipart} and L-GATr~\cite{lgatr}. When trained from scratch, our network is slightly less accurate than the published
+ParT on top tagging and agrees with it on quark--gluon discrimination. After fine-tuning, it also agrees with the published result on quark--gluon discrimination, whereas the published fine-tuned networks are
+more accurate than ours on top tagging. One possible reason is the difference in the input features. The top-tagging dataset contains only momenta, and the version of ParT used for this benchmark was pretrained on JetClass
+with momenta alone. Our networks were pretrained with all features in table~\ref{tab:inputs}, and the types and displacements of the particles are set to zero for this benchmark. Since this applies to
+all our models, it does not affect the comparisons between them.
 
-For quark--gluon discrimination we list only results that use the same five kinds of particles as our inputs, namely charged hadrons, neutral hadrons, photons, electrons and muons. Results with the exact type of
-each hadron are higher~\cite{part}, but detectors cannot measure it for every particle.
+For quark--gluon discrimination, we include only results that use the same five particle types as our input features, which are charged hadrons, neutral hadrons, photons, electrons and muons. Results that use
+the exact type of each hadron are better~\cite{part}, but this information cannot be measured for every particle in a detector.
 
 \input{tables/table_published}

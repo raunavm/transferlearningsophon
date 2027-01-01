@@ -1,41 +1,39 @@
 % Section 5. Numbers: tables/numbers.tex; the statements are checked by experiments/FIGS/v2_text.py and v2_readouts.py.
-\section{Bottom from charm}\label{sec:flavor}
+\section{Separation of bottom and charm}\label{sec:flavor}
 
-A network can be accurate on average and still fail at one distinction. We test this on the decays $X\to b\bar b$ and $X\to c\bar c$. Both leave two streams of
-particles in the jet, and what tells them apart is mostly the tracks, because a hadron with a bottom quark travels farther before it decays than one with a
-charm quark~\cite{cmsbtag}. Searches for Higgs bosons that decay to bottom quarks~\cite{cmshbb,cmshhbbbb} or to charm quarks~\cite{cmshcc} need exactly this
-distinction to keep other decays out of their samples. The \Kfull{} classes name it, the \Kcoarse{} classes give both decays one label, and the self-supervised
-model was never told about either.
+We now study the separation of the decays $X\to b\bar b$ and $X\to c\bar c$. Both decays produce two collimated streams of particles within the jet, and they differ mainly in their
+displaced tracks, because hadrons with a bottom quark travel farther before they decay than hadrons with a charm quark~\cite{cmsbtag}. Searches for Higgs boson
+decays to bottom quarks~\cite{cmshbb,cmshhbbbb} and to charm quarks~\cite{cmshcc} rely on this difference to suppress other decays. The two decays are separate classes in
+the set of \Kfull{} classes, whereas they share a label in the set of \Kcoarse{} classes, and self-supervised pretraining does not use any information about the decay.
 
-We take the networks as the tests of section~\ref{sec:decay} left them, with their probabilities for the \Kfull{} classes of JetClass-II, and
-combine these probabilities as in equation~\eqref{eq:discriminant} with $X\to b\bar b$ as the signal and $X\to c\bar c$ as the background. Nothing is trained
-for this purpose. The measure is the charm rejection at 90\% bottom efficiency, that is, when nine out of ten bottom jets are kept.
+The separation is measured with the models of section~\ref{sec:decay} without any additional training. We combine their predicted probabilities for the \Kfull{} classes of
+JetClass-II according to equation~\eqref{eq:discriminant}, with $X\to b\bar b$ as the signal and $X\to c\bar c$ as the background, and report the charm rejection at a bottom
+efficiency of 90\%.
 
 \providecommand{\CapFigCharm}{\pending{caption}}
 \vfig{fig_charm}{\CapFigCharm}{fig:charm}
 
-Models that were close in accuracy now lie far apart (figure~\ref{fig:charm}). After fine-tuning, the model pretrained on \Kcoarse{} classes
-accepts \mean{\VBigRatioFtBbFullCoarse} times as much charm as the model pretrained on \Kfull{} classes. With the networks frozen the factor is
-\mean{\VBigRatioAttnBbFullCoarse}, so training the whole network on almost a million labeled jets has not removed the difference. These labeled
-jets do tell bottom from charm. Nevertheless, the network that learned to do so during pretraining keeps a large lead.
+Figure~\ref{fig:charm} shows that models with similar accuracies can differ strongly in their charm rejection. After fine-tuning, the model pretrained on \Kcoarse{}
+classes accepts \mean{\VBigRatioFtBbFullCoarse} times as many charm jets as the model pretrained on \Kfull{} classes. The corresponding factor for the frozen networks is
+\mean{\VBigRatioAttnBbFullCoarse}. Fine-tuning on almost one million labeled jets therefore does not remove the difference, even though bottom and charm decays have
+different labels in this sample. A network that has learned to separate them during pretraining retains a large advantage.
 
-Both findings are true of the same networks because the two measures look at different jets. The accuracy counts all jets and all \Kfull{}
-classes, whereas the rejection counts only the few charm jets that look most like bottom. Of the charm jets, the fine-tuned model with \Kfull{}
-classes accepts one in about \VTxOneInFull{} and the model with \Kcoarse{} classes one in about \VTxOneInCoarse. Such a change concerns
-so few jets that the accuracy hardly registers it, but it multiplies the charm background of a search. With a looser selection the difference is less dramatic.
-If one charm jet in a hundred may pass, the two fine-tuned models keep similar shares of the bottom jets
-(appendix~\ref{app:charm}). Even so, the model with \Kfull{} classes stays significantly ahead at every bottom efficiency from 80\% to 99\%
-(figure~\ref{fig:charm}(d)).
+The small difference in accuracy is compatible with the large difference in charm rejection because the two quantities are sensitive to different jets. The
+accuracy is an average over all jets of all \Kfull{} classes, whereas the charm rejection is determined by the small fraction of charm jets that most resemble bottom jets. At the
+chosen working point, the fine-tuned model with \Kfull{} classes accepts about one in \VTxOneInFull{} charm jets, while the model with \Kcoarse{} classes accepts about
+one in \VTxOneInCoarse. A change of this size affects too few jets to have a visible effect on the accuracy, but it multiplies the charm background of an
+analysis. The size of the effect also depends on the working point. For a looser selection that accepts one in a hundred charm jets, the two fine-tuned models select similar
+fractions of the bottom jets (appendix~\ref{app:charm}). The model with \Kfull{} classes nevertheless has a significantly higher charm rejection at all bottom
+efficiencies between 80\% and 99\% (figure~\ref{fig:charm}(d)).
 
-Without labels, the distinction suffers more. The frozen self-supervised model accepts \mean{\VSslBigMoreAttnBb} times as much charm as the model with
-\Kcoarse{} classes, whose labels did not name the distinction either. Fine-tuning reduces this factor to \mean{\VSslBigMoreFtBb}, and both differences are
-significant. Self-supervised pretraining is not useless here, since after fine-tuning its rejection is significantly higher than that of a network trained from
-scratch. Predicting hidden particles has improved flavor tagging before~\cite{mpmtok}. Part of what our model was asked to predict is the displacement of hidden
-tracks, and this may be what helps. As a preparation for separating bottom from charm, however, it was weaker than sorting jets by their decay, even into
-classes that ignore flavor. For a simpler question, whether a QCD jet contains a bottom quark or only light particles, the two models do not differ
-significantly (appendix~\ref{app:light}).
+The self-supervised model has a lower charm rejection than both supervised models. When the networks are frozen, it accepts \mean{\VSslBigMoreAttnBb} times as many charm jets
+as the model pretrained on \Kcoarse{} classes, although the labels of the latter do not separate the two decays either. Fine-tuning reduces this factor to
+\mean{\VSslBigMoreFtBb}, and both differences are significant. Compared with training from scratch, self-supervised pretraining still leads to a significantly higher charm
+rejection after fine-tuning, in agreement with earlier results that masked particle modeling improves flavor tagging~\cite{mpmtok}. This improvement may be related to the displacements of
+the masked tracks, which are among the features that the model is trained to predict. For the separation of bottom and charm, however, masked particle prediction is a less
+effective pretraining objective than the classification of decays, even if the classes ignore quark flavor. In the simpler task of separating QCD jets with a
+bottom quark from those with only light particles, the two models do not differ significantly (appendix~\ref{app:light}).
 
-This leaves the question whether a network can learn the distinction from a source other than its labels. The generated particles name the bottom
-and charm quarks of every jet, and matching shows them to a network whose labels do not. If the charm rejection of the model with
-\Kcoarse{} classes rises with matching, the generator record can make up for labels that were too coarse.
+Matching may provide the flavor information that is missing from the \Kcoarse{} classes, because the generated particles include the bottom and charm quarks of every jet. A higher charm
+rejection of the model with \Kcoarse{} classes and matching would show that the information recorded by the simulation can compensate for labels that are too coarse.
 \pending{charm rejection of both models with matching, frozen and fine-tuned}

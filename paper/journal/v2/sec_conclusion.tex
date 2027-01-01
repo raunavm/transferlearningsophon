@@ -1,17 +1,17 @@
 % Section 9. No number of its own.
 \section{Conclusion}\label{sec:conclusion}
 
-We pretrained one network on the same simulated jets with different objectives and asked what each version can tell apart afterwards. The question that a network
-has to answer in pretraining leaves a mark that even fine-tuning on almost a million labeled jets does not remove. An accuracy that averages over
-many classes shows only a faint trace of this, and the standard benchmarks show hardly any. It becomes plain when one asks for a single distinction that the objective did or did
-not contain, such as the one between bottom and charm.
+We have studied how the pretraining objective affects what a neural network learns about jets and how well it performs on downstream tasks. Using the same architecture and the
+same simulated jets, we compared supervised pretraining with labels of different granularity, supervised pretraining combined with matching to the generated particles, and
+self-supervised pretraining by masked particle prediction. The objective has a strong influence on individual distinctions, such as the separation of bottom and
+charm, and this influence persists after fine-tuning on almost one million labeled jets. It has a much smaller effect on the accuracy for a large number of classes and is hardly
+visible in standard benchmarks.
 
-For naming a decay and for separating bottom from charm, detailed labels prepared the network better than coarse ones, and coarse ones better than none. Detail in the labels
-did not help with the angle between two quarks or with the mass of a jet, which no
-label names and which a network pretrained without labels knows better. Neither kind of pretraining therefore replaces the other. The particles that a simulation generates contain
-the answers to both kinds of questions, and matching jets to them is one way to put these into a single objective.
-\pending{whether matching succeeds in this for detailed and for coarse labels}
+For the classification of decays and the separation of bottom and charm, detailed labels are the most effective, followed by coarse labels and by self-supervised pretraining. For the
+opening angle between two quarks and the jet mass, which are not described by the labels, more detailed labels bring no improvement, and the self-supervised
+model performs better than all models pretrained on labels alone. The two approaches are therefore complementary. Matching jets to the particles generated in the simulation
+provides both types of information within a single objective. \pending{whether matching combines the advantages of both for detailed and for coarse labels}
 
-Two steps would test how far these findings reach. One is to fine-tune the networks on quantities that vary within a class, where we have only looked at frozen networks. The other is to
-pretrain on recorded collisions without labels and to ask the same questions again, because there the labels of a simulation are not available and the choice
-between the objectives is a different one.
+Two extensions of this work would be particularly informative. Fine-tuning the models on quantities that vary within a class would show whether the differences found with frozen
+networks remain. Pretraining without labels on recorded collisions would extend the comparison to data for which no simulated labels exist and for which the choice between the
+objectives may lead to a different result.

@@ -1,57 +1,56 @@
 % Section 6. Numbers: tables/numbers.tex; the statements are checked by experiments/FIGS/v2_text.py.
-\section{What no label names}\label{sec:unnamed}
+\section{Tasks beyond the labels}\label{sec:unnamed}
 
-So far every test has asked for something that at least the \Kfull{} classes name. A network that is meant for many uses will also meet questions
-that none of its labels anticipated. We choose three. The first is the angle between the two bottom quarks of a decay $X\to b\bar b$, which varies
-from jet to jet within one class. The second is the mass of the jet, which also varies within every class. The third is the decay $X\to bs$, which
-has no class of its own in JetClass-II and is missing from the pretraining jets altogether.
+The tasks considered so far concern distinctions that are made by at least the set of \Kfull{} classes. A pretrained model that is intended for general use will also be applied to
+tasks that were not anticipated when its labels were defined. We study three examples of such tasks. The first two are the predictions of the opening angle between the
+bottom quarks in $X\to b\bar b$ decays and of the jet mass, which both vary from jet to jet within the same class. The third is the selection of the decay $X\to bs$, which has
+no class in JetClass-II and is absent from the pretraining data.
 
-Here the networks stay frozen, since we want to know what pretraining left in them and not what further training can add. The self-supervised model
-has no trained class token, so we give all models the same simple input, the mean of the particle tokens of a jet (equation~\eqref{eq:tokens}).
+All results in this section are obtained with frozen networks, because our aim is to determine which information is acquired during pretraining. Since the self-supervised model
+has no trained class token, the input is the mean of the particle tokens of a jet (equation~\eqref{eq:tokens}) for all models.
 
 \providecommand{\CapFigUnnamed}{\pending{caption}}
 \vfig{fig_unnamed}{\CapFigUnnamed}{fig:unnamed}
 
-\paragraph{The angle between two quarks.}
-A small network has to say in which of ten intervals the opening angle of the two bottom quarks lies (equation~\eqref{eq:angle}). Part of the
-answer follows from the transverse momentum and the mass of the jet alone, because the decay products of a heavier or slower particle fly further apart. The
-line in figure~\ref{fig:unnamed}(a) marks this part, and all pretrained models know more than that. Here the order of the earlier sections
-is turned around. The self-supervised model finds the right interval significantly more often than any model trained on labels alone. Detailed labels
-bring no advantage. The models with \Kfull{} and \Kcoarse{} classes do not differ significantly, and two label sets of intermediate detail do significantly worse than the
-\Kcoarse{} classes (appendix~\ref{app:allsets}).
+\paragraph{Opening angle.}
+Figure~\ref{fig:unnamed}(a) shows the fraction of jets for which a small network predicts the correct interval of the opening angle. Part of the information about this angle is
+already contained in the transverse momentum and the mass of the jet, because the decay products of heavier or slower particles are emitted at larger angles. The line in
+the figure indicates the accuracy that is obtained from these two quantities alone, and all pretrained models exceed it. In contrast to the results of the previous
+sections, the self-supervised model performs best and predicts the correct interval significantly more often than all models pretrained on labels alone. More
+detailed labels do not improve the prediction. The models with \Kfull{} and \Kcoarse{} classes do not differ significantly, and two label sets of intermediate detail perform
+significantly worse than the \Kcoarse{} classes (appendix~\ref{app:allsets}).
 
-The objectives suggest why. All jets of the class $X\to b\bar b$ have the same label at every angle, so the loss gives a network no reason to
-keep the angle, and detail in the labels does not change that. A network that has to predict the momenta of hidden particles, on the other hand, has to know
-how the particles of a jet are arranged. The advantage has a limit, though. When the self-supervised model misses the right interval, it
-misses it by more, and it places significantly fewer jets within one interval of the right one than the models trained on labels alone. It knows
-the angle more sharply for most jets and less reliably for a few.
+These results can be explained by the information that each objective requires. All $X\to b\bar b$ decays have the same label regardless of their opening angle, so that
+a classification loss does not reward the network for retaining the angle, and a larger number of classes does not change this. The prediction of the momenta of masked
+particles, in contrast, requires information about how the particles are distributed within the jet. The advantage of the self-supervised model is limited to the exact
+interval, however. The fraction of jets for which the prediction lies within one interval of the correct one is significantly lower than for the models
+pretrained on labels alone. The self-supervised model is thus more often exactly correct, but it also makes large errors more often.
 
-The authors of Sophon++ introduced this test and found that matching improves the answer of a frozen network with \Kfull{} classes
-considerably~\cite{sophonpp}. Since the angle can be computed from the generated particles, matching rewards a network for knowing it. Our
-question is whether this gain depends on the detail of the labels, or whether \Kcoarse{} classes with matching are enough.
-\pending{opening angle for both models with matching}
+This test was introduced for Sophon++, where matching considerably improved the prediction of the opening angle by a frozen network with \Kfull{}
+classes~\cite{sophonpp}. Because the angle can be computed from the generated particles, the matching loss rewards the network for retaining it. We examine whether
+this improvement depends on the granularity of the labels with which matching is combined. \pending{opening angle for both models with matching}
 
-\paragraph{The mass of the jet.}
-The detector and the soft particles of other collisions blur the measured mass of a jet. The experiments train networks of their own to correct
-it~\cite{cmsmassreg,atlasregression}. We ask how well our frozen networks can do this, by training a small network to predict the mass that the same jet had
-before the detector simulation (equation~\eqref{eq:resolution}). All pretrained models improve on the measured mass, and their order resembles that for the
-angle (figure~\ref{fig:unnamed}(b)). The self-supervised model corrects the mass significantly better than any model trained on labels alone, while the models
-with \Kfull{} and \Kcoarse{} classes do not differ significantly. The lead is small, though, compared with what every pretrained model gains over the measured
-mass. \pending{mass resolution of both models with matching}
+\paragraph{Jet mass.}
+The measured mass of a jet is affected by the resolution of the detector and by particles from additional collisions, and the experiments train dedicated networks to
+correct it~\cite{cmsmassreg,atlasregression}. We train a small network on the frozen representation to predict the mass of the jet before the detector simulation and
+compare the resolution defined in equation~\eqref{eq:resolution}. As shown in figure~\ref{fig:unnamed}(b), all pretrained models achieve a better resolution
+than the measured mass, and the comparison between them is similar to that for the opening angle. The self-supervised model has a significantly better resolution than all models
+pretrained on labels alone, while the models with \Kfull{} and \Kcoarse{} classes do not differ significantly. The differences between the pretrained models are small compared
+with their improvement over the measured mass. \pending{mass resolution of both models with matching}
 
-An objective that asks for the mass directly does more. In a separate test that reads the class token, the resolution of the model with \Kcoarse{} classes
-is \VResMlpCoarse\% without the mass target of section~\ref{sec:objectives} and \VResMlpCoarseMass\% with it. The target does not raise the accuracy
-after fine-tuning (appendix~\ref{app:massresults}).
+The mass can also be included directly in the pretraining objective. In a separate evaluation based on the class token, the mass target described in
+section~\ref{sec:objectives} improves the resolution of the model with \Kcoarse{} classes from \VResMlpCoarse\% to \VResMlpCoarseMass\%. It does not improve the
+accuracy after fine-tuning (appendix~\ref{app:massresults}).
 
-\paragraph{A decay without a class.}
-For $X\to bs$ we train a linear classifier on signal and QCD jets and ask how many signal jets it keeps when one QCD jet in a
-hundred passes (figure~\ref{fig:unnamed}(c)). One might think that this decay is as foreign to labels as the angle is, but the result is the opposite. The models trained on labels alone
-keep more than twice as many signal jets as the self-supervised model, although $X\to bs$ is not among their classes. The
-models with \Kfull{} and \Kcoarse{} classes do not differ significantly. \pending{$X\to bs$ for both models with matching}
+\paragraph{A decay that is absent from the pretraining data.}
+For the decay $X\to bs$, a linear classifier is trained to separate signal jets from QCD jets. Figure~\ref{fig:unnamed}(c) shows the signal efficiency at a background efficiency
+of \VXbxEpsB\%. In contrast to the opening angle and the mass, this task favors the supervised models. All models pretrained on labels alone select more than twice as many signal
+jets as the self-supervised model, although $X\to bs$ is not among their classes, and the models with \Kfull{} and \Kcoarse{} classes do not differ
+significantly. \pending{$X\to bs$ for both models with matching}
 
-This decay differs from the angle and the mass in what the labels have already taught. Every label set, even the one with \Kcoarse{} classes, asks a network to tell the decay of a
-heavy particle to two quarks from a QCD jet, and $X\to bs$ only asks for this again with a new pair of quarks. The angle and the mass, in contrast, are quantities that no label set
-rewards. A decay can thus be new to a network and still be close to what its labels asked for. The same comparison for $X\to b\bar b$, which does
-have a class among the \Kfull{}, gives the same order. If a small network on the class token is used instead, as in the study that introduced
-this test~\cite{sophon}, the model with \Kfull{} classes is significantly better than that with \Kcoarse{} for both decays
-(appendix~\ref{app:resonanceresults}).
+The good performance of the supervised models can be explained by the similarity between this decay and the pretraining classes. All label sets, including the
+\Kcoarse{} classes, require the network to separate decays of a heavy particle to two quarks from QCD jets, and the selection of $X\to bs$ repeats this task for a new combination of
+quarks. The opening angle and the jet mass, in contrast, are not required for any of the label sets. A decay can thus be absent from the pretraining data and still
+benefit from the labels of similar decays. The same order of the models is found for $X\to b\bar b$, which is one of the \Kfull{} classes. When a small network on the class token is
+used instead, as in the study that introduced this test~\cite{sophon}, the model with \Kfull{} classes performs significantly better than the model with \Kcoarse{} classes for both
+decays (appendix~\ref{app:resonanceresults}).
