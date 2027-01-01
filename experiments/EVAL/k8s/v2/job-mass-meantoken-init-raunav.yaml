@@ -1,0 +1,79 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # The untrained networks of mass-meantoken: jet mass from the mean particle token of the frozen networks, the fit of refit5-atlas on the balanced JetClass-II test jets (plan of 1 Jan 2027, step 5). CPU.
+  name: mass-meantoken-init-raunav
+  namespace: cms-ml
+spec:
+  completionMode: Indexed
+  completions: 3
+  parallelism: 3
+  backoffLimitPerIndex: 1
+  podFailurePolicy:
+    rules:
+    - action: FailIndex
+      onExitCodes: { containerName: main, operator: In, values: [42] }
+    - action: Ignore
+      onPodConditions:
+      - type: DisruptionTarget
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          # a signal (OOM, lost node) is retried; any other failure is deterministic
+          halt () { rc=$?; [ $rc -ge 128 ] && exit $rc; echo "HALT: exit $rc, not retried"; exit 42; }
+          retry () { for T in 1 2 3 4 5; do "$@" && return 0; echo "attempt $T failed: $1"; sleep 30; done; return 1; }
+          clone () { mkdir -p /workspace && cd /workspace && rm -rf tls && git clone -q --depth 1 --branch mtx-pt.1 https://github.com/raunavm/transferlearningsophon.git tls; }
+          retry clone || exit 1
+          cd /workspace/tls
+          # one CPU model for the whole family of fits, the one of refit5-atlas
+          CPU=$(grep -m1 "^model name" /proc/cpuinfo | cut -d: -f2- | sed "s/^ *//;s/ *$//"); [ "${CPU}" = "AMD EPYC 7742 64-Core Processor" ] || { echo "FATAL: this node's CPU is ${CPU}, not AMD EPYC 7742 64-Core Processor: nothing fitted"; exit 42; }
+          git rev-parse HEAD
+          export PYTHONUNBUFFERED=1
+          # BLAS threads = the CPUs requested: nproc reports the node's cores
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+          IDX=${JOB_COMPLETION_INDEX:?not a pod of an Indexed Job}
+          MODELS=(init-s1 init-s2 init-s3)
+          MODEL=${MODELS[${IDX}]}; OBS=/data/results/eval/v2_pooled_bal/${MODEL}/jc2bal/test/init; FEAT=${OBS}
+          OUT=/data/results/eval/atlas_res_meantoken
+          if [ -f ${OUT}/${MODEL}.json ]; then
+            echo "${MODEL} done"
+          else
+            for F in ${OBS}/observers.npz ${FEAT}/pooled.npy ${FEAT}/manifest.json; do
+              [ -f ${F} ] || { echo "FATAL: no ${F}"; exit 42; }
+            done
+            USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+            [ "${USED}" -le 90 ] || { echo "FATAL: /data is ${USED}% full"; exit 42; }
+            python3 experiments/EVAL/atlas_resolution.py --model ${MODEL} --observers ${OBS} --features ${FEAT} \
+              --readout pooled --out-dir ${OUT} --grid v2 --centre global --mlp-max-epochs 200 || halt
+          fi
+          ALL=1
+          for M in "${MODELS[@]}"; do [ -f ${OUT}/${M}.json ] || ALL=0; done
+          [ ${ALL} = 0 ] || touch ${OUT}/DONE_init
+          echo "PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo unknown)"; echo "MASS ${MODEL} COMPLETE"
+        resources:
+          requests: { memory: "5Gi", cpu: "4", ephemeral-storage: "20Gi" }
+          limits:   { memory: "5Gi", cpu: "4", ephemeral-storage: "20Gi" }
+        volumeMounts:
+        - { name: data, mountPath: /data }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: topology.kubernetes.io/region
+                operator: In
+                values: ["us-west"]
+              - key: kubernetes.io/hostname
+                operator: In
+                values: ["node-1-1.sdsc.optiputer.net", "node-1-2.sdsc.optiputer.net", "node-1-3.sdsc.optiputer.net", "node-1-4.sdsc.optiputer.net", "node-2-1.sdsc.optiputer.net", "node-2-2.sdsc.optiputer.net", "node-2-3.sdsc.optiputer.net", "node-2-4.sdsc.optiputer.net", "node-2-5.sdsc.optiputer.net", "node-2-6.sdsc.optiputer.net", "node-2-7.sdsc.optiputer.net", "node-2-8.sdsc.optiputer.net", "node-2-9.sdsc.optiputer.net"]
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: transfer-learning-vol
