@@ -3,9 +3,9 @@
 
 Foundation models are neural networks that are pretrained on a large dataset and then adapted to a variety of downstream tasks, often with far fewer training
 examples~\cite{bommasani}. This approach has been highly successful in natural language processing and computer vision~\cite{bert,mae}. In collider physics, it has
-been applied to particle reconstruction~\cite{mlpf_fm}, to entire collision events~\cite{pecm} and, most extensively, to
-jets~\cite{part,sophon,omnilearn,omnilearned,mpm,mpmtok,omnijet,hepjepa}. Jets are collimated sprays of particles that originate from quarks, gluons or the decays of
-heavy particles with high momentum, and identifying their origin, known as jet tagging, is a central task at the Large Hadron Collider
+been applied to particle reconstruction~\cite{mlpf_fm}, to entire collision events~\cite{pecm}, and, most extensively, to
+jets~\cite{part,sophon,omnilearn,omnilearned,mpm,mpmtok,omnijet,hepjepa}. Jets are collimated sprays of particles that originate from quarks, gluons, or the decays of
+heavy particles with high momentum, and identifying their origin, known as jet tagging, is a central task at the CERN Large Hadron Collider
 (LHC)~\cite{lhc,larkoski,kogler}. From the perspective of machine learning, a jet is an unordered set of particles, each described by a few features such as
 its momentum and type, and jet tagging is the classification of such sets. Neural networks that process the individual particles of a jet~\cite{particlenet,part,gntwo,atlasgnx} have greatly improved
 the performance of jet tagging~\cite{plehn}, and searches for Higgs boson decays and for new particles now rely on
@@ -40,22 +40,22 @@ taggers of the CMS experiment are also trained to predict the jet mass~\cite{cms
 that learns which caption belongs to which image~\cite{clip}. Sophon++ learns in the same way which particles in the record of the simulation produced which jet. The
 network thereby receives information about the momenta and identities of all decay products in addition to the class label~\cite{sophonpp}.
 
-It is difficult to determine the effect of the pretraining objective from published models, because these models also differ in their training data, architecture, size
+It is difficult to determine the effect of the pretraining objective from published models, because these models also differ in their training data, architecture, size,
 and training length, all of which affect the performance~\cite{part,scaling,viglscaling,datacomp}. Several studies of jets varied the number of classes, but
 they changed the training jets at the same time~\cite{sophon,glopartdp,superjepa,ildpart,datacomp}. Other recent studies compared different objectives on a common
 dataset. For entire collision events, two types of labels were compared~\cite{pecm}, and self-supervised pretraining was compared with its combination with supervised
 objectives~\cite{evenet}. For jets, several self-supervised objectives were compared with each other~\cite{lejepajets,hepjepatwo}, supervised and self-supervised objectives were compared on a part
 of JetClass-II~\cite{reprlearn}, and classification was compared with the prediction of one part of a jet from another on two standard benchmarks~\cite{hepjepa} and with the generation of jets for the polarization of $W$ bosons~\cite{wpolpretrain}. Another study
-pretrained one architecture on the JetClass dataset, which contains ten classes, by classification, by jet generation and by masked particle modeling, and evaluated the
-fine-tuned models on top tagging and on jet generation~\cite{objectives}. Classification performed best for top tagging with many labeled jets, whereas the combination
+pretrained one architecture on the JetClass dataset, which contains ten classes, by classification, by jet generation, and by masked particle modeling, and evaluated the
+fine-tuned models on top quark tagging and on jet generation~\cite{objectives}. Classification performed best for top quark tagging with many labeled jets, whereas the combination
 of classification and masked particle modeling performed best with few. Finally, Sophon++ was compared with a model of the same architecture that was
 trained on the same jets with labels only~\cite{sophonpp}. The accuracy on the \Kfull{} classes was unchanged, but properties that vary within a class, such as
 the angle between two quarks, could be predicted more accurately from the representation of Sophon++. Each of these studies of jets used a
-single set of classes. SuperJEPA was compared with classification alone for four and for ten classes, but the two cases also differed in the number of training jets~\cite{superjepa}. It therefore
-remains open how the comparison between objectives depends on the granularity of the labels.
+single set of classes. SuperJEPA was compared with classification alone for four and for ten classes, but the two cases also differed in the number of training jets~\cite{superjepa}. To our knowledge, it
+therefore remains open how the comparison between objectives depends on the granularity of the labels.
 
 In this work, we study how the pretraining objective affects the information that a network learns about jets and its performance on downstream tasks. We vary both the
-granularity of the labels and the type of objective, while the training jets, the architecture and the length of the training are kept fixed. The models are
+granularity of the labels and the type of objective, while the training jets, the architecture, and the length of the training are kept fixed. The models are
 pretrained either with labels at four levels of detail or without labels by masked particle modeling. In addition, the classification is combined either with the contrastive
 matching of Sophon++ or with an auxiliary regression of the jet mass. The most detailed labels are the \Kfull{} classes of the dataset, and the coarsest are \Kcoarse{} classes that do not distinguish the flavors of quarks. Two
 intermediate sets of \Kres{} and \Kmid{} classes show at which level of detail a distinction is lost, and further sets of \Kcoarse{} classes, in which the decays are grouped
@@ -64,7 +64,7 @@ sets of \Kres{} and \Kcoarse{} classes. A network trained from
 scratch serves as the reference. We evaluate all models both with frozen
 weights and after fine-tuning, and we measure individual distinctions in addition to overall accuracy and standard benchmarks. The evaluation covers the classification of
 jets, the separation of bottom and charm jets, and three tasks that are not covered by any of the labels, namely the prediction of the angle between two quarks, the
-prediction of the jet mass and the selection of a decay that is absent from the pretraining data.
+prediction of the jet mass, and the selection of a decay that is absent from the pretraining data.
 
 We find that models with similar accuracies can differ substantially in individual distinctions, and that these differences reflect the pretraining objective. After fine-tuning
 on many labeled jets, the models pretrained on \Kfull{} and on \Kcoarse{} classes differ by about \VTxFtGapWord{} percentage points in accuracy and show no
@@ -74,7 +74,7 @@ bottom from charm decays, this factor is at most \VTxMidRatio, so that most of t
 than all of these models and separates bottom and charm less well, but it predicts the jet mass more precisely than all models pretrained on labels alone. For this prediction, detailed
 labels have no advantage over coarse ones. An auxiliary mass regression improves it as well, but not the accuracy or the separation of bottom and charm. \pending{what matching adds to detailed and to coarse labels}
 
-The paper is organized as follows. Section~\ref{sec:objectives} describes the dataset, the network and the pretraining objectives, and section~\ref{sec:tests} describes the
+The paper is organized as follows. Section~\ref{sec:objectives} describes the dataset, the network, and the pretraining objectives, and section~\ref{sec:tests} describes the
 evaluation. Sections~\ref{sec:decay} and~\ref{sec:flavor} present the results for the classification of jets and for the separation of bottom and charm.
 Section~\ref{sec:unnamed} considers tasks that are not covered by the labels, and section~\ref{sec:labels} examines which properties of the label set are important. The results
 are discussed in section~\ref{sec:discussion} and summarized in section~\ref{sec:conclusion}.

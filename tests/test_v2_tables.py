@@ -247,7 +247,7 @@ def test_the_published_table_has_one_block_per_benchmark():
     out = V.published_blocks("\n".join([a, b, a, b]))
     assert r"ParT & 2.14\,M & 94.0 & 0.9858 & 413 & 1{,}602 \\" in out
     assert r"EFP & -- & -- & 0.98 & -- & 384 \\" in out and "training jets" not in out
-    assert out.count(r"\textit{Top tagging}") == 1 and out.count(r"\textit{Quark--gluon discrimination}") == 1
+    assert out.count(r"\textit{Top quark tagging}") == 1 and out.count(r"\textit{Quark--gluon discrimination}") == 1
     # RW-E a (user 2026-12-16): a single-run row never reaches the table
     kin = tab(r" & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", [r"188 classes, kinematic inputs only & 0.98 & 400 & 1{,}500 \\"])
     assert "kinematic inputs only" not in V.published_blocks("\n".join([a, kin, a, b]))

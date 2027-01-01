@@ -55,9 +55,9 @@ whether a network can learn from the generator-level particles what is missing f
 
 Table~\ref{tab:benchmarks} compares the fine-tuned models on two public benchmarks, the separation of top quark jets from QCD jets and the separation of quark jets from gluon
 jets. The models pretrained on \Kfull{} and on \Kcoarse{} classes do not differ significantly on either benchmark. Pretraining on \Kfull{} classes leads to a significantly higher accuracy
-than training from scratch on both, but the gain is only about \VTxGainTop{} percentage points for top tagging and \VTxGainQg{} percentage points for quark--gluon discrimination. The self-supervised
-model is slightly but significantly less accurate than training from scratch on top tagging, and the two do not differ significantly on quark--gluon discrimination. An earlier study found a better background
-rejection on top tagging after masked particle modeling than after training from scratch~\cite{objectives}, so that this result may depend on the network and the training procedure. The learning
+than training from scratch on both, but the gain is only about \VTxGainTop{} percentage points for top quark tagging and \VTxGainQg{} percentage points for quark--gluon discrimination. The self-supervised
+model is slightly but significantly less accurate than training from scratch on top quark tagging, and the two do not differ significantly on quark--gluon discrimination. An earlier study found a better background
+rejection on top quark tagging after masked particle modeling than after training from scratch~\cite{objectives}, so that this result may depend on the network and the training procedure. The learning
 rates were not optimized for these benchmarks.
 \pending{both models with matching on the two benchmarks}
 

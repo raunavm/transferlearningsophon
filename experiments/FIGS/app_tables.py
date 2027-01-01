@@ -189,7 +189,7 @@ def pair_table(V: Values, pair: str) -> str:
     cols += [(V.named(get, f"{PAIR[stem]}, signal efficiency at 1% background (%)", how, 1_000_000, last(how)), 1) for get, how in ((frozen, ATTN), (tuned, TUNED))]
     signal, background, words = {"charm": ("bottom", "charm", r"The signal is the decay $X\to b\bar b$ of a heavy resonance $X$, and the background is the decay $X\to c\bar c$."),
                                  "light": ("signal", "background", r"The signal consists of QCD jets with at least one $b$ quark, and the background consists of light QCD jets, which contain no $b$, "
-                                           r"$c$ or $s$ quark.")}[pair]
+                                           r"$c$, or $s$ quark.")}[pair]
     title = {"charm": r"Separation of $X\to b\bar b$ and $X\to c\bar c$ for the pretrained models", "light": r"Separation of QCD jets with bottom quarks from light QCD jets for the pretrained models"}[pair]
     head = [rf" & \multicolumn{{3}}{{c}}{{{background.capitalize()} rejection at 90\% {signal} efficiency}} & \multicolumn{{2}}{{c}}{{{signal.capitalize()} efficiency (\%) at 1\% {background}}} \\",
             r"\cmidrule(lr){2-4}\cmidrule(l){5-6}", r"Pretraining & linear probe & attentive probe & fine-tuned & attentive probe & fine-tuned \\"]
@@ -212,7 +212,7 @@ def other_pairs(V: Values) -> str:
     head = ["Signal & " + " & ".join(s for _, s, _ in OTHER) + r" \\", "Background & " + " & ".join(b for *_, b in OTHER) + r" \\"]
     cap = (r"Signal efficiency (\%) at a background efficiency of 1\% for further pairs of classes. The frozen networks are evaluated with an attentive probe for the \Kfull{} classes, and the jets are "
            r"selected with the discriminant of equation~\eqref{eq:discriminant}. Signal and background are labeled by the decay products of a heavy resonance $X$, where $q$ denotes an up or down quark and $g$ a "
-           r"gluon. QCD jets with $c$ contain at least one charm quark and no bottom quark, and light QCD jets contain no $b$, $c$ or $s$ quark. Higher values are better. " + SETS + " " + SAME + ALL)
+           r"gluon. QCD jets with $c$ contain at least one charm quark and no bottom quark, and light QCD jets contain no $b$, $c$, or $s$ quark. Higher values are better. " + SETS + " " + SAME + ALL)
     return table(cap, "tab:otherpairs", "lcccc", head, body(ROWS, [
         (V.named(get(p), f"{PAIR[p]}, signal efficiency at 1% background (%)", ATTN, 1_000_000), 1) for p, *_ in OTHER], "random weights"))
 
@@ -226,10 +226,10 @@ def datasets(V: Values) -> str:
     size = {k: n for k, n, *_ in V.R.SUMMARY_PANELS}
     cols = [(V.named(V.tuned(k, met), f"{DATASET[k]} {METRIC[met]}", TUNED, size[k], "SCRATCH"), places) for k, met, places in (
         ("jc2", "accuracy", 2), ("jc1", "accuracy", 2), ("top", "accuracy", 2), ("top", "r30", -1), ("qg", "accuracy", 2), ("qg", "r30", 1))]
-    head = [r" & JetClass-II & JetClass & \multicolumn{2}{c}{Top tagging} & \multicolumn{2}{c}{Quark--gluon} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
+    head = [r" & JetClass-II & JetClass & \multicolumn{2}{c}{Top quark tagging} & \multicolumn{2}{c}{Quark--gluon} \\", r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
             r"Pretraining & Accuracy (\%) & Accuracy (\%) & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\"]
-    cap = (r"Performance of the pretrained models after fine-tuning on \VProbeNTrain{} labeled jets of JetClass-II, \FtSizeESix{} jets of JetClass and the full training samples of the two benchmarks. The accuracy "
-           r"is the fraction of correctly classified jets for the \Kfull{} classes of JetClass-II, the ten classes of JetClass and the two classes of each benchmark. The rejection is the inverse of the background "
+    cap = (r"Performance of the pretrained models after fine-tuning on \VProbeNTrain{} labeled jets of JetClass-II, \FtSizeESix{} jets of JetClass, and the full training samples of the two benchmarks. The accuracy "
+           r"is the fraction of correctly classified jets for the \Kfull{} classes of JetClass-II, the ten classes of JetClass, and the two classes of each benchmark. The rejection is the inverse of the background "
            r"efficiency at a signal efficiency of 30\%, where the signal consists of top quark jets or of quark jets. Higher values are better. " + SETS + " " + SAME + ALL)
     return table(cap, "tab:datasets", "lcccccc", head, body(ROWS, cols, "trained from scratch"), 3)
 
@@ -327,7 +327,7 @@ def mass_target(V: Values) -> str:
             (r"$X\to b\bar b$, small network on the class token", line(V.file("xbb_class"), 1, f"X->bb resonance, {rate}", token)),
             (r"$X\to bs$, small network on the class token", line(V.file("xbs_class"), 1, f"X->bs resonance, {rate}", token)),
             (r"Background rejection at a signal efficiency of 30\%, fine-tuned", None),
-            (r"top tagging", line(V.tuned("top", "r30"), -1, f"{DATASET['top']} {METRIC['r30']}", TUNED, top)),
+            (r"top quark tagging", line(V.tuned("top", "r30"), -1, f"{DATASET['top']} {METRIC['r30']}", TUNED, top)),
             (r"quark--gluon discrimination", line(V.tuned("qg", "r30"), 1, f"{DATASET['qg']} {METRIC['r30']}", TUNED, qg))]
     tex = [rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{n}}}}} \\" if c is None else rf"\quad {n} & " + " & ".join(c) + r" \\" for n, c in rows]
     tex = [x if i == 0 or not x.startswith(r"\multicolumn") else r"\addlinespace " + x for i, x in enumerate(tex)]

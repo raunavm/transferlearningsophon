@@ -2891,10 +2891,15 @@ def gpu_name(device: str) -> str:
     return A100_NAMES.get(name, name)
 
 
+def gpu_list(t) -> str:
+    """Names in a sentence, with a serial comma."""
+    return ", ".join(t[:-1]) + ("," if len(t) > 2 else "") + " and " + t[-1] if len(t) > 1 else "".join(t)
+
+
 def gpu_families(names) -> str:
     """GPU types for a sentence, in alphabetical order, without memory size, connector or "Generation"."""
     t = sorted({re.sub(r"^(A100) .*|^(RTX 5000 Ada) Generation$", lambda m: m[1] or m[2], n) for n in names})
-    return ", ".join(t[:-1]) + " and " + t[-1] if len(t) > 1 else "".join(t)
+    return gpu_list(t)
 
 
 A100_NAMES = {"A100-PCIE-40GB": "A100 40GB PCIe", "A100-SXM4-80GB": "A100 80GB SXM4", "A100-SXM4-40GB": "A100 40GB SXM4"}
@@ -6804,7 +6809,7 @@ def compute_macros(em, comp, runs, hours, index, fmt_int, extra=(), third=()) ->
     paper_runs = set(_pretrained(runs))
     em.macro("ComputeRunsDone", str(len(paper_runs & set(comp))), index, "paper runs with a compute record (count)")
     types = sorted({gpu_name(e["device"]) for m, c in comp.items() if m in paper_runs | set(third) for e in c["epochs"]})
-    t = ", ".join(types[:-1]) + " and " + types[-1] if len(types) > 1 else (types[0] if types else r"\pending{compute}")
+    t = gpu_list(types) if types else r"\pending{compute}"
     em.macro("ComputeGpuTypes", t, index, "GPU types any finished paper run trained on")
     em.macro("MlstComputeGpuTypes", t, index, "GPU types of the pretraining runs the paper reports")
 

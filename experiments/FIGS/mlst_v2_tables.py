@@ -254,12 +254,12 @@ def table_benchmarks(got: dict, maps: dict) -> str:
     body, missing = value_table(cols, rows, AWAITED_CELL)
     if late := [x for x in missing if x[0] not in GEN.NAMES.values()]:
         raise SystemExit(f"FATAL: table 2 lacks {late}")
-    head = [r" & \multicolumn{2}{c}{Top tagging} & \multicolumn{2}{c}{Quark--gluon discrimination} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
+    head = [r" & \multicolumn{2}{c}{Top quark tagging} & \multicolumn{2}{c}{Quark--gluon discrimination} \\", r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
             r"Pretraining & Accuracy (\%) & Rejection & Accuracy (\%) & Rejection \\", r"\midrule"]
     return _float(BENCH_CAPTION, "tab:benchmarks", [r"\begin{tabular}{@{}lcccc@{}}", r"\toprule", *head, *body, r"\bottomrule", r"\end{tabular}"])
 
 
-BENCH_CAPTION = (r"Performance on two public benchmarks after fine-tuning. The signal consists of top quark jets for top tagging~\cite{toptag,topdata} and of quark jets for quark--gluon "
+BENCH_CAPTION = (r"Performance on two public benchmarks after fine-tuning. The signal consists of top quark jets for top quark tagging~\cite{toptag,topdata} and of quark jets for quark--gluon "
                  r"discrimination~\cite{efn,qgpythia}, and the background consists of QCD jets and of gluon jets, respectively. \CapSixRows{} The networks are fine-tuned on the full training samples, or trained from "
                  r"scratch in the last row, and evaluated on \VTestNTop{} and \VTestNQg{} test jets. The accuracy is the fraction of correctly classified jets, and the rejection is the "
                  r"inverse of the background efficiency at a signal efficiency of 30\%. Higher values are better. "
@@ -1097,7 +1097,7 @@ def table_cell(tex: str, block: int, heading: str | None, label: str, col: int, 
     return hit[0] if whole else hit[0].split(r"\,")[0]
 
 
-TOP_BLOCK, QG_BLOCK = r"\textit{Top tagging}", r"\textit{Quark--gluon discrimination}"
+TOP_BLOCK, QG_BLOCK = r"\textit{Top quark tagging}", r"\textit{Quark--gluon discrimination}"
 
 
 def cell_macros(out: dict) -> str:
@@ -1242,8 +1242,8 @@ def table_classmap(maps: dict) -> str:
         last17 = n17
     cap = (r"\caption{Classes of the nested label sets. Each row corresponds to one class of the set with \Kmid{} classes and lists the JetClass-II classes that are assigned to it. Horizontal lines "
            r"separate the classes of the set with \Kcoarse{} classes, and the first two columns give the numbers of the classes in the two sets. The set with \Kres{} classes keeps all decays in the last column "
-           r"separate and merges only the QCD jets. The resonance $X$ decays either directly or through two lighter resonances $Y$. The symbols $g$, $q$ and $\nu$ denote a gluon, an up or down quark and "
-           r"a neutrino, and $\tau_h$, $\tau_e$ and $\tau_\mu$ denote $\tau$ leptons that decay to hadrons, to an electron and to a muon. Antiquarks are not indicated, so that $bb$ stands for "
+           r"separate and merges only the QCD jets. The resonance $X$ decays either directly or through two lighter resonances $Y$. The symbols $g$, $q$, and $\nu$ denote a gluon, an up or down quark, and "
+           r"a neutrino, and $\tau_h$, $\tau_e$, and $\tau_\mu$ denote $\tau$ leptons that decay to hadrons, to an electron, and to a muon. Antiquarks are not indicated, so that $bb$ stands for "
            r"$b\bar b$.}\label{tab:classmap}\\")
     head = [r"\toprule", r"\Kcoarse & \Kmid & JetClass-II classes \\", r"\midrule"]
     return "\n".join([r"\begin{longtable}{@{}rr>{\raggedright\arraybackslash}p{12.2cm}@{}}", cap, *head, r"\endfirsthead",
@@ -1820,7 +1820,7 @@ def main() -> int:
 # User 2026-12-15 (RW-T 4): a caption says first what is shown, then each encoding once; no results, no repeat of the
 # mean +- SD convention (section 3.5), at most 70 words. The reused tables' captions, replaced by label.
 CAPTIONS = {
-    "tab:published": r"Comparison with published results on top tagging, where the signal consists of top quark jets, and on quark--gluon discrimination, where it consists of quark jets. The accuracy is the "
+    "tab:published": r"Comparison with published results on top quark tagging, where the signal consists of top quark jets, and on quark--gluon discrimination, where it consists of quark jets. The accuracy is the "
                      r"fraction of correctly classified jets, and the AUC is the area under the curve of signal efficiency against background efficiency, which is one for a perfect separation. The last two columns "
                      r"give the inverse of the background efficiency at signal efficiencies of 50\% and 30\%. Higher values are better for all of these quantities. Networks labeled as fine-tuned were pretrained on "
                      r"other jets, which are the \Kfull{} classes of JetClass-II for our network, and all others were trained on the benchmark alone. Our results are given as the mean $\pm$ one standard deviation over \CapRuns. The uncertainties of the published results are "
@@ -1956,7 +1956,7 @@ def table_inputs(tex: str) -> str:
         body.append(f"{var} & {d} & \\checkmark & {marks[var][0]} & {marks[var][1]} \\\\")
     return "\n".join([r"\begin{table}[t]", r"\centering", r"\caption{" + INPUTS_CAPTION_PART + r"}\label{tab:inputs}",
                       r"\footnotesize\setlength{\tabcolsep}{5pt}", r"\begin{tabular}{@{}llccc@{}}", r"\toprule",
-                      r" & & JetClass, & Top & Quark-- \\", r"Feature & Definition & JetClass-II & tagging & gluon \\", r"\midrule", *body,
+                      r" & & JetClass, & Top quark & Quark-- \\", r"Feature & Definition & JetClass-II & tagging & gluon \\", r"\midrule", *body,
                       r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 
@@ -1994,7 +1994,7 @@ def published_blocks(tex: str) -> str:
         return title, out
 
     blocks = []
-    for k, label in ((0, "Top tagging"), (2, "Quark--gluon discrimination")):
+    for k, label in ((0, "Top quark tagging"), (2, "Quark--gluon discrimination")):
         (_t1, a), (_t2, b) = rows(tabs[k]), rows(tabs[k + 1])
         names = [n for n in list(b) + [n for n in a if n not in b] if PUBLISHED_SINGLE_RUN not in n]
         body = []

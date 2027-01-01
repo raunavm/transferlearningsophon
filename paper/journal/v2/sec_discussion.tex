@@ -17,7 +17,7 @@ Earlier studies found that the choice of the pretraining objective has little ef
 vision~\cite{kornblith}, and the two models compared in the study of Sophon++ also performed similarly after fine-tuning on two tasks with many labeled jets~\cite{sophonpp}. Our measurements of the
 accuracy and of the performance on standard benchmarks would lead to a similar conclusion. The charm rejection shows, however, that models with similar overall performance can still differ by a large factor in a distinction that is important for searches.
 
-Earlier comparisons between supervised and self-supervised pretraining have also led to different conclusions for different tasks. Supervised pretraining performed better on top tagging when many
+Earlier comparisons between supervised and self-supervised pretraining have also led to different conclusions for different tasks. Supervised pretraining performed better on top quark tagging when many
 labeled jets were available for fine-tuning~\cite{hepjepa,objectives}. For images, the advantage of training with labels over a linear classifier on a frozen self-supervised network was found to
 increase with the granularity of the classes~\cite{cole}, and our \Kfull{} classes are a fine-grained task in this sense. On most downstream tasks for images, however, the best self-supervised models
 outperformed supervised ones~\cite{ericsson}. For the decay angle of polarized $W$ bosons, it was argued that a model pretrained on classes is not rewarded for

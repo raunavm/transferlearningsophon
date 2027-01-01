@@ -7,7 +7,7 @@ models are adapted to these tasks and defines the quantities that we report.
 \subsection{Frozen networks and fine-tuning}
 Each model is evaluated in two ways, as is common in computer vision~\cite{kornblithtransfer,simclr}. In the first, all weights of the pretrained network are kept frozen, and
 a small classifier, called a probe~\cite{alain}, is trained on its tokens. The performance of a probe measures how much of the relevant information is directly available in
-the pretrained representation. We mainly use an attentive probe~\cite{attentiveprobing}, which assigns a learned weight to each particle token, sums the weighted tokens
+the pretrained representation. We mainly use an attentive probe~\cite{attentiveprobing}, which assigns a learned weight to each particle token, sums the weighted tokens,
 and applies a linear classifier to the result. For some tasks we use a simpler input, the mean of the $n_j$ particle tokens of jet $j$,
 \begin{equation}
   \bar{\mathbf t}_j=\frac{1}{n_j}\sum_{i=1}^{n_j}\mathbf t_{ji},\label{eq:tokens}
@@ -28,8 +28,8 @@ features is largely uncorrelated with the accuracy after fine-tuning~\cite{mae}.
 \subsection{Classification tasks}
 The main classification task uses the \Kfull{} classes of JetClass-II. The accuracy is the fraction of jets for which the correct class receives the highest predicted
 probability. We also fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets whose ten classes consist of QCD jets and of decays of Higgs
-bosons, top quarks and $W$ and $Z$ bosons, and on two widely used benchmarks with two classes
-each. The first is top tagging, which separates jets that contain the decay of a top quark, the heaviest known quark, from QCD jets~\cite{toptag,topdata}. The
+bosons, top quarks, and $W$ and $Z$ bosons, and on two widely used benchmarks with two classes
+each. The first is top quark tagging, which separates jets that contain the decay of a top quark, the heaviest known quark, from QCD jets~\cite{toptag,topdata}. The
 second is quark--gluon discrimination, which separates jets that originate from quarks from jets that originate from gluons~\cite{efn,qgpythia}.
 
 Because the accuracy is an average over many classes, we also measure the separation of individual classes. For this purpose we use the probabilities $p_m$ that a model assigns
