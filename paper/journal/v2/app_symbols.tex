@@ -1,19 +1,20 @@
 % Appendix A. Symbols of every equation; the label sets (configs/arms, scripts behind the \RandV and \VFlav macros).
 \section{Symbols and label sets}\label{app:symbols}
 
-Table~\ref{tab:symbols} lists the symbols used in this paper in the order in which they appear in the main text, together with the equation or section in which they are defined.
+Table~\ref{tab:symbols} lists the symbols used in the main text in the order in which they appear, together with the equation or section in which they are defined.
 
 \begin{table}\centering
-\caption{Symbols used in this paper. The last column names the equation or the section in which a symbol is defined. Vectors are printed in bold.}\label{tab:symbols}
+\caption{Symbols used in the main text. The last column names the equation or the section in which a symbol is defined. Vectors are printed in bold.}\label{tab:symbols}
 \fontsize{9}{10.6}\selectfont\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.2cm}l@{}}
 \toprule
 Symbol & Meaning & Defined in \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Jets and the network}} \\
-$X$, $Y$ & heavy resonance whose decay produces the jet, and lighter particle in its decay chain & section~\ref{sec:objectives} \\
+$X$ & heavy resonance whose decay produces the jet & section~\ref{sec:objectives} \\
 $p_{\mathrm T}$, $\eta$, $\phi$ & transverse momentum, pseudorapidity, azimuthal angle & section~\ref{sec:objectives}, \eqref{eq:angle} \\
 $j$, $k$, $l$ & jets of a batch & \eqref{eq:classification}, \eqref{eq:matching} \\
+$i$, $m$ & particle of a jet, and label or class & section~\ref{sec:objectives}, \eqref{eq:classification} \\
 $\mathcal B$, $|\mathcal B|$ & batch of jets and the number of jets in it & \eqref{eq:classification} \\
 $\mathbf t_{ji}$, $\mathbf c_j$ & particle token of particle $i$ in jet $j$, and class token of jet $j$ & section~\ref{sec:objectives} \\
 $n_j$, $\bar{\mathbf t}_j$ & number of particles of jet $j$, and the mean of its particle tokens & \eqref{eq:tokens} \\
@@ -21,16 +22,17 @@ $n_j$, $\bar{\mathbf t}_j$ & number of particles of jet $j$, and the mean of its
 \multicolumn{3}{@{}l}{\textit{Objectives}} \\
 $y_j$, $h$, $K$ & original class of jet $j$, label map, number of labels & \eqref{eq:classification} \\
 $p_{jm}$, $\Lcls$ & predicted probability of label $m$ for jet $j$, and the classification loss & \eqref{eq:classification} \\
+$a$, $\mathcal H$ & masked particle, and the set of all masked particles in a batch & \eqref{eq:masked} \\
+$\mathbf z_a$, $\boldsymbol\xi_a$, $\rho_a$ & features of a masked particle, random noise, and the noise fraction in their mixture $\mathbf z_a^{(\rho)}$ & \eqref{eq:masked} \\
+$\mathbf d_a$, $\mathbf v$ & output of the decoder for particle $a$, and the network that predicts the direction from $\mathbf z_a$ to $\boldsymbol\xi_a$ & \eqref{eq:masked} \\
+$C_a$, $L_{\mathrm{mask}}$ & cross-entropy for type and charge, and the loss for masked particles & \eqref{eq:masked} \\
 $\mathbf u_j$, $\mathbf g_k$ & unit vectors for the measured particles of jet $j$ and for the generated particles of jet $k$ & section~\ref{sec:objectives} \\
 $S_{jk}$, $\tau$ & similarity of $\mathbf u_j$ and $\mathbf g_k$, and the temperature & \eqref{eq:matching} \\
 $Q_{jk}$, $w$ & target for the pair of jets $j$ and $k$, and the relative weight of other jets with the same label & \eqref{eq:weights} \\
 $N_j$, $\delta_{jk}$, $\mathbf 1[\cdot]$ & number of jets in the batch with the label of jet $j$, one for $j=k$, one if the statement is true & \eqref{eq:weights} \\
 $L_{\mathrm{match}}$, $\beta$ & matching loss and its weight & \eqref{eq:matching} \\
-$a$, $\mathcal H$ & masked particle, and the set of all masked particles in a batch & \eqref{eq:masked} \\
-$\mathbf z_a$, $\boldsymbol\xi_a$, $\rho_a$ & features of a masked particle, random noise, and the noise fraction in their mixture $\mathbf z_a^{(\rho)}$ & \eqref{eq:masked} \\
-$\mathbf d_a$, $\mathbf v$ & output of the decoder for particle $a$, and the network that predicts the direction from $\mathbf z_a$ to $\boldsymbol\xi_a$ & \eqref{eq:masked} \\
-$C_a$, $L_{\mathrm{mask}}$ & cross-entropy for type and charge, and the loss for masked particles & \eqref{eq:masked} \\
-$\msd$, $\mgen$ & jet mass after soft drop, measured and before the detector simulation & section~\ref{sec:objectives} \\
+$L$ & total loss of the classification and a second objective & \eqref{eq:matching}, \eqref{eq:mass} \\
+$\msd$, $\mgen$ & jet mass after soft drop, measured and before the detector simulation & section~\ref{sec:objectives}, \eqref{eq:mass} \\
 $\theta_j$, $\hat\theta_j$ & logarithm of $\mgen/\msd$, and its prediction & \eqref{eq:mass} \\
 $\mathcal M$, $\lambda$ & jets of the batch with known $\mgen$, and the weight of the mass regression & \eqref{eq:mass} \\
 \addlinespace
@@ -69,8 +71,9 @@ the size of a group is measured by the probability with which its jets are sampl
 the nested set. We therefore generate \RandVtwoTrials{} candidates at a time and keep the candidate with the smallest number of such common pairs. Of the \RandVtwoPoolDraws{} groupings
 that were obtained in this way, \RandVtwoPoolPass{} also satisfy the condition on the sizes.
 
-The \VRandWord{} groupings are drawn at random from these with one additional condition. We selected \RandVtwoNPairs{} pairs of classes, such as $bb$ and $cc$ or $ee$ and
-$\mu\mu$, and require that each pair shares a label in two or three of the groupings. For $X\to b\bar b$ and $X\to c\bar c$, this is the case in \VRejNinetyRandBbMergedWord{}
+The \VRandWord{} groupings are drawn at random from these with two additional conditions. We selected \RandVtwoNPairs{} pairs of classes, such as $bb$ and $cc$ or $ee$ and
+$\mu\mu$, and require that each pair shares a label in two or three of the groupings. In addition, no two of these pairs may share a label in exactly the same groupings or in exactly the
+opposite ones. For $X\to b\bar b$ and $X\to c\bar c$, this is the case in \VRejNinetyRandBbMergedWord{}
 groupings. The mean over the groupings therefore includes cases in which the two decays share a label as well as cases in which they do not.
 
 \subsection{Flavor-boundary groupings}\label{app:flavor}
@@ -89,7 +92,7 @@ of all classes then agree between the two splits to within \VFlavOneRShareTol, s
 
 \begin{table}\centering
 \caption{Flavors distinguished by the flavor-boundary groupings in decays to four quarks. The first row gives the number of pairs of classes that differ only by an exchange
-of the two flavors named above the column, for example $bbqq$ and $ccqq$ in the first column. The other rows give the number of these pairs whose two classes have different labels in each of the three
+of the two flavors named above the column, for example $bbqq$ and $ccqq$ in the first column, which also contains pairs such as $bbbb$ and $bbcc$ where both decays contain a $b$ quark. The other rows give the number of these pairs whose two classes have different labels in each of the three
 groupings. Light quarks are $s$, $u$ and $d$.}\label{tab:flavmaps}
 \fontsize{9}{11}\selectfont\setlength{\tabcolsep}{8pt}
 \begin{tabular}{@{}lccc@{}}

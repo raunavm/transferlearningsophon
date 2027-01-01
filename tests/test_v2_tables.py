@@ -251,3 +251,7 @@ def test_the_published_table_has_one_block_per_benchmark():
     # RW-E a (user 2026-12-16): a single-run row never reaches the table
     kin = tab(r" & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", [r"188 classes, kinematic inputs only & 0.98 & 400 & 1{,}500 \\"])
     assert "kinematic inputs only" not in V.published_blocks("\n".join([a, kin, a, b]))
+    # this work's rows under names that fit on one line
+    own = tab(r" & AUC & Rej$_{50\%}$ & Rej$_{30\%}$ \\", [n + r" & 0.98 & 400 & 1{,}500 \\" for n in V.THIS_WORK])
+    got = V.published_blocks("\n".join([a, own, a, b]))
+    assert "\nthis work & " in got and "\nthis work, fine-tuned & " in got and "(this work)" not in got

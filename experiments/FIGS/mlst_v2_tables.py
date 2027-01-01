@@ -1102,7 +1102,7 @@ TOP_BLOCK, QG_BLOCK = r"\textit{Top tagging}", r"\textit{Quark--gluon discrimina
 def cell_macros(out: dict) -> str:
     """The numbers the appendix text quotes from Tables D8 and E1 (editor's marks 85, 87, 88 on draft 8f085fe)."""
     mlp, pub = out["table_mlp.tex"], out["table_published.tex"]
-    ours, part = r"fine-tuned from \Kfull{} classes (this work)", r"ParT, fine-tuned~\cite{part}"
+    ours, part = THIS_WORK[r"fine-tuned from \Kfull{} classes (this work)"], r"ParT, fine-tuned~\cite{part}"
     v = {"VMlpTopRejCoarseMass": table_cell(mlp, 0, None, r"\Kcoarse{} classes + mass regression", 3),
          "VMlpTopRejFull": table_cell(mlp, 0, None, r"\Kfull{} classes", 3),
          # RW-C 4: Table D1 in one block per benchmark (published_blocks): parameters, accuracy, AUC, Rej50, Rej30
@@ -1822,7 +1822,7 @@ CAPTIONS = {
     "tab:published": r"Comparison with published results on top tagging, where the signal consists of top quark jets, and on quark--gluon discrimination, where it consists of quark jets. The accuracy is the "
                      r"fraction of correctly classified jets, and the AUC is the area under the curve of signal efficiency against background efficiency, which is one for a perfect separation. The last two columns "
                      r"give the inverse of the background efficiency at signal efficiencies of 50\% and 30\%. Higher values are better for all of these quantities. Networks labeled as fine-tuned were pretrained on "
-                     r"other jets, and all others were trained on the benchmark alone. Our results are given as the mean $\pm$ one standard deviation over \CapRuns. The uncertainties of the published results are "
+                     r"other jets, which are the \Kfull{} classes of JetClass-II for our network, and all others were trained on the benchmark alone. Our results are given as the mean $\pm$ one standard deviation over \CapRuns. The uncertainties of the published results are "
                      r"derived from repeated trainings and are taken from the cited papers.",
 }
 LINEAR_PROBE = r"\textit{Linear probe on the"
@@ -1964,6 +1964,10 @@ PUBLISHED_CAPTION_BLOCKS = CAPTIONS["tab:published"]
 PUBLISHED_SINGLE_RUN = "kinematic inputs only"
 
 
+# this work's two rows, named shortly enough to stand on one line; the caption says what the fine-tuned one was pretrained on
+THIS_WORK = {"trained from scratch (this work)": "this work", r"fine-tuned from \Kfull{} classes (this work)": "this work, fine-tuned"}
+
+
 def published_blocks(tex: str) -> str:
     """Table D1 (user 2026-12-15, RW-C 4): the reused table's two tabulars per benchmark (parameters, training jets,
     accuracy | AUC, Rej50, Rej30) merged into one block per benchmark with the columns parameters, accuracy, AUC,
@@ -1998,9 +2002,9 @@ def published_blocks(tex: str) -> str:
             r = {**a.get(n, {}), **b.get(n, {})}
             cells = [r.get("parameters", "--"), r.get(r"accuracy (\%)", "--"), r.get("AUC", "--"),
                      r.get(r"Rej$_{50\%}$", "--"), r.get(r"Rej$_{30\%}$", "--")]
-            body.append(f"{n} & " + " & ".join(cells) + r" \\")
+            body.append(f"{THIS_WORK.get(n, n)} & " + " & ".join(cells) + r" \\")
         blocks += [r"\midrule", rf"\multicolumn{{6}}{{@{{}}l}}{{\textit{{{label}}}}} \\", *body]
-    t = "\n".join([r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}ccccc@{}}", r"\toprule",
+    t = "\n".join([r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}ccccc@{}}", r"\toprule",
                    r" & & & & \multicolumn{2}{c}{Rejection at} \\ \cmidrule(l){5-6}",
                    r" & Parameters & Accuracy (\%) & AUC & 50\% signal & 30\% signal \\", *blocks, r"\bottomrule",
                    r"\end{tabular}"])
