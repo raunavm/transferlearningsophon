@@ -62,8 +62,8 @@ and zero otherwise, and the denominator, with $N_j$ the number of jets in the ba
 sum to one. Another jet with the same label thus counts as a partial partner with the weight $w=0.4$, an idea that comes from contrastive learning with
 labels~\cite{supcon}. In the total loss $L$, matching has the weight $\beta=0.5$.
 
-The generated particles are never an input to the main network, so the finished model needs only measured particles, like all others. We add matching to
-the \Kfull{} and to the \Kcoarse{} classes. Our batches have \DesignBatchSize{} jets, whereas the authors of Sophon++ matched among 2{,}048 jets
+The generated particles are never an input to the main network, so the finished model needs only measured particles, like all others. Our tests read its
+particle tokens, which both losses have trained, and fine-tune the branch that learned the matching. We add matching to the \Kfull{} and to the \Kcoarse{} classes. Our batches have \DesignBatchSize{} jets, whereas the authors of Sophon++ matched among 2{,}048 jets
 and trained for twice as many epochs. Our models therefore show what matching adds under the conditions of this study and not the
 best that it can reach (appendix~\ref{app:matching}).
 

@@ -7,7 +7,7 @@ models~\cite{bommasani}. In collider physics, they have been built for the recon
 jets~\cite{sophon,omnilearned,mpmtok}, the sprays of particles that quarks, gluons and the decays of fast heavy particles leave in a detector. To recognize
 where a jet came from is a central task at the Large Hadron Collider~\cite{kogler}, and each analysis asks for it in its own way.
 
-What a pretrained network can do for a later task depends on what it was asked before. Most often it was asked for labels. The simulation that produced a jet
+What a pretrained network can do for a later task depends on what it was asked before. Often it was asked for labels. The simulation that produced a jet
 knows its origin, and the network has to name it. This rewards the network for the distinctions that the labels make and for no others. If the
 decays of a Higgs boson to bottom quarks and to charm quarks share a label, nothing in pretraining tells the network that they
 differ, even if a later user needs to separate exactly these two. The label sets in use range from ten classes~\cite{part} to
