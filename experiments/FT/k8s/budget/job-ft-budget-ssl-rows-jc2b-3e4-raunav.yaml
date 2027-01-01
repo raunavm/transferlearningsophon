@@ -210,7 +210,7 @@ spec:
                 values: ["NVIDIA-A10", "NVIDIA-RTX-5000-Ada-Generation", "NVIDIA-L4", "NVIDIA-TITAN-RTX", "Quadro-RTX-6000"]
               - key: kubernetes.io/hostname
                 operator: NotIn
-                values: ["ry-gpu-01.sdsc.optiputer.net", "ry-gpu-03.sdsc.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "hcc-chase-shor-c4705.unl.edu", "hcc-chase-shor-c4709.unl.edu", "hcc-chase-shor-c4715.unl.edu", "k8s-chase-ci-07.calit2.optiputer.net", "nrp-fiona-001.sdmz.amnh.org", "ry-gpu-10.sdsc.optiputer.net", "ry-gpu-02.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "nrp-01.laccd.edu", "k8s-haosu-10.sdsc.optiputer.net", "ry-gpu-08.sdsc.optiputer.net", "node-2-3.sdsc.optiputer.net"]
+                values: ["hcc-chase-shor-c4705.unl.edu", "hcc-chase-shor-c4709.unl.edu", "hcc-chase-shor-c4715.unl.edu", "hcc-nrp-shor-c6017.unl.edu", "k8s-chase-ci-07.calit2.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-10.sdsc.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "node-2-3.sdsc.optiputer.net", "nrp-01.laccd.edu", "nrp-fiona-001.sdmz.amnh.org", "ren-gp-argo-01.madren.org", "ry-gpu-01.sdsc.optiputer.net", "ry-gpu-02.sdsc.optiputer.net", "ry-gpu-03.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-08.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "ry-gpu-10.sdsc.optiputer.net"]
       volumes:
       - name: data
         persistentVolumeClaim:
