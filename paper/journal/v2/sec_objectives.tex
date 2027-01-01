@@ -103,7 +103,7 @@ predict the origin of each track and to identify tracks from a common vertex, an
 networks to correct the mass of a jet, both separately~\cite{cmsmassreg} and jointly with the classification of jets~\cite{cmspart,glopart,glopartdp}. We add an auxiliary mass
 regression to the classification with \Kres{} and with \Kcoarse{} classes. The measured mass $\msd$ of a jet is computed
 after soft drop, a procedure that removes soft radiation at wide angles~\cite{softdrop}, and $\mgen$ denotes the mass of the same jet before the detector simulation. As in
-the GloParT taggers of CMS~\cite{glopart,glopartdp}, a second head of the network, the mass head, predicts the correction $\theta_j=\ln(\mgen/\msd)$ of jet $j$. The prediction
+the GloParT taggers of CMS~\cite{glopart,glopartdp}, the head of the network has an additional output, the mass output, which predicts the correction $\theta_j=\ln(\mgen/\msd)$ of jet $j$. The prediction
 $\hat\theta_j$ is trained jointly with the classification by minimizing
 \begin{equation}
   L=\Lcls+\frac{\lambda}{|\mathcal M|}\sum_{j\in\mathcal M}\ln\cosh\big(\hat\theta_j-\theta_j\big),\label{eq:mass}
