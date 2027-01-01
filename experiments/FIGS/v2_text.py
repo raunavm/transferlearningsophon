@@ -31,6 +31,7 @@ CLAIMS = [
     ("top", "ssl", "scratch", False), ("qg", "ssl", "scratch", None),
     # section 5
     *((f"charm_{w}", a, b, True) for w in ("frozen", "ft") for a, b in (("188", "17"), ("17", "ssl"))),
+    *((m, a, "ssl", True) for m in ("attn", "jc2", "charm_frozen", "charm_ft") for a in ("162", "43")),             # introduction: below all four label sets
     ("charm_ft", "ssl", "scratch", True), ("light_frozen", "17", "ssl", None), ("light_ft", "17", "ssl", None),
     # section 6
     *(("angle", "ssl", b, True) for b in ("188", "162", "43", "17", "random")), ("angle", "188", "17", None),

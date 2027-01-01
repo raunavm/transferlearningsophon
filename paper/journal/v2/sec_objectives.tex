@@ -38,12 +38,15 @@ original class to one of $K$ labels. For a batch $\mathcal B$ of $|\mathcal B|$ 
   \Lcls=-\frac{1}{|\mathcal B|}\sum_{j\in\mathcal B}\ln p_{j,h(y_j)},\label{eq:classification}
 \end{equation}
 where $p_{jm}$ is the predicted probability that jet $j$ has label $m$. This loss does not reward the network for distinguishing two decays that are assigned to the
-same label. We compare two label sets in most of this paper. The first consists of all \Kfull{} classes of JetClass-II. The second consists of \Kcoarse{} classes that do not
-distinguish the flavors of quarks, combine electrons and muons, and assign all QCD jets to a single class, so that, for example, $X\to b\bar b$ and
-$X\to c\bar c$ have the same label. The label map changes only the labels and leaves the composition of the training sample unchanged. Figure~\ref{fig:design} shows for
-eight jets how the \Kcoarse{} classes are obtained from the \Kfull{} classes by merging labels in three steps. The two
-intermediate sets in this figure have \Kres{} and \Kmid{} classes and are studied in section~\ref{sec:labels} together with
-further label sets.
+same label.
+
+We use four nested label sets of decreasing detail, which are shown for eight jets in figure~\ref{fig:design}. The first consists of all \Kfull{} classes of JetClass-II, and
+each of the others is obtained by merging classes of the previous one. In the set of \Kres{} classes, all QCD jets are combined into a single class. In the set of
+\Kmid{} classes, electrons and muons are also combined, and each decay is described only by its heaviest quark. The set of \Kcoarse{} classes no longer distinguishes the
+flavors of quarks, so that, for example, $X\to b\bar b$ and $X\to c\bar c$ have the same label. The label map changes only the labels and leaves the composition of the
+training sample unchanged. Sections~\ref{sec:decay} to~\ref{sec:unnamed} compare the two ends of this sequence, the sets of \Kfull{} and \Kcoarse{} classes, with the other
+pretraining objectives. Section~\ref{sec:labels} then follows the results through the two intermediate sets and considers further sets of \Kcoarse{} classes in which the decays are
+grouped differently.
 
 \providecommand{\CapFigDesign}{\pending{caption}}
 \vfig{fig1_design}{\CapFigDesign}{fig:design}

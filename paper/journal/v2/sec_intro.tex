@@ -52,7 +52,11 @@ remains open how the comparison between objectives depends on the granularity of
 
 In this work, we study how the pretraining objective affects the information that a network learns about jets and its performance on downstream tasks. We vary both the
 granularity of the labels and the type of objective, while the training jets, the architecture and the length of the training are kept fixed. The models are
-pretrained on \Kfull{} classes, on \Kcoarse{} classes that do not distinguish the flavors of quarks, on each of these two label sets in combination with the contrastive matching objective of Sophon++, and without labels by masked particle prediction. A network trained from scratch serves as the reference. We evaluate all models both with frozen
+pretrained with labels at four levels of detail, without labels by masked particle prediction, and with labels in combination with the contrastive matching objective of
+Sophon++. The most detailed labels are the \Kfull{} classes of the dataset, and the coarsest are \Kcoarse{} classes that do not distinguish the flavors of quarks. Two
+intermediate sets of \Kres{} and \Kmid{} classes show at which level of detail a distinction is lost, and further sets of \Kcoarse{} classes, in which the decays are grouped
+differently, show whether the number of classes or their composition is important. Matching is added to the most detailed and to the coarsest labels. A network trained from
+scratch serves as the reference. We evaluate all models both with frozen
 weights and after fine-tuning, and we measure individual distinctions in addition to overall accuracy and standard benchmarks. The evaluation covers the classification of
 jets, the separation of bottom and charm jets, and three tasks that are not covered by any of the labels, namely the prediction of the angle between two quarks, the
 prediction of the jet mass and the selection of a decay that is absent from the pretraining data.
@@ -60,8 +64,9 @@ prediction of the jet mass and the selection of a decay that is absent from the 
 We find that models with similar accuracies can differ substantially in individual distinctions, and that these differences reflect the pretraining objective. After fine-tuning
 on many labeled jets, the models pretrained on \Kfull{} and on \Kcoarse{} classes differ by about \VTxFtGapWord{} percentage points in accuracy and show no
 significant difference on two standard benchmarks. When 90\% of the bottom jets are selected, however, the model pretrained on \Kcoarse{} classes wrongly accepts
-\mean{\VBigRatioFtBbFullCoarse} times as many charm jets. The self-supervised model has a lower accuracy and separates bottom and charm jets less well than both of these
-models, but it predicts the angle between two quarks and the jet mass better than all models pretrained on labels alone. For these two quantities, detailed labels have no
+\mean{\VBigRatioFtBbFullCoarse} times as many charm jets. The two intermediate label sets, whose classes still separate bottom from charm decays, show no significant increase, so
+that the loss appears only when this distinction is removed from the labels. The self-supervised model has a lower accuracy than all of these models and separates bottom and
+charm jets less well, but it predicts the angle between two quarks and the jet mass better than all models pretrained on labels alone. For these two quantities, detailed labels have no
 advantage over coarse ones. \pending{what matching adds to detailed and to coarse labels}
 
 The paper is organized as follows. Section~\ref{sec:objectives} describes the dataset, the network and the pretraining objectives, and section~\ref{sec:tests} describes the
