@@ -5074,3 +5074,4 @@ mtx2-tests-ga1-e104e78-raunav,2027-01-02T00:02Z,running,mean-token and fine-tune
 mtx2-tests-ga2-e104e78-raunav,2027-01-02T00:02Z,running,existing tests of the changed scoring scripts,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga2-e104e78-raunav.yaml
 render-checkpoint-9ee7a64-raunav,2027-01-02T00:07Z,running,figure 2 with colored networks,experiments/FIGS/k8s/job-render-checkpoint-9ee7a64-raunav.yaml
 mtx2-tests-ab1-e35a9d7-raunav,2027-01-02T00:07Z,running,figure 2 with colored networks,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ab1-e35a9d7-raunav.yaml
+mtx2-tests-ga3-6cb5667-raunav,2027-01-02T00:15Z,running,job specs of the matching models after two repairs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga3-6cb5667-raunav.yaml
