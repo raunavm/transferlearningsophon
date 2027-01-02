@@ -63,6 +63,7 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=pathlib.Path, required=True)
     ap.add_argument("--class-root", type=pathlib.Path, default=CLASS_ROOT)
     ap.add_argument("--no-class-check", action="store_true", help="a run with no stored class token (self-supervised)")
+    ap.add_argument("--token", choices=("pooled", "class"), default="pooled", help="class: the same probe on the class token of the same extraction")
     ap.add_argument("--labels-of", default="", metavar="MODEL", help="with --no-class-check: the model in --class-root whose "
                     "validation and test labels this run's must equal")
     ap.add_argument("--out", type=pathlib.Path, required=True)
@@ -84,12 +85,13 @@ def main(argv=None) -> int:
     ck = {json.loads(p.read_text())["checkpoint_sha256"] for p in (a.root / a.model / "jc1").glob(f"*/{CKPT}/manifest.json")}
     if len(ck) != 1:        # a run without a stored class token is compared with nothing else
         raise SystemExit(f"FATAL: {a.root / a.model}: the splits come from {len(ck)} checkpoints: {sorted(ck)}")
-    pb.lp.load_split = pooled_split(pb.lp.load_split)
+    if a.token == "pooled":
+        pb.lp.load_split = pooled_split(pb.lp.load_split)
     save = pb.lp.saver(a.probs_out, a.model, CKPT)
     save.out = a.probs_out              # old_cells reads the saved probabilities back (ovo_auc)
     cells = pb.old_cells(a.model, CKPT, (pb.lp_eval_arm(), None, None, None), save,
                          ("jc1",), a.root)
-    doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)", "checkpoint_sha256": ck.pop(), **pb.grid_record("v5"),
+    doc = {"model": a.model, "readout": "pooled particle tokens (extract_v2 pooled.npy)" if a.token == "pooled" else "class token (extract_v2 features.npy)", "checkpoint_sha256": ck.pop(), **pb.grid_record("v5"),
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
            "class_token_check": check, **({"labels_checked_against": a.labels_of} if a.labels_of else {}), "cells": {CKPT: cells}}
     a.out.mkdir(parents=True, exist_ok=True)

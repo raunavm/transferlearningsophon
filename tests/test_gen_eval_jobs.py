@@ -44,7 +44,7 @@ def test_a_spec_is_well_formed(run, a100, name, needs, what, text):
     assert len(re.findall(rf"\b{re.escape(TAG)}\b", text)) == 1 and not re.search(r"\bmtx-(s\d|xbx\.)", text)
     assert "@sha256:" in pod["containers"][0]["image"]
     assert not re.search(r"-l[et] (?!90\b)\d+ \]", "\n".join(ln for ln in script(text).splitlines() if "df --output=pcent" in ln or "/data at" in ln))
-    if name.startswith(("jc2bal", "refit5", "readout", "ft-", "xbx-")):
+    if name.startswith(("jc2bal", "refit5", "readout", "ft-", "xbx-", "mass-", "meantoken-")):
         assert re.search(r"-le 90 \]", text)
     assert "ConfigMap" not in text and "secret" not in text.lower()
     terms = pod["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
@@ -56,14 +56,15 @@ def test_a_spec_is_well_formed(run, a100, name, needs, what, text):
     # nothing of the label-only or flavor runs, except where the pattern reads the shared test labels
     left = text.replace("/data/results/eval/v2_linprobe_bal/mtx-l188-s1/jc2bal/test/best70/label188.npy", "")
     left = left.replace('case " l162-s1b r16q1-s2 " in', "")      # an old list of the pattern: both its answers are empty
-    assert not re.search(r"flavf|\bmtx-l188-s|\bmtx-r16q1-s|\bl188-s\d|\br16q1-s\d", left)
+    left = left.replace("--labels-of mtx-l188-s1", "")             # the JetClass test labels, equal for every model
+    assert not re.search(r"flavf|mpmcfm|\binit|\bmtx-l188-s|\bmtx-r16q1-s|\bl188-s\d|\br16q1-s\d", left)
 
 
 @pytest.mark.parametrize("run", G.RUNS)
 def test_the_queue_waits_only_for_its_own_jobs(run):
     rows = ALL[run, False]
     names = [r[0] for r in rows]
-    assert len(set(names)) == len(names) == 23
+    assert len(set(names)) == len(names) == 31
     for i, (name, needs, _, _) in enumerate(rows):
         assert set(filter(None, needs.split(","))) <= set(names[:i]), name      # listed before, so no circle
     lines = [ln.split("|") for ln in G.queue(rows, run, TAG).splitlines()]
@@ -123,12 +124,22 @@ def test_the_commands_are_the_patterns(run):
     for what, theirs in (("x", G.E.finish("x", G.E.x_spec(row, TAG))), ("fit", G.E.finish("fit", G.E.fit_spec(row, TAG)))):
         a = script(theirs).replace(f"mtx-{kind}-s1", f"mtx-{m}").replace(f"{kind}-s1", m)
         b = script(t[f"xbx-ext-{what}-{m}-raunav"])
-        if what == "x":
-            assert a.count(" --pooled") == 0 and b.count("--no-pooled") == 1
-            assert a.replace(f"[ -f {G.E.OLD_EX}/mtx-{m}/qcd/eval/best70/pooled.npy ] && ", "") == b.replace(" --no-pooled", "")
-        else:
-            a, n = re.subn(r"(?m)^\[ -f \S*/fits/pooled/.*\n.*\n", "", a)
-            assert n == 2 and a == b
+        assert a == b and "--no-pooled" not in b                            # the mean particle token is kept and fitted
+        other = script(t[f"xbx-ext-{what}-{m.replace('gcont', 'gcls')}-raunav"])      # not for the classification branch: the same token
+        assert ("--no-pooled" in other) if what == "x" else ("/fits/pooled/" in b and "/fits/pooled/" not in other)
+    # the mean particle token, as the self-supervised runs' and the random weights'
+    same("mean_x", f"jc2bal-pooled-x-{m}", G.SSL, [("K=0;", f"K={k};")])
+    same("mean_fit", f"jc2bal-pooled-fit-{m}", G.SSL)
+    same("jc1_x", f"meantoken-x-{m}", G.SSL, [("K=0;", f"K={k};"), ("ARM=L188;", f"ARM={G.ARM[kind]};")])
+    same("pairs_ft", f"pairs188-ft-{m}", "none", [("mtx-flavf0-s3 mtx-flavf1r-s3 mtx-flavf1-s3", f"mtx-{m}")])
+    same("mass", f"mass-meantoken-{m}", "none", [("init-s1 init-s2 init-s3", f"mtx-{m}"), ("/init_bn;", "/best70;"), ("DONE_init", f"DONE_{m}")])
+    a, b = changed(old["jc1_fit"], t[f"meantoken-fit-{m}-raunav"])
+    fit = next(ln for ln in script(old["jc1_fit"]).splitlines() if "pooled_jc1.py" in ln)
+    more = [ln for ln in b if "--token class" in ln]
+    assert len(more) == 1 and more[0] == fit.replace("${CHECK}", "${CHECK} --token class").replace("/fits_jc1", "/fits_jc1_class")
+    assert [ln for ln in b if not clone.search(ln) and ln not in more] == [ln.replace(f"mtx-{G.SSL}", f"mtx-{m}") for ln in a if not clone.search(ln)]
+    b = [ln for ln in changed(old["mlp"], t[f"refit5-mlp-{m}-raunav"])[1] if not clone.search(ln)]
+    assert b == [f'0) MODEL=mtx-{m}; CKPTS="best70"; DS=jc2bal; NEED=/data/results/eval/v2_linprobe_bal/mtx-{m}/DONE;;']
 
 
 def test_a_pattern_that_changed_is_refused():
@@ -202,3 +213,74 @@ def test_the_export_gives_what_the_jobs_read():
 def test_a_tag_without_the_code_is_refused():
     with pytest.raises(SystemExit, match="no tag"):
         G.main(["--tag", "mtx-does-not-exist", "--run", "l188gen-s1"])
+
+
+def test_every_readout_the_paper_waits_for_has_a_job():
+    """gen_third.py of the paper: each place on /data that its files are pulled from is written by a job of every run."""
+    for run in G.RUNS:
+        m = run.replace("gen-", "gcont-")
+        text = "\n".join(t for *_, t in G.specs(run, TAG, branches=("gcont",)))
+        for needed in ("/v2_attn", "/v2_linprobe_bal/fits_v5 ", "/v2_linprobe_bal/fits_v5_mlp", "/v2_pooled_bal/fits ", "/v2_meantoken/fits_jc1 ",
+                       "/v2_meantoken/fits_jc1_class ", "/atlas_res_meantoken", "/fits/pooled/xbb", "/fits/pooled/xbs", "/fits/class/xbb", "/fits/class/xbs",
+                       f"/bb_angle/pooled/mtx-{m}.json", f"/bb_angle/class/mtx-{m}.json", "/pairs188_ft_rwc", f"gen_metrics_{m}.json", "rejection_gen_"):
+            assert needed in text, needed
+    assert "gen_metrics.json" in dict((n, t) for n, _, _, t in G.everything(TAG))["gen-readout-all-raunav"]
+    assert [n for n, *_ in G.everything(TAG, branches=("gcls",))] == ["large-pairs-rej-gen-raunav"]
+
+
+def test_the_accuracies_are_read_from_the_cells_the_jobs_write():
+    sys.path.insert(0, str(ROOT / "experiments/FT"))
+    import budget_metrics as BM
+    for run in G.RUNS:
+        m = run.replace("gen-", "gcont-")
+        keys = BM.gen_keys(pathlib.Path(G.FT_ROOT), [m])
+        text = {n: t for n, *_, t in G.specs(run, TAG, branches=("gcont",))}
+        for leg, task in (("leg_jc2b", "jc2b"), ("leg2", "jc1")):
+            cell = re.search(r"CELL=(\S+?);;", text[f"ft-budget-{task}-1e6-{m}-raunav"])[1]
+            assert str(keys[f"{leg}/{m}/N1000000/s1"]) == cell
+        assert str(keys[f"leg_top/{m}/N1200000/s1"]) == f"{G.BENCH_ROOT}/leg_top/{m}/N1200000/s1"
+        assert str(keys[f"leg_qg/{m}/N1600000/s1"]) == f"{G.BENCH_ROOT}/leg_qg/{m}/N1600000/s1" and len(keys) == 4
+    with pytest.raises(SystemExit):
+        BM.main(["--root", "/x", "--out", "/y", "--expect-ssl", "--expect-gen", "l188gcont-s1"])
+
+
+def test_the_fine_tuned_pairs_know_the_new_runs():
+    text = (ROOT / "experiments/FT/roc_points.py").read_text()
+    assert 'GEN_CELL = re.compile(r"mtx-(l188|r16q1)gcont-s\\d"), "/data/results/ft_v2/fixed_rate/leg_jc2b/{}/N1000000/s1"' in text.replace("GEN_RUN, ", "")
+    import large_pair_scores as S
+    assert str(S.cell_dir("mtx-l188gcont-s2")) == "/data/results/ft_v2/fixed_rate/leg_jc2b/l188gcont-s2/N1000000/s1"
+
+
+@pytest.mark.parametrize("token", ["pooled", "class"])
+def test_the_jetclass_probe_reads_the_token_it_is_given(tmp_path, monkeypatch, token):
+    import pooled_jc1 as P
+    seen = {}
+
+    class Saver:
+        out = None
+
+    class LP:
+        load_split = staticmethod(lambda d: (np.zeros((4, 128), np.float32), np.arange(4), {}))
+        saver = staticmethod(lambda *a: Saver())
+
+    class PB:
+        lp = LP
+        set_grid = lp_eval_arm = staticmethod(lambda *a: None)
+        grid_record = staticmethod(lambda g: {"grid": g})
+
+        @staticmethod
+        def old_cells(model, ckpt, arm, save, which, root):
+            seen["x"] = PB.lp.load_split(root / model / "jc1" / "test" / ckpt)[0]
+            return {"jc1": {"1000000": {"accuracy": 0.5}}}
+    monkeypatch.setattr(P, "_load", lambda *a: PB)
+    for model in ("m", "ref"):
+        for s in ("train_N1000000", "val", "test"):
+            d = tmp_path / model / "jc1" / s / "best70"
+            d.mkdir(parents=True)
+            np.save(d / "pooled.npy", np.ones((4, 128), np.float16))
+            np.save(d / "label188.npy", np.arange(4))
+            (d / "manifest.json").write_text(json.dumps({"checkpoint_sha256": "a"}))
+    a = ["--model", "m", "--root", str(tmp_path), "--class-root", str(tmp_path), "--no-class-check", "--labels-of", "ref", "--token", token]
+    assert P.main([*a, "--out", str(tmp_path / "o"), "--probs-out", str(tmp_path / "p")]) == 0
+    assert (seen["x"] == (1 if token == "pooled" else 0)).all()
+    assert json.loads((tmp_path / "o/m.json").read_text())["readout"].startswith("pooled" if token == "pooled" else "class token")

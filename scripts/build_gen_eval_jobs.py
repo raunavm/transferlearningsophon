@@ -4,6 +4,7 @@
 Every spec is the one that ran for a label-only model or a third flavor run, with the run, the tag and the output folder
 replaced; a pattern that is not the one known here stops the builder. The export (experiments/MTX/export_branch.py) gives
 two runs: <run>gcont, the matching branch (every test), and <run>gcls, the classification branch (frozen features only).
+The mean particle token (section 6 of the paper, 1 Jan 2027) is the same for both branches and is read for <run>gcont alone.
 
     python3 scripts/build_gen_eval_jobs.py --tag TAG --run l188gen-s1 [--a100] [--branches gcont] > queue.txt
     python3 scripts/build_gen_eval_jobs.py --tag TAG --run all        # after all six: the common charm rejection
@@ -37,6 +38,7 @@ A100 = ("NVIDIA-A100-SXM4-80GB", "NVIDIA-A100-80GB-PCIe", "NVIDIA-A100-PCIE-40GB
 BENCH_GPU = ("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40", "NVIDIA-GeForce-RTX-4090",
              "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB", "NVIDIA-A10", "NVIDIA-RTX-5000-Ada-Generation")      # as the self-supervised runs
 OLD = "flavf1r-s3"      # the third flavor run whose frozen readouts are the patterns
+SSL = "mpmcfm-s1"       # the self-supervised run whose mean-token readouts are the patterns
 PATTERNS = {
     "export": "experiments/EVAL/k8s/v2/job-ckpt-identity-flavor3-raunav.yaml",
     "x": f"experiments/FT/k8s/jc2bal/job-jc2bal-x-{OLD}-raunav.yaml",
@@ -45,17 +47,26 @@ PATTERNS = {
     "pairs": f"experiments/FT/k8s/curves/job-readout-pairs188-{OLD}-raunav.yaml",
     "large": "experiments/EVAL/k8s/v2/job-large-pairs-flavor3-raunav.yaml",
     "rej": "experiments/EVAL/k8s/v2/job-large-pairs-flavor3-rej-raunav.yaml",
+    "mean_x": f"experiments/FT/k8s/jc2bal/job-jc2bal-pooled-x-{SSL}-raunav.yaml",
+    "mean_fit": f"experiments/FT/k8s/jc2bal/job-jc2bal-pooled-fit-{SSL}-raunav.yaml",
+    "jc1_x": f"experiments/EVAL/k8s/v2/meantoken/job-meantoken-x-{SSL}-raunav.yaml",
+    "jc1_fit": f"experiments/EVAL/k8s/v2/meantoken/job-meantoken-fit-{SSL}-raunav.yaml",
+    "mass": "experiments/EVAL/k8s/v2/job-mass-meantoken-init-raunav.yaml",
+    "mlp": "experiments/EVAL/k8s/v2/refit_v5/job-refit5-mlp-raunav.yaml",
+    "pairs_ft": "experiments/EVAL/k8s/v2/job-pairs188-ft-flavor3-raunav.yaml",
     "jc2b": "experiments/FT/k8s/budget/job-ft-budget-flav3-jc2b1e6-raunav.yaml",
     "jc1": "experiments/FT/k8s/budget/job-ft-budget-fixed-rate-jc1e6gen188-raunav.yaml",
     "top": "experiments/FT/k8s/job-ft-v2-bench-best70-l188-s1-top-raunav.yaml",
     "qg": "experiments/FT/k8s/job-ft-v2-bench-best70-l188-s1-qg-raunav.yaml",
 }
 FT_ROOT, BENCH_ROOT = "/data/results/ft_v2/fixed_rate", "/data/results/ft_v2/best70_gen"
+FT_METRICS = "/data/results/ft_v2/gen_metrics"
 LARGE = "/data/results/eval/large_pairs"
 # what the tag must hold: path, text
 NEEDED = (("experiments/MTX/export_branch.py", "def branch_state("), ("experiments/EVAL/large_pair_scores.py", '"gcont", "gcls"'),
           ("experiments/EVAL/large_pair_rejection.py", '"--gen"'), ("experiments/XBS/bb_angle.py", "def fit("),
-          ("experiments/XBS/fit_xbx.py", "the class outputs are the same for every jet"))
+          ("experiments/XBS/fit_xbx.py", "the class outputs are the same for every jet"), ("experiments/EVAL/atlas_resolution.py", '"--readout"'),
+          ("experiments/EVAL/pooled_jc1.py", '"--token"'), ("experiments/FT/roc_points.py", "GEN_CELL"), ("experiments/FT/budget_metrics.py", '"--expect-gen"'))
 
 
 def replaced(text: str, *pairs) -> str:
@@ -134,6 +145,11 @@ def specs(run: str, tag: str, a100: bool = False, branches=BRANCHES) -> list[tup
 
     if "gcont" in ms:
         m = ms["gcont"]
+        for key, name, what in (("mean_x", f"jc2bal-pooled-x-{m}", "JetClass-II"), ("jc1_x", f"meantoken-x-{m}", "JetClass")):
+            text = pattern(key, f"{name}-raunav", f"mean particle token of mtx-{m} on {what}. GPU.", tag, "mtx-s5.01")
+            line = replaced(first_case(key), (SSL, m, 2), ("K=0", f"K={k}", 1), *([("ARM=L188", f"ARM={a}", 1)] if key == "jc1_x" else []))
+            add(name, [export], f"features with the mean particle token, {what} (GPU)",
+                replaced(cases(text, line), ("parallelism: 5", "parallelism: 1", 1)) if key == "jc1_x" else cases(text, line))
         for key, old_tag, old_run, runs, task, leg, retries, what in (
                 ("jc2b", "mtx-s3.36", "flavf0-s3", 3, "jc2b", "leg_jc2b", 0, "JetClass-II"), ("jc1", "mtx-s3.47", "l188-s1", 3, "jc1", "leg2", 3, "JetClass")):
             name = f"ft-budget-{task}-1e6-{m}"
@@ -175,9 +191,10 @@ def specs(run: str, tag: str, a100: bool = False, branches=BRANCHES) -> list[tup
         row = (model, model, a, k, 0, "best70")
         add(f"xbx-ext-fit-{m}", [f"xbx-ext-x-{m}"], "resonance fits (CPU)", E.finish("fit", E.fit_spec(row, tag)))
         angle = f"{E.B.EX_ROOT}/bb_angle"
-        body = (f"          [ -f {angle}/labels.npz ] || {{ echo 'FATAL: no {angle}/labels.npz (xbx-ext-angle-raunav writes it)'; exit 42; }}\n"
-                f"          python3 experiments/XBS/bb_angle.py fit --checkpoint best70 --readout class --models {model} || halt\n"
-                f"          [ -f {angle}/class/{model}.json ] || {{ echo 'FATAL: nothing fitted'; exit 42; }}\n")
+        body = f"          [ -f {angle}/labels.npz ] || {{ echo 'FATAL: no {angle}/labels.npz (xbx-ext-angle-raunav writes it)'; exit 42; }}\n"
+        for token in ("class", "pooled") if E.pooled(model) else ("class",):
+            body += (f"          python3 experiments/XBS/bb_angle.py fit --checkpoint best70 --readout {token} --models {model} || halt\n"
+                     f"          [ -f {angle}/{token}/{model}.json ] || {{ echo 'FATAL: nothing fitted'; exit 42; }}\n")
         add(f"xbx-ext-angle-{m}", [f"xbx-ext-x-{m}"], "opening angle of X->bb (CPU)", E.finish("fit", E.B._cpu(f"xbx-ext-angle-{m}-raunav", body, pin=tag)))
         groups = [(f"large-pairs-{m}", m, [f"refit5-fit-{m}", f"jc2bal-attn-{m}"], "frozen")]
         if b == "gcont":
@@ -187,9 +204,47 @@ def specs(run: str, tag: str, a100: bool = False, branches=BRANCHES) -> list[tup
             add(name, needs, f"large charm samples, {what} (CPU)", replaced(
                 text, ("--group flavor3 --shard ${JOB_COMPLETION_INDEX} 2", f"--group {group} --shard ${{JOB_COMPLETION_INDEX}} 1", 1),
                 ("completions: 2", "completions: 1", 1), ("parallelism: 2", "parallelism: 1", 1)))
+    if "gcont" in ms:
+        add_cpu(add, ms["gcont"], tag)
     needs = [f"large-pairs-{m}" for m in ms.values()] + ([f"large-pairs-ft-{ms['gcont']}"] if "gcont" in ms else [])
     add(f"large-pairs-rej-{run}", needs, "charm rejection beside the label sets, one run (CPU)", rejection(f"large-pairs-rej-{run}", list(ms.values()), run, tag))
     return out
+
+
+def add_cpu(add, m: str, tag: str) -> None:
+    """The CPU readouts of one matching branch beyond those of a label-only flavor run: the mean particle token, the MLP probe,
+    the class token on JetClass, and the accuracies and pairs of the fine-tuned runs."""
+    model = f"mtx-{m}"
+    text = pattern("mean_fit", f"jc2bal-pooled-fit-{m}-raunav", f"linear probe on the mean particle token of {model}. CPU.", tag, "mtx-s5.01")
+    add(f"jc2bal-pooled-fit-{m}", [f"jc2bal-pooled-x-{m}"], "linear probe, mean particle token, JetClass-II (CPU)", cases(text, replaced(first_case("mean_fit"), (SSL, m, 1))))
+    text = pattern("mass", f"mass-meantoken-{m}-raunav", f"jet mass from the mean particle token of {model}, as mass-meantoken. CPU.", tag, "mtx-pt.1")
+    add(f"mass-meantoken-{m}", [f"jc2bal-pooled-x-{m}"], "jet mass, mean particle token (CPU)", replaced(
+        text, ("MODELS=(init-s1 init-s2 init-s3)", f"MODELS=({model})", 1), ("/jc2bal/test/init_bn;", "/jc2bal/test/best70;", 1), ("/DONE_init", f"/DONE_{m}", 1),
+        ("completions: 3", "completions: 1", 1), ("parallelism: 3", "parallelism: 1", 1)))
+    text = pattern("jc1_fit", f"meantoken-fit-{m}-raunav", f"linear probes on both tokens of {model}, JetClass. CPU.", tag, "mtx-s5.01")
+    fit = re.search(r"(?m)^ +python3 experiments/EVAL/pooled_jc1\.py .*\n", text)[0]
+    add(f"meantoken-fit-{m}", [f"meantoken-x-{m}"], "linear probes, JetClass (CPU)", replaced(
+        cases(text, replaced(first_case("jc1_fit"), (SSL, m, 1))), ("parallelism: 5", "parallelism: 1", 1),
+        (fit, fit + replaced(fit, ("${CHECK}", "${CHECK} --token class", 1), ("/fits_jc1 ", "/fits_jc1_class ", 1), ("/fits_jc1_probs ", "/fits_jc1_class_probs ", 1)), 1)))
+    text = pattern("mlp", f"refit5-mlp-{m}-raunav", f"MLP probe on the class token of {model}. CPU.", tag, "mtx-s2.98")
+    add(f"refit5-mlp-{m}", [f"jc2bal-x-{m}"], "MLP probe, JetClass-II (CPU)", replaced(
+        cases(text, replaced(first_case("mlp"), ("l188-s1", m, 2))), ("completions: 31", "completions: 1", 1), ("backoffLimitPerIndex: 2", "backoffLimitPerIndex: 1", 1)))
+    text = pattern("pairs_ft", f"pairs188-ft-{m}-raunav", f"the 188-class pairs of {model} after fine-tuning. CPU.", tag, "mtx-s5.03")
+    add(f"pairs188-ft-{m}", [f"ft-budget-jc2b-1e6-{m}"], "pairs from the fine-tuned 188 scores (CPU)", replaced(
+        text, ("--models mtx-flavf0-s3 mtx-flavf1r-s3 mtx-flavf1-s3 ", f"--models {model} ", 1)))
+    fine_tuned = [f"ft-budget-{t}-1e6-{m}" for t in ("jc2b", "jc1")] + [f"ft-v2-bench-best70gen-{m}-{t}" for t in ("top", "qg")]
+    add(f"gen-readout-{m}", fine_tuned, "accuracies of the fine-tuned runs (CPU)", accuracies(f"gen-readout-{m}", [m], f"{FT_METRICS}_{m}.json", tag))
+
+
+def accuracies(name: str, runs: list, out: str, tag: str) -> str:
+    """The readout of the fine-tuned cells of these runs (budget_metrics.py), refused while one is missing."""
+    text = pattern("pairs_ft", f"{name}-raunav", f"accuracies of {', '.join(runs)} after fine-tuning on the largest samples. CPU.", tag, "mtx-s5.03")
+    i = text.index("          python3 experiments/FT/roc_points.py")
+    body = (f"          [ ! -e {out} ] || {{ echo 'exists: {out}'; exit 0; }}\n"
+            f"          python3 experiments/FT/budget_metrics.py --root {FT_ROOT} --expect-gen {' '.join(runs)} --out {out}.new\n"
+            f"          python3 -c \"import json, sys; d = json.load(open(sys.argv[1])); sys.exit('FATAL: missing %s' % d['missing'] if d['missing'] else 0)\" {out}.new\n"
+            f"          mv {out}.new {out}\n")
+    return text[:i] + body + text[text.index("\n", i) + 1:]
 
 
 def rejection(name: str, models: list, label: str, tag: str) -> str:
@@ -204,7 +259,11 @@ def rejection(name: str, models: list, label: str, tag: str) -> str:
 def everything(tag: str, branches=BRANCHES) -> list:
     models = [f"{r.replace('gen-', b + '-')}" for b in branches for r in sorted(RUNS)]
     name = "large-pairs-rej-gen"
-    return [(f"{name}-raunav", "", "charm rejection and curves of all six runs (CPU)", without_bad_nodes(rejection(name, models, "all", tag)))]
+    rows = [(f"{name}-raunav", "", "charm rejection and curves of all six runs (CPU)", without_bad_nodes(rejection(name, models, "all", tag)))]
+    if "gcont" in branches:
+        name, runs = "gen-readout-all", [r.replace("gen-", "gcont-") for r in sorted(RUNS)]
+        rows.append((f"{name}-raunav", "", "accuracies of all six runs (CPU)", without_bad_nodes(accuracies(name, runs, f"{FT_METRICS}.json", tag))))
+    return rows
 
 
 def queue(rows: list, run: str, tag: str) -> str:

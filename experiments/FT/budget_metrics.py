@@ -115,6 +115,14 @@ def ssl_keys(root: pathlib.Path) -> dict:
     return {k: root.parent / pathlib.Path(d).relative_to(ft_root) for k, d in b.ssl_readout_cells().items()}
 
 
+def gen_keys(root: pathlib.Path, runs: list) -> dict:
+    """{tree/<run>/N<N>/s1: cell directory} of the largest samples of runs with generator matching (build_gen_eval_jobs): JetClass-II and
+    JetClass below root (ft_v2/fixed_rate, beside the label-only models), top and quark-gluon in best70_gen beside it."""
+    bench = root.parent / "best70_gen"
+    where = {"leg_jc2b": (root, 1_000_000), "leg2": (root, 1_000_000), "leg_top": (bench, 1_200_000), "leg_qg": (bench, 1_600_000)}
+    return {f"{t}/{r}/N{n}/s1": d / t / r / f"N{n}" / "s1" for t, (d, n) in where.items() for r in runs}
+
+
 def early_stop(cell: pathlib.Path) -> dict:
     """The cell's early_stop.json without its per-epoch metrics; a full-set cell of ParT's recipe (20 epochs, no
     stopping, build_ft_jobs) has best_epoch.json instead, read into the same keys."""
@@ -136,9 +144,11 @@ def main(argv=None) -> int:
                     help="the cells are the one rule's (build_ft_budget_jobs.fixed_cells); one not DONE is missing")
     ap.add_argument("--expect-ssl", action="store_true",
                     help="the self-supervised cells (build_ft_budget_jobs.ssl_readout_cells); one not DONE is missing")
+    ap.add_argument("--expect-gen", nargs="+", default=[], metavar="RUN",
+                    help="the cells of these runs with generator matching, e.g. l188gcont-s1 (gen_keys); one not DONE is missing")
     a = ap.parse_args(argv)
-    if a.expect_fixed and a.expect_ssl:
-        ap.error("--expect-fixed or --expect-ssl, not both")
+    if sum(map(bool, (a.expect_fixed, a.expect_ssl, a.expect_gen))) > 1:
+        ap.error("one of --expect-fixed, --expect-ssl and --expect-gen")
     bm = _load("bench_metrics", "experiments/FT/bench_metrics.py")
     probe = _load("probe", "experiments/EVAL/probe.py")
     lp = _load("linear_probe_v2", "experiments/EVAL/linear_probe_v2.py")
@@ -157,6 +167,9 @@ def main(argv=None) -> int:
                   else a.root.parent / p.relative_to(ft_root) for k, p in expect.items()}
     if a.expect_ssl:
         expect = ssl_keys(a.root)
+        doc["expected"] = len(expect)
+    if a.expect_gen:
+        expect = gen_keys(a.root, a.expect_gen)
         doc["expected"] = len(expect)
     for tree in a.trees:
         found = [(f"{tree}/{c.relative_to(a.root / tree)}", c) for c in sorted((a.root / tree).glob("*/N*/s*"))] \
@@ -197,7 +210,7 @@ def main(argv=None) -> int:
             ic = cell / "init_checkpoint.json"
             if ic.exists():
                 m["init_checkpoint"] = json.loads(ic.read_text())
-            if a.expect_ssl:
+            if a.expect_ssl or a.expect_gen:
                 m["dir"] = str(cell)
             doc["cells"][key] = m
             print(key, json.dumps({k: m[k] for k in ("auc", "macro_auc_ovr") if k in m}), flush=True)

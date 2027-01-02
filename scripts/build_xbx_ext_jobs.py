@@ -68,8 +68,8 @@ def linear_only(model: str) -> bool:
 
 def pooled(model: str) -> bool:
     """The models the paper compares on the mean particle token: nested label sets, random groupings, untrained and
-    self-supervised (build_meantoken_jobs)."""
-    return re.fullmatch(r"(init|mtx-(l188|l162|r42q1|r16q1|rand2p\d|mpmcfm))-s\d", model) is not None
+    self-supervised (build_meantoken_jobs), and the matching branch of the runs with generator matching."""
+    return re.fullmatch(r"(init|mtx-(l188|l162|r42q1|r16q1|rand2p\d|mpmcfm|l188gcont|r16q1gcont))-s\d", model) is not None
 
 
 def stage_spec(sig: str, tag: str) -> str:

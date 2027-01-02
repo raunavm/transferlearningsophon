@@ -233,6 +233,8 @@ def main(argv=None) -> int:
     ap.add_argument("--grid", choices=("v1", "v2"), default="v1",
                     help="v2: the ridge on ALPHAS_V2 with the plateau rule, the MLP's epochs recorded")
     ap.add_argument("--mlp-max-epochs", type=int, default=None, help="the MLP's cap (default the module's)")
+    ap.add_argument("--readout", choices=("features", "pooled"), default="features",
+                    help="the class token, or the mean particle token (pooled.npy) of a v2 cache, whose own observers.npz --observers may name")
     a = ap.parse_args(argv)
 
     out_json = a.out_dir / f"{a.model}.json"
@@ -241,6 +243,7 @@ def main(argv=None) -> int:
         print(f"{out_json} exists; not overwritten")
         return 0
     obs = MR.load_observers(a.observers)
+    obs_file = next(f for f in (a.observers / MR.HEAD_FILE, a.observers / "observers.npz") if f.exists())
     J = frozen_jets(obs, a.centre)
     te = J["te"]
     rows = J["rows"][te]
@@ -276,7 +279,7 @@ def main(argv=None) -> int:
         fatal(f"{a.mass_v3} has no arm {a.arm!r} to check the frozen-feature probes against")
 
     # the frozen-feature probes, refitted as mass_resolution.main fits them
-    F = np.load(a.features / "features.npy")
+    F = np.load(a.features / f"{a.readout}.npy")
     sel = MR.v2_prefix(a.features, obs["n"])
     if sel is not None:
         F = F[sel].astype(np.float32)
@@ -315,14 +318,13 @@ def main(argv=None) -> int:
                      f"resamples, seed {BOOT_SEED} for every value (equal counts resample identically)",
            "hist": "counts of r = m_est/m_gen in [edges[i], edges[i+1]) (last bin closed), on the same "
                    "test jets as the summaries; underflow / overflow: jets outside the edges",
-           "inputs": {"observers": {"file": str(a.observers / MR.HEAD_FILE),
-                                    "sha256": sha256(a.observers / MR.HEAD_FILE)},
+           "inputs": {"observers": {"file": str(obs_file), "sha256": sha256(obs_file)},
                       "mass_v3": None if a.mass_v3 is None else {"file": str(a.mass_v3),
                                                                  "sha256": sha256(a.mass_v3)},
                       **inputs},
            "check_against_mass_v3": {"statistic": "sigma68_central: half the central 68% range of "
                                                   "ln r (mass_resolution.resolution)", **check},
-           "fits": fits, "cpu_model": MR.cpu_model(), "grid": a.grid, "centre": a.centre,
+           "readout": a.readout, "fits": fits, "cpu_model": MR.cpu_model(), "grid": a.grid, "centre": a.centre,
            "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()}
     if "max_epochs" in fits["mlp"]:
         cap = fits["mlp"]["max_epochs"]

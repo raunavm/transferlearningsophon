@@ -145,6 +145,8 @@ SSL_RUNS = tuple(ln.strip() for ln in (REPO / "configs" / "arms" / "v2_ssl_runs.
 # (the draft holds the largest samples alone: build_ft_budget_jobs.SSL_NOT_READ)
 SSL_FT_METRICS = functools.cache(lambda: json.loads(next(p for f in ("ssl_metrics.json", "ssl_metrics_draft.json") if (
     p := pathlib.Path("/data/results/ft_v2/ssl") / f).exists()).read_text()))
+# the matching branches of the runs with generator matching, fine-tuned beside the label-only models (build_gen_eval_jobs)
+GEN_RUN, GEN_CELL = re.compile(r"mtx-(l188|r16q1)gcont-s\d"), "/data/results/ft_v2/fixed_rate/leg_jc2b/{}/N1000000/s1"
 ATTN_ROOT = pathlib.Path("/data/results/eval/v2_attn")      # attentive_probe.py --out (build_jc2bal_jobs.ATTN_ROOT)
 CKPTS = {"init": "init", "init_bn": "initbn"}   # an untrained trunk's checkpoint -> its model name prefix
 SIZE = re.compile(r"_N(\d+)$")
@@ -336,7 +338,7 @@ def run_pairs188(a, odir: pathlib.Path) -> None:
         spec = importlib.util.spec_from_file_location("build_ft_budget_jobs", REPO / "scripts/build_ft_budget_jobs.py")
         bfb = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(bfb)
-        third = bfb.flav_third_cells()
+        third = bfb.flav_third_cells() | {m: GEN_CELL.format(m.removeprefix("mtx-")) for m in a.models if GEN_RUN.fullmatch(m)}
         cells = {m: pathlib.Path(c) for m, c in {**bfb.paper_cells("jc2b", 1_000_000), **third}.items()}
         if any(m in SSL_RUNS for m in a.models):
             cells.update({f"mtx-{k.split('/')[1]}": pathlib.Path(c) for k, c in bfb.ssl_readout_cells().items()
