@@ -5105,3 +5105,5 @@ mtx2-l188gen-s1-v100-raunav,2027-01-02T05:14Z,running,"Sophon++ l188gen-s1, resu
 mtx2-l188gen-s1-h100opp-raunav,2027-01-02T05:15Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-h100opp-raunav.yaml
 mtx2-l188gen-s1-h200opp-raunav,2027-01-02T05:15Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-h200opp-raunav.yaml
 gen-rap-replay1-raunav,2027-01-02T07:20Z,running,"which generator record made the matching loss of 188 classes run 1 not finite in epoch 49 (CPU, diagnosis)",experiments/MTX/k8s/v2/gen/job-gen-rap-replay1-raunav.yaml
+gen-range-raunav,2027-01-02T07:31Z,running,"how large the jet projection of the matching gets in the six runs (CPU, diagnosis of the crash of 188 classes run 1)",experiments/MTX/k8s/v2/gen/job-gen-range-raunav.yaml
+gen-catch1-a100-raunav,2027-01-02T07:37Z,running,"repeats the steps in which the matching loss of 188 classes run 1 became not finite (opportunistic A100, under 0.7 GPU-h, diagnosis)",experiments/MTX/k8s/v2/gen/job-gen-catch1-a100-raunav.yaml
