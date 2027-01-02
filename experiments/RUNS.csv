@@ -5069,6 +5069,8 @@ mtx2-tests-zg2-01b7f3a-raunav,2027-01-01T22:03Z,running,"readouts, checks and si
 mtx2-tests-zh1-3f93109-raunav,2027-01-01T22:12Z,running,typed settings with the new wording,experiments/MTX/k8s/v2/tests/job-mtx2-tests-zh1-3f93109-raunav.yaml
 mtx2-tests-zi1-5e28007-raunav,2027-01-01T22:15Z,running,the outdated test of table 1,experiments/MTX/k8s/v2/tests/job-mtx2-tests-zi1-5e28007-raunav.yaml
 mtx2-tests-aa1-8d57f77-raunav,2027-01-01T23:59Z,running,figure 2 in new colors,experiments/MTX/k8s/v2/tests/job-mtx2-tests-aa1-8d57f77-raunav.yaml
-render-checkpoint-8d57f77-raunav,2027-01-01T23:59Z,running,figure 2 in new colors,experiments/FIGS/k8s/job-render-checkpoint-8d57f77-raunav.yaml
+render-checkpoint-8d57f77-raunav,2027-01-01T23:59Z,deleted,figure 2 in new colors; superseded,experiments/FIGS/k8s/job-render-checkpoint-8d57f77-raunav.yaml
 mtx2-tests-ga1-e104e78-raunav,2027-01-02T00:02Z,running,mean-token and fine-tuned readouts of the matching models,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga1-e104e78-raunav.yaml
 mtx2-tests-ga2-e104e78-raunav,2027-01-02T00:02Z,running,existing tests of the changed scoring scripts,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga2-e104e78-raunav.yaml
+render-checkpoint-9ee7a64-raunav,2027-01-02T00:07Z,running,figure 2 with colored networks,experiments/FIGS/k8s/job-render-checkpoint-9ee7a64-raunav.yaml
+mtx2-tests-ab1-e35a9d7-raunav,2027-01-02T00:07Z,running,figure 2 with colored networks,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ab1-e35a9d7-raunav.yaml
