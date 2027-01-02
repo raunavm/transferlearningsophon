@@ -5084,3 +5084,4 @@ mtx2-l188gen-s2-a100opp-raunav,2027-01-02T00:44Z,running,"Sophon++ l188gen-s2, r
 mtx2-l188gen-s2-gpu-raunav,2027-01-02T00:44Z,running,"Sophon++ l188gen-s2, restarted after epoch 22 with 4 CPUs (user, 1 Jan; GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s2-gpu-raunav.yaml
 mtx2-l188gen-s2-h100opp-raunav,2027-01-02T00:44Z,running,"Sophon++ l188gen-s2, restarted after epoch 22 with 4 CPUs (user, 1 Jan; GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s2-h100opp-raunav.yaml
 mtx2-l188gen-s2-h200opp-raunav,2027-01-02T00:44Z,running,"Sophon++ l188gen-s2, restarted after epoch 22 with 4 CPUs (user, 1 Jan; GPU; tag mtx-gm.2; one lock per run)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s2-h200opp-raunav.yaml
+render-checkpoint-077d905-raunav,2027-01-02T00:58Z,running,table A1 with two columns,experiments/FIGS/k8s/job-render-checkpoint-077d905-raunav.yaml
