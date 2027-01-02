@@ -5072,6 +5072,9 @@ mtx2-tests-aa1-8d57f77-raunav,2027-01-01T23:59Z,running,figure 2 in new colors,e
 render-checkpoint-8d57f77-raunav,2027-01-01T23:59Z,deleted,figure 2 in new colors; superseded,experiments/FIGS/k8s/job-render-checkpoint-8d57f77-raunav.yaml
 mtx2-tests-ga1-e104e78-raunav,2027-01-02T00:02Z,running,mean-token and fine-tuned readouts of the matching models,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga1-e104e78-raunav.yaml
 mtx2-tests-ga2-e104e78-raunav,2027-01-02T00:02Z,running,existing tests of the changed scoring scripts,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga2-e104e78-raunav.yaml
-render-checkpoint-9ee7a64-raunav,2027-01-02T00:07Z,running,figure 2 with colored networks,experiments/FIGS/k8s/job-render-checkpoint-9ee7a64-raunav.yaml
+render-checkpoint-9ee7a64-raunav,2027-01-02T00:07Z,failed,figure 2 with colored networks,experiments/FIGS/k8s/job-render-checkpoint-9ee7a64-raunav.yaml
 mtx2-tests-ab1-e35a9d7-raunav,2027-01-02T00:07Z,running,figure 2 with colored networks,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ab1-e35a9d7-raunav.yaml
 mtx2-tests-ga3-6cb5667-raunav,2027-01-02T00:15Z,running,job specs of the matching models after two repairs,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga3-6cb5667-raunav.yaml
+render-checkpoint-12965d7-raunav,2027-01-02T00:22Z,running,figure 2 with colored networks; path of a probe file repaired,experiments/FIGS/k8s/job-render-checkpoint-12965d7-raunav.yaml
+mtx2-tests-ab2-a6747ac-raunav,2027-01-02T00:22Z,running,probe file of the matching models,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ab2-a6747ac-raunav.yaml
+mtx2-tests-ga4-a6acbe5-raunav,2027-01-02T00:22Z,running,job specs of the matching models,experiments/MTX/k8s/v2/tests/job-mtx2-tests-ga4-a6acbe5-raunav.yaml
