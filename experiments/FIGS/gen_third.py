@@ -40,7 +40,7 @@ _pairs = lambda pair: (lambda d: d["curves"][pair][LOW])                     # n
 _head = lambda s: (lambda d: sum(x["eps_s_at_star"] for x in d["signals"][s]["head"]) / len(d["signals"][s]["head"]))      # noqa: E731
 # {readout: (file of a run, its value as a share)}: class token (lin, mlp), mean particle token, pairs at 1% background
 FILES = {"lin": ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"]),
-         "lin_jc1": ("meantoken/jc1_class/{}.json", lambda d: d["cells"]["best70"]["jc1"]["1000000"]["accuracy"]),
+         "lin_jc1": ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["best70"]["jc1"]["1000000"]["accuracy"]),
          "mlp": ("linprobe/fits_v5_mlp/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["accuracy"]),
          "mean": ("linprobe/pooled/{}.json", lambda d: d["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"]),
          "mean_jc1": ("meantoken/jc1/{}.json", lambda d: d["cells"]["best70"]["jc1"]["1000000"]["accuracy"]),
@@ -49,10 +49,16 @@ FILES = {"lin": ("linprobe/fits_v5/{}.json", lambda d: d["cells"]["best70"]["jc2
          **{f"low_{p}_{w}": (f"curves_v2/pairs188_{x}/{{}}.json", _pairs(p)) for w, x in (("attn", "attn"), ("ft", "ft_rwc")) for p in
             ("bb_vs_cc", "qcd_b_vs_light", "bbqq_vs_ccqq", "ee_vs_mm", "qcd_c_vs_light", "gg_vs_qq", "bb_vs_bbbb")},
          **{f"{s}_class": (f"xbx_v3/class/{s}/{{}}.json", _head(s)) for s in ("xbb", "xbs")}}
+OWN_FILES = {"lin_jc1": "meantoken/jc1_class/{}.json"}                     # the matching models' own, where it is not the file of FILES
 
 
 def _json(p: pathlib.Path):
     return json.loads(p.read_text()) if p.exists() else None
+
+
+def file_of(readout: str) -> str:
+    """The file of a run with matching that holds this readout of FILES."""
+    return OWN_FILES.get(readout, FILES[readout][0])
 
 
 def fine_tuned(data: pathlib.Path, arm: str, task: str, n: int | None = None) -> list | None:
@@ -88,7 +94,7 @@ def runs_of(data: pathlib.Path, arm: str, readout: str) -> list | None:
     if readout == "angle":
         return angle(data, arm, "pooled")
     if readout in FILES:
-        docs = [_json(data / FILES[readout][0].format(m)) for m in runs]
+        docs = [_json(data / file_of(readout).format(m)) for m in runs]
         return None if None in docs else [100 * FILES[readout][1](d) for d in docs]
     if readout == "validation":
         docs = [_json(data / f"compute/{m}.json") for m in PRETRAIN[arm]]

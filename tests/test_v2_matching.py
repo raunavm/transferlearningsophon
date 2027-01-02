@@ -72,6 +72,8 @@ def fill(data, V, S):
         for new, was in zip(runs, old):
             for d in PER_RUN - {"linprobe/pooled"}:
                 _write(data / d / f"{new}.json", {**_read(data / d / f"{was}.json"), "model": new})
+            for readout, own in GEN.OWN_FILES.items():
+                _write(data / own.format(new), {**_read(data / GEN.FILES[readout][0].format(was)), "model": new})
             mean = json.loads(json.dumps(template))
             mean["cells"]["best70"]["jc2bal"]["1000000"]["accuracy"] = AT.MERGED[1](_read(data / AT.MERGED[0].format(was)))
             _write(data / f"linprobe/pooled/{new}.json", {**mean, "model": new})
@@ -179,7 +181,7 @@ def test_a_complete_set_of_results_fills_every_place(complete):
     for readout in ("attn", "curves_ft", "xbs", "mass", "validation", *GEN.FILES):
         where = {"attn": "attn", "curves_ft": "curves_v2/large_ft", "xbs": "xbx_v3/pooled/xbs", "mass": "mass_meantoken", "validation": "compute"}
         run = (GEN.PRETRAIN if readout == "validation" else GEN.RUNS)["L188_GEN"][1]
-        f = data / (GEN.FILES[readout][0].format(run) if readout in GEN.FILES else f"{where[readout]}/{run}.json")
+        f = data / (GEN.file_of(readout).format(run) if readout in GEN.FILES else f"{where[readout]}/{run}.json")
         kept = f.read_bytes()
         f.unlink()
         assert GEN.runs_of(data, "L188_GEN", readout) is None and GEN.runs_of(data, "R16_Q1_GEN", readout) is not None, readout
