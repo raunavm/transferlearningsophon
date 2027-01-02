@@ -32,7 +32,8 @@ measurements.csv   One value per trained model.
     JetClass-II and JetClass accuracy                  tables @tab:readouts@, @tab:datasets@, @tab:sizes@, @tab:masstarget@ and @tab:fresh@, figure @fig:accuracy@
     top tagging, quark-gluon                           tables @tab:benchmarks@, @tab:datasets@, @tab:masstarget@ and @tab:published@
     background rejection                               tables @tab:charm@, @tab:charmratio@ and @tab:light@, figures @fig:charm@ and @fig:labels@
-    signal efficiency at 1% background                 tables @tab:charm@, @tab:light@, @tab:otherpairs@ and @tab:masstarget@
+    signal efficiency at 1% background                 tables @tab:charm@, @tab:light@ and @tab:masstarget@; the other pairs of
+                                                       jet types only here
     opening angle, jet mass                            tables @tab:unnamed@ and @tab:masstarget@, figure @fig:unnamed@
     resonances                                         tables @tab:resonance@ and @tab:masstarget@, figure @fig:unnamed@
 

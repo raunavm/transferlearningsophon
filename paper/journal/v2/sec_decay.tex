@@ -21,7 +21,7 @@ Fine-tuning reduces the differences between the models but does not change their
 model pretrained on \Kcoarse{} classes is about \VTxFtGapWord{} points less accurate than the model pretrained on \Kfull{} classes, and the accuracy of the self-supervised
 model lies between that of the model with \Kcoarse{} classes and that of a network trained from scratch. The same order is found on JetClass (figure~\ref{fig:accuracy}(c)), where
 only ten classes have to be distinguished and the accuracies of all models lie within little more than \VTxJcSpanWord{} points. All of these
-differences are significant. Pretraining thus improves the classification for each of these objectives, and supervised pretraining leads to the larger improvement. Appendix~\ref{app:published} compares the accuracies with those of published models.
+differences are significant. Pretraining thus improves the classification for each of these objectives, and supervised pretraining leads to the larger improvement. 
 
 A possible reason for the lower accuracy of the self-supervised model is that its class-attention blocks start the fine-tuning from random weights. This alone does not explain the result on JetClass, where the model with \Kcoarse{} classes remains significantly more accurate than the self-supervised model even if its own
 class-attention blocks are replaced by randomly initialized ones before fine-tuning (appendix~\ref{app:fresh}).
@@ -43,8 +43,7 @@ Table~\ref{tab:benchmarks} compares the fine-tuned models on two public benchmar
 jets. The models pretrained on \Kfull{} and on \Kcoarse{} classes do not differ significantly on either benchmark. Pretraining on \Kfull{} classes leads to a significantly higher accuracy
 than training from scratch on both, but the gain is only about \VTxGainTop{} percentage points for top quark tagging and \VTxGainQg{} percentage points for quark--gluon discrimination. The self-supervised
 model is slightly but significantly less accurate than training from scratch on top quark tagging, and the two do not differ significantly on quark--gluon discrimination. An earlier study found a better background
-rejection on top quark tagging after masked particle modeling than after training from scratch~\cite{objectives}, so that this result may depend on the network and the training procedure. The learning
-rates were not optimized for these benchmarks.
+rejection on top quark tagging after masked particle modeling than after training from scratch~\cite{objectives}, so that this result may depend on the network and the training procedure. The learning rates were not optimized for these benchmarks. Appendix~\ref{app:published} compares the results with those of published models.
 \pending{both models with matching on the two benchmarks}
 
 These small differences are not surprising, because each benchmark tests a single broad distinction, and neither
