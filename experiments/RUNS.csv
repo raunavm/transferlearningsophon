@@ -5098,3 +5098,10 @@ render-checkpoint-0c98440-raunav,2027-01-02T01:35Z,running,draft 11, repeated: n
 render-checkpoint-976fe6a-raunav,2027-01-02T01:43Z,running,draft 11, table B1 narrower,experiments/FIGS/k8s/job-render-checkpoint-976fe6a-raunav.yaml
 mtx2-tests-cd1-bffa732-raunav,2027-01-02T01:43Z,running,"draft 11: text, references, figures, tables, supplement",experiments/MTX/k8s/v2/tests/job-mtx2-tests-cd1-bffa732-raunav.yaml
 mtx2-tests-cd2-bffa732-raunav,2027-01-02T01:43Z,running,draft 11: matching,experiments/MTX/k8s/v2/tests/job-mtx2-tests-cd2-bffa732-raunav.yaml
+mtx2-l188gen-s1-a100-raunav,2027-01-02T05:14Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-a100-raunav.yaml
+mtx2-l188gen-s1-a100opp-raunav,2027-01-02T05:14Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-a100opp-raunav.yaml
+mtx2-l188gen-s1-gpu-raunav,2027-01-02T05:14Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-gpu-raunav.yaml
+mtx2-l188gen-s1-v100-raunav,2027-01-02T05:14Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-v100-raunav.yaml
+mtx2-l188gen-s1-h100opp-raunav,2027-01-02T05:15Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-h100opp-raunav.yaml
+mtx2-l188gen-s1-h200opp-raunav,2027-01-02T05:15Z,running,"Sophon++ l188gen-s1, resumes with the repaired rapidity (GPU; tag mtx-gm.2)",experiments/MTX/k8s/v2/gen/job-mtx2-l188gen-s1-h200opp-raunav.yaml
+gen-rap-replay1-raunav,2027-01-02T07:20Z,running,"which generator record made the matching loss of 188 classes run 1 not finite in epoch 49 (CPU, diagnosis)",experiments/MTX/k8s/v2/gen/job-gen-rap-replay1-raunav.yaml
