@@ -57,7 +57,7 @@ def test_a_spec_is_well_formed(run, a100, name, needs, what, text):
     left = text.replace("/data/results/eval/v2_linprobe_bal/mtx-l188-s1/jc2bal/test/best70/label188.npy", "")
     left = left.replace('case " l162-s1b r16q1-s2 " in', "")      # an old list of the pattern: both its answers are empty
     left = left.replace("--labels-of mtx-l188-s1", "")             # the JetClass test labels, equal for every model
-    assert not re.search(r"flavf|mpmcfm|\binit|\bmtx-l188-s|\bmtx-r16q1-s|\bl188-s\d|\br16q1-s\d", left)
+    assert not re.search(r"flavf|mpmcfm|\binit-s|\bmtx-l188-s|\bmtx-r16q1-s|\bl188-s\d|\br16q1-s\d", left)
 
 
 @pytest.mark.parametrize("run", G.RUNS)

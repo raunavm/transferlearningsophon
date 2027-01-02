@@ -39,6 +39,9 @@ BENCH_GPU = ("NVIDIA-GeForce-RTX-3090", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX
              "NVIDIA-RTX-A5000", "Tesla-V100-SXM2-32GB", "NVIDIA-A10", "NVIDIA-RTX-5000-Ada-Generation")      # as the self-supervised runs
 OLD = "flavf1r-s3"      # the third flavor run whose frozen readouts are the patterns
 SSL = "mpmcfm-s1"       # the self-supervised run whose mean-token readouts are the patterns
+STORAGE = """          USED=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
+          [ "${USED}" -le 90 ] || { echo "FATAL: /data at ${USED}%"; exit 42; }
+"""
 PATTERNS = {
     "export": "experiments/EVAL/k8s/v2/job-ckpt-identity-flavor3-raunav.yaml",
     "x": f"experiments/FT/k8s/jc2bal/job-jc2bal-x-{OLD}-raunav.yaml",
@@ -216,7 +219,8 @@ def add_cpu(add, m: str, tag: str) -> None:
     the class token on JetClass, and the accuracies and pairs of the fine-tuned runs."""
     model = f"mtx-{m}"
     text = pattern("mean_fit", f"jc2bal-pooled-fit-{m}-raunav", f"linear probe on the mean particle token of {model}. CPU.", tag, "mtx-s5.01")
-    add(f"jc2bal-pooled-fit-{m}", [f"jc2bal-pooled-x-{m}"], "linear probe, mean particle token, JetClass-II (CPU)", cases(text, replaced(first_case("mean_fit"), (SSL, m, 1))))
+    text = replaced(cases(text, replaced(first_case("mean_fit"), (SSL, m, 1))), ("          esac\n", "          esac\n" + STORAGE, 1))      # it writes probabilities
+    add(f"jc2bal-pooled-fit-{m}", [f"jc2bal-pooled-x-{m}"], "linear probe, mean particle token, JetClass-II (CPU)", text)
     text = pattern("mass", f"mass-meantoken-{m}-raunav", f"jet mass from the mean particle token of {model}, as mass-meantoken. CPU.", tag, "mtx-pt.1")
     add(f"mass-meantoken-{m}", [f"jc2bal-pooled-x-{m}"], "jet mass, mean particle token (CPU)", replaced(
         text, ("MODELS=(init-s1 init-s2 init-s3)", f"MODELS=({model})", 1), ("/jc2bal/test/init_bn;", "/jc2bal/test/best70;", 1), ("/DONE_init", f"/DONE_{m}", 1),
