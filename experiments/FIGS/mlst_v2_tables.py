@@ -1932,9 +1932,9 @@ INPUT_ROWS = (
     ("", "photon", "one for a photon, otherwise zero"),
     ("", "electron", "one for an electron, otherwise zero"),
     ("", "muon", "one for a muon, otherwise zero"),
-    ("Track displacement", r"$d_0$", "transverse displacement of the track (impact parameter)"),
+    ("Track displacement", r"$d_0$", "transverse displacement of the track"),
     ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
-    ("", r"$d_z$", "longitudinal displacement of the track (impact parameter)"),
+    ("", r"$d_z$", "longitudinal displacement of the track"),
     ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
 INPUTS_CAPTION_PART = (r"The \FillNFeatures{} input features of each particle in a jet. A check mark indicates that a feature is available in a dataset. Features marked "
                        r"by a dash are not available and are set to zero. The logarithmic features are shifted and scaled by constants, and $d_0$ and $d_z$ enter as their hyperbolic tangents.")
