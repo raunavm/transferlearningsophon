@@ -95,13 +95,13 @@ def test_the_commands_are_the_patterns(run):
     old = {key: (ROOT / p).read_text() for key, p in G.PATTERNS.items()}
     clone = re.compile(r"^(clone \(\)|for T in 1 2 3 4 5; do git clone)")
 
-    def same(key, name, old_run, more=()):
+    def same(key, name, old_run, more=(), added=()):
         a, b = changed(old[key], t[f"{name}-raunav"])
         a, b = ([ln for ln in s if not clone.search(ln)] for s in (a, b))
         a = [ln.replace(f"mtx-{old_run}", f"mtx-{m}").replace(old_run, m) for ln in a]
         for x, y in more:
             a = [ln.replace(x, y) for ln in a]
-        assert a == b, name
+        assert set(added) <= set(b) and a == [ln for ln in b if ln not in added], name
 
     same("x", f"jc2bal-x-{m}", G.OLD, [("K=17;", f"K={k};"), ("-le 85 ]", "-le 90 ]")])
     same("attn", f"jc2bal-attn-{m}", G.OLD, [("K=17;", f"K={k};")])
@@ -129,7 +129,7 @@ def test_the_commands_are_the_patterns(run):
         assert ("--no-pooled" in other) if what == "x" else ("/fits/pooled/" in b and "/fits/pooled/" not in other)
     # the mean particle token, as the self-supervised runs' and the random weights'
     same("mean_x", f"jc2bal-pooled-x-{m}", G.SSL, [("K=0;", f"K={k};")])
-    same("mean_fit", f"jc2bal-pooled-fit-{m}", G.SSL)
+    same("mean_fit", f"jc2bal-pooled-fit-{m}", G.SSL, added=[ln.strip() for ln in G.STORAGE.splitlines()])
     same("jc1_x", f"meantoken-x-{m}", G.SSL, [("K=0;", f"K={k};"), ("ARM=L188;", f"ARM={G.ARM[kind]};")])
     same("pairs_ft", f"pairs188-ft-{m}", "none", [("mtx-flavf0-s3 mtx-flavf1r-s3 mtx-flavf1-s3", f"mtx-{m}")])
     same("mass", f"mass-meantoken-{m}", "none", [("init-s1 init-s2 init-s3", f"mtx-{m}"), ("/init_bn;", "/best70;"), ("DONE_init", f"DONE_{m}")])
