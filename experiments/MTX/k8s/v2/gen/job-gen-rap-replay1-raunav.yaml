@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # Diagnosis only, CPU, reads the data: which generator records made the matching loss of 188 classes run 1 not finite (epoch 49).
+  name: gen-rap-replay1-raunav
+  namespace: cms-ml
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: gitlab-registry.nrp-nautilus.io/escheuller/transfer-learning@sha256:db235b515a278198ebc6dc2c607c9c38cfb10e6b46e29ed2847ec9f4af6191e7
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          git clone -q --depth 1 --branch gen-match https://github.com/raunavm/transferlearningsophon.git /workspace/t && cd /workspace/t
+          pip install --no-cache-dir -q pyarrow==25.0.1
+          export OMP_NUM_THREADS=1 PYTHONUNBUFFERED=1
+          python3 experiments/MTX/find_bad_gen.py replay /data/results/eval/gen_rap_1231/replay_s1_e49.json 1 49 2000
+        resources:
+          requests: { memory: "30Gi", cpu: "7", ephemeral-storage: "10Gi" }
+          limits:   { memory: "30Gi", cpu: "7", ephemeral-storage: "10Gi" }
+        volumeMounts:
+        - { name: jc2, mountPath: /jc2, readOnly: true }
+        - { name: data, mountPath: /data }
+        - { name: dshm, mountPath: /dev/shm }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - { key: topology.kubernetes.io/region, operator: In, values: ["us-west"] }
+              - { key: kubernetes.io/hostname, operator: NotIn, values: ["ry-gpu-01.sdsc.optiputer.net", "ry-gpu-03.sdsc.optiputer.net", "nautilus-ext-gpu01.fullerton.edu", "hcc-chase-shor-c4705.unl.edu", "hcc-chase-shor-c4709.unl.edu", "hcc-chase-shor-c4715.unl.edu", "k8s-chase-ci-07.calit2.optiputer.net", "nrp-fiona-001.sdmz.amnh.org", "ry-gpu-10.sdsc.optiputer.net", "ry-gpu-02.sdsc.optiputer.net", "ry-gpu-04.sdsc.optiputer.net", "ry-gpu-09.sdsc.optiputer.net", "nrp-01.laccd.edu", "ry-gpu-08.sdsc.optiputer.net", "k8s-haosu-03.sdsc.optiputer.net", "k8s-haosu-05.sdsc.optiputer.net", "k8s-haosu-09.sdsc.optiputer.net", "k8s-haosu-10.sdsc.optiputer.net", "ren-gp-argo-01.madren.org", "hcc-nrp-shor-c6017.unl.edu"] }
+      volumes:
+      - name: jc2
+        persistentVolumeClaim: { claimName: tn-pvc-base-jetclass2, readOnly: true }
+      - name: data
+        persistentVolumeClaim: { claimName: transfer-learning-vol }
+      - name: dshm
+        emptyDir: { medium: Memory, sizeLimit: "4Gi" }
