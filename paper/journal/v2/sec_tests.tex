@@ -6,8 +6,7 @@ We evaluate all pretrained models on the same downstream tasks and with the same
 \subsection{Frozen networks and fine-tuning}
 Each model is evaluated in two ways, as is common in computer vision~\cite{kornblithtransfer,simclr}. In the first, all weights of the pretrained network are kept frozen, and a small classifier, called a
 probe~\cite{alain}, is trained on its tokens. The performance of a probe measures how much of the relevant information is directly available in the pretrained representation. We mainly use an
-attentive probe~\cite{attentiveprobing}, which assigns a learned weight to each particle token, sums the weighted tokens, and applies a linear classifier to the result. For some tasks we use the
-mean of the particle tokens instead, which has no trainable parameters. A network with random weights serves as the reference for frozen models.
+attentive probe~\cite{attentiveprobing}, which assigns a learned weight to each particle token, sums the weighted tokens, and applies a linear classifier to the result. For some tasks, the input of the classifier is instead the mean of all particle tokens, which is obtained without learned weights. A network with random weights serves as the reference for frozen models.
 
 In the second way, called fine-tuning, the head is replaced by a new one for the classes of the downstream task, and all layers are trained on the labeled jets starting from the pretrained
 weights. This is the standard procedure for adapting a pretrained network to a new task, and it has also been applied to jet taggers~\cite{dreyertransfer,vigl}. The reference is the same
@@ -21,7 +20,7 @@ fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulate
 on two widely used benchmarks with two classes each. The first is top quark tagging, which separates jets that contain the decay of a top quark, the heaviest known quark, from QCD
 jets~\cite{toptag,topdata}. The second is quark--gluon discrimination, which separates jets that originate from quarks from jets that originate from gluons~\cite{efn,qgpythia}.
 
-Because the accuracy is an average over many classes, we also measure the separation of two individual classes, the decays $X\to b\bar b$ and $X\to c\bar c$. A jet is selected as a bottom jet if the
+Because the accuracy is an average over many classes, we also measure the separation of two individual classes, the decays $X\to b\bar b$ and $X\to c\bar c$, whose jets we call bottom jets and charm jets. A jet is selected if the
 ratio $p(b\bar b)/[p(b\bar b)+p(c\bar c)]$ of the predicted probabilities exceeds a threshold. We choose the threshold for which 90\% of the $X\to b\bar b$ jets are selected, called a bottom
 efficiency of 90\%. This choice retains most of the signal, while enough charm jets pass the selection for their number to be measured reliably. The charm rejection is the inverse of the fraction of
 $X\to c\bar c$ jets that are selected. A model with half the charm rejection of another therefore accepts twice as many charm jets, and we compare models in the text by this factor.
@@ -31,7 +30,7 @@ We also consider three tasks that are not covered by the labels. The first is th
 trained to assign each jet to one of ten intervals of the angle. The second is the prediction of the jet mass before the detector simulation. Its performance is measured by the resolution, which is
 the relative width of the distribution of the ratio between the predicted and the true mass, so that smaller values are better. The third is the selection of a resonance decay in a background
 of QCD jets, following the study of Sophon~\cite{sophon}. The signal is $X\to bs$, a decay that is not contained in JetClass-II, and the decay $X\to b\bar b$ is used for comparison. We report the
-signal efficiency, which is the fraction of selected signal jets, at a background efficiency of \VXbxEpsB\%. The details are given in appendices~\ref{app:angle} and~\ref{app:resonances}.
+signal efficiency, which is the fraction of selected signal jets, at a background efficiency of \VXbxEpsB\%. All three tasks are evaluated with frozen networks. The details are given in appendices~\ref{app:angle} and~\ref{app:resonances}.
 
 \subsection{Uncertainties and significance}
 All results are given as the mean and the standard deviation over the runs of a model, which are evaluated on the same test jets. Each model has three runs, except for the random groupings of

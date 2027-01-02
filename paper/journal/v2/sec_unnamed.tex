@@ -6,7 +6,7 @@ tasks that were not anticipated when its labels were defined. We study three exa
 bottom quarks in $X\to b\bar b$ decays and of the jet mass, which both vary from jet to jet within the same class. The third is the selection of the decay $X\to bs$, which has
 no class in JetClass-II and is absent from the pretraining data.
 
-All results in this section are obtained with frozen networks, because our aim is to determine which information is acquired during pretraining, and the input is the mean of the particle tokens of a jet for all models. Every pretrained model performs significantly better than the
+Our aim is to determine which information is acquired during pretraining. Unless stated otherwise, the networks in this section are therefore frozen, and the input of the classifier is the mean of the particle tokens, which is available for all models and is obtained without learned weights. This mean retains less of the information in the particle tokens of the self-supervised model than in those of the supervised models (appendix~\ref{app:readouts}). Every pretrained model performs significantly better than the
 network with random weights in all three tasks, which shows that pretraining contributes to each of them.
 
 \providecommand{\CapFigUnnamed}{\pending{caption}}
@@ -21,7 +21,7 @@ significantly worse than the \Kcoarse{} classes (appendix~\ref{app:allsets}).
 
 A likely reason for these results is the information that each objective requires. All $X\to b\bar b$ decays have the same label regardless of their opening angle, so that
 a classification loss does not reward the network for retaining the angle, and a larger number of classes does not change this. The prediction of the momenta of masked
-particles, in contrast, requires information about how the particles are distributed within the jet. The advantage of the self-supervised model is limited to the exact interval, however. It also makes large errors significantly more often than the models pretrained on labels alone, and the mean distance between the predicted and the correct
+particles, in contrast, requires information about how the particles are distributed within the jet. The advantage of the self-supervised model is limited to the exact interval, however. It also makes errors of more than one interval significantly more often than the models pretrained on labels alone, and the mean distance between the predicted and the correct
 interval does not differ significantly from that of the other models.
 
 This test was introduced for Sophon++, where matching considerably improved the prediction of the opening angle by a frozen network with \Kfull{}
@@ -36,8 +36,7 @@ methods, masked particle modeling and the prediction of representations were fou
 self-supervised objective. \pending{mass resolution of both models with matching}
 
 The mass can also be included directly in the pretraining objective. In a separate evaluation based on the class token, the auxiliary mass regression described in
-section~\ref{sec:objectives} improves the resolution of the model with \Kcoarse{} classes from \VResMlpCoarse\% to \VResMlpCoarseMass\%. These values are measured on a different mixture of jets and cannot be
-compared with those in figure~\ref{fig:unnamed}(b). The regression also improves the prediction of the
+section~\ref{sec:objectives} improves the resolution of the model with \Kcoarse{} classes from \VResMlpCoarse\% to \VResMlpCoarseMass\%. These values are measured on a different mixture of jets, for which the measured mass has a resolution of \VResSoftDrop\%, and cannot be compared with those in figure~\ref{fig:unnamed}(b). The regression also improves the prediction of the
 opening angle, which is related to the mass, but not the accuracy after fine-tuning (appendix~\ref{app:massresults}).
 
 The third task is the selection of the decay $X\to bs$, for which a linear classifier is trained to separate signal jets from QCD jets. Figure~\ref{fig:unnamed}(c) shows the signal efficiency at a background efficiency

@@ -9,7 +9,7 @@ of each decay are described only by the flavor of the heaviest one ($b$, $c$, or
 \newcommand{\CapRandom}{In the \VRandWord{} random groupings, denoted by \Kcoarse{} classes (random), the decays are assigned to \Kcoarse{}
 classes at random.}
 \newcommand{\CapSsl}{ The self-supervised model is trained without labels.}
-\newcommand{\CapFlavor}{In the last three label sets, which also have \Kcoarse{} classes, most decays are grouped at random, but
+\newcommand{\CapFlavor}{In the last three label sets, the flavor-boundary groupings, which also have \Kcoarse{} classes, most decays are grouped at random, but
 $X\to b\bar b$ and $X\to c\bar c$ always share a label. The decays to four quarks share one label, are divided between two labels
 at random, or are divided according to whether they contain a $b$ quark.}
 \newcommand{\CapLight}{Light QCD jets contain no $b$, $c$, or $s$ quark.}
@@ -64,16 +64,14 @@ inverse of the fraction of $X\to c\bar c$ jets that are accepted when 90\% of th
 \newcommand{\CapFigDesign}{Construction of the nested label sets from the classes of JetClass-II. The circles show eight simulated jets
 from different classes and indicate the jet radius of 0.8. Each dot represents a particle at its angular position relative to
 the jet axis, and larger dots correspond to larger transverse momenta. The symbol $X$ denotes a heavy resonance, and its jets
-are rotated such that the two decay products lie side by side. QCD jets originate from a single quark or gluon, and light QCD
-jets contain no $b$, $c$, or $s$ quark. The rows below the jets give their labels in each set, and lines that join indicate
+are rotated such that the two decay products lie side by side. QCD jets originate from a single quark or gluon, which can produce further pairs of quarks, and light QCD jets contain no $b$, $c$, or $s$ quark. The rows below the jets give their labels in each set, and lines that join indicate
 labels that are merged. For the set of \Kmid{} classes, a plus sign is followed by further decays that have the same label.
-The symbol $q$ denotes an up or down quark and $\ell$ an electron or a muon. Only some of the classes are shown.}
+The symbol $q$ denotes an up or down quark, the bar an antiquark, and $\ell$ an electron ($e$) or a muon ($\mu$). Only some of the classes are shown.}
 \newcommand{\CapFigObjectives}{Masked particle modeling and contrastive matching. The front discs show a simulated jet from the decay $X\to q\bar q$ into an up or down quark and its antiquark, drawn as in
 figure~\ref{fig:design}. (a) A random \VSslMaskPct\% of the particles of each jet are masked (empty circles). The encoder processes only the visible particles, and the decoder is trained to predict the
 momenta, directions, types, charges, and displacements of the masked ones (filled red circles). The visible particles are repeated in gray. (b) In a batch of $N=\DesignBatchSize$ jets, the jet
 encoder computes a unit vector $\mathbf u_j$ from jet $j$, and the generator encoder computes a unit vector $\mathbf g_k$ from the generator-level particles of jet $k$, which are the particles
-from which the jet originated in the simulation. The product $\mathbf u_j\cdot\mathbf g_k$ measures the similarity of the two. Training increases it for matching pairs (shaded) relative to all other
-pairs.}
+from which the jet originated in the simulation. The product $\mathbf u_j\cdot\mathbf g_k$ measures the similarity of the two. Training increases it for matching pairs (shaded) relative to all other pairs, where pairs of different jets with the same label count as partial matches.}
 \newcommand{\CapFigValidation}{Validation accuracy during pretraining. Each line shows the accuracy for the labels used in pretraining, evaluated on validation jets after each epoch. The jets are weighted as in the training sample, whereas the other figures and tables
 use test jets with equal numbers of jets in each class as far as possible. The values cannot be compared between
 label sets, because the classification is easier with fewer classes. Dashed lines show models with the same labels and an auxiliary mass regression. The three label sets that are named after the treatment of decays to four

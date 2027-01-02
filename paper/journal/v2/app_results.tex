@@ -7,7 +7,7 @@ Table~\ref{tab:readouts} compares the class token, the mean particle token, an a
 and to \VTaGapFt{} points after fine-tuning. The large difference for the class token is not caused by the linear form of the probe, because a network with one hidden layer of \VMlpHidden{} units
 reduces it only to \VTaGapMlp{} points.
 
-The mean particle token contains only part of the information in the particle tokens, which affects the self-supervised model most strongly. Its accuracy is \VTaMeanGainSsl{} points higher with the
+The mean particle token contains only part of the information in the particle tokens, which affects the self-supervised model most strongly. Its accuracy is more than nine points higher with the
 attentive probe than with the mean particle token, compared with \VTaMeanGainFull{} points for the model with \Kfull{} classes. The order of these two models and the model with \Kcoarse{}
 classes is nevertheless the same in all columns.
 
@@ -15,11 +15,10 @@ classes is nevertheless the same in all columns.
 
 \subsection{Separation of bottom and charm}\label{app:charm}
 Table~\ref{tab:charm} gives the charm rejections shown in figures~\ref{fig:charm} and~\ref{fig:labels} together with two additional results. The first is the charm rejection obtained from the class token,
-for which the differences between the label sets are largest. The second is the bottom efficiency at a fixed charm efficiency of 1\%. At this loose working point, most models select more than 90\% of
+for which the differences between the label sets are largest. The second is the bottom efficiency at a fixed charm efficiency of 1\%. For this looser selection, most models select more than 90\% of
 the bottom jets, so that large differences in the charm rejection correspond to differences of only a few percentage points in the bottom efficiency.
 
-Figure~\ref{fig:labelcurves} shows the charm rejection of all label sets as a function of the bottom efficiency, and table~\ref{tab:charmratio} compares the models with \Kfull{} and \Kcoarse{} classes at
-several working points. After fine-tuning on the largest sample, the model with \Kcoarse{} classes accepts between \VBigRangeLo{} and \VBigRangeHi{} times as many charm jets for bottom efficiencies
+Figure~\ref{fig:labelcurves} shows the charm rejection of all label sets as a function of the bottom efficiency, and table~\ref{tab:charmratio} compares the models with \Kfull{} and \Kcoarse{} classes at several bottom efficiencies. After fine-tuning on the largest sample, the model with \Kcoarse{} classes accepts between \VBigRangeLo{} and \VBigRangeHi{} times as many charm jets for bottom efficiencies
 between 80\% and 99\%. This factor is larger for tighter selections, in which fewer charm jets are accepted. With fewer labeled jets, the charm rejection of both models is lower, and the model with
 \Kcoarse{} classes accepts \VTaRatioTen{} times as many charm jets after fine-tuning on 10{,}000 jets and \VTaRatioHundred{} times as many after fine-tuning on 100{,}000 jets.
 
@@ -87,7 +86,7 @@ To estimate the effect of the untrained class-attention blocks of the self-super
 pretrained weights, while their class-attention blocks are reinitialized with random weights (table~\ref{tab:fresh}).
 
 The effect is largest for the model with \Kfull{} classes and \VSzSmallestNum{} labeled jets, whose accuracy decreases by about one third. A large part of the class information in this model is thus
-contained in its last two blocks. The accuracy decreases by \VTaFreshTenFull{} points for 10{,}000 labeled jets and by \VTaFreshLargestFull{} points for the largest sample. For the model with \Kcoarse{}
+contained in its last two blocks. The accuracy decreases by \VTaFreshTenFull{} points for 10{,}000 labeled jets and by about half a point for the largest sample. For the model with \Kcoarse{}
 classes, the accuracy changes by about one point or less for each size of the sample. These values are based on single runs and are given without an uncertainty. For the largest sample of JetClass, we
 repeated the comparison for all \VRunsWord{} runs with \Kcoarse{} classes. The accuracy changes from \VFreshJcStored\% to \VFreshJcFresh\% when the blocks are reinitialized, and the accuracy of the
 self-supervised model is still significantly lower.

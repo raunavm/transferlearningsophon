@@ -213,12 +213,12 @@ def table_models(maps: dict, runs: dict, extra: int = 0, ssl: int = 0) -> str:
 
 
 MODELS_CAPTION = (r"Summary of the pretrained models. The models are grouped by pretraining objective. The labels are based on the classes of JetClass-II, which describe decays of a heavy resonance $X$ "
-                  r"and QCD jets. \CapNested{} \CapRandom{} The three sets listed below them also group most decays at random, but $X\to b\bar b$ and $X\to c\bar c$ always share a label. Their decays to "
+                  r"and QCD jets. \CapNested{} \CapRandom{} The three sets listed below them, the flavor-boundary groupings, also group most decays at random, but $X\to b\bar b$ and $X\to c\bar c$ always share a label. Their decays to "
                   r"four quarks share one label, are divided at random without separating decays that differ only in $b$ and $c$ quarks, or are divided according to whether they contain a $b$ quark. With "
                   r"matching, the network is also trained to identify the generator-level particles of each jet, and with mass regression, it is also trained to predict the jet mass before the detector simulation. The columns in the middle "
                   r"consider pairs of classes that differ only in the stated feature and show whether all (check mark), none (dash) or a percentage of these pairs have different labels. The column for decays "
                   r"to four quarks considers only decays with $b$ and without $c$ quarks and compares each of them with the decay in which every $b$ is replaced by a $c$, for example $b\bar bq\bar q$ with "
-                  r"$c\bar cq\bar q$, where $q$ is a light quark. The column for electrons and muons does not include pairs that differ only in the decay of a $\tau$ lepton. The last column gives the number of runs with different random seeds. Each "
+                  r"$c\bar cq\bar q$, where $q$ is a light quark. The last column gives the number of runs with different random seeds. Each "
                   r"random grouping has one run, and the percentages are averages over the groupings.")
 
 
@@ -1932,9 +1932,9 @@ INPUT_ROWS = (
     ("", "photon", "one for a photon, otherwise zero"),
     ("", "electron", "one for an electron, otherwise zero"),
     ("", "muon", "one for a muon, otherwise zero"),
-    ("Track displacement", r"$d_0$", "transverse impact parameter of the track"),
+    ("Track displacement", r"$d_0$", "transverse displacement of the track (impact parameter)"),
     ("", r"$\sigma_{d_0}$", r"uncertainty of $d_0$"),
-    ("", r"$d_z$", "longitudinal impact parameter of the track"),
+    ("", r"$d_z$", "longitudinal displacement of the track (impact parameter)"),
     ("", r"$\sigma_{d_z}$", r"uncertainty of $d_z$"))
 INPUTS_CAPTION_PART = (r"The \FillNFeatures{} input features of each particle in a jet. A check mark indicates that a feature is available in a dataset. Features marked "
                        r"by a dash are not available and are set to zero. The logarithmic features are shifted and scaled by constants, and $d_0$ and $d_z$ enter as their hyperbolic tangents.")

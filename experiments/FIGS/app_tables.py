@@ -407,13 +407,14 @@ def macros(V: Values, S) -> dict:
     naming = (attn, V.tuned("jc2"), V.tuned("jc1"), V.file("low_bb_vs_cc_attn"), V.file("low_bb_vs_cc_ft"), V.tuned("top", "r30"), V.tuned("qg", "r30"))
     facts = {"C.1: the order 188, 17, self-supervised in every column": all(mean(g, "L188") > mean(g, "R16_Q1") > (mean(g, SSL) if s else -1) for g, s in (
                  (V.file("lin"), 0), (token, 1), (attn, 1), (V.tuned("jc2"), 1), (V.file("lin_jc1"), 0), (V.file("mean_jc1"), 1), (V.tuned("jc1"), 1))),
-             "C.1: the self-supervised model loses most by the mean token": gain[SSL] == max(gain.values()),
+             "C.1: the self-supervised model loses most by the mean token, more than nine points": gain[SSL] == max(gain.values()) and 9 < gain[SSL] < 10,
              "C.2: every label set keeps more than nine in ten bottom jets at 1% charm": all(
                  mean(V.file(f"big_bb_vs_cc_{w}"), a) > 90 for w in ("attn", "ft") for a in (*sets, *(f[0] for f in FLAV))),
              "C.6: no gain from the mass target in naming a class": all(mean(g, a + "_MASS") <= mean(g, a) for g in naming for a in ("L162", "R16_Q1")),
              "C.6: the opening angle is easier to read with the mass target": all(
                  mean(V.angle("class"), a + "_MASS") > mean(V.angle("class"), a) for a in ("L162", "R16_Q1")),
              "C.8: about a third of the accuracy at 1,000 jets, 188 classes": 0.28 < cost(small["N1000"], full) / 100 / small["N1000"][full]["stored"] < 0.38,
+             "C.8: about half a point on the largest sample, 188 classes": 0.4 < cost(big, full) < 0.6,
              "C.8: 17 classes, about one point or less": max(abs(cost(d, coarse)) for d in (small["N1000"], small["N10000"], big)) < 1.2}
     if bad := [k for k, ok in facts.items() if not ok]:
         raise SystemExit(f"FATAL: app_tables: {bad}")
@@ -430,10 +431,9 @@ def macros(V: Values, S) -> dict:
         return f"{100 * (max(mean(V.tuned(key, 'r30'), a) for a in (*sets, SSL, BASE)) / n.pop()) ** 0.5:.0f}"
     hours = r"\pending{GPU-hours of the models with matching}" if GEN.GPU_HOURS is None else \
         "The models with matching took {} hours on {}.".format(f"{GEN.GPU_HOURS[0]:,.0f}".replace(",", "{,}"), GEN.GPU_HOURS[1])
-    return {"VTaGapAttn": gap(attn), "VTaGapFt": gap(V.tuned("jc2")), "VTaGapMlp": gap(V.file("mlp")), "VTaMeanGainSsl": f"{gain[SSL]:.1f}",
-            "VTaMeanGainFull": f"{gain['L188']:.1f}", "VTaLightRatio": f"{mean(light, 'L188') / mean(light, 'R16_Q1'):.1f}",
+    return {"VTaGapAttn": gap(attn), "VTaGapFt": gap(V.tuned("jc2")), "VTaGapMlp": gap(V.file("mlp")), "VTaMeanGainFull": f"{gain['L188']:.1f}", "VTaLightRatio": f"{mean(light, 'L188') / mean(light, 'R16_Q1'):.1f}",
             "VTaRatioTen": f"{ratio['188_N10000/17_N10000']['ratio']:.1f}", "VTaRatioHundred": f"{ratio['188_N100000/17_N100000']['ratio']:.1f}",
-            "VTaFreshTenFull": f"{cost(small['N10000'], full):.1f}", "VTaFreshLargestFull": f"{cost(big, full):.1f}",
+            "VTaFreshTenFull": f"{cost(small['N10000'], full):.1f}",
             "VTaTestJcTwoPts": f"{VT.binomial(VT.N_TEST['jc2'])(attn('L188'), [0]):.2f}", "VTaMeanSpan": VT.WORDS[int(np.ceil(span))],
             "VTaAngleDistSsl": f"{far['ssl']:.2f}", "VTaAngleDistLo": f"{min(far[k] for k in SETS5):.2f}", "VTaAngleDistHi": f"{max(far[k] for k in SETS5):.2f}",
             "VTaRejTop": bench("top"), "VTaRejQg": bench("qg"),

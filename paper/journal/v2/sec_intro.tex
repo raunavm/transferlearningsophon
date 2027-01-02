@@ -30,8 +30,7 @@ part~\cite{hepjepa,jpjepa,hepjepatwo}, or align a network with a slowly updated 
 data~\cite{aspen}.
 
 The classification can also be combined with a second objective. Supervised models have been trained at the same time to generate jets~\cite{omnilearn,omnilearned}, to predict one part of a jet from
-another~\cite{superjepa}, or to perform an auxiliary task, which is not required for the classification but is included to improve the representation that both tasks share~\cite{caruana}. Examples are the origin of each
-track in the GN2 tagger of the ATLAS experiment~\cite{gntwo} and the jet mass in taggers of the CMS experiment~\cite{cmspart,glopart,glopartdp}. Sophon++~\cite{sophonpp} combines the
+another~\cite{superjepa}, or to perform an auxiliary task, which is not required for the classification but is included to improve the representation that both tasks share~\cite{caruana}. Examples are the prediction of the origin of each charged particle in GN2, a network for jet tagging at the ATLAS experiment~\cite{gntwo}, and of the jet mass in similar networks at the CMS experiment~\cite{cmspart,glopart,glopartdp}. ATLAS and CMS are the two general-purpose experiments at the LHC. Sophon++~\cite{sophonpp} combines the
 classification with contrastive learning. In the same way as CLIP learns which caption belongs to which image~\cite{clip}, Sophon++ learns which particles in the record of the simulation produced which jet.
 
 It is difficult to determine the effect of the pretraining objective from published models, because these models also differ in their training data, architecture, size, and training length, all of which
@@ -39,14 +38,13 @@ affect the performance~\cite{part,scaling,viglscaling,datacomp}. Studies of jets
 time~\cite{sophon,glopartdp,superjepa,ildpart,datacomp}. Other studies compared different objectives on a common dataset, either for entire collision events~\cite{pecm,evenet} or for
 jets~\cite{lejepajets,hepjepatwo,reprlearn,hepjepa,wpolpretrain,objectives}. In one of them, in which a single architecture was pretrained with several objectives on ten classes of jets, classification performed best for top quark tagging
 with many labeled jets, and its combination with masked particle modeling performed best with few~\cite{objectives}. The study of Sophon++ showed that the contrastive objective leaves the accuracy on \Kfull{} classes
-unchanged but improves the prediction of properties that vary within a class, such as the angle between two quarks~\cite{sophonpp}. Except for SuperJEPA, for which the number of training jets changed as well~\cite{superjepa}, each of these comparisons for jets used a single set of classes. To our
+unchanged but improves the prediction of properties that vary within a class, such as the angle between two quarks~\cite{sophonpp}. Except for one study, in which the number of training jets changed as well~\cite{superjepa}, each of these comparisons for jets used a single set of classes. To our
 knowledge, it therefore remains open how the comparison between objectives depends on the granularity of the labels.
 
 In this work, we vary both the granularity of the labels and the type of objective, while the training jets, the architecture, and the length of the training are kept fixed. The models are pretrained
 either with labels at four levels of detail, from \Kfull{} classes to \Kcoarse{} classes that do not distinguish the flavors of quarks, or without labels by masked particle modeling. Further sets
 of \Kcoarse{} classes, in which the decays are grouped differently, show whether the number of classes or their composition is important. In addition, the classification is combined either with the
-contrastive matching of Sophon++ or with an auxiliary regression of the jet mass. We evaluate all models with frozen weights and after fine-tuning on the classification of jets, on the separation
-of bottom and charm jets, and on three tasks that are not covered by the labels, and we compare them with networks that were not pretrained.
+contrastive matching of Sophon++ or with an auxiliary regression of the jet mass. We evaluate all models on the classification of jets and on the separation of bottom and charm jets, both with frozen weights and after fine-tuning, and we evaluate the frozen models on three tasks that are not covered by the labels. Networks that were not pretrained serve as the reference.
 
 We find that models with similar accuracies can differ substantially in individual distinctions. After fine-tuning on many labeled jets, the models pretrained on \Kfull{} and on \Kcoarse{} classes
 differ by about \VTxFtGapWord{} percentage points in accuracy and show no significant difference on two standard benchmarks. When 90\% of the jets from decays to bottom quarks are selected, however,

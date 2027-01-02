@@ -7,7 +7,7 @@ their decays, the parton shower, and the hadronization are simulated with Pythia
 events are generated with Pythia~8.3 alone. The detector response is simulated with Delphes~\cite{delphes} in a configuration modeled on the CMS
 detector~\cite{cmsdet}. On average, \LitJetClassTwoPileupMean{} additional proton collisions, known as pileup, overlap with each event. Before the jets are clustered, the PUPPI algorithm~\cite{puppi,cmspu}
 assigns low weights to the particles that originate from pileup. Jets are clustered with the anti-$k_{\mathrm T}$ algorithm~\cite{antikt,fastjet} with a distance parameter of $R=\LitJetClassTwoJetRadius$, and their mass $\msd$ is
-computed after soft drop~\cite{softdrop,mmdt,cmsmlid} with $z_{\mathrm{cut}}=\LitCmsSdZcut$ and $\beta_{\mathrm{SD}}=\LitCmsSdBeta$. The class of each jet is provided with the dataset. For
+computed after soft drop~\cite{softdrop,mmdt,cmsmlid} with the parameters $z_{\mathrm{cut}}=\LitCmsSdZcut$ and $\beta_{\mathrm{SD}}=\LitCmsSdBeta$. The class of each jet is provided with the dataset. For
 resonance decays, it is given by the visible decay products that lie inside the jet. For QCD jets, it records whether the jet contains no, one, or at least two bottom, charm, and
 strange quarks with a transverse momentum above 10~GeV.
 
@@ -55,8 +55,7 @@ The self-supervised model follows the second version of masked particle modeling
 \VSslDecLayersWord{} attention blocks with a width of \VSslDecDim{} and \VSslDecHeadsWord{} attention heads. Its inputs are the tokens of the visible particles and, for each masked particle, a learned
 vector that depends only on the rank of this particle in $p_{\mathrm T}$ among the masked particles. Its output for the masked particle $a$ is a vector $\mathbf d_a$.
 
-The seven continuous features of particle $a$ form the vector $\mathbf z_a$. They are the transverse momentum relative to that of the jet, the distances $\Delta\eta$ and $\Delta\phi$ from the jet
-axis in pseudorapidity and azimuthal angle, and the transverse and longitudinal displacements $d_0$ and $d_z$ with their uncertainties. Each value is replaced by the value of a standard normal variable with the
+The seven continuous features of particle $a$ form the vector $\mathbf z_a$. They are the transverse momentum relative to that of the jet, the distances $\Delta\eta$ and $\Delta\phi$ from the jet axis in pseudorapidity, a measure of the angle to the beam, and in the azimuthal angle around the beam, and the transverse and longitudinal displacements $d_0$ and $d_z$ with their uncertainties. Each value is replaced by the value of a standard normal variable with the
 same rank in the training sample, so that all seven features have the same scale. The sign of $d_0$ is positive if the track crosses the jet axis in the direction of flight, and the sign of $d_z$ is defined
 correspondingly from the pseudorapidities of the jet and the track. Neutral particles have no track, and their displacements are replaced by noise.
 
@@ -69,6 +68,7 @@ smoothed by \VSslSmoothing~\cite{inception}. The total loss is the mean over the
   L_{\mathrm{mask}}=\frac{1}{|\mathcal H|}\sum_{a\in\mathcal H}\left[\frac17\left|\mathbf v\big(\mathbf z_a',\rho_a,\mathbf d_a\big)-(\boldsymbol\xi_a-\mathbf z_a)\right|^2
   +\VSslIdWeight\,C_a\right].\label{eq:masked}
 \end{equation}
+The factor 1/7 averages over the seven features, and the cross-entropy has a weight of \VSslIdWeight.
 
 The jets, their order, and the initial weights are the same as for the model with \Kfull{} classes and the same seed. In contrast to Ref.~\cite{mpmtok}, our network has a smaller width, does not
 use register tokens, which are additional learned inputs, and includes the features of particle pairs. The learning rate of \VSslLr{} is the same as for our other models and was not optimized for this objective. In

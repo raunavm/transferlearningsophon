@@ -29,7 +29,7 @@ as the model pretrained on \Kcoarse{} classes, although the labels of the latter
 rejection after fine-tuning, in agreement with earlier results that masked particle modeling improves flavor tagging~\cite{mpmtok}. This improvement may be related to the displacements of
 the masked tracks, which are among the features that the model is trained to predict. For the separation of bottom and charm, however, masked particle modeling is a less
 effective pretraining objective than the classification of decays, even if the classes ignore quark flavor. In the simpler task of separating QCD jets with a
-bottom quark from those with only light particles, the two models do not differ significantly at a signal efficiency of 90\% (appendix~\ref{app:light}).
+bottom quark from those with only light quarks or gluons, the self-supervised model and the model with \Kcoarse{} classes do not differ significantly at a signal efficiency of 90\% (appendix~\ref{app:light}).
 
 Matching may provide the flavor information that is missing from the \Kcoarse{} classes, because the generator-level particles include the bottom and charm quarks of every jet.
 \pending{charm rejection of both models with matching, frozen and fine-tuned}

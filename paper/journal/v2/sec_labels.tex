@@ -14,15 +14,12 @@ by the flavor of the heaviest one. The accuracy decreases significantly in this 
 After fine-tuning, the model with \Kmid{} classes accepts significantly more charm jets than the model with \Kfull{} classes, but only by a factor of \VTxMidRatio, and with frozen networks the two do not differ
 significantly. A large decrease of the charm rejection is found only in the last step, in which quark flavor is removed from the labels and $X\to b\bar b$ and $X\to c\bar c$ are assigned to the same class. Two-dimensional projections of the class tokens illustrate these steps (appendix~\ref{app:umap}).
 
-The role of the number of classes can be examined further with random groupings, which also have \Kcoarse{} classes but assign the decays to them at random. We use five
-groupings that were chosen to separate many of the decays that are merged in the nested set of \Kcoarse{} classes (appendix~\ref{app:random}). Although their classes have no
+The role of the number of classes can be examined further with random groupings, which also have \Kcoarse{} classes but assign the decays to them at random. We draw the groupings at random and keep five that separate many of the decays that are merged in the nested set of \Kcoarse{} classes (appendix~\ref{app:random}). Although their classes have no
 physical meaning, the models pretrained on them perform better than the model pretrained on the nested set. The accuracy is significantly higher both with
 frozen networks and after fine-tuning. The charm rejection is significantly higher with frozen networks, whereas the difference after fine-tuning is not significant. A
 likely explanation is that the random groupings combine dissimilar decays in the same class. The network then has to recognize the individual decays in order to predict the
 label, and this information remains useful when the original classes have to be distinguished. A similar effect has been observed for images, where the unlabeled subclasses of a
-class are separated better when they are dissimilar~\cite{yang,subclassclusters}. The number of classes alone therefore does not determine the quality of the learned
-representation, but it is not irrelevant either. In two of the five groupings, $X\to b\bar b$ and $X\to c\bar c$ have different labels, and even these groupings lead to a lower charm rejection than the
-\Kmid{} classes, which distinguish the flavors of quarks in all decays.
+class are separated better when they are dissimilar~\cite{yang,subclassclusters}. The number of classes alone therefore does not determine the quality of the learned representation. All random groupings nevertheless lead to a lower charm rejection than the \Kmid{} classes, which distinguish the flavors of quarks in all decays. This also holds for the two groupings in which $X\to b\bar b$ and $X\to c\bar c$ have different labels.
 
 Three further sets of \Kcoarse{} classes, which we call flavor-boundary groupings, test whether information about bottom quarks that is learned from one type of decay can be transferred to another.
 In all of them, $X\to b\bar b$ and $X\to c\bar c$ share a label, so that none of them separates these two decays directly. The sets differ in
