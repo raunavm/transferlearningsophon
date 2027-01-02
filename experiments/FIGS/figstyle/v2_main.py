@@ -303,10 +303,10 @@ OBJ_KEY = "X_qq"                         # the jet of Fig. 1 whose empty circles
 OBJ_MASK, OBJ_SEED = 0.4, 1              # the share of the particles that are masked, and the random draw that is shown
 OBJ_QUARK = {1: "$q$", -1: r"$\bar q$"}   # by particle code
 OBJ_RED = V2_SERIES_SSL                  # the masked particles, in the color of the self-supervised model
-OBJ_JET = ("#E6E6E6", "#555555")         # fill and outline of the networks that read jets, and of their vectors: plain gray
-OBJ_GEN = ("#CFE3E4", "#1F6F78")         # the same for the generator-level particles, which are drawn in the second color
-OBJ_PAIR = ("#CDCDCD", "#8C8C8C")        # the matching pairs
-OBJ_EDGE = "#B0B0B0"                     # outline of the discs and of the other pairs
+OBJ_JET = ("#D6E8CF", "#5B8C4A")         # the colors of CLIP's Fig. 1 (user, 1 Jan 2027: color for the networks, not gray): fill and outline
+OBJ_GEN = ("#DFD3EA", "#7C5FA3")         # of the networks that read jets and of their vectors, the same for the generator-level particles, and
+OBJ_PAIR = ("#CFE0F3", "#4F7FB5")        # the matching pairs
+OBJ_EDGE, OBJ_SEEN = "#A6A6A6", "#B5B5B5"     # outline of the discs and of the other pairs; the visible particles beside the predicted ones
 OBJ_R, OBJ_STACK = 0.76, (0.07, 0.14)    # cm: radius of a disc, and the offsets of the discs behind it
 OBJ_NET = (1.56, 1.96, 1.32)             # cm: length of a network, its height at the wide and at the narrow end
 OBJ_CELL = (0.97, 0.66)                  # cm: width and height of a cell
@@ -350,7 +350,7 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
 
     def discs(x, y, offsets=()):
         for d in (*offsets[::-1], 0):
-            ax.add_patch(P.Circle((x + d, y - d), r, facecolor="#F4F4F4", edgecolor=OBJ_EDGE, linewidth=0.6, zorder=2))
+            ax.add_patch(P.Circle((x + d, y - d), r, facecolor="#F7F7F7", edgecolor=OBJ_EDGE, linewidth=0.6, zorder=2))
 
     def network(x, y, words, look):
         corners = [(x, y - wide / 2), (x, y + wide / 2), (x + length, y + narrow / 2), (x + length, y - narrow / 2)]
@@ -379,7 +379,7 @@ def draw_fig_objectives(path: pathlib.Path) -> None:
     line((x_anet, low), (x_a + r, low))
     particles(x_a, up, ~masked, color=FIG1_PARTICLE, linewidths=0, zorder=3)
     particles(x_a, up, masked, facecolor="white", edgecolor=OBJ_RED, linewidths=0.6, zorder=4)
-    particles(x_a, low, ~masked, color="#B5B5B5", linewidths=0, zorder=3)
+    particles(x_a, low, ~masked, color=OBJ_SEEN, linewidths=0, zorder=3)
     particles(x_a, low, masked, color=OBJ_RED, linewidths=0, zorder=4)
 
     # (b)
