@@ -1,62 +1,10 @@
-% Appendix A. Symbols of every equation; the label sets (configs/arms, scripts behind the \RandV and \VFlav macros).
-\section{Symbols and label sets}\label{app:symbols}
-
-Table~\ref{tab:symbols} lists the symbols used in the main text in the order in which they appear.
-
-\begin{table}\centering
-\caption{Symbols used in the main text. Vectors are printed in bold.}\label{tab:symbols}
-\fontsize{9}{10.6}\selectfont\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{11.5cm}@{}}
-\toprule
-Symbol & Meaning \\
-\midrule
-\multicolumn{2}{@{}l}{\textit{Jets and the network}} \\
-$X$ & heavy resonance whose decay produces the jet \\
-$p_{\mathrm T}$, $\eta$, $\phi$ & transverse momentum, pseudorapidity, azimuthal angle \\
-$j$, $k$, $l$ & jets of a batch \\
-$i$, $m$ & particle of a jet, and label or class \\
-$\mathcal B$, $|\mathcal B|$ & batch of jets and the number of jets in it \\
-$\mathbf t_{ji}$, $\mathbf c_j$ & particle token of particle $i$ in jet $j$, and class token of jet $j$ \\
-$n_j$, $\bar{\mathbf t}_j$ & number of particles of jet $j$, and the mean of its particle tokens \\
-\addlinespace
-\multicolumn{2}{@{}l}{\textit{Objectives}} \\
-$y_j$, $h$, $K$ & original class of jet $j$, label map, number of labels \\
-$p_{jm}$, $\Lcls$ & predicted probability of label $m$ for jet $j$, and the classification loss \\
-$a$, $\mathcal H$ & masked particle, and the set of all masked particles in a batch \\
-$\mathbf z_a$, $\boldsymbol\xi_a$, $\rho_a$ & features of a masked particle, random noise, and the noise fraction in their mixture $\mathbf z_a^{(\rho)}$ \\
-$\mathbf d_a$, $\mathbf v$ & output of the decoder for particle $a$, and the network that predicts the velocity $\boldsymbol\xi_a-\mathbf z_a$ \\
-$C_a$, $L_{\mathrm{mask}}$ & cross-entropy for type and charge, and the loss for masked particles \\
-$\mathbf u_j$, $\mathbf g_k$ & unit vectors for the measured particles of jet $j$ and for the generator-level particles of jet $k$ \\
-$S_{jk}$, $\tau$ & similarity of $\mathbf u_j$ and $\mathbf g_k$, and the temperature \\
-$Q_{jk}$, $w$ & target for the pair of jets $j$ and $k$, and the relative weight of other jets with the same label \\
-$N_j$, $\delta_{jk}$, $\mathbf 1[\cdot]$ & number of jets in the batch with the label of jet $j$, one for $j=k$, one if the statement is true \\
-$L_{\mathrm{match}}$, $\beta$ & matching loss and its weight \\
-$L$ & total loss of the classification and a second objective \\
-$\msd$, $\mgen$ & jet mass after soft drop, measured and before the detector simulation \\
-$\theta_j$, $\hat\theta_j$ & logarithm of $\mgen/\msd$, and its prediction \\
-$\mathcal M$, $\lambda$ & jets of the batch with known $\mgen$, and the weight of the mass regression \\
-\addlinespace
-\multicolumn{2}{@{}l}{\textit{Evaluation}} \\
-$S$, $B$ & signal classes and background classes \\
-$p_m$, $P_S$, $P_B$ & probability of class $m$, and its sum over the signal and over the background classes \\
-$D_{S,B}$ & discriminant between signal and background classes \\
-$\epsS$, $\epsB$, $R_{90}$ & signal and background efficiency, and $1/\epsB$ at $\epsS=90\%$ \\
-$\Delta R_{bb}$ & opening angle of the two bottom quarks \\
-$m_{\mathrm{est}}$, $r$ & estimated mass, and its ratio to $\mgen$ \\
-$q_x$, $\sigma_r$ & value of $r$ below which $x$ percent of the jets lie, and the mass resolution \\
-$\bar x$, $s$ & mean and standard deviation over the runs of a model \\
-$s_\Delta$, $s_{\mathrm{test}}$ & uncertainty of a difference, and its part from the finite number of test jets \\
-\bottomrule
-\end{tabular}
-\end{table}
+% Appendix A. The label sets (configs/arms, scripts behind the \RandV and \VFlav macros).
+\section{Label sets}\label{app:symbols}
 
 \subsection{Nested label sets}\label{app:labelsets}
-JetClass-II has \Kfull{} classes, of which \LitJetClassTwoNResonantClasses{} describe decays of a heavy resonance and \LitJetClassTwoNQcdClasses{} describe QCD jets. The nested
-label sets are obtained from these classes in three steps, each of which merges classes of the previous set (figure~\ref{fig:design}). The first step combines all QCD jets into a
-single class and leaves \Kres{} classes. The second step removes the distinction between electrons and muons and describes the quarks of a decay only by the heaviest one,
-which is either a bottom quark, a charm quark, or a lighter quark or gluon. This leaves \Kmid{} classes. The third step removes quark flavor entirely and leaves the \Kcoarse{}
-classes of the main text. The decays $X\to b\bar b$ and $X\to c\bar c$ have separate labels until this last step. Table~\ref{tab:classmap} gives the complete assignment.
-
+JetClass-II has \Kfull{} classes, of which \LitJetClassTwoNResonantClasses{} describe decays of a heavy resonance and \LitJetClassTwoNQcdClasses{} describe QCD jets. Table~\ref{tab:classmap} gives the
+assignment of these classes to the labels of each nested set. The step from \Kres{} to \Kmid{} classes describes the quarks of a decay only by the heaviest one, which is either a bottom quark, a charm quark, or a lighter quark
+or gluon.
 
 \input{tables/table_classmap}
 

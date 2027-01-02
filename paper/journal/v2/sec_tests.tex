@@ -1,80 +1,40 @@
-% Section 3. Definitions as in the code: experiments/FIGS/v2_text.py (significance), experiments/XBS/bb_angle.py (angle), experiments/EVAL (probes, mass).
+% Section 3. Definitions as in the code: experiments/FIGS/v2_text.py (significance), experiments/XBS/bb_angle.py (angle), experiments/EVAL (probes, mass). The formulas are in appendix B.
 \section{Evaluation}\label{sec:tests}
 
-We evaluate all pretrained models on the same downstream tasks and with the same labeled jets, which are taken from files that were not used for pretraining. This section describes how the
-models are adapted to these tasks and defines the quantities that we report.
+We evaluate all pretrained models on the same downstream tasks and with the same labeled jets, which are taken from files that were not used for pretraining.
 
 \subsection{Frozen networks and fine-tuning}
-Each model is evaluated in two ways, as is common in computer vision~\cite{kornblithtransfer,simclr}. In the first, all weights of the pretrained network are kept frozen, and
-a small classifier, called a probe~\cite{alain}, is trained on its tokens. The performance of a probe measures how much of the relevant information is directly available in
-the pretrained representation. We mainly use an attentive probe~\cite{attentiveprobing}, which assigns a learned weight to each particle token, sums the weighted tokens,
-and applies a linear classifier to the result. For some tasks we use a simpler input, the mean of the $n_j$ particle tokens of jet $j$,
-\begin{equation}
-  \bar{\mathbf t}_j=\frac{1}{n_j}\sum_{i=1}^{n_j}\mathbf t_{ji},\label{eq:tokens}
-\end{equation}
-which has no trainable parameters. Both inputs are based on the particle tokens instead of the class token, because the class-attention blocks of the self-supervised model are
-not trained. A network with random weights serves as the reference for frozen models.
+Each model is evaluated in two ways, as is common in computer vision~\cite{kornblithtransfer,simclr}. In the first, all weights of the pretrained network are kept frozen, and a small classifier, called a
+probe~\cite{alain}, is trained on its tokens. The performance of a probe measures how much of the relevant information is directly available in the pretrained representation. We mainly use an
+attentive probe~\cite{attentiveprobing}, which assigns a learned weight to each particle token, sums the weighted tokens, and applies a linear classifier to the result. For some tasks we use the
+mean of the particle tokens instead, which has no trainable parameters. A network with random weights serves as the reference for frozen models.
 
-In the second way, called fine-tuning, the head is replaced by a new one for the classes of the downstream task, and all layers are trained on the labeled jets
-starting from the pretrained weights. Fine-tuning is the standard procedure for adapting a pretrained network to a new task. It has been used, for example, to adapt a
-$W$ boson tagger to top quarks with a small number of labeled jets~\cite{dreyertransfer} and to optimize a bottom tagger jointly with a search for pairs of Higgs
-bosons~\cite{vigl}. The reference for fine-tuning is the same architecture trained from scratch on the same labeled jets. We vary the number of labeled jets between
-\VSzSmallestNum{} and about one million and choose the learning rate separately for each size of the sample. The choice is based on
-\FtValJetsFixed{} additional labeled jets for all sizes (appendix~\ref{app:probes}).
-
-The two evaluations provide complementary information. For networks pretrained by masked image modeling, for example, the accuracy of a linear classifier on the frozen
-features is largely uncorrelated with the accuracy after fine-tuning~\cite{mae}.
+In the second way, called fine-tuning, the head is replaced by a new one for the classes of the downstream task, and all layers are trained on the labeled jets starting from the pretrained
+weights. This is the standard procedure for adapting a pretrained network to a new task, and it has also been applied to jet taggers~\cite{dreyertransfer,vigl}. The reference is the same
+architecture trained from scratch on the same labeled jets. We vary the number of labeled jets between \VSzSmallestNum{} and about one million and choose the learning rate for each size of the
+sample on separate validation jets (appendix~\ref{app:probes}). The two evaluations provide complementary information. For networks pretrained by masked image modeling, for example, the accuracy of a linear
+classifier on the frozen features is largely uncorrelated with the accuracy after fine-tuning~\cite{mae}.
 
 \subsection{Classification tasks}
-The main classification task uses the \Kfull{} classes of JetClass-II. The accuracy is the fraction of jets for which the correct class receives the highest predicted
-probability. We also fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets whose ten classes consist of QCD jets and of decays of Higgs
-bosons, top quarks, and $W$ and $Z$ bosons, and on two widely used benchmarks with two classes
-each. The first is top quark tagging, which separates jets that contain the decay of a top quark, the heaviest known quark, from QCD jets~\cite{toptag,topdata}. The
-second is quark--gluon discrimination, which separates jets that originate from quarks from jets that originate from gluons~\cite{efn,qgpythia}.
+The main classification task uses the \Kfull{} classes of JetClass-II. The accuracy is the fraction of jets for which the correct class receives the highest predicted probability. We also
+fine-tune the models on JetClass~\cite{part,jetclassdata}, a dataset of simulated jets whose ten classes consist of QCD jets and of decays of Higgs bosons, top quarks, and $W$ and $Z$ bosons, and
+on two widely used benchmarks with two classes each. The first is top quark tagging, which separates jets that contain the decay of a top quark, the heaviest known quark, from QCD
+jets~\cite{toptag,topdata}. The second is quark--gluon discrimination, which separates jets that originate from quarks from jets that originate from gluons~\cite{efn,qgpythia}.
 
-Because the accuracy is an average over many classes, we also measure the separation of individual classes. For this purpose we use the probabilities $p_m$ that a model assigns
-to the \Kfull{} classes for a given jet. For a set $S$ of signal classes and a set $B$ of background classes, we define the discriminant
-\begin{equation}
-  D_{S,B}=\frac{P_S}{P_S+P_B},\qquad P_S=\sum_{m\in S}p_m,\qquad P_B=\sum_{m\in B}p_m,\label{eq:discriminant}
-\end{equation}
-and select the jets for which $D_{S,B}$ exceeds a threshold. The signal efficiency $\epsS$ and the background
-efficiency $\epsB$, known in machine learning as the true and the false positive rate, are the fractions of signal and background jets that pass
-this selection. We choose the threshold for which $\epsS$ is 90\% and report the background rejection
-\begin{equation}
-  R_{90}=\frac{1}{\epsB}\quad\text{at}\quad\epsS=90\%.\label{eq:rejection}
-\end{equation}
-This choice, called the working point, retains most of the signal, while enough background jets pass the selection for their number to be measured reliably. For the separation of $X\to b\bar b$ as
-the signal from $X\to c\bar c$ as the background, we refer to the bottom efficiency and the charm rejection. Since the rejection is the inverse of the background
-efficiency, a model with half the charm rejection of another accepts twice as many charm jets, and we compare models in the text by this factor.
+Because the accuracy is an average over many classes, we also measure the separation of two individual classes, the decays $X\to b\bar b$ and $X\to c\bar c$. A jet is selected as a bottom jet if the
+ratio $p(b\bar b)/[p(b\bar b)+p(c\bar c)]$ of the predicted probabilities exceeds a threshold. We choose the threshold for which 90\% of the $X\to b\bar b$ jets are selected, called a bottom
+efficiency of 90\%. This choice retains most of the signal, while enough charm jets pass the selection for their number to be measured reliably. The charm rejection is the inverse of the fraction of
+$X\to c\bar c$ jets that are selected. A model with half the charm rejection of another therefore accepts twice as many charm jets, and we compare models in the text by this factor.
 
 \subsection{Tasks beyond the labels}
-We also consider three tasks that are not covered by the labels. The first is the prediction of the opening angle in the decay $X\to b\bar b$. This angle is
-computed from the directions $(\eta_1,\phi_1)$ and $(\eta_2,\phi_2)$ of the two bottom quarks in the simulated decay as
-\begin{equation}
-  \Delta R_{bb}=\sqrt{(\eta_1-\eta_2)^2+(\phi_1-\phi_2)^2},\label{eq:angle}
-\end{equation}
-where $\eta$ is the pseudorapidity, a measure of the angle to the beam, and $\phi$ is the
-azimuthal angle around the beam. We divide the range of $\Delta R_{bb}$ at $0.1,0.2,\dots,0.9$ into ten intervals and train a
-small network to predict the correct interval from $\bar{\mathbf t}_j$ (appendix~\ref{app:angle}).
-
-The second task is the prediction of the jet mass. A small network is trained to predict the correction $\theta_j$ defined in section~\ref{sec:objectives}, which yields the
-estimate $m_{\mathrm{est}}=\msd\,e^{\hat\theta_j}$ of the mass. The performance is measured by the relative width of the distribution of the ratio $r=m_{\mathrm{est}}/\mgen$, which
-is called the resolution,
-\begin{equation}
-  \sigma_r=\frac{q_{84.1}-q_{15.9}}{2\,q_{50}},\label{eq:resolution}
-\end{equation}
-where $q_x$ is the value of $r$ below which $x$ percent of the jets lie. For a normal distribution, $\sigma_r$ is equal to the standard deviation divided by the mean, and smaller
-values correspond to a better performance.
-
-The third task is the selection of a resonance decay in a background of QCD jets, following the study of Sophon~\cite{sophon}. The signal is $X\to bs$, a decay that is not
-contained in JetClass-II, and the decay $X\to b\bar b$ is used for comparison. We report the signal efficiency at a background efficiency of \VXbxEpsB\%
-(appendix~\ref{app:resonances}).
+We also consider three tasks that are not covered by the labels. The first is the prediction of the opening angle between the two bottom quarks in the decay $X\to b\bar b$, for which a small network is
+trained to assign each jet to one of ten intervals of the angle. The second is the prediction of the jet mass before the detector simulation. Its performance is measured by the resolution, which is
+the relative width of the distribution of the ratio between the predicted and the true mass, so that smaller values are better. The third is the selection of a resonance decay in a background
+of QCD jets, following the study of Sophon~\cite{sophon}. The signal is $X\to bs$, a decay that is not contained in JetClass-II, and the decay $X\to b\bar b$ is used for comparison. We report the
+signal efficiency, which is the fraction of selected signal jets, at a background efficiency of \VXbxEpsB\%. The details are given in appendices~\ref{app:angle} and~\ref{app:resonances}.
 
 \subsection{Uncertainties and significance}
-All results are given as the mean $\bar x$ and the standard deviation $s$ over the runs of a model, which are evaluated on the same test jets. Each model has three runs,
-except for the random groupings of section~\ref{sec:labels}, which are represented by one run of each of five groupings, and the models with mass regression, which have two runs each. The difference between two models, denoted by 1 and 2, is called significant if
-\begin{equation}
-  |\bar x_1-\bar x_2|>3\,s_\Delta,\qquad s_\Delta^2=s_1^2+s_2^2+s_{\mathrm{test}}^2,\label{eq:significance}
-\end{equation}
-where $s_{\mathrm{test}}$ is the uncertainty of the difference due to the finite number of test jets (appendix~\ref{app:uncertainties}). For the models with mass regression, we report the values without
-a statement about significance.
+All results are given as the mean and the standard deviation over the runs of a model, which are evaluated on the same test jets. Each model has three runs, except for the random groupings of
+section~\ref{sec:labels}, which are represented by one run of each of five groupings, and the models with mass regression, which have two runs each. The difference between two models is called significant
+if it is larger than three times its uncertainty, which combines the standard deviations of both models with the uncertainty due to the finite number of test jets
+(appendix~\ref{app:uncertainties}). For the models with mass regression, we report the values without a statement about significance.

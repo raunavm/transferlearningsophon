@@ -6,12 +6,12 @@ JetClass-II was produced by the authors of Sophon~\cite{sophon,jetclasstwo}. The
 their decays, the parton shower, and the hadronization are simulated with Pythia~8.3~\cite{pythia}. The QCD multijet
 events are generated with Pythia~8.3 alone. The detector response is simulated with Delphes~\cite{delphes} in a configuration modeled on the CMS
 detector~\cite{cmsdet}. On average, \LitJetClassTwoPileupMean{} additional proton collisions, known as pileup, overlap with each event. Before the jets are clustered, the PUPPI algorithm~\cite{puppi,cmspu}
-assigns low weights to the particles that originate from pileup. Jets are clustered with the anti-$k_{\mathrm T}$ algorithm~\cite{antikt,fastjet} with a distance parameter of $R=\LitJetClassTwoJetRadius$, and their mass is
+assigns low weights to the particles that originate from pileup. Jets are clustered with the anti-$k_{\mathrm T}$ algorithm~\cite{antikt,fastjet} with a distance parameter of $R=\LitJetClassTwoJetRadius$, and their mass $\msd$ is
 computed after soft drop~\cite{softdrop,mmdt,cmsmlid} with $z_{\mathrm{cut}}=\LitCmsSdZcut$ and $\beta_{\mathrm{SD}}=\LitCmsSdBeta$. The class of each jet is provided with the dataset. For
 resonance decays, it is given by the visible decay products that lie inside the jet. For QCD jets, it records whether the jet contains no, one, or at least two bottom, charm, and
 strange quarks with a transverse momentum above 10~GeV.
 
-We use jets with $\DesignPtMin<p_{\mathrm T}<\DesignPtMax$~GeV and $\DesignMsdMin<\msd<\DesignMsdMax$~GeV, of which \DesignNTrainSelected{} are available for pretraining. Each jet is
+We use jets with a transverse momentum of $\DesignPtMin<p_{\mathrm T}<\DesignPtMax$~GeV and $\DesignMsdMin<\msd<\DesignMsdMax$~GeV, of which \DesignNTrainSelected{} are available for pretraining. Each jet is
 sampled with a probability that makes the distributions of $p_{\mathrm T}$ and $\msd$ nearly the same in 30 groups of classes, as in the training of Sophon~\cite{sophon,sophoncode}.
 Classes that differ only in quark flavor or in electron versus muon flavor share a group, and all QCD classes form one group. These
 probabilities are computed from the original classes and are the same for all models, so that the composition of the training sample does not depend on the label set.
@@ -51,21 +51,28 @@ for the resonance samples about \VXbxScratchGpuHours{} hours.
 \vfig{figB1_validation}{\CapFigValidation}{fig:validation}
 
 \subsection{Masked particle modeling}\label{app:masked}
-The self-supervised model follows the second version of masked particle modeling~\cite{mpmtok}. In each jet, \VSslMaskPct\% of the particles are masked at random, and the
-particle-attention blocks process only the remaining particles. The decoder consists of \VSslDecLayersWord{} attention blocks with a width of \VSslDecDim{} and \VSslDecHeadsWord{} attention
-heads. Its inputs are the tokens of the visible particles and, for each masked particle, a learned vector that depends only on the rank of this particle in $p_{\mathrm T}$ among the
-masked particles. The output for the masked particle $a$ is the vector $\mathbf d_a$ in equation~\eqref{eq:masked}.
+The self-supervised model follows the second version of masked particle modeling~\cite{mpmtok}. The decoder consists of
+\VSslDecLayersWord{} attention blocks with a width of \VSslDecDim{} and \VSslDecHeadsWord{} attention heads. Its inputs are the tokens of the visible particles and, for each masked particle, a learned
+vector that depends only on the rank of this particle in $p_{\mathrm T}$ among the masked particles. Its output for the masked particle $a$ is a vector $\mathbf d_a$.
 
-The type and charge of a particle are combined into \VSslIdClassesWord{} classes, and the targets of the cross-entropy $C_a$ are smoothed by \VSslSmoothing~\cite{inception}. The network
-$\mathbf v$ for flow matching~\cite{lipman} consists of \VSslFlowLayersWord{} blocks of \VSslHidden{} units. The seven features in $\mathbf z_a$ are the transverse momentum relative to
-that of the jet, the distances $\Delta\eta$ and $\Delta\phi$ from the jet axis, and the transverse and longitudinal displacements $d_0$ and $d_z$ with their uncertainties. Each value is
-replaced by the value of a standard normal variable with the same rank in the training sample, so that all seven features have the same scale. The sign of $d_0$ is positive if the
-track crosses the jet axis in the direction of flight, and the sign of $d_z$ is defined correspondingly from the pseudorapidities of the jet and the track. Neutral particles have no track, and their displacements are replaced by noise. The noise fraction $\rho_a$ is the logistic
-function of a random number from the standard normal distribution, so that values near one half are more frequent than values near zero or one.
+The seven continuous features of particle $a$ form the vector $\mathbf z_a$. They are the transverse momentum relative to that of the jet, the distances $\Delta\eta$ and $\Delta\phi$ from the jet
+axis in pseudorapidity and azimuthal angle, and the transverse and longitudinal displacements $d_0$ and $d_z$ with their uncertainties. Each value is replaced by the value of a standard normal variable with the
+same rank in the training sample, so that all seven features have the same scale. The sign of $d_0$ is positive if the track crosses the jet axis in the direction of flight, and the sign of $d_z$ is defined
+correspondingly from the pseudorapidities of the jet and the track. Neutral particles have no track, and their displacements are replaced by noise.
+
+The features are predicted by flow matching~\cite{lipman}. The vector $\mathbf z_a$ is mixed with standard normal noise $\boldsymbol\xi_a$ to
+$\mathbf z_a'=(1-\rho_a)\,\mathbf z_a+\rho_a\,\boldsymbol\xi_a$, where the noise fraction $\rho_a$ is the logistic function of a random number from the standard normal distribution, so that values near one half are more
+frequent than values near zero or one. A network $\mathbf v$ with \VSslFlowLayersWord{} blocks of \VSslHidden{} units is trained to predict the velocity $\boldsymbol\xi_a-\mathbf z_a$ of the straight path from the
+particle to the noise. The type and charge of the particle are combined into \VSslIdClassesWord{} classes and predicted from $\mathbf d_a$ by a linear layer with the cross-entropy $C_a$, whose targets are
+smoothed by \VSslSmoothing~\cite{inception}. The total loss is the mean over the set $\mathcal H$ of all masked particles in the batch,
+\begin{equation}
+  L_{\mathrm{mask}}=\frac{1}{|\mathcal H|}\sum_{a\in\mathcal H}\left[\frac17\left|\mathbf v\big(\mathbf z_a',\rho_a,\mathbf d_a\big)-(\boldsymbol\xi_a-\mathbf z_a)\right|^2
+  +\VSslIdWeight\,C_a\right].\label{eq:masked}
+\end{equation}
 
 The jets, their order, and the initial weights are the same as for the model with \Kfull{} classes and the same seed. In contrast to Ref.~\cite{mpmtok}, our network has a smaller width, does not
-use register tokens, and includes the features of particle pairs. The learning rate of \VSslLr{} is the same as for our other models and was not optimized for this objective. In fine-tuning,
-the class-attention blocks start from random weights and are trained with the learning rate of the head (appendix~\ref{app:fresh}).
+use register tokens, which are additional learned inputs, and includes the features of particle pairs. The learning rate of \VSslLr{} is the same as for our other models and was not optimized for this objective. In
+fine-tuning, the class-attention blocks are trained with the learning rate of the head.
 
 \subsection{Matching to the generator-level particles}\label{app:matching}
 The models with matching follow Sophon++~\cite{sophonpp}. We use the code that its authors published for an earlier version~\cite{weavercoredev} and implemented the remaining parts according to
@@ -78,6 +85,13 @@ beam have an infinite rapidity in single precision. The energy of these particle
 The initial weights of the shared layers and the order of the jets are the same as for the model with the same labels and the same seed. The evaluation of the class token uses the class token of the
 matching branch, and fine-tuning starts from the same branch. The learning rates in fine-tuning are those of the models pretrained with labels alone.
 
+The targets in equation~\eqref{eq:matching} are
+\begin{equation}
+  Q_{jk}=\frac{\delta_{jk}+w\,(1-\delta_{jk})\,\mathbf 1[h(y_j)=h(y_k)]}{1+w\,(N_j-1)},\label{eq:weights}
+\end{equation}
+where $\delta_{jk}$ is one for $j=k$ and zero otherwise, $\mathbf 1[\cdot]$ is one if the two jets have the same label and zero otherwise, $N_j$ is the number of jets in the batch with the label of jet $j$, and
+$w=0.4$ as in Sophon++. The denominator normalizes the targets of each jet to one. In supervised contrastive learning~\cite{supcon}, in comparison, all examples with the same label are full matches.
+
 Sophon++ was trained for 160 epochs on four GPUs, and its matching loss was computed for 2{,}048 jets on each of them, whereas our models are trained for \DesignEpochs{} epochs with a batch size of \DesignBatchSize. The batch size is relevant for the
 matching loss, because the jets in a batch are the candidates among which the correct partner has to be identified. According to equation~\eqref{eq:weights}, the targets also depend on the
 label set. With \Kfull{} classes, a batch contains on average about ten jets with the same label as a given jet. This number varies strongly between the classes, and averaged over all jets, the
@@ -86,11 +100,13 @@ only about one fifteenth. In this case the matching loss is dominated by the
 identification of jets with the same label. The fraction of correctly identified partners can therefore not be compared between the two models.
 
 \subsection{Mass regression}\label{app:mass}
-The mass $\mgen$ is the soft-drop mass of the jet that is clustered from the generator-level particles before the detector simulation. It is available for jets that can be associated with such
-a generated jet, and only these jets are included in the set $\mathcal M$ of equation~\eqref{eq:mass}. The form of the loss and the weight $\lambda=\MlstMassLambda$ follow
-GloParT~\cite{glopart,glopartdp}. GloParT predicts the ratios of several masses to the measured jet mass, whereas our network predicts the logarithm of a single ratio for all classes. CMS has also trained networks for the regression of the jet mass
-alone~\cite{cmsmassreg} and jointly with jet classification~\cite{cmspart}. The value of $\lambda$ was not varied. The mass regression is used in the pretraining of models with
-\Kres{} and with \Kcoarse{} classes, with \VMassRunsWord{} runs each.
+Let $\mgen$ be the soft-drop mass of the jet that is clustered from the generator-level particles before the detector simulation. It is known for the set $\mathcal M$ of jets in the batch that can be associated with
+such a generated jet. The additional output $\hat\theta_j$ of the head predicts $\theta_j=\ln(\mgen/\msd)$ for jet $j$, and the total loss is
+\begin{equation}
+  L=\Lcls+\frac{\lambda}{|\mathcal M|}\sum_{j\in\mathcal M}\ln\cosh\big(\hat\theta_j-\theta_j\big).\label{eq:mass}
+\end{equation}
+The function $\ln\cosh$ is quadratic for small errors and linear for large ones, which limits the influence of jets with poorly measured masses. The form of the loss and the weight $\lambda=\MlstMassLambda$, which was not
+varied, follow GloParT~\cite{glopart,glopartdp}. GloParT predicts the ratios of several masses to the measured jet mass, whereas our network predicts the logarithm of a single ratio for all classes.
 
 \subsection{Probes and fine-tuning}\label{app:probes}
 The labeled samples contain the same number of jets for each class as far as possible, and each smaller sample is contained in the larger ones. Because some classes of JetClass-II do not
@@ -111,8 +127,8 @@ separate validation jets is within \LpPlateauTol{} of the lowest value.
 For the networks with random weights, which serve as the reference for the frozen models, only the running averages in the
 normalization layers are computed from data, for which \DesignBnJets{} pretraining jets are used.
 
-In fine-tuning, the pretrained layers and the new head are trained together with RAdam and Lookahead, a weight decay of \MlstFtWeightDecay{}, and a batch size of \MlstFtBatch. For $N$ labeled jets of
-JetClass-II or JetClass, the training consists of $\max(\VSzStepsFloor,\,\VSzStepsPerJet\,N)$ optimizer steps, where $N$ is the nominal size of the sample given in table~\ref{tab:rates}. The learning rate is constant for the pretrained layers and is \FtHeadCap{} for the
+In fine-tuning, the pretrained layers and the new head are trained together with RAdam and Lookahead, a weight decay of \MlstFtWeightDecay{}, and a batch size of \MlstFtBatch. For $N_{\mathrm{lab}}$ labeled jets of
+JetClass-II or JetClass, the training consists of $\max(\VSzStepsFloor,\,\VSzStepsPerJet\,N_{\mathrm{lab}})$ optimizer steps, where $N_{\mathrm{lab}}$ is the nominal size of the sample given in table~\ref{tab:rates}. The learning rate is constant for the pretrained layers and is \FtHeadCap{} for the
 head. Networks trained from scratch use the learning rate schedule of the pretraining instead. We select the weights with the highest accuracy on \FtValJetsFixed{} validation jets. This number is the same for all sizes
 of the sample, so that more labeled jets are used for the selection than for the training when the sample is small.
 
@@ -120,6 +136,12 @@ Because the optimal learning rate depends on the number of labeled jets, we comp
 highest validation accuracy (table~\ref{tab:rates}). Models pretrained with labels share the same learning rate, which is selected according to the mean accuracy of one run with \Kfull{} and
 one run with \Kcoarse{} classes. A separate choice for the two label sets would change the difference between their validation accuracies on JetClass-II by at most \VFtRateShiftMax{} percentage
 points. The models with matching or mass regression use the same learning rate. Separate searches are performed for the self-supervised model and for training from scratch.
+
+To separate a set $S$ of signal classes from a set $B$ of background classes, we use the probabilities $p_m$ that a model assigns to the \Kfull{} classes $m$ for a given jet and select the jets for which
+\begin{equation}
+  D_{S,B}=\frac{\sum_{m\in S}p_m}{\sum_{m\in S}p_m+\sum_{m\in B}p_m}\label{eq:discriminant}
+\end{equation}
+exceeds a threshold. The signal efficiency $\epsS$ and the background efficiency $\epsB$ are the fractions of signal and background jets that are selected, and the background rejection is $1/\epsB$ at a given $\epsS$.
 
 The settings for the two benchmarks follow Ref.~\cite{part} without a search for the learning rate. All models are fine-tuned for \LitPartFtEpochs{} epochs with a learning rate of \MlstFtLr{}
 for the pretrained layers and a rate that is \MlstFtHeadMult{} times as large for the head. The initial learning rate for training from scratch is \MlstFtRefLr. In the published top quark tagging dataset,
@@ -130,16 +152,26 @@ for the pretrained layers and a rate that is \MlstFtHeadMult{} times as large fo
 \subsection{Opening angle and jet mass}\label{app:angle}
 The prediction of the opening angle uses the \VXbxNTrainMillion{} million $X\to b\bar b$ training jets described in appendix~\ref{app:resonances}, in which $X$ has a wide range of masses. About
 two thirds of these jets are used for training and one sixth for the selection of the best epoch, while the remaining sixth of \VTaAngleTest{} jets is the test sample. The opening angle is
-computed from the two bottom quarks that are recorded as decay products of $X$. The network has hidden layers of 256, 512, and 256 units and one output for each of the ten intervals. It is trained
+defined as
+\begin{equation}
+  \Delta R_{bb}=\sqrt{(\eta_1-\eta_2)^2+(\phi_1-\phi_2)^2},\label{eq:angle}
+\end{equation}
+where $\eta_{1,2}$ and $\phi_{1,2}$ are the pseudorapidities and azimuthal angles of the two bottom quarks that are recorded as decay products of $X$. The boundaries of the ten intervals are at $0.1,0.2,\dots,0.9$. The network has hidden layers of 256, 512, and 256 units and one output for each of the ten intervals. It is trained
 with the cross-entropy loss for 20 epochs with a batch size of 1{,}024 and a learning rate of $10^{-3}$, which decreases at the end of the training as in the pretraining. This procedure
 follows the corresponding test in Ref.~\cite{sophonpp}. The transverse momentum and mass of a jet are strongly correlated with the opening angle, because the decay products of light particles with
 high momentum are close to each other. We therefore also train the same network on $\ln p_{\mathrm T}$ and $\ln\msd$ alone, which gives the dashed line in figure~\ref{fig:unnamed}(a).
 
-For the jet mass, a network with one hidden layer of \VMlpHidden{} units is trained to predict $\theta_j$ from a token of the frozen network. It minimizes the squared error with the AdamW
+For the jet mass, a network with one hidden layer of \VMlpHidden{} units is trained to predict the logarithm $\theta_j$ defined in appendix~\ref{app:mass} from a token of the frozen network. It minimizes the squared error with the AdamW
 optimizer, a learning rate of $10^{-3}$, a weight decay of $10^{-4}$, and a batch size of 4{,}096. The training is stopped when the error on the validation jets has not improved for \EvMassPatience{} epochs. The predictions of \VMlpSeedsWord{} trainings are averaged. The jets are
 taken from the test files of JetClass-II, and three fifths of them are used for training and one fifth each for validation and testing. The mean particle token is evaluated on JetClass-II jets with equal numbers of jets in each class as
 far as possible. The class token, which is used only for the auxiliary mass regression in appendix~\ref{app:massresults}, is evaluated on jets in the natural proportions of the dataset. Because the resolution
-of the soft-drop mass differs between these two samples, the two sets of values cannot be compared with each other. The definition of $\sigma_r$ follows ATLAS~\cite{atlasregression}.
+of the soft-drop mass differs between these two samples, the two sets of values cannot be compared with each other. 
+
+The predicted mass is $m_{\mathrm{est}}=\msd\,e^{\hat\theta_j}$, and the resolution is the relative width of the distribution of the ratio $r=m_{\mathrm{est}}/\mgen$. Following ATLAS~\cite{atlasregression}, we define it as
+\begin{equation}
+  \sigma_r=\frac{q_{84.1}-q_{15.9}}{2\,q_{50}},\label{eq:resolution}
+\end{equation}
+where $q_x$ is the value of $r$ below which $x$ percent of the jets lie. For a normal distribution, $\sigma_r$ is equal to the standard deviation divided by the mean.
 
 \subsection{Resonance samples}\label{app:resonances}
 Since the mass of an unknown resonance cannot be assumed in a search, we follow Ref.~\cite{sophon} and train on resonances with a wide range of masses, while a single mass is used for testing. The
@@ -159,11 +191,15 @@ Our results cannot be compared directly with those of Ref.~\cite{sophon} for two
 test background was a mixture of all Standard Model processes, from which the statistical significance of a signal was derived.
 
 \subsection{Uncertainties}\label{app:uncertainties}
-The standard deviation of $n$ runs is $s=[\sum_i(x_i-\bar x)^2/(n-1)]^{1/2}$. Since each random grouping is represented by one run, its standard deviation also includes the differences between
+The standard deviation of the values $x_i$ of $n$ runs with the mean $\bar x$ is $s=[\sum_i(x_i-\bar x)^2/(n-1)]^{1/2}$. Since each random grouping is represented by one run, its standard deviation also includes the differences between
 the groupings. In the lower panels of figure~\ref{fig:accuracy}, the difference is computed for each pair of runs with the same seed, and the mean and standard deviation of these differences
 are shown. In the lower panels of figures with curves of the charm rejection, the mean and standard deviation are divided by the mean of the model with \Kfull{} classes.
 
-The contribution $s_{\mathrm{test}}$ in equation~\eqref{eq:significance} accounts for the finite number of test jets. For the opening angle, the jet mass, the background
+The difference between the means $\bar x_1$ and $\bar x_2$ of two models is called significant if
+\begin{equation}
+  |\bar x_1-\bar x_2|>3\,s_\Delta,\qquad s_\Delta^2=s_1^2+s_2^2+s_{\mathrm{test}}^2,\label{eq:significance}
+\end{equation}
+where $s_{\mathrm{test}}$ is the uncertainty of the difference due to the finite number of test jets. For the opening angle, the jet mass, the background
 rejections, and the accuracies on the two benchmarks, we determine it from the predictions of both models for the same jets, in most cases by resampling the test jets with
 replacement~\cite{efron}. In all other cases we add the variances of the two models, which overestimates the uncertainty. The variance of an accuracy or efficiency $\varepsilon$ measured on
 $N_{\mathrm{test}}$ jets is $\varepsilon(1-\varepsilon)/N_{\mathrm{test}}$. The resulting uncertainties on the accuracy of a

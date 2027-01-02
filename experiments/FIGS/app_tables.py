@@ -200,21 +200,15 @@ def pair_table(V: Values, pair: str) -> str:
     return table(cap, f"tab:{pair}", "lccccc", head, body((*LABELS, *(a for a, *_ in FLAV), SSL), cols, "no pretraining", {(SSL, 0)}))
 
 
-OTHER = (("bbqq_vs_ccqq", r"$bbqq$", r"$ccqq$"), ("qcd_c_vs_light", r"QCD with $c$", "light QCD"), ("gg_vs_qq", r"$gg$", r"$qq$"),
-         ("bb_vs_bbbb", r"$bb$", r"$bbbb$"))
-
-
-def other_pairs(V: Values) -> str:
-    """Further pairs of jet types (OTHER), attentive probe, signal efficiency at 1% background."""
-    def get(pair):
-        g = V.file(f"low_{pair}_attn")
-        return lambda a: [100 * _json(f"curves_v2/pairs188_attn/{m}.json")["curves"][pair][GEN.LOW] for m in V.R.INIT_BN_MODELS] if a == BASE else g(a)
-    head = ["Signal & " + " & ".join(s for _, s, _ in OTHER) + r" \\", "Background & " + " & ".join(b for *_, b in OTHER) + r" \\"]
-    cap = (r"Signal efficiency (\%) at a background efficiency of 1\% for further pairs of classes. The frozen networks are evaluated with an attentive probe for the \Kfull{} classes, and the jets are "
-           r"selected with the discriminant of equation~\eqref{eq:discriminant}. Signal and background are labeled by the decay products of a heavy resonance $X$, where $q$ denotes an up or down quark and $g$ a "
-           r"gluon. QCD jets with $c$ contain at least one charm quark and no bottom quark, and light QCD jets contain no $b$, $c$, or $s$ quark. Higher values are better. " + SETS + " " + SAME + ALL)
-    return table(cap, "tab:otherpairs", "lcccc", head, body(ROWS, [
-        (V.named(get(p), f"{PAIR[p]}, signal efficiency at 1% background (%)", ATTN, 1_000_000), 1) for p, *_ in OTHER], "random weights"))
+def further_pairs(V: Values) -> None:
+    """Four more pairs of jet types (attentive probe, signal efficiency at 1% background): in the supplement, in no table."""
+    for p in ("bbqq_vs_ccqq", "qcd_c_vs_light", "gg_vs_qq", "bb_vs_bbbb"):
+        g = V.file(f"low_{p}_attn")
+        get = V.named(g, f"{PAIR[p]}, signal efficiency at 1% background (%)", ATTN, 1_000_000)
+        for a in ROWS:
+            get(a)
+        V.named(lambda _, p=p: [100 * _json(f"curves_v2/pairs188_attn/{m}.json")["curves"][p][GEN.LOW] for m in V.R.INIT_BN_MODELS],
+                f"{PAIR[p]}, signal efficiency at 1% background (%)", ATTN, 1_000_000)(BASE)
 
 
 DATASET = {"jc2": "JetClass-II", "jc1": "JetClass", "top": "top tagging", "qg": "quark-gluon"}
@@ -362,7 +356,7 @@ PAIRS5 = [(a, b) for i, a in enumerate(SETS5) for b in SETS5[i + 1:]]
 # (measure, a, b, True: a significantly above b | None: no significant difference), as v2_text.CLAIMS
 CLAIMS = [*(("light_ft", a, b, None) for a, b in (("17", "ssl"), ("17", "scratch"), ("ssl", "scratch"))), ("light_ft", "188", "17", True), ("light_ft", "188", "162", True),
           *(("angle_distance", a, "ssl", None) for a in SETS5),
-          *((t, a, b, None) for t in ("top", "qg") for a, b in PAIRS5), *(("bbqq_vs_ccqq", a, "ssl", True) for a in ("188", "17")),
+          *((t, a, b, None) for t in ("top", "qg") for a, b in PAIRS5),
           *((f"{s}_mean", a, b, None) for s in ("xbb", "xbs") for a, b in PAIRS5), *((f"{s}_mean", a, "ssl", True) for s in ("xbb", "xbs") for a in SETS5),
           *((f"{s}_class", a, "17", True) for s in ("xbb", "xbs") for a in ("188", "162", "43")),
           *((f"{s}_class", a, "scratch", True) for s in ("xbb", "xbs") for a in ("188", "162")), *((f"{s}_class", "17", "scratch", None) for s in ("xbb", "xbs")),
@@ -380,17 +374,8 @@ def _variance(e: float, n_s: int, n_b: int, eps_b, eps_s) -> float:
 
 
 def measures(S) -> dict:
-    """v2_text.measures and what only the appendix compares: the further pairs, the resonances from scratch, the sample sizes."""
+    """v2_text.measures and what only the appendix compares: the resonances from scratch, the sample sizes."""
     m = VT.measures(DATA)
-    for pair, *_ in OTHER:
-        values, var = {}, {}
-        for k, runs in VT.MODELS.items():
-            docs = [_json(f"curves_v2/pairs188_attn/{r}.json") for r in runs]
-            cs = [(d["eps_grid"], d["curves"][pair]) for d in docs]
-            values[k] = [100 * c[GEN.LOW] for _, c in cs]
-            var[k] = float(np.mean([_variance(c[GEN.LOW], c["n_signal"], c["n_background"], *zip(*[(1 / x, e) for e, x in zip(g, c["rejection"]) if x]))
-                                    for g, c in cs]))
-        m[pair] = values, lambda a, b, v=var: float(np.sqrt(v[a] + v[b]))
     for s in ("xbb", "xbs"):
         values, test = m[f"{s}_class"]
         docs = [_json(f"xbx_v3/scratch/{s}/s{k}.json") for k in (1, 2, 3)]
@@ -430,8 +415,6 @@ def macros(V: Values, S) -> dict:
                  mean(V.angle("class"), a + "_MASS") > mean(V.angle("class"), a) for a in ("L162", "R16_Q1")),
              "C.8: about a third of the accuracy at 1,000 jets, 188 classes": 0.28 < cost(small["N1000"], full) / 100 / small["N1000"][full]["stored"] < 0.38,
              "C.8: 17 classes, about one point or less": max(abs(cost(d, coarse)) for d in (small["N1000"], small["N10000"], big)) < 1.2}
-    facts["C.4: the self-supervised model is lowest in every further pair"] = all(
-        np.mean(m[p][0]["ssl"]) < min(np.mean(m[p][0][k]) for k in SETS5) for p, *_ in OTHER)
     if bad := [k for k, ok in facts.items() if not ok]:
         raise SystemExit(f"FATAL: app_tables: {bad}")
     light = V.rejection("light", "Ft")
@@ -448,7 +431,7 @@ def macros(V: Values, S) -> dict:
     hours = r"\pending{GPU-hours of the models with matching}" if GEN.GPU_HOURS is None else \
         "The models with matching took {} hours on {}.".format(f"{GEN.GPU_HOURS[0]:,.0f}".replace(",", "{,}"), GEN.GPU_HOURS[1])
     return {"VTaGapAttn": gap(attn), "VTaGapFt": gap(V.tuned("jc2")), "VTaGapMlp": gap(V.file("mlp")), "VTaMeanGainSsl": f"{gain[SSL]:.1f}",
-            "VTaMeanGainFull": f"{gain['L188']:.1f}", "VTaLightRatio": f"{mean(light, 'L188') / mean(light, 'R16_Q1'):.1f}", "VTaPairsWord": VT.WORDS[len(OTHER)],
+            "VTaMeanGainFull": f"{gain['L188']:.1f}", "VTaLightRatio": f"{mean(light, 'L188') / mean(light, 'R16_Q1'):.1f}",
             "VTaRatioTen": f"{ratio['188_N10000/17_N10000']['ratio']:.1f}", "VTaRatioHundred": f"{ratio['188_N100000/17_N100000']['ratio']:.1f}",
             "VTaFreshTenFull": f"{cost(small['N10000'], full):.1f}", "VTaFreshLargestFull": f"{cost(big, full):.1f}",
             "VTaTestJcTwoPts": f"{VT.binomial(VT.N_TEST['jc2'])(attn('L188'), [0]):.2f}", "VTaMeanSpan": VT.WORDS[int(np.ceil(span))],
@@ -458,6 +441,7 @@ def macros(V: Values, S) -> dict:
 
 
 def tables(V: Values, S) -> dict:
-    return {"table_readouts.tex": readouts(V), "table_charm.tex": pair_table(V, "charm"), "table_light.tex": pair_table(V, "light"), "table_otherpairs.tex": other_pairs(V),
+    further_pairs(V)
+    return {"table_readouts.tex": readouts(V), "table_charm.tex": pair_table(V, "charm"), "table_light.tex": pair_table(V, "light"),
             "table_datasets.tex": datasets(V), "table_unnamed.tex": unnamed(V), "table_sizes.tex": sizes(V, S), "table_resonance.tex": resonances(V),
             "table_masstarget.tex": mass_target(V), "table_fresh.tex": fresh(V)}

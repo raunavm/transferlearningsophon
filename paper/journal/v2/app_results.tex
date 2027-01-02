@@ -2,18 +2,14 @@
 \section{Additional results}
 
 \subsection{Comparison of probes}\label{app:readouts}
-The accuracy of a frozen network depends on which part of its representation is used as the input of the probe. Table~\ref{tab:readouts} compares the class token, the mean particle token, an
-attentive probe on all particle tokens, and the entire network after fine-tuning. The class token is the last representation before the prediction of the pretraining labels and mainly retains the
-information that is needed for these labels. With a linear probe on the class token, the accuracy of the model with \Kcoarse{} classes is \VDLpJcTwoCoarse{} percentage points lower than that of the model with
-\Kfull{} classes. The particle tokens are taken from an earlier stage of the network, and the difference decreases to \VTaGapAttn{} points with the attentive probe. After fine-tuning it is
-\VTaGapFt{} points.
+Table~\ref{tab:readouts} compares the class token, the mean particle token, an attentive probe on all particle tokens, and the entire network after fine-tuning. The difference between the models with
+\Kfull{} and with \Kcoarse{} classes is \VDLpJcTwoCoarse{} percentage points with a linear probe on the class token. It decreases to \VTaGapAttn{} points with the attentive probe on the particle tokens
+and to \VTaGapFt{} points after fine-tuning. The large difference for the class token is not caused by the linear form of the probe, because a network with one hidden layer of \VMlpHidden{} units
+reduces it only to \VTaGapMlp{} points.
 
-The mean particle token requires no additional training and is therefore used in section~\ref{sec:unnamed}, but it contains only part of the information in the particle tokens. This affects the
-self-supervised model most strongly. Its accuracy is \VTaMeanGainSsl{} points higher with the attentive probe than with the mean particle token, compared with \VTaMeanGainFull{} points for the
-model with \Kfull{} classes. The order of the model with \Kfull{} classes, the model with \Kcoarse{} classes, and the self-supervised model is nevertheless the same in all columns.
-
-The low accuracy obtained from the class token is not caused by the linear form of the probe. When the linear classifier is replaced by a network with one hidden layer of \VMlpHidden{} units,
-the difference between \Kfull{} and \Kcoarse{} classes decreases only from \VDLpJcTwoCoarse{} to \VTaGapMlp{} points.
+The mean particle token contains only part of the information in the particle tokens, which affects the self-supervised model most strongly. Its accuracy is \VTaMeanGainSsl{} points higher with the
+attentive probe than with the mean particle token, compared with \VTaMeanGainFull{} points for the model with \Kfull{} classes. The order of these two models and the model with \Kcoarse{}
+classes is nevertheless the same in all columns.
 
 \input{tables/table_readouts}
 
@@ -46,19 +42,14 @@ this task is easier, because light jets contain hardly any displaced tracks, whe
 
 \subsection{Results for all label sets}\label{app:allsets}
 Table~\ref{tab:datasets} gives the accuracy of all label sets after fine-tuning on each dataset. On top quark tagging and quark--gluon discrimination, no two label sets differ significantly.
-Table~\ref{tab:otherpairs} gives the separation of \VTaPairsWord{} additional pairs of jet types by the frozen networks. The first of these is the separation of bottom and charm in decays to four quarks, for which
-the self-supervised model selects significantly fewer signal jets than the models with \Kfull{} and with \Kcoarse{} classes. It also has the lowest mean of all pretrained models for the other pairs,
-but these values are less precise because only 5{,}000 test jets of each type are available.
 
-Table~\ref{tab:unnamed} gives the results for the opening angle and the jet mass for all label sets. More detailed labels do not improve the prediction of either quantity. With the mean particle token, the
-models with \Kres{} and \Kmid{} classes predict the opening angle significantly less accurately than the model with \Kcoarse{} classes, and no two label sets differ significantly in the resolution
-of the jet mass. The self-supervised model has a significantly better mass resolution than all label sets. It predicts the correct interval of the opening angle significantly more often, but its prediction
-lies significantly less often within one interval of the correct one. Averaged over the test jets, the predicted interval differs from the correct one by \VTaAngleDistSsl{} intervals for the self-supervised
-model and by \VTaAngleDistLo{} to \VTaAngleDistHi{} intervals for the label sets, and none of these differences is significant.
+Table~\ref{tab:unnamed} gives the results for the opening angle and the jet mass. The models with \Kres{} and \Kmid{} classes predict the opening angle from the mean particle token significantly less
+accurately than the model with \Kcoarse{} classes, and no two label sets differ significantly in the resolution of the jet mass. The self-supervised model has the best resolution and predicts the
+correct interval of the opening angle most often, but its prediction lies significantly less often within one interval of the correct one. Averaged over the test jets, the predicted interval differs
+from the correct one by \VTaAngleDistSsl{} intervals for the self-supervised model and by \VTaAngleDistLo{} to \VTaAngleDistHi{} intervals for the label sets, and none of these differences is
+significant.
 
 \input{tables/table_datasets}
-
-\input{tables/table_otherpairs}
 
 \input{tables/table_unnamed}
 
@@ -82,20 +73,18 @@ listed in the table is the mean of the models with mass regression higher than t
 \input{tables/table_masstarget}
 
 \subsection{Resonance decays}\label{app:resonanceresults}
-Table~\ref{tab:resonance} gives the signal efficiencies for both resonance decays. With the mean particle token, no significant difference is found between the label sets, whose mean
-efficiencies lie within \VTaMeanSpan{} percentage points for each signal, and the self-supervised model has a lower efficiency than all of them. Differences between the label sets are found when a small network is trained on the class token. In this case, the models with \Kfull, \Kres{}, and \Kmid{} classes perform
-significantly better than the model with \Kcoarse{} classes for both signals, including $X\to bs$, which is not contained in any of these label sets.
+Table~\ref{tab:resonance} gives the signal efficiencies for both resonance decays. With the mean particle token, the mean efficiencies of the label sets lie within \VTaMeanSpan{} percentage points for each
+signal and do not differ significantly, and the self-supervised model has a lower efficiency than all of them. When a small network is trained on the class token instead, the models with \Kfull, \Kres{}, and
+\Kmid{} classes perform significantly better than the model with \Kcoarse{} classes for both signals, including $X\to bs$, which is not contained in any of these label sets.
 
 The last row of the table gives the result of training the entire network from scratch on the same \VXbxNTrainMillion{} million signal and QCD jets. For both signals, the models with \Kfull{} and \Kres{} classes
-perform significantly better than this reference even though only a small network is trained on their class tokens. Pretraining on a large number of different decays is therefore more effective here than
-training all layers on the signal itself. The model with \Kcoarse{} classes does not differ significantly from training from scratch.
+perform significantly better than this reference even though only a small network is trained on their class tokens, whereas the model with \Kcoarse{} classes does not.
 
 \input{tables/table_resonance}
 
 \subsection{Reinitialized class-attention blocks}\label{app:fresh}
-The two class-attention blocks of the self-supervised model are not trained during pretraining and therefore start from random weights in fine-tuning. To estimate the effect of this difference, we
-fine-tune models pretrained with labels under the same condition. Their particle-attention blocks keep the pretrained weights, while their class-attention blocks are reinitialized with random weights
-(table~\ref{tab:fresh}).
+To estimate the effect of the untrained class-attention blocks of the self-supervised model, we fine-tune models pretrained with labels under the same condition. Their particle-attention blocks keep the
+pretrained weights, while their class-attention blocks are reinitialized with random weights (table~\ref{tab:fresh}).
 
 The effect is largest for the model with \Kfull{} classes and \VSzSmallestNum{} labeled jets, whose accuracy decreases by about one third. A large part of the class information in this model is thus
 contained in its last two blocks. The accuracy decreases by \VTaFreshTenFull{} points for 10{,}000 labeled jets and by \VTaFreshLargestFull{} points for the largest sample. For the model with \Kcoarse{}

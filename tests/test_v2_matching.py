@@ -24,7 +24,7 @@ PLAIN = {"L188_GEN": ("L188", "188"), "R16_Q1_GEN": ("R16_Q1", "17")}         # 
 OWN = ("budget/gen_metrics.json", "large_pairs/rejection_gen.json")
 PER_RUN = {f.rsplit("/", 1)[0] for f, _ in GEN.FILES.values()} | {"attn", "mass_meantoken", "xbx_v3/pooled/xbb", "xbx_v3/pooled/xbs",
                                                                  *(f"curves_v2/{c}" for c in GEN.CURVES.values())}
-TABLES = {"readouts": 1, "charm": 1, "light": 1, "otherpairs": 1, "datasets": 1, "unnamed": 1, "sizes": 2, "resonance": 1, "benchmarks": 1}      # blocks with rows of these models
+TABLES = {"readouts": 1, "charm": 1, "light": 1, "datasets": 1, "unnamed": 1, "sizes": 2, "resonance": 1, "benchmarks": 1}      # blocks with rows of these models
 FIGURES = ("fig_accuracy", "fig_charm", "fig_unnamed", "figB1_validation")
 
 

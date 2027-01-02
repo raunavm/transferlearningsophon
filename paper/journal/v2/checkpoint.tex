@@ -107,8 +107,10 @@ label granularity, jet tagging, foundation models, particle physics
 % Appendix floats are numbered by section: A1, B1, ... (LEDGER RW-3)
 \counterwithin{table}{section}
 \counterwithin{figure}{section}
+\counterwithin{equation}{section}
 \renewcommand{\thetable}{\Alph{section}\arabic{table}}
 \renewcommand{\thefigure}{\Alph{section}\arabic{figure}}
+\renewcommand{\theequation}{\Alph{section}\arabic{equation}}
 % In the appendix each float follows the text that introduces it (flafter); no float barriers there, so that a float that
 % does not fit lets the text fill the page (user 2026-12-17, RW-F 9: no half-empty pages, figures not shrunk)
 \let\FloatBarrier\relax
@@ -119,7 +121,7 @@ label granularity, jet tagging, foundation models, particle physics
 \RenewDocumentCommand{\vfigtail}{m m}{\begin{figure}[!htbp]\centering\vfigbody\caption{#1}\label{#2}\end{figure}}
 \renewcommand{\topfraction}{0.96}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.82}
-\InputIfFileExists{app_symbols}{}{\pending{symbols appendix}}   % A, symbols and label sets
+\InputIfFileExists{app_symbols}{}{\pending{symbols appendix}}   % A, label sets
 \InputIfFileExists{app_training}{}{\pending{training appendix}}  % B, data, training of every objective, tests, uncertainties
 \InputIfFileExists{app_results}{}{\pending{results appendix}}   % C, further results
 \InputIfFileExists{app_published}{}{\pending{published appendix}} % D, published networks

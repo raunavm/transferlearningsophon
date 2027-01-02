@@ -1,126 +1,86 @@
-% Section 2. The equations follow the code: experiments/MTX/pretrain_v2.py, gen_match.py (branch gen-match), mpm_cfm.py, hybrid_mass.py.
+% Section 2. Two equations, as in the code: experiments/MTX/pretrain_v2.py, gen_match.py (branch gen-match). All other formulas are in appendix B.
 \section{Pretraining objectives}\label{sec:objectives}
 
-All models in this study have the same architecture and are pretrained on the same jets, so that they differ only in the training objective.
-We consider four objectives. The first two are the classification with labels of different granularity and self-supervised masked particle modeling, which requires no labels. In the other
-two, the classification is combined with a second task, which is trained at the same time and shares the representation of the network~\cite{caruana}. This task is either
-the matching of each jet to its generator-level particles or the regression of the jet mass. Table~\ref{tab:models} lists the models.
-
+All models in this study have the same architecture and are pretrained on the same jets, so that they differ only in the training objective. The network is trained either by classification, by self-supervised masked particle modeling, or by classification combined with a second task that shares the representation of the network~\cite{caruana}. Table~\ref{tab:models} lists the models.
 
 \subsection{Dataset}
-We use JetClass-II~\cite{sophon,jetclasstwo}, a public dataset of simulated jets in which the process that produced each jet is known. Most of its \Kfull{} classes
-correspond to decays of a heavy particle $X$ with a short lifetime, called a resonance, either directly to two particles or through two lighter intermediate particles, and are defined by the
-decay products contained in the jet. The remaining classes describe QCD jets, which are named after quantum chromodynamics, the
-theory of the strong interaction. They originate from single quarks or gluons and are by far the most common type of jet at a hadron collider. The classes distinguish the flavors of the
-quarks, including bottom ($b$), charm ($c$), and strange ($s$) quarks. For QCD jets, they are defined by the number of quarks of each of these flavors in the jet. About
-\VNTrainMillion{} million jets are used for pretraining. Their transverse momenta $p_{\mathrm T}$, which are the
-components of the momenta perpendicular to the colliding beams, lie between 200 and 2{,}500~GeV. The jets are sampled such that resonance decays and
-QCD jets have similar distributions of $p_{\mathrm T}$ and of the jet mass $\msd$, which is computed from the particles that remain after soft drop, a procedure that removes soft
-radiation at wide angles~\cite{mmdt,softdrop}. This prevents the network from separating them by these two quantities alone.
+We use JetClass-II~\cite{sophon,jetclasstwo}, a public dataset of simulated jets with \Kfull{} classes (appendix~\ref{app:data}). Most classes correspond to decays of a heavy particle $X$ with a short lifetime, called a
+resonance, and are defined by the decay products contained in the jet. The remaining classes describe QCD jets, which are named after quantum chromodynamics, the theory of the strong
+interaction. They originate from single quarks or gluons and are by far the most common type of jet at a hadron collider. The classes also distinguish the flavors of the quarks, including
+bottom ($b$), charm ($c$), and strange ($s$) quarks.
+
+About \VNTrainMillion{} million jets are used for pretraining. Their transverse momenta $p_{\mathrm T}$, which are the momentum components perpendicular to the colliding beams, lie between 200 and
+2{,}500~GeV. The jets are sampled such that resonance decays and QCD jets have similar distributions of the transverse momentum and of the jet mass, which prevents the network from separating
+them by these two quantities alone. The mass is computed after soft drop, a procedure that removes soft radiation at wide angles~\cite{mmdt,softdrop}.
 
 \subsection{Network architecture}
-The network takes as input the momentum, type, and charge of each particle in a jet, as they are measured by the simulated detector, together with the displacement of each charged particle, which is the distance between
-its track, the reconstructed path of the particle, and the collision point. Quarks are not observed individually but only within
-composite particles called hadrons. Hadrons that contain a bottom or charm quark travel a short distance before they decay, and the displaced tracks of
-their decay products are the main signature of these two flavors~\cite{cmsbtag,deepjet,gntwo,hfreview}. The architecture is the Particle Transformer~\cite{part}, a transformer for
-unordered sets of particles, in the configuration of the Sophon model (Signature-Oriented Pre-training for Heavy-resonance ObservatioN)~\cite{sophon}. Its particle-attention blocks exchange information
-among all particles of a jet and represent particle $i$ of jet $j$ by a vector $\mathbf t_{ji}$ with 128 components, which we call the particle token. Two
-class-attention blocks then combine the particle tokens into a single vector of the same length, the class token $\mathbf c_j$, from which an output network, called the
-head, computes the prediction.
+The network takes as input the momentum, type, and charge of each measured particle in a jet. For charged particles, it also uses the displacement, which is the distance between the reconstructed path of the particle,
+called its track, and the collision point. Quarks are observed only within composite particles called hadrons. Hadrons that contain a bottom or charm quark travel a short distance before they
+decay, and the displaced tracks of their decay products are the main signature of these two flavors~\cite{cmsbtag,deepjet,gntwo,hfreview}.
 
-Each model is pretrained for \DesignEpochs{} epochs of about ten million jets. Networks that differ only in their random seed can
-perform differently~\cite{multiberts}, and we therefore repeat each pretraining with several seeds and refer to the resulting models as runs. Models with the same seed
-are trained on the same jets in the same order and start from the same weights in all layers that they have in common (appendix~\ref{app:training}).
+The architecture is the Particle Transformer~\cite{part}, a transformer for unordered sets of particles, in the configuration of the Sophon model (Signature-Oriented Pre-training for Heavy-resonance
+ObservatioN)~\cite{sophon}. Its particle-attention blocks exchange information among all particles of a jet and represent each particle by a vector with 128 components, which we call the particle
+token. Two class-attention blocks then combine the particle tokens into a single vector of the same length, the class token, from which an output network, called the head, computes the prediction.
+
+Each model is pretrained for \DesignEpochs{} epochs of about ten million jets. Since networks that differ only in their random seed can perform differently~\cite{multiberts}, we repeat each
+pretraining with several seeds and refer to the resulting models as runs. Models with the same seed are trained on the same jets in the same order and start from the same weights in all layers
+that they have in common (appendix~\ref{app:training}).
 
 \subsection{Classification}
-In supervised pretraining, the network is trained to predict the label of each jet. Let $y_j$ be the original class of jet $j$, and let the label map $h$ assign each
-original class to one of $K$ labels. For a batch $\mathcal B$ of $|\mathcal B|$ jets, we minimize the cross-entropy loss
+In supervised pretraining, the network is trained to predict the label of each jet. Let $y_j$ be the original class of jet $j$, and let $h$ be the map that assigns each original class to a
+label. For a batch of $N$ jets, we minimize the cross-entropy loss
 \begin{equation}
-  \Lcls=-\frac{1}{|\mathcal B|}\sum_{j\in\mathcal B}\ln p_{j,h(y_j)},\label{eq:classification}
+  \Lcls=-\frac{1}{N}\sum_{j=1}^{N}\ln p_j\big(h(y_j)\big),\label{eq:classification}
 \end{equation}
-where $p_{jm}$ is the predicted probability that jet $j$ has label $m$. This loss does not reward the network for distinguishing two decays that are assigned to the
-same label.
+where $p_j(m)$ is the predicted probability that jet $j$ has label $m$. The loss depends on the original class only through its label and therefore does not reward the network for
+distinguishing two decays that share a label.
 
-We use four nested label sets of decreasing detail, which are shown for eight jets in figure~\ref{fig:design}. The first consists of all \Kfull{} classes of JetClass-II, and
-each of the others is obtained by merging classes of the previous one. In the set of \Kres{} classes, all QCD jets are combined into a single class. In the set of
-\Kmid{} classes, electrons and muons are also combined, and the quarks of each decay are described only by the
-flavor of the heaviest one, while their number is still distinguished. The set of \Kcoarse{} classes no longer distinguishes the
-flavors of quarks, so that, for example, $X\to b\bar b$ and $X\to c\bar c$ have the same label. The label map changes only the labels and leaves the composition of the
-training sample unchanged. Sections~\ref{sec:decay} to~\ref{sec:unnamed} compare the two ends of this sequence, the sets of \Kfull{} and \Kcoarse{} classes, with the other
-pretraining objectives. Section~\ref{sec:labels} then follows the results through the two intermediate sets and considers further sets of \Kcoarse{} classes in which the decays are
-grouped differently.
+We use four nested label sets of decreasing detail, which are shown for eight jets in figure~\ref{fig:design}. The first consists of all \Kfull{} classes of JetClass-II, and each of the others
+is obtained by merging classes of the previous one (appendix~\ref{app:labelsets}). In the set of \Kres{} classes, all QCD jets are combined into a single class. In the set of \Kmid{} classes, electrons and muons are also
+combined, and the quarks of each decay are described only by the flavor of the heaviest one. The set of \Kcoarse{} classes no longer distinguishes the flavors of quarks, so that, for example,
+$X\to b\bar b$ and $X\to c\bar c$ have the same label. The jets themselves are the same for all label sets. Sections~\ref{sec:decay} to~\ref{sec:unnamed} compare the two ends of this
+sequence with the other pretraining objectives, and section~\ref{sec:labels} considers the two intermediate sets and further sets of \Kcoarse{} classes in which the decays are grouped differently.
 
 \providecommand{\CapFigDesign}{\pending{caption}}
 \vfig{fig1_design}{\CapFigDesign}{fig:design}
 
-
 \subsection{Masked particle modeling}
-The self-supervised model is trained without labels by masked particle modeling~\cite{mpm}, for which we follow the second version of the method~\cite{mpmtok}. In each jet,
-\VSslMaskPct\% of the particles are masked at random, and the network is trained to predict them from the remaining ones, as illustrated in figure~\ref{fig:objectives}(a). The particle-attention blocks process only the
-visible particles, and a decoder converts their output into a vector $\mathbf d_a$ for each masked particle $a$. This vector is the input to a linear
-layer, which predicts the type and charge of the particle, and to a small network, denoted by $\mathbf v$, which predicts seven continuous features, which are the transverse momentum, the two
-angular distances from the jet axis, and the two displacements with their uncertainties. Each of these features is transformed to a standard normal
-distribution, and together they form the vector $\mathbf z_a$.
+The self-supervised model is trained without labels by masked particle modeling~\cite{mpm}, for which we follow the second version of the method~\cite{mpmtok}. In each jet, \VSslMaskPct\% of the
+particles are masked at random, and the network is trained to predict them from the remaining ones, as illustrated in figure~\ref{fig:objectives}(a). The particle-attention blocks process only
+the visible particles, and a decoder predicts the momentum, direction, and displacement of each masked particle together with its type and charge. Because the visible particles do not determine
+the masked ones uniquely, the continuous quantities are learned by flow matching~\cite{lipman}, which models the full distribution of possible values instead of a single prediction
+(appendix~\ref{app:masked}). The class-attention blocks are not used by this objective. In contrast to all other models, the self-supervised model therefore has no pretrained class token, and
+these two blocks start from random weights when the model is fine-tuned.
 
 \providecommand{\CapFigObjectives}{\pending{caption}}
 \vfig{fig_objectives}{\CapFigObjectives}{fig:objectives}
 
-The visible particles do not determine the masked ones uniquely. The network $\mathbf v$ is therefore trained by flow matching~\cite{lipman}, which models the full
-distribution of possible values instead of a single prediction. The target $\mathbf z_a$ is mixed with standard normal noise $\boldsymbol\xi_a$ according to
-$\mathbf z_a^{(\rho)}=(1-\rho)\,\mathbf z_a+\rho\,\boldsymbol\xi_a$, where the noise fraction $\rho$ lies between zero and one and is drawn at random for each particle, with the
-value $\rho_a$ for particle $a$. The network $\mathbf v$ is trained to predict the velocity $\boldsymbol\xi_a-\mathbf z_a$ of the straight path from
-the particle to the noise, and the total loss is
-\begin{equation}
-  L_{\mathrm{mask}}=\frac{1}{|\mathcal H|}\sum_{a\in\mathcal H}\left[\frac17\left|\mathbf v\big(\mathbf z_a^{(\rho_a)},\rho_a,\mathbf d_a\big)-(\boldsymbol\xi_a-\mathbf z_a)\right|^2
-  +\VSslIdWeight\,C_a\right],\label{eq:masked}
-\end{equation}
-where $\mathcal H$ is the set of masked particles in the batch and $C_a$ is the cross-entropy for the type and charge of particle $a$. The class-attention blocks are not
-used by this objective and keep their random initial weights. Compared with the original method, our network is narrower and does not use register tokens, which are additional learned
-inputs (appendix~\ref{app:masked}).
-
 \subsection{Classification with contrastive matching}
-The classification can also be combined with a second objective. The simulation provides more information about a jet than its class. It also records the heavy particle and all of its decay products with their momenta and identities or,
-for a QCD jet, the quarks and gluons before the formation of hadrons. We refer to these
-particles, which are recorded before the simulation of the detector, as the generator-level particles of the jet. Following the strategy of
-Sophon++~\cite{sophonpp}, we use them in a contrastive objective. A small encoder network maps the generator-level particles of jet $k$ to
-a vector $\mathbf g_k$ of unit length, and a separate branch of the main network maps the measured particles of jet $j$ to a unit vector $\mathbf u_j$. The
-similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly the loss favors the most similar pairs. As in CLIP for images and captions~\cite{clip}, the network is trained to identify which generator-level particles belong to which jet in the batch (figure~\ref{fig:objectives}(b), after the illustration in Ref.~\cite{clip}). This is achieved
-with a generalized form of the InfoNCE loss~\cite{infonce}, which increases the similarity of matching pairs relative to all other pairs,
+The simulation provides more information about a jet than its class. It also records the heavy particle and all of its decay products with their momenta and identities or, for a QCD jet, the quarks
+and gluons before the formation of hadrons. We refer to these particles, which are recorded before the simulation of the detector, as the generator-level particles of the jet. Following
+Sophon++~\cite{sophonpp}, we use them in a contrastive objective, which is combined with the classification. Even if the labels are coarse, the network then receives information about the flavors
+and directions of the quarks.
+
+As in CLIP for images and captions~\cite{clip}, the network is trained to identify which generator-level particles belong to which jet in the batch (figure~\ref{fig:objectives}(b), after the
+illustration in Ref.~\cite{clip}). A branch of the main network maps the measured particles of jet $j$ to a vector $\mathbf u_j$ of unit length, and a small encoder network maps the
+generator-level particles of jet $k$ to a unit vector $\mathbf g_k$. The similarity of the two is $S_{jk}=\mathbf u_j\cdot\mathbf g_k/\tau$, where the temperature $\tau=0.07$ controls how strongly
+the loss favors the most similar pairs. A generalized form of the InfoNCE loss~\cite{infonce} increases the similarity of matching pairs relative to all other pairs,
 \begin{equation}
-  L_{\mathrm{match}}=-\frac{1}{|\mathcal B|}\sum_{j,k\in\mathcal B}Q_{jk}\left[\ln\frac{e^{S_{jk}}}{\sum_{l}e^{S_{jl}}}+\ln\frac{e^{S_{kj}}}{\sum_{l}e^{S_{lj}}}\right],
+  L_{\mathrm{match}}=-\frac{1}{N}\sum_{j,k=1}^{N}Q_{jk}\left[\ln\frac{e^{S_{jk}}}{\sum_{l}e^{S_{jl}}}+\ln\frac{e^{S_{kj}}}{\sum_{l}e^{S_{lj}}}\right],
   \qquad L=\Lcls+\beta L_{\mathrm{match}},\label{eq:matching}
 \end{equation}
-where $l$ runs over all jets in the batch and $\beta=0.5$ is the weight of the matching loss in the total loss $L$. The first logarithm corresponds to the selection of the
-generator-level particles that belong to a given jet and the second to the selection of the jet that belongs to given generator-level particles. The targets are
-\begin{equation}
-  Q_{jk}=\frac{\delta_{jk}+w\,(1-\delta_{jk})\,\mathbf 1[h(y_j)=h(y_k)]}{1+w\,(N_j-1)},\label{eq:weights}
-\end{equation}
-where $\delta_{jk}$ is one for $j=k$ and zero otherwise, $\mathbf 1[\cdot]$ is one if the two jets have the same label and zero otherwise, and $N_j$ is the number of jets in
-the batch with the label of jet $j$. The generator-level particles of the jet itself thus have the largest target, while those of other jets with the same label are treated as
-partial matches with the relative weight $w=0.4$, as in Sophon++. In supervised contrastive learning~\cite{supcon}, in comparison, all examples with the same label are full matches. The denominator normalizes the targets of each jet to one.
+where the sums over $l$ run over the batch and $\beta=0.5$ is the weight of the matching in the total loss $L$. The two logarithms correspond to the selection of the generator-level particles that belong to a
+given jet and of the jet that belongs to given generator-level particles. The target $Q_{jk}$ is largest for the generator-level particles of the jet itself, has a smaller value for
+those of other jets with the same label, and is zero for all others (appendix~\ref{app:matching}).
 
-The generator-level particles enter only the loss and are not an input to the main network, so that the pretrained model can be applied to measured jets in the same way as all other
-models. The network has two class tokens, one for each loss, which are computed from the same particle tokens. Frozen models are evaluated through these shared particle
-tokens, and fine-tuning starts from the class token that is trained by the matching loss.
-Matching is combined with both the \Kfull{} and the \Kcoarse{} classes. Our batches contain \DesignBatchSize{} jets, whereas Sophon++ was trained with 2{,}048 jets in
-each matching step and for twice as many epochs. The results therefore show the effect of matching under the training conditions of this study and not
-the best performance that the method can achieve (appendix~\ref{app:matching}).
+The generator-level particles enter only the loss, so that the pretrained model can be applied to measured jets in the same way as all other models. Matching is combined with both the \Kfull{} and the \Kcoarse{}
+classes. Our batches contain \DesignBatchSize{} jets, whereas Sophon++ was trained with 2{,}048 jets in each matching step and for twice as many epochs. The results therefore show the effect of
+matching under the training conditions of this study and not the best performance that the method can achieve.
 
 \subsection{Classification with mass regression}
-In the last type of pretraining, the classification is combined with the regression of a physical quantity. Objectives that are not required for the classification itself but provide additional physical
-information are called auxiliary and are well established in jet tagging. The ATLAS tagger GN2 is also trained to
-predict the origin of each track and to identify tracks from a common vertex, and its performance decreases when both of these objectives are removed~\cite{gntwo}. CMS has trained
-networks to predict the mass of a jet, both separately~\cite{cmsmassreg} and jointly with the classification of jets~\cite{cmspart,glopart,glopartdp}. We add an auxiliary mass
-regression to the classification with \Kres{} and with \Kcoarse{} classes. The correction that the network predicts is defined with the measured mass
-$\msd$ and with $\mgen$, which denotes the soft-drop mass of the same jet before the detector simulation. As in
-the GloParT taggers of CMS~\cite{glopart,glopartdp}, the head of the network has an additional output for the mass, which is trained with the $\ln\cosh$ loss. In our networks, this mass output predicts the
-logarithm of the correction, $\theta_j=\ln(\mgen/\msd)$ for jet $j$. The prediction
-$\hat\theta_j$ is trained jointly with the classification by minimizing
-\begin{equation}
-  L=\Lcls+\frac{\lambda}{|\mathcal M|}\sum_{j\in\mathcal M}\ln\cosh\big(\hat\theta_j-\theta_j\big),\label{eq:mass}
-\end{equation}
-where $\mathcal M$ is the set of jets in the batch for which $\mgen$ is known and $\lambda=\MlstMassLambda$. The function $\ln\cosh$ is quadratic for small errors and linear for
-large ones, which limits the influence of jets with poorly measured masses (appendix~\ref{app:mass}).
+An objective that is not required for the classification itself but provides additional physical information is called auxiliary. Auxiliary objectives are well established in jet tagging. The performance of the ATLAS tagger GN2, for example, decreases when its two auxiliary objectives are removed~\cite{gntwo}, and CMS has trained networks to predict the jet mass both separately~\cite{cmsmassreg} and jointly with the classification~\cite{cmspart,glopart,glopartdp}. We add
+an auxiliary mass regression to the classification with \Kres{} and with \Kcoarse{} classes. As in the GloParT taggers of CMS~\cite{glopart,glopartdp}, the head has an additional output for the mass. In our networks, it
+predicts the logarithm of the factor that corrects the measured mass to the mass of the same jet before the detector simulation (appendix~\ref{app:mass}).
 
 \providecommand{\TabModels}{\InputIfFileExists{tables/table_models}{}{\pending{table of the models}}}
 \TabModels

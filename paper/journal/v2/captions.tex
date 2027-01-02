@@ -39,8 +39,7 @@ show the accuracy as a function of the number of labeled jets used for fine-tuni
 from the model pretrained on \Kfull{} classes in percentage points. \CapRunsMean\CapAwaitedSizes}
 \newcommand{\CapFigCharm}{Separation of bottom and charm by the pretrained models. \CapSixRows{} \CapLastRow. The bottom efficiency is the
 fraction of $X\to b\bar b$ jets that are selected, and the charm rejection is the inverse of the fraction of $X\to c\bar c$ jets
-that are selected. The selection is based on the probabilities that the network assigns to the two decays
-(equation~\eqref{eq:discriminant}). In (a,c), the pretrained network is frozen and only an attentive probe, a small classifier on
+that are selected. The selection is based on the probabilities that the network assigns to the two decays. In (a,c), the pretrained network is frozen and only an attentive probe, a small classifier on
 its particle tokens, is trained (open symbols). In (b,d), the entire network is fine-tuned (filled symbols). Both are trained on
 \VProbeNTrain{} labeled jets to distinguish the \Kfull{} classes. Panels (a,b) show the charm rejection at a bottom efficiency of
 90\%, which is indicated by the vertical line in (c,d). The lower panels show the ratio to the mean of the model with \Kfull{}
@@ -51,7 +50,7 @@ vectors that represent the particles of a jet in the network. Panel (a) shows th
 opening angle between the two bottom quarks is classified into the correct one of ten intervals. The dashed line shows the result
 obtained from the transverse momentum and mass of the jet alone. Panel (b) shows the resolution of the predicted jet mass, which
 is half the width of the central 68\% of the ratio of the predicted mass to the mass before the detector simulation, divided by
-the median of this ratio (equation~\eqref{eq:resolution}). The dashed line shows the resolution of the measured mass after soft
+the median of this ratio. The dashed line shows the resolution of the measured mass after soft
 drop. Panel (c) shows the signal efficiency for the decay $X\to bs$, which is absent from the pretraining data, at a background
 efficiency of \VXbxEpsB\% for QCD jets. \CapRunsPoints\CapAwaitedUnnamed}
 \newcommand{\CapFigLabels}{Accuracy and charm rejection for all label sets. Each row is a network pretrained by classification with a different

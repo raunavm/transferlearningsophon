@@ -12,8 +12,7 @@ We first follow the results through the four nested label sets. Combining all QC
 neither the accuracy nor the charm rejection significantly. In the next step, to \Kmid{} classes, electrons and muons are combined and the quarks of each decay are described only
 by the flavor of the heaviest one. The accuracy decreases significantly in this step, as expected when the labels no longer include distinctions that are needed for the test. The charm rejection changes less.
 After fine-tuning, the model with \Kmid{} classes accepts significantly more charm jets than the model with \Kfull{} classes, but only by a factor of \VTxMidRatio, and with frozen networks the two do not differ
-significantly. A large decrease of the charm rejection is found only in the last step, in which quark flavor is removed from the labels and $X\to b\bar b$ and $X\to c\bar c$ are assigned to the same
-class.
+significantly. A large decrease of the charm rejection is found only in the last step, in which quark flavor is removed from the labels and $X\to b\bar b$ and $X\to c\bar c$ are assigned to the same class. Two-dimensional projections of the class tokens illustrate these steps (appendix~\ref{app:umap}).
 
 The role of the number of classes can be examined further with random groupings, which also have \Kcoarse{} classes but assign the decays to them at random. We use five
 groupings that were chosen to separate many of the decays that are merged in the nested set of \Kcoarse{} classes (appendix~\ref{app:random}). Although their classes have no
@@ -35,6 +34,4 @@ in the labels of the four-quark decays (appendix~\ref{app:flavor}). A distinctio
 type for which the labels do not include it. After fine-tuning, the three sets do not differ significantly at a bottom efficiency of 90\%, so that this conclusion applies only
 to the frozen networks.
 
-In summary, label sets with the same number of classes can lead to pretrained models of different quality, depending on which decays the network has to separate in order to
-predict the labels. This is consistent with results for images, which suggest that the agreement between the pretraining labels and the classes of the downstream task is an important
-factor~\cite{mahajan}.
+The quality of a pretrained model thus depends on which decays the network has to separate in order to predict the labels. This is consistent with results for images, which suggest that the agreement between the pretraining labels and the classes of the downstream task is an important factor~\cite{mahajan}.
